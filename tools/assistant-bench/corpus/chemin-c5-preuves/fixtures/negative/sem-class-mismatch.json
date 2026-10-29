@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Classe stockée différente de la règle",
+  "expectCode": "E_LINK_CLASS_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "c1Links",
+        1,
+        "class"
+      ],
+      "value": "INCOMPATIBLE"
+    }
+  ]
+}

@@ -24,5 +24,10 @@
         "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.json": "98f3b53136e01b92c275a5c0555c888a723bb9e5638bec64ffd73513375a7e51"
       }
     }
+  },
+  "snapshotFilesSha256": {
+    "c0-capacities.json": "f11d5f3136c814be95646ab407eaafd62fd42c22cdbf94e7705849b8b84d72b2",
+    "archetypes.json": "56f4f40ea0b5adde691a2e30bd2272b639a046c4c2b95895a2e7f980e0f0b85a",
+    "c1-rows.json": "4c3db7b75ae916061ff4e8ddb99e3c21719b713d8c159814d3b3cc3ddf286293"
   }
 }

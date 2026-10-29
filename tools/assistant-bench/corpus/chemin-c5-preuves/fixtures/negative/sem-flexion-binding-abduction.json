@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Rattachement du SLR (flexion) à l'axe abduction",
+  "expectCode": "E_PROTOCOL_FACET_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/protocol-bindings.json",
+      "op": "set",
+      "path": [
+        "bindings",
+        0,
+        "facets"
+      ],
+      "value": {
+        "axis": "abduction"
+      }
+    }
+  ]
+}

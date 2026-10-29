@@ -1,0 +1,19 @@
+{
+  "descriptionFr": "Protocole de la méthode affiché sur une ligne sans rattachement",
+  "expectCode": "E_PROTOCOL_UNBOUND",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "c5ProtocolIds"
+      ],
+      "value": [
+        "proto:fixture_slr",
+        "proto:fixture_run_test"
+      ]
+    }
+  ]
+}

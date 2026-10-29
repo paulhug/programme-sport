@@ -1,0 +1,11 @@
+{
+  "descriptionFr": "Texte libre annonçant un nombre d'UNKNOWN contraire au registre",
+  "expectCode": "E_SUMMARY_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/README.md",
+      "op": "append_text",
+      "value": "\nLe dossier compte 6 chiffres UNKNOWN.\n"
+    }
+  ]
+}

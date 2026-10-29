@@ -21,13 +21,30 @@
           "capacityId": "mechanics.hip_mobility",
           "facets": {
             "axis": "flexion"
-          }
+          },
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "hip-c01",
+              "hip-c02"
+            ],
+            "noteFr": "Gain de flexion mesuré (SLR) et méthode d'étirement documentée pour l'axe flexion uniquement."
+          },
+          "contextDisciplines": null
         },
         {
           "capacityId": "mechanics.hip_mobility",
           "facets": {
             "axis": "abduction"
-          }
+          },
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "hip-c04"
+            ],
+            "noteFr": "Abduction : HYPOTHÈSE seulement ; aucune mesure d'abduction vérifiée."
+          },
+          "contextDisciplines": null
         }
       ],
       "evidenceLevel": "B",
@@ -122,7 +139,10 @@
             "Instrument et fiabilité inter-opérateur non vérifiés dans ce dossier",
             "Aucun protocole équivalent vérifié pour l'abduction"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "axis": "flexion"
+          }
         }
       ],
       "limitsFr": [
@@ -165,11 +185,33 @@
       "c0Candidates": [
         {
           "capacityId": "muscle.eccentric_tolerance",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "ecc-c01",
+              "ecc-c02"
+            ],
+            "noteFr": "Mesures en descente sur tapis chez des coureurs récréatifs ; contexte course/trail seulement."
+          },
+          "contextDisciplines": [
+            "trail",
+            "run"
+          ]
         },
         {
           "capacityId": "terrain.technical_descent",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "ecc-c03"
+            ],
+            "noteFr": "Transfert tapis → descente technique : TRANSFERT_SUPPOSÉ."
+          },
+          "contextDisciplines": [
+            "trail"
+          ]
         }
       ],
       "evidenceLevel": "B",
@@ -261,7 +303,8 @@
             "Hommes jeunes seulement",
             "Aucun équivalent de terrain validé consulté"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {}
         }
       ],
       "limitsFr": [
@@ -302,7 +345,18 @@
       "c0Candidates": [
         {
           "capacityId": "terrain.ascent",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "ele-c02"
+            ],
+            "noteFr": "GAP-ELE-01 : aucune étude vérifiée ne mesure un gain de capacité en montée après la méthode ; ele-c01/ele-c03 décrivent l'économie de course, pas cette capacité."
+          },
+          "contextDisciplines": [
+            "trail",
+            "run"
+          ]
         }
       ],
       "evidenceLevel": "C",
@@ -382,7 +436,10 @@
             "Laboratoire, 0,35 m/s imposé ; pas un test de capacité individuelle",
             "Terrain naturel non mesuré"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "run"
+          }
         },
         {
           "id": "proto:uphill_timed_field",
@@ -395,7 +452,10 @@
             "Aucune validation consultée",
             "Pente « 10–12 % » de l'ancienne fiche non sourcée (retirée)"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "run"
+          }
         }
       ],
       "limitsFr": [
@@ -436,11 +496,31 @@
       "c0Candidates": [
         {
           "capacityId": "energy.ultra_endurance",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "ult-c05"
+            ],
+            "noteFr": "GAP-ULT-01 : aucune intervention d'entraînement ultra vérifiée ; les mesures portent sur blessures/nutrition/assistance."
+          },
+          "contextDisciplines": [
+            "trail",
+            "ultra"
+          ]
         },
         {
           "capacityId": "terrain.night",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "NON_DOCUMENTE",
+            "claimIds": [],
+            "noteFr": "Aucune affirmation sourcée sur la capacité nocturne ; exposition seulement."
+          },
+          "contextDisciplines": [
+            "trail",
+            "ultra"
+          ]
         }
       ],
       "evidenceLevel": "C",
@@ -537,7 +617,10 @@
             "Aucun protocole de mesure de capacité ultra validé consulté",
             "Exposition déclarée ≠ capacité"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "run"
+          }
         }
       ],
       "limitsFr": [
@@ -578,7 +661,15 @@
       "c0Candidates": [
         {
           "capacityId": "energy.cardiac_recovery",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "car-c03"
+            ],
+            "noteFr": "La FCR est documentée comme mesure (car-c01/car-c02) ; son amélioration comme objectif reste une HYPOTHÈSE (car-c03)."
+          },
+          "contextDisciplines": null
         }
       ],
       "evidenceLevel": "B",
@@ -655,7 +746,8 @@
             "Paramètres exacts (intensité, posture, capteur) non fixés",
             "Aucun seuil universel"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {}
         }
       ],
       "limitsFr": [
@@ -698,11 +790,33 @@
       "c0Candidates": [
         {
           "capacityId": "composition_respiration.static_dry_apnea",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "apn-c03"
+            ],
+            "noteFr": "Cadre de pratique supervisée de l'apnée statique à sec (MÉTHODE apn-c03)."
+          },
+          "contextDisciplines": [
+            "unmapped:apnée",
+            "apnea"
+          ]
         },
         {
           "capacityId": "composition_respiration.breath_control",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "apn-c04"
+            ],
+            "noteFr": "Transfert sec → eau / contrôle respiratoire : HYPOTHÈSE (apn-c04)."
+          },
+          "contextDisciplines": [
+            "unmapped:apnée",
+            "apnea"
+          ]
         }
       ],
       "evidenceLevel": "SECURITE",
@@ -812,7 +926,8 @@
             "Le protocole de Pernett comporte une immersion faciale : pas une apnée sèche",
             "Jamais de test solo"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {}
         }
       ],
       "limitsFr": [
@@ -848,15 +963,46 @@
           "capacityId": "energy.anaerobic_capacity",
           "facets": {
             "modality": "hyrox"
-          }
+          },
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "hex-c02",
+              "hex-c05"
+            ],
+            "noteFr": "Bénéfice HIIT mesuré chez des patients cardiométaboliques ; transfert aux pratiquants hybrides supposé (hex-c02, hex-c05)."
+          },
+          "contextDisciplines": [
+            "hybrid"
+          ]
         },
         {
           "capacityId": "skill.hybrid_transitions",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "hex-c05"
+            ],
+            "noteFr": "Aucune mesure des transitions ; HYPOTHÈSE (hex-c05)."
+          },
+          "contextDisciplines": [
+            "hybrid"
+          ]
         },
         {
           "capacityId": "muscle.strength_endurance",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "hex-c05"
+            ],
+            "noteFr": "Circuits de stations : HYPOTHÈSE (hex-c05)."
+          },
+          "contextDisciplines": [
+            "hybrid"
+          ]
         }
       ],
       "evidenceLevel": "C",
@@ -949,7 +1095,10 @@
             "Résultats jusqu'à 2023/24 ; charges/règles peuvent différer en 26/27",
             "Statistique de population, pas cible individuelle"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "hyrox"
+          }
         }
       ],
       "limitsFr": [
@@ -991,7 +1140,16 @@
       "c0Candidates": [
         {
           "capacityId": "composition_respiration.body_composition",
-          "facets": {}
+          "facets": {},
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "bc-c01",
+              "bc-c02"
+            ],
+            "noteFr": "Effets mesurés et méthode documentée ; population limitée (bc-c03, transfert à d'autres âges supposé)."
+          },
+          "contextDisciplines": null
         }
       ],
       "evidenceLevel": "B",
@@ -1070,7 +1228,8 @@
             "Fiabilité des outils grand public non vérifiée dans ce dossier",
             "Méthodes de mesure des ECR non détaillées ici"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {}
         }
       ],
       "limitsFr": [

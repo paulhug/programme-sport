@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "SUMMARY.json annonce 6 UNKNOWN",
+  "expectCode": "E_SUMMARY_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/SUMMARY.json",
+      "op": "set",
+      "path": [
+        "events",
+        "figuresByStatus",
+        "UNKNOWN"
+      ],
+      "value": 6
+    }
+  ]
+}

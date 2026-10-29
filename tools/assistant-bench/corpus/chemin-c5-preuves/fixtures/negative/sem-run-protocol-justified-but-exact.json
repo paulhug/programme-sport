@@ -1,0 +1,28 @@
+{
+  "descriptionFr": "Transfert de modalité justifié mais présenté comme exact",
+  "expectCode": "E_PROTOCOL_MODALITY",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/protocol-bindings.json",
+      "op": "set",
+      "path": [
+        "bindings",
+        1,
+        "facets"
+      ],
+      "value": {
+        "modality": "swim"
+      }
+    },
+    {
+      "file": "docs/chemin/c5/preuves/protocol-bindings.json",
+      "op": "set",
+      "path": [
+        "bindings",
+        1,
+        "modalityTransferJustificationFr"
+      ],
+      "value": "Justification fixture."
+    }
+  ]
+}

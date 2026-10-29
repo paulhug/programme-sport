@@ -1,30 +1,45 @@
 # Table de preuves C5 (2026-10-29, Europe/Paris)
 
-Générée depuis `methods.json` / `references.json` / `events.json`. Statuts : VERIFIED (texte intégral ou page primaire lus), PARTIAL (résumé ou métadonnées seulement), UNVERIFIED (non consulté), ERREUR (citation #227 fausse, corrigée — statut après correction entre parenthèses).
+Les blocs de comptes sont générés par `build_summary.py` depuis `methods.json` / `references.json` / `events.json` / `MATRIX.json`. Statuts : VERIFIED (texte intégral ou page primaire lus), PARTIAL (résumé ou métadonnées seulement), UNVERIFIED (non consulté), ERREUR (citation #227 fausse, corrigée — statut après correction entre parenthèses).
 
 ## Par domaine
 
-| Méthode | VERIFIED | PARTIAL | UNVERIFIED | ERREUR (→ après) | MESURE | MÉTHODE | TRANSFERT_SUPPOSÉ | HYPOTHÈSE | Lacune principale |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |
-| `method:hip_rom_v1` | 1 | 1 | 0 | 0 (0) | 2 | 1 | 1 | 1 | `GAP-HIP-01` Aucune source vérifiée sur l'abduction / grand écart facial. |
-| `method:eccentric_tolerance_v1` | 1 | 0 | 0 | 1 (ref:coratella2024→VERIFIED) | 3 | 0 | 1 | 1 | `GAP-ECC-01` Aucune donnée vérifiée hors hommes jeunes sur tapis ; aucun espacement entre séances sourcé. |
-| `method:elevation_gain_v1` | 0 | 2 | 1 | 0 (0) | 3 | 0 | 1 | 2 | `GAP-ELE-01` Aucune étude vérifiée ne mesure un gain de capacité en dénivelé après une méthode. |
-| `method:ultra_endurance_v1` | 0 | 3 | 0 | 1 (ref:hoffman2016→PARTIAL) | 2 | 2 | 1 | 1 | `GAP-ULT-01` Aucune étude d'intervention d'entraînement ultra vérifiée : la méthode repose sur des revues et des associations. |
-| `method:cardiac_recovery_v1` | 0 | 2 | 0 | 0 (0) | 3 | 0 | 1 | 1 | `GAP-CAR-01` Aucun protocole HRR précis choisi et sourcé ; interprétation ambiguë (adaptation vs surmenage). |
-| `method:static_dry_apnea_v1` | 2 | 1 | 1 | 2 (ref:pernett2023→VERIFIED, ref:valdivia2021→VERIFIED) | 3 | 1 | 0 | 1 | `GAP-APN-01` Cadre d'encadrement (qui supervise, quelle formation) non vérifié : guidelines AIDA de cours non consultées. |
-| `method:high_expenditure_v1` | 0 | 5 | 0 | 0 (0) | 4 | 0 | 1 | 1 | `GAP-HEX-01` Aucune étude d'intervention vérifiée chez des pratiquants hybrides sains. |
-| `method:body_composition_training_v1` | 1 | 0 | 0 | 1 (ref:jakicic2024→PARTIAL) | 2 | 1 | 1 | 1 | `GAP-BC-01` Fiabilité des mesures grand public (balance, tour de taille) non sourcée. |
+<!-- GENERE:build_summary:domaines -->
+| Méthode | VERIFIED | PARTIAL | UNVERIFIED | ERREUR (→ après) | Affirmations MESURE | MÉTHODE | TRANSFERT_SUPPOSÉ | HYPOTHÈSE | Protocoles (classe) | Lacune principale |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- | --- |
+| `method:hip_rom_v1` | 1 | 1 | 0 | 0 (0) | 1 | 1 | 1 | 1 | MESURE 1 | `GAP-HIP-01` Aucune source vérifiée sur l'abduction / grand écart facial. |
+| `method:eccentric_tolerance_v1` | 1 | 0 | 0 | 1 (ref:coratella2024→VERIFIED) | 2 | 0 | 1 | 1 | MESURE 1 | `GAP-ECC-01` Aucune donnée vérifiée hors hommes jeunes sur tapis ; aucun espacement entre séances sourcé. |
+| `method:elevation_gain_v1` | 0 | 2 | 1 | 0 (0) | 2 | 0 | 1 | 1 | HYPOTHÈSE 1, MESURE 1 | `GAP-ELE-01` Aucune étude vérifiée ne mesure un gain de capacité en dénivelé après une méthode. |
+| `method:ultra_endurance_v1` | 0 | 3 | 0 | 1 (ref:hoffman2016→PARTIAL) | 1 | 2 | 1 | 1 | MESURE 1 | `GAP-ULT-01` Aucune étude d'intervention d'entraînement ultra vérifiée : la méthode repose sur des revues et des associations. |
+| `method:cardiac_recovery_v1` | 0 | 2 | 0 | 0 (0) | 2 | 0 | 1 | 1 | MESURE 1 | `GAP-CAR-01` Aucun protocole HRR précis choisi et sourcé ; interprétation ambiguë (adaptation vs surmenage). |
+| `method:static_dry_apnea_v1` | 2 | 1 | 1 | 2 (ref:pernett2023→VERIFIED, ref:valdivia2021→VERIFIED) | 2 | 1 | 0 | 1 | MESURE 1 | `GAP-APN-01` Cadre d'encadrement (qui supervise, quelle formation) non vérifié : guidelines AIDA de cours non consultées. |
+| `method:high_expenditure_v1` | 0 | 5 | 0 | 0 (0) | 3 | 0 | 1 | 1 | MESURE 1 | `GAP-HEX-01` Aucune étude d'intervention vérifiée chez des pratiquants hybrides sains. |
+| `method:body_composition_training_v1` | 1 | 0 | 0 | 1 (ref:jakicic2024→PARTIAL) | 1 | 1 | 1 | 1 | MESURE 1 | `GAP-BC-01` Fiabilité des mesures grand public (balance, tour de taille) non sourcée. |
+<!-- /GENERE:build_summary:domaines -->
 
-Registre : 26 références — VERIFIED 5, PARTIAL 14, UNVERIFIED 2, ERREUR 5 (toutes corrigées et redevenues VERIFIED/PARTIAL).
+<!-- GENERE:build_summary:registres -->
+- Références : 26 — VERIFIED 5, PARTIAL 14, UNVERIFIED 2, ERREUR 5 (ERREUR après correction : PARTIAL 2, VERIFIED 3)
+- Méthodes : 8 ; capacités candidates : 14 ; affirmations : MESURE 14, MÉTHODE 5, TRANSFERT_SUPPOSÉ 7, HYPOTHÈSE 8
+- Défis : 4 ; chiffres : 61 — VERIFIED 44, CORRIGE 9, UNKNOWN 8
+- Matrice : 14 lignes ; AUCUN_PROTOCOLE_VALIDE 12, PROTOCOLE_RATTACHE 2
+- Exigences C1 (#235) : 32 exactes / 88 candidates / 51 incompatibles
+- Archétypes (#230) : 4 exactes / 18 candidates / 7 incompatibles
+- Périmètres C0 (#226) : 0 exactes / 16 candidates / 1 incompatibles
+- Propositions P (#235) : 0 exactes / 4 candidates / 5 incompatibles
+- Protocoles C5 : 2 exactes / 9 candidates / 4 incompatibles
+<!-- /GENERE:build_summary:registres -->
 
 ## Par défi
 
+<!-- GENERE:build_summary:evenements -->
 | Défi | Chiffres | VERIFIED | CORRIGE | UNKNOWN |
 | --- | ---: | ---: | ---: | ---: |
 | `event:diagonale_des_fous_2026` | 14 | 10 | 2 | 2 |
 | `event:marathon_de_paris` | 15 | 8 | 4 | 3 |
 | `event:ironman` | 15 | 12 | 2 | 1 |
 | `event:hyrox` | 17 | 14 | 1 | 2 |
+| **Total** | 61 | 44 | 9 | 8 |
+<!-- /GENERE:build_summary:evenements -->
 
 ## Lacunes bloquantes (liste courte)
 

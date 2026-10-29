@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Protocole de flexion (SLR) présenté comme valide sur la ligne abduction",
+  "expectCode": "E_PROTOCOL_FACET_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        1,
+        "c5ProtocolIds"
+      ],
+      "value": [
+        "proto:fixture_slr"
+      ]
+    }
+  ]
+}

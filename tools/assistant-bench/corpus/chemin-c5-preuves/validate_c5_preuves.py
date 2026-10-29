@@ -6,14 +6,22 @@ limites présents, absence d'affirmation de qualification, absence de sceau
 CONSTRUIT/ADAPTÉ préenregistré, identifiants uniques et existants (C0 #226,
 archétypes #230, exigences C1 #235), absence de dose prescriptive active.
 
+Consolidation sémantique (2026-10-29) : classes CORRESPONDANCE_EXACTE /
+CANDIDAT_A_EXAMINER / INCOMPATIBLE recontrôlées (facette absente = inconnue),
+inventaire complet des cibles de même capacité, rattachement explicite des protocoles
+(facettes, modalité, pas de copie globale, « aucun protocole valide » déclaré),
+relation supposée ≠ preuve, intégrité des instantanés (SHA-256), comptes générés
+(SUMMARY.json, blocs .md, textes libres via --check-text).
+
 Usage :
   python3 validate_c5_preuves.py                 # dépôt réel
-  python3 validate_c5_preuves.py --root <dir> --snapshot <dir> [--json]
+  python3 validate_c5_preuves.py --root <dir> --snapshot <dir> [--json] [--check-text FICHIER]
 Code de sortie 0 si aucune erreur, 1 sinon.
 """
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import re
 import sys
@@ -21,6 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 DEFAULT_ROOT = HERE.parents[3]
 DOSSIER_REL = Path("docs/chemin/c5/preuves")
 
@@ -452,7 +461,354 @@ def check_archetype_snapshot(snap, rep: Report) -> None:
             allowed = caps.get(k["capacityId"], {}).get("facets", {})
             for fk, fv in (k.get("facets") or {}).items():
                 if fk not in allowed or fv not in allowed[fk]:
-                    rep.warn("W_ARCHETYPE_FACET", f"#230 {a['id']}: {k['capacityId']} {fk}={fv} hors C0 (correction proposée, voir CORRECTIONS.md)")
+                    rep.warn("W_ARCHETYPE_FACET", f"#230 {a['id']}: {k['capacityId']} {fk}={fv} hors C0 (décision CL-06 réservée à Claude ; correction de données proposée dans #237)")
+
+
+# --------------------------------------------------------------------------------------
+# Consolidation sémantique (2026-10-29) : classes de correspondance, protocoles, comptes.
+# --------------------------------------------------------------------------------------
+import hashlib  # noqa: E402
+
+import semantics as S  # noqa: E402
+
+LINK_KEYS = (("c1Links", "c1RequirementIds"), ("archetypeLinks", "archetypeIds"),
+             ("c0ScopeLinks", "c0ScopeIds"), ("protocolLinks", "c5ProtocolIds"))
+LINK_QUALIF_KEY = re.compile(r"qualif|approv|valid|certif", re.I)
+COUNT_GUARDS = (
+    ("UNKNOWN", re.compile(r"(\d+)\s+(?:chiffres?\s+(?:de\s+défi\s+)?)?UNKNOWN\b|\bUNKNOWN\s*[:=]?\s*(\d+)\b")),
+    ("CORRIGE", re.compile(r"(\d+)\s+(?:chiffres?\s+)?CORRIGE\b|\bCORRIGE\s*[:=]?\s*(\d+)\b")),
+    ("TOTAL", re.compile(r"(\d+)\s+chiffres\b")),
+)
+
+
+def _cap_facets(snap, cap):
+    for c in snap["c0"]["capacities"]:
+        if c["id"] == cap:
+            return c.get("facets") or {}
+    return {}
+
+
+def check_snapshot_integrity(snapshot: Path, rep: Report) -> None:
+    prov = snapshot / "PROVENANCE.json"
+    if not prov.is_file():
+        rep.err("E_SNAPSHOT_TAMPERED", f"{prov}: PROVENANCE absente (empreintes des instantanés invérifiables)")
+        return
+    try:
+        recorded = json.loads(prov.read_text(encoding="utf-8")).get("snapshotFilesSha256") or {}
+    except json.JSONDecodeError as e:
+        rep.err("E_SNAPSHOT_TAMPERED", f"{prov}: {e}")
+        return
+    for name in ("c0-capacities.json", "archetypes.json", "c1-rows.json"):
+        p = snapshot / name
+        if not p.is_file():
+            continue
+        actual = hashlib.sha256(p.read_bytes()).hexdigest()
+        if recorded.get(name) != actual:
+            rep.err("E_SNAPSHOT_TAMPERED", f"{name}: sha256 {actual} ≠ PROVENANCE {recorded.get(name)} (source épinglée modifiée)")
+
+
+def check_snapshot_fields(snap, rep: Report) -> None:
+    """Aucune facette importante abandonnée par l'instantané."""
+    for r in snap["c1"]["rows"]:
+        for k in ("facetsProposal", "nature", "disciplines", "missingConditionOrProofFr"):
+            if k not in r:
+                rep.err("E_FACET_DROPPED", f"instantané C1 {r.get('rowId')}: champ {k} abandonné")
+                return
+    for s in snap["c0"]["scopes"]:
+        for k in ("facets", "conditions", "nature235"):
+            if k not in s:
+                rep.err("E_FACET_DROPPED", f"instantané C0 {s.get('id')}: champ {k} abandonné")
+                return
+    for a in snap["arch"]["archetypes"]:
+        if "disciplines" not in a:
+            rep.err("E_FACET_DROPPED", f"instantané #230 {a.get('id')}: disciplines abandonnées")
+            return
+
+
+def check_method_bases(methods, rep: Report) -> None:
+    for m in methods.values():
+        kinds = {c.get("id"): c.get("kind") for c in m.get("claims", [])}
+        for cand in m.get("c0Candidates", []):
+            w = f"{m.get('id')}/{cand.get('capacityId')}{cand.get('facets') or ''}"
+            b = cand.get("basis")
+            if not isinstance(b, dict) or b.get("relation") not in S.RELATIONS:
+                rep.err("E_SUPPOSED_AS_PROOF", f"{w}: relation méthode↔capacité absente ou invalide")
+                continue
+            ids_ = b.get("claimIds") or []
+            for c in ids_:
+                if c not in kinds:
+                    rep.err("E_ID_CONTRADICTION", f"{w}: affirmation {c} inexistante")
+            strong = [c for c in ids_ if kinds.get(c) in S.PROOF_KINDS]
+            if b["relation"] == "DOCUMENTE" and not strong:
+                rep.err("E_TRANSFER_AS_PROOF", f"{w}: relation DOCUMENTE appuyée seulement sur "
+                        f"TRANSFERT_SUPPOSÉ/HYPOTHÈSE (source partielle ou corrigée ≠ preuve de transfert)")
+            if b["relation"] == "NON_DOCUMENTE" and ids_:
+                rep.err("E_ID_CONTRADICTION", f"{w}: NON_DOCUMENTE avec affirmations")
+            if b["relation"] == "SUPPOSE" and not ids_:
+                rep.err("E_ID_CONTRADICTION", f"{w}: SUPPOSE sans affirmation")
+            ctx = cand.get("contextDisciplines")
+            if ctx is not None and (not isinstance(ctx, list) or not ctx):
+                rep.err("E_ID_CONTRADICTION", f"{w}: contextDisciplines doit être null ou une liste non vide")
+
+
+def check_bindings(bindings, methods, snap, rep: Report) -> None:
+    for i, b in enumerate(bindings.get("bindings", [])):
+        w = f"protocol-bindings[{i}] {b.get('protocolId')}→{b.get('capacityId')}"
+        m = methods.get(b.get("methodId"))
+        if not m:
+            rep.err("E_MATRIX_UNKNOWN_METHOD", f"{w}: méthode {b.get('methodId')}")
+            continue
+        protos = {p["id"]: p for p in m.get("measurementProtocols", [])}
+        p = protos.get(b.get("protocolId"))
+        if not p:
+            rep.err("E_UNKNOWN_PROTOCOL", f"{w}: protocole absent de {m['id']}")
+            continue
+        cands = [c for c in m.get("c0Candidates", []) if c["capacityId"] == b.get("capacityId")]
+        if not cands:
+            rep.err("E_ID_CONTRADICTION", f"{w}: capacité absente des candidats de {m['id']}")
+        if b.get("class") not in (S.EXACT, S.CAND):
+            rep.err("E_LINK_CLASS", f"{w}: classe {b.get('class')!r}")
+        if not b.get("reasonFr") or not isinstance(b.get("conditionsFr"), list) or not b.get("conditionsFr"):
+            rep.err("E_PROTOCOL_UNBOUND", f"{w}: raison ou conditions absentes")
+        claims = {c["id"] for c in m.get("claims", [])}
+        for c in b.get("basisClaimIds", []):
+            if c not in claims:
+                rep.err("E_ID_CONTRADICTION", f"{w}: affirmation {c} inexistante")
+        bf, mf = b.get("facets") or {}, p.get("measuresFacets") or {}
+        capf = _cap_facets(snap, b.get("capacityId"))
+        for k, v in mf.items():
+            got = bf.get(k)
+            if k == "modality":
+                if got is not None and got != v:
+                    if not b.get("modalityTransferJustificationFr"):
+                        rep.err("E_PROTOCOL_MODALITY", f"{w}: protocole {k}={v} rattaché à {k}={got} sans justification")
+                    elif b.get("class") == S.EXACT:
+                        rep.err("E_PROTOCOL_MODALITY", f"{w}: transfert de modalité justifié mais présenté comme exact")
+                elif got is None and k in capf:
+                    rep.err("E_PROTOCOL_MODALITY", f"{w}: modalité {v} du protocole omise sur une capacité à facette modalité")
+            elif got is not None and got != v:
+                rep.err("E_PROTOCOL_FACET_MISMATCH", f"{w}: le protocole mesure {k}={v}, rattaché à {k}={got}")
+            elif got is None and k in capf:
+                rep.err("E_PROTOCOL_FACET_MISMATCH", f"{w}: facette {k}={v} du protocole omise")
+        if b.get("class") == S.EXACT:
+            if set(bf) != set(capf) or any(v not in (capf.get(k) or []) for k, v in bf.items()):
+                rep.err("E_PROTOCOL_FACET_MISMATCH", f"{w}: rattachement exact sans toutes les facettes C0 de la capacité")
+    seen: dict = {}
+    for b in bindings.get("bindings", []):
+        key = (b.get("methodId"), b.get("protocolId"))
+        txt = (b.get("reasonFr"), tuple(b.get("conditionsFr") or []))
+        if txt in seen.get(key, set()):
+            rep.err("E_PROTOCOL_BLANKET", f"{key[1]}: même raison/conditions recopiées sur plusieurs capacités")
+        seen.setdefault(key, set()).add(txt)
+    for i, d in enumerate(bindings.get("noValidProtocol", [])):
+        if not d.get("reasonFr"):
+            rep.err("E_PROTOCOL_GAP_UNDECLARED", f"noValidProtocol[{i}]: raison absente")
+
+
+def check_reviews(reviews, rep: Report) -> None:
+    for i, r in enumerate(reviews.get("reviews", [])):
+        if r.get("class") not in (S.CAND, S.INCOMP):
+            rep.err("E_OVERRIDE_UPGRADE", f"link-reviews[{i}]: classe {r.get('class')!r} (rétrogradation seulement)")
+        if not r.get("reasonFr") or not r.get("sourceFr"):
+            rep.err("E_OVERRIDE_UPGRADE", f"link-reviews[{i}]: raison/source absente")
+
+
+def _exact_recheck(kind, x, row, cand, snap, rep, rid):
+    """Contrôle indépendant de chaque CORRESPONDANCE_EXACTE."""
+    fac = row.get("facets") or {}
+    capf = _cap_facets(snap, row.get("c0CapacityId"))
+    rel = (cand or {}).get("basis", {}).get("relation")
+    w = f"{rid} {kind} {x.get('id')}"
+    if rel != "DOCUMENTE":
+        rep.err("E_SUPPOSED_AS_PROOF", f"{w}: correspondance exacte sur une relation {rel} (supposée ≠ preuve)")
+    if kind in ("c0ScopeLinks", "scopeProposalLinks"):
+        rep.err("E_SCOPE_AS_APPROVED", f"{w}: candidat documentaire présenté comme périmètre exact/approuvé")
+        return
+    if kind == "protocolLinks":
+        return
+    if kind == "c1Links":
+        src = next((r for r in snap["c1"]["rows"] if r["rowId"] == x.get("id")), {})
+        target, prop, discs = src.get("retainedFacets") or {}, src.get("facetsProposal") or {}, src.get("disciplines") or []
+        if src.get("nature") in S.PENDING_C1_NATURES or S.FACET_PENDING_RE.search(src.get("missingConditionOrProofFr") or ""):
+            rep.err("E_FALSE_EXACT", f"{w}: nature/condition C1 en attente")
+    else:
+        a = next((a for a in snap["arch"]["archetypes"] if a["id"] == x.get("id")), {})
+        k = next((k for k in a.get("capacities", []) if k["capacityId"] == row.get("c0CapacityId")), {})
+        target, prop, discs = k.get("facets") or {}, {}, a.get("disciplines") or []
+    for key in set(capf) | set(fac) | set(target):
+        if key not in capf or fac.get(key) is None or target.get(key) is None or fac.get(key) != target.get(key):
+            rep.err("E_FALSE_EXACT", f"{w}: facette {key} méthode={fac.get(key)} cible={target.get(key)} "
+                    "(absente = inconnue, jamais toutes)")
+        if prop.get(key) is not None and prop[key] != fac.get(key):
+            rep.err("E_FALSE_EXACT", f"{w}: facette proposée {key}={prop[key]} contredit {fac.get(key)}")
+    ctx = (cand or {}).get("contextDisciplines")
+    if ctx and not set(discs) & set(ctx):
+        rep.err("E_FALSE_EXACT", f"{w}: disciplines {discs} hors contexte {ctx}")
+
+
+def check_semantic_matrix(root: Path, snapshot: Path, mx, methods, bindings, snap, rep: Report) -> None:
+    try:
+        import build_matrix as BM
+        expected = BM.build(root, snapshot)
+    except Exception as e:  # noqa: BLE001 — toute erreur de reconstruction est signalée
+        code = "E_PROTOCOL_GAP_UNDECLARED" if "noValidProtocol" in str(e) else "E_MATRIX_REBUILD"
+        rep.err(code, f"reconstruction de la matrice impossible : {e}")
+        expected = None
+    exp_rows = {r["rowId"]: r for r in (expected or {}).get("rows", [])}
+    for r in mx.get("rows", []):
+        rid = r.get("rowId")
+        cap, fac = r.get("c0CapacityId"), r.get("facets") or {}
+        m = methods.get(r.get("methodId")) or {}
+        same_cap = [c for c in m.get("c0Candidates", []) if c.get("capacityId") == cap]
+        cand = next((c for c in same_cap if (c.get("facets") or {}) == fac), None)
+        if same_cap and cand is None:
+            rep.err("E_FACET_DROPPED", f"{rid}: facettes {fac} ≠ candidats de la méthode {[c.get('facets') for c in same_cap]}")
+        if cand and r.get("methodRelation") != cand.get("basis", {}).get("relation"):
+            rep.err("E_SUPPOSED_AS_PROOF", f"{rid}: relation {r.get('methodRelation')} ≠ registre {cand.get('basis', {}).get('relation')}")
+        # Inventaire complet : aucune cible de même capacité supprimée en silence.
+        pools = {
+            "c1Links": {x["rowId"]: x for x in snap["c1"]["rows"] if x.get("retainedCapacityId") == cap},
+            "archetypeLinks": {a["id"]: a for a in snap["arch"]["archetypes"]
+                               if any(k["capacityId"] == cap for k in a.get("capacities", []))},
+            "c0ScopeLinks": {s["id"]: s for s in snap["c0"]["scopes"] if s.get("capacityId") == cap},
+            "protocolLinks": {p["id"]: p for p in m.get("measurementProtocols", [])},
+        }
+        for key, pool in pools.items():
+            got = [x.get("id") for x in r.get(key, []) if isinstance(x, dict)]
+            if key not in r or set(got) != set(pool) or len(got) != len(set(got)):
+                rep.err("E_LINK_DROPPED", f"{rid}: {key} {sorted(set(pool) - set(got))} absents ou inventaire incohérent")
+        for x in r.get("c1Links", []):
+            src = pools["c1Links"].get(x.get("id"))
+            if src and (x.get("retainedFacets") != (src.get("retainedFacets") or {})
+                        or x.get("facetsProposal") != (src.get("facetsProposal") or {})
+                        or x.get("disciplines") != (src.get("disciplines") or [])):
+                rep.err("E_FACET_DROPPED", f"{rid}: {x.get('id')} facettes/disciplines C1 ≠ instantané")
+        for kind in ("c1Links", "archetypeLinks", "c0ScopeLinks", "scopeProposalLinks", "protocolLinks"):
+            for x in r.get(kind, []):
+                if not isinstance(x, dict):
+                    continue
+                if x.get("class") not in S.CLASSES:
+                    rep.err("E_LINK_CLASS", f"{rid} {kind} {x.get('id')}: classe {x.get('class')!r}")
+                if x.get("class") != S.EXACT and not x.get("reasons"):
+                    rep.err("E_LINK_CLASS", f"{rid} {kind} {x.get('id')}: classe non exacte sans raison")
+                for k, val in x.items():
+                    if LINK_QUALIF_KEY.search(k) and val not in (None, False, "NON_QUALIFIE"):
+                        rep.err("E_LINK_AS_QUALIFICATION", f"{rid} {kind} {x.get('id')}: {k}={val!r} (lien ≠ qualification)")
+                if x.get("class") == S.EXACT:
+                    _exact_recheck(kind, x, r, cand, snap, rep, rid)
+                if kind == "c0ScopeLinks":
+                    src = pools["c0ScopeLinks"].get(x.get("id"))
+                    if src and x.get("status") != src.get("status"):
+                        rep.err("E_SCOPE_AS_APPROVED", f"{rid}: {x.get('id')} statut {x.get('status')} ≠ instantané {src.get('status')}")
+        for key, legacy in LINK_KEYS:
+            exact = [x.get("id") for x in r.get(key, []) if isinstance(x, dict) and x.get("class") == S.EXACT]
+            if key == "archetypeLinks":
+                exact = sorted(set(exact))
+            if r.get(legacy, []) != exact:
+                bad = set(r.get(legacy, [])) - set(exact)
+                code = "E_FALSE_EXACT" if bad else "E_LEGACY_LIST_MISMATCH"
+                if key == "protocolLinks" and bad:
+                    code = "E_PROTOCOL_UNBOUND"
+                rep.err(code, f"{rid}: {legacy}={r.get(legacy)} ≠ correspondances exactes {exact}")
+        # Protocoles valides : rattachement explicite, facettes et modalité identiques.
+        protos = {p["id"]: p for p in m.get("measurementProtocols", [])}
+        for pid in r.get("c5ProtocolIds", []):
+            bs = [b for b in bindings.get("bindings", []) if b.get("protocolId") == pid
+                  and b.get("methodId") == r.get("methodId") and b.get("capacityId") == cap]
+            mf = (protos.get(pid) or {}).get("measuresFacets") or {}
+            for k, v in mf.items():
+                if fac.get(k) is not None and fac[k] != v:
+                    rep.err("E_PROTOCOL_MODALITY" if k == "modality" else "E_PROTOCOL_FACET_MISMATCH",
+                            f"{rid}: {pid} mesure {k}={v}, la ligne porte {k}={fac[k]}")
+            if not bs:
+                rep.err("E_PROTOCOL_UNBOUND", f"{rid}: {pid} sans rattachement explicite à {cap} (copie globale interdite)")
+            elif not any((b.get("facets") or {}) == fac and b.get("class") == S.EXACT for b in bs):
+                rep.err("E_PROTOCOL_FACET_MISMATCH", f"{rid}: {pid} rattaché à {cap} avec d'autres facettes/classe")
+        decl = [d for d in bindings.get("noValidProtocol", []) if d.get("methodId") == r.get("methodId")
+                and d.get("capacityId") == cap and (d.get("facets") or {}) == fac]
+        if r.get("c5ProtocolIds"):
+            if r.get("protocolStatus") != "PROTOCOLE_RATTACHE" or decl:
+                rep.err("E_PROTOCOL_GAP_UNDECLARED", f"{rid}: protocole rattaché mais statut/déclaration contradictoires")
+        elif r.get("protocolStatus") != "AUCUN_PROTOCOLE_VALIDE" or not decl or not r.get("noValidProtocolReasonFr"):
+            rep.err("E_PROTOCOL_GAP_UNDECLARED", f"{rid}: aucun protocole valide sans déclaration explicite")
+        cnt = r.get("counts") or {}
+        for key, ck in (("c1Links", "c1"), ("archetypeLinks", "archetypes"), ("c0ScopeLinks", "c0Scopes"),
+                        ("scopeProposalLinks", "scopeProposals"), ("protocolLinks", "protocols")):
+            real = {c: sum(1 for x in r.get(key, []) if isinstance(x, dict) and x.get("class") == c) for c in S.CLASSES}
+            if cnt.get(ck) != real:
+                rep.err("E_SUMMARY_MISMATCH", f"{rid}: counts.{ck}={cnt.get(ck)} ≠ liens {real}")
+        e = exp_rows.get(rid)
+        if expected is not None:
+            if e is None:
+                rep.err("E_MATRIX_REBUILD", f"{rid}: ligne absente de la reconstruction")
+                continue
+            for kind in ("c1Links", "archetypeLinks", "c0ScopeLinks", "scopeProposalLinks", "protocolLinks"):
+                want = {(x["id"], x.get("role")): x["class"] for x in e.get(kind, [])}
+                for x in r.get(kind, []):
+                    if not isinstance(x, dict):
+                        continue
+                    k = (x.get("id"), x.get("role"))
+                    if k in want and want[k] != x.get("class"):
+                        code = "E_FALSE_EXACT" if x.get("class") == S.EXACT else "E_LINK_CLASS_MISMATCH"
+                        rep.err(code, f"{rid} {kind} {x.get('id')}: classe {x.get('class')} ≠ règle {want[k]}")
+    # Copie globale : un même protocole exact sur plusieurs lignes d'une méthode.
+    by = Counter((r.get("methodId"), p) for r in mx.get("rows", []) for p in r.get("c5ProtocolIds", []))
+    for (mid, pid), n in by.items():
+        if n > 1:
+            rep.err("E_PROTOCOL_BLANKET", f"{mid}: {pid} présenté comme valide sur {n} lignes")
+    tot = mx.get("totals")
+    if tot is not None:
+        real = {}
+        for ck in ("c1", "archetypes", "c0Scopes", "scopeProposals", "protocols"):
+            real[ck] = {c: sum((r.get("counts") or {}).get(ck, {}).get(c, 0) for r in mx.get("rows", [])) for c in S.CLASSES}
+        if tot != real:
+            rep.err("E_SUMMARY_MISMATCH", "MATRIX.totals ≠ somme des lignes")
+
+
+def check_text_counts(where: str, text: str, summary: dict, rep: Report) -> None:
+    """Refuse un texte libre (hors blocs générés) dont les comptes contredisent les registres."""
+    import build_summary as BS
+    stripped = BS.BLOCK_RE.sub("", text)
+    ev = summary["events"]
+    allowed = {
+        "UNKNOWN": {ev["figuresByStatus"]["UNKNOWN"]} | {p["UNKNOWN"] for p in ev["perEvent"]},
+        "CORRIGE": {ev["figuresByStatus"]["CORRIGE"]} | {p["CORRIGE"] for p in ev["perEvent"]},
+        "TOTAL": {ev["figures"]} | {p["total"] for p in ev["perEvent"]},
+    }
+    for line in stripped.splitlines():
+        for name, rx in COUNT_GUARDS:
+            for m in rx.finditer(line):
+                n = int(next(g for g in m.groups() if g))
+                if 1900 <= n <= 2100:  # année d'édition, pas un compte
+                    continue
+                if n not in allowed[name]:
+                    rep.err("E_SUMMARY_MISMATCH", f"{where}: « {m.group(0)} » contredit le registre "
+                            f"({name} attendu ∈ {sorted(allowed[name])})")
+
+
+def check_summary(root: Path, rep: Report) -> dict | None:
+    import build_summary as BS
+    d = root / DOSSIER_REL
+    try:
+        summary = BS.compute(root)
+    except Exception as e:  # noqa: BLE001
+        rep.err("E_SUMMARY_MISMATCH", f"comptes non calculables : {e}")
+        return None
+    sp = d / "SUMMARY.json"
+    if not sp.is_file():
+        rep.err("E_SUMMARY_MISMATCH", "SUMMARY.json absent")
+    elif json.loads(sp.read_text(encoding="utf-8")) != summary:
+        rep.err("E_SUMMARY_MISMATCH", "SUMMARY.json contredit les registres (régénérer avec build_summary.py)")
+    for p in sorted(d.glob("*.md")):
+        t = p.read_text(encoding="utf-8")
+        for m in BS.BLOCK_RE.finditer(t):
+            if m.group(0) != BS.block(m.group(1), summary):
+                rep.err("E_SUMMARY_MISMATCH", f"{p.name}: bloc généré « {m.group(1)} » contredit les registres")
+        check_text_counts(p.name, t, summary, rep)
+    unk = [f for f in summary["events"]["unknownFigures"]]
+    if summary["events"]["figuresByStatus"]["UNKNOWN"] != len(unk):
+        rep.err("E_SUMMARY_MISMATCH", "UNKNOWN : liste ≠ compte")
+    return summary
 
 
 def load_snapshot(d: Path, rep: Report):
@@ -464,9 +820,12 @@ def validate(root: Path, snapshot: Path) -> Report:
     rep = Report()
     snap = load_snapshot(snapshot, rep)
     dossier = root / DOSSIER_REL
-    files = {n: _load(dossier / f"{n}.json", rep) for n in ("references", "methods", "events", "MATRIX")}
+    files = {n: _load(dossier / f"{n}.json", rep)
+             for n in ("references", "methods", "events", "MATRIX", "protocol-bindings", "link-reviews")}
     if rep.errors or any(v is None for v in snap.values()):
         return rep
+    check_snapshot_integrity(snapshot, rep)
+    check_snapshot_fields(snap, rep)
     ids = Ids(rep)
     for n, d in files.items():
         check_generic(f"{n}.json", d, rep)
@@ -476,6 +835,11 @@ def validate(root: Path, snapshot: Path) -> Report:
     check_matrix(files["MATRIX"], methods, snap, ids, rep)
     check_sheets(root, methods, events, figures, refs, snap, rep)
     check_archetype_snapshot(snap, rep)
+    check_method_bases(methods, rep)
+    check_bindings(files["protocol-bindings"], methods, snap, rep)
+    check_reviews(files["link-reviews"], rep)
+    check_semantic_matrix(root, snapshot, files["MATRIX"], methods, files["protocol-bindings"], snap, rep)
+    check_summary(root, rep)
     return rep
 
 
@@ -484,8 +848,15 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     ap.add_argument("--snapshot", type=Path, default=HERE / "snapshot")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--check-text", type=Path, action="append", default=[],
+                    help="vérifie qu'un texte libre (ex. description de PR) ne contredit pas les comptes")
     a = ap.parse_args(argv)
     rep = validate(a.root, a.snapshot)
+    if a.check_text:
+        import build_summary as BS
+        summary = BS.compute(a.root)
+        for t in a.check_text:
+            check_text_counts(str(t), t.read_text(encoding="utf-8"), summary, rep)
     if a.json:
         print(json.dumps({"errors": rep.errors, "warnings": rep.warnings}, ensure_ascii=False, indent=2))
     else:

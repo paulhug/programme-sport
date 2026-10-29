@@ -13,7 +13,45 @@
           "capacityId": "mechanics.hip_mobility",
           "facets": {
             "axis": "flexion"
-          }
+          },
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "fx-c01"
+            ],
+            "noteFr": "Flexion mesurée."
+          },
+          "contextDisciplines": null
+        },
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {
+            "axis": "abduction"
+          },
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "fx-c02"
+            ],
+            "noteFr": "Abduction supposée."
+          },
+          "contextDisciplines": null
+        },
+        {
+          "capacityId": "energy.anaerobic_capacity",
+          "facets": {
+            "modality": "run"
+          },
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "fx-c03"
+            ],
+            "noteFr": "Course mesurée."
+          },
+          "contextDisciplines": [
+            "run"
+          ]
         }
       ],
       "evidenceLevel": "B",
@@ -40,6 +78,14 @@
           "textFr": "Transfert à l'abduction.",
           "refIds": [
             "ref:gamma2021"
+          ]
+        },
+        {
+          "id": "fx-c03",
+          "kind": "MESURE",
+          "textFr": "Test de course court mesuré.",
+          "refIds": [
+            "ref:alpha2020"
           ]
         }
       ],
@@ -69,7 +115,25 @@
           "limitsFr": [
             "Flexion seulement"
           ],
-          "c0ProtocolIds": []
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "axis": "flexion"
+          }
+        },
+        {
+          "id": "proto:fixture_run_test",
+          "kind": "MESURE",
+          "nameFr": "Test de course court",
+          "refIds": [
+            "ref:alpha2020"
+          ],
+          "limitsFr": [
+            "Course seulement"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "run"
+          }
         }
       ],
       "limitsFr": [

@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Relation supposée présentée comme correspondance exacte",
+  "expectCode": "E_SUPPOSED_AS_PROOF",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        1,
+        "c1Links",
+        2,
+        "class"
+      ],
+      "value": "CORRESPONDANCE_EXACTE"
+    }
+  ]
+}

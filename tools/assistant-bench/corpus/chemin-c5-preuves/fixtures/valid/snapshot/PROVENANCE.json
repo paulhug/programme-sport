@@ -1,0 +1,26 @@
+{
+  "kind": "c5-snapshot-provenance",
+  "noteFr": "Fixture.",
+  "pins": {
+    "c0": {
+      "pr": 0,
+      "sha": "fixture",
+      "files": {}
+    },
+    "archetypes": {
+      "pr": 0,
+      "sha": "fixture",
+      "files": {}
+    },
+    "c1": {
+      "pr": 0,
+      "sha": "fixture",
+      "files": {}
+    }
+  },
+  "snapshotFilesSha256": {
+    "c0-capacities.json": "38606e6a9f19ddf4a0c28b3debb1dd6f8b410cd765508e75f2272b66924c6934",
+    "archetypes.json": "f44a9c728f7d0640e00f35a55baf53ba1dc65b71c266cf06590cb5555796a67e",
+    "c1-rows.json": "f5a7c9c6a253cb32e8c3e07760e65d192a58cfa5d422d3b8758bf60bbf81813e"
+  }
+}

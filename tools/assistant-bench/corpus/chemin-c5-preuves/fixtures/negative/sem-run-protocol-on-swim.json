@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Protocole de course rattaché à la nage sans justification",
+  "expectCode": "E_PROTOCOL_MODALITY",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/protocol-bindings.json",
+      "op": "set",
+      "path": [
+        "bindings",
+        1,
+        "facets"
+      ],
+      "value": {
+        "modality": "swim"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Proposition P-13 non approuvée présentée comme exacte",
+  "expectCode": "E_SCOPE_AS_APPROVED",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "scopeProposalLinks",
+        0,
+        "class"
+      ],
+      "value": "CORRESPONDANCE_EXACTE"
+    }
+  ]
+}

@@ -2,10 +2,13 @@
 """Construit les instantanés d'identifiants (lecture seule) utilisés par le validateur C5.
 
 Lit, via `git show`, les objets épinglés de #226 (C0), #230 (archétypes) et
-#235 (alignement C1↔C0). Ne copie aucune carte : seuls les identifiants, facettes
-et statuts nécessaires au contrôle de références sont extraits.
+#235 (alignement C1↔C0). Ne copie aucune carte : seuls les identifiants, facettes,
+conditions, natures et statuts nécessaires au contrôle de références et à la
+classification sémantique (C5 consolidation) sont extraits. Aucune facette importante
+n'est abandonnée : `facetsProposal`, `nature`, `disciplines`, conditions de périmètre,
+disciplines et notes d'archétype sont conservées telles quelles.
 
-Usage : python3 build_snapshots.py [--check]
+Usage : python3 build_snapshots.py [--check] [--verify-pins]
 """
 from __future__ import annotations
 
@@ -56,6 +59,7 @@ def build() -> dict[str, object]:
     reg = json.loads(blobs["archetypes"]["registry"])
     align = json.loads(blobs["c1"]["alignment"])
 
+    scope_nature = {x["scopeId"]: x.get("nature") for x in align.get("scopes", [])}
     c0 = {
         "kind": "c5-snapshot-c0-capacities",
         "runtimeEnabled": onto["runtime_enabled"],
@@ -66,7 +70,12 @@ def build() -> dict[str, object]:
                 "id": s["id"],
                 "capacityId": s["capacity_id"],
                 "status": s.get("status"),
+                "facets": s.get("facets") or {},
+                "conditions": {k: v for k, v in (s.get("conditions") or {}).items()
+                               if k in ("modality", "terrain", "load")},
+                "nature235": scope_nature.get(s["id"]),
                 "protocolIds": s.get("protocol_ids", []),
+                "associatedProtocolIds": s.get("associated_protocol_ids", []),
                 "definitionFr": s.get("definition_fr", ""),
             }
             for s in scopes["scopes"]
@@ -78,8 +87,10 @@ def build() -> dict[str, object]:
         "archetypes": [
             {
                 "id": a["id"],
+                "disciplines": a.get("disciplines", []),
                 "capacities": [{"capacityId": c["capacityId"], "facets": c.get("facets", {}),
-                                "role": c.get("role")} for c in a.get("capacities", [])],
+                                "role": c.get("role"), "noteFr": c.get("noteFr")}
+                               for c in a.get("capacities", [])],
                 "relatedMethodSheets": a.get("relatedMethodSheets", []),
                 "relatedEventSheets": a.get("relatedEventSheets", []),
             }
@@ -101,7 +112,11 @@ def build() -> dict[str, object]:
                 "importance": r.get("importance"),
                 "retainedCapacityId": r.get("retainedCapacityId"),
                 "retainedFacets": r.get("retainedFacets") or {},
+                "facetsProposal": r.get("facetsProposal") or {},
+                "disciplines": r.get("disciplines") or [],
                 "status": r.get("status"),
+                "nature": r.get("nature"),
+                "missingConditionOrProofFr": r.get("missingConditionOrProofFr"),
             }
             for r in align["rows"]
         ],
@@ -120,8 +135,25 @@ def build() -> dict[str, object]:
             for k, v in PINS.items()
         },
     }
-    return {"c0-capacities.json": c0, "archetypes.json": arch, "c1-rows.json": c1,
-            "PROVENANCE.json": prov}
+    data = {"c0-capacities.json": c0, "archetypes.json": arch, "c1-rows.json": c1}
+    prov["snapshotFilesSha256"] = {n: hashlib.sha256(dump(o).encode("utf-8")).hexdigest()
+                                   for n, o in data.items()}
+    data["PROVENANCE.json"] = prov
+    return data
+
+
+def verify_pins(prov: dict) -> list[str]:
+    """Recalcule le SHA-256 des objets épinglés et le compare à PROVENANCE (source modifiée ?)."""
+    errs = []
+    for k, v in PINS.items():
+        recorded = prov.get("pins", {}).get(k, {})
+        if recorded.get("sha") != v["sha"]:
+            errs.append(f"{k}: commit épinglé {recorded.get('sha')} ≠ {v['sha']}")
+        for n, path in v["files"].items():
+            actual = hashlib.sha256(git_show(v["sha"], path)).hexdigest()
+            if recorded.get("files", {}).get(path) != actual:
+                errs.append(f"{k}: {path} sha256 enregistré ≠ {actual}")
+    return errs
 
 
 def dump(obj: object) -> str:
@@ -131,7 +163,17 @@ def dump(obj: object) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="vérifie que l'instantané est à jour")
+    ap.add_argument("--verify-pins", action="store_true",
+                    help="vérifie seulement PROVENANCE.json contre les objets git épinglés")
     args = ap.parse_args()
+    if args.verify_pins:
+        errs = verify_pins(json.loads((SNAP / "PROVENANCE.json").read_text(encoding="utf-8")))
+        for e in errs:
+            print("PIN_MISMATCH", e)
+        if errs:
+            return 1
+        print("OK épingles (sources inchangées)")
+        return 0
     out = build()
     SNAP.mkdir(exist_ok=True)
     drift = []

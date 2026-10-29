@@ -1,0 +1,12 @@
+{
+  "descriptionFr": "Bloc généré édité à la main",
+  "expectCode": "E_SUMMARY_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/README.md",
+      "op": "replace_text",
+      "old": "(valeur absente",
+      "value": "(valeur estimée"
+    }
+  ]
+}

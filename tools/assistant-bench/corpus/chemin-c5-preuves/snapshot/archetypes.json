@@ -25,32 +25,39 @@
   "archetypes": [
     {
       "id": "road_5k",
+      "disciplines": [
+        "run"
+      ],
       "capacities": [
         {
           "capacityId": "energy.max_aerobic_power",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "run"
           },
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "energy.anaerobic_capacity",
           "facets": {
             "modality": "run"
           },
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.impact_tolerance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [],
@@ -58,30 +65,37 @@
     },
     {
       "id": "road_10k",
+      "disciplines": [
+        "run"
+      ],
       "capacities": [
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.threshold",
           "facets": {
             "modality": "run"
           },
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.impact_tolerance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "energy.cardiac_recovery",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -91,25 +105,31 @@
     },
     {
       "id": "road_half",
+      "disciplines": [
+        "run"
+      ],
       "capacities": [
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.threshold",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.impact_tolerance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [],
@@ -117,30 +137,37 @@
     },
     {
       "id": "road_marathon",
+      "disciplines": [
+        "run"
+      ],
       "capacities": [
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.impact_tolerance",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.threshold",
           "facets": {
             "modality": "run"
           },
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "energy.cardiac_recovery",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -152,33 +179,42 @@
     },
     {
       "id": "trail_endurance",
+      "disciplines": [
+        "trail",
+        "run"
+      ],
       "capacities": [
         {
           "capacityId": "terrain.ascent",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.eccentric_tolerance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "terrain.technical_descent",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "terrain.night",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -189,36 +225,46 @@
     },
     {
       "id": "ultra_trail_mountain",
+      "disciplines": [
+        "trail",
+        "ultra"
+      ],
       "capacities": [
         {
           "capacityId": "energy.ultra_endurance",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "terrain.ascent",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "terrain.loaded_carry_endurance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "terrain.night",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.eccentric_tolerance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "terrain.technical_descent",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -232,38 +278,48 @@
     },
     {
       "id": "hybrid_race",
+      "disciplines": [
+        "hybrid",
+        "run"
+      ],
       "capacities": [
         {
           "capacityId": "muscle.strength_endurance",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "skill.hybrid_transitions",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.grip_endurance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.grip_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.carry_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -275,37 +331,47 @@
     },
     {
       "id": "triathlon",
+      "disciplines": [
+        "swim",
+        "bike",
+        "run"
+      ],
       "capacities": [
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "swim"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "bike"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.impact_tolerance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "skill.hybrid_transitions",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": "transitions / brick"
         }
       ],
       "relatedMethodSheets": [],
@@ -313,37 +379,48 @@
     },
     {
       "id": "ironman",
+      "disciplines": [
+        "swim",
+        "bike",
+        "run",
+        "ultra"
+      ],
       "capacities": [
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "swim"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "bike"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "run"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.ultra_endurance",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.cardiac_recovery",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -356,41 +433,51 @@
     },
     {
       "id": "strength_general",
+      "disciplines": [
+        "strength"
+      ],
       "capacities": [
         {
           "capacityId": "muscle.core_stability",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.pull_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.push_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.squat_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.hinge_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.relative_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.carry_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [],
@@ -398,31 +485,39 @@
     },
     {
       "id": "rom_target",
+      "disciplines": [
+        "mobility"
+      ],
       "capacities": [
         {
           "capacityId": "mechanics.hip_mobility",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": "préciser axis=flexion|abduction|…"
         },
         {
           "capacityId": "mechanics.shoulder_mobility",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.ankle_mobility",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.thoracic_mobility",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.proprioception",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -432,21 +527,27 @@
     },
     {
       "id": "body_recomp",
+      "disciplines": [
+        "conditioning"
+      ],
       "capacities": [
         {
           "capacityId": "composition_respiration.body_composition",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.relative_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -456,26 +557,33 @@
     },
     {
       "id": "explore_discipline",
+      "disciplines": [
+        "open"
+      ],
       "capacities": [
         {
           "capacityId": "energy.aerobic_base",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.core_stability",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.balance",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.joint_stability",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [],
@@ -483,28 +591,35 @@
     },
     {
       "id": "swim_endurance",
+      "disciplines": [
+        "swim"
+      ],
       "capacities": [
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "swim"
           },
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "skill.swimming",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "mechanics.shoulder_mobility",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "composition_respiration.breath_control",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [],
@@ -512,31 +627,39 @@
     },
     {
       "id": "climbing",
+      "disciplines": [
+        "climb"
+      ],
       "capacities": [
         {
           "capacityId": "muscle.pull_strength",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.grip_endurance",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "skill.climbing",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.grip_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.core_stability",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [],
@@ -544,28 +667,35 @@
     },
     {
       "id": "rowing",
+      "disciplines": [
+        "row"
+      ],
       "capacities": [
         {
           "capacityId": "muscle.pull_strength",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {
             "modality": "row"
           },
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.hinge_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "skill.unmapped:rowing",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [],
@@ -573,21 +703,27 @@
     },
     {
       "id": "apnea_supervised",
+      "disciplines": [
+        "apnea"
+      ],
       "capacities": [
         {
           "capacityId": "composition_respiration.static_dry_apnea",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "composition_respiration.breath_control",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.cardiac_recovery",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -597,26 +733,33 @@
     },
     {
       "id": "combat_conditioning",
+      "disciplines": [
+        "combat"
+      ],
       "capacities": [
         {
           "capacityId": "muscle.strength_endurance",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.anaerobic_capacity",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "skill.combat",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "energy.cardiac_recovery",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [
@@ -626,31 +769,39 @@
     },
     {
       "id": "ski_mountaineering",
+      "disciplines": [
+        "ski"
+      ],
       "capacities": [
         {
           "capacityId": "muscle.eccentric_tolerance",
           "facets": {},
-          "role": "required"
+          "role": "required",
+          "noteFr": null
         },
         {
           "capacityId": "terrain.ascent",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "energy.aerobic_base",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "muscle.squat_strength",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         },
         {
           "capacityId": "skill.unmapped:ski_mountaineering",
           "facets": {},
-          "role": "useful"
+          "role": "useful",
+          "noteFr": null
         }
       ],
       "relatedMethodSheets": [

@@ -60,6 +60,9 @@ Rien dans ce dossier n'est qualifié : toutes les méthodes sont `NON_QUALIFIE`,
 
 ## Chiffres de défi UNKNOWN
 
+<!-- GENERE:build_summary:unknown -->
+8 chiffres UNKNOWN (valeur absente, jamais estimée) :
+
 - `diag26-checkpoint-eliminatory` (event:diagonale_des_fous_2026) — Caractère éliminatoire de chaque point
 - `diag27-all` (event:diagonale_des_fous_2026) — Édition 2027 (date, parcours, barrières)
 - `mdp27-course` (event:marathon_de_paris) — Parcours 2027
@@ -68,3 +71,4 @@ Rien dans ce dossier n'est qualifié : toutes les méthodes sont `NON_QUALIFIE`,
 - `im-generic-cutoffs` (event:ironman) — Barrières génériques IRONMAN / 70.3 applicables à toute épreuve
 - `hx-top100-threshold` (event:hyrox) — Temps seuil Top 100 (saison 26/27)
 - `hx-doubles-relay` (event:hyrox) — Charges Doubles / Relay
+<!-- /GENERE:build_summary:unknown -->

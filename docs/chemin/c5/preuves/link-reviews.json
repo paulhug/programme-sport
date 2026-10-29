@@ -1,0 +1,25 @@
+{
+  "kind": "chemin-c5-link-reviews",
+  "schemaVersion": 1,
+  "noteFr": "Examens manuels : ne peuvent que rétrograder une classe (jamais promouvoir vers CORRESPONDANCE_EXACTE). Le validateur refuse toute promotion.",
+  "reviews": [
+    {
+      "target": "c1",
+      "methodId": "method:high_expenditure_v1",
+      "capacityId": "energy.anaerobic_capacity",
+      "targetId": "c1-amb-127#0",
+      "class": "INCOMPATIBLE",
+      "reasonFr": "Justification #235 de la ligne : « Tabata : intervalles très courts libres, pas des stations hybrides. » La facette hyrox n'est pas justifiée.",
+      "sourceFr": "ALIGNMENT.json #235, ligne c1-amb-127#0"
+    },
+    {
+      "target": "scope",
+      "methodId": "method:static_dry_apnea_v1",
+      "capacityId": "composition_respiration.breath_control",
+      "targetId": "composition_respiration.breath_control:autonomous_supervised_pool",
+      "class": "INCOMPATIBLE",
+      "reasonFr": "Périmètre de pratique en piscine ; la méthode porte sur l'apnée sèche (transfert vers l'eau = HYPOTHÈSE apn-c04 ; CL-03).",
+      "sourceFr": "scopes.proposal.json #226 ; methods.json apn-c04"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Même protocole présenté comme valide sur plusieurs lignes",
+  "expectCode": "E_PROTOCOL_BLANKET",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        1,
+        "c5ProtocolIds"
+      ],
+      "value": [
+        "proto:fixture_slr"
+      ]
+    }
+  ]
+}
