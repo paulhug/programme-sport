@@ -9,7 +9,7 @@ Quels protocoles publiés de récupération de la fréquence cardiaque après ef
 
 ## Distinctions retenues
 - **Intensité préalable** : la fiabilité dépend de l'intensité (Arduini 2011 ; Bosquet 2008) ; le LSCT impose des paliers à fréquence cardiaque fixée.
-- **Posture** : la posture modifie l'HRR (Buchheit 2009) ; le LSCT impose « assis droit, sans parler ».
+- **Posture** : la posture modifie l'HRR (Buchheit 2009) ; le LSCT impose « stop pedalling, sit upright, and not speak » (Lamberts 2024).
 - **Fenêtre** : les indices à instants fixes sont plus reproductibles que les constantes de temps (Fecchio 2019) ; la définition exacte des moyennes compte (LSCT).
 - **Capteur** : un capteur optique au poignet retarde la baisse de fréquence cardiaque (Bretonneau 2024).
 - **Répétabilité** : ICC/TEM/SEM cités uniquement avec leur source et leur localisation.
@@ -151,7 +151,7 @@ Quels protocoles publiés de récupération de la fréquence cardiaque après ef
 - Équipement : non précisé dans le résumé
 - Conditions : Protocole intermittent incrémental jusqu'à épuisement
 - Rattachement proposé (non inscrit dans la matrice #236) : `energy.cardiac_recovery` facettes {"modality": "run"}
-- Limites : Incohérence d'effectif dans le résumé (20 annoncés, 8 + 13 listés); Interdit toute règle « plus rapide = mieux »
+- Limites : Incohérence d'effectif dans le résumé (20 sujets annoncés, 8 + 13 sujets listés); Interdit toute règle qui jugerait une récupération plus rapide comme meilleure
 - Inconnues : Fiabilité du protocole
 - Conditions avant tout usage dans l'application : Aucune règle d'interprétation automatique; Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.; Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée.
 
@@ -220,10 +220,10 @@ Un protocole complet et reproductible existe pour le **vélo** : l'HRR60 en fin 
 | `src:lemeur2017` | Le Meur Y, Buchheit M, Aubry A, Coutts AJ, Hausswirth C (2017). Assessing Overreaching With Heart-Rate Recovery: What Is the Minimal Exercise Intensity Required?. *Int J Sports Physiol Perform* 12(4):569-573. | Étude longitudinale (surcharge puis affûtage) — 20 triathlètes masculins expérimentés (8 témoins, 13 surcharge selon le résumé) | RESUME_PUBMED | https://pubmed.ncbi.nlm.nih.gov/27617566/<br>https://doi.org/10.1123/ijspp.2015-0675 | 2026-10-29 |
 | `src:bretonneau2024` | Bretonneau Q, Peruque-Gayou E, Wolfs E, Bosquet L (2024). Accuracy of Heart-Rate-Recovery Parameters Assessed From a Wrist-Worn Photoplethysmography Monitor (Polar Unite). *Int J Sports Physiol Perform* 19(1):13-18. | Étude d'accord capteur poignet (PPG) vs ECG 10 dérivations — 30 participants (50 % de femmes) | RESUME_PUBMED | https://pubmed.ncbi.nlm.nih.gov/37917971/<br>https://doi.org/10.1123/ijspp.2023-0120 | 2026-10-29 |
 | `src:buchheit2014` | Buchheit M (2014). Monitoring training status with HR measures: do all roads lead to Rome?. *Front Physiol* 5:73. | Revue narrative — Sans objet | RESUME_PUBMED | https://pubmed.ncbi.nlm.nih.gov/24578692/<br>https://doi.org/10.3389/fphys.2014.00073<br>https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/ | 2026-10-29 |
-| `src:daanen2012` | Daanen HA, Lamberts RP, Kallen VL, Jin A, Van Meeteren NL (2012). A systematic review on heart-rate recovery to monitor changes in training status in athletes. *Int J Sports Physiol Perform* 7(3):251-60. | Revue systématique (13 études) — Athlètes et sujets moins entraînés | RESUME_PUBMED | https://pubmed.ncbi.nlm.nih.gov/22357753/<br>https://doi.org/10.1123/ijspp.7.3.251 | 2026-10-29 |
+| `src:daanen2012` | Daanen HA, Lamberts RP, Kallen VL, Jin A, Van Meeteren NL (2012). A systematic review on heart-rate recovery to monitor changes in training status in athletes. *Int J Sports Physiol Perform* 7(3):251-60. | Revue systématique (5 études transversales et 8 études longitudinales, selon le résumé) — Athlètes et sujets moins entraînés | RESUME_PUBMED | https://pubmed.ncbi.nlm.nih.gov/22357753/<br>https://doi.org/10.1123/ijspp.7.3.251 | 2026-10-29 |
 | `srch:hrr-modalities` | PubMed (E-utilities esearch/esummary) | Sources de fiabilité trouvées pour la course sur tapis et le vélo ; aucune source ouverte pour natation, escalade, combat, hyrox ou marche lestée. | requêtes listées dans `sources.json` | — | 2026-10-29 |
 
 ## Ce qui n'a pas pu être vérifié
 - Type exact de capteur dans Bosquet 2008, Dupuy 2012, Arduini 2011 et Le Meur 2017 (résumés seulement).
 - Al Haddad 2011, Pierpont 2000 et Cole 1999 : non ouverts dans cette session, donc non cités.
-- Incohérence d'effectif dans le résumé de Le Meur 2017 (20 annoncés, 8 + 13 listés).
+- Incohérence d'effectif dans le résumé de Le Meur 2017 (20 sujets annoncés, 8 + 13 sujets listés).

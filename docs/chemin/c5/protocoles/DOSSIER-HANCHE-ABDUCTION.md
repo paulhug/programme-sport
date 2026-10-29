@@ -54,6 +54,7 @@ Quels protocoles publiés mesurent l'abduction de hanche de façon décrite et r
 
 - Sarac 2022 (PMID 34924431, DOI 10.3233/WOR-213626), Résumé PubMed, RESULTS : « The PTG demonstrated excellent inter-observer and intra-observer reliability (ICC > 0.90) for all measured hip movements. »
 - Sarac 2022 (PMID 34924431, DOI 10.3233/WOR-213626), Résumé PubMed, RESULTS : « The minimum detectable change (MDC95) was ranged from 3.29° to 5.1° for the intra-observer reliability, and from 2.55° to 3.21° for the inter-observer reliability. »
+- Sarac 2022 (PMID 34924431, DOI 10.3233/WOR-213626), Résumé PubMed, METHODS : « Two physiotherapists performed active hip flexion, abduction, internal rotation and external rotation ROM measurements of dominant legs of the participants by using PTG and UG »
 
 **`proto:hip-abd-active-danseurs`**
 
@@ -81,7 +82,7 @@ Quels protocoles publiés mesurent l'abduction de hanche de façon décrite et r
 - Équipement : goniomètre flexible à long bras; table d'examen; support lombaire standardisant la lordose (Lumbosant)
 - Conditions : Deux kinésithérapeutes expérimentés : un mesure, un assistant stabilise le bassin; Jambe controlatérale pendante hors de la table, genou fléchi ; jambe testée tendue; Mouvement lent et progressif réalisé par l'assistant ; rotation du membre évitée; Critère d'arrêt : résistance ferme perçue, début de rotation du bassin palpable, ou étirement fort mais tolérable juste avant la douleur; Repos entre essais ; essai supplémentaire si les deux essais divergent ; pas d'échauffement préalable
 - Rattachement proposé (non inscrit dans la matrice #236) : `mechanics.hip_mobility` facettes {"axis": "abduction"}
-- Limites : Population jeune, saine, récréative : généralisation non établie (limite déclarée par les auteurs); Critère d'arrêt mixte : mélange de butée mécanique perçue par l'examinateur et de tolérance du sujet (critère c) ; l'amplitude mesurée n'est donc pas une amplitude passive « pure »; Goniomètre : angle intersegmentaire, susceptible de surestimer l'amplitude vraie (voir src:nussbaumer2010); Fiabilité intra-examinateur entre sessions ; pas de donnée inter-examinateurs dans cette étude
+- Limites : Population jeune, saine, récréative : généralisation non établie (limite déclarée par les auteurs); Critère d'arrêt mixte : mélange de butée mécanique perçue par l'examinateur et de tolérance du sujet (critère c) ; l'amplitude mesurée n'est donc pas une amplitude strictement passive; Goniomètre : angle intersegmentaire, susceptible de surestimer l'amplitude vraie (voir src:nussbaumer2010); Fiabilité intra-examinateur entre sessions ; pas de donnée inter-examinateurs dans cette étude
 - Inconnues : Fiabilité inter-examinateurs; Fiabilité en auto-mesure sans assistant; Lien avec la performance de grand écart facial
 - Conditions avant tout usage dans l'application : Décision de Claude sur le périmètre (amplitude passive mesurée par un tiers); Examinateur et assistant formés, même examinateur entre sessions; Aucune conversion de l'erreur de mesure en seuil de progression; Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée.
 
@@ -216,7 +217,7 @@ Par dimension :
 La ligne `c5m-02` dispose désormais de protocoles d'abduction **passive** décrits et reproductibles dans une population de sportifs récréatifs jeunes, avec erreur de mesure documentée, ce qui réduit GAP-HIP sans le résoudre : le choix du protocole, la position (hanche en extension ou fléchie) et le recours obligatoire à un examinateur et un assistant restent à décider. L'amplitude active n'a qu'une étude de fiabilité (résumé seulement). La tolérance et la performance de grand écart facial restent sans protocole. Les valeurs de SEM/MDC sont des erreurs de mesure, jamais des objectifs ou des seuils de progression.
 
 ## Décisions laissées à Claude
-- **C5P-D-01** : retenir ou non PHA (hanche en extension) et/ou PHA 90° (hanche fléchie) comme protocole(s) candidat(s) de `c5m-02`, avec le périmètre « amplitude passive mesurée par examinateur », et décider du sort de l'amplitude active et de l'auto-mesure (aujourd'hui sans preuve).
+- **C5P-D-01** : retenir ou non PHA (hanche en extension) et/ou PHA 90° (hanche fléchie) comme protocole(s) candidat(s) de `c5m-02`, avec un périmètre limité à l'amplitude passive mesurée par un examinateur, et décider du sort de l'amplitude active et de l'auto-mesure (aujourd'hui sans preuve).
 - **C5P-D-02** : traiter la performance de grand écart facial comme dimension distincte (hors capacité d'amplitude), la laisser ouverte ou la retirer du périmètre.
 - Rappel : la décision existante C5-D-04 (P-13, CL-01) reste celle de Claude ; ce dossier ne la tranche pas.
 

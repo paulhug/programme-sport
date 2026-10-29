@@ -35,7 +35,30 @@
       ],
       "noteFr": "Aucun DOI listé par PubMed. Ambiguïté de nommage : « knee flexed over the edge of the plinth » désigne la jambe controlatérale ; la jambe testée est en extension (légende de la figure 1). Le texte écrit une fois « PHE 90° » pour l'inclinomètre, probablement une coquille pour PHA 90° (non tranché).",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "4 sessions",
+          "citation": "performed the PHA and PHA90° on four different occasions"
+        },
+        {
+          "texte": "50 sportifs",
+          "citation": "Fifty healthy recreational athletes"
+        },
+        {
+          "texte": "25 hommes",
+          "citation": "A convenience sample of 25 male"
+        },
+        {
+          "texte": "25 femmes",
+          "citation": "and 25 female"
+        },
+        {
+          "texte": "90°",
+          "citation": "the passive hip abduction test at 90° of hip flexion",
+          "indicateur": "HIP_ABD"
+        }
+      ]
     },
     {
       "id": "src:nussbaumer2010",
@@ -66,7 +89,17 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "15 patients",
+          "citation": "A total of 15 patients"
+        },
+        {
+          "texte": "15 témoins",
+          "citation": "15 sex- and age-matched healthy controls"
+        }
+      ]
     },
     {
       "id": "src:prather2010",
@@ -97,7 +130,21 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "28 adultes",
+          "citation": "Twenty-eight asymptomatic adults"
+        },
+        {
+          "texte": "18 ans",
+          "citation": "range, 18-51 years"
+        },
+        {
+          "texte": "51 ans",
+          "citation": "range, 18-51 years"
+        }
+      ]
     },
     {
       "id": "src:sarac2022",
@@ -128,7 +175,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "34 participants",
+          "citation": "Thirty-four healthy young participants"
+        }
+      ]
     },
     {
       "id": "src:weppler2010",
@@ -190,7 +243,21 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 danseurs",
+          "citation": "10 non professional ballet dancers"
+        },
+        {
+          "texte": "16 ans",
+          "citation": "(16-23 years old)"
+        },
+        {
+          "texte": "23 ans",
+          "citation": "(16-23 years old)"
+        }
+      ]
     },
     {
       "id": "src:steinberg2006",
@@ -221,7 +288,29 @@
       ],
       "noteFr": "La conclusion de l'article contient une recommandation d'entraînement ; elle n'est PAS reprise.",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "niveau de preuve 3",
+          "citation": "Level of evidence, 3"
+        },
+        {
+          "texte": "1320 danseuses",
+          "citation": "1320 female dancers"
+        },
+        {
+          "texte": "226 non-danseuses",
+          "citation": "226 nondancers"
+        },
+        {
+          "texte": "8 ans",
+          "citation": "aged 8 to 16 years, who participated"
+        },
+        {
+          "texte": "16 ans",
+          "citation": "aged 8 to 16 years, who participated"
+        }
+      ]
     },
     {
       "id": "src:greenspan2024",
@@ -254,7 +343,33 @@
       ],
       "noteFr": "Le mode opératoire du test « straddle flexibility » n'a pas été localisé dans le texte HTML consulté (annexes non lues).",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "niveau de preuve 3",
+          "citation": "LEVEL OF EVIDENCE: 3"
+        },
+        {
+          "texte": "201 artistes",
+          "citation": "Circus artists (n=201"
+        },
+        {
+          "texte": "13 ans",
+          "citation": "ages 13-69y"
+        },
+        {
+          "texte": "69 ans",
+          "citation": "ages 13-69y"
+        },
+        {
+          "texte": "172 femmes",
+          "citation": "172 females ASAB"
+        },
+        {
+          "texte": "29 hommes",
+          "citation": "29 males ASAB"
+        }
+      ]
     },
     {
       "id": "src:cejudo2022",
@@ -316,7 +431,13 @@
       ],
       "noteFr": "NON RETENU comme protocole : le résumé ne précise pas si l'abduction fait partie des sept mouvements (détail non vérifié).",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "20 hommes",
+          "citation": "in 20 males on two separate occasions"
+        }
+      ]
     },
     {
       "id": "src:minetti2002",
@@ -347,7 +468,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 coureurs",
+          "citation": "measured on 10 runners"
+        }
+      ]
     },
     {
       "id": "src:giovanelli2016",
@@ -378,7 +505,21 @@
       ],
       "noteFr": "",
       "crossRef236": "ref:giovanelli2016",
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "15 coureurs",
+          "citation": "Fifteen runners (10 male, 5 female"
+        },
+        {
+          "texte": "10 hommes",
+          "citation": "Fifteen runners (10 male, 5 female"
+        },
+        {
+          "texte": "5 femmes",
+          "citation": "Fifteen runners (10 male, 5 female"
+        }
+      ]
     },
     {
       "id": "src:delucas2022",
@@ -409,7 +550,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "20 coureurs",
+          "citation": "Twenty endurance-trained trail runners"
+        }
+      ]
     },
     {
       "id": "src:doucende2022",
@@ -441,7 +588,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "20 coureurs",
+          "citation": "Twenty trail runner specialists"
+        }
+      ]
     },
     {
       "id": "src:scheer2018",
@@ -472,7 +625,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "13 coureurs",
+          "citation": "thirteen highly trained trail runners"
+        }
+      ]
     },
     {
       "id": "src:dewaal2026",
@@ -503,7 +662,17 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "7 jours",
+          "citation": "separated by 7 days each"
+        },
+        {
+          "texte": "23 coureurs",
+          "citation": "Twenty-three male ultra-trail runners"
+        }
+      ]
     },
     {
       "id": "src:ferley2015",
@@ -534,7 +703,13 @@
       ],
       "noteFr": "Le titre parle de prescription d'entraînement ; aucune prescription n'est reprise.",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "12 coureurs",
+          "citation": "Twelve moderately trained distance runners"
+        }
+      ]
     },
     {
       "id": "src:schoffl2021",
@@ -566,7 +741,21 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "1 %",
+          "citation": "a treadmill test with 1% inclination"
+        },
+        {
+          "texte": "10 coureurs",
+          "citation": "Ten male endurance road runners"
+        },
+        {
+          "texte": "10 coureurs",
+          "citation": "ten male trail runners"
+        }
+      ]
     },
     {
       "id": "src:giovanelli2022",
@@ -597,7 +786,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "15 participants",
+          "citation": "of the 15 participants"
+        }
+      ]
     },
     {
       "id": "src:jeker2020",
@@ -628,7 +823,17 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "27 coureurs",
+          "citation": "27 runners were measured"
+        },
+        {
+          "texte": "220 km",
+          "citation": "a 220 km course"
+        }
+      ]
     },
     {
       "id": "src:berzosa2021",
@@ -660,7 +865,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 coureurs",
+          "citation": "Ten male experienced runners"
+        }
+      ]
     },
     {
       "id": "src:menz2021",
@@ -692,7 +903,21 @@
       ],
       "noteFr": "Volume et pagination tirés de la notice PubMed (non revérifiés sur l'éditeur).",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "18 ski-alpinistes",
+          "citation": "Eighteen (eleven males, seven females) ski mountaineers"
+        },
+        {
+          "texte": "11 hommes",
+          "citation": "eleven males"
+        },
+        {
+          "texte": "7 femmes",
+          "citation": "seven females"
+        }
+      ]
     },
     {
       "id": "src:millet2025",
@@ -723,7 +948,13 @@
       ],
       "noteFr": "Contexte uniquement (pas un protocole de mesure).",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 ans",
+          "citation": "over 10 years (2013-2022)"
+        }
+      ]
     },
     {
       "id": "src:fecchio2019",
@@ -754,7 +985,17 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "15 études",
+          "citation": "15 studies were retained"
+        },
+        {
+          "texte": "24 conditions",
+          "citation": "24 experimental conditions"
+        }
+      ]
     },
     {
       "id": "src:bosquet2008",
@@ -785,7 +1026,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "30 sujets",
+          "citation": "Thirty healthy subjects"
+        }
+      ]
     },
     {
       "id": "src:dupuy2012",
@@ -816,7 +1063,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "30 hommes",
+          "citation": "We studied 30 healthy men"
+        }
+      ]
     },
     {
       "id": "src:arduini2011",
@@ -847,7 +1100,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "21 personnes",
+          "citation": "Twenty-one healthy individuals"
+        }
+      ]
     },
     {
       "id": "src:lamberts2011",
@@ -878,7 +1137,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "17 cyclistes",
+          "citation": "Seventeen well-trained competitive male"
+        }
+      ]
     },
     {
       "id": "src:lamberts2024",
@@ -911,7 +1176,26 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "14 cyclistes",
+          "citation": "Fourteen male cyclists"
+        },
+        {
+          "texte": "50 hommes",
+          "citation": "fifty male and twenty female cyclists"
+        },
+        {
+          "texte": "20 femmes",
+          "citation": "fifty male and twenty female cyclists"
+        },
+        {
+          "texte": "60 s",
+          "citation": "which was similar to HRR 60 s",
+          "indicateur": "HRR"
+        }
+      ]
     },
     {
       "id": "src:buchheit2009",
@@ -942,7 +1226,13 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "11 sujets",
+          "citation": "eleven moderately trained subjects"
+        }
+      ]
     },
     {
       "id": "src:lemeur2017",
@@ -973,7 +1263,21 @@
       ],
       "noteFr": "Le résumé annonce 20 sujets mais 8 + 13 = 21 ; incohérence non résolue.",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "20 sujets",
+          "citation": "in 20 experienced male triathletes"
+        },
+        {
+          "texte": "8 sujets",
+          "citation": "(8 control subjects"
+        },
+        {
+          "texte": "13 sujets",
+          "citation": "13 overload subjects"
+        }
+      ]
     },
     {
       "id": "src:bretonneau2024",
@@ -1004,7 +1308,21 @@
       ],
       "noteFr": "",
       "crossRef236": null,
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 dérivations",
+          "citation": "a 10-lead electrocardiogram"
+        },
+        {
+          "texte": "30 participants",
+          "citation": "Thirty participants (50% female)"
+        },
+        {
+          "texte": "50 %",
+          "citation": "Thirty participants (50% female)"
+        }
+      ]
     },
     {
       "id": "src:buchheit2014",
@@ -1060,14 +1378,24 @@
       "evidenceFiles": [
         "abstracts/22357753.txt"
       ],
-      "natureEtude": "Revue systématique (13 études)",
+      "natureEtude": "Revue systématique (5 études transversales et 8 études longitudinales, selon le résumé)",
       "population": "Athlètes et sujets moins entraînés",
       "rows": [
         "c5m-08"
       ],
       "noteFr": "Contexte : facteurs de confusion.",
       "crossRef236": "ref:daanen2012",
-      "verificationStatus": "VERIFIE"
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "5 études",
+          "citation": "Five cross-sectional studies"
+        },
+        {
+          "texte": "8 études",
+          "citation": "8 studies investigating changes over time"
+        }
+      ]
     },
     {
       "id": "srch:hip-split",

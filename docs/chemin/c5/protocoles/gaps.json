@@ -24,7 +24,19 @@
         "proto:hip-abd-passive-goniometre-ets"
       ],
       "justificationFr": "Deux protocoles reproductibles décrits (Cejudo 2015) et une fiabilité test-retest (Nussbaumer 2010), mais dans des populations restreintes, avec examinateur et assistant ; choix du protocole et du périmètre en attente de Claude.",
-      "decisionClaude": "C5P-D-01"
+      "decisionClaude": "C5P-D-01",
+      "statutInitial": "réduite",
+      "natureLacune": "PROTOCOLE",
+      "sourcesInitiales": [
+        "src:cejudo2015",
+        "src:nussbaumer2010"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HIP_ABD",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée décrivant un protocole d'abduction passive avec une fiabilité attribuée à l'abduction, dans une population plus large, et une décision de Claude sur le périmètre."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HIP-02",
@@ -35,7 +47,18 @@
         "proto:hip-abd-passive-inter-examinateurs"
       ],
       "justificationFr": "Abduction en décubitus dorsal parmi les moins fiables entre examinateurs (Prather 2010) ; aucune source ouverte ne lève ce point.",
-      "decisionClaude": null
+      "decisionClaude": null,
+      "statutInitial": "bloquante",
+      "natureLacune": "FIABILITE",
+      "sourcesInitiales": [
+        "src:prather2010"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HIP_ABD",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée rapportant une fiabilité inter-examinateurs attribuée explicitement à l'abduction de hanche."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HIP-03",
@@ -47,7 +70,19 @@
         "proto:hip-abd-active-danseurs"
       ],
       "justificationFr": "Une étude de fiabilité (Sarac 2022, résumé seulement, conditions non lues) ; preuve limitée.",
-      "decisionClaude": "C5P-D-01"
+      "decisionClaude": "C5P-D-01",
+      "statutInitial": "réduite",
+      "natureLacune": "FIABILITE",
+      "sourcesInitiales": [
+        "src:sarac2022",
+        "src:valenti2011"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HIP_ABD",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée, conditions de mesure lues, rapportant une fiabilité attribuée à l'abduction active."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HIP-04",
@@ -58,7 +93,20 @@
         "proto:hip-tolerance-etirement"
       ],
       "justificationFr": "Cadre conceptuel seulement (Weppler 2010) ; aucun protocole ouvert.",
-      "decisionClaude": null
+      "decisionClaude": null,
+      "statutInitial": "bloquante",
+      "natureLacune": "PROTOCOLE",
+      "sourcesInitiales": [
+        "src:cejudo2015",
+        "src:weppler2010",
+        "srch:hip-split"
+      ],
+      "critereResolution": {
+        "indicateurVise": "TOLERANCE",
+        "exigeFiabilite": false,
+        "descriptionFr": "Une source supplémentaire vérifiée décrivant un protocole de mesure de la tolérance à l'étirement des adducteurs."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HIP-05",
@@ -70,7 +118,19 @@
         "proto:hip-grand-ecart-facial-performance"
       ],
       "justificationFr": "Seul test proche explicitement non validé (Greenspan 2024) ; aucune étude de fiabilité trouvée.",
-      "decisionClaude": "C5P-D-02"
+      "decisionClaude": "C5P-D-02",
+      "statutInitial": "bloquante",
+      "natureLacune": "PROTOCOLE",
+      "sourcesInitiales": [
+        "src:greenspan2024",
+        "srch:hip-split"
+      ],
+      "critereResolution": {
+        "indicateurVise": "SPLIT",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée décrivant un test de grand écart facial avec une fiabilité publiée, puis la décision C5P-D-02."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HIP-06",
@@ -82,7 +142,19 @@
         "proto:hip-abd-active-smartphone"
       ],
       "justificationFr": "Tous les protocoles ouverts reposent sur un ou deux examinateurs.",
-      "decisionClaude": "C5P-D-01"
+      "decisionClaude": "C5P-D-01",
+      "statutInitial": "bloquante",
+      "natureLacune": "POPULATION",
+      "sourcesInitiales": [
+        "src:cejudo2015",
+        "src:sarac2022"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HIP_ABD",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée rapportant la fiabilité d'une auto-mesure de l'abduction sans examinateur."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-ASC-01",
@@ -98,7 +170,23 @@
         "proto:asc-skimo-vo2max"
       ],
       "justificationFr": "Plusieurs tests incrémentaux en pente étudiés (validité) ; seul un test sous-maximal a une reproductibilité publiée (De Waal 2026) et il mesure une réponse physiologique, pas une capacité maximale.",
-      "decisionClaude": "C5P-D-03"
+      "decisionClaude": "C5P-D-03",
+      "statutInitial": "réduite",
+      "natureLacune": "FIABILITE",
+      "sourcesInitiales": [
+        "src:delucas2022",
+        "src:dewaal2026",
+        "src:doucende2022",
+        "src:ferley2015",
+        "src:menz2021",
+        "src:scheer2018"
+      ],
+      "critereResolution": {
+        "indicateurVise": "ASCENT",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée rapportant la reproductibilité d'un test de montée qui mesure une aptitude maximale, et la décision de Claude."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-ASC-02",
@@ -111,7 +199,20 @@
         "proto:asc-test-terrain-fiable"
       ],
       "justificationFr": "Tests de terrain décrits sans statistique de reproductibilité ; aucune source de fiabilité trouvée.",
-      "decisionClaude": null
+      "decisionClaude": null,
+      "statutInitial": "bloquante",
+      "natureLacune": "FIABILITE",
+      "sourcesInitiales": [
+        "src:giovanelli2022",
+        "src:schoffl2021",
+        "srch:ascent-field"
+      ],
+      "critereResolution": {
+        "indicateurVise": "ASCENT",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée rapportant la reproductibilité d'un test de terrain en montée."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-ASC-03",
@@ -123,7 +224,19 @@
         "proto:asc-skimo-vo2max"
       ],
       "justificationFr": "Course, marche, marche avec bâtons et ski-alpinisme sont des modalités distinctes ; la facette n'est pas créée (décision de Claude).",
-      "decisionClaude": "CL-05"
+      "decisionClaude": "CL-05",
+      "statutInitial": "bloquante",
+      "natureLacune": "DECISION",
+      "sourcesInitiales": [
+        "src:giovanelli2022",
+        "src:menz2021"
+      ],
+      "critereResolution": {
+        "indicateurVise": null,
+        "exigeFiabilite": false,
+        "descriptionFr": "Décision CL-05 de Claude ; aucune source ne peut la remplacer."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-ASC-04",
@@ -136,7 +249,20 @@
         "proto:asc-vitesse-verticale-course"
       ],
       "justificationFr": "Distinction documentée par les sources (laboratoire vs observation en course) ; reste à acter par Claude quelle grandeur la capacité désigne.",
-      "decisionClaude": "C5P-D-03"
+      "decisionClaude": "C5P-D-03",
+      "statutInitial": "réduite",
+      "natureLacune": "DECISION",
+      "sourcesInitiales": [
+        "src:giovanelli2016",
+        "src:jeker2020",
+        "src:minetti2002"
+      ],
+      "critereResolution": {
+        "indicateurVise": null,
+        "exigeFiabilite": false,
+        "descriptionFr": "Décision de Claude sur la grandeur retenue ; aucune source ne peut la remplacer."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-ASC-05",
@@ -147,7 +273,18 @@
         "proto:asc-escaliers"
       ],
       "justificationFr": "Aucune source pertinente ouverte.",
-      "decisionClaude": null
+      "decisionClaude": null,
+      "statutInitial": "bloquante",
+      "natureLacune": "PROTOCOLE",
+      "sourcesInitiales": [
+        "srch:ascent-field"
+      ],
+      "critereResolution": {
+        "indicateurVise": "STAIRS",
+        "exigeFiabilite": false,
+        "descriptionFr": "Une source supplémentaire vérifiée décrivant un protocole de montée d'escaliers pertinent."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HRR-01",
@@ -161,7 +298,22 @@
         "proto:hrr-lsct"
       ],
       "justificationFr": "Indices à instants fixes reproductibles (revue Fecchio 2019) ; reste à fixer une fenêtre unique.",
-      "decisionClaude": "C5P-D-04"
+      "decisionClaude": "C5P-D-04",
+      "statutInitial": "réduite",
+      "natureLacune": "PROTOCOLE",
+      "sourcesInitiales": [
+        "src:arduini2011",
+        "src:dupuy2012",
+        "src:fecchio2019",
+        "src:lamberts2011",
+        "src:lamberts2024"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HRR",
+        "exigeFiabilite": false,
+        "descriptionFr": "Une décision de Claude sur une fenêtre unique, appuyée sur une source vérifiée qui compare les fenêtres de mesure de la récupération cardiaque."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HRR-02",
@@ -174,7 +326,21 @@
         "proto:hrr-lsct"
       ],
       "justificationFr": "Effet de l'intensité sur la fiabilité documenté ; le LSCT impose des paliers à fréquence cardiaque fixée.",
-      "decisionClaude": "C5P-D-04"
+      "decisionClaude": "C5P-D-04",
+      "statutInitial": "réduite",
+      "natureLacune": "PROTOCOLE",
+      "sourcesInitiales": [
+        "src:arduini2011",
+        "src:bosquet2008",
+        "src:lamberts2011",
+        "src:lamberts2024"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HRR",
+        "exigeFiabilite": false,
+        "descriptionFr": "Une décision de Claude sur l'intensité préalable, appuyée sur une source vérifiée qui la standardise."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HRR-03",
@@ -186,7 +352,20 @@
         "proto:hrr-lsct"
       ],
       "justificationFr": "Effet de posture démontré (Buchheit 2009) ; posture assise droite dans le LSCT ; pas de fiabilité comparée par posture.",
-      "decisionClaude": "C5P-D-04"
+      "decisionClaude": "C5P-D-04",
+      "statutInitial": "réduite",
+      "natureLacune": "POSTURE",
+      "sourcesInitiales": [
+        "src:buchheit2009",
+        "src:lamberts2011",
+        "src:lamberts2024"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HRR",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée rapportant une fiabilité de la récupération cardiaque par posture."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HRR-04",
@@ -197,7 +376,18 @@
         "proto:hrr-capteur-ppg"
       ],
       "justificationFr": "Décalage du capteur optique au poignet documenté ; ceinture thoracique non comparée dans les sources ouvertes.",
-      "decisionClaude": "C5P-D-04"
+      "decisionClaude": "C5P-D-04",
+      "statutInitial": "réduite",
+      "natureLacune": "CAPTEUR",
+      "sourcesInitiales": [
+        "src:bretonneau2024"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HRR",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée comparant les capteurs pour la récupération cardiaque, avec reproductibilité."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HRR-05",
@@ -208,7 +398,18 @@
         "proto:hrr-autres-modalites"
       ],
       "justificationFr": "Aucune source ouverte.",
-      "decisionClaude": null
+      "decisionClaude": null,
+      "statutInitial": "bloquante",
+      "natureLacune": "MODALITE",
+      "sourcesInitiales": [
+        "srch:hrr-modalities"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HRR",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée rapportant la fiabilité de la récupération cardiaque dans une autre modalité que la course et le vélo."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HRR-06",
@@ -219,7 +420,18 @@
         "proto:hrr-intensite-surmenage"
       ],
       "justificationFr": "Une HRR plus rapide ne prédit pas systématiquement une meilleure performance (Le Meur 2017) : aucune règle d'interprétation automatique possible.",
-      "decisionClaude": null
+      "decisionClaude": null,
+      "statutInitial": "bloquante",
+      "natureLacune": "INTERPRETATION",
+      "sourcesInitiales": [
+        "src:lemeur2017"
+      ],
+      "critereResolution": {
+        "indicateurVise": null,
+        "exigeFiabilite": false,
+        "descriptionFr": "Arbitrage de Claude ; aucune source ne peut fonder une règle d'interprétation automatique."
+      },
+      "resolution": null
     },
     {
       "id": "GAP-P-HRR-07",
@@ -231,7 +443,20 @@
         "proto:hrr-lsct"
       ],
       "justificationFr": "Fiabilité établie surtout chez des hommes ; l'étude mixte ouverte (Bretonneau 2024) porte sur l'accord capteur, pas la fiabilité.",
-      "decisionClaude": null
+      "decisionClaude": null,
+      "statutInitial": "bloquante",
+      "natureLacune": "POPULATION",
+      "sourcesInitiales": [
+        "src:fecchio2019",
+        "src:lamberts2011",
+        "src:lamberts2024"
+      ],
+      "critereResolution": {
+        "indicateurVise": "HRR",
+        "exigeFiabilite": true,
+        "descriptionFr": "Une source supplémentaire vérifiée rapportant la fiabilité de la récupération cardiaque chez des femmes."
+      },
+      "resolution": null
     }
   ],
   "conclusions": [

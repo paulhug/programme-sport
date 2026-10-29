@@ -69,5 +69,83 @@ class Cli(unittest.TestCase):
         r = subprocess.run([sys.executable, os.path.join(HERE, 'validate_protocoles.py')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+# ---------------------------------------------------------------- défauts A, B, C (PR #238, correction)
+import defauts as D
+import provenance as PV
+
+class DefautsABC(unittest.TestCase):
+    """Contre-exemples des trois défauts : chaque falsification doit être refusée avec le code attendu,
+    chaque témoin positif doit passer sans erreur."""
+
+def make_def(c):
+    def t(self):
+        errors = D.run_case(c, V.validate, DOC, EV, MATRIX, BIND, new=True)
+        codes = {e.split(':')[0] for e in errors}
+        if c[4]:
+            for k in c[4]:
+                self.assertIn(k, codes, f"{c[0]} : {errors}")
+        else:
+            self.assertEqual(errors, [], f"{c[0]} : {errors}")
+    return t
+for c in D.CASES:
+    setattr(DefautsABC, f'test_{c[0].lower()}_{"positif" if not c[4] else "_".join(k.lower() for k in c[4])}', make_def(c))
+
+class Preuves(unittest.TestCase):
+    def test_lsct_hrr60_conserve(self):
+        S = {s['id']: s for s in jload(os.path.join(DOC, 'sources.json'))['sources']}
+        ctx = V.Ctx(S, EV)
+        p = [x for x in jload(os.path.join(DOC, 'protocols.json'))['protocols'] if x['id'] == D.LSCT][0]
+        self.assertEqual(p['status'], 'PROTOCOLE_REPRODUCTIBLE')
+        self.assertIn(D.HRR_QUOTE, [q['text'] for q in p['fiabilite']['quotes']])
+        ev = ctx.evidence('src:lamberts2024')
+        att = PV.reliability_attributions(ev, PV.locate(ev, D.HRR_QUOTE))
+        self.assertTrue(att and all(f == 'HRR' for _, f, _ in att), att)
+        att_hrv = PV.reliability_attributions(ev, PV.locate(ev, D.HRV_FRAGMENT))
+        self.assertTrue(att_hrv and all(f == 'HRV' for _, f, _ in att_hrv), att_hrv)
+
+    def test_unites_distinctes(self):
+        k = lambda t: [(q['value'], q['unit'], q['stat']) for q in PV.quantities(t)]
+        self.assertEqual(k('+25%'), [('25', '%', None)])
+        self.assertEqual(k('25 kg'), [('25', 'kg', None)])
+        self.assertNotEqual(k('PHA 90°'), k('90 s'))
+        self.assertEqual(k('ICC = 0.97'), [('0.97', None, 'ICC')])
+        self.assertEqual(k('TEM% = 4.3%'), [('4.3', '%', 'TEM')])
+
+    def test_integrite_reelle(self):
+        errs = []
+        S = {s['id']: s for s in jload(os.path.join(DOC, 'sources.json'))['sources']}
+        V.check_integrity(DOC, EV, ROOT, S, lambda c, m: errs.append(c))
+        self.assertEqual(errs, [])
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'build_sha256sums.py'), '--check'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_references_reelles(self):
+        S = {s['id']: s for s in jload(os.path.join(DOC, 'sources.json'))['sources']}
+        errs = []
+        V.check_references(V.Ctx(S, EV), lambda c, m: errs.append(f'{c}: {m}'))
+        self.assertEqual(errs, [])
+
+    def test_lacunes_non_resolues(self):
+        g = jload(os.path.join(DOC, 'gaps.json'))['gaps']
+        self.assertEqual(len(g), 18)
+        for x in g:
+            self.assertEqual(x['statut'], x['statutInitial'], x['id'])
+            self.assertIsNone(x['resolution'], x['id'])
+
+    def test_comptes(self):
+        _, st = V.validate(DOC, EV, MATRIX, BIND, check_hashes=False)
+        self.assertEqual((st['sources'], st['articles'], st['recherches'], st['protocols'], st['gaps']), (37, 34, 3, 33, 18))
+        self.assertEqual(st['gapCounts'], {'résolue': 0, 'réduite': 8, 'bloquante': 10})
+
+    def test_cli_reference(self):
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'validate_protocoles.py'), '--reference', D_REF], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_rapport_a_jour(self):
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'reproduire_defauts.py'), '--check'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+D_REF = '613e3c25a8381641bd2d6b1ab91173dfb33c83cf'
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

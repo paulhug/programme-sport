@@ -25,6 +25,31 @@ Total : 0 résolue(s), 8 réduite(s), 10 bloquante(s).
 | GAP-P-HRR-06 | Interprétation (sens d'une variation) | bloquante | `proto:hrr-intensite-surmenage` | Une HRR plus rapide ne prédit pas systématiquement une meilleure performance (Le Meur 2017) : aucune règle d'interprétation automatique possible. | — |
 | GAP-P-HRR-07 | Fiabilité chez les femmes | bloquante | `proto:hrr-indices-revue`, `proto:hrr-lsct` | Fiabilité établie surtout chez des hommes ; l'étude mixte ouverte (Bretonneau 2024) porte sur l'accord capteur, pas la fiabilité. | — |
 
+## Règle de résolution vérifiable
+
+Une lacune ne peut quitter son statut initial (`statutInitial`, figé dans `gaps.json`) que si `resolution` apporte : (1) au moins une preuve identifiée `{sourceId, citation}` tirée d'un article vérifié du registre, **absent de `sourcesInitiales`**, et citée littéralement dans la preuve archivée ; (2) `repondA` identique à la question initiale (`sujetFr`) et une citation qui porte sur la grandeur visée, avec une fiabilité rattachée à cette grandeur si `exigeFiabilite` ; (3) pour le statut résolue, `arbitrageRestant` à false, aucune décision de Claude en attente et une nature autre que DECISION ou INTERPRETATION. Le validateur compare aussi `gaps.json` à une référence git (`--reference`) : toute promotion sans preuve est refusée, même si ce tableau et le total sont mis à jour de façon cohérente. Aucune des lacunes n'a de résolution à ce jour.
+
+| Lacune | Statut initial | Nature | Grandeur visée | Fiabilité exigée | Critère de résolution |
+|---|---|---|---|---|---|
+| GAP-P-HIP-01 | réduite | PROTOCOLE | HIP_ABD | oui | Une source supplémentaire vérifiée décrivant un protocole d'abduction passive avec une fiabilité attribuée à l'abduction, dans une population plus large, et une décision de Claude sur le périmètre. |
+| GAP-P-HIP-02 | bloquante | FIABILITE | HIP_ABD | oui | Une source supplémentaire vérifiée rapportant une fiabilité inter-examinateurs attribuée explicitement à l'abduction de hanche. |
+| GAP-P-HIP-03 | réduite | FIABILITE | HIP_ABD | oui | Une source supplémentaire vérifiée, conditions de mesure lues, rapportant une fiabilité attribuée à l'abduction active. |
+| GAP-P-HIP-04 | bloquante | PROTOCOLE | TOLERANCE | non | Une source supplémentaire vérifiée décrivant un protocole de mesure de la tolérance à l'étirement des adducteurs. |
+| GAP-P-HIP-05 | bloquante | PROTOCOLE | SPLIT | oui | Une source supplémentaire vérifiée décrivant un test de grand écart facial avec une fiabilité publiée, puis la décision C5P-D-02. |
+| GAP-P-HIP-06 | bloquante | POPULATION | HIP_ABD | oui | Une source supplémentaire vérifiée rapportant la fiabilité d'une auto-mesure de l'abduction sans examinateur. |
+| GAP-P-ASC-01 | réduite | FIABILITE | ASCENT | oui | Une source supplémentaire vérifiée rapportant la reproductibilité d'un test de montée qui mesure une aptitude maximale, et la décision de Claude. |
+| GAP-P-ASC-02 | bloquante | FIABILITE | ASCENT | oui | Une source supplémentaire vérifiée rapportant la reproductibilité d'un test de terrain en montée. |
+| GAP-P-ASC-03 | bloquante | DECISION | — | non | Décision CL-05 de Claude ; aucune source ne peut la remplacer. |
+| GAP-P-ASC-04 | réduite | DECISION | — | non | Décision de Claude sur la grandeur retenue ; aucune source ne peut la remplacer. |
+| GAP-P-ASC-05 | bloquante | PROTOCOLE | STAIRS | non | Une source supplémentaire vérifiée décrivant un protocole de montée d'escaliers pertinent. |
+| GAP-P-HRR-01 | réduite | PROTOCOLE | HRR | non | Une décision de Claude sur une fenêtre unique, appuyée sur une source vérifiée qui compare les fenêtres de mesure de la récupération cardiaque. |
+| GAP-P-HRR-02 | réduite | PROTOCOLE | HRR | non | Une décision de Claude sur l'intensité préalable, appuyée sur une source vérifiée qui la standardise. |
+| GAP-P-HRR-03 | réduite | POSTURE | HRR | oui | Une source supplémentaire vérifiée rapportant une fiabilité de la récupération cardiaque par posture. |
+| GAP-P-HRR-04 | réduite | CAPTEUR | HRR | oui | Une source supplémentaire vérifiée comparant les capteurs pour la récupération cardiaque, avec reproductibilité. |
+| GAP-P-HRR-05 | bloquante | MODALITE | HRR | oui | Une source supplémentaire vérifiée rapportant la fiabilité de la récupération cardiaque dans une autre modalité que la course et le vélo. |
+| GAP-P-HRR-06 | bloquante | INTERPRETATION | — | non | Arbitrage de Claude ; aucune source ne peut fonder une règle d'interprétation automatique. |
+| GAP-P-HRR-07 | bloquante | POPULATION | HRR | oui | Une source supplémentaire vérifiée rapportant la fiabilité de la récupération cardiaque chez des femmes. |
+
 ## Conclusions par capacité
 
 | Ligne | Capacité | Conclusion | Périmètre |

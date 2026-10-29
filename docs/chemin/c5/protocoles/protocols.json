@@ -62,11 +62,12 @@
             "locator": "Texte intégral PMC, Discussion (limites)",
             "text": "The age distribution of participants was relatively narrow, and the generalizability to the broader population could not be ascertained."
           }
-        ]
+        ],
+        "indicateurVise": "HIP_ABD"
       },
       "limites": [
         "Population jeune, saine, récréative : généralisation non établie (limite déclarée par les auteurs)",
-        "Critère d'arrêt mixte : mélange de butée mécanique perçue par l'examinateur et de tolérance du sujet (critère c) ; l'amplitude mesurée n'est donc pas une amplitude passive « pure »",
+        "Critère d'arrêt mixte : mélange de butée mécanique perçue par l'examinateur et de tolérance du sujet (critère c) ; l'amplitude mesurée n'est donc pas une amplitude strictement passive",
         "Goniomètre : angle intersegmentaire, susceptible de surestimer l'amplitude vraie (voir src:nussbaumer2010)",
         "Fiabilité intra-examinateur entre sessions ; pas de donnée inter-examinateurs dans cette étude"
       ],
@@ -81,7 +82,8 @@
         "Aucune conversion de l'erreur de mesure en seuil de progression",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-abd-pha90-inclinometre",
@@ -129,7 +131,8 @@
             "locator": "Texte intégral PMC, légende figure 2 (Notes)",
             "text": "any limitation in the hip abduction movement is mainly attributed to the monoarticular adductor muscles and not the ligaments"
           }
-        ]
+        ],
+        "indicateurVise": "HIP_ABD"
       },
       "limites": [
         "Position hanche fléchie : correspond à une position assise jambes écartées plutôt qu'au grand écart facial debout ou au sol bassin en extension (rapprochement non démontré)",
@@ -144,7 +147,8 @@
         "Décision de Claude sur la pertinence d'une position hanche fléchie pour la capacité visée",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-abd-passive-goniometre-ets",
@@ -194,7 +198,12 @@
             "locator": "Résumé PubMed, CONCLUSIONS",
             "text": "goniometer-based assessments considerably overestimate hip joint ROM by measuring intersegmental angles"
           }
-        ]
+        ],
+        "indicateurVise": "HIP_ABD",
+        "portee": {
+          "sourceId": "src:nussbaumer2010",
+          "citation": "hip abduction"
+        }
       },
       "limites": [
         "Petits effectifs ; population en partie clinique (conflit fémoro-acétabulaire) : hors périmètre sportif",
@@ -208,7 +217,8 @@
         "Lecture du texte intégral pour fixer les conditions",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-abd-passive-inter-examinateurs",
@@ -263,7 +273,8 @@
         "Toute comparaison dans le temps exige le même examinateur",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-abd-active-smartphone",
@@ -307,8 +318,18 @@
             "sourceId": "src:sarac2022",
             "locator": "Résumé PubMed, RESULTS",
             "text": "The minimum detectable change (MDC95) was ranged from 3.29° to 5.1° for the intra-observer reliability, and from 2.55° to 3.21° for the inter-observer reliability."
+          },
+          {
+            "sourceId": "src:sarac2022",
+            "locator": "Résumé PubMed, METHODS",
+            "text": "Two physiotherapists performed active hip flexion, abduction, internal rotation and external rotation ROM measurements of dominant legs of the participants by using PTG and UG"
           }
-        ]
+        ],
+        "indicateurVise": "HIP_ABD",
+        "portee": {
+          "sourceId": "src:sarac2022",
+          "citation": "active hip flexion, abduction, internal rotation and external rotation ROM measurements"
+        }
       },
       "limites": [
         "Une seule étude, petite population jeune et saine",
@@ -324,7 +345,8 @@
         "Décision de Claude sur l'intérêt de l'amplitude active pour la capacité",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-abd-active-danseurs",
@@ -374,7 +396,8 @@
         "Ne pas utiliser seul",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-abd-passive-descriptif-danse",
@@ -425,7 +448,8 @@
         "Hors population adulte : non transposable sans décision",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-tolerance-etirement",
@@ -479,7 +503,8 @@
         "Recherche complémentaire ; ne pas inférer une tolérance d'une amplitude",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-straddle-cirque",
@@ -533,7 +558,8 @@
         "Validation indépendante requise ; ne pas utiliser en l'état",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hip-grand-ecart-facial-performance",
@@ -573,7 +599,8 @@
         "Décision de Claude : garder la dimension ouverte ou la retirer du périmètre",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-cout-pentes-extremes",
@@ -628,7 +655,8 @@
         "Ne pas utiliser comme mesure de capacité",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-cout-vertical-vk",
@@ -679,7 +707,8 @@
         "Ne pas utiliser comme mesure de capacité",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-iirt",
@@ -737,7 +766,8 @@
         "Étude de reproductibilité",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-incrementrail",
@@ -796,7 +826,8 @@
         "Étude de reproductibilité",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-test-trail-scheer",
@@ -847,7 +878,8 @@
         "Validation complémentaire",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-strt-sous-max",
@@ -896,7 +928,8 @@
             "locator": "Résumé PubMed, CONCLUSIONS",
             "text": "flat and steep uphill (+25%) RE were not correlated indicating the need for uphill testing amongst trail running populations"
           }
-        ]
+        ],
+        "indicateurVise": "HR"
       },
       "limites": [
         "Mesure une réponse physiologique sous-maximale, pas une capacité de montée maximale ni une performance",
@@ -911,7 +944,8 @@
         "Décision de Claude : une réponse sous-maximale peut-elle documenter terrain.ascent ?",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-tmax-inclinaison",
@@ -962,7 +996,8 @@
         "Statistiques de fiabilité adaptées",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-terrain-colline",
@@ -1018,7 +1053,8 @@
         "Étude de reproductibilité",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-sentier-batons",
@@ -1077,7 +1113,8 @@
         "Étude de reproductibilité ; modalité fixée par Claude (CL-05)",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-vitesse-verticale-course",
@@ -1131,7 +1168,8 @@
         "Ne pas assimiler vitesse verticale observée et capacité",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-course-montee-predicteurs",
@@ -1181,7 +1219,8 @@
         "Ne pas utiliser seul",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-skimo-vo2max",
@@ -1231,7 +1270,8 @@
         "Modalité fixée par Claude (CL-05)",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-test-terrain-fiable",
@@ -1270,7 +1310,8 @@
         "Recherche complémentaire ou étude dédiée",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:asc-escaliers",
@@ -1309,7 +1350,8 @@
         "Recherche complémentaire",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-indices-revue",
@@ -1350,7 +1392,8 @@
             "locator": "Résumé PubMed",
             "text": "caution should be taken when employing other HRR indices (T30, HRRt) due to their poorer reproducibility"
           }
-        ]
+        ],
+        "indicateurVise": "HRR"
       },
       "limites": [
         "Population surtout masculine",
@@ -1364,7 +1407,8 @@
         "Choix d'une fenêtre unique par Claude",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-tapis-bosquet",
@@ -1408,7 +1452,8 @@
             "locator": "Résumé PubMed",
             "text": "We conclude that passive postexercise HR recovery reliability is heterogeneous. Raw HR is the desired method to describe it."
           }
-        ]
+        ],
+        "indicateurVise": "HRR"
       },
       "limites": [
         "Posture de récupération non précisée dans le résumé"
@@ -1420,7 +1465,8 @@
         "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-delta60-dupuy",
@@ -1461,7 +1507,8 @@
             "locator": "Résumé PubMed, CONCLUSION",
             "text": "∆60 (the absolute difference between heart rate immediately at the end of exercise and after 60 s) and HFnu (High Frequency expressed in normalized unit; that is, in a percentage of LF+HF) represent the most reliable parameters"
           }
-        ]
+        ],
+        "indicateurVise": "HRR"
       },
       "limites": [
         "Hommes uniquement ; modalité non lue"
@@ -1473,7 +1520,8 @@
         "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-cyclo-arduini",
@@ -1517,7 +1565,8 @@
             "locator": "Résumé PubMed, RESULTS",
             "text": "a longer recovery time increases the absolute consistency of the measurement (%SEM: 26.7 at 60s, 19.5 at 120s and 16.3 at 180s, irrespective of model or exercise intensity)"
           }
-        ]
+        ],
+        "indicateurVise": "HRR"
       },
       "limites": [
         "Posture non précisée dans le résumé ; petit effectif"
@@ -1529,7 +1578,8 @@
         "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-lsct",
@@ -1586,7 +1636,8 @@
             "locator": "Résumé PubMed, RESULTS",
             "text": "Mean power had stronger relationships with measures of cycling performance during the second (r=0.80-0.89) and third stages (r=0.91-0.94) of the LSCT than HRR (r=0.55-0.68)."
           }
-        ]
+        ],
+        "indicateurVise": "HRR"
       },
       "limites": [
         "Cyclistes entraînés ; fiabilité établie chez des hommes",
@@ -1603,7 +1654,8 @@
         "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-posture",
@@ -1659,7 +1711,8 @@
         "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-intensite-surmenage",
@@ -1700,8 +1753,8 @@
         ]
       },
       "limites": [
-        "Incohérence d'effectif dans le résumé (20 annoncés, 8 + 13 listés)",
-        "Interdit toute règle « plus rapide = mieux »"
+        "Incohérence d'effectif dans le résumé (20 sujets annoncés, 8 + 13 sujets listés)",
+        "Interdit toute règle qui jugerait une récupération plus rapide comme meilleure"
       ],
       "inconnues": [
         "Fiabilité du protocole"
@@ -1711,7 +1764,8 @@
         "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-capteur-ppg",
@@ -1766,7 +1820,8 @@
         "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
         "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     },
     {
       "id": "proto:hrr-autres-modalites",
@@ -1804,7 +1859,8 @@
         "Recherche complémentaire",
         "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale."
       ],
-      "verifiedAt": "2026-10-29"
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
     }
   ]
 }
