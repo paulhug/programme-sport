@@ -17,6 +17,9 @@ class HealthNumericStreamingTest {
         repeat(50_000) {val path="fields.route[$it].altitude";assertEquals(expected.add(path),actual.add(path))}
         expected.forEach {assertFalse(actual.add(it))}
         actual.clear();expected.clear()
+        repeat(300) {val path="fields."+"x".repeat(4096)+"[$it].altitude";assertEquals(expected.add(path),actual.add(path))}
+        expected.forEach {assertFalse(actual.add(it))}
+        actual.clear();expected.clear()
         repeat(8) {record->
             repeat(25_000) {
                 val path="fields.samples[${random.nextInt(18_000)}].metric-$record"

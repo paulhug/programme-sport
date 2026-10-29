@@ -4,53 +4,33 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.*
 
-/** Request-owned exact path identities, with no entry object per point. Source JSON can
- * contain colliding rendered paths or hostile String hashes: neither may lose a point
- * or turn this fast path into an unbounded linear probe. The JDK set remains the fallback.
- * clear drops every source path; only a bounded empty slot array survives the record. */
+/** Request-owned exact path identities. Reuse JDK map entries for repeated structural
+ * paths, not source records, values or provenance. Epoch identity resets membership
+ * between records. Retention is bounded; larger records use the historical JDK set.
+ * No global cache and no changed equality or hostile-hash handling. */
 class HealthMetricPathSet {
-    private var slots=arrayOfNulls<String>(64)
-    private var count=0
+    private var paths=HashMap<String,Any>()
+    private var epoch=Any()
+    private var characters=0L
     private var fallback:HashSet<String>?=null
     fun add(path:String):Boolean {
         fallback?.let {return it.add(path)}
-        // Avalanche the structured decimal array indices; low String-hash bits
-        // otherwise cluster before this table is half full. Equality stays exact.
-        var hash=path.hashCode()
-        hash=(hash xor (hash ushr 16))*0x85ebca6b.toInt()
-        hash=(hash xor (hash ushr 13))*0xc2b2ae35.toInt()
-        hash=hash xor (hash ushr 16)
-        var index=hash and (slots.size-1)
-        var probes=0
-        while(true) {
-            val previous=slots[index]
-            if(previous==path)return false
-            if(previous==null) {
-                if(count>=slots.size/2) {
-                    if(slots.size>=65_536)return useFallback().add(path)
-                    val old=slots;slots=arrayOfNulls(old.size*2);count=0
-                    old.forEach {if(it!=null)add(it)}
-                    return add(path)
-                }
-                slots[index]=path;count++;return true
+        val previous=paths.put(path,epoch)
+        if(previous==null) {
+            characters+=path.length
+            if(paths.size>32_768 || characters>1_048_576L) {
+                // Preserve every identity already received in this record, including
+                // this insertion; discard cached metadata from preceding records.
+                val current=HashSet<String>()
+                paths.forEach {(key,value)->if(value===epoch)current.add(key)}
+                paths=HashMap();characters=0
+                fallback=current
             }
-            if(++probes>=16)return useFallback().add(path)
-            // Triangular probing covers a power-of-two table without the long
-            // primary clusters of linear probing. Hostile equal hashes still
-            // switch to the JDK set after the same fixed 16-probe budget.
-            index=(index+probes) and (slots.size-1)
         }
-    }
-    private fun useFallback():HashSet<String> {
-        fallback?.let {return it}
-        val set=HashSet<String>(count*2)
-        slots.forEach {if(it!=null)set.add(it)}
-        java.util.Arrays.fill(slots,null);count=0
-        fallback=set
-        return set
+        return previous!==epoch
     }
     fun clear() {
-        java.util.Arrays.fill(slots,null);count=0
+        epoch=Any()
         fallback?.clear();fallback=null
     }
     override fun toString()="HealthMetricPathSet(REDACTED)"
