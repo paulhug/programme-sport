@@ -11,7 +11,7 @@ on:
       - 'app-ui/src/test/**'
       - 'app-ui/src/main/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[functional-health-followup]') && 'functional-health-followup' || contains(github.event.head_commit.message, '[functional-convergence]') && 'functional-convergence' || contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
+  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[health-performance]') && 'health-performance' || contains(github.event.head_commit.message, '[functional-health-followup]') && 'functional-health-followup' || contains(github.event.head_commit.message, '[functional-convergence]') && 'functional-convergence' || contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
 permissions:
   contents: read
 concurrency:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            functional-health-followup|functional-convergence|experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
+            health-performance|functional-health-followup|functional-convergence|experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -86,6 +86,25 @@ jobs:
       - name: Vérifier un boot KVM avant toute compilation de fixture
         timeout-minutes: 6
         run: python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/codex-beta-native/preflight
+      - name: Préparer la production témoin avec le même pilote de test
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        run: python3 tools/native-durability/prepare_health_baseline.py --destination "$RUNNER_TEMP/health-baseline" --output build/reports/codex-beta-native/baseline-source.json
+      - name: Compiler la production témoin sans optimisation
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        timeout-minutes: 21
+        working-directory: ${{ runner.temp }}/health-baseline
+        run: ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+      - name: Mesurer SQLCipher ART avant optimisation sur le même runner
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        timeout-minutes: 22
+        working-directory: ${{ runner.temp }}/health-baseline
+        run: |
+          set -euo pipefail
+          python3 tools/native-durability/verify_fixtures.py --output "$GITHUB_WORKSPACE/build/reports/codex-beta-native/baseline/fixtures.json"
+          python3 tools/native-durability/accelerated.py --campaign health-performance-baseline --output "$GITHUB_WORKSPACE/build/reports/codex-beta-native/baseline"
+      - name: Libérer le checkout témoin jetable après conservation des preuves
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        run: git worktree remove --force "$RUNNER_TEMP/health-baseline"
       - name: Construire les fixtures debug internes, sans Preview ni Release
         timeout-minutes: 21
         run: |
@@ -188,6 +207,13 @@ jobs:
           (success() && (env.CODEX_NATIVE_CAMPAIGN == 'experience-captures' || env.CODEX_NATIVE_CAMPAIGN == 'experience-final' || env.CODEX_NATIVE_CAMPAIGN == 'experience-navigation-repair'))
         timeout-minutes: 70
         run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
+      - name: Qualifier Santé optimisée et les parcours existants au même SHA
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        timeout-minutes: 30
+        run: python3 tools/native-durability/accelerated.py --campaign health-performance --output build/reports/codex-beta-native/optimized
+      - name: Comparer les preuves natives complètes sans mélanger les SHA
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        run: python3 tools/native-durability/compare_health.py --root build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
         run: |

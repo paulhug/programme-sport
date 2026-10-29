@@ -58,15 +58,45 @@ object ArchiveCodec {
     fun sourceFingerprint(record: RawHealthRecord): String {
         ArchiveLimits.record(record)
         validateTree(record.fields)
-        fun canonical(v: JsonElement): JsonElement = when (v) {
-            is JsonObject -> JsonObject(v.toSortedMap().mapValues { canonical(it.value) })
-            is JsonArray -> JsonArray(v.map(::canonical))
-            else -> v
+        // Stream the same canonical JSON tokens into SHA-256. Avoid a second complete
+        // tree and a complete canonical String/UTF-8 copy of every source series.
+        val source=record.copy(importedAt=InstantSentinel,sourceChangedAt=null)
+        val fields=json.encodeToJsonElement(source).jsonObject.filterKeys {it!="sourceChangedAt"}
+        val digest=MessageDigest.getInstance("SHA-256")
+        val sink=object:java.io.OutputStream() {
+            override fun write(value:Int) {}
+            override fun write(bytes:ByteArray,offset:Int,length:Int) {}
         }
-        // A source change notification is audit context, not a changed measurement value.
-        val source = record.copy(importedAt = InstantSentinel, sourceChangedAt = null)
-        val fields = json.encodeToJsonElement(source).jsonObject.filterKeys { it != "sourceChangedAt" }
-        return sha256(canonical(JsonObject(fields)).toString().toByteArray())
+        java.io.BufferedWriter(java.io.OutputStreamWriter(java.security.DigestOutputStream(sink,digest),Charsets.UTF_8)).use {writer->
+            fun canonical(value:JsonElement) {
+                when(value) {
+                    is JsonObject -> {
+                        writer.write("{")
+                        value.keys.sorted().forEachIndexed {i,key->
+                            if(i>0)writer.write(",")
+                            writer.write(canonicalKey(key));writer.write(":")
+                            canonical(value.getValue(key))
+                        }
+                        writer.write("}")
+                    }
+                    is JsonArray -> {
+                        writer.write("[")
+                        value.forEachIndexed {i,v->if(i>0)writer.write(",");canonical(v)}
+                        writer.write("]")
+                    }
+                    else -> writer.write(value.toString())
+                }
+            }
+            canonical(JsonObject(fields))
+        }
+        val bytes=digest.digest()
+        return CharArray(bytes.size*2) {i->"0123456789abcdef"[if(i%2==0)(bytes[i/2].toInt() ushr 4) and 15 else bytes[i/2].toInt() and 15]}.concatToString()
+    }
+    // Metadata literals only, never memoized source keys or values.
+    private fun canonicalKey(key:String)=when(key) {
+        "value" -> "\"value\""; "unit" -> "\"unit\""; "time" -> "\"time\""
+        "timestamp" -> "\"timestamp\""; "beatsPerMinute" -> "\"beatsPerMinute\""
+        else -> JsonPrimitive(key).toString()
     }
     private const val InstantSentinel = "1970-01-01T00:00:00Z"
     internal fun sha256(bytes: ByteArray): String {

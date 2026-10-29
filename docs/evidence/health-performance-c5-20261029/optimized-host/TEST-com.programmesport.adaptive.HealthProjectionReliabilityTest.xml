@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthProjectionReliabilityTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-29T15:13:49.698Z" hostname="5fc793d85e98" time="3.988">
+  <properties/>
+  <testcase name="aLateCorrectionRefusesTheWholeReadAndNextReadUsesTheCorrection" classname="com.programmesport.adaptive.HealthProjectionReliabilityTest" time="3.048"/>
+  <testcase name="twoSourcesDstUnknownDaysAndOriginalPrecisionSurviveColdAndWarmProjection" classname="com.programmesport.adaptive.HealthProjectionReliabilityTest" time="0.194"/>
+  <testcase name="closureDuringAReadCannotReturnSuccessAndReopenKeepsOriginals" classname="com.programmesport.adaptive.HealthProjectionReliabilityTest" time="0.079"/>
+  <testcase name="cancellationNeverPublishesAPartialResultOrPoisonsTheNextRead" classname="com.programmesport.adaptive.HealthProjectionReliabilityTest" time="0.065"/>
+  <testcase name="aConcurrentImportRefusesMixedProjectionAndReopenUsesAllCommittedPoints" classname="com.programmesport.adaptive.HealthProjectionReliabilityTest" time="0.099"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

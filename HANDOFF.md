@@ -161,3 +161,8 @@ Aujourd’hui, données, schéma, sauvegardes et SEC-O2 inchangés. Aucun nouvel
 ## Convergence Experience et P4 — PR #181, 27 octobre 2026
 
 Branche `codex/experience-convergence-p4-20261027`, base Claude `23123626`. Réceptions propres #171/#177/#164/#160/#175/#176 et candidats #162/#173/#178 ; corrections #163/#172 conservées hors admission. Deux opérations P4 : pause d’objectif et annulation d’activité planifiée, avec aperçu partagé, permis unique, transaction canonique, reçu et annulation contrôlée. Santé pluriannuelle et retours à la mesure conservés ; P6/Atlas raccordés aux lectures existantes. Sources et verdict : `docs/evidence/convergence-p4-20261027/`. Pas de signature, installation, Release ni fusion générale. La recette Galaxy reste distincte de la qualification hôte.
+
+
+## Checkpoint Santé dense / C5 — 29 octobre 2026
+
+Optimisation numérique des projections et canonisation source à identité inchangée ; réception exacte de #238 candidate documentaire. [Implémentation et protocole comparatif](docs/evidence/health-performance-c5-20261029/IMPLEMENTATION.md). Qualification native comparative requise avant clôture ; les anciens résultats ne sont pas renommés. C2 fermé, M4 PROPOSED, PHANTOM-02 ouvert et SEC-O2 inchangé.

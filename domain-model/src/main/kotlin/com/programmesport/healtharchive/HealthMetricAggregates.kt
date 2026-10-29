@@ -19,24 +19,57 @@ data class HealthMetricDayAggregate(val day: LocalDate, val from: Instant, val u
 class HealthMetricDayAccumulator(val day: LocalDate, val from: Instant, val until: Instant) {
     private var count = 0L
     private var sum = BigDecimal.ZERO
-    private var minimum: HealthDashboardValue? = null
-    private var maximum: HealthDashboardValue? = null
-    private var latest: HealthDashboardValue? = null
+    private interface Witness {
+        val number:BigDecimal
+        val at:Instant
+        fun materialize():HealthDashboardValue
+    }
+    private class Eager(val value:HealthDashboardValue):Witness {
+        override val number get()=value.value
+        override val at get()=value.at
+        override fun materialize()=value
+    }
+    private class Numeric(val point:HealthEpisodes.QuantifiedPoint,val source:HealthMetricExplorer.PointSource):Witness {
+        override val number get()=point.value
+        override val at get()=point.start
+        override fun materialize()=requireNotNull(HealthMetricExplorer.value(point,source))
+    }
+    private var minimum:Witness?=null
+    private var maximum:Witness?=null
+    private var latest:Witness?=null
+    private var metric:String?=null
+    private var unit:String?=null
+    private var sourceKey:String?=null
     fun add(values: List<HealthDashboardValue>) {
         values.distinctBy { it.id }.forEach(::addObservation)
     }
-    /** The streaming reader already deduplicates each source record. Avoid constructing
-     * a singleton list, hash set and two series triples for every archived sample. */
-    fun addObservation(value: HealthDashboardValue) {
-        require(value.at >= from && value.at < until)
-        minimum?.let { require(it.metric == value.metric && it.unit == value.unit && it.sourceKey == value.sourceKey) }
-        count = Math.addExact(count, 1); sum = sum.add(value.value)
-        if (minimum == null || value.value < minimum!!.value) minimum = value
-        if (maximum == null || value.value > maximum!!.value) maximum = value
-        if (latest == null || value.at > latest!!.at) latest = value
+    fun addObservation(value:HealthDashboardValue)=addCandidate(value.metric,value.unit,value.sourceKey,value.value,value.at) {Eager(value)}
+    fun addQuantified(point:HealthEpisodes.QuantifiedPoint,source:HealthMetricExplorer.PointSource) {
+        require(HealthMetricExplorer.acceptsPoint(point))
+        addCandidate(HealthMetricExplorer.metricName(point.metric),point.unit,source.identity,point.value,point.start) {Numeric(point,source)}
     }
-    fun build(): HealthMetricDayAggregate? = minimum?.let {
-        HealthMetricDayAggregate(day, from, until, count, sum, it, maximum!!, latest!!)
+    /** Keep three small witnesses per day, never a decoded source record or sample array. */
+    private inline fun addCandidate(metric:String,unit:String,sourceKey:String,number:BigDecimal,at:Instant,create:()->Witness) {
+        require(at>=from && at<until)
+        if(this.metric!=null)require(this.metric==metric && this.unit==unit && this.sourceKey==sourceKey)
+        else {this.metric=metric;this.unit=unit;this.sourceKey=sourceKey}
+        count=Math.addExact(count,1);sum=sum.add(number)
+        val low=minimum==null || number<minimum!!.number
+        val high=maximum==null || number>maximum!!.number
+        val last=latest==null || at>latest!!.at
+        if(low || high || last) {
+            val witness=create()
+            if(low)minimum=witness
+            if(high)maximum=witness
+            if(last)latest=witness
+        }
+    }
+    fun build():HealthMetricDayAggregate? {
+        if(minimum==null)return null
+        fun materialize(w:Witness):HealthDashboardValue=w.materialize().also {
+            require(it.metric==metric && it.unit==unit && it.sourceKey==sourceKey && it.at==w.at && it.value==w.number)
+        }
+        return HealthMetricDayAggregate(day,from,until,count,sum,materialize(minimum!!),materialize(maximum!!),materialize(latest!!))
     }
     override fun toString() = "HealthMetricDayAccumulator(REDACTED)"
 }

@@ -77,33 +77,53 @@ object TrustedHealthDisplay {
     fun originalNumber(normalized: BigDecimal, originalUnit: String): BigDecimal =
         normalized.divide(requireNotNull(rule(originalUnit)).factor)
 
+    /** One reader per traversal. It retains scalar numbers/unit metadata only, never raw JSON. */
+    class NumericQuantityReader {
+        var value:BigDecimal?=null;private set
+        var unit:String?=null;private set
+        internal var original:BigDecimal?=null;private set
+        internal var sourceUnit:String?=null;private set
+        internal var evidenceRule:String?=null;private set
+        fun read(raw:JsonObject):Boolean {
+            value=null;unit=null;original=null;sourceUnit=null;evidenceRule=null
+            if(raw["value"]==JsonNull && raw["sourceNonFinite"]==null)return false
+            val suppliedUnit=(raw["unit"] as? JsonPrimitive)?.contentOrNull
+            val supplied=(raw["value"] as? JsonPrimitive)?.contentOrNull
+            val iso=(raw["iso8601"] as? JsonPrimitive)?.contentOrNull
+            if(suppliedUnit=="duration" && iso!=null) {
+                val d=try {Duration.parse(iso.take(120))} catch(_:RuntimeException) {return false}
+                if(iso.length>120 || d.isNegative)return false
+                val n=BigDecimal.valueOf(d.seconds).add(BigDecimal.valueOf(d.nano.toLong(),9))
+                value=n;unit="s";original=n;sourceUnit=suppliedUnit;evidenceRule="$VERSION/iso8601-duration-to-seconds-exact"
+                return true
+            }
+            val r=suppliedUnit?.let(::rule) ?: return false
+            val n=supplied?.let(::number) ?: return false
+            if(r.canonical=="s" && n.signum()<0)return false
+            value=n.multiply(r.factor);unit=r.canonical;original=n;sourceUnit=suppliedUnit;evidenceRule=r.evidenceRule
+            return true
+        }
+    }
     fun quantity(record: RawHealthRecord, path: String, raw: JsonObject, timestamp: String = record.time.start,
         renderText: Boolean = true): DisplayEvidence? {
         if (raw["value"] == JsonNull && raw["sourceNonFinite"] == null) return null
-        val unit = (raw["unit"] as? JsonPrimitive)?.contentOrNull
-        val value = (raw["value"] as? JsonPrimitive)?.contentOrNull
-        val iso = (raw["iso8601"] as? JsonPrimitive)?.contentOrNull
         fun result(n: BigDecimal?, u: String?, evidenceRule: String, text: String, ok: Boolean = true) = DisplayEvidence(
             raw, path, record.key, record.provenance, timestamp, record.time.startOffsetSeconds,
             record.mapperVersion, n, u, evidenceRule, ok, text)
-        fun unknown() = result(null, null, "$VERSION/uninterpreted", "Non interprétée — ${iso ?: value ?: raw["sourceNonFinite"] ?: "format inconnu"}${unit?.let { " [$it]" } ?: ""}", false)
-        if (unit == "duration" && iso != null) {
-            val d = try { Duration.parse(iso.take(120)) } catch (_: RuntimeException) { return unknown() }
-            if (iso.length > 120 || d.isNegative) return unknown()
-            val n = BigDecimal.valueOf(d.seconds).add(BigDecimal.valueOf(d.nano.toLong(), 9))
-            return result(n, "s", "$VERSION/iso8601-duration-to-seconds-exact", if(renderText) duration(n) else "")
+        val q=NumericQuantityReader()
+        if(!q.read(raw)) {
+            val unit=(raw["unit"] as? JsonPrimitive)?.contentOrNull
+            val value=(raw["value"] as? JsonPrimitive)?.contentOrNull
+            val iso=(raw["iso8601"] as? JsonPrimitive)?.contentOrNull
+            return result(null,null,"$VERSION/uninterpreted","Non interprétée — ${iso ?: value ?: raw["sourceNonFinite"] ?: "format inconnu"}${unit?.let { " [$it]" } ?: ""}",false)
         }
-        val r = unit?.let(::rule) ?: return unknown()
-        val n = value?.let(::number) ?: return unknown()
-        val normalized = n.multiply(r.factor)
-        if (r.canonical == "s" && n.signum() < 0) return unknown()
-        val display = if(!renderText) "" else when {
-            r.canonical == "s" -> duration(normalized)
-            unit == "m" || unit == "km" -> if (normalized.abs() >= BigDecimal("1000")) "${decimal(normalized.movePointLeft(3))} km" else "${decimal(normalized)} m"
-            unit == "m/s" -> "${decimal(n.multiply(BigDecimal("3.6")))} km/h"
-            else -> "${decimal(n)} ${r.display}".trim()
+        val display=if(!renderText) "" else when {
+            q.unit=="s" -> duration(q.value!!)
+            q.sourceUnit=="m" || q.sourceUnit=="km" -> if(q.value!!.abs()>=BigDecimal("1000")) "${decimal(q.value!!.movePointLeft(3))} km" else "${decimal(q.value!!)} m"
+            q.sourceUnit=="m/s" -> "${decimal(q.original!!.multiply(BigDecimal("3.6")))} km/h"
+            else -> "${decimal(q.original!!)} ${rule(q.sourceUnit!!)!!.display}".trim()
         }
-        return result(normalized, r.canonical, r.evidenceRule, display)
+        return result(q.value,q.unit,q.evidenceRule!!,display)
     }
     /** Reciprocal is a labelled derived estimate; never masquerades as a provider pace or exact inverse. */
     fun pace(raw: JsonObject): String? {

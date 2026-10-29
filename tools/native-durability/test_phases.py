@@ -63,8 +63,16 @@ class ReadProfilePrivacyTest(unittest.TestCase):
     def test_profile_accepts_only_fixed_numeric_counters_and_query_plans(self):
         from phase_costs import READ_PHASES, READ_NAMES, validate_read_profile
         import copy
-        value=dict(schema=1,synthetic=True,complete=True,queryPlans=dict(sqliteVersion='3.46.0',cipherVersion='4.6.1 community',plans={k:['SEARCH r USING INDEX revisions_type_end_time (type=? AND endSecond>?)'] for k in ('overlap','stamp','chunks')}),readings={n:{p:dict(count=0,nanos=0) for p in READ_PHASES} for n in READ_NAMES})
+        value=dict(schema=2,synthetic=True,complete=True,timingsMs={n:0 for n in READ_NAMES},sampledPeakPssKb=0,sampledPeakJavaHeapBytes=0,queryPlans=dict(sqliteVersion='3.46.0',cipherVersion='4.6.1 community',plans={k:['SEARCH r USING INDEX revisions_type_end_time (type=? AND endSecond>?)'] for k in ('overlap','stamp','chunks')}),readings={n:{p:dict(count=0,nanos=0) for p in READ_PHASES} for n in READ_NAMES})
         self.assertEqual(value,validate_read_profile(value))
         for change in (lambda v:v.update(payload='PRIVATE'),lambda v:v['readings']['coldYear']['POINTS'].update(count='PRIVATE'),lambda v:v['queryPlans']['plans']['stamp'].append('PRIVATE\nPAYLOAD'),lambda v:v.update(complete=False)):
             bad=copy.deepcopy(value);change(bad)
             with self.assertRaises(ValueError):validate_read_profile(bad)
+
+    def test_fresh_process_receipt_keeps_source_and_counts_and_rejects_payload(self):
+        from phase_costs import READ_PHASES,validate_process_read
+        value=dict(schema=1,synthetic=True,complete=True,source_sha='a'*40,openMs=1,readMs=1,points=1096199,sources=2,originalExact=True,profile={p:dict(count=0,nanos=0) for p in READ_PHASES})
+        self.assertEqual(value,validate_process_read(value))
+        for key,val in [('payload','PRIVATE'),('source_sha','PRIVATE'),('points',1096200),('complete',False)]:
+            bad=dict(value);bad[key]=val
+            with self.assertRaises(ValueError):validate_process_read(bad)

@@ -106,14 +106,18 @@ if __name__ == '__main__':
 # Separate opt-in counter receipt: never relax the existing fine-history whitelist.
 READ_PHASES = {'STAMP','OVERLAP_READ','PAGE_METADATA','PAGE_BYTES','PAGE_HASH','PAGE_DECODE',
                'PAGE_HIT','PAGE_MISS','DECODED_BYTES','RECORD_FOLD','POINTS','CACHE_READ','CACHE_DECODE','CACHE_BUILD','CACHE_SAVE'}
-READ_NAMES = {'coldYear','warmMonth','reopenYears','reopenNarrowYear','reopenDay','afterAppendYears','afterCorrectionYears'}
+READ_NAMES = {'coldYear','coldRebuild1','coldRebuild2','warmMonth','reopenYears','reopenNarrowYear','reopenDay','afterAppendYears','afterCorrectionYears'}
 
 def validate_read_profile(data):
     import re
-    if set(data) != {'schema','synthetic','complete','queryPlans','readings'} or data['schema'] != 1 or data['synthetic'] is not True or data['complete'] is not True:
+    if set(data) != {'schema','synthetic','complete','queryPlans','readings','timingsMs','sampledPeakPssKb','sampledPeakJavaHeapBytes'} or data['schema'] != 2 or data['synthetic'] is not True or data['complete'] is not True:
         raise ValueError('Invalid read profile envelope')
     if set(data['readings']) != READ_NAMES:
         raise ValueError('Incomplete profile readings')
+    if set(data['timingsMs'])!=READ_NAMES or any(type(v) is not int or not 0<=v<2**62 for v in data['timingsMs'].values()):
+        raise ValueError('Invalid phase timings')
+    for key in ('sampledPeakPssKb','sampledPeakJavaHeapBytes'):
+        if data[key] is not None and (type(data[key]) is not int or not 0<=data[key]<2**62):raise ValueError('Invalid sampled memory')
     for phases in data['readings'].values():
         if set(phases) != READ_PHASES: raise ValueError('Unexpected profile phase')
         for row in phases.values():
@@ -141,3 +145,27 @@ def collect_read_profile(call, output):
         (output/'read-profile.json').write_text(json.dumps(data,indent=2)+'\n')
     except Exception:
         (output/'read-profile-unavailable.json').write_text('{"complete":false,"validated_profile_available":false}\n')
+
+
+def validate_process_read(data):
+    import re
+    if set(data)!={'schema','synthetic','complete','source_sha','openMs','readMs','points','sources','originalExact','profile'}:
+        raise ValueError('Invalid process receipt fields')
+    if data['schema']!=1 or data['synthetic'] is not True or data['complete'] is not True or data['originalExact'] is not True:
+        raise ValueError('Invalid process receipt')
+    if not isinstance(data['source_sha'],str) or not re.fullmatch(r'[0-9a-f]{40}',data['source_sha']):raise ValueError('Invalid source identity')
+    if data['points']!=1096199 or data['sources']!=2 or any(type(data[k]) is not int or data[k]<0 for k in ('openMs','readMs')):
+        raise ValueError('Invalid process metrics')
+    if set(data['profile'])!=READ_PHASES:raise ValueError('Unexpected process profile')
+    for row in data['profile'].values():
+        if set(row)!={'count','nanos'} or any(type(v) is not int or not 0<=v<2**62 for v in row.values()):raise ValueError('Invalid process counter')
+    return data
+
+def collect_process_read(call,output):
+    try:
+        raw=call('shell','run-as','com.programmesport.adaptive.debug','cat','files/native-health-process-read.json',check=False,timeout=15)
+        if not raw.strip():return
+        data=validate_process_read(json.loads(raw))
+        (output/'process-read.json').write_text(json.dumps(data,indent=2)+'\n')
+    except Exception:
+        (output/'process-read-unavailable.json').write_text('{"complete":false,"validated_process_available":false}\n')

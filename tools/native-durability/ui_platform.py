@@ -5,7 +5,7 @@ The entry point avoids 'platform.py', which shadows Python's standard platform m
 in exception hooks and dependencies when this directory is on sys.path.
 """
 import argparse, hashlib, importlib.util, json, math, pathlib, re, subprocess
-from phase_costs import collect as collect_phase_costs, collect_fine_history, collect_read_profile
+from phase_costs import collect as collect_phase_costs, collect_fine_history, collect_read_profile, collect_process_read
 from platform_progress import collect as collect_platform_progress
 from external_ui import ExternalUiMonitor
 
@@ -179,6 +179,7 @@ def main():
     p.add_argument('--test-apk',type=pathlib.Path,default=ROOT/'app-ui/build/outputs/apk/androidTest/debug/app-ui-debug-androidTest.apk')
     p.add_argument('--output',required=True,type=pathlib.Path);p.add_argument('--timeout',type=int,default=3600)
     p.add_argument('--force-stop',action='store_true')
+    p.add_argument('--retain-health-fixture',action='store_true')
     p.add_argument('--classes',default='com.programmesport.adaptive.NativePlatformDurabilityTest',help='Targeted platform suite or #method')
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
     if any(not re.fullmatch(r'com\.programmesport\.adaptive\.(?:NativePlatformDurabilityTest|NativeFunctionalConvergenceTest|NativeOutsideAppTest)(#\w+)?',x) for x in a.classes.split(',')):
@@ -222,8 +223,12 @@ def main():
         call('shell','wm','size','1080x2400')
         call('shell','wm','density','480')
     extra=['-e','nativePlatformFixture','true']
+    if a.retain_health_fixture:
+        if a.classes!='com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherMillionFinePointsRevisitAndReopenExactly':
+            raise ValueError('Retained health fixture requires its exact disposable writer')
+        extra+=['-e','nativeHealthRetainFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
-    call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json','files/native-health-read-profile.json')
+    call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json','files/native-health-read-profile.json','files/native-health-process-read.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-thread-samples.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
@@ -256,6 +261,7 @@ def main():
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
         collect_read_profile(call,a.output)
+        collect_process_read(call,a.output)
         if set(a.classes.split(',')) & {'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude', 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude'}:
             raw=call('shell','run-as',PACKAGE,'cat','files/experience-captures/index.json',check=False)
             if raw.strip().startswith('{'):

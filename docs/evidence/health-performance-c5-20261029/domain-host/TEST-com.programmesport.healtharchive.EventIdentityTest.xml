@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.EventIdentityTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-29T15:15:13.794Z" hostname="5fc793d85e98" time="0.138">
+  <properties/>
+  <testcase name="complementaryTreadmillObservationsStayOneEventWithBothValues" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.034"/>
+  <testcase name="indexedTemporalSweepHandlesMultiYearActivitiesWithoutAllPairs" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.073"/>
+  <testcase name="totalsCountEventOnceAndMissingNeverBecomesZero" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.019"/>
+  <testcase name="lateArrivalRebuildsSameEventAndTenReimportsDontMultiplyIt" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.001"/>
+  <testcase name="identicalSameWriterRecordsWithDifferentIdsStayAmbiguous" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.0"/>
+  <testcase name="machineWinsTreadmillDistanceWhileWatchWinsHeartRate" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.003"/>
+  <testcase name="incompleteProvenanceIsCandidateNotAutomaticMerge" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.001"/>
+  <testcase name="multisportSegmentsHaveAParentButNotOneCollapsedSegment" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.0"/>
+  <testcase name="consecutiveRunsNeverMergeBecauseTheyLookSimilar" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.0"/>
+  <testcase name="conflictAndUnknownUnitsNeverProduceInventedCanonicalValues" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.001"/>
+  <testcase name="transportCopyNeedsProducerIdentityNotSimilarValues" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.0"/>
+  <testcase name="historicalThreeSourceExampleIsOneEventDespiteDifferentValuesAndTimes" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.002"/>
+  <testcase name="largeDistanceConflictStaysAuditableWithinVeryStrongTemporalEvidence" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.0"/>
+  <testcase name="bridgeDoesNotTransitivelyMergeDistinctEvents" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.001"/>
+  <testcase name="commonIdWithInconsistentIntervalIsNotTrustedBlindly" classname="com.programmesport.healtharchive.EventIdentityTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

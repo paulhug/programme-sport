@@ -106,14 +106,16 @@ object HealthMetricExplorer {
             }
         }
         val sample = raw.copy(fields = small(raw.fields) as? JsonObject ?: JsonObject(emptyMap()))
-        val discovered = HealthEpisodes.points(VersionedHealthRecord("catalog", sample))
-            .filter { !it.isSummary && (it.path.contains("[") || raw.key.type in fineTypes) }
-            .mapNotNull { point ->
-                val metric = metricName(point.metric)
-                val labels = details(metric) ?: return@mapNotNull null
-                if (!validSign(metric, point.evidence.normalizedValue ?: return@mapNotNull null)) return@mapNotNull null
-                val unit = point.evidence.normalizedUnit ?: return@mapNotNull null
-                buildJsonObject { put("metric", metric); put("unit", unit); put("family", labels.first); put("label", labels.second); put("at", point.start.toString()) }
+        val discovered = buildList {
+            HealthEpisodes.visitQuantities(VersionedHealthRecord("catalog",sample)) {point->
+                if(point.isSummary || !point.path.contains("[") && raw.key.type !in fineTypes)return@visitQuantities
+                val metric=metricName(point.metric)
+                val labels=details(metric) ?: return@visitQuantities
+                if(!validSign(metric,point.value))return@visitQuantities
+                add(buildJsonObject {
+                    put("metric",metric);put("unit",point.unit);put("family",labels.first);put("label",labels.second);put("at",point.start.toString())
+                })
+            }
             }.groupBy { it.getValue("metric").jsonPrimitive.content to it.getValue("unit").jsonPrimitive.content }
             .values.map { rows -> rows.maxBy { Instant.parse(it.getValue("at").jsonPrimitive.content) } }
         return JsonArray(discovered)
@@ -140,6 +142,17 @@ object HealthMetricExplorer {
             point.evidence.normalizedUnit ?: return null, point.start, point.revision, sourceLabel, point.path, sourceKey,
             point.key, point.end, revisionInfo, personalDecision,
             if(personalDecision==HealthPointDecision.INCLUDED)null else HealthCorrection.pointId(point))
+    }
+    /** Small immutable identity: no RawHealthRecord/source arrays retained by day witnesses. */
+    data class PointSource(val revision:String,val key:RecordKey,val info:HealthRevisionInfo?,val label:String,val identity:String)
+    fun acceptsPoint(point:HealthEpisodes.QuantifiedPoint)=!point.isSummary && details(metricName(point.metric))!=null && validSign(metricName(point.metric),point.value)
+    fun value(point:HealthEpisodes.QuantifiedPoint,source:PointSource):HealthDashboardValue? {
+        if(!acceptsPoint(point))return null
+        val metric=metricName(point.metric)
+        val labels=details(metric) ?: return null
+        if(!validSign(metric,point.value))return null
+        return HealthDashboardValue(metric,labels.first,labels.second,point.value,point.unit,point.start,
+            source.revision,source.label,point.path,source.identity,source.key,point.end,source.info)
     }
     fun statistics(values: List<HealthDashboardValue>, zone: ZoneId): HealthMetricStatistics? {
         if (values.isEmpty()) return null

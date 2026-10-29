@@ -212,6 +212,26 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
     var recentBounds: Pair<Instant,Instant>? = null
     var recentAccumulator: HealthMetricDayAccumulator? = null
     var recentAccumulatorSource: String? = null
+    fun accumulatorFor(source:String,at:Instant):HealthMetricDayAccumulator? {
+        // Series commonly contain thousands of adjacent points in the same local day.
+        // Bounds still use the real zone/DST; disorder simply falls back to conversion.
+        val previousWindow = recentBounds
+        val day = if (previousWindow != null && at >= previousWindow.first && at < previousWindow.second)
+            recentDay!! else at.atZone(zone).toLocalDate()
+        val window = bounds(day) ?: return null
+        recentDay = day; recentBounds = window
+        if (at < window.first || at >= window.second) return null
+        val previousAccumulator = recentAccumulator
+        val accumulator = if (recentAccumulatorSource == source && previousAccumulator != null &&
+            previousAccumulator.day == day && previousAccumulator.from == window.first && previousAccumulator.until == window.second)
+            previousAccumulator else accumulators.getOrPut(source to day) {
+                HealthMetricDayAccumulator(day, window.first, window.second)
+            }.also {
+                check(parts.size == 1 || accumulators.size <= 16_384) { "HEALTH_AGGREGATION_BATCH_LIMIT" }
+                recentAccumulator = it; recentAccumulatorSource = source
+            }
+        return accumulator
+    }
     fun consider(seenPaths: MutableSet<String>, seenCorrections: MutableSet<String>,
         value: HealthDashboardValue, interval: Boolean) {
         if (value.metric != metric || value.unit != unit || !interval && !range.contains(value.at)) return
@@ -236,34 +256,20 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             }
         }
         if (value.personalDecision == HealthPointDecision.EXCLUDED || !range.contains(value.at)) return
-        // Series commonly contain thousands of adjacent points in the same local day.
-        // Bounds still use the real zone/DST; disorder simply falls back to conversion.
-        val previousWindow = recentBounds
-        val day = if (previousWindow != null && value.at >= previousWindow.first && value.at < previousWindow.second)
-            recentDay!! else value.at.atZone(zone).toLocalDate()
-        val window = bounds(day) ?: return
-        recentDay = day; recentBounds = window
-        if (value.at < window.first || value.at >= window.second) return
-        val previousAccumulator = recentAccumulator
-        val accumulator = if (recentAccumulatorSource == source && previousAccumulator != null &&
-            previousAccumulator.day == day && previousAccumulator.from == window.first && previousAccumulator.until == window.second)
-            previousAccumulator else accumulators.getOrPut(source to day) {
-                HealthMetricDayAccumulator(day, window.first, window.second)
-            }.also {
-                check(parts.size == 1 || accumulators.size <= 16_384) { "HEALTH_AGGREGATION_BATCH_LIMIT" }
-                recentAccumulator = it; recentAccumulatorSource = source
-            }
+        val accumulator=accumulatorFor(source,value.at) ?: return
         target.observations = Math.addExact(target.observations, 1)
         check(target.observations <= 400_000_000L) { "HEALTH_AGGREGATION_POINT_LIMIT" }
         accumulator.addObservation(value)
     }
+    // Reuse the request-owned tables; clear removes every path from the previous record.
+    val seen=HashSet<String>()
+    val seenCorrections=HashSet<String>()
     fun fold(record: VersionedHealthRecord) {
         val raw = record.raw
         val hasSeries = (raw.fields["SERIES_DATA"] as? JsonArray)?.isNotEmpty() == true ||
             (raw.fields["samples"] as? JsonArray)?.isNotEmpty() == true
         val scalarOnly = setOf("skin_temperature_min_source", "skin_temperature_max_source")
-        val seen = HashSet<String>()
-        val seenCorrections = HashSet<String>()
+        seen.clear();seenCorrections.clear()
         val sourceLabel = HealthMetricExplorer.sourceLabel(raw)
         val sourceIdentity = HealthMetricExplorer.sourceKey(raw)
         val correctionAnchor = if (corrections.history.isEmpty()) null else HealthEpisodes.stableId(raw.key)
@@ -273,6 +279,20 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             if (keep || interval) consider(seen, seenCorrections, header, interval)
         }
         var walked = 0
+        if((correctionAnchor==null || !corrections.hasPointCorrections(correctionAnchor)) && metric !in HealthIntervalTotals.metrics) {
+            val pointSource=HealthMetricExplorer.PointSource(record.revision,raw.key,record.revisionInfo,sourceLabel,sourceIdentity)
+            HealthEpisodes.visitQuantities(record) {point->
+                if(++walked % 256==0)readingContext.ensureActive()
+                val mapped=HealthMetricExplorer.metricName(point.metric)
+                if(mapped!=metric || point.unit!=unit || !range.contains(point.start) ||
+                    !HealthMetricExplorer.acceptsPoint(point) || !seen.add(point.path))return@visitQuantities
+                val accumulator=accumulatorFor(sourceIdentity,point.start) ?: return@visitQuantities
+                val target=series(sourceIdentity,partIndex(point.start))
+                target.observations=Math.addExact(target.observations,1)
+                check(target.observations<=400_000_000L) {"HEALTH_AGGREGATION_POINT_LIMIT"}
+                accumulator.addQuantified(point,pointSource)
+            }
+        } else {
         HealthEpisodes.visitPoints(record,renderText=false) { rawPoint ->
             if (++walked % 256 == 0) readingContext.ensureActive()
             val decision = corrections.pointDecision(rawPoint, correctionAnchor)
@@ -280,6 +300,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             val value = HealthMetricExplorer.value(point, raw, record.revisionInfo, decision, includeExcluded = true,
                 sourceLabel = sourceLabel, sourceKey = sourceIdentity) ?: return@visitPoints
             consider(seen, seenCorrections, value, value.metric in HealthIntervalTotals.metrics)
+        }
         }
         fineSession.profile?.add(HealthReadProfile.Phase.POINTS,count=walked.toLong())
     }

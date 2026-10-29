@@ -9,19 +9,10 @@ import org.junit.Assert.*
 
 /** Million-point, disposable-only production SQLCipher/Keystore bench. No provider/user data. */
 internal object NativeFineHistoryFixture {
-    fun run(app:SportApplication)=runBlocking {
-        val file=java.io.File(app.filesDir,"native-health-fine-metrics.json")
-        val metrics=org.json.JSONObject().put("synthetic",true).put("complete",false)
-        val profileFile=java.io.File(app.filesDir,"native-health-read-profile.json")
-        val profiles=org.json.JSONObject().put("schema",1).put("synthetic",true).put("complete",false)
-        val readings=org.json.JSONObject()
-        profiles.put("readings",readings)
-        file.writeText(metrics.toString())
-        fun now()=android.os.SystemClock.elapsedRealtimeNanos()
-        val zone=ZoneId.of("Europe/Paris")
-        val from=LocalDate.of(2021,1,1);val through=LocalDate.of(2025,12,31)
-        val days=java.time.temporal.ChronoUnit.DAYS.between(from,through).toInt()+1
-        fun record(index:Int):RawHealthRecord {
+    val zone=ZoneId.of("Europe/Paris")
+    val from=LocalDate.of(2021,1,1);val through=LocalDate.of(2025,12,31)
+    val days=java.time.temporal.ChronoUnit.DAYS.between(from,through).toInt()+1
+    fun record(index:Int):RawHealthRecord {
             val day=index/2;val producer=index%2
             val start=from.plusDays(day.toLong()).atTime(10,0).atZone(zone)
             return RawHealthRecord(RecordKey("health_connect","HeartRateRecord","SYNTHETIC-native-$index"),
@@ -34,10 +25,27 @@ internal object NativeFineHistoryFixture {
                     })}}
                 })
         }
+    fun run(app:SportApplication)=runBlocking {
+        val file=java.io.File(app.filesDir,"native-health-fine-metrics.json")
+        val metrics=org.json.JSONObject().put("synthetic",true).put("complete",false)
+        val profileFile=java.io.File(app.filesDir,"native-health-read-profile.json")
+        val profiles=org.json.JSONObject().put("schema",2).put("synthetic",true).put("complete",false)
+        val readings=org.json.JSONObject()
+        profiles.put("readings",readings)
+        file.writeText(metrics.toString())
+        fun now()=android.os.SystemClock.elapsedRealtimeNanos()
         val opened=now()
         var data=HealthDataFiles.open(app)
         check(data.bounds()==null) {"NONEMPTY_HEALTH_FIXTURE_REFUSED"}
         metrics.put("openKeyAuthSchemaMs",(now()-opened)/1_000_000)
+        val sampler=MemorySampler()
+        val retain=androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("nativeHealthRetainFixture")=="true"
+        var completed=false
+        val ready=java.io.File(app.filesDir,"native-health-process-fixture")
+        ready.delete()
+        val timings=org.json.JSONObject()
+        profiles.put("timingsMs",timings)
+
         try {
             val ingest=now()
             val spec=buildJsonObject {put("legacyArchive","SYNTHETIC fine-history fixture")}
@@ -60,7 +68,8 @@ internal object NativeFineHistoryFixture {
                 val duration=(now()-began)/1_000_000
                 assertEquals(expected,result.buckets.sumOf {it.count})
                 assertEquals(2,result.buckets.map {it.series.sourceKey}.distinct().size)
-                metrics.put(name+"Ms",duration).put(name+"FirstUsefulMs",duration)
+                timings.put(name,duration)
+                if(name!="coldRebuild1" && name!="coldRebuild2")metrics.put(name+"Ms",duration).put(name+"FirstUsefulMs",duration)
                     .put(name+"FirstIndexProgressMs",firstProgress ?: org.json.JSONObject.NULL)
                 readings.put(name,org.json.JSONObject().also {obj->profile.snapshot().forEach {(phase,v)->obj.put(phase,org.json.JSONObject().put("count",v.count).put("nanos",v.nanos))}})
                 return result
@@ -68,6 +77,11 @@ internal object NativeFineHistoryFixture {
             val expected=days*600L
             val year=read("coldYear",from,through,HistoryResolution.YEAR,expected)
             assertEquals(10,year.buckets.size)
+            repeat(2) {index->
+                listOf("health_fine_cache_a","health_fine_cache_b","health_fine_cache_c").forEach {data.setting(it,null)}
+                HealthDataFiles.close();data=HealthDataFiles.open(app)
+                assertEquals(year,read("coldRebuild${index+1}",from,through,HistoryResolution.YEAR,expected))
+            }
             read("warmMonth",from,through,HistoryResolution.MONTH,expected)
             val range=HealthMetricRange(through.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant())
             val detail=readHealthMetricWindow(data,range,zone)
@@ -95,9 +109,52 @@ internal object NativeFineHistoryFixture {
             metrics.put("records",days*2).put("finePoints",expected).put("sources",2).put("originalExact",true)
                 .put("dailyAppendRecords",2).put("dailyAppendFinePoints",600).put("personalExcludedPoints",1)
                 .put("pssKbNotPeak",InferenceProcessProbes.memoryInfo()?.totalPss ?: org.json.JSONObject.NULL)
-        } finally { HealthDataFiles.open(app).clear(true) }
+            completed=true
+        } finally {
+            sampler.close()
+            profiles.put("sampledPeakPssKb",sampler.peakPss.get()).put("sampledPeakJavaHeapBytes",sampler.peakHeap.get())
+            if(!retain || !completed)HealthDataFiles.open(app).clear(true)
+        }
+        if(retain)ready.writeText("fine-history-v1:"+BuildConfig.SOURCE_REVISION)
         profiles.put("complete",true);profileFile.writeText(profiles.toString(2))
         metrics.put("complete",true)
         file.writeText(metrics.toString(2))
     }
+    fun reopenInNewProcess(app:SportApplication)=runBlocking {
+        val ready=java.io.File(app.filesDir,"native-health-process-fixture")
+        check(ready.readText()=="fine-history-v1:"+BuildConfig.SOURCE_REVISION) {"FINE_HISTORY_PROCESS_FIXTURE_REFUSED"}
+        val started=android.os.SystemClock.elapsedRealtimeNanos()
+        val data=HealthDataFiles.open(app)
+        val opened=(android.os.SystemClock.elapsedRealtimeNanos()-started)/1_000_000
+        try {
+            val profile=HealthReadProfile()
+            val key=SeriesKey("heart_rate","bpm",HealthMetricExplorer.sourceKey(record(0)))
+            val began=android.os.SystemClock.elapsedRealtimeNanos()
+            val result=readHealthHistory2027(data,key,from,through.plusDays(1),HistoryResolution.YEAR,zone,profile) as HistoryRead.Ready
+            val ms=(android.os.SystemClock.elapsedRealtimeNanos()-began)/1_000_000
+            assertEquals(days*600L+599,result.buckets.sumOf {it.count})
+            assertEquals(2,result.buckets.map {it.series.sourceKey}.distinct().size)
+            assertEquals(record(0),data.history(record(0).key).single().raw)
+            java.io.File(app.filesDir,"native-health-process-read.json").writeText(org.json.JSONObject()
+                .put("schema",1).put("synthetic",true).put("complete",true).put("source_sha",BuildConfig.SOURCE_REVISION)
+                .put("openMs",opened).put("readMs",ms).put("points",days*600L+599).put("sources",2).put("originalExact",true)
+                .put("profile",org.json.JSONObject().also {obj->profile.snapshot().forEach {(name,v)->obj.put(name,org.json.JSONObject().put("count",v.count).put("nanos",v.nanos))}}).toString(2))
+        } finally {data.clear(true);ready.delete()}
+    }
+    private class MemorySampler:AutoCloseable {
+        private val running=java.util.concurrent.atomic.AtomicBoolean(true)
+        val peakPss=java.util.concurrent.atomic.AtomicLong()
+        val peakHeap=java.util.concurrent.atomic.AtomicLong()
+        private val worker=Thread {
+            while(running.get()) {
+                val info=android.os.Debug.MemoryInfo();android.os.Debug.getMemoryInfo(info)
+                peakPss.accumulateAndGet(info.totalPss.toLong(),::maxOf)
+                val runtime=Runtime.getRuntime()
+                peakHeap.accumulateAndGet(runtime.totalMemory()-runtime.freeMemory(),::maxOf)
+                try {Thread.sleep(200)}catch(_:InterruptedException) {break}
+            }
+        }.apply {isDaemon=true;start()}
+        override fun close() {running.set(false);worker.interrupt();worker.join(3000);check(!worker.isAlive)}
+    }
+
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.HealthEpisodesTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-10-29T15:15:14.133Z" hostname="5fc793d85e98" time="0.151">
+  <properties/>
+  <testcase name="structuredAnalysisReportsItsLimitAndNoCausality" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.001"/>
+  <testcase name="sleepStagesAreExactAcrossDstWithGapsUnknownRatherThanFilled" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.001"/>
+  <testcase name="observedSportWinsOverSleepAndEndBoundaryIsExclusive" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.001"/>
+  <testcase name="streamedPointDatesKeepIsoSemanticsAcrossMinuteCacheAndUnusualForms" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.003"/>
+  <testcase name="twoMovementFamiliesCreateOnlyProbableDailyActivityAndKeepRawUntouched" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.0"/>
+  <testcase name="addingAnExerciseRevisesContextWithoutMutatingSources" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.001"/>
+  <testcase name="largeFineSeriesIsPreservedAndAnalyticalQueryIsBounded" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.139"/>
+  <testcase name="knownButIncompatibleUnitsAreNotUsedAsPhysiologicalEvidence" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.001"/>
+  <testcase name="dailyTotalDoesNotExplainBriefHeartRateRise" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.0"/>
+  <testcase name="overlappingAndUnknownStagesNeverProduceInventedTotals" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.0"/>
+  <testcase name="heartRateAloneNeverClaimsEffortOrRest" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.001"/>
+  <testcase name="evidenceCrossingTheFiveMinuteBoundaryIsNotAssignedToAShorterEpisode" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.0"/>
+  <testcase name="fineSeriesKeepNanosecondsMissingAndUnknownDoNotBecomeZero" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.0"/>
+  <testcase name="fullProviderIntervalMustFitEpisodeNoProration" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.001"/>
+  <testcase name="poolAndOpenWaterAreKnownSwimmingWithoutInferringTechniqueFromDistance" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.0"/>
+  <testcase name="ambiguousSportsRemainUnknownRatherThanDuplicatingOrGuessing" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.001"/>
+  <testcase name="embeddedSourceAndExternalProviderAreSeparateSeries" classname="com.programmesport.healtharchive.HealthEpisodesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

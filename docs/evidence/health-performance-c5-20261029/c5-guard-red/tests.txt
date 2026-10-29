@@ -1,0 +1,71 @@
+........................FFFFFF
+======================================================================
+FAIL: test_c5_cannot_change_previously_received_c1 (test_reception.ReceptionBoundaryTests.test_c5_cannot_change_previously_received_c1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 27, in test_c5_cannot_change_previously_received_c1
+    self.reject_change('tools/assistant-bench/corpus/chemin-c1/seal_calc.py')
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 23, in reject_change
+    with self.assertRaisesRegex(report.InvalidProposal, 'Protected Android/runtime or existing C0/C1'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InvalidProposal not raised
+
+======================================================================
+FAIL: test_c5_cannot_change_runtime_or_build (test_reception.ReceptionBoundaryTests.test_c5_cannot_change_runtime_or_build) (path='app-ui/src/main/AndroidManifest.xml')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 34, in test_c5_cannot_change_runtime_or_build
+    self.reject_change(path)
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 23, in reject_change
+    with self.assertRaisesRegex(report.InvalidProposal, 'Protected Android/runtime or existing C0/C1'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InvalidProposal not raised
+
+======================================================================
+FAIL: test_c5_cannot_change_runtime_or_build (test_reception.ReceptionBoundaryTests.test_c5_cannot_change_runtime_or_build) (path='engine-core/src/main/Engine.kt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 34, in test_c5_cannot_change_runtime_or_build
+    self.reject_change(path)
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 23, in reject_change
+    with self.assertRaisesRegex(report.InvalidProposal, 'Protected Android/runtime or existing C0/C1'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InvalidProposal not raised
+
+======================================================================
+FAIL: test_c5_cannot_change_runtime_or_build (test_reception.ReceptionBoundaryTests.test_c5_cannot_change_runtime_or_build) (path='data-local/src/main/HealthPortableStore.kt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 34, in test_c5_cannot_change_runtime_or_build
+    self.reject_change(path)
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 23, in reject_change
+    with self.assertRaisesRegex(report.InvalidProposal, 'Protected Android/runtime or existing C0/C1'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InvalidProposal not raised
+
+======================================================================
+FAIL: test_c5_cannot_change_runtime_or_build (test_reception.ReceptionBoundaryTests.test_c5_cannot_change_runtime_or_build) (path='engine-core/build.gradle.kts')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 34, in test_c5_cannot_change_runtime_or_build
+    self.reject_change(path)
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 23, in reject_change
+    with self.assertRaisesRegex(report.InvalidProposal, 'Protected Android/runtime or existing C0/C1'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InvalidProposal not raised
+
+======================================================================
+FAIL: test_c5_cannot_change_runtime_or_build (test_reception.ReceptionBoundaryTests.test_c5_cannot_change_runtime_or_build) (path='proposals/le-chemin/c0-v1/scopes.proposal.json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 34, in test_c5_cannot_change_runtime_or_build
+    self.reject_change(path)
+  File "/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py", line 23, in reject_change
+    with self.assertRaisesRegex(report.InvalidProposal, 'Protected Android/runtime or existing C0/C1'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InvalidProposal not raised
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.603s
+
+FAILED (failures=6)

@@ -61,7 +61,10 @@ data class EpisodeQuery(val kinds: Set<HealthEpisodeKind>, val metrics: Set<Stri
  * Strong multi-source identity is resolved above immutable records; ambiguities remain visible. */
 object HealthEpisodes {
     const val VERSION="health-context-6-swim"
-    fun stableId(k: RecordKey) = MessageDigest.getInstance("SHA-256").digest(Json.encodeToString(RecordKey.serializer(),k).toByteArray()).joinToString("") { "%02x".format(it) }
+    fun stableId(k:RecordKey):String {
+        val bytes=MessageDigest.getInstance("SHA-256").digest(Json.encodeToString(RecordKey.serializer(),k).toByteArray())
+        return CharArray(bytes.size*2) {i->"0123456789abcdef"[if(i%2==0)(bytes[i/2].toInt() ushr 4) and 15 else bytes[i/2].toInt() and 15]}.concatToString()
+    }
     private fun text(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
     private fun instant(s: String?) = s?.let { runCatching { Instant.parse(it) }.getOrNull() }
     /** Fine series usually share a UTC minute. Validate that prefix once per record instead
@@ -141,8 +144,26 @@ object HealthEpisodes {
         }
         return result
     }
-    /** One point at a time. Callers that only need a fold must not retain the series. */
+    /** Numeric points retain neither source arrays nor display evidence/timestamp strings. */
+    data class QuantifiedPoint(val path:String,val metric:String,val start:Instant,val end:Instant,
+        val value:java.math.BigDecimal,val unit:String,val isSummary:Boolean)
+    fun visitQuantities(source:VersionedHealthRecord,each:(QuantifiedPoint)->Unit) {
+        val reader=TrustedHealthDisplay.NumericQuantityReader()
+        visitRawPoints(source) {path,metric,at,to,raw,summary->
+            if(reader.read(raw) && knownUnit(metric,reader.unit) && to>=at)
+                each(QuantifiedPoint(path,metric,at,to,reader.value!!,reader.unit!!,summary))
+        }
+    }
+    /** Existing evidence API retains the exact timestamp, raw quantity and interpretation. */
     fun visitPoints(source: VersionedHealthRecord, renderText: Boolean = true, each: (EpisodeMetricPoint) -> Unit) {
+        visitRawPoints(source) {path,metric,at,to,raw,summary->
+            val e=TrustedHealthDisplay.quantity(source.raw,path,raw,at.toString(),renderText)
+            if(e?.interpreted==true && e.normalizedValue!=null && knownUnit(metric,e.normalizedUnit) && to>=at)
+                each(EpisodeMetricPoint(source.revision,source.raw.key,path,metric,at,to,e,summary))
+        }
+    }
+    private fun visitRawPoints(source:VersionedHealthRecord,
+        each:(String,String,Instant,Instant,JsonObject,Boolean)->Unit) {
         val raw=source.raw
         val times=PointTimes()
         val hasSeries=(raw.fields["SERIES_DATA"] as? JsonArray)?.isNotEmpty()==true || (raw.fields["samples"] as? JsonArray)?.isNotEmpty()==true
@@ -156,9 +177,7 @@ object HealthEpisodes {
                         val m=metric(field,raw.key.type) ?: if(field=="value" && text(element,"operation")=="DataType.StepsType.TOTAL")"steps" else null
                         if(m!=null && value is JsonObject && (!hasSeries || path!="fields" || series)) {
                             val pointPath="$path.$field"
-                            val e=TrustedHealthDisplay.quantity(raw,pointPath,value,at.toString(),renderText)
-                            if(e?.interpreted==true && e.normalizedValue!=null && knownUnit(m,e.normalizedUnit) && to>=at)
-                                each(EpisodeMetricPoint(source.revision,raw.key,pointPath,m,at,to,e,field.startsWith("mean") || !series && (hasSeries || raw.key.type in setOf("ExerciseType","ProviderAggregate"))))
+                            each(pointPath,m,at,to,value,field.startsWith("mean") || !series && (hasSeries || raw.key.type in setOf("ExerciseType","ProviderAggregate")))
                         }
                         if(value is JsonArray || value is JsonObject && !value.containsKey("unit"))
                             walk(value,"$path.$field",at,to,series || field in setOf("SERIES_DATA","samples","log","route","deltas"))

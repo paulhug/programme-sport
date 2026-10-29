@@ -1,0 +1,22 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :domain-model:processTestResources NO-SOURCE
+
+> Task :domain-model:compileTestKotlin
+w: file:///workspace/programme-sport/domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthNumericStreamingTest.kt:13:81 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+
+> Task :domain-model:compileTestJava NO-SOURCE
+> Task :domain-model:testClasses UP-TO-DATE
+> Task :domain-model:test
+
+[Incubating] Problems report is available at: file:///workspace/programme-sport/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 17s
+4 actionable tasks: 2 executed, 2 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

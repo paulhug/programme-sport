@@ -538,6 +538,10 @@ class NativePlatformDurabilityTest {
         full.forEach { assertNotNull(com.programmesport.visual.guide.Guides.of(it)) }
     }
 
+    @Test fun nativeCipherFineHistoryReopensInAFreshProcessExactly() {
+        NativeFineHistoryFixture.reopenInNewProcess(app)
+    }
+
     @Test fun nativeCipherMillionFinePointsRevisitAndReopenExactly() {
         NativeFineHistoryFixture.run(app)
     }

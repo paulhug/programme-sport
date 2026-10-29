@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.ArchiveFingerprintEquivalenceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-29T15:17:10.384Z" hostname="5fc793d85e98" time="0.347">
+  <properties/>
+  <testcase name="canonicalStreamingKeepsValidationBounds" classname="com.programmesport.healtharchive.ArchiveFingerprintEquivalenceTest" time="0.016"/>
+  <testcase name="streamingFingerprintIsByteIdenticalForOrderingEscapesDecimalsAndUnicode" classname="com.programmesport.healtharchive.ArchiveFingerprintEquivalenceTest" time="0.329"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

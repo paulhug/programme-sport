@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-29T15:15:14.341Z" hostname="5fc793d85e98" time="0.032">
+  <properties/>
+  <testcase name="aggregationCanSkipTextWithoutChangingExactEvidenceOrItsInterpretation" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.005"/>
+  <testcase name="presentationIsNonMutatingAndUnknownFieldsSurviveTheTechnicalEnvelope" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.021"/>
+  <testcase name="minutesNeverBecomeSecondsAndMillilitersNeverBecomeLiters" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.001"/>
+  <testcase name="nullMalformedAndExcessiveValuesAreNeverZeroOrGuessed" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.0"/>
+  <testcase name="localTimeKeepsFractionsAndDistinguishesDstRepeatedHour" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.001"/>
+  <testcase name="isoDurationPreservesEveryFractionAndExactSource" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.0"/>
+  <testcase name="medicalValuesStayInTheirSuppliedUnitWithoutAnalyteAssumptions" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.0"/>
+  <testcase name="sampleEvidenceKeepsItsOwnInstantRatherThanTheRecordStart" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.001"/>
+  <testcase name="everyRecognizedLinearUnitRoundTripsWithoutFloatingPoint" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.003"/>
+  <testcase name="displayHasIndependentSemanticChecks" classname="com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

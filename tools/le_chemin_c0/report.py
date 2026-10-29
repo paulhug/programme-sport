@@ -147,6 +147,21 @@ HEALTH_FILES = {
     'tools/native-durability/phase_costs.py', 'tools/native-durability/test_phases.py',
     'tools/native-durability/ui_platform.py',
     'tools/le_chemin_c0/test_functional_reception.py',
+    '.github/workflows/codex-convergence-candidate.yml',
+    'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/HealthProjectionReliabilityTest.kt',
+    'data-local/src/main/kotlin/com/programmesport/healtharchive/ArchiveCodec.kt',
+    'data-local/src/test/kotlin/com/programmesport/healtharchive/ArchiveFingerprintEquivalenceTest.kt',
+    'domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthCorrections.kt',
+    'domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEpisodes.kt',
+    'domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricAggregates.kt',
+    'domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricExplorer.kt',
+    'domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplay.kt',
+    'domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthNumericStreamingTest.kt',
+    'tools/native-durability/accelerated.py',
+    'tools/native-durability/compare_health.py',
+    'tools/native-durability/prepare_health_baseline.py',
+    'tools/native-durability/test_health_comparison.py',
 }
 
 def health_runtime_protection(root, historical):
@@ -174,6 +189,15 @@ def health_runtime_protection(root, historical):
         source=subprocess.check_output(['git','-C',str(root),'show',C5_PROTOCOL_SOURCE+':'+p])
         require((root/p).read_bytes()==source and digest(root/p)==h,'C5 protocol fingerprint mismatch: '+p)
     allowed=set(reviewed)|set(received)|{str(HEALTH_CONTEXT),'docs/le-chemin/c0/COVERAGE.json','tools/le_chemin_c0/report.py','HANDOFF.md'}
+    # Retain the older C5 boundary as an independent check. The historical delta
+    # is immutable; new exceptions are only the exact reviewed health/protocol files.
+    historical_c5=set(git(root,'diff','--name-only',C5_BASELINE,HEALTH_BASELINE).splitlines())
+    current_c5=set(git(root,'diff','--name-only',C5_BASELINE).splitlines())
+    extra_c5=current_c5-historical_c5-set(reviewed)-set(received)-{
+        str(HEALTH_CONTEXT),'docs/le-chemin/c0/COVERAGE.json','docs/le-chemin/c0/COVERAGE.md',
+        'tools/le_chemin_c0/report.py','HANDOFF.md'}
+    unexpected_c5=sorted(p for p in extra_c5 if not p.startswith('docs/evidence/health-performance-c5-20261029/'))
+    require(not unexpected_c5,'Protected Android/runtime or existing C0/C1 file changed: '+', '.join(unexpected_c5))
     changed=set(git(root,'diff','--name-only',HEALTH_BASELINE).splitlines())|set(git(root,'ls-files','--others','--exclude-standard').splitlines())
     unexpected=sorted(p for p in changed if p not in allowed and not p.startswith('docs/evidence/health-performance-c5-20261029/'))
     require(not unexpected,'Protected Android/runtime or existing file changed: '+', '.join(unexpected))

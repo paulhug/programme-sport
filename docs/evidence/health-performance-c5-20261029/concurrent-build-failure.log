@@ -1,0 +1,713 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:processResources NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :exercise-media-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-media-v2:processResources UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:processResources NO-SOURCE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:processResources NO-SOURCE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:processResources UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig UP-TO-DATE
+> Task :app-ui:generateDebugResources UP-TO-DATE
+> Task :app-ui:packageDebugResources UP-TO-DATE
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:parseDebugLocalResources UP-TO-DATE
+> Task :app-ui:generateDebugRFile UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :app-ui:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:writeDebugAarMetadata UP-TO-DATE
+> Task :data-local:writeDebugAarMetadata UP-TO-DATE
+> Task :app-ui:checkDebugAarMetadata UP-TO-DATE
+> Task :app-ui:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app-ui:compileDebugNavigationResources UP-TO-DATE
+> Task :app-ui:mergeDebugResources UP-TO-DATE
+> Task :app-ui:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:processDebugManifest UP-TO-DATE
+> Task :data-local:extractDeepLinksDebug UP-TO-DATE
+> Task :data-local:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugMainManifest UP-TO-DATE
+> Task :app-ui:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugManifestForPackage UP-TO-DATE
+> Task :connectors:mapDebugSourceSetPaths UP-TO-DATE
+> Task :connectors:compileDebugLibraryResources UP-TO-DATE
+> Task :data-local:mapDebugSourceSetPaths UP-TO-DATE
+> Task :data-local:compileDebugLibraryResources UP-TO-DATE
+> Task :app-ui:processDebugResources UP-TO-DATE
+> Task :app-ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :app-ui:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets UP-TO-DATE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+
+> Task :domain-model:compileKotlin
+w: file:///workspace/programme-sport/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///workspace/programme-sport/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///workspace/programme-sport/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :anatomy-v2:compileKotlin
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :exercise-media-v2:compileKotlin
+> Task :exercise-media-v2:compileJava NO-SOURCE
+> Task :exercise-media-v2:classes UP-TO-DATE
+> Task :exercise-media-v2:jar UP-TO-DATE
+
+> Task :map-v2:compileKotlin
+w: file:///workspace/programme-sport/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:173:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+w: file:///workspace/programme-sport/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:177:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:compileKotlin
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+
+> Task :exercise-visual-2027:compileKotlin
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:652:65 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:652:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:661:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:661:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:670:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:670:144 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigureScene2027.kt:139:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StanceSpec'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationCoverage2027.kt:27:9 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:59:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:99:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:122:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:153:114 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:181:121 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:205:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:235:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:254:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:285:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:96:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:139:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:158:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:226:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:48:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:113:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:177:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:52:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:86:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:126:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:157:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:48:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:125:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:146:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:544:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:550:122 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/programme-sport/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:609:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :engine-core:compileKotlin
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:139:148 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:149:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:111:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:112:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:216:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:217:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:305:31 Condition is always 'true'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:307:41 Condition is always 'true'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:128:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:33 Condition is always 'true'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:53 Condition is always 'true'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:383:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:730:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:224:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///workspace/programme-sport/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+
+> Task :outdoor-follow:compileKotlin
+w: file:///workspace/programme-sport/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt:184:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/programme-sport/outdoor-follow/src/main/kotlin/com/programmesport/outing/Roadbook.kt:267:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar UP-TO-DATE
+
+> Task :connectors:compileDebugKotlin
+w: file:///workspace/programme-sport/connectors/src/main/kotlin/com/programmesport/OfflineMapService.kt:78:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :data-local:kspDebugKotlin
+
+> Task :experience-2027:compileKotlin
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt:312:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/copilot/AskComposer.kt:520:71 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:529:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:530:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackfillWindow'.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:495:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:529:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:558:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:562:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt:420:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/programme-sport/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:430:98 Unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+
+> Task :data-local:compileDebugKotlin
+w: file:///workspace/programme-sport/data-local/src/main/kotlin/com/programmesport/ActiveSessionRuntime.kt:144:54 Unnecessary safe call on a non-null receiver of type 'Session'.
+w: file:///workspace/programme-sport/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:581:97 Unnecessary safe call on a non-null receiver of type 'Activity'.
+w: file:///workspace/programme-sport/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:971:46 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///workspace/programme-sport/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:1781:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt:449:141 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
+w: file:///workspace/programme-sport/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:190:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthImportRun'.
+w: file:///workspace/programme-sport/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:201:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:compileDebugKotlin
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt:95:162 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSceneViewport.kt:4:42 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:75:58 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt:110:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:63:76 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:73:112 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:97:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:141:48 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:252:110 Unnecessary safe call on a non-null receiver of type 'GoalProgram'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt:196:122 Unnecessary non-null assertion (!!) on a non-null receiver of type 'VoyagePeriod'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/EnduranceProgressScreen.kt:146:220 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt:328:94 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:124:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:148:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:1361:34 Unnecessary safe call on a non-null receiver of type 'HealthExclusionCounts'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:155:23 Unnecessary safe call on a non-null receiver of type 'HealthAccess'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:164:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthAccess'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:178:5 Expression is unused.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:257:48 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDataCoverageScreen.kt:211:44 Unnecessary safe call on a non-null receiver of type 'HealthCoverageProducer'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthRecordViews.kt:158:92 Cast is redundant.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceService.kt:227:42 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:208:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TileObservation'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:348:26 'constructor(): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:351:14 'fun setPrefetchesTiles(p0: Boolean): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:370:23 'fun setPrefetchesTiles(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:429:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:430:81 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:311:30 Unnecessary safe call on a non-null receiver of type 'RunningRoute'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:666:33 Unnecessary safe call on a non-null receiver of type 'RegionalMapStore.Open'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:835:40 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt:53:72 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt:54:39 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:198:35 'class LocationProvider : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:198:52 'static field AVAILABLE: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt:339:35 Unnecessary safe call on a non-null receiver of type 'OutdoorJournalReceipt'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:117:22 Unnecessary safe call on a non-null receiver of type 'Intent'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:127:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Intent'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt:928:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'OsmLookup'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:105:93 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:142:74 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:191:217 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:54:131 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:74:64 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/RawModelSmokeTestScreen.kt:37:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:60:40 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:68:32 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:71:82 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:73:77 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:85:72 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/RunningProgramsScreen.kt:32:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt:197:79 Redundant call of conversion method.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:65 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:100 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:116 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:134 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:206:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:211:30 Unnecessary safe call on a non-null receiver of type 'Pair<Recommendation, CoachTrajectory>'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:253:39 Unchecked cast of 'MutableState<ClaudeTodayCheckpoint>' to 'MutableState<ClaudeTodayCheckpoint?>'.
+w: file:///workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt:274:109 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :app-ui:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app-ui:bundleDebugClassesToCompileJar
+> Task :app-ui:bundleDebugClassesToRuntimeJar
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+WARN: Could not read file: /workspace/programme-sport/domain-model/build/libs/domain-model.jar!/com/programmesport/healtharchive/HealthImportDiagnosticsKt.class; size in bytes: 5104; file type: CLASS
+java.util.zip.DataFormatException: invalid distance too far back
+	at java.base/java.util.zip.Inflater.inflateBufferBytes(Native Method)
+	at java.base/java.util.zip.Inflater.inflate(Inflater.java:392)
+	at java.base/java.util.zip.Inflater.inflate(Inflater.java:464)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.ZipImplementationKt.contentsToByteArray$lambda$0(ZipImplementation.kt:58)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.LargeDynamicMappedBuffer.withMappedRange(LargeDynamicMappedBuffer.kt:56)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.LargeDynamicMappedBuffer.withMappedRangeFrom(LargeDynamicMappedBuffer.kt:67)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.ZipImplementationKt.contentsToByteArray(ZipImplementation.kt:35)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarHandler.contentsToByteArray(FastJarHandler.kt:114)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarVirtualFile.contentsToByteArray(FastJarVirtualFile.kt:95)
+	at org.jetbrains.kotlin.com.intellij.openapi.vfs.VirtualFile.contentsToByteArray(VirtualFile.java:631)
+	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.create$lambda$0(VirtualFileKotlinClass.kt:77)
+	at org.jetbrains.kotlin.util.PerformanceManager.measureSideTime$org_jetbrains_kotlin_compiler_common(PerformanceManager.kt:344)
+	at org.jetbrains.kotlin.util.PerformanceManagerKt.tryMeasureSideTime(PerformanceManager.kt:462)
+	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.create$org_jetbrains_kotlin_frontend_common_jvm(VirtualFileKotlinClass.kt:73)
+	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent$lambda$0(KotlinBinaryClassCache.kt:82)
+	at org.jetbrains.kotlin.com.intellij.mock.MockApplication.runReadAction(MockApplication.java:200)
+	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent(KotlinBinaryClassCache.kt:81)
+	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent$default(KotlinBinaryClassCache.kt:62)
+	at org.jetbrains.kotlin.load.kotlin.VirtualFileFinder.findKotlinClassOrContent(VirtualFileFinder.kt:39)
+	at org.jetbrains.kotlin.fir.java.deserialization.JvmClassFileBasedSymbolProvider.computePackagePartInfo(JvmClassFileBasedSymbolProvider.kt:74)
+	at org.jetbrains.kotlin.fir.java.deserialization.JvmClassFileBasedSymbolProvider.computePackagePartsInfos(JvmClassFileBasedSymbolProvider.kt:67)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.tryComputePackagePartInfos(AbstractFirDeserializedSymbolProvider.kt:235)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.access$tryComputePackagePartInfos(AbstractFirDeserializedSymbolProvider.kt:115)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$2.invoke(FirCachesFactory.kt:157)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$2.invoke(FirCachesFactory.kt:141)
+	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getPackageParts(AbstractFirDeserializedSymbolProvider.kt:493)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.access$getPackageParts(AbstractFirDeserializedSymbolProvider.kt:115)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$symbolNamesProvider$1.computeTopLevelClassifierNames(AbstractFirDeserializedSymbolProvider.kt:466)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider$topLevelClassifierNamesByPackage_delegate$lambda$0$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider$topLevelClassifierNamesByPackage_delegate$lambda$0$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider.getTopLevelClassifierNamesInPackageSkippingPackageCheck(FirCachedSymbolNamesProvider.kt:189)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider.getTopLevelClassifierNamesInPackage(FirCachedSymbolNamesProvider.kt:95)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirSymbolNamesProvider.mayHaveTopLevelClassifier(FirSymbolNamesProvider.kt:109)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClass(AbstractFirDeserializedSymbolProvider.kt:366)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClass$default(AbstractFirDeserializedSymbolProvider.kt:359)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClassLikeSymbolByClassId(AbstractFirDeserializedSymbolProvider.kt:453)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.computeClass(FirCachingCompositeSymbolProvider.kt:147)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.access$computeClass(FirCachingCompositeSymbolProvider.kt:27)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.getClassLikeSymbolByClassId(FirCachingCompositeSymbolProvider.kt:174)
+	at org.jetbrains.kotlin.fir.scopes.impl.FirAbstractImportingScope.processClassifiersFromImportsByName(FirAbstractImportingScope.kt:54)
+	at org.jetbrains.kotlin.fir.scopes.impl.FirAbstractStarImportingScope.processClassifiersByNameWithSubstitution(FirAbstractStarImportingScope.kt:45)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.iterateScopesWithSubstitution(FirTypeResolverImpl.kt:607)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.resolveUserTypeToSymbol(FirTypeResolverImpl.kt:118)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.resolveType(FirTypeResolverImpl.kt:538)
+	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.resolveType(FirSpecificTypeResolverTransformer.kt:116)
+	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.transformTypeRef(FirSpecificTypeResolverTransformer.kt:77)
+	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.transformTypeRef(FirSpecificTypeResolverTransformer.kt:35)
+	at org.jetbrains.kotlin.fir.visitors.FirDefaultTransformer.transformUnresolvedTypeRef(FirDefaultTransformer.kt:31)
+	at org.jetbrains.kotlin.fir.visitors.FirDefaultTransformer.transformUserTypeRef(FirDefaultTransformer.kt:43)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:333)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:328)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+	at org.jetbrains.kotlin.fir.expressions.FirAnnotationCall.transform(FirAnnotationCall.kt:68)
+	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace(FirTransformerUtil.kt:20)
+	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace-aLnlfrU(FirTransformerUtil.kt:28)
+	at org.jetbrains.kotlin.fir.declarations.impl.FirRegularClassImpl.transformAnnotations(FirRegularClassImpl.kt:102)
+	at org.jetbrains.kotlin.fir.declarations.impl.FirRegularClassImpl.transformAnnotations(FirRegularClassImpl.kt:31)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationContainer(AbstractFirSpecificAnnotationResolveTransformer.kt:682)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformDeclaration(AbstractFirSpecificAnnotationResolveTransformer.kt:507)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformRegularClass(AbstractFirSpecificAnnotationResolveTransformer.kt:771)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformRegularClass(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+	at org.jetbrains.kotlin.fir.declarations.FirRegularClass.transform(FirRegularClass.kt:70)
+	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace(FirTransformerUtil.kt:20)
+	at org.jetbrains.kotlin.fir.declarations.impl.FirFileImpl.transformDeclarations(FirFileImpl.kt:83)
+	at org.jetbrains.kotlin.fir.declarations.impl.FirFileImpl.transformDeclarations(FirFileImpl.kt:29)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer$transformFile$$inlined$resolveFile$1.invoke(AbstractFirSpecificAnnotationResolveTransformer.kt:758)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer$transformFile$$inlined$resolveFile$1.invoke(AbstractFirSpecificAnnotationResolveTransformer.kt:527)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.withFileAndFileScopes(AbstractFirSpecificAnnotationResolveTransformer.kt:536)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformFile(AbstractFirSpecificAnnotationResolveTransformer.kt:882)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformFile(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+	at org.jetbrains.kotlin.fir.declarations.FirFile.transform(FirFile.kt:47)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.resolveAnnotations(FirCompilerRequiredAnnotationsResolveTransformer.kt:147)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.transformFile(FirCompilerRequiredAnnotationsResolveTransformer.kt:132)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.transformFile(FirCompilerRequiredAnnotationsResolveTransformer.kt:117)
+	at org.jetbrains.kotlin.fir.declarations.FirFile.transform(FirFile.kt:47)
+	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformSingle(FirTransformerUtil.kt:13)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.FirCompilerRequiredAnnotationsResolveProcessor.process(FirCompilerRequiredAnnotationsResolveTransformer.kt:88)
+	at org.jetbrains.kotlin.fir.resolve.transformers.FirTotalResolveProcessor.process(FirTotalResolveProcessor.kt:44)
+	at org.jetbrains.kotlin.fir.pipeline.AnalyseKt.runResolution(analyse.kt:25)
+	at org.jetbrains.kotlin.fir.pipeline.FirUtilsKt.resolveAndCheckFir(firUtils.kt:78)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.executePhase(JvmFrontendPipelinePhase.kt:177)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.executePhase(JvmFrontendPipelinePhase.kt:69)
+	at org.jetbrains.kotlin.cli.pipeline.PipelinePhase.phaseBody(PipelinePhase.kt:60)
+	at org.jetbrains.kotlin.cli.pipeline.PipelinePhase.phaseBody(PipelinePhase.kt:50)
+	at org.jetbrains.kotlin.config.phaser.NamedCompilerPhase.invoke(CompilerPhase.kt:102)
+	at org.jetbrains.kotlin.backend.common.phaser.CompositePhase.invoke(PhaseBuilders.kt:22)
+	at org.jetbrains.kotlin.config.phaser.CompilerPhaseKt.invokeToplevel(CompilerPhase.kt:53)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.runPhasedPipeline(AbstractCliPipeline.kt:134)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.executeAndReturnPipeLineArtifact(AbstractCliPipeline.kt:88)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.executeAndReturnPipeLineArtifact$default(AbstractCliPipeline.kt:48)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.execute(AbstractCliPipeline.kt:39)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecutePhased(K2JVMCompiler.kt:30)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecutePhased(K2JVMCompiler.kt:21)
+	at org.jetbrains.kotlin.cli.common.CLICompiler.exec(CLICompiler.kt:146)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileInProcessWithoutIc(BaseCompilationOperationImpl.kt:300)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileInProcess(BaseCompilationOperationImpl.kt:269)
+	at org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl.compileInProcess(JvmCompilationOperationImpl.kt:220)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:91)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:52)
+	at org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl.executeImpl(CancellableBuildOperationImpl.kt:58)
+	at org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl.execute(BuildOperationImpl.kt:34)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation$lambda$1(KotlinToolchainsImpl.kt:97)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+
+> Task :app-ui:compileDebugUnitTestKotlin FAILED
+e: org.jetbrains.kotlin.util.FileAnalysisException: Somewhere in file /workspace/programme-sport/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAssistantJourney152Test.kt: java.lang.IllegalStateException: Could not read file: /workspace/programme-sport/domain-model/build/libs/domain-model.jar!/com/programmesport/healtharchive/HealthImportDiagnosticsKt.class; size in bytes: 5104; file type: CLASS
+	at org.jetbrains.kotlin.util.AnalysisExceptionsKt.wrapIntoFileAnalysisExceptionIfNeeded(AnalysisExceptions.kt:62)
+	at org.jetbrains.kotlin.fir.FirCliExceptionHandler.handleExceptionOnFileAnalysis(Utils.kt:270)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.withFileAndFileScopes(AbstractFirSpecificAnnotationResolveTransformer.kt:922)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformFile(AbstractFirSpecificAnnotationResolveTransformer.kt:882)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformFile(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+	at org.jetbrains.kotlin.fir.declarations.FirFile.transform(FirFile.kt:47)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.resolveAnnotations(FirCompilerRequiredAnnotationsResolveTransformer.kt:147)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.transformFile(FirCompilerRequiredAnnotationsResolveTransformer.kt:132)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.transformFile(FirCompilerRequiredAnnotationsResolveTransformer.kt:117)
+	at org.jetbrains.kotlin.fir.declarations.FirFile.transform(FirFile.kt:47)
+	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformSingle(FirTransformerUtil.kt:13)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.FirCompilerRequiredAnnotationsResolveProcessor.process(FirCompilerRequiredAnnotationsResolveTransformer.kt:88)
+	at org.jetbrains.kotlin.fir.resolve.transformers.FirTotalResolveProcessor.process(FirTotalResolveProcessor.kt:44)
+	at org.jetbrains.kotlin.fir.pipeline.AnalyseKt.runResolution(analyse.kt:25)
+	at org.jetbrains.kotlin.fir.pipeline.FirUtilsKt.resolveAndCheckFir(firUtils.kt:78)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.executePhase(JvmFrontendPipelinePhase.kt:177)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.executePhase(JvmFrontendPipelinePhase.kt:69)
+	at org.jetbrains.kotlin.cli.pipeline.PipelinePhase.phaseBody(PipelinePhase.kt:60)
+	at org.jetbrains.kotlin.cli.pipeline.PipelinePhase.phaseBody(PipelinePhase.kt:50)
+	at org.jetbrains.kotlin.config.phaser.NamedCompilerPhase.invoke(CompilerPhase.kt:102)
+	at org.jetbrains.kotlin.backend.common.phaser.CompositePhase.invoke(PhaseBuilders.kt:22)
+	at org.jetbrains.kotlin.config.phaser.CompilerPhaseKt.invokeToplevel(CompilerPhase.kt:53)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.runPhasedPipeline(AbstractCliPipeline.kt:134)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.executeAndReturnPipeLineArtifact(AbstractCliPipeline.kt:88)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.executeAndReturnPipeLineArtifact$default(AbstractCliPipeline.kt:48)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.execute(AbstractCliPipeline.kt:39)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecutePhased(K2JVMCompiler.kt:30)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecutePhased(K2JVMCompiler.kt:21)
+	at org.jetbrains.kotlin.cli.common.CLICompiler.exec(CLICompiler.kt:146)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileInProcessWithoutIc(BaseCompilationOperationImpl.kt:300)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileInProcess(BaseCompilationOperationImpl.kt:269)
+	at org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl.compileInProcess(JvmCompilationOperationImpl.kt:220)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:91)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:52)
+	at org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl.executeImpl(CancellableBuildOperationImpl.kt:58)
+	at org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl.execute(BuildOperationImpl.kt:34)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation$lambda$1(KotlinToolchainsImpl.kt:97)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Caused by: java.lang.IllegalStateException: Could not read file: /workspace/programme-sport/domain-model/build/libs/domain-model.jar!/com/programmesport/healtharchive/HealthImportDiagnosticsKt.class; size in bytes: 5104; file type: CLASS
+	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.logFileReadingErrorMessage(VirtualFileKotlinClass.kt:101)
+	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.create$lambda$0(VirtualFileKotlinClass.kt:92)
+	at org.jetbrains.kotlin.util.PerformanceManager.measureSideTime$org_jetbrains_kotlin_compiler_common(PerformanceManager.kt:344)
+	at org.jetbrains.kotlin.util.PerformanceManagerKt.tryMeasureSideTime(PerformanceManager.kt:462)
+	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.create$org_jetbrains_kotlin_frontend_common_jvm(VirtualFileKotlinClass.kt:73)
+	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent$lambda$0(KotlinBinaryClassCache.kt:82)
+	at org.jetbrains.kotlin.com.intellij.mock.MockApplication.runReadAction(MockApplication.java:200)
+	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent(KotlinBinaryClassCache.kt:81)
+	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent$default(KotlinBinaryClassCache.kt:62)
+	at org.jetbrains.kotlin.load.kotlin.VirtualFileFinder.findKotlinClassOrContent(VirtualFileFinder.kt:39)
+	at org.jetbrains.kotlin.fir.java.deserialization.JvmClassFileBasedSymbolProvider.computePackagePartInfo(JvmClassFileBasedSymbolProvider.kt:74)
+	at org.jetbrains.kotlin.fir.java.deserialization.JvmClassFileBasedSymbolProvider.computePackagePartsInfos(JvmClassFileBasedSymbolProvider.kt:67)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.tryComputePackagePartInfos(AbstractFirDeserializedSymbolProvider.kt:235)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.access$tryComputePackagePartInfos(AbstractFirDeserializedSymbolProvider.kt:115)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$2.invoke(FirCachesFactory.kt:157)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$2.invoke(FirCachesFactory.kt:141)
+	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getPackageParts(AbstractFirDeserializedSymbolProvider.kt:493)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.access$getPackageParts(AbstractFirDeserializedSymbolProvider.kt:115)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$symbolNamesProvider$1.computeTopLevelClassifierNames(AbstractFirDeserializedSymbolProvider.kt:466)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider$topLevelClassifierNamesByPackage_delegate$lambda$0$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider$topLevelClassifierNamesByPackage_delegate$lambda$0$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider.getTopLevelClassifierNamesInPackageSkippingPackageCheck(FirCachedSymbolNamesProvider.kt:189)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider.getTopLevelClassifierNamesInPackage(FirCachedSymbolNamesProvider.kt:95)
+	at org.jetbrains.kotlin.fir.resolve.providers.FirSymbolNamesProvider.mayHaveTopLevelClassifier(FirSymbolNamesProvider.kt:109)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClass(AbstractFirDeserializedSymbolProvider.kt:366)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClass$default(AbstractFirDeserializedSymbolProvider.kt:359)
+	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClassLikeSymbolByClassId(AbstractFirDeserializedSymbolProvider.kt:453)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.computeClass(FirCachingCompositeSymbolProvider.kt:147)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.access$computeClass(FirCachingCompositeSymbolProvider.kt:27)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.getClassLikeSymbolByClassId(FirCachingCompositeSymbolProvider.kt:174)
+	at org.jetbrains.kotlin.fir.scopes.impl.FirAbstractImportingScope.processClassifiersFromImportsByName(FirAbstractImportingScope.kt:54)
+	at org.jetbrains.kotlin.fir.scopes.impl.FirAbstractStarImportingScope.processClassifiersByNameWithSubstitution(FirAbstractStarImportingScope.kt:45)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.iterateScopesWithSubstitution(FirTypeResolverImpl.kt:607)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.resolveUserTypeToSymbol(FirTypeResolverImpl.kt:118)
+	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.resolveType(FirTypeResolverImpl.kt:538)
+	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.resolveType(FirSpecificTypeResolverTransformer.kt:116)
+	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.transformTypeRef(FirSpecificTypeResolverTransformer.kt:77)
+	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.transformTypeRef(FirSpecificTypeResolverTransformer.kt:35)
+	at org.jetbrains.kotlin.fir.visitors.FirDefaultTransformer.transformUnresolvedTypeRef(FirDefaultTransformer.kt:31)
+	at org.jetbrains.kotlin.fir.visitors.FirDefaultTransformer.transformUserTypeRef(FirDefaultTransformer.kt:43)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:333)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:328)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+	at org.jetbrains.kotlin.fir.expressions.FirAnnotationCall.transform(FirAnnotationCall.kt:68)
+	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace(FirTransformerUtil.kt:20)
+	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace-aLnlfrU(FirTransformerUtil.kt:28)
+	at org.jetbrains.kotlin.fir.declarations.impl.FirRegularClassImpl.transformAnnotations(FirRegularClassImpl.kt:102)
+	at org.jetbrains.kotlin.fir.declarations.impl.FirRegularClassImpl.transformAnnotations(FirRegularClassImpl.kt:31)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationContainer(AbstractFirSpecificAnnotationResolveTransformer.kt:682)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformDeclaration(AbstractFirSpecificAnnotationResolveTransformer.kt:507)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformRegularClass(AbstractFirSpecificAnnotationResolveTransformer.kt:771)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformRegularClass(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+	at org.jetbrains.kotlin.fir.declarations.FirRegularClass.transform(FirRegularClass.kt:70)
+	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace(FirTransformerUtil.kt:20)
+	at org.jetbrains.kotlin.fir.declarations.impl.FirFileImpl.transformDeclarations(FirFileImpl.kt:83)
+	at org.jetbrains.kotlin.fir.declarations.impl.FirFileImpl.transformDeclarations(FirFileImpl.kt:29)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer$transformFile$$inlined$resolveFile$1.invoke(AbstractFirSpecificAnnotationResolveTransformer.kt:758)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer$transformFile$$inlined$resolveFile$1.invoke(AbstractFirSpecificAnnotationResolveTransformer.kt:527)
+	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.withFileAndFileScopes(AbstractFirSpecificAnnotationResolveTransformer.kt:536)
+	... 38 more
+Caused by: java.util.zip.DataFormatException: invalid distance too far back
+	at java.base/java.util.zip.Inflater.inflateBufferBytes(Native Method)
+	at java.base/java.util.zip.Inflater.inflate(Inflater.java:392)
+	at java.base/java.util.zip.Inflater.inflate(Inflater.java:464)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.ZipImplementationKt.contentsToByteArray$lambda$0(ZipImplementation.kt:58)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.LargeDynamicMappedBuffer.withMappedRange(LargeDynamicMappedBuffer.kt:56)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.LargeDynamicMappedBuffer.withMappedRangeFrom(LargeDynamicMappedBuffer.kt:67)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.ZipImplementationKt.contentsToByteArray(ZipImplementation.kt:35)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarHandler.contentsToByteArray(FastJarHandler.kt:114)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarVirtualFile.contentsToByteArray(FastJarVirtualFile.kt:95)
+	at org.jetbrains.kotlin.com.intellij.openapi.vfs.VirtualFile.contentsToByteArray(VirtualFile.java:631)
+	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.create$lambda$0(VirtualFileKotlinClass.kt:77)
+	... 103 more
+
+w: Detected multiple Kotlin daemon sessions at 
+
+[Incubating] Problems report is available at: file:///workspace/programme-sport/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler error
+       Kotlin compiler error
+         org.jetbrains.kotlin.util.FileAnalysisException: Somewhere in file /workspace/programme-sport/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAssistantJourney152Test.kt: java.lang.IllegalStateException: Could not read file: /workspace/programme-sport/domain-model/build/libs/domain-model.jar!/com/programmesport/healtharchive/HealthImportDiagnosticsKt.class; size in bytes: 5104; file type: CLASS
+         	at org.jetbrains.kotlin.util.AnalysisExceptionsKt.wrapIntoFileAnalysisExceptionIfNeeded(AnalysisExceptions.kt:62)
+         	at org.jetbrains.kotlin.fir.FirCliExceptionHandler.handleExceptionOnFileAnalysis(Utils.kt:270)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.withFileAndFileScopes(AbstractFirSpecificAnnotationResolveTransformer.kt:922)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformFile(AbstractFirSpecificAnnotationResolveTransformer.kt:882)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformFile(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+         	at org.jetbrains.kotlin.fir.declarations.FirFile.transform(FirFile.kt:47)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.resolveAnnotations(FirCompilerRequiredAnnotationsResolveTransformer.kt:147)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.transformFile(FirCompilerRequiredAnnotationsResolveTransformer.kt:132)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirCompilerRequiredAnnotationsResolveTransformer.transformFile(FirCompilerRequiredAnnotationsResolveTransformer.kt:117)
+         	at org.jetbrains.kotlin.fir.declarations.FirFile.transform(FirFile.kt:47)
+         	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformSingle(FirTransformerUtil.kt:13)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.FirCompilerRequiredAnnotationsResolveProcessor.process(FirCompilerRequiredAnnotationsResolveTransformer.kt:88)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.FirTotalResolveProcessor.process(FirTotalResolveProcessor.kt:44)
+         	at org.jetbrains.kotlin.fir.pipeline.AnalyseKt.runResolution(analyse.kt:25)
+         	at org.jetbrains.kotlin.fir.pipeline.FirUtilsKt.resolveAndCheckFir(firUtils.kt:78)
+         	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.executePhase(JvmFrontendPipelinePhase.kt:177)
+         	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.executePhase(JvmFrontendPipelinePhase.kt:69)
+         	at org.jetbrains.kotlin.cli.pipeline.PipelinePhase.phaseBody(PipelinePhase.kt:60)
+         	at org.jetbrains.kotlin.cli.pipeline.PipelinePhase.phaseBody(PipelinePhase.kt:50)
+         	at org.jetbrains.kotlin.config.phaser.NamedCompilerPhase.invoke(CompilerPhase.kt:102)
+         	at org.jetbrains.kotlin.backend.common.phaser.CompositePhase.invoke(PhaseBuilders.kt:22)
+         	at org.jetbrains.kotlin.config.phaser.CompilerPhaseKt.invokeToplevel(CompilerPhase.kt:53)
+         	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.runPhasedPipeline(AbstractCliPipeline.kt:134)
+         	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.executeAndReturnPipeLineArtifact(AbstractCliPipeline.kt:88)
+         	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.executeAndReturnPipeLineArtifact$default(AbstractCliPipeline.kt:48)
+         	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.execute(AbstractCliPipeline.kt:39)
+         	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecutePhased(K2JVMCompiler.kt:30)
+         	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecutePhased(K2JVMCompiler.kt:21)
+         	at org.jetbrains.kotlin.cli.common.CLICompiler.exec(CLICompiler.kt:146)
+         	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileInProcessWithoutIc(BaseCompilationOperationImpl.kt:300)
+         	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileInProcess(BaseCompilationOperationImpl.kt:269)
+         	at org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl.compileInProcess(JvmCompilationOperationImpl.kt:220)
+         	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:91)
+         	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:52)
+         	at org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl.executeImpl(CancellableBuildOperationImpl.kt:58)
+         	at org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl.execute(BuildOperationImpl.kt:34)
+         	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation$lambda$1(KotlinToolchainsImpl.kt:97)
+         	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+         	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+         	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+         	at java.base/java.lang.Thread.run(Thread.java:840)
+         Caused by: java.lang.IllegalStateException: Could not read file: /workspace/programme-sport/domain-model/build/libs/domain-model.jar!/com/programmesport/healtharchive/HealthImportDiagnosticsKt.class; size in bytes: 5104; file type: CLASS
+         	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.logFileReadingErrorMessage(VirtualFileKotlinClass.kt:101)
+         	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.create$lambda$0(VirtualFileKotlinClass.kt:92)
+         	at org.jetbrains.kotlin.util.PerformanceManager.measureSideTime$org_jetbrains_kotlin_compiler_common(PerformanceManager.kt:344)
+         	at org.jetbrains.kotlin.util.PerformanceManagerKt.tryMeasureSideTime(PerformanceManager.kt:462)
+         	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.create$org_jetbrains_kotlin_frontend_common_jvm(VirtualFileKotlinClass.kt:73)
+         	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent$lambda$0(KotlinBinaryClassCache.kt:82)
+         	at org.jetbrains.kotlin.com.intellij.mock.MockApplication.runReadAction(MockApplication.java:200)
+         	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent(KotlinBinaryClassCache.kt:81)
+         	at org.jetbrains.kotlin.load.kotlin.KotlinBinaryClassCache$Companion.getKotlinBinaryClassOrClassFileContent$default(KotlinBinaryClassCache.kt:62)
+         	at org.jetbrains.kotlin.load.kotlin.VirtualFileFinder.findKotlinClassOrContent(VirtualFileFinder.kt:39)
+         	at org.jetbrains.kotlin.fir.java.deserialization.JvmClassFileBasedSymbolProvider.computePackagePartInfo(JvmClassFileBasedSymbolProvider.kt:74)
+         	at org.jetbrains.kotlin.fir.java.deserialization.JvmClassFileBasedSymbolProvider.computePackagePartsInfos(JvmClassFileBasedSymbolProvider.kt:67)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.tryComputePackagePartInfos(AbstractFirDeserializedSymbolProvider.kt:235)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.access$tryComputePackagePartInfos(AbstractFirDeserializedSymbolProvider.kt:115)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$2.invoke(FirCachesFactory.kt:157)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$2.invoke(FirCachesFactory.kt:141)
+         	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getPackageParts(AbstractFirDeserializedSymbolProvider.kt:493)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.access$getPackageParts(AbstractFirDeserializedSymbolProvider.kt:115)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+         	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider$symbolNamesProvider$1.computeTopLevelClassifierNames(AbstractFirDeserializedSymbolProvider.kt:466)
+         	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider$topLevelClassifierNamesByPackage_delegate$lambda$0$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+         	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider$topLevelClassifierNamesByPackage_delegate$lambda$0$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+         	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+         	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider.getTopLevelClassifierNamesInPackageSkippingPackageCheck(FirCachedSymbolNamesProvider.kt:189)
+         	at org.jetbrains.kotlin.fir.resolve.providers.FirCachedSymbolNamesProvider.getTopLevelClassifierNamesInPackage(FirCachedSymbolNamesProvider.kt:95)
+         	at org.jetbrains.kotlin.fir.resolve.providers.FirSymbolNamesProvider.mayHaveTopLevelClassifier(FirSymbolNamesProvider.kt:109)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClass(AbstractFirDeserializedSymbolProvider.kt:366)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClass$default(AbstractFirDeserializedSymbolProvider.kt:359)
+         	at org.jetbrains.kotlin.fir.deserialization.AbstractFirDeserializedSymbolProvider.getClassLikeSymbolByClassId(AbstractFirDeserializedSymbolProvider.kt:453)
+         	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.computeClass(FirCachingCompositeSymbolProvider.kt:147)
+         	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.access$computeClass(FirCachingCompositeSymbolProvider.kt:27)
+         	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:157)
+         	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider$special$$inlined$createCache$1.invoke(FirCachesFactory.kt:141)
+         	at org.jetbrains.kotlin.fir.caches.FirThreadUnsafeCache.getValue(FirThreadUnsafeCachesFactory.kt:53)
+         	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirCachingCompositeSymbolProvider.getClassLikeSymbolByClassId(FirCachingCompositeSymbolProvider.kt:174)
+         	at org.jetbrains.kotlin.fir.scopes.impl.FirAbstractImportingScope.processClassifiersFromImportsByName(FirAbstractImportingScope.kt:54)
+         	at org.jetbrains.kotlin.fir.scopes.impl.FirAbstractStarImportingScope.processClassifiersByNameWithSubstitution(FirAbstractStarImportingScope.kt:45)
+         	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.iterateScopesWithSubstitution(FirTypeResolverImpl.kt:607)
+         	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.resolveUserTypeToSymbol(FirTypeResolverImpl.kt:118)
+         	at org.jetbrains.kotlin.fir.resolve.providers.impl.FirTypeResolverImpl.resolveType(FirTypeResolverImpl.kt:538)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.resolveType(FirSpecificTypeResolverTransformer.kt:116)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.transformTypeRef(FirSpecificTypeResolverTransformer.kt:77)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.FirSpecificTypeResolverTransformer.transformTypeRef(FirSpecificTypeResolverTransformer.kt:35)
+         	at org.jetbrains.kotlin.fir.visitors.FirDefaultTransformer.transformUnresolvedTypeRef(FirDefaultTransformer.kt:31)
+         	at org.jetbrains.kotlin.fir.visitors.FirDefaultTransformer.transformUserTypeRef(FirDefaultTransformer.kt:43)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:333)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:328)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationCall(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+         	at org.jetbrains.kotlin.fir.expressions.FirAnnotationCall.transform(FirAnnotationCall.kt:68)
+         	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace(FirTransformerUtil.kt:20)
+         	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace-aLnlfrU(FirTransformerUtil.kt:28)
+         	at org.jetbrains.kotlin.fir.declarations.impl.FirRegularClassImpl.transformAnnotations(FirRegularClassImpl.kt:102)
+         	at org.jetbrains.kotlin.fir.declarations.impl.FirRegularClassImpl.transformAnnotations(FirRegularClassImpl.kt:31)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformAnnotationContainer(AbstractFirSpecificAnnotationResolveTransformer.kt:682)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformDeclaration(AbstractFirSpecificAnnotationResolveTransformer.kt:507)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformRegularClass(AbstractFirSpecificAnnotationResolveTransformer.kt:771)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.transformRegularClass(AbstractFirSpecificAnnotationResolveTransformer.kt:44)
+         	at org.jetbrains.kotlin.fir.declarations.FirRegularClass.transform(FirRegularClass.kt:70)
+         	at org.jetbrains.kotlin.fir.visitors.FirTransformerUtilKt.transformInplace(FirTransformerUtil.kt:20)
+         	at org.jetbrains.kotlin.fir.declarations.impl.FirFileImpl.transformDeclarations(FirFileImpl.kt:83)
+         	at org.jetbrains.kotlin.fir.declarations.impl.FirFileImpl.transformDeclarations(FirFileImpl.kt:29)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer$transformFile$$inlined$resolveFile$1.invoke(AbstractFirSpecificAnnotationResolveTransformer.kt:758)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer$transformFile$$inlined$resolveFile$1.invoke(AbstractFirSpecificAnnotationResolveTransformer.kt:527)
+         	at org.jetbrains.kotlin.fir.resolve.transformers.plugin.AbstractFirSpecificAnnotationResolveTransformer.withFileAndFileScopes(AbstractFirSpecificAnnotationResolveTransformer.kt:536)
+         	... 38 more
+         Caused by: java.util.zip.DataFormatException: invalid distance too far back
+         	at java.base/java.util.zip.Inflater.inflateBufferBytes(Native Method)
+         	at java.base/java.util.zip.Inflater.inflate(Inflater.java:392)
+         	at java.base/java.util.zip.Inflater.inflate(Inflater.java:464)
+         	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.ZipImplementationKt.contentsToByteArray$lambda$0(ZipImplementation.kt:58)
+         	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.LargeDynamicMappedBuffer.withMappedRange(LargeDynamicMappedBuffer.kt:56)
+         	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.LargeDynamicMappedBuffer.withMappedRangeFrom(LargeDynamicMappedBuffer.kt:67)
+         	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.ZipImplementationKt.contentsToByteArray(ZipImplementation.kt:35)
+         	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarHandler.contentsToByteArray(FastJarHandler.kt:114)
+         	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarVirtualFile.contentsToByteArray(FastJarVirtualFile.kt:95)
+         	at org.jetbrains.kotlin.com.intellij.openapi.vfs.VirtualFile.contentsToByteArray(VirtualFile.java:631)
+         	at org.jetbrains.kotlin.load.kotlin.VirtualFileKotlinClass$Factory.create$lambda$0(VirtualFileKotlinClass.kt:77)
+         	... 103 more
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 55s
+90 actionable tasks: 18 executed, 72 up-to-date

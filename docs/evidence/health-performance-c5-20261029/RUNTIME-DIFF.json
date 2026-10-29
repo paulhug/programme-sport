@@ -1,0 +1,66 @@
+{
+  "base": "7e16754f53dbec0553b657b971c4ae4d49272d9e",
+  "runtime_files": 1372,
+  "changed": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
+      "sha256": "4b8839f6893bc24bdbb1e4d89686d572aae5c000ccd81290d3bc7e21eec601af",
+      "new": false
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt",
+      "sha256": "e086a5ed2ae68be0119a0fbe2d2f0418c5e6a60e228c4b50580a115abeb06b7f",
+      "new": false
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt",
+      "sha256": "ba14a49696a0ef1e44a4b656571c2eb7033c6275c19c012204605770b28fe24e",
+      "new": false
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/ArchiveCodec.kt",
+      "sha256": "69fcb33b7999ff21d1c91af9c9b77ee3b9c012d14fe7ef9465dece601e4ea7be",
+      "new": false
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "sha256": "df24e806fd59f2ff4577c3a1d63f6c28a408f5bbb4875036ec2cf0f1845930ea",
+      "new": false
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthFineReadSession.kt",
+      "sha256": "94aed3d6ebd065874172f566518f8f1a2e82870c4cfdf9a850e7982b8503ec6c",
+      "new": false
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthReadProfile.kt",
+      "sha256": "85f85b87fb9af8b736212ff08f216e7dbe79e0b07c173272e7b96708dcc73b11",
+      "new": true
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthCorrections.kt",
+      "sha256": "a725ffd23cfa93f66790095c8ba5c0e6d03532e541a433efdc83a6487979144a",
+      "new": false
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEpisodes.kt",
+      "sha256": "794472ebe27461226d091e723e0445c1cada45b05e6c4d0611c8ed8055c723ce",
+      "new": false
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricAggregates.kt",
+      "sha256": "2d3a6a0be536ee5bbec77e4d07146e9d8c1169669b9fa4add0735e9028b67644",
+      "new": false
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricExplorer.kt",
+      "sha256": "f6927a110aa38bea1633cadeb370f26c1db73c9e08fdbdb23d13b0e4568c7b67",
+      "new": false
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplay.kt",
+      "sha256": "e7f660c5040d91812113c5bbd3794ed4305a074e959747061187616e5049977a",
+      "new": false
+    }
+  ]
+}

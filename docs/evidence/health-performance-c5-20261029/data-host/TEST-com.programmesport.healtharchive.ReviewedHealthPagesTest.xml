@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.ReviewedHealthPagesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-29T15:17:11.995Z" hostname="5fc793d85e98" time="0.105">
+  <properties/>
+  <testcase name="noWriteWithoutConfirmation" classname="com.programmesport.healtharchive.ReviewedHealthPagesTest" time="0.003"/>
+  <testcase name="browsingPagesNeverRewritesEncryptedArchiveOrLosesLaterRecords" classname="com.programmesport.healtharchive.ReviewedHealthPagesTest" time="0.015"/>
+  <testcase name="wrongKeyFailsWithoutReplacingCiphertext" classname="com.programmesport.healtharchive.ReviewedHealthPagesTest" time="0.001"/>
+  <testcase name="deletionRequiresConfirmationAndIsVerifiableAfterReopen" classname="com.programmesport.healtharchive.ReviewedHealthPagesTest" time="0.002"/>
+  <testcase name="pathTraversalAndSymlinksFailClosed" classname="com.programmesport.healtharchive.ReviewedHealthPagesTest" time="0.0"/>
+  <testcase name="repeatedConfirmationAndChangedQueryCannotOverwritePages" classname="com.programmesport.healtharchive.ReviewedHealthPagesTest" time="0.003"/>
+  <testcase name="reopenPreservesContextAndCursorAndFineValues" classname="com.programmesport.healtharchive.ReviewedHealthPagesTest" time="0.005"/>
+  <testcase name="explicitPageLimitDoesNotDiscardConfirmedHistory" classname="com.programmesport.healtharchive.ReviewedHealthPagesTest" time="0.075"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

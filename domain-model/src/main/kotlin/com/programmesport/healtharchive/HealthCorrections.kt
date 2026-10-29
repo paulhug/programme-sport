@@ -93,6 +93,8 @@ class HealthCorrections(val history: List<HealthCorrection> = emptyList()) {
         val choices=points[source] ?: return values
         return values.map { p->p.copy(excludedByUser=choices[HealthCorrection.pointId(p,source)]?.kind==HealthCorrectionKind.EXCLUDE_POINT) }
     }
+    /** Source-scoped fast path; restored choices also remain in this map. */
+    fun hasPointCorrections(source:String)=points[source]!=null
     fun pointDecision(p:EpisodeMetricPoint,anchor:String?=null):HealthPointDecision {
         if(points.isEmpty())return HealthPointDecision.INCLUDED
         val source=anchor ?: HealthEpisodes.stableId(p.key)

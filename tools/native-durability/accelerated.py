@@ -48,6 +48,18 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign in ("health-performance", "health-performance-baseline"):
+        base=[sys.executable,"tools/native-durability/ui_platform.py","--disposable-install","--classes"]
+        health=[
+            ("native-dense-health",base+["com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherMillionFinePointsRevisitAndReopenExactly","--retain-health-fixture"],1200,True),
+            ("native-health-process",base+["com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherFineHistoryReopensInAFreshProcessExactly"],300,False),
+        ]
+        if campaign=="health-performance-baseline":return health
+        return suite_plan("experience-week-review")+[
+            ("native-journal-correction",base+["com.programmesport.adaptive.NativeFunctionalConvergenceTest#journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity"],300,False),
+        ]+health+[
+            ("native-health-return",base+["com.programmesport.adaptive.NativeFunctionalConvergenceTest#healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog"],360,False),
+        ]
     if campaign in ("functional-convergence", "functional-health-followup"):
         base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
         # This harness retains the owned database/Keystore between invocations. The
@@ -331,7 +343,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("functional-health-followup", "functional-convergence", "experience-week-review", "experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
+    parser.add_argument("--campaign", choices=("health-performance", "health-performance-baseline", "functional-health-followup", "functional-convergence", "experience-week-review", "experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()
