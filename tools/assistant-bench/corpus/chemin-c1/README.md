@@ -33,4 +33,13 @@ Voir [ontology-alignment.md](ontology-alignment.md). Rapport cas par cas :
 
 ## Contrat calculateur (D-06 / M5 / M6)
 
-`seal_calc.py` lit `solvers[].supports[]` (`capacity_id`, `support_kind`, `scope_id`). CONSTRUIT exige méthode + test nommé du périmètre. Sans M4 → HORS_CHAMP. Fixtures SYNTHETIC sous `fixtures/seal-calc-synthetic/` (non-produit).
+`seal_calc.py` lit `solvers[].supports[]` (`capacity_id`, `support_kind`, `scope_id`, `facets`, `qualification_tests[]`). CONSTRUIT exige méthode (rôle M5) + `named_test` M6 complet (schéma #226 : id, path, name, scope_id, capacity_id, facets, protocol_ids, body_sha256, relevance_fr) présent à l'identique dans `qualification-audit.technical_qualifications`, chemin déclaré dans `qualification_test_paths`, empreinte du corps @Test vérifiée, + protocole qualifié du périmètre. Facettes : égalité exacte. Sans M4 → HORS_CHAMP. Fixtures SYNTHETIC sous `fixtures/seal-calc-synthetic/` (non-produit, 35 cas).
+
+### Convergence sémantique C1 ↔ C0 (M4 #226 @4b9a9944)
+
+`c0-alignment/` (lecture seule de C0, aucune intégration) :
+
+- `snapshot-c0-4b9a9944/` — copie verbatim des 5 propositions C0 de #226 + `PROVENANCE.json` (sha256 + blob git) ; `load_snapshot_registries()` refuse un instantané altéré.
+- `decisions.py` — alignement **cas par cas** (définition + conditions M4, jamais le libellé) ; `build_alignment.py` → `ALIGNMENT.json|csv|md` (583 exigences, 202 groupes Codex revérifiés, 47 périmètres qualifiés par nature).
+- `validate_alignment.py` — couverture et cohérence du rapport ; `replay_c0_snapshot.py` — rejeu D-06 sur les registres réels (attendu : 200 HORS_CHAMP) ; `test_c0_alignment.py` — sondes sur formats réels.
+- Le corpus n'est **pas** migré : `ALIGNE` = candidat sémantique en attente de Claude, jamais une approbation.

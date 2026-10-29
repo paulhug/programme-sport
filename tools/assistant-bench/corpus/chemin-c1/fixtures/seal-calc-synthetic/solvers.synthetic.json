@@ -8,15 +8,35 @@
       "id": "syn.method.aerobic_flat",
       "role": "SPECIALIZED_GENERATOR",
       "counts_as_method": true,
-      "qualification_test_paths": ["synthetic/SolverFileOnlyTest.kt"],
+      "qualification_test_paths": [
+        "synthetic/SolverFileOnlyTest.kt",
+        "synthetic/SynAerobicFlatScopeTest.kt"
+      ],
       "supports": [
         {
           "capacity_id": "energy.aerobic_base",
           "support_kind": "QUALIFIED_SCOPED",
           "scope_id": "syn.aerobic_run_flat",
           "qualification_tests": [
-            { "id": "SynAerobicFlatScopeTest", "scope_id": "syn.aerobic_run_flat" }
-          ]
+            {
+              "id": "syn.test.SynAerobicFlatScopeTest",
+              "path": "synthetic/SynAerobicFlatScopeTest.kt",
+              "name": "SynAerobicFlatScopeTest",
+              "scope_id": "syn.aerobic_run_flat",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.cooper"
+              ],
+              "body_sha256": "815a888edbaca957ce7db2d677e04d0873238eec7f3527c5fdb64bb19bcc4e89",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ],
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     },
@@ -24,7 +44,9 @@
       "id": "syn.method.without_scope_test",
       "role": "SPECIALIZED_GENERATOR",
       "counts_as_method": true,
-      "qualification_test_paths": ["synthetic/MethodOnlySolverTest.kt"],
+      "qualification_test_paths": [
+        "synthetic/MethodOnlySolverTest.kt"
+      ],
       "supports": [
         {
           "capacity_id": "muscle.power",
@@ -38,7 +60,9 @@
       "id": "syn.method.protocol_ids_only",
       "role": "SPECIALIZED_GENERATOR",
       "counts_as_method": true,
-      "qualification_test_paths": ["synthetic/ProtocolIdsOnlyTest.kt"],
+      "qualification_test_paths": [
+        "synthetic/ProtocolIdsOnlyTest.kt"
+      ],
       "supports": [
         {
           "capacity_id": "energy.threshold",
@@ -73,9 +97,29 @@
           "support_kind": "QUALIFIED_SCOPED",
           "scope_id": "syn.reader_bait",
           "qualification_tests": [
-            { "id": "ReaderFakeScopeTest", "scope_id": "syn.reader_bait" }
-          ]
+            {
+              "id": "syn.test.ReaderFakeScopeTest",
+              "path": "synthetic/ReaderFakeScopeTest.kt",
+              "name": "ReaderFakeScopeTest",
+              "scope_id": "syn.reader_bait",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.none"
+              ],
+              "body_sha256": "81f8be61bcd6c27dbddaa18f8f284f5f3b5f282a6f7b3a6dd9d40c6eb8f5548e",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ],
+          "facets": {
+            "modality": "run"
+          }
         }
+      ],
+      "qualification_test_paths": [
+        "synthetic/ReaderFakeScopeTest.kt"
       ]
     },
     {
@@ -88,9 +132,29 @@
           "support_kind": "QUALIFIED_SCOPED",
           "scope_id": "syn.guard_bait",
           "qualification_tests": [
-            { "id": "GuardFakeScopeTest", "scope_id": "syn.guard_bait" }
-          ]
+            {
+              "id": "syn.test.GuardFakeScopeTest",
+              "path": "synthetic/GuardFakeScopeTest.kt",
+              "name": "GuardFakeScopeTest",
+              "scope_id": "syn.guard_bait",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.none"
+              ],
+              "body_sha256": "a0cfa2c54306d4734437ab51c350e74b04c498f32cccd47e460f11f0bd341fdd",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ],
+          "facets": {
+            "modality": "run"
+          }
         }
+      ],
+      "qualification_test_paths": [
+        "synthetic/GuardFakeScopeTest.kt"
       ]
     },
     {
@@ -104,9 +168,29 @@
           "support_kind": "QUALIFIED_SCOPED",
           "scope_id": "syn.preparer_bait",
           "qualification_tests": [
-            { "id": "PreparerFakeScopeTest", "scope_id": "syn.preparer_bait" }
-          ]
+            {
+              "id": "syn.test.PreparerFakeScopeTest",
+              "path": "synthetic/PreparerFakeScopeTest.kt",
+              "name": "PreparerFakeScopeTest",
+              "scope_id": "syn.preparer_bait",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.none"
+              ],
+              "body_sha256": "52faa7743ebca1f7ea11a69346fdb43379cbbe891b15aa23b04e7d21b2d14d77",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ],
+          "facets": {
+            "modality": "run"
+          }
         }
+      ],
+      "qualification_test_paths": [
+        "synthetic/PreparerFakeScopeTest.kt"
       ]
     },
     {
@@ -118,7 +202,9 @@
           "capacity_id": "energy.threshold",
           "support_kind": "PROXY",
           "scope_id": "syn.proxy_scope",
-          "protocol_ids": ["syn.proto.threshold"]
+          "protocol_ids": [
+            "syn.proto.threshold"
+          ]
         }
       ]
     },
@@ -132,9 +218,29 @@
           "support_kind": "QUALIFIED_SCOPED",
           "scope_id": "syn.capacity_mismatch",
           "qualification_tests": [
-            { "id": "WrongCapacityScopeTest", "scope_id": "syn.capacity_mismatch" }
-          ]
+            {
+              "id": "syn.test.WrongCapacityScopeTest",
+              "path": "synthetic/WrongCapacityScopeTest.kt",
+              "name": "WrongCapacityScopeTest",
+              "scope_id": "syn.capacity_mismatch",
+              "capacity_id": "muscle.power",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.none"
+              ],
+              "body_sha256": "a0eb70faf191ce92f241341482254771e4014c56566db102357e6504a5ce4a63",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ],
+          "facets": {
+            "modality": "run"
+          }
         }
+      ],
+      "qualification_test_paths": [
+        "synthetic/WrongCapacityScopeTest.kt"
       ]
     },
     {
@@ -147,8 +253,288 @@
           "support_kind": "QUALIFIED_SCOPED",
           "scope_id": "syn.facet_swim",
           "qualification_tests": [
-            { "id": "SwimAerobicScopeTest", "scope_id": "syn.facet_swim" }
+            {
+              "id": "syn.test.SwimAerobicScopeTest",
+              "path": "synthetic/SwimAerobicScopeTest.kt",
+              "name": "SwimAerobicScopeTest",
+              "scope_id": "syn.facet_swim",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "swim"
+              },
+              "protocol_ids": [
+                "syn.proto.none"
+              ],
+              "body_sha256": "09264fa2d653e33e139a5f8a576ab88df5ad41d32c0ddd9f01594df9e40e1e8d",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ],
+          "facets": {
+            "modality": "swim"
+          }
+        }
+      ],
+      "qualification_test_paths": [
+        "synthetic/SwimAerobicScopeTest.kt"
+      ]
+    },
+    {
+      "id": "syn.method.string_test",
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "syn.string_test",
+          "qualification_tests": [
+            "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt"
           ]
+        }
+      ]
+    },
+    {
+      "id": "syn.method.path_only",
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "synthetic/PathOnly.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "syn.path_only",
+          "qualification_tests": [
+            {
+              "path": "synthetic/PathOnly.kt",
+              "scope_id": "syn.path_only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "syn.method.unaudited",
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "synthetic/UnauditedScopeTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "syn.unaudited",
+          "qualification_tests": [
+            {
+              "id": "syn.test.UnauditedScopeTest",
+              "path": "synthetic/UnauditedScopeTest.kt",
+              "name": "UnauditedScopeTest",
+              "scope_id": "syn.unaudited",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.p1"
+              ],
+              "body_sha256": "f62b22fb305ca7cc7e3d519fdb67031272837c3fa0e49ed300acdd7fa16fbfa4",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "syn.method.wrong_tuple",
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "synthetic/WrongTupleScopeTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "syn.wrong_tuple",
+          "qualification_tests": [
+            {
+              "id": "syn.test.WrongTupleScopeTest",
+              "path": "synthetic/WrongTupleScopeTest.kt",
+              "name": "WrongTupleScopeTest",
+              "scope_id": "syn.aerobic_run_flat",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.p1"
+              ],
+              "body_sha256": "3758358e4b4a878f944578b97cb9a6c26a4bb84f7acb786d9179c9fd7038b0d4",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "syn.method.no_protocol",
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "synthetic/NoProtocolScopeTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "syn.no_protocol",
+          "qualification_tests": [
+            {
+              "id": "syn.test.NoProtocolScopeTest",
+              "path": "synthetic/NoProtocolScopeTest.kt",
+              "name": "NoProtocolScopeTest",
+              "scope_id": "syn.no_protocol",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.p1"
+              ],
+              "body_sha256": "7bd6506f56afab47d71131c6cc9794890c769dd13dc2e5960ea234479a95dde7",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "syn.proxy.proposed",
+      "role": "GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [],
+      "supports": [
+        {
+          "capacity_id": "energy.threshold",
+          "facets": {},
+          "support_kind": "PROXY",
+          "scope_id": "syn.proxy_proposed"
+        }
+      ]
+    },
+    {
+      "id": "syn.proxy.assoc_only",
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [],
+      "supports": [
+        {
+          "capacity_id": "muscle.grip_strength",
+          "facets": {},
+          "support_kind": "PROXY",
+          "scope_id": "syn.assoc_only"
+        }
+      ]
+    },
+    {
+      "id": "syn.proxy.run_donor_x",
+      "role": "GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "support_kind": "PROXY",
+          "scope_id": "syn.aerobic_run_donor_x"
+        }
+      ]
+    },
+    {
+      "id": "syn.proxy.run_donor_p",
+      "role": "GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "support_kind": "PROXY",
+          "scope_id": "syn.aerobic_run_donor_p"
+        }
+      ]
+    },
+    {
+      "id": "syn.proxy.grip",
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [],
+      "supports": [
+        {
+          "capacity_id": "muscle.grip_endurance",
+          "facets": {},
+          "support_kind": "PROXY",
+          "scope_id": "syn.grip_endurance_donor"
+        }
+      ]
+    },
+    {
+      "id": "syn.method.alias_key",
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "synthetic/AliasKeyScopeTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "syn.alias_key",
+          "named_scope_tests": [
+            {
+              "id": "syn.test.AliasKeyScopeTest",
+              "path": "synthetic/AliasKeyScopeTest.kt",
+              "name": "AliasKeyScopeTest",
+              "scope_id": "syn.alias_key",
+              "capacity_id": "energy.aerobic_base",
+              "facets": {
+                "modality": "run"
+              },
+              "protocol_ids": [
+                "syn.proto.p1"
+              ],
+              "body_sha256": "b86ce4a6cee280ffd7ec6eeeece23a345c1f7604c8524d690d66c961a9b1ac50",
+              "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+            }
+          ],
+          "qualification_test_for_scope": "AliasKeyScopeTest"
         }
       ]
     }

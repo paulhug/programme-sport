@@ -1,0 +1,84 @@
+{
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
+  "technical_qualifications": [],
+  "downgrades": [
+    {
+      "solver_id": "legacy.running_programs",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+      "before": "QUALIFIED_SCOPED",
+      "after": "PROXY",
+      "candidate_test_files": [
+        "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt"
+      ],
+      "reason_fr": "Ancienne preuve limitée au fichier ; aucun test nommé audité pour toutes les conditions de ce périmètre. Qualification retirée, à compléter par une preuve exacte.",
+      "candidate_named_tests": [
+        "RunningProgramsTest.EveryRunningGoalGetsSpecificWorkOnlyFromItsOwnStandardizedResult"
+      ],
+      "missing_proof_fr": "Test nommé audité pour le tuple complet capacité/facettes/périmètre/protocole et ses conditions ; aucune équivalence déduite du nom du solveur."
+    },
+    {
+      "solver_id": "legacy.run_on_demand",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+      "before": "QUALIFIED_SCOPED",
+      "after": "PROXY",
+      "candidate_test_files": [
+        "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt"
+      ],
+      "reason_fr": "Ancienne preuve limitée au fichier ; aucun test nommé audité pour toutes les conditions de ce périmètre. Qualification retirée, à compléter par une preuve exacte.",
+      "candidate_named_tests": [],
+      "missing_proof_fr": "Test nommé audité pour le tuple complet capacité/facettes/périmètre/protocole et ses conditions ; aucune équivalence déduite du nom du solveur."
+    },
+    {
+      "solver_id": "legacy.grip_programs",
+      "capacity_id": "muscle.grip_endurance",
+      "facets": {},
+      "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+      "before": "QUALIFIED_SCOPED",
+      "after": "PROXY",
+      "candidate_test_files": [
+        "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt"
+      ],
+      "reason_fr": "Ancienne preuve limitée au fichier ; aucun test nommé audité pour toutes les conditions de ce périmètre. Qualification retirée, à compléter par une preuve exacte.",
+      "candidate_named_tests": [],
+      "missing_proof_fr": "Test nommé audité pour le tuple complet capacité/facettes/périmètre/protocole et ses conditions ; aucune équivalence déduite du nom du solveur."
+    },
+    {
+      "solver_id": "legacy.hyrox_programs",
+      "capacity_id": "skill.hybrid_transitions",
+      "facets": {},
+      "scope_id": "skill.hybrid_transitions:personal_hyrox_chain",
+      "before": "QUALIFIED_SCOPED",
+      "after": "PROXY",
+      "candidate_test_files": [
+        "engine-core/src/test/kotlin/com/programmesport/HyroxProgramsTest.kt"
+      ],
+      "reason_fr": "Ancienne preuve limitée au fichier ; aucun test nommé audité pour toutes les conditions de ce périmètre. Qualification retirée, à compléter par une preuve exacte.",
+      "candidate_named_tests": [],
+      "missing_proof_fr": "Test nommé audité pour le tuple complet capacité/facettes/périmètre/protocole et ses conditions ; aucune équivalence déduite du nom du solveur."
+    },
+    {
+      "solver_id": "legacy.brick_programs",
+      "capacity_id": "skill.hybrid_transitions",
+      "facets": {},
+      "scope_id": "skill.hybrid_transitions:personal_multisport_brick",
+      "before": "QUALIFIED_SCOPED",
+      "after": "PROXY",
+      "candidate_test_files": [
+        "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt"
+      ],
+      "reason_fr": "Ancienne preuve limitée au fichier ; aucun test nommé audité pour toutes les conditions de ce périmètre. Qualification retirée, à compléter par une preuve exacte.",
+      "candidate_named_tests": [],
+      "missing_proof_fr": "Test nommé audité pour le tuple complet capacité/facettes/périmètre/protocole et ses conditions ; aucune équivalence déduite du nom du solveur."
+    }
+  ]
+}

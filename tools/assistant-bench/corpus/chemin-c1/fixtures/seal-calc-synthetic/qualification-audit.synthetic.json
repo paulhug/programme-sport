@@ -1,0 +1,142 @@
+{
+  "_notice": "SYNTHETIC-non-product — audit M6 fictif pour exercer le calculateur. Le vrai audit (#226 @4b9a9944) a technical_qualifications = [].",
+  "proposal_status": "SYNTHETIC_NON_PRODUCT",
+  "technical_qualifications": [
+    {
+      "id": "syn.test.SynAerobicFlatScopeTest",
+      "path": "synthetic/SynAerobicFlatScopeTest.kt",
+      "name": "SynAerobicFlatScopeTest",
+      "scope_id": "syn.aerobic_run_flat",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "protocol_ids": [
+        "syn.proto.cooper"
+      ],
+      "body_sha256": "815a888edbaca957ce7db2d677e04d0873238eec7f3527c5fdb64bb19bcc4e89",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    },
+    {
+      "id": "syn.test.ReaderFakeScopeTest",
+      "path": "synthetic/ReaderFakeScopeTest.kt",
+      "name": "ReaderFakeScopeTest",
+      "scope_id": "syn.reader_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "protocol_ids": [
+        "syn.proto.none"
+      ],
+      "body_sha256": "81f8be61bcd6c27dbddaa18f8f284f5f3b5f282a6f7b3a6dd9d40c6eb8f5548e",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    },
+    {
+      "id": "syn.test.GuardFakeScopeTest",
+      "path": "synthetic/GuardFakeScopeTest.kt",
+      "name": "GuardFakeScopeTest",
+      "scope_id": "syn.guard_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "protocol_ids": [
+        "syn.proto.none"
+      ],
+      "body_sha256": "a0cfa2c54306d4734437ab51c350e74b04c498f32cccd47e460f11f0bd341fdd",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    },
+    {
+      "id": "syn.test.PreparerFakeScopeTest",
+      "path": "synthetic/PreparerFakeScopeTest.kt",
+      "name": "PreparerFakeScopeTest",
+      "scope_id": "syn.preparer_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "protocol_ids": [
+        "syn.proto.none"
+      ],
+      "body_sha256": "52faa7743ebca1f7ea11a69346fdb43379cbbe891b15aa23b04e7d21b2d14d77",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    },
+    {
+      "id": "syn.test.WrongCapacityScopeTest",
+      "path": "synthetic/WrongCapacityScopeTest.kt",
+      "name": "WrongCapacityScopeTest",
+      "scope_id": "syn.capacity_mismatch",
+      "capacity_id": "muscle.power",
+      "facets": {
+        "modality": "run"
+      },
+      "protocol_ids": [
+        "syn.proto.none"
+      ],
+      "body_sha256": "a0eb70faf191ce92f241341482254771e4014c56566db102357e6504a5ce4a63",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    },
+    {
+      "id": "syn.test.SwimAerobicScopeTest",
+      "path": "synthetic/SwimAerobicScopeTest.kt",
+      "name": "SwimAerobicScopeTest",
+      "scope_id": "syn.facet_swim",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "swim"
+      },
+      "protocol_ids": [
+        "syn.proto.none"
+      ],
+      "body_sha256": "09264fa2d653e33e139a5f8a576ab88df5ad41d32c0ddd9f01594df9e40e1e8d",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    },
+    {
+      "id": "syn.test.WrongTupleScopeTest",
+      "path": "synthetic/WrongTupleScopeTest.kt",
+      "name": "WrongTupleScopeTest",
+      "scope_id": "syn.aerobic_run_flat",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "protocol_ids": [
+        "syn.proto.p1"
+      ],
+      "body_sha256": "3758358e4b4a878f944578b97cb9a6c26a4bb84f7acb786d9179c9fd7038b0d4",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    },
+    {
+      "id": "syn.test.NoProtocolScopeTest",
+      "path": "synthetic/NoProtocolScopeTest.kt",
+      "name": "NoProtocolScopeTest",
+      "scope_id": "syn.no_protocol",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "protocol_ids": [
+        "syn.proto.p1"
+      ],
+      "body_sha256": "7bd6506f56afab47d71131c6cc9794890c769dd13dc2e5960ea234479a95dde7",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    },
+    {
+      "id": "syn.test.AliasKeyScopeTest",
+      "path": "synthetic/AliasKeyScopeTest.kt",
+      "name": "AliasKeyScopeTest",
+      "scope_id": "syn.alias_key",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "protocol_ids": [
+        "syn.proto.p1"
+      ],
+      "body_sha256": "b86ce4a6cee280ffd7ec6eeeece23a345c1f7604c8524d690d66c961a9b1ac50",
+      "relevance_fr": "SYNTHETIC — test fictif de fixture, jamais une preuve produit"
+    }
+  ],
+  "downgrades": []
+}

@@ -1,0 +1,762 @@
+{
+  "schema_version": 1,
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
+  "ontology_version": "1.1-proposal",
+  "runtime_enabled": false,
+  "baseline_android_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+  "families": [
+    {
+      "id": "energy",
+      "label_fr": "Énergétique"
+    },
+    {
+      "id": "muscle",
+      "label_fr": "Musculaire"
+    },
+    {
+      "id": "mechanics",
+      "label_fr": "Mécanique et tissus"
+    },
+    {
+      "id": "terrain",
+      "label_fr": "Terrain"
+    },
+    {
+      "id": "composition_respiration",
+      "label_fr": "Composition et respiration"
+    },
+    {
+      "id": "skill",
+      "label_fr": "Technique"
+    }
+  ],
+  "capacities": [
+    {
+      "id": "energy.aerobic_base",
+      "family_id": "energy",
+      "label_fr": "Base aérobie",
+      "definition_fr": "Soutenir un effort facile ; les repères de course restent des performances, pas une mesure de VO₂.",
+      "indicator_unit_ids": [
+        "s",
+        "m"
+      ],
+      "body_location_ids": [],
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "energy.threshold",
+      "family_id": "energy",
+      "label_fr": "Effort autour du seuil",
+      "definition_fr": "Soutenir une intensité prolongée ; allure dérivée et seuil physiologique mesuré restent distincts.",
+      "indicator_unit_ids": [
+        "s",
+        "m_per_s"
+      ],
+      "body_location_ids": [],
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "energy.max_aerobic_power",
+      "family_id": "energy",
+      "label_fr": "Puissance aérobie maximale",
+      "definition_fr": "Produire une puissance aérobie élevée ; navettes et estimations ne sont pas une mesure de laboratoire.",
+      "indicator_unit_ids": [
+        "W",
+        "m_per_s"
+      ],
+      "body_location_ids": [],
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "energy.anaerobic_power",
+      "family_id": "energy",
+      "label_fr": "Puissance anaérobie",
+      "definition_fr": "Puissance maximale d’un effort court, répété ou non.",
+      "indicator_unit_ids": [
+        "W"
+      ],
+      "body_location_ids": [],
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "energy.anaerobic_capacity",
+      "family_id": "energy",
+      "label_fr": "Capacité anaérobie",
+      "definition_fr": "Capacité à prolonger un effort très intense avant de devoir réduire l’intensité.",
+      "indicator_unit_ids": [
+        "s",
+        "J"
+      ],
+      "body_location_ids": [],
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "energy.ultra_endurance",
+      "family_id": "energy",
+      "label_fr": "Endurance de très longue durée",
+      "definition_fr": "Tenir un effort de durée extrême ; aucune extrapolation automatique depuis un 5 km ou un marathon.",
+      "indicator_unit_ids": [
+        "s",
+        "m"
+      ],
+      "body_location_ids": [],
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "energy.cardiac_recovery",
+      "family_id": "energy",
+      "label_fr": "Récupération cardiaque après effort",
+      "definition_fr": "Lire le retour de la fréquence cardiaque après un effort comparable ; ni diagnostic ni traitement.",
+      "indicator_unit_ids": [
+        "bpm",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.pull_strength",
+      "family_id": "muscle",
+      "label_fr": "Force maximale de tirage",
+      "definition_fr": "Force par schéma de tirage ; des répétitions au poids du corps ne sont pas une mesure maximale en kg.",
+      "indicator_unit_ids": [
+        "kg",
+        "N"
+      ],
+      "body_location_ids": [
+        "epaule",
+        "coude"
+      ],
+      "facets": {
+        "pattern": [
+          "vertical",
+          "horizontal",
+          "accessory"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.push_strength",
+      "family_id": "muscle",
+      "label_fr": "Force maximale de poussée",
+      "definition_fr": "Force par schéma de poussée, avec variante, amplitude et charge comparables.",
+      "indicator_unit_ids": [
+        "kg",
+        "N"
+      ],
+      "body_location_ids": [
+        "epaule",
+        "coude"
+      ],
+      "facets": {
+        "pattern": [
+          "vertical",
+          "horizontal",
+          "accessory"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.squat_strength",
+      "family_id": "muscle",
+      "label_fr": "Force maximale de flexion des jambes",
+      "definition_fr": "Force sur un schéma de squat, variante et amplitude explicites.",
+      "indicator_unit_ids": [
+        "kg",
+        "N"
+      ],
+      "body_location_ids": [
+        "hanche",
+        "genou"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.hinge_strength",
+      "family_id": "muscle",
+      "label_fr": "Force maximale de charnière de hanche",
+      "definition_fr": "Force sur un schéma de charnière, sans assimiler toutes les variantes.",
+      "indicator_unit_ids": [
+        "kg",
+        "N"
+      ],
+      "body_location_ids": [
+        "hanche",
+        "dos"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.carry_strength",
+      "family_id": "muscle",
+      "label_fr": "Force de portage",
+      "definition_fr": "Déplacer une charge tenue ; charge, prise et contexte explicites.",
+      "indicator_unit_ids": [
+        "kg",
+        "m"
+      ],
+      "body_location_ids": [
+        "poignet",
+        "epaule"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.relative_strength",
+      "family_id": "muscle",
+      "label_fr": "Force relative",
+      "definition_fr": "Rapport entre force et masse corporelle ; une série de tractions reste seulement un indicateur indirect.",
+      "indicator_unit_ids": [
+        "kg_per_kg"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.power",
+      "family_id": "muscle",
+      "label_fr": "Puissance musculaire",
+      "definition_fr": "Vitesse de production de force d’un geste isolé (saut, lancer, départ).",
+      "indicator_unit_ids": [
+        "W",
+        "m"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.strength_endurance",
+      "family_id": "muscle",
+      "label_fr": "Endurance de force",
+      "definition_fr": "Répéter ou maintenir une contraction dans une variante et un protocole identifiés.",
+      "indicator_unit_ids": [
+        "rep",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.eccentric_tolerance",
+      "family_id": "muscle",
+      "label_fr": "Tolérance excentrique",
+      "definition_fr": "Tolérer des sollicitations excentriques répétées ; la présence de descentes dans un exercice ne suffit pas.",
+      "indicator_unit_ids": [
+        "rep",
+        "m",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.core_stability",
+      "family_id": "muscle",
+      "label_fr": "Gainage du tronc",
+      "definition_fr": "Maintenir le contrôle du tronc dans une tâche définie ; une planche ne valide pas toutes les fonctions du tronc.",
+      "indicator_unit_ids": [
+        "s"
+      ],
+      "body_location_ids": [
+        "dos",
+        "hanche"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.grip_strength",
+      "family_id": "muscle",
+      "label_fr": "Force de préhension",
+      "definition_fr": "Force de prise ; une durée de suspension ne devient pas une mesure dynamométrique.",
+      "indicator_unit_ids": [
+        "N",
+        "kgf"
+      ],
+      "body_location_ids": [
+        "poignet"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "muscle.grip_endurance",
+      "family_id": "muscle",
+      "label_fr": "Endurance de préhension et suspension",
+      "definition_fr": "Maintenir une prise ; le périmètre actuel qualifié est la suspension au poids du corps.",
+      "indicator_unit_ids": [
+        "s"
+      ],
+      "body_location_ids": [
+        "poignet"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "mechanics.impact_tolerance",
+      "family_id": "mechanics",
+      "label_fr": "Tolérance aux impacts",
+      "definition_fr": "Tolérer des impacts progressifs ; aucune qualification déduite de la seule pratique de sauts.",
+      "indicator_unit_ids": [
+        "count",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "mechanics.hip_mobility",
+      "family_id": "mechanics",
+      "label_fr": "Amplitude de hanche",
+      "definition_fr": "Amplitude spécifique ; abduction, flexion, extension et rotation sont des facettes distinctes.",
+      "indicator_unit_ids": [
+        "deg"
+      ],
+      "body_location_ids": [
+        "hanche"
+      ],
+      "facets": {
+        "axis": [
+          "abduction",
+          "flexion",
+          "extension",
+          "rotation"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "mechanics.shoulder_mobility",
+      "family_id": "mechanics",
+      "label_fr": "Amplitude d’épaule",
+      "definition_fr": "Amplitude d’épaule, mouvement et plan précisés.",
+      "indicator_unit_ids": [
+        "deg"
+      ],
+      "body_location_ids": [
+        "epaule"
+      ],
+      "facets": {
+        "axis": [
+          "flexion",
+          "abduction",
+          "rotation"
+        ]
+      },
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "mechanics.ankle_mobility",
+      "family_id": "mechanics",
+      "label_fr": "Amplitude de cheville",
+      "definition_fr": "Amplitude de cheville, protocole et position précisés.",
+      "indicator_unit_ids": [
+        "deg",
+        "m"
+      ],
+      "body_location_ids": [
+        "cheville"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "mechanics.thoracic_mobility",
+      "family_id": "mechanics",
+      "label_fr": "Mobilité thoracique",
+      "definition_fr": "Amplitude thoracique selon un mouvement identifié ; pas un diagnostic.",
+      "indicator_unit_ids": [
+        "deg"
+      ],
+      "body_location_ids": [
+        "dos"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "mechanics.joint_stability",
+      "family_id": "mechanics",
+      "label_fr": "Stabilité articulaire",
+      "definition_fr": "Contrôler une articulation dans une tâche donnée, sans inférer une stabilité clinique.",
+      "indicator_unit_ids": [
+        "s",
+        "count"
+      ],
+      "body_location_ids": [
+        "cheville",
+        "genou",
+        "hanche",
+        "epaule",
+        "coude",
+        "poignet"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "mechanics.balance",
+      "family_id": "mechanics",
+      "label_fr": "Équilibre",
+      "definition_fr": "Maintenir ou retrouver un équilibre dans un contexte identifié.",
+      "indicator_unit_ids": [
+        "s",
+        "count"
+      ],
+      "body_location_ids": [
+        "cheville",
+        "hanche"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "mechanics.proprioception",
+      "family_id": "mechanics",
+      "label_fr": "Proprioception",
+      "definition_fr": "Discriminer la position et le mouvement ; ne pas confondre avec un simple test d’équilibre.",
+      "indicator_unit_ids": [
+        "deg",
+        "count"
+      ],
+      "body_location_ids": [
+        "cheville",
+        "genou",
+        "hanche",
+        "epaule",
+        "coude",
+        "poignet"
+      ],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "terrain.ascent",
+      "family_id": "terrain",
+      "label_fr": "Dénivelé positif",
+      "definition_fr": "Soutenir une montée ; une altitude de carte n’est pas une capacité démontrée.",
+      "indicator_unit_ids": [
+        "m",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "terrain.technical_descent",
+      "family_id": "terrain",
+      "label_fr": "Descente technique",
+      "definition_fr": "Maîtriser une descente sur un terrain connu ; compétence et tolérance mécanique distinctes.",
+      "indicator_unit_ids": [
+        "m",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "terrain.loaded_carry_endurance",
+      "family_id": "terrain",
+      "label_fr": "Endurance en marche chargée",
+      "definition_fr": "Soutenir une marche avec charge, durée, distance et terrain identifiés.",
+      "indicator_unit_ids": [
+        "kg",
+        "m",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "terrain.heat_tolerance",
+      "family_id": "terrain",
+      "label_fr": "Tolérance à la chaleur",
+      "definition_fr": "Tolérance contextualisée ; ni météo ni transpiration ne valent un protocole d’acclimatation.",
+      "indicator_unit_ids": [
+        "degC",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "terrain.altitude_tolerance",
+      "family_id": "terrain",
+      "label_fr": "Tolérance à l’altitude",
+      "definition_fr": "Tolérance contextualisée ; aucune aptitude déduite d’un profil altimétrique.",
+      "indicator_unit_ids": [
+        "m",
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "terrain.night",
+      "family_id": "terrain",
+      "label_fr": "Évolution de nuit",
+      "definition_fr": "Évoluer dans l’obscurité avec contexte et encadrement adaptés ; absence actuelle de méthode qualifiée.",
+      "indicator_unit_ids": [
+        "s",
+        "m"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "composition_respiration.body_composition",
+      "family_id": "composition_respiration",
+      "label_fr": "Composition corporelle",
+      "definition_fr": "Observer une composition avec méthode et incertitude ; aucune promesse de perte de graisse.",
+      "indicator_unit_ids": [
+        "kg",
+        "percent"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "composition_respiration.static_dry_apnea",
+      "family_id": "composition_respiration",
+      "label_fr": "Apnée sèche statique encadrée",
+      "definition_fr": "Capacité proposée pour une préparation accompagnée ; aucun protocole autonome n’est ajouté en C0.",
+      "indicator_unit_ids": [
+        "s"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "composition_respiration.breath_control",
+      "family_id": "composition_respiration",
+      "label_fr": "Contrôle respiratoire",
+      "definition_fr": "Respiration confortable et coordonnée ; distinct d’une apnée, d’un diagnostic ou d’une performance respiratoire.",
+      "indicator_unit_ids": [
+        "s",
+        "count"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    },
+    {
+      "id": "skill.running",
+      "family_id": "skill",
+      "label_fr": "Habileté de course",
+      "definition_fr": "Technique observée en contexte ; un chrono seul ne certifie pas la qualité du geste.",
+      "indicator_unit_ids": [
+        "ordinal"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "run"
+    },
+    {
+      "id": "skill.cycling",
+      "family_id": "skill",
+      "label_fr": "Habileté cycliste",
+      "definition_fr": "Compétences techniques à vélo ; une séance de vélo d’intérieur ne qualifie pas la conduite.",
+      "indicator_unit_ids": [
+        "ordinal"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "bike"
+    },
+    {
+      "id": "skill.swimming",
+      "family_id": "skill",
+      "label_fr": "Habileté de nage",
+      "definition_fr": "Compétences aquatiques observées ; auto-déclaration et certification restent distinctes.",
+      "indicator_unit_ids": [
+        "ordinal"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "swim"
+    },
+    {
+      "id": "skill.climbing",
+      "family_id": "skill",
+      "label_fr": "Habileté d’escalade",
+      "definition_fr": "Technique et sécurité propres à la pratique ; renforcement et préhension ne les certifient pas.",
+      "indicator_unit_ids": [
+        "ordinal"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "climb"
+    },
+    {
+      "id": "skill.combat",
+      "family_id": "skill",
+      "label_fr": "Habileté de combat",
+      "definition_fr": "Geste et sécurité spécifiques ; des rounds sans contact ne valident pas un niveau de combat.",
+      "indicator_unit_ids": [
+        "ordinal"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "combat"
+    },
+    {
+      "id": "skill.hybrid_transitions",
+      "family_id": "skill",
+      "label_fr": "Transitions et enchaînements",
+      "definition_fr": "Coordonner des phases de disciplines ; une chaîne préparée ne démontre pas sa réalisation.",
+      "indicator_unit_ids": [
+        "s",
+        "ordinal"
+      ],
+      "body_location_ids": [],
+      "facets": {},
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+    }
+  ],
+  "skill_namespace": {
+    "catalogue_pattern": "skill.<sport_id>",
+    "unknown_pattern": "skill.unmapped:<texte>",
+    "legacy_aliases": {
+      "skill.running": "run",
+      "skill.cycling": "bike",
+      "skill.swimming": "swim",
+      "skill.climbing": "climb",
+      "skill.combat": "combat"
+    },
+    "named_cross_sport": [
+      "skill.hybrid_transitions"
+    ],
+    "unknown_qualification": "UNQUALIFIED",
+    "extension_policy": "VERSIONED_DATA_ONLY"
+  },
+  "sport_catalogue": {
+    "version": "1.0-proposal",
+    "base_ids": [
+      "run",
+      "walk",
+      "bike",
+      "swim",
+      "climb",
+      "hyrox",
+      "ruck",
+      "mobility",
+      "combat"
+    ],
+    "extensions": []
+  }
+}

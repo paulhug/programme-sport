@@ -14,7 +14,17 @@ Un READER / PLACER / GUARD / PREPARER / ASSESSMENT / etc. n'est jamais une méth
 même si un booléen erroné dit le contraire.
 
 M6 — QUALIFIED_SCOPED exige un **test nommé qui exerce le périmètre**, pas seulement
-qualification_test_paths du solveur ni protocol_ids seuls.
+qualification_test_paths du solveur ni protocol_ids seuls. Format réel (#226 @4b9a9944,
+proposal.schema.json $defs/named_test) : support.qualification_tests[] =
+  {id, path, name, scope_id, capacity_id, facets, protocol_ids, body_sha256, relevance_fr}
+et chaque test doit figurer à l'identique dans qualification-audit.technical_qualifications[].
+Une chaîne, un chemin de fichier ou un objet partiel ne sont JAMAIS une preuve
+(durcissement 2026-10-29 : avant, une chaîne ou {id} suffisait → CONSTRUIT sur nom de fichier).
+
+§3.1 (décision Claude) — CONSTRUIT exige AUSSI un protocole qualifié du périmètre
+(scope.protocol_ids non vide, protocol_ids du test ⊆ scope.protocol_ids).
+Facettes : égalité exacte demande = périmètre (une demande sans facette ne
+correspond pas à un périmètre facetté ; pas de transfert implicite de modalité).
 
 Raccourcis interdits comme preuve produit : qualified_for_scope=true, has_protocol=true.
 
@@ -26,6 +36,7 @@ Les fixtures sous fixtures/seal-calc-synthetic/ sont SYNTHETIC / non-produit.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -63,70 +74,105 @@ M5_M6_CANDIDATES = [
 ]
 
 
-def load_registries(repo: Path | None = None) -> dict[str, Any] | None:
-    """Charge M4 (+ M5/M6 si présents). Retourne None si M4 absent.
+def _read_json(p: Path | None) -> Any:
+    if p is None or not p.is_file():
+        return None
+    return json.loads(p.read_text(encoding="utf-8"))
 
+
+def load_registries(
+    repo: Path | None = None,
+    *,
+    registry_dir: Path | None = None,
+    source: str = "product-registries",
+) -> dict[str, Any] | None:
+    """Charge M4 (+ M5/M6 + audit M6 si présents). Retourne None si M4 absent.
+
+    registry_dir : dossier contenant directement scopes.proposal.json,
+    solver-registry.proposal.json, qualification-audit.proposal.json (ex. instantané
+    lecture seule C0). Sinon, recherche dans la disposition dépôt (proposals/le-chemin/c0-v1).
     Ne crée aucun registre. Ne lit pas de booléen dans un cas corpus.
     """
     base = repo or REPO
-    scopes_path = None
-    for p in [
-        base / "proposals" / "le-chemin" / "c0-v1" / "scopes.proposal.json",
-        base / "proposals" / "le-chemin" / "c0-v1" / "scopes.json",
-        base / "docs" / "le-chemin" / "c0" / "scopes.json",
-    ]:
-        if p.is_file():
-            scopes_path = p
-            break
+    if registry_dir is not None:
+        dirs = [registry_dir]
+    else:
+        dirs = [base / "proposals" / "le-chemin" / "c0-v1", base / "docs" / "le-chemin" / "c0"]
+    scopes_path = solver_path = audit_path = None
+    for d in dirs:
+        for name in ("scopes.proposal.json", "scopes.json"):
+            if scopes_path is None and (d / name).is_file():
+                scopes_path = d / name
+        for name in ("solver-registry.proposal.json", "solver-registry.json"):
+            if solver_path is None and (d / name).is_file():
+                solver_path = d / name
+        for name in ("qualification-audit.proposal.json", "qualification-audit.json"):
+            if audit_path is None and (d / name).is_file():
+                audit_path = d / name
     if scopes_path is None:
         return None
 
-    scopes_doc = json.loads(scopes_path.read_text(encoding="utf-8"))
-    solver_path = None
-    for p in [
-        base / "proposals" / "le-chemin" / "c0-v1" / "solver-registry.proposal.json",
-        base / "proposals" / "le-chemin" / "c0-v1" / "solver-registry.json",
-    ]:
-        if p.is_file():
-            solver_path = p
-            break
-    solvers = None
-    if solver_path is not None:
-        solvers = json.loads(solver_path.read_text(encoding="utf-8"))
-
+    scopes_doc = _read_json(scopes_path)
+    solvers = _read_json(solver_path)
+    audit = _read_json(audit_path)
     return {
         "scopesPath": str(scopes_path),
         "solversPath": str(solver_path) if solver_path else None,
+        "auditPath": str(audit_path) if audit_path else None,
         "scopes": _index_scopes(scopes_doc),
         "solvers": solvers,
-        "source": "product-registries",
-        "contractNotes": _contract_notes(solvers),
+        "audit": audit,
+        "source": source,
+        "repoRoot": str(base),
+        "verifyTestBodies": True,
+        "contractNotes": _contract_notes(solvers, audit),
     }
 
 
-def _contract_notes(solvers_doc: Any) -> list[str]:
+def load_snapshot_registries(snapshot_dir: Path) -> dict[str, Any]:
+    """Instantané C0 en LECTURE SEULE (provenance SHA) — vérifie les empreintes.
+
+    Lève ValueError si un fichier diffère de PROVENANCE.json : un instantané modifié
+    n'est plus la donnée C0 de #226 et ne doit pas être lu comme telle.
+    """
+    import hashlib
+
+    prov = json.loads((snapshot_dir / "PROVENANCE.json").read_text(encoding="utf-8"))
+    for f in prov["files"]:
+        b = (snapshot_dir / f["path"]).read_bytes()
+        if hashlib.sha256(b).hexdigest() != f["sha256"]:
+            raise ValueError(f"instantané C0 altéré : {f['path']}")
+    regs = load_registries(
+        registry_dir=snapshot_dir / "proposals" / "le-chemin" / "c0-v1",
+        source=f"C0-READ-ONLY-SNAPSHOT@{prov['sourceCommit'][:8]}",
+    )
+    if regs is None:
+        raise ValueError("instantané C0 sans scopes.proposal.json")
+    regs["provenance"] = prov
+    return regs
+
+
+def _contract_notes(solvers_doc: Any, audit_doc: Any = None) -> list[str]:
     """Documente ce qui est lu / ce qui manque sans inventer le contrat Codex."""
     notes = [
-        "Lecture : solvers[].supports[] → capacity_id, support_kind, scope_id",
+        "Lecture : solvers[].supports[] → capacity_id, facets, support_kind, scope_id, qualification_tests[]",
         "M5 : méthode seulement si rôle ∈ METHOD_ROLES (booléen counts_as_method non libre)",
-        "M6 : CONSTRUIT exige test nommé du périmètre (pas protocol_ids seuls, pas qualification_test_paths solveur seuls)",
-        "Interdit comme preuve : qualified_for_scope=true, has_protocol=true",
+        "M6 : CONSTRUIT exige un named_test complet (schéma #226) présent dans l'audit technical_qualifications, "
+        "+ protocole qualifié du périmètre (§3.1) ; chaîne / chemin de fichier / objet partiel refusés",
+        "Facettes : égalité exacte demande = périmètre",
+        "Interdit comme preuve : qualified_for_scope=true, has_protocol=true, associated_protocol_ids",
         "Statut absent ≠ approbation (contains / adapts_to / scope)",
     ]
     if not solvers_doc:
         notes.append("M5/M6 absents ou non chargés — couverture impossible au-delà de HORS_CHAMP")
         return notes
-    # Détecter si le registre produit a des tests nommés par périmètre
-    has_scope_named = False
-    for _solver, sup in _iter_supports(solvers_doc):
-        if _named_scope_tests(sup, expected_scope=sup.get("scope_id") or ""):
-            has_scope_named = True
-            break
-    if not has_scope_named:
-        notes.append(
-            "Registre chargé : aucun support ne déclare encore de test nommé du périmètre (M6). "
-            "qualification_test_paths au niveau solveur ≠ preuve M6. CONSTRUIT impossible jusqu'à M6."
-        )
+    if audit_doc is None:
+        notes.append("Audit M6 (qualification-audit) absent — aucun test nommé ne peut être accepté ; CONSTRUIT impossible")
+    elif not (audit_doc.get("technical_qualifications") or []):
+        notes.append("Audit M6 chargé : technical_qualifications vide — CONSTRUIT impossible dans cette révision")
+    qs = sum(1 for _s, sup in _iter_supports(solvers_doc) if _support_kind(sup) == "QUALIFIED_SCOPED")
+    if qs == 0:
+        notes.append("Registre chargé : aucun support QUALIFIED_SCOPED (tous PROXY/STRUCTURAL)")
     return notes
 
 
@@ -148,14 +194,20 @@ def load_synthetic_registries(fixture_dir: Path) -> dict[str, Any]:
     notice = fixture_dir / "NOTICE.txt"
     scopes = json.loads((fixture_dir / "scopes.synthetic.json").read_text(encoding="utf-8"))
     solvers = json.loads((fixture_dir / "solvers.synthetic.json").read_text(encoding="utf-8"))
+    audit = _read_json(fixture_dir / "qualification-audit.synthetic.json")
     return {
         "scopesPath": str(fixture_dir / "scopes.synthetic.json"),
         "solversPath": str(fixture_dir / "solvers.synthetic.json"),
         "scopes": _index_scopes(scopes),
         "solvers": solvers,
+        "auditPath": str(fixture_dir / "qualification-audit.synthetic.json"),
+        "audit": audit,
         "source": "SYNTHETIC-non-product",
+        "repoRoot": None,
+        # Les chemins de test synthétiques n'existent pas : empreinte du corps non vérifiable.
+        "verifyTestBodies": False,
         "notice": notice.read_text(encoding="utf-8").strip() if notice.is_file() else "SYNTHETIC",
-        "contractNotes": _contract_notes(solvers),
+        "contractNotes": _contract_notes(solvers, audit),
     }
 
 
@@ -218,61 +270,112 @@ def _support_kind(sup: dict) -> str:
     return (sup.get("support_kind") or sup.get("support_level") or sup.get("level") or "").upper()
 
 
-def _named_scope_tests(sup: dict, expected_scope: str) -> list[str]:
-    """Tests nommés qui exercent explicitement le périmètre (M6).
+NAMED_TEST_FIELDS = (
+    "id", "path", "name", "scope_id", "capacity_id", "facets",
+    "protocol_ids", "body_sha256", "relevance_fr",
+)
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+_TEST_FUN = re.compile(r"@Test(?:\([^)]*\))?\s+fun\s+(?:`([^`]+)`|([A-Za-z_][A-Za-z0-9_]*))\s*\(")
 
-    Accepte (tolérance documentaire, sans inventer le contrat final Codex) :
-      - support.qualification_tests : [{id|path|name, scope_id}, ...]
-      - support.scope_qualification_tests : [str] ou [{…}]
-      - support.named_scope_tests : idem
-      - support.qualification_test_for_scope : str si scope concordant
 
-    Refuse comme preuve M6 :
-      - solvers[].qualification_test_paths seuls (fichier de test du solveur)
-      - protocol_ids seuls
-      - qualified_for_scope=true
+def _norm_facets(f: Any) -> dict[str, str]:
+    return {str(k): str(v) for k, v in (f or {}).items()} if isinstance(f, dict) else {}
+
+
+def _scope_protocols(scope: dict) -> list[str]:
+    """Protocoles QUALIFIÉS du périmètre (protocol_ids). associated_protocol_ids ≠ qualifié."""
+    out = list(scope.get("protocol_ids") or [])
+    out += list((scope.get("conditions") or {}).get("protocol_ids") or [])
+    return [p for p in dict.fromkeys(out) if isinstance(p, str) and p.strip()]
+
+
+def _test_body_digest(repo_root: str, path: str, name: str) -> str | None:
+    import hashlib
+
+    f = Path(repo_root) / path
+    if not f.is_file():
+        return None
+    text = f.read_text(encoding="utf-8")
+    matches = list(_TEST_FUN.finditer(text))
+    at = next((i for i, m in enumerate(matches) if (m[1] or m[2]) == name), None)
+    if at is None:
+        return None
+    end = matches[at + 1].start() if at + 1 < len(matches) else len(text)
+    return hashlib.sha256(text[matches[at].start():end].encode()).hexdigest()
+
+
+def validated_named_tests(
+    solver: dict, sup: dict, scope: dict, registries: dict
+) -> tuple[list[str], list[str]]:
+    """Tests nommés M6 RECEVABLES pour ce support, et motifs de rejet.
+
+    Contrat réel (#226 named_test) seulement. Refuse :
+      - chaîne seule (nom/chemin de fichier) ; objet partiel ;
+      - clés non contractuelles (scope_qualification_tests, named_scope_tests,
+        qualification_test_for_scope) ;
+      - name qui ressemble à un chemin ; path hors solver.qualification_test_paths ;
+      - tuple capacity/facets/scope ≠ support ou ≠ périmètre ;
+      - protocol_ids vide ou ⊄ scope.protocol_ids ;
+      - body_sha256 non hexadécimal 64 ; empreinte ≠ corps du @Test (si vérifiable) ;
+      - test absent de l'audit technical_qualifications (ou audit absent).
     """
-    found: list[str] = []
-
-    def _consume(item: Any) -> None:
-        if item is None:
-            return
-        if isinstance(item, str) and item.strip():
-            # Liste de strings sous une clé déjà scopée au support → OK pour ce scope
-            found.append(item.strip())
-            return
-        if isinstance(item, dict):
-            sid = item.get("scope_id") or item.get("scopeId") or ""
-            name = item.get("id") or item.get("path") or item.get("name") or item.get("test") or ""
-            if name and (not sid or sid == expected_scope):
-                # Si scope_id présent, il doit matcher ; s'il est absent sur un
-                # objet dans une liste déjà attachée au support du bon scope, OK.
-                if sid and sid != expected_scope:
-                    return
-                found.append(str(name))
-
-    for key in ("qualification_tests", "scope_qualification_tests", "named_scope_tests"):
-        raw = sup.get(key)
-        if isinstance(raw, list):
-            for it in raw:
-                _consume(it)
-        elif raw is not None:
-            _consume(raw)
-
-    one = sup.get("qualification_test_for_scope")
-    if isinstance(one, str) and one.strip():
-        found.append(one.strip())
-    elif isinstance(one, dict):
-        _consume(one)
-
-    # Dédupliquer en préservant l'ordre
-    seen = set()
-    out = []
-    for t in found:
-        if t not in seen:
-            seen.add(t)
-            out.append(t)
-    return out
+    ok: list[str] = []
+    rejected: list[str] = []
+    sid = sup.get("scope_id") or ""
+    for key in ("scope_qualification_tests", "named_scope_tests", "qualification_test_for_scope"):
+        if sup.get(key):
+            rejected.append(f"clé {key} non contractuelle (#226) — ignorée")
+    audit = registries.get("audit")
+    audited = list((audit or {}).get("technical_qualifications") or [])
+    owner_paths = list(solver.get("qualification_test_paths") or [])
+    raw = sup.get("qualification_tests")
+    items = raw if isinstance(raw, list) else ([raw] if raw is not None else [])
+    for it in items:
+        if not isinstance(it, dict):
+            rejected.append(f"test {it!r} : chaîne/chemin seul ≠ test nommé M6")
+            continue
+        label = it.get("name") or it.get("id") or it.get("path") or "?"
+        missing = [k for k in NAMED_TEST_FIELDS if k not in it]
+        if missing:
+            rejected.append(f"test {label} : champs M6 manquants {missing}")
+            continue
+        name = str(it["name"])
+        if "/" in name or name.endswith(".kt") or not name.strip():
+            rejected.append(f"test {label} : name ressemble à un fichier, pas à un @Test")
+            continue
+        if it["path"] not in owner_paths:
+            rejected.append(f"test {label} : path hors qualification_test_paths du solveur")
+            continue
+        tuple_test = (it["capacity_id"], _norm_facets(it["facets"]), it["scope_id"])
+        tuple_sup = (sup.get("capacity_id"), _norm_facets(sup.get("facets")), sid)
+        tuple_scope = (scope.get("capacity_id"), _norm_facets(scope.get("facets")), scope.get("id"))
+        if tuple_test != tuple_sup or tuple_test != tuple_scope:
+            rejected.append(f"test {label} : tuple capacité/facettes/périmètre ≠ support/périmètre")
+            continue
+        protos = [p for p in (it["protocol_ids"] or []) if isinstance(p, str) and p]
+        scope_protos = set(_scope_protocols(scope))
+        if not protos or not set(protos) <= scope_protos:
+            rejected.append(f"test {label} : protocol_ids vide ou hors protocoles qualifiés du périmètre")
+            continue
+        if not isinstance(it["body_sha256"], str) or not _HEX64.match(it["body_sha256"]):
+            rejected.append(f"test {label} : body_sha256 invalide")
+            continue
+        if registries.get("verifyTestBodies"):
+            got = _test_body_digest(registries.get("repoRoot") or str(REPO), it["path"], name)
+            if got is None:
+                rejected.append(f"test {label} : @Test introuvable dans {it['path']}")
+                continue
+            if got != it["body_sha256"]:
+                rejected.append(f"test {label} : empreinte du corps périmée")
+                continue
+        if audit is None:
+            rejected.append(f"test {label} : audit M6 absent — non recevable")
+            continue
+        if it not in audited:
+            rejected.append(f"test {label} : absent de l'audit technical_qualifications")
+            continue
+        ok.append(name)
+    return list(dict.fromkeys(ok)), rejected
 
 
 def _shortcut_flags_present(sup: dict) -> list[str]:
@@ -301,40 +404,18 @@ def _scope_is_proposed(scope: dict) -> bool:
 
 
 def _facets_match(req_facets: dict, scope: dict, sup: dict) -> tuple[bool, str]:
-    """Correspondance facettes demande ↔ périmètre / soutien."""
-    req = {k: str(v) for k, v in (req_facets or {}).items()}
-    if not req:
-        return True, "pas de facette demandée"
+    """Égalité EXACTE des facettes demande = périmètre (= soutien s'il en déclare).
 
-    # Facettes déclarées sur le scope
-    scope_facets = {}
-    if isinstance(scope.get("facet"), dict):
-        scope_facets.update({k: str(v) for k, v in scope["facet"].items()})
-    if isinstance(scope.get("facets"), dict):
-        scope_facets.update({k: str(v) for k, v in scope["facets"].items()})
-    cond = scope.get("conditions") or {}
-    if isinstance(cond, dict):
-        for k in req:
-            if k in cond and cond[k] is not None:
-                scope_facets[k] = str(cond[k])
-
-    # Facettes sur le support (tolérance future Codex)
-    sup_facets = {}
-    if isinstance(sup.get("facets"), dict):
-        sup_facets.update({k: str(v) for k, v in sup["facets"].items()})
-
-    declared = {**scope_facets, **sup_facets}
-    if not declared:
-        return False, (
-            f"facettes demandées {req} mais ni le périmètre ni le soutien ne les déclarent "
-            "(correspondance capacity/facets/scope non démontrée)"
-        )
-    for k, v in req.items():
-        if k not in declared:
-            return False, f"facette demandée {k}={v} absente du soutien/périmètre"
-        if declared[k] != v:
-            return False, f"facette {k} : demande={v} vs soutien/périmètre={declared[k]}"
-    return True, "facettes concordantes"
+    Avant 2026-10-29 : une demande sans facette correspondait à n'importe quel
+    périmètre facetté (transfert implicite de modalité). Corrigé.
+    """
+    req = _norm_facets(req_facets)
+    scope_f = _norm_facets(scope.get("facets"))
+    if "facets" in sup and _norm_facets(sup.get("facets")) != scope_f:
+        return False, f"facettes soutien={_norm_facets(sup.get('facets'))} ≠ périmètre={scope_f}"
+    if req != scope_f:
+        return False, f"facettes demande={req} ≠ périmètre={scope_f} (aucun transfert implicite)"
+    return True, "facettes identiques"
 
 
 def _capacity_match(req_cap: str, scope: dict, sup: dict) -> tuple[bool, str]:
@@ -397,14 +478,20 @@ def _find_qualified_method_with_scope_test(
             gaps.append(f"{solver.get('id')}: {fac_why}")
             continue
 
-        named = _named_scope_tests(sup, expected_scope=scope_id)
+        if not _scope_protocols(scope):
+            partial_qs += 1
+            gaps.append(
+                f"{solver.get('id')}: QUALIFIED_SCOPED sur {scope_id} mais le périmètre n'a aucun "
+                "protocole qualifié (§3.1 : CONSTRUIT exige support qualifié ET protocole qualifié)"
+            )
+            continue
+        named, rejected = validated_named_tests(solver, sup, scope, registries)
         if not named:
             partial_qs += 1
             gaps.append(
-                f"{solver.get('id')}: QUALIFIED_SCOPED sans test nommé du périmètre {scope_id} "
-                f"(M6) — qualification_test_paths solveur="
-                f"{solver.get('qualification_test_paths') or []} ≠ preuve ; "
-                f"protocol_ids seuls ≠ preuve"
+                f"{solver.get('id')}: QUALIFIED_SCOPED sans test nommé M6 recevable pour {scope_id} — "
+                f"qualification_test_paths solveur={solver.get('qualification_test_paths') or []} ≠ preuve ; "
+                f"rejets={rejected or ['aucun test déclaré']}"
             )
             continue
 
@@ -488,9 +575,9 @@ def _find_proxy_with_protocol(
     has_protocol=true est ignoré. protocol_ids sur le périmètre APPROVED comptent
     comme déclaration de protocole (pas comme preuve CONSTRUIT).
     """
-    protocols = list((scope.get("conditions") or {}).get("protocol_ids") or [])
-    protocols += list(scope.get("protocol_ids") or [])
-    protocols = [p for p in protocols if p]
+    protocols = _scope_protocols(scope)
+    if not protocols:
+        return {"ok": False, "why": "périmètre sans protocole qualifié (protocol_ids vide) — pas d'ADAPTE PROXY"}
 
     for solver, sup in _iter_supports(registries.get("solvers")):
         if (sup.get("scope_id") or "") != scope_id and scope_id not in (sup.get("scope_ids") or []):
@@ -506,21 +593,13 @@ def _find_proxy_with_protocol(
         fac_ok, fac_why = _facets_match(req.get("facets") or {}, scope, sup)
         if not fac_ok:
             continue
-        # Preuves protocole : ids sur périmètre, ou liste explicite sur le support
-        # (pas le booléen has_protocol).
-        sup_protocols = [
-            p for p in (sup.get("protocol_ids") or [])
-            if isinstance(p, str) and p.strip()
-        ]
-        named = _named_scope_tests(sup, expected_scope=scope_id)
-        if not protocols and not sup_protocols and not named:
-            continue
-        evidence = named or sup_protocols or protocols
+        # Preuve protocole = protocol_ids QUALIFIÉS du périmètre APPROUVÉ uniquement
+        # (ni has_protocol, ni associated_protocol_ids, ni protocol_ids posés sur le support).
         return {
             "ok": True,
             "seal": "ADAPTE",
             "why": (
-                f"générateur PROXY {solver.get('id')} + protocole/test {evidence} "
+                f"générateur PROXY {solver.get('id')} + protocole qualifié {protocols} "
                 f"sur {scope_id} ; {cap_why} ; {fac_why} ; {role_why}"
             ),
         }
@@ -593,6 +672,11 @@ def _lookup_requirement_seal(scope_req: dict, registries: dict[str, Any]) -> dic
                     f"contains {parent_id}→{sid} non approuvée ({rel_note}) — ignorée"
                 )
                 continue
+            if (parent.get("capacity_id"), _norm_facets(parent.get("facets"))) != (
+                scope.get("capacity_id"), _norm_facets(scope.get("facets"))
+            ):
+                gaps.append(f"contains {parent_id}→{sid} change capacité/facettes — refusé")
+                continue
             parent_hit = _find_qualified_method_with_scope_test(
                 parent_id, parent, scope_req, registries
             )
@@ -619,12 +703,22 @@ def _lookup_requirement_seal(scope_req: dict, registries: dict[str, Any]) -> dic
             if not approved:
                 gaps.append(f"adapts_to {donor_id}→{sid} {note} — non retenue")
                 continue
+            if (donor.get("capacity_id") or "") != (scope.get("capacity_id") or ""):
+                gaps.append(f"adapts_to {donor_id}→{sid} change de capacité — refusé")
+                continue
+            # Le donneur est évalué sur SON tuple (capacité, facettes) : la seule
+            # justification du transfert est la relation adapts_to APPROUVÉE.
+            donor_req = {
+                **scope_req,
+                "capacityId": donor.get("capacity_id"),
+                "facets": dict(donor.get("facets") or {}),
+            }
             donor_hit = _find_qualified_method_with_scope_test(
-                donor_id, donor, scope_req, registries
+                donor_id, donor, donor_req, registries
             )
             # Pour ADAPTE, un PROXY+protocole sur le donneur suffit aussi
             if not donor_hit.get("ok"):
-                proxy = _find_proxy_with_protocol(donor_id, donor, scope_req, registries)
+                proxy = _find_proxy_with_protocol(donor_id, donor, donor_req, registries)
                 if proxy.get("ok"):
                     donor_hit = proxy
             if donor_hit.get("ok"):
@@ -772,16 +866,18 @@ def registries_unavailable_notice() -> dict:
         "pathsTried": [str(p) for p in M4_CANDIDATES],
         "solverPathsTried": [str(p) for p in M5_M6_CANDIDATES],
         "messageFr": (
-            "M4 absent sur la base / PR #226 (ontology+solvers sans scopes.proposal.json). "
-            "Branchement réel en attente. Aucun registre fictif produit. "
-            "Le calculateur lit déjà solvers[].supports[] (capacity_id, support_kind, scope_id) "
-            "et applique M5/M6 dès que M4 sera publié."
+            "M4 non intégré sur cette branche : C0 (#226) n'est pas fusionné. "
+            "Aucun registre fictif produit. Le calculateur lit les formats réels M4/M5/M6 de #226 "
+            "(vérifié sur l'instantané lecture seule c0-alignment/snapshot-c0-4b9a9944, "
+            "voir c0-alignment/replay_c0_snapshot.py) : 47 périmètres tous PROPOSED → HORS_CHAMP."
         ),
         "contractReadyFor": [
             "solvers[].supports[]",
             "support_kind QUALIFIED_SCOPED|PROXY|STRUCTURAL|UNSUPPORTED",
             "M5 rôles méthode",
-            "M6 tests nommés du périmètre",
+            "M6 named_test complet + audit technical_qualifications",
+            "§3.1 protocole qualifié requis pour CONSTRUIT",
+            "facettes exactes",
             "refus PROPOSED / contains non approuvée / adapts_to sans status",
         ],
     }

@@ -1,0 +1,13 @@
+{
+  "kind": "chemin-c1-c0-alignment-validation",
+  "ok": true,
+  "errors": [],
+  "rows": 583,
+  "requirements": 583,
+  "gitBlobChecks": 5,
+  "counts": {
+    "ALIGNE": 27,
+    "A_REVOIR": 35,
+    "NON_ENREGISTRE": 521
+  }
+}

@@ -63,7 +63,7 @@ La traçabilité historique éventuelle vit **uniquement** sous `docs/evidence/.
 
 - `determining=true` : capacité **indispensable** à l'ambition (abaisse le sceau si non couverte).
 - `determining=false` : utile / complémentaire — figure dans « Ce que le chemin ne prépare pas » si non couverte, **sans** abaisser le sceau.
-- `scopeId` = id M4 **ou** `unregistered:<candidat consolidé>` (capacity + facette + discipline).
+- `scopeId` = id M4 **ou** `unregistered:<candidat consolidé>` (capacity + facette + discipline). Le candidat M4 sémantique de chaque exigence est tenu hors corpus dans `c0-alignment/ALIGNMENT.json` (statuts `ALIGNE` / `A_REVOIR` / `NON_ENREGISTRE`, jamais approuvé) ; la migration du corpus n'aura lieu qu'après approbation Claude.
 
 ### Calcul au rejeu (`seal_calc.py`)
 
