@@ -10,42 +10,27 @@ import java.security.MessageDigest
 import java.time.*
 
 class HealthNumericStreamingTest {
-    @Test fun requestPathSetMatchesJdkSetAcrossGrowthDuplicatesAndRecordClears() {
-        val actual=HealthMetricPathSet();val expected=HashSet<String>()
-        val random=java.util.Random(20261029)
-        // A source larger than the compact slot table must retain every identity.
-        repeat(50_000) {val path="fields.route[$it].altitude";assertEquals(expected.add(path),actual.add(path))}
-        expected.forEach {assertFalse(actual.add(it))}
-        actual.clear();expected.clear()
-        repeat(300) {val path="fields."+"x".repeat(4096)+"[$it].altitude";assertEquals(expected.add(path),actual.add(path))}
-        expected.forEach {assertFalse(actual.add(it))}
-        actual.clear();expected.clear()
-        repeat(8) {record->
-            repeat(25_000) {
-                val path="fields.samples[${random.nextInt(18_000)}].metric-$record"
-                assertEquals(expected.add(path),actual.add(path))
+    @Test fun acceptedIdentityKeepsEveryEvidenceGateForAliasesSignsAndSummaries() {
+        val source=records().first();val raw=source.raw;val at=Instant.parse(raw.time.start)
+        val identity=HealthMetricExplorer.PointSource(source.revision,raw.key,source.revisionInfo,
+            HealthMetricExplorer.sourceLabel(raw),HealthMetricExplorer.sourceKey(raw))
+        val metrics=mapOf("heart_rate" to "bpm","resting_heart_rate" to "bpm","spo2" to "%",
+            "oxygen" to "%","hrv_rmssd" to "ms","body_temperature" to "degC","temperature" to "degC",
+            "skin_temperature" to "degC","skin_temperature_delta" to "degC_delta","respiratory_rate" to "breaths/min",
+            "respiration" to "breaths/min","speed" to "m/s","cadence" to "movement/min","power" to "W",
+            "altitude" to "m","unknown_metric" to "bpm")
+        metrics.forEach {(metric,unit)->listOf("-1.25","0.000","9.125","1e20").forEach {text->
+            listOf(false,true).forEach {summary->
+                val q=quantity(text,unit)
+                val evidence=requireNotNull(TrustedHealthDisplay.quantity(raw,"fields.value",q,at.toString(),false))
+                val old=EpisodeMetricPoint(source.revision,raw.key,"fields.value",metric,at,at,evidence,summary)
+                val expected=HealthMetricExplorer.value(old,raw,source.revisionInfo)
+                val numeric=HealthEpisodes.QuantifiedPoint("fields.value",metric,at,at,evidence.normalizedValue!!,evidence.normalizedUnit!!,summary)
+                assertEquals(expected?.metric,HealthMetricExplorer.acceptedMetric(numeric))
+                assertEquals(expected!=null,HealthMetricExplorer.acceptsPoint(numeric))
+                assertEquals(expected,HealthMetricExplorer.value(numeric,identity))
             }
-            expected.forEach {assertFalse(actual.add(it))}
-            actual.clear();expected.clear()
-        }
-    }
-    @Test fun hostileHashCollisionsKeepExactIdentityBeforeAndAfterClear() {
-        val values=(0 until 4096).map {bits->
-            "fields."+(0 until 12).joinToString("") {if(bits and (1 shl it)==0)"Aa" else "BB"}+".heartRate"
-        }
-        assertEquals(1,values.map {it.hashCode()}.distinct().size)
-        val actual=HealthMetricPathSet();val expected=HashSet<String>()
-        repeat(2) {
-            values.forEach {assertEquals(expected.add(it),actual.add(it))}
-            values.reversed().forEach {assertEquals(expected.add(it),actual.add(it))}
-            actual.clear();expected.clear()
-        }
-    }
-    @Test fun renderedPathAliasesStayDuplicatesButUnicodeAndLiteralKeysStayDistinct() {
-        val paths=listOf("fields.a.b.heartRate","fields.a.b.heartRate","fields.samples[0].beatsPerMinute",
-            "fields.samples[00].beatsPerMinute","fields.é.heartRate","fields.e\u0301.heartRate","","fields.\u0000.heartRate")
-        val actual=HealthMetricPathSet();val expected=HashSet<String>()
-        repeat(3) {paths.forEach {assertEquals(expected.add(it),actual.add(it))};actual.clear();expected.clear()}
+        }}
     }
     private fun quantity(value:String,unit:String)=buildJsonObject {put("value",JsonUnquotedLiteral(value));put("unit",unit)}
     private fun records():List<VersionedHealthRecord> {

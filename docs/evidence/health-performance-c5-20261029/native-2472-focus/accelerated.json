@@ -1,0 +1,50 @@
+{
+  "source_sha": "2472bbedaee25819c0fd93a9e0ce185a4dd588d4",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "experience-week-review",
+  "diagnosticOnly": false,
+  "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.12",
+  "storage": {
+    "freeBeforeAvdBytes": 11979194368,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1513771008,
+      "logicalBytes": 1577681424,
+      "files": 33
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 11900977152
+  },
+  "bootSeconds": 59.513,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "native-week-p4",
+      "timeoutSeconds": 720,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-week-context",
+      "timeoutSeconds": 360,
+      "status": "VALIDÉ INSTRUMENTATION"
+    }
+  ],
+  "failures": []
+}

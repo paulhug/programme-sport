@@ -1,0 +1,546 @@
+{
+  "source_sha": "f693b70251a7c895af2244478c867d0f2cb1f40e",
+  "phases": [
+    {
+      "phase": "domain-host",
+      "level": "JVM",
+      "suites": [
+        {
+          "name": "com.programmesport.healtharchive.EventIdentityTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "complementaryTreadmillObservationsStayOneEventWithBothValues",
+            "indexedTemporalSweepHandlesMultiYearActivitiesWithoutAllPairs",
+            "totalsCountEventOnceAndMissingNeverBecomesZero",
+            "lateArrivalRebuildsSameEventAndTenReimportsDontMultiplyIt",
+            "identicalSameWriterRecordsWithDifferentIdsStayAmbiguous",
+            "machineWinsTreadmillDistanceWhileWatchWinsHeartRate",
+            "incompleteProvenanceIsCandidateNotAutomaticMerge",
+            "multisportSegmentsHaveAParentButNotOneCollapsedSegment",
+            "consecutiveRunsNeverMergeBecauseTheyLookSimilar",
+            "conflictAndUnknownUnitsNeverProduceInventedCanonicalValues",
+            "transportCopyNeedsProducerIdentityNotSimilarValues",
+            "historicalThreeSourceExampleIsOneEventDespiteDifferentValuesAndTimes",
+            "largeDistanceConflictStaysAuditableWithinVeryStrongTemporalEvidence",
+            "bridgeDoesNotTransitivelyMergeDistinctEvents",
+            "commonIdWithInconsistentIntervalIsNotTrustedBlindly"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.EventIdentityTest.xml",
+          "junit_sha256": "8ecdee4f7cad3518a6cfb3535f083c53092660ae94db61aa410fdaae292a8ad0",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/EventIdentityTest.kt",
+          "source_sha256": "d4332164446343ebf5b51f19eabf7218d6985a0ffc46786dc35c60eb57ac76e5"
+        },
+        {
+          "name": "com.programmesport.healtharchive.EventReconstructionTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "actualProjectionTransportCopyKeepsOneEventAndTwoOriginalRecords",
+            "heartRateAloneIsUnknownButCoincidentStepsAndCardioChangeSupportCautiousMovement",
+            "machineDistanceEnrichesWatchActivityWithoutCreatingAnotherSession",
+            "richEvidenceQueryDoesNotTreatPartialNightOrUnknownPaceAsComparable",
+            "sameNightFromTwoChannelsNeverDoublesSleepAndAssociatedPhysiologySurvives",
+            "personalActivityClassIsExplicitInComparabilityAndConflictStopsComparison",
+            "comparisonMethodSurvivesReimportButSeparatesKnownDeviceAndMapperChanges",
+            "declaredMethodsSeparateSeriesEvenWhenHcProvidesNoDeviceId",
+            "adjacentIntervalsAndConflictingSportDoNotCollapse",
+            "lateComplementAndReconstructionAreDeterministicFromRawSources",
+            "completeNightsFromDifferentDeclaredSensorsUseSeparateReferences",
+            "nestedSessionWithoutSourceDatesCannotBecomeAComparableEffort",
+            "aSensorChangeCannotManufactureAHeartRateTrendButRepeatedSameMethodCan",
+            "equipmentIsNotAutomaticallyATreadmillAndImpossibleValuesAreNotCanonical"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.EventReconstructionTest.xml",
+          "junit_sha256": "80f62b2b60e3956cd7096ab41751faabb1f883b5136cb97fe6ef14ff1b9bf399",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/EventReconstructionTest.kt",
+          "source_sha256": "7d61c6843db8f59ebed79b2d1e1f1e2ddb9d3a787fc0105d919aed65a1fb63f5"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthCorrectionsTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "competingPersonalPreferencesAfterLateMergeRequireNewChoice",
+            "pointExclusionSurvivesMetadataRevisionButNotAChangedValueAndCanBeRestored",
+            "activityTypeIsPersonalReversibleAndDoesNotRewriteProvider",
+            "simultaneousActivityChoicesRequireResolutionWithoutAProviderPriority",
+            "spo2CompatibilityDoesNotAllowHostileIdentifiersOrWeakenCorrectionScopes",
+            "missingPreferredSourceIsVisibleAndReturningSourceRestoresSameChoice",
+            "sameEventDoesNotBridgeAnExplicitlyDistinctThirdSourceOrAdjacentSession",
+            "hostileCommandAndDuplicateHistoryAreRejected",
+            "originalSpo2ExclusionAndRestoreSurviveSerializationWithoutRewritingTheSource",
+            "distinctOverrideSplitsAutomaticMergeAndResetRestoresIt",
+            "personalMetricSurvivesNewRevisionTenReplaysAndRawIsUntouched",
+            "allExcludedOrphanPointsRemainAuditableAndNeverBecomeZero",
+            "removingMetricFromRevisedSourceNeverDropsThePersonalDecisionSilently"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.HealthCorrectionsTest.xml",
+          "junit_sha256": "ac39f06785aeb7326b812afc778945c4a97298801cd789c7870ab9e0aa710f64",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthCorrectionsTest.kt",
+          "source_sha256": "4ace2d524722b3a4b39ace3b2e6952eba47346284bf558bb37b6cbf5d22b5f8b"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthCoverageTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "requestDatesStaySeparateFromTheImportTimestampAndHcEnvelopeIsSupported",
+            "producerCalendarAllocationIsBoundedWithoutDroppingChannelPresence",
+            "errorsAndPendingImportsCannotBecomeACompleteRead",
+            "anEnvelopeNeverInventsMeasurementsOnAllDaysAndChannelsRemainSeparate",
+            "completedTasksProveTraversalButNeverProviderExhaustivity",
+            "producerIdentityComesOnlyFromIndexedProvenanceAndUnknownIsNotAnUnbuiltIndex",
+            "latestAttemptUsesChronologyAcrossTheOldestFirstPendingQueueAndConfirmedMilestones",
+            "labelsDoNotGuessAnApplicationFromLookalikeIdsAndNumberedUnknownsKeepDistinctIdentities"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.HealthCoverageTest.xml",
+          "junit_sha256": "e9f7036b8ba25f6660c557b5a8deac5baea7139d5ef4292ef155980f67909564",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthCoverageTest.kt",
+          "source_sha256": "aef78cb5bdd4ff84f648c6026b06e523d19495cc40a9438c5d5b61e2e4e4f781"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthEpisodesTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "structuredAnalysisReportsItsLimitAndNoCausality",
+            "sleepStagesAreExactAcrossDstWithGapsUnknownRatherThanFilled",
+            "observedSportWinsOverSleepAndEndBoundaryIsExclusive",
+            "streamedPointDatesKeepIsoSemanticsAcrossMinuteCacheAndUnusualForms",
+            "twoMovementFamiliesCreateOnlyProbableDailyActivityAndKeepRawUntouched",
+            "addingAnExerciseRevisesContextWithoutMutatingSources",
+            "largeFineSeriesIsPreservedAndAnalyticalQueryIsBounded",
+            "knownButIncompatibleUnitsAreNotUsedAsPhysiologicalEvidence",
+            "dailyTotalDoesNotExplainBriefHeartRateRise",
+            "overlappingAndUnknownStagesNeverProduceInventedTotals",
+            "heartRateAloneNeverClaimsEffortOrRest",
+            "evidenceCrossingTheFiveMinuteBoundaryIsNotAssignedToAShorterEpisode",
+            "fineSeriesKeepNanosecondsMissingAndUnknownDoNotBecomeZero",
+            "fullProviderIntervalMustFitEpisodeNoProration",
+            "poolAndOpenWaterAreKnownSwimmingWithoutInferringTechniqueFromDistance",
+            "ambiguousSportsRemainUnknownRatherThanDuplicatingOrGuessing",
+            "embeddedSourceAndExternalProviderAreSeparateSeries"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.HealthEpisodesTest.xml",
+          "junit_sha256": "e8e1163d6a81beeb09c91a65dc896c5a9eab3e485325d5d42cf817429d653b12",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthEpisodesTest.kt",
+          "source_sha256": "896df12512f8baad0088a22f49361e53a5ec28a84bdea4e58168041517b61e46"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthImportIdentityTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "legacyCopyAndDamagedTypedSamsungRequestRemainDistinct",
+            "contradictoryDeclaredSourceOrMixedTasksStaysUnknown",
+            "healthConnectEnvelopeAndTasksCannotBeTakenBySamsung",
+            "familiesAloneDoesNotIdentifyAnImport"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.HealthImportIdentityTest.xml",
+          "junit_sha256": "28abf5dc9f6a1c6f979c7186ac252471a4854af0290a2f77bdeedd15d45b0f6c",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthImportIdentityTest.kt",
+          "source_sha256": "cdaa17e8b734ab9f90c29524b127117f941a6773211ca8ddede1577256ef148e"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "associatedSleepRequiresBothTheParentAndChildFamilies",
+            "legacyEnvelopeCannotBecomeHealthConnectBecauseItsRecordKeptThatProvider",
+            "healthConnectUsesOnlyTheTaskFamilyNotEveryFamilyOfTheRequest",
+            "partialConfirmedRecordsHaveAnIdentityButNoCoverageIsCreatedByThatIdentity",
+            "changesUseTheirCanonicalRecordFamilyWithoutRenamingTheMeasure",
+            "pendingRunMissingTaskDuplicateTaskAndMismatchedRecordStayUnknown"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.HealthImportReadingScopeTest.xml",
+          "junit_sha256": "862ffe942cac42f31361b73f9b9b85f20b42ee4f87ef56a84d06b74c479fef0a",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthImportReadingScopeTest.kt",
+          "source_sha256": "ad88403a5e33e329fb596683e36909f1fcbc3e391ed11429ba6777641654ba67"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "numericStreamHasExactlyTheEvidenceStreamValuesAndProvenance",
+            "discoveryCatalogMatchesHistoricalEvidenceSampling",
+            "reusableNormalizerCannotReuseAnEarlierNumberAfterInvalidInput",
+            "deferredDayWitnessesPreserveOrderTiesNanosecondsAndExactSums",
+            "stableSourceIdentifierMatchesHistoricalSha256Formatting"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.HealthNumericStreamingTest.xml",
+          "junit_sha256": "786ebcdc8b8b536f0201efec7d20e530db69d84687e7db73d8af1bec8b5e83e7",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthNumericStreamingTest.kt",
+          "source_sha256": "76eaaea00c036044162cc7d162fd85b12d836db6e2633d6020950643d7173622"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthReasoningTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "activeIntentAndUnassignedCardioAllowTentativeEffortWithoutInventingExercise",
+            "editedPrescriptionRemainsPlannedAndRestUsesTheVersionAtValidation",
+            "isolatedPoorPerformanceLowHrvHighHeartRateAndLongRestRemainObservations",
+            "longerRestIsAnObservedClickIntervalNotFatigue",
+            "absentClickAllowsEffortHypothesisButNeverInventsRepetitions",
+            "trailAndTreadmillCannotManufactureComparableTrend",
+            "lowConfidenceDoesNotSilenceAnObservation",
+            "contraryObservedSportDoesNotBecomePlannedRun",
+            "convergentSingleEventAllowsExplicitlyTentativeHypothesis",
+            "recurrentPerformanceDeclineAndRpeCanSupportHypothesisWithoutParalysis",
+            "lateObservationRebuildsTimelineWithoutChangingPlanOrRecord",
+            "reproducibleImprovementProducesTrendWithoutClaimingPermanentLevel",
+            "repeatedLowerHeartRateAtComparablePaceProducesTrend",
+            "annotationPreventsInventedPhysiologicalCause",
+            "tenDuplicateImportsDontBecomeTenIndependentObservations"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.HealthReasoningTest.xml",
+          "junit_sha256": "4c0a9b835e4ed1b2d3cca1e4084164650a523bb5c49b5fe83b3fcf61938ee778",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthReasoningTest.kt",
+          "source_sha256": "241949e85a576be512f0200dee04673341cc31b449c3b534027158d5c1510489"
+        },
+        {
+          "name": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "aggregationCanSkipTextWithoutChangingExactEvidenceOrItsInterpretation",
+            "presentationIsNonMutatingAndUnknownFieldsSurviveTheTechnicalEnvelope",
+            "minutesNeverBecomeSecondsAndMillilitersNeverBecomeLiters",
+            "nullMalformedAndExcessiveValuesAreNeverZeroOrGuessed",
+            "localTimeKeepsFractionsAndDistinguishesDstRepeatedHour",
+            "isoDurationPreservesEveryFractionAndExactSource",
+            "medicalValuesStayInTheirSuppliedUnitWithoutAnalyteAssumptions",
+            "sampleEvidenceKeepsItsOwnInstantRatherThanTheRecordStart",
+            "everyRecognizedLinearUnitRoundTripsWithoutFloatingPoint",
+            "displayHasIndependentSemanticChecks"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/domain-host/TEST-com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest.xml",
+          "junit_sha256": "c106ff658f2c3fa8a90eaab4c978b782746373918e1688f41371b61fce6695be",
+          "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplayTest.kt",
+          "source_sha256": "f4528593b4acd6e19d6a2a18c7557bd615cbd29d87190c658bbe4bd8fca091e3"
+        }
+      ],
+      "tests": 107
+    },
+    {
+      "phase": "data-host",
+      "level": "JVM archive crypto; not Android Keystore",
+      "suites": [
+        {
+          "name": "com.programmesport.healtharchive.ArchiveFingerprintEquivalenceTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "canonicalStreamingKeepsValidationBounds",
+            "streamingFingerprintIsByteIdenticalForOrderingEscapesDecimalsAndUnicode"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/data-host/TEST-com.programmesport.healtharchive.ArchiveFingerprintEquivalenceTest.xml",
+          "junit_sha256": "e38a5591c62a357171245160992257e8298d38d4cab7a7862f27448414c5d72c",
+          "source": "data-local/src/test/kotlin/com/programmesport/healtharchive/ArchiveFingerprintEquivalenceTest.kt",
+          "source_sha256": "0448c844717a7ce325f3e7c709b14437f06cf67fd2f15ff478e297c9a8e8890e"
+        },
+        {
+          "name": "com.programmesport.healtharchive.EncryptedArchiveTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "tombstoneRoundTripPreservesDetectionTime",
+            "totalPageNodeBudgetCannotCreateAnUnreadableJournal",
+            "missingInteriorPageDetected",
+            "malformedUtf8CannotSilentlyChangeProvenance",
+            "orphanEncryptedTemporaryDoesNotAdvanceCursor",
+            "largeScaleHistoricalArchiveKeepsCursorAndEveryPageReadable",
+            "duplicateCommitDoesNotAppendAgain",
+            "symlinkPageRejected",
+            "impossibleTimestampAndOffsetNeverCommit",
+            "largePayloadIsRejectedWithoutCursorCommit",
+            "maliciousDeepJsonRejectedBeforeDecode",
+            "canonicalHashIgnoresImportTimeButDetectsChangedValue",
+            "copiedPageFromOtherArchiveDetected",
+            "unknownRawMetricAndRevisionRoundTrip",
+            "wrongKeyFailsClosedAndDoesNotResetFiles",
+            "ciphertextTamperingDetected",
+            "restartRecoversDataAndCursorTogether"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/data-host/TEST-com.programmesport.healtharchive.EncryptedArchiveTest.xml",
+          "junit_sha256": "01341dcaad32aa5957a84d25673d1e5ce193bd6bc832365236262f3ca55b5e58",
+          "source": "data-local/src/test/kotlin/com/programmesport/healtharchive/EncryptedArchiveTest.kt",
+          "source_sha256": "5f7558bb67903508c2e867d8fd68eb545ff943f347e73d9714d77380f0d43c75"
+        },
+        {
+          "name": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "noWriteWithoutConfirmation",
+            "browsingPagesNeverRewritesEncryptedArchiveOrLosesLaterRecords",
+            "wrongKeyFailsWithoutReplacingCiphertext",
+            "deletionRequiresConfirmationAndIsVerifiableAfterReopen",
+            "pathTraversalAndSymlinksFailClosed",
+            "repeatedConfirmationAndChangedQueryCannotOverwritePages",
+            "reopenPreservesContextAndCursorAndFineValues",
+            "explicitPageLimitDoesNotDiscardConfirmedHistory"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/data-host/TEST-com.programmesport.healtharchive.ReviewedHealthPagesTest.xml",
+          "junit_sha256": "9aaf0411eed01484913ede9f0ab0adb8d4d838ba8859bd8b6a529e4f89b3c83c",
+          "source": "data-local/src/test/kotlin/com/programmesport/healtharchive/ReviewedHealthPagesTest.kt",
+          "source_sha256": "992f2e6eafd38484c97a907ca17e6856f4d948324a4065dbd5313d7042b3c9dc"
+        }
+      ],
+      "tests": 27
+    },
+    {
+      "phase": "optimized-host",
+      "level": "Robolectric Framework SQLite",
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.FunctionalConvergencePrivacyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "theSameJournalConsentControlsNewHealthReadsAfterCorrectionAndRevocation"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/optimized-host/TEST-com.programmesport.adaptive.FunctionalConvergencePrivacyTest.xml",
+          "junit_sha256": "8e783a8468be693d2348c071dec00e3f93ec085690cc5c5cf0940229c3204afd",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergencePrivacyTest.kt",
+          "source_sha256": "68388b5834ca043dbc73e7b99a91d6f068b8580e5ea1b59742ac9170914f50cd"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthDenseConvergenceBenchmarkTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "denseInitialReopenPeriodAndInvalidationKeepEveryOriginalPoint"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/optimized-host/TEST-com.programmesport.adaptive.HealthDenseConvergenceBenchmarkTest.xml",
+          "junit_sha256": "49235f32a576012b3227e8e0c961680ada00bd822ee47a4e0a650a6dfe302e6c",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt",
+          "source_sha256": "f8ffa3d743a45adcfb2ffcdc5c951c254ea15b81b1c5ecc7e152c6b13d8de0cb"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "repeatedFineWindowsKeepExactRecordsAndReducePageReadsWithoutAnIndexMigration",
+            "twoPageLimitEvictsOldestAndChangedManifestCannotUseCachedContent",
+            "sessionCannotLeakAcrossStoresRevisionsClearOrClose"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/optimized-host/TEST-com.programmesport.adaptive.HealthFineSessionPerformanceTest.xml",
+          "junit_sha256": "8eeb5bbc64a23c00a23ab547c34e3a7ad409f81df0f0a4f85a7d2c70393ccdd1",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthFineSessionPerformanceTest.kt",
+          "source_sha256": "55cd4badc95d7007179e2e86492eafa1a2177b6c38a6c9f1fc160ca48e0b7bb0"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthProjectionReliabilityTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "aLateCorrectionRefusesTheWholeReadAndNextReadUsesTheCorrection",
+            "twoSourcesDstUnknownDaysAndOriginalPrecisionSurviveColdAndWarmProjection",
+            "closureDuringAReadCannotReturnSuccessAndReopenKeepsOriginals",
+            "cancellationNeverPublishesAPartialResultOrPoisonsTheNextRead",
+            "aConcurrentImportRefusesMixedProjectionAndReopenUsesAllCommittedPoints"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/optimized-host/TEST-com.programmesport.adaptive.HealthProjectionReliabilityTest.xml",
+          "junit_sha256": "4fd3ef587596cd470200157b7ec5b738b4c480027462acf465b9e1a4128a9ed1",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthProjectionReliabilityTest.kt",
+          "source_sha256": "a40e96baa46e07631c77a4235aafdcf121bd8547fefdf1d800e00799ed54ec1a"
+        }
+      ],
+      "tests": 10
+    },
+    {
+      "phase": "regression-host",
+      "level": "Robolectric Framework SQLite",
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "twoYearsKeepHolesSeparateSourcesLateCorrectionsAndRevokedConsent",
+            "historyTransfersItsSourceAndPeriodAndReturnsToTheSameCursor"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/regression-host/TEST-com.programmesport.adaptive.HealthAssistantJourney152Test.xml",
+          "junit_sha256": "c957d00ac2ad98e43e119c90fbc1d0c39c94d91ef0ec17bce2e1d59ff66069e9",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAssistantJourney152Test.kt",
+          "source_sha256": "31fcb45ad58ea722115337a228e8f8c1c5684062d2bc2b5f3c703aa45f99ebfd"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthContentionConvergenceTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "anExternalWriterRefusesAtomicallyThenTheArchiveReopensIntact"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/regression-host/TEST-com.programmesport.adaptive.HealthContentionConvergenceTest.xml",
+          "junit_sha256": "606e8628928695b28b9391d564a8ec55dbc65050ca4add3ad6a82f37f1539fe9",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthContentionConvergenceTest.kt",
+          "source_sha256": "91a222769bcfcb9727fa3ff5f013e9c028a7bab2fcbb23283f297f3ccbf6b42b"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthDenseHistory2027Test",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "changingResolutionReusesCompleteFineResultsButCorrectionsInvalidateThem",
+            "denseFiveYearsStayExactAcrossResolutionDetailSourceAndColdReopen",
+            "cancellationStopsOccupiedDayScanWithoutWaitingForTheEntireIndex"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/regression-host/TEST-com.programmesport.adaptive.HealthDenseHistory2027Test.xml",
+          "junit_sha256": "8b9b599c5912e87dfbb7ac02f5e7cb51a7f82c15ce9964174690ec1745d3955e",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseHistory2027Test.kt",
+          "source_sha256": "23834dd2d885acf7abb97c6c399d4eef2114d175237355497765b98f0eb4ed36"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "fiveSyntheticYearsExposeCompleteCoarseHistoryAndBoundedDailyDetail",
+            "anOpenedEpisodeCannotReturnItsOldOverviewAfterTheArchiveWasCleared",
+            "aggregationSpansKeepEachSourceAndDoNotFillAMissingDay",
+            "fineHistoryUsesSamplesKeepsSourcesAndReReadsCorrectionsAndRevisions",
+            "revisionDuringReadRefusesWholeResultAndCancellationPropagates",
+            "correctionDuringAggregationRefusesTheWholePassAndLeavesTheOriginal",
+            "dailyAppendCorrectionAndProviderRevisionOnlyRebuildTheirOwnMonths",
+            "fourSourcesReuseOneFinePassWithoutEvictingEachOther",
+            "intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst",
+            "aSpanBeyondTheSummaryBudgetIsTooDenseWhileAChangedStampStaysRefused",
+            "cancelledAggregationPublishesNothingAndTheNextReadStaysComplete"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/regression-host/TEST-com.programmesport.adaptive.HealthHistoryPlatform2027Test.xml",
+          "junit_sha256": "8c9d69f58000c9011593f31822a497446a5a0d867a43d3e2fa41ce90b2eec275",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryPlatform2027Test.kt",
+          "source_sha256": "425314999879a52e7fa9f60fa2c63ce2daf1b07dba821bc9452d3e87b8a3934d"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthMixedArchiveStressTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "realisticArchiveRetainsEveryFactAndMeasuresReadersInAlternatingOrder"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/regression-host/TEST-com.programmesport.adaptive.HealthMixedArchiveStressTest.xml",
+          "junit_sha256": "53f81b674ccf97e81dff7367d5c8199a20f50043355b5159cd903ac6648ac326",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMixedArchiveStressTest.kt",
+          "source_sha256": "02da78383310fb691077a4d09a0dfa610a91d6cefa8b939afc455c3d9aad6017"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthMultiYearResumeTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "interruptedThreeYearReadResumesPersistedPagesAndPublishesBeforeProviderCall"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/regression-host/TEST-com.programmesport.adaptive.HealthMultiYearResumeTest.xml",
+          "junit_sha256": "01f6ec34d37d518dc23c77f911d39a01d63ea8bcbce8893f9f37de2163d4a362",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMultiYearResumeTest.kt",
+          "source_sha256": "b9cf78016513d043fe4969f94aeabe7d1624fb77f5686eef83ae77a9f6ef28ca"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+            "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/regression-host/TEST-com.programmesport.adaptive.HealthPortableRecoveryTest.xml",
+          "junit_sha256": "36b43d068e022c7c28804a69889cf8beeb832af7f1666f8d8c8d8a2640cc2621",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPortableRecoveryTest.kt",
+          "source_sha256": "6a1c4f5299bca024744a908ed21dc27773fbb88d000654eb2238e5d9f82b3df0"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthRestoreCleanupTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "cancellationStaysPrimaryWhenCleanupAlsoFails",
+            "cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess"
+          ],
+          "junit": "docs/evidence/health-performance-c5-20261029/regression-host/TEST-com.programmesport.adaptive.HealthRestoreCleanupTest.xml",
+          "junit_sha256": "9bca79eabbf4ef0d2152619ac30625576f5dc35a7f048f25bc830bb011f93240",
+          "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRestoreCleanupTest.kt",
+          "source_sha256": "d0a16388ff602e89b9fc07629959ee9703751bdffe1bee733f86950c1e8de79b"
+        }
+      ],
+      "tests": 23
+    }
+  ],
+  "jvm_tests": 134,
+  "robolectric_tests": 33,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "native_status": "PENDING_RUN_40900655297",
+  "native_compilation": "compileDebugAndroidTestKotlin passed, not execution",
+  "excluded_samsung_tests": "Not compiled without official optional AAR; no execution credited",
+  "python": {
+    "c0": 76,
+    "c1": 20,
+    "c5": 26,
+    "c5_protocols": 52,
+    "native_bench": 106
+  },
+  "initial_failures_preserved": [
+    "numeric-prototype-red",
+    "projection-fixture-red",
+    "c5-guard-red",
+    "concurrent-build-failure.log"
+  ]
+}

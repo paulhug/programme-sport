@@ -145,12 +145,17 @@ object HealthMetricExplorer {
     }
     /** Small immutable identity: no RawHealthRecord/source arrays retained by day witnesses. */
     data class PointSource(val revision:String,val key:RecordKey,val info:HealthRevisionInfo?,val label:String,val identity:String)
-    fun acceptsPoint(point:HealthEpisodes.QuantifiedPoint)=!point.isSummary && details(metricName(point.metric))!=null && validSign(metricName(point.metric),point.value)
-    fun value(point:HealthEpisodes.QuantifiedPoint,source:PointSource):HealthDashboardValue? {
-        if(!acceptsPoint(point))return null
+    /** Resolve the alias and validate once; callers reuse the accepted identity.
+     * This is the same summary/known-metric/sign gate as the evidence API. */
+    fun acceptedMetric(point:HealthEpisodes.QuantifiedPoint):String? {
+        if(point.isSummary)return null
         val metric=metricName(point.metric)
+        return metric.takeIf {details(it)!=null && validSign(it,point.value)}
+    }
+    fun acceptsPoint(point:HealthEpisodes.QuantifiedPoint)=acceptedMetric(point)!=null
+    fun value(point:HealthEpisodes.QuantifiedPoint,source:PointSource):HealthDashboardValue? {
+        val metric=acceptedMetric(point) ?: return null
         val labels=details(metric) ?: return null
-        if(!validSign(metric,point.value))return null
         return HealthDashboardValue(metric,labels.first,labels.second,point.value,point.unit,point.start,
             source.revision,source.label,point.path,source.identity,source.key,point.end,source.info)
     }

@@ -232,7 +232,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             }
         return accumulator
     }
-    fun consider(seenPaths: HealthMetricPathSet, seenCorrections: MutableSet<String>,
+    fun consider(seenPaths: MutableSet<String>, seenCorrections: MutableSet<String>,
         value: HealthDashboardValue, interval: Boolean) {
         if (value.metric != metric || value.unit != unit || !interval && !range.contains(value.at)) return
         // Both sets belong to one source revision. The public id is revision:path;
@@ -262,7 +262,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
         accumulator.addObservation(value)
     }
     // Reuse the request-owned tables; clear removes every path from the previous record.
-    val seen=HealthMetricPathSet()
+    val seen=HashSet<String>()
     val seenCorrections=HashSet<String>()
     fun fold(record: VersionedHealthRecord) {
         val raw = record.raw
@@ -283,9 +283,9 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             val pointSource=HealthMetricExplorer.PointSource(record.revision,raw.key,record.revisionInfo,sourceLabel,sourceIdentity)
             HealthEpisodes.visitQuantities(record) {point->
                 if(++walked % 256==0)readingContext.ensureActive()
-                val mapped=HealthMetricExplorer.metricName(point.metric)
+                val mapped=HealthMetricExplorer.acceptedMetric(point) ?: return@visitQuantities
                 if(mapped!=metric || point.unit!=unit || !range.contains(point.start) ||
-                    !HealthMetricExplorer.acceptsPoint(point) || !seen.add(point.path))return@visitQuantities
+                    !seen.add(point.path))return@visitQuantities
                 val accumulator=accumulatorFor(sourceIdentity,point.start) ?: return@visitQuantities
                 val target=series(sourceIdentity,partIndex(point.start))
                 target.observations=Math.addExact(target.observations,1)

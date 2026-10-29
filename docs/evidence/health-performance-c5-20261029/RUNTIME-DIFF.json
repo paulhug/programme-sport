@@ -1,66 +1,93 @@
 {
   "base": "7e16754f53dbec0553b657b971c4ae4d49272d9e",
-  "runtime_files": 1372,
-  "changed": [
+  "base_main_files": 1371,
+  "current_main_files": 1372,
+  "unchanged": 1360,
+  "changes": [
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
-      "sha256": "4b8839f6893bc24bdbb1e4d89686d572aae5c000ccd81290d3bc7e21eec601af",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "66ce8ca2ab1420ce54e7245950a7e77b542a03873956e863aeea4a6292098f93",
+      "after_sha256": "4b8839f6893bc24bdbb1e4d89686d572aae5c000ccd81290d3bc7e21eec601af",
+      "bytes": 10944
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt",
-      "sha256": "e086a5ed2ae68be0119a0fbe2d2f0418c5e6a60e228c4b50580a115abeb06b7f",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "7e262d63b097e8a90fe5c80cf55c1bc18d3896dcb7b7749a144eca735460ca20",
+      "after_sha256": "e086a5ed2ae68be0119a0fbe2d2f0418c5e6a60e228c4b50580a115abeb06b7f",
+      "bytes": 12150
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt",
-      "sha256": "ba14a49696a0ef1e44a4b656571c2eb7033c6275c19c012204605770b28fe24e",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "06008c4241fbb0e03d0d04132a678b4707213bf11fc238f92eabb6c2922bf4ca",
+      "after_sha256": "ba14a49696a0ef1e44a4b656571c2eb7033c6275c19c012204605770b28fe24e",
+      "bytes": 22993
     },
     {
       "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/ArchiveCodec.kt",
-      "sha256": "69fcb33b7999ff21d1c91af9c9b77ee3b9c012d14fe7ef9465dece601e4ea7be",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "652e46334b34e4bb1fd20252e77b6bba0a23289ad6a40357affe62670a413bed",
+      "after_sha256": "69fcb33b7999ff21d1c91af9c9b77ee3b9c012d14fe7ef9465dece601e4ea7be",
+      "bytes": 5665
     },
     {
       "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
-      "sha256": "df24e806fd59f2ff4577c3a1d63f6c28a408f5bbb4875036ec2cf0f1845930ea",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "5a8bf5ea5f5f11b6460d96299dda07d6713e28f1598f0e63a3c98eae49a2ee11",
+      "after_sha256": "6d76c927e3f83ef9a5e422b979ca779b7a5de05a428f97050e759953c9973cff",
+      "bytes": 77034
     },
     {
       "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthFineReadSession.kt",
-      "sha256": "94aed3d6ebd065874172f566518f8f1a2e82870c4cfdf9a850e7982b8503ec6c",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "5a5c60d5c64b642f2b8488e7a0a3c125b136fb38e30de28d621da39303a94c08",
+      "after_sha256": "94aed3d6ebd065874172f566518f8f1a2e82870c4cfdf9a850e7982b8503ec6c",
+      "bytes": 1716
     },
     {
       "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthReadProfile.kt",
-      "sha256": "85f85b87fb9af8b736212ff08f216e7dbe79e0b07c173272e7b96708dcc73b11",
-      "new": true
+      "status": "ADDED",
+      "before_sha256": null,
+      "after_sha256": "85f85b87fb9af8b736212ff08f216e7dbe79e0b07c173272e7b96708dcc73b11",
+      "bytes": 1176
     },
     {
       "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthCorrections.kt",
-      "sha256": "a725ffd23cfa93f66790095c8ba5c0e6d03532e541a433efdc83a6487979144a",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "c39c0a8745cea6c3387f310c89a1745a6996cf3cb00dd7a85104803d65bcd83a",
+      "after_sha256": "a725ffd23cfa93f66790095c8ba5c0e6d03532e541a433efdc83a6487979144a",
+      "bytes": 8208
     },
     {
       "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEpisodes.kt",
-      "sha256": "794472ebe27461226d091e723e0445c1cada45b05e6c4d0611c8ed8055c723ce",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "b7aa4d421f3cea630ec3f8b4401c8489383e8b6e773565c3e56e854058ed2878",
+      "after_sha256": "bca9d5bb90e2120642a8595563a6259023404d9d2a1dbb935c5fdb8ad3617c4b",
+      "bytes": 31145
     },
     {
       "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricAggregates.kt",
-      "sha256": "2d3a6a0be536ee5bbec77e4d07146e9d8c1169669b9fa4add0735e9028b67644",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "baaf38fc60d30e83a7e220568f3ed05b3f2c70036162e16195096a2341fceb15",
+      "after_sha256": "2d3a6a0be536ee5bbec77e4d07146e9d8c1169669b9fa4add0735e9028b67644",
+      "bytes": 5522
     },
     {
       "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricExplorer.kt",
-      "sha256": "f6927a110aa38bea1633cadeb370f26c1db73c9e08fdbdb23d13b0e4568c7b67",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "c1733de62cfb6e658efe13785b0b2725960430103d74790da3d8860788d453bb",
+      "after_sha256": "f6927a110aa38bea1633cadeb370f26c1db73c9e08fdbdb23d13b0e4568c7b67",
+      "bytes": 11989
     },
     {
       "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplay.kt",
-      "sha256": "e7f660c5040d91812113c5bbd3794ed4305a074e959747061187616e5049977a",
-      "new": false
+      "status": "MODIFIED",
+      "before_sha256": "ba56a31a28aa2213ffe0e87f9eb9cd5ba9b84e09d3ac84fefaf4c6c781893122",
+      "after_sha256": "3048cbe9fe713976fc55590e3880e25a316db0c228e1e0e907ddf7500c1b378d",
+      "bytes": 8561
     }
-  ]
+  ],
+  "source_sha": "eae67fb9c47935978ebf596482f5b88a4ad6b2a1"
 }

@@ -1,0 +1,97 @@
+[
+  {
+    "class": null,
+    "test": null,
+    "status": "failed",
+    "failure_category": null,
+    "last_phase": null,
+    "duration_ms": null
+  },
+  {
+    "failed_test_source_locations": []
+  },
+  {
+    "native_context_windows": [
+      {
+        "phase": "context-before-ime",
+        "ime_visible": false,
+        "window_focused": true,
+        "decor_attached": true,
+        "activity_destroyed": false,
+        "insets_present": true,
+        "editor_focused": true,
+        "input_displayed": true,
+        "active_owner": "APP",
+        "semantic_roots": 1,
+        "keyguard_locked": false,
+        "device_locked": false,
+        "interactive": true,
+        "ime_bottom_px": 0
+      },
+      {
+        "phase": "context-await-ime",
+        "ime_visible": true,
+        "window_focused": true,
+        "decor_attached": true,
+        "activity_destroyed": false,
+        "insets_present": true,
+        "editor_focused": true,
+        "input_displayed": true,
+        "active_owner": "APP",
+        "semantic_roots": 1,
+        "keyguard_locked": false,
+        "device_locked": false,
+        "interactive": true,
+        "ime_bottom_px": 872
+      },
+      {
+        "phase": "context-after-ime-back",
+        "ime_visible": true,
+        "window_focused": true,
+        "decor_attached": true,
+        "activity_destroyed": false,
+        "insets_present": true,
+        "editor_focused": true,
+        "input_displayed": true,
+        "active_owner": "APP",
+        "semantic_roots": 1,
+        "keyguard_locked": false,
+        "device_locked": false,
+        "interactive": true,
+        "ime_bottom_px": 872
+      },
+      {
+        "phase": "context-after-ime-back",
+        "ime_visible": false,
+        "window_focused": true,
+        "decor_attached": true,
+        "activity_destroyed": false,
+        "insets_present": true,
+        "editor_focused": true,
+        "input_displayed": true,
+        "active_owner": "APP",
+        "semantic_roots": 1,
+        "keyguard_locked": false,
+        "device_locked": false,
+        "interactive": true,
+        "ime_bottom_px": 0
+      },
+      {
+        "phase": "context-before-review-back",
+        "ime_visible": false,
+        "window_focused": true,
+        "decor_attached": true,
+        "activity_destroyed": false,
+        "insets_present": true,
+        "editor_focused": true,
+        "input_displayed": true,
+        "active_owner": "APP",
+        "semantic_roots": 1,
+        "keyguard_locked": false,
+        "device_locked": false,
+        "interactive": true,
+        "ime_bottom_px": 0
+      }
+    ]
+  }
+]

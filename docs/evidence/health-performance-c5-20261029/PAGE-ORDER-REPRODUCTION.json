@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "classification": "CONTROLLED_HOST_SQLITE_BEFORE_AFTER_NOT_SQLCIPHER",
+  "base_other_sources": "eae67fb9c47935978ebf596482f5b88a4ad6b2a1",
+  "sole_replaced_file": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+  "before_file_git_ref": "f693b70251a7c895af2244478c867d0f2cb1f40e",
+  "before_sha256": "df24e806fd59f2ff4577c3a1d63f6c28a408f5bbb4875036ec2cf0f1845930ea",
+  "after_file_git_ref": "eae67fb9c47935978ebf596482f5b88a4ad6b2a1",
+  "after_sha256": "6d76c927e3f83ef9a5e422b979ca779b7a5de05a428f97050e759953c9973cff",
+  "test_sha256": "2b36e68c260e00edf76586aa7096a96943f2f8f205069828e391743107d6be2e",
+  "result": [
+    {
+      "phase": "before",
+      "case": "aSharedTrailingPageIsDecodedOnceAndPublicRecordOrderRemainsExact",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-29T18:21:10.014Z",
+      "seconds": 3.297,
+      "failure": "java.lang.AssertionError: Three original pages must not become four decodes expected:<3> but was:<4>",
+      "junit_sha256": "a07953c083533c9a87368d747ee06ebcfc1e0927d710e39c60ad6de59e91ccba"
+    },
+    {
+      "phase": "after",
+      "case": "aSharedTrailingPageIsDecodedOnceAndPublicRecordOrderRemainsExact",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-29T18:23:34.934Z",
+      "seconds": 3.421,
+      "failure": null,
+      "junit_sha256": "e58613b194ecfd12c9a9e3455caa2ea19a7e9574357825034b3c06a0c4f610d4"
+    }
+  ],
+  "environment_blockers": [
+    "First local invocation could not bind a loopback wildcard in the restricted process; no test executed.",
+    "Second invocation reached Robolectric setup but its default lock directory was read-only. These classMethod setup failures are not functional reproductions.",
+    "Final controlled replay uses writable test user.home and the exact pre-existing Robolectric Android jars offline; no SDK or assertions modified."
+  ],
+  "guarantees": [
+    "Public returned order asserted before decode-count assertion",
+    "4 immutable originals equality and PRAGMA integrity_check asserted after decode-count assertion in passing replay",
+    "Two-page LRU and original encoded-byte bound preserved",
+    "Production file restored; working copy diff empty"
+  ]
+}

@@ -4,38 +4,6 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.*
 
-/** Request-owned exact path identities. Reuse JDK map entries for repeated structural
- * paths, not source records, values or provenance. Epoch identity resets membership
- * between records. Retention is bounded; larger records use the historical JDK set.
- * No global cache and no changed equality or hostile-hash handling. */
-class HealthMetricPathSet {
-    private var paths=HashMap<String,Any>()
-    private var epoch=Any()
-    private var characters=0L
-    private var fallback:HashSet<String>?=null
-    fun add(path:String):Boolean {
-        fallback?.let {return it.add(path)}
-        val previous=paths.put(path,epoch)
-        if(previous==null) {
-            characters+=path.length
-            if(paths.size>32_768 || characters>1_048_576L) {
-                // Preserve every identity already received in this record, including
-                // this insertion; discard cached metadata from preceding records.
-                val current=HashSet<String>()
-                paths.forEach {(key,value)->if(value===epoch)current.add(key)}
-                paths=HashMap();characters=0
-                fallback=current
-            }
-        }
-        return previous!==epoch
-    }
-    fun clear() {
-        epoch=Any()
-        fallback?.clear();fallback=null
-    }
-    override fun toString()="HealthMetricPathSet(REDACTED)"
-}
-
 /** A calculated day is not an original sample. Empty days are absent rather than zero. */
 data class HealthMetricDayAggregate(val day: LocalDate, val from: Instant, val until: Instant,
     val count: Long, val sum: BigDecimal, val minimum: HealthDashboardValue,
@@ -77,8 +45,9 @@ class HealthMetricDayAccumulator(val day: LocalDate, val from: Instant, val unti
     }
     fun addObservation(value:HealthDashboardValue)=addCandidate(value.metric,value.unit,value.sourceKey,value.value,value.at) {Eager(value)}
     fun addQuantified(point:HealthEpisodes.QuantifiedPoint,source:HealthMetricExplorer.PointSource) {
-        require(HealthMetricExplorer.acceptsPoint(point))
-        addCandidate(HealthMetricExplorer.metricName(point.metric),point.unit,source.identity,point.value,point.start) {Numeric(point,source)}
+        val metric=HealthMetricExplorer.acceptedMetric(point)
+        require(metric!=null)
+        addCandidate(metric,point.unit,source.identity,point.value,point.start) {Numeric(point,source)}
     }
     /** Keep three small witnesses per day, never a decoded source record or sample array. */
     private inline fun addCandidate(metric:String,unit:String,sourceKey:String,number:BigDecimal,at:Instant,create:()->Witness) {
