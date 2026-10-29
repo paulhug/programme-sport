@@ -95,7 +95,12 @@ jobs:
         run: python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/codex-beta-native/preflight
       - name: Préparer la production témoin avec le même pilote de test
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
-        run: python3 tools/native-durability/prepare_health_baseline.py --destination "$RUNNER_TEMP/health-baseline" --output build/reports/codex-beta-native/baseline-source.json
+        run: |
+          set -euo pipefail
+          # Own the output directory before the bounded root-only cleanup writes a file.
+          mkdir -p build/reports/codex-beta-native/baseline
+          test -w build/reports/codex-beta-native/baseline
+          python3 tools/native-durability/prepare_health_baseline.py --destination "$RUNNER_TEMP/health-baseline" --output build/reports/codex-beta-native/baseline-source.json
       - name: Compiler la production témoin sans optimisation
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
         timeout-minutes: 21

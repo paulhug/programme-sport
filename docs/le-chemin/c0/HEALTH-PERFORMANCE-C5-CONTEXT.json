@@ -6,7 +6,7 @@
   "dispatch_enabled": false,
   "C2": "CLOSED",
   "reviewed_files_sha256": {
-    ".github/workflows/codex-convergence-candidate.yml": "fe1e1d0ae8474ba05366f2522b25f0dc6a065b5bd943c3b91b17482e21e9d791",
+    ".github/workflows/codex-convergence-candidate.yml": "4dec3f7c2cbc19fd717e85c7593c8d2e3a95b0fc08999870d2528d7c71cbf05a",
     "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFineHistoryFixture.kt": "c796d98af7ffa6e4dac20b2f2fbd6a87b0c756a7ab20d0a7b312ad808104f0de",
     "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt": "5dd0576a467cdc0ab356fb16a9256f75f7fdd59ddbb1c2c31d6c90ea3b663839",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt": "4b8839f6893bc24bdbb1e4d89686d572aae5c000ccd81290d3bc7e21eec601af",
