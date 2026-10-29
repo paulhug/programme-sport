@@ -3,7 +3,7 @@
   "c0_runtime_enabled": false,
   "c2": "CLOSED",
   "reviewed_files_sha256": {
-    ".github/workflows/codex-convergence-candidate.yml": "88b15428cbe6ee4a49e419430e3ce28adb3cbab8c5dfb58b56f2105a859b149d",
+    ".github/workflows/codex-convergence-candidate.yml": "750ff1d9bc087ca0a7a484c19f5dcc633c98d5a85a946c67e6ebc5929c96219c",
     "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "c245c3134cf5e3099f7ed8c283cf9206d739d202af5e164a17f9a4197c90ff02",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "6474e6076abaa6e06ac11411badfd2407f938970f768b524a94c612c0f1cb60e",
     "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergencePrivacyTest.kt": "68388b5834ca043dbc73e7b99a91d6f068b8580e5ea1b59742ac9170914f50cd",

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.M6ExistingSolversEvidenceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-29T12:14:59.380Z" hostname="5fc793d85e98" time="0.125">
+  <properties/>
+  <testcase name="triathlonBuildIsNonVacuousOrderedAndDoesNotInventTransitionTimes" classname="com.programmesport.M6ExistingSolversEvidenceTest" time="0.085"/>
+  <testcase name="swimrunKeepsRepeatedPhasesDistinctAndUnknownCompositionIsRefused" classname="com.programmesport.M6ExistingSolversEvidenceTest" time="0.016"/>
+  <testcase name="gripUsesLatestEligibleProtocolAndRefusesStaleOrWrongProtocolWithoutChangingInput" classname="com.programmesport.M6ExistingSolversEvidenceTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -119,7 +119,7 @@ jobs:
               suites.append(row)
           assert {row['name'] for row in suites}==expected
           count=sum(row['tests'] for row in suites)
-          assert count==33,count
+          assert count==37,count
           receipt=dict(schema=1,status='TARGETED_HOST_PASS',source_sha=os.environ['GITHUB_SHA'],tests=count,
               failures=0,skipped=0,suites=suites,dependency_verification='strict',previous_4268='Retained, not replayed')
           path=Path('build/reports/codex-beta-native/host-receipt.json')

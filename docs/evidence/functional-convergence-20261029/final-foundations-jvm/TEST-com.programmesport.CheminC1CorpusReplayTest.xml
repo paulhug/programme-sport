@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CheminC1CorpusReplayTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-29T12:14:59.010Z" hostname="5fc793d85e98" time="0.238">
+  <properties/>
+  <testcase name="replayCorpusStructureWithoutModel" classname="com.programmesport.CheminC1CorpusReplayTest" time="0.236"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

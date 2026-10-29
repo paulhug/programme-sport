@@ -43,7 +43,7 @@ Les JUnit et journaux de ces échecs sont conservés distinctement des résultat
 
 ## Résultats hôte effectivement exécutés
 
-- 56 cas Robolectric de la sélection intégrée, huit cas data-local, 52 cas JVM moteur : zéro échec, erreur ou ignoré dans les résultats finaux.
+- 56 cas Robolectric de la sélection intégrée, huit cas data-local, 52 cas JVM moteur, plus quatre contrats JVM C1/M6 rejoués : zéro échec, erreur ou ignoré dans les résultats finaux.
 - Mesure dense distincte : un test réussi ; six cas ciblés réussis avant la campagne finale (dont quatre Repository et une contention), sans les additionner une seconde fois au total intégré.
 - C0 : 74 tests ; C1 : huit contrats et revue reproductible des 35 scénarios/sept divergences ; C5 : 24 tests avec ses 74 fixtures négatives ; banc natif Python : 102 tests **simulés**, sans qualification matérielle.
 - Compilation AndroidTest réussie ; instrumentation non encore exécutée au moment du commit de code. Les autres tests compilés ne sont pas déclarés exécutés.
@@ -56,3 +56,13 @@ C0/C1/C5 déjà reçus ne sont pas réintégrés ; données et corpus inchangés
 La garde historique de C5 reste attachée à son SHA. Le nouveau contexte de convergence autorise uniquement les chemins examinés et leur SHA-256 exact ; les modifications de production sont déclarées, pas masquées sous « runtime inchangé ». Les autres fichiers sont toujours refusés. Aucun seuil de preuve M4/M6 abaissé.
 
 Recette native prévue : deux parcours existants clavier/P4 et retour contextuel, nouvelle correction du journal avec recréation, retour à la vraie source Santé après plusieurs tours et boîte de preuves, mesure SQLCipher dense existante. API34/KVM requis ; aucun KVM ou émulateur local disponible. Le workflow existant de la convergence reste à permissions de lecture, déclenché seulement par le marqueur de qualification. Debug interne de banc, aucune livraison d’APK utilisateur. Galaxy/TalkBack réel/Samsung officiel/Gemma réel restent distincts et ne sont pas déduits de l’émulateur ou de l’arbre de sémantique.
+
+## Traçabilité du candidat final
+
+Premier code publié : `8a22955b5cb8d5b678f4ab423bd3bf82b70c48a6`. Contre-épreuve CANCELLED ajoutée ensuite et rouge conservé ; code final `6c69ef7cf87ab7d4c56c25585e9157770225ff63`. Le run 40870205962 a été annulé explicitement par le remplacement existant de recette, avant instrumentation ; il ne qualifie pas le code final. Le run 40871541299 reçoit le code final. Les reçus ultérieurs seuls ne changent pas ces entrées de compilation.
+
+[Parcours et niveaux de preuve](PARCOURS.md), [commandes de reproduction](REPRODUCTION.md), [recette Galaxy](RECETTE-GALAXY.md), [inventaire des changements du candidat](CHANGED-FILES.json). Les preuves runtime ne sont pas renommées au SHA d’un commit documentaire ultérieur.
+
+Questions maintenues pour Claude : revue des 47 périmètres M4 et de la relation candidate ; décision séparée sur les archétypes #237 et la réception future du dossier #238 ; accord consigné avant toute ouverture C2. Aucun de ces points n’est tranché ici.
+
+Le reçu CI avait conservé le décompte historique 33 après ajout des quatre cas Repository. Le garde est corrigé à 37 avant exécution de la sélection CI ; aucune assertion métier ne change. Le run 40871541299 est remplacé avant instrumentation. Code produit et instrumentation restent identiques à 6c69ef7c ; seul le décompte du reçu et les documents évoluent.

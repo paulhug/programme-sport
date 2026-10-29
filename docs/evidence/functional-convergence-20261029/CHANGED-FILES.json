@@ -1,0 +1,466 @@
+{
+  "baseline_sha": "95cfb4d37dc90b779d91297971fcefbfca2d8d2e",
+  "qualified_source_sha": "6c69ef7cf87ab7d4c56c25585e9157770225ff63",
+  "files": [
+    {
+      "path": ".github/workflows/codex-convergence-candidate.yml",
+      "sha256": "88b15428cbe6ee4a49e419430e3ce28adb3cbab8c5dfb58b56f2105a859b149d",
+      "production": false
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "846aee4fb0cf97c725f79b29825d13027f0ebfcebd763483d92a80185f7b2404",
+      "production": false
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+      "sha256": "c245c3134cf5e3099f7ed8c283cf9206d739d202af5e164a17f9a4197c90ff02",
+      "production": false
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "sha256": "6474e6076abaa6e06ac11411badfd2407f938970f768b524a94c612c0f1cb60e",
+      "production": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergencePrivacyTest.kt",
+      "sha256": "68388b5834ca043dbc73e7b99a91d6f068b8580e5ea1b59742ac9170914f50cd",
+      "production": false
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt",
+      "sha256": "57acc363804c59bcb89c1f0dcfe65f078c0af3c482245ce8685f812d0a162546",
+      "production": false
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthContentionConvergenceTest.kt",
+      "sha256": "91a222769bcfcb9727fa3ff5f013e9c028a7bab2fcbb23283f297f3ccbf6b42b",
+      "production": false
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt",
+      "sha256": "7a2f0b2acef6b7663f68fb4759664c56b109a3b1f607944c2dde992f485d3343",
+      "production": false
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "sha256": "e3c54b7ae2d0fbaaed7d8a49270af2c9d9f3df5ff4c788572c2fc663f739a04f",
+      "production": true
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/RECEPTION.md",
+      "sha256": "f5886d7d7ceb24905adcfc9dedd4c3734bd6953b75664499c48ea791586e57a9",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/RECETTE-GALAXY.md",
+      "sha256": "0b974db7a3365e1260e8b7385f3141a1979c16f79e7cc7d85a1d8dcb1dec3349",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/VALIDATION-HOST.json",
+      "sha256": "202fa0589974a259d318520abdc9a982bf896c166fc621daf55b4c75b641b16c",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/baseline/TEST-com.programmesport.adaptive.HealthPlatformPerformanceTest.xml",
+      "sha256": "65bcf14a74c5b1d54702d330e1bc00d95796cee3a715ca170306cf40cbfdfe71",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/baseline/TEST-com.programmesport.adaptive.WeeklyActionsP4Test.xml",
+      "sha256": "faba5df16ac250226a5df623376469227a161aaf74bba5a058ab8b60c54c8087",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/cancelled-reset-red/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "sha256": "ffa6f1c622428cd3e608e1663bf5666ba69fd0ac35e955bd71da8a2bf8a8630d",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/cancelled-reset-red/run.log",
+      "sha256": "519896cf35a070bcc1f4c404a29d49a2374bd936051a34fb592ff653018a9386",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/captures-host/dark-360.png",
+      "sha256": "b7fbb979f6437742038e097f9d826c4a3290003cf95df36e68d767e77d38e4a4",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/captures-host/health-04-authorized-explanation.png",
+      "sha256": "1a37dc4bc80fb5664fcedb7d394496ffbd08f45131650790689a3b2df8979396",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/captures-host/health-06-return.png",
+      "sha256": "4b6d37d4641633b0a7fce98683639bb676f6a39ad17a9ec47078f0469adf339b",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/captures-host/large-360.png",
+      "sha256": "4e62753743eff4fb259174f9f2125556fc12ed98359d2f611197d2fa9dbaf33c",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/captures-host/light-360.png",
+      "sha256": "bcfde0c02e6f7e0ae4cb0fa6d7d8317db5a502ef0fc6bb239e04b6840ec15abe",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-engine/TEST-com.programmesport.LiveSessionEditingTest.xml",
+      "sha256": "3a907a27ed5c462525bfbebbe3132b37c5e515324ef93d430b3ed5af9e9d5c3a",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-engine/TEST-com.programmesport.SelfModelERestrictionsTest.xml",
+      "sha256": "d7366beb58c12516fdec58210e18f1dc10ee8939a6f15879cc4897b6296b2f09",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-engine/TEST-com.programmesport.SelfModelETest.xml",
+      "sha256": "8688ea05a61f4a5b9b924520f3e2458d5f383c90b781a3f6349c579a5b0342d1",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-engine/TEST-com.programmesport.SessionTest.xml",
+      "sha256": "079915f7b4e2d8f85cf51a89c272d929bd9ffd2c3c69da40495557ce95a9a3aa",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-engine/TEST-com.programmesport.SessionTimeTest.xml",
+      "sha256": "82216b286372a4563214974887a4222921b3310db4c0536e07e32331162b5739",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-engine/TEST-com.programmesport.SportReceptionLoopTest.xml",
+      "sha256": "f5f4c043e7191ccacb90f3c0df389c7daacb4385c5f63354a1db7f0f9616d559",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.AssistantConversationLayoutTest.xml",
+      "sha256": "dbad35d89e14c3636757ebb6f39d4f778b684529a27f01355d720e1141a907d0",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.AssistantLifecyclePlatformTest.xml",
+      "sha256": "c96ced5c545e7e456fc16a1c14293b628f9faabf63300a8fa16974691b8d202b",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.AssistantThreadPlatformTest.xml",
+      "sha256": "03daee7e41987e6c1d945976427b2e85d73c8f62bd2631fbcb33ee56cf019104",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest.xml",
+      "sha256": "85c462cde18ba7963b947829edb1357646f3c6c6c895a524e51ff7ecb266f315",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.FunctionalConvergencePrivacyTest.xml",
+      "sha256": "7415762c49b77f49c4ba578e07d77ff33a92049d6428f92ac36567d3c9a44971",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "sha256": "3e527381457b67c44069ab99de21e01e3902b050a50796b53dd7fec900b8287d",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.HealthAssistantJourney152Test.xml",
+      "sha256": "e6596fda909ce7d3d91b37ab40a984fe363d8e45574f0a1ecca762ef19db638f",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.HealthContentionConvergenceTest.xml",
+      "sha256": "724f9f014d2c26b831dc7cefed0f81c337e0ad46af46cb4726b614150d97a654",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.HealthRestoreCleanupTest.xml",
+      "sha256": "2380226e3385c4df798570ac1e8b019db37b15c7d91d9cbe42b485f36d437ff3",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.OutdoorRestorePublicationTest.xml",
+      "sha256": "62aa0dc6b752b4f47d8e0f65a7db485e2b04cdcf9c28a43fe6f904c67394117f",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "sha256": "d1331f25d140bc3b887e59fb2aed1a24d534202b7856eba95bfd7a411a80bd90",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest.xml",
+      "sha256": "09f8557200287752e4d912587110ac0fda2c115e992c1528271f654bbb17d5df",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.WeekReviewJourneyTest.xml",
+      "sha256": "53ac5f05c4e6e5a31add087a76b489f27b2e406e3f92bac22bb11c149caa36df",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/TEST-com.programmesport.adaptive.WeeklyActionsP4Test.xml",
+      "sha256": "a6808977e6850b83fc87ae4d15a6061bcb57e726aa5947ffdf9b95d7d5e7f27c",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/consolidated-red/run.log",
+      "sha256": "d5b92be1393d26c118ad3db722f1c06c851a5ac114e1d2f904de4180ec77c322",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-data-local/TEST-com.programmesport.healtharchive.ReviewedHealthPagesTest.xml",
+      "sha256": "b0848922a7249608dafa74fafc5308db86463ef608e075e45394dabb65f5ebba",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-engine/TEST-com.programmesport.LiveSessionEditingTest.xml",
+      "sha256": "3a907a27ed5c462525bfbebbe3132b37c5e515324ef93d430b3ed5af9e9d5c3a",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-engine/TEST-com.programmesport.SelfModelERestrictionsTest.xml",
+      "sha256": "d7366beb58c12516fdec58210e18f1dc10ee8939a6f15879cc4897b6296b2f09",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-engine/TEST-com.programmesport.SelfModelETest.xml",
+      "sha256": "8688ea05a61f4a5b9b924520f3e2458d5f383c90b781a3f6349c579a5b0342d1",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-engine/TEST-com.programmesport.SessionTest.xml",
+      "sha256": "079915f7b4e2d8f85cf51a89c272d929bd9ffd2c3c69da40495557ce95a9a3aa",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-engine/TEST-com.programmesport.SessionTimeTest.xml",
+      "sha256": "82216b286372a4563214974887a4222921b3310db4c0536e07e32331162b5739",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-engine/TEST-com.programmesport.SportReceptionLoopTest.xml",
+      "sha256": "f5f4c043e7191ccacb90f3c0df389c7daacb4385c5f63354a1db7f0f9616d559",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric.log",
+      "sha256": "78b22c18f564497a9b43937d8c393a155b667a4b79dd105d1970652a335d5b6e",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.AssistantConversationLayoutTest.xml",
+      "sha256": "2494bf0ed50479fcebc483547fef18e5b617705e2ce907cf29b61b477d4772da",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.AssistantLifecyclePlatformTest.xml",
+      "sha256": "02a77c9f2bf9e6271196ba7c7f4ba7127a93db58be6ec0fc895e26afe6cbe8cd",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.AssistantThreadPlatformTest.xml",
+      "sha256": "bba917a37b76d6e1cdcd892fc22b740d839e4ca7cd6ced33f14e2f89bd077887",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest.xml",
+      "sha256": "5d360d9df5ca98f1d929de0937015cb813cb4faa38637ae4c220ab4331d5ffd1",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.FunctionalConvergencePrivacyTest.xml",
+      "sha256": "97b42a3f90ad0f3331096fc58c6cfdac336d50d70c2d5ac73e2c0867643a3dec",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "sha256": "38fddcd592fa00bc7b6e4d35cf1da39b779c1f66d751a36bec1efa994a373320",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.HealthAssistantJourney152Test.xml",
+      "sha256": "e4dabcd5a21846db6bd95ce867758e667d3bbab2f5b8368b16806f51aa422ebe",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.HealthContentionConvergenceTest.xml",
+      "sha256": "5b7ea96bb6d57562665a3555a97c5d888690fb061c0d38c560d9263ff9b77192",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.HealthRestoreCleanupTest.xml",
+      "sha256": "27b7e8f8c40cdf1986f413e5cd50b9497bc041488cb90bd02824f4bea89e4407",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.OutdoorRestorePublicationTest.xml",
+      "sha256": "01e685d932b142dc8559676baf957cf0cd356f209ff3d2bc1bf6ee3fb4410314",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "sha256": "1801fdb43bf5748f1d27f63cba7325599aa290d828d3733f8207505927bb110a",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest.xml",
+      "sha256": "d358c805d085e1cbd93090f18a9481333cfc5f60c7c0b1b9f186fef23d85862c",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.WeekReviewJourneyTest.xml",
+      "sha256": "f2a29358286d4ab0d99dd6a0d36282ed2318aae9dbc914c21fefc20cae0225b2",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/final-robolectric/TEST-com.programmesport.adaptive.WeeklyActionsP4Test.xml",
+      "sha256": "d99c6190d102958e1fc74e9014c26becd55cddab4a737c8a8c893b900d12545d",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/first-targeted/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "sha256": "6cf76fca05795161944ee75609f5131dc74a635f4490155d978aa2fa26e5d53e",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/first-targeted/TEST-com.programmesport.adaptive.HealthContentionConvergenceTest.xml",
+      "sha256": "3b37ebf85d51f92e42d134e184def64c9cb004d28b519475f0d74cd6f12febb2",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/first-targeted/TEST-com.programmesport.adaptive.HealthDenseConvergenceBenchmarkTest.xml",
+      "sha256": "cd0d466f370abb9cf5e2e1541660eded67a3885b0836e2b0479e05139a8e1380",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-androidtest-compile.log",
+      "sha256": "a4b775ef1240d93bfd5d3d2b8cc7d8352eff280941fb2cd7b4639707413d1317",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-bench-all.txt",
+      "sha256": "3c0629d353666faa0e5fcfd09f42b5d87c8a11ff0a46bf144a8d2e34d3e53189",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-bench-final.txt",
+      "sha256": "98022cff81d33e7e0b16d99b3ebe37fb094b33cd703d9d9d5234abf81f1c7860",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-c0-final-tests.txt",
+      "sha256": "eb0628a44a54d0127517bda009c47baa6e0b5f7c2eadfc0662cb483527b10a32",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-c0-report.txt",
+      "sha256": "e73ed2e6e8aba23b8301c89bb588d5d6ec2b7dbe2a16bea86f1776e72a55955d",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-c0-tests.txt",
+      "sha256": "619c5677ec2519d776aa692d4732c15e68dc14e90baa1f3705c93d068e4191b4",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-c1-check.txt",
+      "sha256": "87ffac02ef2c8b14fc2104bd398ba95496253ec63b57bbc768ccb9c4394af532",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-c1-contracts.txt",
+      "sha256": "df67561c6540d754a6bec4e99db11320b5781c0b6d1aed3423d93a9ffef5abce",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-c5-boundary.txt",
+      "sha256": "8eb2bbda6033eca6ddf9c66706bd072c506ef84d00dbd4d6a52b2fbe69aa5ba6",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-c5-check.txt",
+      "sha256": "ac889bb5c1f19513a14c0383cb28737fcba6415620f489e1924b664884351049",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-c5-tests.txt",
+      "sha256": "9a2aafe4aefd189ca0490c06ed6eae6236afc2056850f69aecab511375370f82",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-m6-check.txt",
+      "sha256": "b832a80130c53536603523a6f9c94a66773ac4899260f2772d2e4c09469b0ba5",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/functional-targeted-final.log",
+      "sha256": "34916aacdf942a4d3daaf400f6f2d53a56ce9f549409b318854176d2b585c0aa",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/health-dense.json",
+      "sha256": "dbf81bf072a76c1df32dd31dd085ea5006ffe3f345808493c576eff2a6afe9aa",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/red-runtime/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "sha256": "c6860395fc74d4535b4f1dade17a2a96ad49497c5310d0b5e3ed6d183b19c364",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/red-runtime/run.log",
+      "sha256": "222045060d190d1ea539a1f17856f9baa1399c7d79ff704ef434b1d30d989af3",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/red/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "sha256": "6483efcc1843dc1fe261b9028a59edcacdd1cf265784028e430d39708e4902cb",
+      "production": false
+    },
+    {
+      "path": "docs/evidence/functional-convergence-20261029/selection-aborted/run.log",
+      "sha256": "8c4b0f34d0028504ac318479347bd758001c3fb784132ee4ad4fdd9ba73dc7c8",
+      "production": false
+    },
+    {
+      "path": "docs/le-chemin/c0/COVERAGE.json",
+      "sha256": "f845afd3378c26df55d9c5204b370b47989a5a3277d21fff80cadb8a5bfd2adf",
+      "production": false
+    },
+    {
+      "path": "docs/le-chemin/c0/FUNCTIONAL-CONVERGENCE-CONTEXT.json",
+      "sha256": "193a3e5c014015cf7a25a6dda3aa22e40af4196a9638095733e439ff10dd9cdc",
+      "production": false
+    },
+    {
+      "path": "tools/le_chemin_c0/report.py",
+      "sha256": "788d21f2af3610be3774cd5d42bce11047b33407bb44121068993dec50d9582e",
+      "production": false
+    },
+    {
+      "path": "tools/le_chemin_c0/test_functional_reception.py",
+      "sha256": "af6c5dc821990b7a567406d95d6e7edc3b975f8dafa7e87de54983c1c6dc8a78",
+      "production": false
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "sha256": "04f325055f12d7a3a9df9c00a48cdffd30574924dd4483c65a1482b1eb65b063",
+      "production": false
+    },
+    {
+      "path": "tools/native-durability/shared/FunctionalConvergenceFixture.kt",
+      "sha256": "889495f95e3abe1d0d2e7b68f6369d98e3640c68dfae4d652cef824d4dc01445",
+      "production": false
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "sha256": "4c608492b942ebfaf68292548ac33b255c6e7c72a1a4814c45a99032b68e3a95",
+      "production": false
+    }
+  ]
+}
