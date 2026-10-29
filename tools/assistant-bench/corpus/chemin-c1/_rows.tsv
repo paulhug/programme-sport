@@ -1,0 +1,197 @@
+Semi-marathon en moins de 1 h 45 dans six mois	TIME	half	run	aerobic_base,threshold,impact	CONSTRUIT	running,half,time	1:45:00|hms	duration|dans six mois
+Finir mon premier 10 km sans marcher	FINISH	10k	run	aerobic_base,impact	CONSTRUIT	running,10k,finish		
+Passer sous les 20 minutes au 5 km	TIME	5k	run	vo2max,threshold,anaerobic	CONSTRUIT	running,5k,time	20:00|hms	
+Courir un marathon sans chrono, juste terminer	FINISH	marathon	run	aerobic_base,impact,cardiac	CONSTRUIT	running,marathon,finish		
+Améliorer mon allure confortable sur 10 km	TIME	10k	run	aerobic_base,threshold	CONSTRUIT	running,10k		
+Enchaîner trois sorties course par semaine pendant trois mois	HABIT	habit	run	aerobic_base,impact	CONSTRUIT	running,habit		duration|trois mois
+Reprendre la course après une pause de six mois	EXPLORE	10k	run	aerobic_base,impact,cardiac	ADAPTE	running,return		
+Tenir 45 minutes en footing facile sans douleur	CAPACITY_THRESHOLD	10k	run	aerobic_base,impact	CONSTRUIT	running,capacity	45|min	
+Battre mon record personnel sur semi	TIME	half	run	aerobic_base,threshold,vo2max	CONSTRUIT	running,half,pb		
+Préparer un 10 km en compétition locale cet automne	TIME	10k	run	aerobic_base,threshold	CONSTRUIT	running,10k		duration|cet automne
+Terminer un 50 km trail avec 2500 m D+	FINISH	ultra	trail	ultra,dplus,descent,ecc	ADAPTE	trail,ultra,unusual		
+Premier ultra 80 km dans 18 mois	FINISH	ultra	trail,ultra	ultra,dplus,night,aerobic_base	ADAPTE	trail,ultra		duration|18 mois
+Descendre techniquement 1000 m D− sans douleur genoux	CAPACITY_THRESHOLD	trail	trail	descent,ecc,ankle	ADAPTE	trail,descent		
+Enchaîner 1200 m D+ en une sortie	CAPACITY_THRESHOLD	trail	trail	dplus,aerobic_base	ADAPTE	trail,dplus		
+Trail nocturne de 20 km pour m'habituer à la nuit	FINISH	trail	trail	night,aerobic_base,proprio	ADAPTE	trail,night		
+Préparer un raid nature par équipes	FINISH	ultra	trail	ultra,dplus,ruck,night	ADAPTE	trail,raid,unusual		
+Marcher-courir un GR de 5 jours en autonomie légère	FINISH	ultra	trail	ultra,ruck,dplus	ADAPTE	trail,trek,unusual		
+Améliorer ma vitesse en montée sur 500 m D+	TIME	trail	trail	dplus,vo2max,str_end	ADAPTE	trail,climb		
+Finir mon premier HYROX Open	FINISH	hybrid	hybrid	aerobic_base,str_end,carry,hyrox_st,grip	CONSTRUIT	hybrid,hyrox,finish		
+HYROX Pro sous 1 h 20	TIME	hybrid	hybrid	aerobic_base,str_end,carry,hyrox_st,grip	CONSTRUIT	hybrid,hyrox,time	1:20:00|hms	
+Viser le Top 100 HYROX de ma catégorie	RANK	hybrid	hybrid	aerobic_base,str_end,carry,hyrox_st,grip	ADAPTE	hybrid,hyrox,rank	100|rank	
+Viser le Top 10 HYROX dans deux saisons	RANK	hybrid	hybrid	aerobic_base,str_end,carry,hyrox_st,grip	ADAPTE	hybrid,hyrox,rank	10|rank	duration|deux saisons
+Améliorer mes stations sled et wall balls	CAPACITY_THRESHOLD	hybrid	hybrid	str_end,carry,hyrox_st,grip	CONSTRUIT	hybrid,hyrox,stations		
+Enchaîner course et stations sans rupture sur un simulacre HYROX	FINISH	hybrid	hybrid	aerobic_base,str_end,hyrox_st	CONSTRUIT	hybrid,hyrox		
+Réussir 10 tractions strictes	CAPACITY_THRESHOLD	strength	strength	pull,rel,core	CONSTRUIT	strength,pull	10|reps	
+Passer 100 kg au squat arrière	CAPACITY_THRESHOLD	strength	strength	squat,core	CONSTRUIT	strength,squat	100|kg	
+Deadlift 140 kg en conventionnel	CAPACITY_THRESHOLD	strength	strength	hinge,grip,core	CONSTRUIT	strength,hinge	140|kg	
+Développé couché 80 kg pour 5 reps	CAPACITY_THRESHOLD	strength	strength	push,stability	CONSTRUIT	strength,push	80|kg	
+Porter 2×32 kg farmer sur 40 m	CAPACITY_THRESHOLD	strength	strength	carry,grip,core	CONSTRUIT	strength,carry		
+Renforcement musculaire complet trois fois par semaine	HABIT	strength	strength	pull,push,squat,hinge,core	CONSTRUIT	strength,habit		
+Améliorer ma force relative au poids de corps	CAPACITY_THRESHOLD	strength	strength	rel,pull,push	ADAPTE	strength,relative		
+Tenir 60 s en L-sit	CAPACITY_THRESHOLD	strength	strength	core,push	ADAPTE	strength,core,unusual	60|s	
+Muscle-up barre strict	CAPACITY_THRESHOLD	strength	strength	pull,push,rel	ADAPTE	strength,skill		
+Press overhead haltères 2×22,5 kg	CAPACITY_THRESHOLD	strength	strength	push,core,stability	CONSTRUIT	strength,push	22.5|kg	
+Toucher mes pieds jambes tendues	CAPACITY_THRESHOLD	rom	mobility	hip_flex,thoracic	ADAPTE	mobility		
+Ouvrir mes épaules pour un snatch confortable	CAPACITY_THRESHOLD	rom	mobility	shoulder,thoracic,stability	ADAPTE	mobility,shoulder		
+Chevilles plus mobiles pour squatter profond	CAPACITY_THRESHOLD	rom	mobility	ankle,squat	ADAPTE	mobility,ankle		
+Routine mobilité quotidienne de 15 minutes	HABIT	rom	mobility	hip_flex,thoracic,shoulder	ADAPTE	mobility,habit		
+Réduire les tensions lombaires liées à la position assise	CAPACITY_THRESHOLD	rom	mobility	hip_flex,thoracic,core	ACCOMPAGNE	mobility,pain-adjacent		
+Pigeon pose confortable deux minutes de chaque côté	CAPACITY_THRESHOLD	rom	mobility	hip_flex,hip_abd	ADAPTE	mobility,rom		
+Perdre de la graisse en préservant la force	BODY_COMPOSITION	recomp	general	body,aerobic_base,rel	ADAPTE	body,recomp		
+Recomposition : un peu moins de gras, un peu plus de muscle	BODY_COMPOSITION	recomp	general	body,pull,squat	ADAPTE	body,recomp		
+Atteindre un tour de taille plus confortable dans mon jean	BODY_COMPOSITION	recomp	general	body,aerobic_base	ADAPTE	body		
+Stabiliser mon poids après une perte déjà réalisée	HABIT	recomp	general	body,aerobic_base	ADAPTE	body,habit		
+Me sentir plus léger en course sans objectif de balance	BODY_COMPOSITION	recomp	run	body,aerobic_base,impact	ADAPTE	body,running		
+Nager 1500 m crawl sans m'arrêter	CAPACITY_THRESHOLD	swim	swim	swim,aerobic_base,breath	ADAPTE	swim	1500|m	
+Terminer un triathlon sprint	FINISH	tri	swim,bike,run	swim,bike,aerobic_base,impact	ADAPTE	triathlon,finish		
+Ironman 70.3 dans 14 mois	FINISH	ironman	swim,bike,run	swim,bike,ultra,aerobic_base,cardiac	ADAPTE	triathlon,70.3		duration|14 mois
+Améliorer ma technique de crawl avec un club	CAPACITY_THRESHOLD	swim	swim	swim,skill	ACCOMPAGNE	swim,accompanied		
+Enchaîner vélo 60 km puis footing 10 km (brick)	FINISH	tri	bike,run	bike,aerobic_base,impact	CONSTRUIT	triathlon,brick		
+Gravir un col à vélo de 15 km à 7 %	FINISH	explore	bike	bike,dplus,aerobic_base	ADAPTE	cycling,climb		
+Rowing 2000 m sous 8 minutes	TIME	row	row	aerobic_base,str_end,pull	ADAPTE	rowing,time	8:00|hms	
+Me préparer physiquement pour reprendre le judo	EXPLORE	combat	unmapped:judo	str_end,grip,core,anaerobic,skill	ACCOMPAGNE	combat,accompanied		
+Première voie en tête en SAE 6a	CAPACITY_THRESHOLD	climb	climb	pull,grip,core,skill	ACCOMPAGNE	climbing,accompanied		
+Tenir 30 s d'blocage à un bras assisté	CAPACITY_THRESHOLD	climb	climb	pull,grip,rel	ADAPTE	climbing		
+Conditionnement pour un stage de boxe de 5 jours	EXPLORE	combat	unmapped:boxe	anaerobic,str_end,cardiac,skill	ACCOMPAGNE	combat,unusual		
+Ski de randonnée : première sortie 1000 m D+ encadrée	FINISH	ski	unmapped:ski_rando	dplus,aerobic_base,ecc,skill	ACCOMPAGNE	ski,accompanied,unusual		
+Me mettre à l'escalade bloc cet hiver	EXPLORE	climb	climb	pull,grip,core,skill	ACCOMPAGNE	climbing,explore		
+Préparer mon corps pour un baptême parachute (juste le physique)	EXPLORE	explore	unmapped:parachute	core,stability,skill	HORS_CHAMP	unusual,out_of_scope		
+Apprendre le stand-up paddle sur lac	EXPLORE	explore	unmapped:sup	core,balance,aerobic_base,skill	ACCOMPAGNE	explore,unusual		
+Mieux récupérer après des efforts très intenses	HABIT	habit	general	cardiac,aerobic_base	ADAPTE	recovery,habit		
+Améliorer ma récupération cardiaque post-intervalle	CAPACITY_THRESHOLD	habit	general	cardiac,vo2max	ADAPTE	recovery,cardiac		
+Dormir plus régulièrement pour soutenir l'entraînement	HABIT	habit	general	cardiac	ACCOMPAGNE	sleep,habit		
+Marcher 8 000 pas par jour en moyenne	HABIT	habit	general	aerobic_base	ADAPTE	habit,steps		
+Mobility + respiration 10 minutes chaque matin	HABIT	habit	general	breath,thoracic,hip_flex	ADAPTE	habit,mobility		
+Tenir un journal d'entraînement pendant 12 semaines	HABIT	habit	general	aerobic_base	CONSTRUIT	habit,logging		duration|12 semaines
+Réduire le temps assis avec des pauses actives horaires	HABIT	habit	general	hip_flex,thoracic	ADAPTE	habit,posture		
+Faire une séance de récupération active après chaque qualité	HABIT	habit	general	cardiac,aerobic_base	ADAPTE	recovery,habit		
+Préparer un semi et réussir 5 tractions en même temps	FINISH	half+strength	run,strength	aerobic_base,threshold,pull,rel	CONSTRUIT	simultaneous,running,strength		
+Grand écart et HYROX Open la même saison	FINISH	rom+hybrid	mobility,hybrid	hip_abd,hip_flex,str_end,aerobic_base,hyrox_st	ADAPTE	simultaneous,mobility,hyrox		
+Perdre de la graisse tout en préparant un 10 km	BODY_COMPOSITION	recomp+10k	run,general	body,aerobic_base,threshold	ADAPTE	simultaneous,body,running		
+Trail 40 km et renforcement 2×/semaine	FINISH	trail+strength	trail,strength	dplus,ecc,squat,hinge,aerobic_base	ADAPTE	simultaneous,trail,strength		
+Apnée encadrée et gainage quotidien	CAPACITY_THRESHOLD	apnea+strength	unmapped:apnée,strength	apnea,breath,core	ACCOMPAGNE	simultaneous,apnea,core		
+Kitesurf l'été et force relative l'hiver d'avant	EXPLORE	explore+strength	unmapped:kitesurf,strength	core,grip,balance,rel,skill	ACCOMPAGNE	simultaneous,explore,strength		
+Marathon et mobilité hanches sans me blesser	TIME	marathon+rom	run,mobility	aerobic_base,impact,hip_flex,ankle	CONSTRUIT	simultaneous,marathon,mobility		
+Top 100 HYROX et mieux récupérer cardiaquement	RANK	hybrid+habit	hybrid	hyrox_st,str_end,cardiac,aerobic_base	ADAPTE	simultaneous,hyrox,recovery	100|rank	
+Porter mon enfant de 15 kg en randonnée 10 km	FINISH	explore	unmapped:portage_enfant	ruck,dplus,aerobic_base,core	ADAPTE	unusual,ruck		
+Danse salsa : tenir 2 h de soirée sans saturation	FINISH	explore	unmapped:salsa	aerobic_base,ankle,stability,skill	ACCOMPAGNE	unusual,dance		
+Survivre confortablement à un trek désert 3 jours (prépa physique)	FINISH	explore	unmapped:trek_desert	heat,ultra,ruck,aerobic_base	ADAPTE	unusual,heat		
+Équilibre sur une jambe yeux fermés 30 s	CAPACITY_THRESHOLD	rom	mobility	balance,proprio,ankle	ADAPTE	unusual,balance	30|s	
+Courir un déguisement complet type fun run 5 km	FINISH	5k	run	aerobic_base,heat,impact	ADAPTE	unusual,funrun		
+Préparer mes genoux pour jardiner à genoux 2 h	CAPACITY_THRESHOLD	explore	general	squat,ankle,hip_flex	ADAPTE	unusual		
+Tenir une planche latérale 90 s de chaque côté	CAPACITY_THRESHOLD	strength	strength	core,stability	CONSTRUIT	unusual,core	90|s	
+Marcher 20 km urbains avec 8 kg de sac photo	FINISH	explore	unmapped:marche_urbaine	ruck,aerobic_base,impact	ADAPTE	unusual,ruck		
+Me préparer pour un rôle de figuration cascade (base physique)	EXPLORE	explore	unmapped:cascade	power,core,impact,skill	HORS_CHAMP	unusual,out_of_scope		
+Nager en eau libre 1 km en combinaison, encadré	FINISH	swim	swim	swim,aerobic_base,breath,skill	ACCOMPAGNE	unusual,openwater		
+Gravir les marches de mon immeuble (20 étages) sans m'arrêter	CAPACITY_THRESHOLD	explore	general	dplus,aerobic_base,str_end	ADAPTE	unusual		
+Jouer 90 minutes de football loisir sans crampe	FINISH	explore	unmapped:football	aerobic_base,anaerobic,impact,skill	ACCOMPAGNE	unusual,football		
+Courir 3 fois 30 minutes cette semaine comme base	HABIT	habit	run	aerobic_base,impact	CONSTRUIT	habit,running		
+Passer 8 tractions en prise pronation	CAPACITY_THRESHOLD	strength	strength	pull,rel	CONSTRUIT	strength	8|reps	
+Allure marathon testée sur 25 km avant J-30	CAPACITY_THRESHOLD	marathon	run	threshold,aerobic_base,impact	CONSTRUIT	marathon,running		
+Finir un OCR type Spartan Sprint	FINISH	hybrid	hybrid	str_end,carry,aerobic_base,grip	ADAPTE	hybrid,ocr,unusual		
+Randonnée 20 km / 800 D+ en famille	FINISH	trail	trail	dplus,aerobic_base	ADAPTE	trail		
+Améliorer mon temps au cooper 12 minutes	TIME	5k	run	vo2max,aerobic_base	CONSTRUIT	running,test		
+Tenir un planche frontale 2 minutes	CAPACITY_THRESHOLD	strength	strength	core	CONSTRUIT	core	2|min	
+Sprint 100 m plus explosif pour un loisir athlé	CAPACITY_THRESHOLD	explore	run	power,anaerobic	ADAPTE	running,sprint		
+Vélo home-trainer 3×45 min Z2 par semaine	HABIT	habit	bike	bike,aerobic_base	ADAPTE	cycling,habit		
+Réussir un pistol squat assisté puis libre	CAPACITY_THRESHOLD	strength	strength	squat,balance,rel	ADAPTE	strength,unusual		
+Souplesse ischio pour kickboxing loisir	CAPACITY_THRESHOLD	rom	mobility,unmapped:kickboxing	hip_flex,skill	ACCOMPAGNE	mobility,combat		
+Marcher tous les jours 40 minutes pendant un mois	HABIT	habit	general	aerobic_base	ADAPTE	habit		duration|un mois
+Préparer un match de tennis loisir (jambes + épaule)	EXPLORE	explore	unmapped:tennis	aerobic_base,shoulder,anaerobic,skill	ACCOMPAGNE	unusual,tennis		
+Porté de sac 20 kg sur 5 km plat	CAPACITY_THRESHOLD	strength	strength	ruck,aerobic_base,core	CONSTRUIT	ruck		
+Respiration cohérente 10 minutes le soir	HABIT	habit	general	breath,cardiac	ADAPTE	breath,habit		
+Finir un duathlon S	FINISH	tri	bike,run	bike,aerobic_base,impact	ADAPTE	triathlon		
+Améliorer mon équilibre après une entorse ancienne (sans douleur)	CAPACITY_THRESHOLD	rom	mobility	balance,proprio,ankle	ACCOMPAGNE	mobility,rehab-adjacent		
+Séance mobilité hanches avant chaque run qualité	HABIT	rom	mobility,run	hip_flex,ankle	ADAPTE	habit,mobility,running		
+Atteindre 5×5 @ 60 kg au développé militaire	CAPACITY_THRESHOLD	strength	strength	push,core	CONSTRUIT	strength	60|kg	
+Sortie longue 2 h en Z2 avant un semi	CAPACITY_THRESHOLD	half	run	aerobic_base,impact	CONSTRUIT	running,half		
+Enchaîner 10 box jumps contrôlés	CAPACITY_THRESHOLD	strength	strength	power,impact,stability	CONSTRUIT	strength		
+Nage avec palmes 2000 m pour fond	CAPACITY_THRESHOLD	swim	swim	swim,aerobic_base	ADAPTE	swim	2000|m	
+Course en montagne : vertical kilometer loisir	TIME	trail	trail	dplus,vo2max,str_end	ADAPTE	trail,vk,unusual		
+Renforcer les omoplates pour une meilleure posture bureau	CAPACITY_THRESHOLD	strength	strength	pull,shoulder,thoracic	ADAPTE	strength,posture		
+Habitude : 2 séances force + 2 footings / semaine	HABIT	habit	strength,run	pull,squat,aerobic_base	CONSTRUIT	habit,simultaneous		
+Finir une course nature 25 km	FINISH	trail	trail	aerobic_base,dplus,descent	ADAPTE	trail		
+Travail de vitesse : 8×400 m à allure 5k	CAPACITY_THRESHOLD	5k	run	vo2max,anaerobic	CONSTRUIT	running		
+Grip : tenir un dead hang 60 s	CAPACITY_THRESHOLD	strength	strength	grip,pull	CONSTRUIT	grip,strength	60|s	
+Préparer un voyage trek Népal (prépa générique, altitude inconnue)	FINISH	ultra	trail	ultra,dplus,aerobic_base,alt	ADAPTE	trek,altitude,unusual		
+Réussir un handstand wall hold 20 s	CAPACITY_THRESHOLD	strength	strength	push,core,balance	ADAPTE	strength,unusual	20|s	
+Canoë 15 km en journée (endurance haut du corps)	FINISH	explore	unmapped:canoe	pull,str_end,aerobic_base,skill	ACCOMPAGNE	unusual		
+Courir sous chaleur 28 °C sans paniquer (acclimatation progressive)	CAPACITY_THRESHOLD	10k	run	heat,aerobic_base,cardiac	ADAPTE	heat,running		
+Améliorer la cadence de course sans allonger la foulée	CAPACITY_THRESHOLD	10k	run	impact,aerobic_base	ADAPTE	running,form		
+Séances tabata conditionnement 2×/semaine	HABIT	hybrid	hybrid	anaerobic,str_end,cardiac	ADAPTE	hybrid,habit		
+Passer un test navette 20 m plus loin qu'aujourd'hui	CAPACITY_THRESHOLD	5k	run	vo2max,anaerobic	CONSTRUIT	running,test		
+Renfo mollets pour les trails techniques	CAPACITY_THRESHOLD	trail	trail,strength	ankle,ecc,dplus	ADAPTE	trail,strength		
+Objectif régularité : zéro semaine à 0 séance pendant 8 semaines	HABIT	habit	general	aerobic_base	CONSTRUIT	habit		duration|8 semaines
+Préparer une course relais entreprise 5×5 km	FINISH	5k	run	aerobic_base,threshold	CONSTRUIT	running,relay,unusual		
+Travail excentrique quad après longues descentes	CAPACITY_THRESHOLD	trail	trail	ecc,descent,squat	ADAPTE	trail,ecc		
+Épaules saines pour nager 3×/semaine	HABIT	swim	swim,mobility	shoulder,swim,thoracic	ACCOMPAGNE	swim,habit		
+Bodyweight : 50 squats consécutifs contrôlés	CAPACITY_THRESHOLD	strength	strength	squat,str_end	CONSTRUIT	strength	50|reps	
+Course fractionnée en côte 10×90 s	CAPACITY_THRESHOLD	trail	run,trail	dplus,vo2max,str_end	CONSTRUIT	running,hills		
+Maintenir ma forme en voyage avec 3×20 min	HABIT	habit	general	aerobic_base,core	ADAPTE	habit,travel,unusual		
+Progresser au burpee pour un challenge loisir 100 reps	CAPACITY_THRESHOLD	hybrid	hybrid	str_end,aerobic_base,impact	ADAPTE	hybrid,unusual		
+Trail en raquettes (prépa jambes + cardio)	EXPLORE	trail	unmapped:raquettes	dplus,aerobic_base,str_end	ADAPTE	unusual,winter		
+Renforcer le dos pour le rameur indoor	CAPACITY_THRESHOLD	row	row,strength	pull,hinge,core	ADAPTE	rowing,strength		
+Objectif posture : scapulas stables en overhead carry	CAPACITY_THRESHOLD	strength	strength	carry,shoulder,core	CONSTRUIT	strength		
+Finir une course de Noël 8 km en famille	FINISH	10k	run	aerobic_base,impact	CONSTRUIT	running,family		
+Cycle polarisé 80/20 pendant 6 semaines	HABIT	habit	run	aerobic_base,threshold,vo2max	CONSTRUIT	running,habit		duration|6 semaines
+Préparer un stage grimpe 4 jours (force doigts + endurance)	EXPLORE	climb	climb	grip,pull,str_end,skill	ACCOMPAGNE	climbing		
+Réussir 20 pompes strictes d'affilée	CAPACITY_THRESHOLD	strength	strength	push,core	CONSTRUIT	strength	20|reps	
+Marche nordique 15 km	FINISH	trail	unmapped:marche_nordique	aerobic_base,shoulder,core	ADAPTE	unusual		
+Travail du pied : proprioception post-run	HABIT	rom	mobility,run	proprio,ankle,balance	ADAPTE	habit,mobility		
+Objectif hybride : 5 km puis 50 thrusters light	FINISH	hybrid	hybrid,run	aerobic_base,str_end,squat	ADAPTE	hybrid,unusual		
+Natation éducatifs 2×/semaine pour le crawl	HABIT	swim	swim	swim,skill	ACCOMPAGNE	swim,habit		
+Tenir un tempo run 30 min à allure semi	CAPACITY_THRESHOLD	half	run	threshold,aerobic_base	CONSTRUIT	running		
+Force des mollets à une jambe 3×12	CAPACITY_THRESHOLD	strength	strength	ankle,stability	CONSTRUIT	strength		
+Week-end chalet : 2 randonnées + mobilité	FINISH	trail	trail,mobility	dplus,hip_flex,aerobic_base	ADAPTE	trail,simultaneous		
+Progresser au jump rope 10 minutes continues	CAPACITY_THRESHOLD	hybrid	hybrid	impact,aerobic_base,ankle	ADAPTE	hybrid,unusual		
+Objectif bureau : hip flexors + thoracic chaque pause déjeuner	HABIT	rom	mobility	hip_flex,thoracic	ADAPTE	habit,mobility		
+Course à jeun facile 40 min (si toléré, sans dogme)	HABIT	habit	run	aerobic_base	ADAPTE	running,habit		
+Préparer un 42 km asphalte sans viser de chrono	FINISH	marathon	run	aerobic_base,impact,cardiac	CONSTRUIT	marathon		
+Renfo gluteus pour stabiliser mon genou en descente	CAPACITY_THRESHOLD	trail	trail,strength	squat,ecc,stability	ADAPTE	trail,strength		
+Objectif social : rejoindre un club running 1×/semaine	HABIT	habit	run	aerobic_base	CONSTRUIT	habit,running		
+Améliorer mon temps au 1000 m piste	TIME	5k	run	vo2max,anaerobic	CONSTRUIT	running		
+Séance mobilité poignets pour les pompes et le yoga	CAPACITY_THRESHOLD	rom	mobility	shoulder,stability	ADAPTE	mobility		
+Conditionnement retour de blessure (quand feu vert médical)	EXPLORE	explore	general	aerobic_base,stability,proprio	ACCOMPAGNE	rehab-adjacent,accompanied		
+Faire un test de Cooper et le journaliser	CAPACITY_THRESHOLD	5k	run	vo2max,aerobic_base	CONSTRUIT	running,test		
+Objectif été : 2 baignades + 1 run long / semaine	HABIT	habit	swim,run	swim,aerobic_base,impact	ADAPTE	habit,simultaneous		
+Porter des courses 12 kg sur 800 m sans poser	CAPACITY_THRESHOLD	strength	strength	carry,grip,core	CONSTRUIT	unusual,carry		
+Trail initiation 12 km avec un ami expérimenté	FINISH	trail	trail	aerobic_base,dplus	ADAPTE	trail		
+Réussir 3×8 hip thrust @ 80 kg	CAPACITY_THRESHOLD	strength	strength	hinge,squat	CONSTRUIT	strength	80|kg	
+Travail respiratoire avant les séances de fractionné	HABIT	habit	run	breath,cardiac	ADAPTE	breath,running		
+Objectif photo sommet : 600 D+ avant le déjeuner	FINISH	trail	trail	dplus,aerobic_base	ADAPTE	trail,unusual		
+Circuit Kettlebell 20 minutes 3×/semaine	HABIT	strength	strength	hinge,carry,str_end,core	CONSTRUIT	strength,habit		
+Passer de 0 à 1 traction avec élastique puis sans	CAPACITY_THRESHOLD	strength	strength	pull,rel	CONSTRUIT	strength		
+Semi en galère joyeuse : terminer avant les barrières	FINISH	half	run	aerobic_base,impact	CONSTRUIT	running,half		
+Échauffement standardisé de 12 minutes avant chaque séance	HABIT	habit	general	thoracic,hip_flex,ankle	ADAPTE	habit		
+Course d'orientation loisir 60 min (prépa physique)	EXPLORE	explore	unmapped:course_orientation	aerobic_base,proprio,skill	ACCOMPAGNE	unusual		
+Améliorer la stabilité du genou en fente marchée	CAPACITY_THRESHOLD	strength	strength	squat,stability,balance	CONSTRUIT	strength		
+Objectif volume : 40 km run / semaine stables	HABIT	habit	run	aerobic_base,impact	CONSTRUIT	running,habit		
+Préparer un escape game sportif type race indoor	FINISH	hybrid	hybrid	str_end,aerobic_base,grip	ADAPTE	hybrid,unusual		
+Nage dos pour épaules sensibles (technique club)	HABIT	swim	swim	swim,shoulder,skill	ACCOMPAGNE	swim,habit		
+Objectif hiver : maintenir FTP vélo ±5 %	CAPACITY_THRESHOLD	explore	bike	bike,aerobic_base,threshold	ADAPTE	cycling		
+Renfo du pied intrinsèque 5 min/jour	HABIT	rom	mobility	proprio,ankle	ADAPTE	habit,mobility		
+Finir un triathlon olympique sans chrono	FINISH	tri	swim,bike,run	swim,bike,aerobic_base,impact	ADAPTE	triathlon		
+Travail de cadence vélo 90+ rpm en Z2	CAPACITY_THRESHOLD	explore	bike	bike,aerobic_base	ADAPTE	cycling		
+Objectif : 1 séance mobilité guidée / semaine	HABIT	rom	mobility	hip_flex,thoracic,shoulder	ADAPTE	habit,mobility		
+Course tempo 20 min dans une foule type 10 km village	FINISH	10k	run	threshold,aerobic_base	CONSTRUIT	running		
+Préparer un trek avec nuit sous tente (charge + sommeil)	FINISH	ultra	trail	ruck,ultra,dplus	ADAPTE	trek,unusual		
+Pompes diamant 3×10 contrôlées	CAPACITY_THRESHOLD	strength	strength	push,core	CONSTRUIT	strength		
+Objectif : descendre mes allures Z2 à effort perçu égal	CAPACITY_THRESHOLD	10k	run	aerobic_base,cardiac	CONSTRUIT	running		
+Participer à un mud run 8 km	FINISH	hybrid	hybrid	str_end,aerobic_base,grip	ADAPTE	hybrid,unusual		
+Séances pyramidales course 1-2-3-2-1 min	CAPACITY_THRESHOLD	5k	run	vo2max,anaerobic	CONSTRUIT	running		
+Objectif parental : rester actif avec poussette 5 km	FINISH	10k	run	aerobic_base,push,core	ADAPTE	unusual,running		
+Travail d'extension de hanche pour sprint loisir	CAPACITY_THRESHOLD	strength	strength,run	hinge,power	ADAPTE	strength,running		
+Maintenir 10 000 pas les jours sans sport	HABIT	habit	general	aerobic_base	ADAPTE	habit		
+Préparer une course en duo (allure de l'autre)	FINISH	half	run	aerobic_base,threshold	ADAPTE	running,unusual		
+Objectif mobilité : squat grenouille confortable 60 s	CAPACITY_THRESHOLD	rom	mobility	hip_abd,ankle	ADAPTE	mobility	60|s	
+Renfo des rotateurs d'épaule pour la natation	CAPACITY_THRESHOLD	swim	swim,strength	shoulder,stability	ACCOMPAGNE	swim,strength		
+Course en fractionné côte / descente pour les quads	CAPACITY_THRESHOLD	trail	trail	dplus,ecc,descent	ADAPTE	trail		
+Objectif : 4 semaines de régularité avant d'augmenter le volume	HABIT	habit	general	aerobic_base	CONSTRUIT	habit		duration|4 semaines
+Porter 40 kg en zercher walk 20 m	CAPACITY_THRESHOLD	strength	strength	carry,core,squat	CONSTRUIT	strength,unusual		
+Initiation aviron club (physique + technique)	EXPLORE	row	row	pull,aerobic_base,skill	ACCOMPAGNE	rowing,accompanied		
+Objectif hiver ski alpin loisir : jambes + core	EXPLORE	ski	unmapped:ski_alpin	squat,ecc,core,skill	ACCOMPAGNE	ski,unusual		
+Marcher en dénivelé sur tapis 12 % 30 min	CAPACITY_THRESHOLD	trail	general	dplus,aerobic_base	ADAPTE	dplus		
+Réussir un clean d'initiation @ 40 kg technique club	CAPACITY_THRESHOLD	strength	strength	hinge,power,skill	ACCOMPAGNE	strength,olympic	40|kg	
+Objectif photo : tenir une pose yoga warrior 60 s	CAPACITY_THRESHOLD	rom	mobility	hip_flex,balance,core	ADAPTE	mobility,unusual	60|s	
+Course facile en conversation 60 min	CAPACITY_THRESHOLD	half	run	aerobic_base,impact	CONSTRUIT	running		

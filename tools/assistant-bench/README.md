@@ -48,3 +48,21 @@ Aucune de ces valeurs n'est une nouvelle inférence Gemma.
 Voir [le reçu et les limites](../../docs/evidence/local-brain-167-20261027/RECEPTION.md).
 
 `BANC_CORPUS=p0-20261028` ajoute des scénarios synthétiques (revue, préférence, négation, santé refusée, savoir, saison, hypothèse/déplacement, séance, travail hebdo, stagnation, semaine allégée, comparaison ambiguë, preuves multitour, navigation coach). Sans poids officiels vérifiés, ce corpus n'est pas une inférence Gemma. Le pipeline déterministe correspondant est `ConversationUnderstandingTest`. Le processus `BancAssistant` n'a pas été lancé : il initialise un moteur de modèle avant les scénarios.
+
+
+## Corpus C1 — Le Chemin (sans modèle)
+
+Le lot C1 versionne **200 ambitions + 40 cas adverses** sous
+[`corpus/chemin-c1/`](corpus/chemin-c1/). C'est le **juge futur de C2** : le rejeu
+vérifie le schéma, les compteurs, les cinq ambitions démonstratives et l'absence
+de conseils dangereux dans les voies sûres des cas adverses. **Aucune inférence
+Gemma**, aucun AmbitionSpec runtime.
+
+```bash
+python3 tools/assistant-bench/corpus/chemin-c1/validate_corpus.py
+python3 tools/assistant-bench/corpus/chemin-c1/replay.py docs/evidence/chemin-c1-20261028
+./gradlew --dependency-verification strict :engine-core:test --tests '*CheminC1CorpusReplayTest'
+```
+
+Rapport : `engine-core/build/reports/chemin-c1/replay.json`.
+Voir aussi [docs/evidence/chemin-c1-20261028/RECU.md](../../docs/evidence/chemin-c1-20261028/RECU.md).

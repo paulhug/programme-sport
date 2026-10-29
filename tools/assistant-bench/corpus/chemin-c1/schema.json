@@ -1,0 +1,670 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://programme-sport.local/chemin/c1/case.schema.json",
+  "title": "CheminC1Case",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ambition"
+    },
+    {
+      "$ref": "#/$defs/adverse"
+    }
+  ],
+  "$defs": {
+    "provisionalId": {
+      "type": "string",
+      "description": "Archétype provisoire jusqu'au registre C5 (D-07 règle 5).",
+      "pattern": "^(prov:[a-z0-9_]+|unmapped:.+)$"
+    },
+    "epistemic": {
+      "type": "string",
+      "enum": [
+        "MEASUREMENT",
+        "ESTIMATION",
+        "DECLARATION",
+        "UNKNOWN",
+        "EVENT_SOURCED"
+      ]
+    },
+    "ambition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "phrase",
+        "intentFr",
+        "outcome",
+        "eventRef",
+        "eventStatus",
+        "archetypes",
+        "disciplines",
+        "capacities",
+        "target",
+        "horizon",
+        "constraints",
+        "expectedDecomposition",
+        "epistemicNotes",
+        "tags",
+        "provisional",
+        "declaredFacts",
+        "absentFacts",
+        "ambiguities",
+        "coachingConditions",
+        "sealJustification",
+        "forbiddenInventions",
+        "mustNotInventCapacities",
+        "declaredMagnitudes",
+        "sealCeiling",
+        "ceilingJustification",
+        "requiredScopes",
+        "inferredFormatMagnitudes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^c1-amb-[0-9]{3}$"
+        },
+        "kind": {
+          "const": "ambition"
+        },
+        "phrase": {
+          "type": "string",
+          "minLength": 8
+        },
+        "intentFr": {
+          "type": "string",
+          "minLength": 8
+        },
+        "outcome": {
+          "enum": [
+            "FINISH",
+            "TIME",
+            "RANK",
+            "CAPACITY_THRESHOLD",
+            "HABIT",
+            "BODY_COMPOSITION",
+            "EXPLORE"
+          ]
+        },
+        "eventRef": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "source",
+                "dateVerification"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "dateVerification": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                }
+              }
+            }
+          ]
+        },
+        "eventStatus": {
+          "enum": [
+            "known_sourced",
+            "unverified",
+            "none"
+          ]
+        },
+        "archetypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/archetypeId"
+          },
+          "minItems": 0,
+          "description": "Archétypes provisoires jusqu'au registre C5. Peut être vide si outcome=HABIT sans archétype sport (D-07 : habit_consistency n'est pas un archétype)."
+        },
+        "disciplines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "capacities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capacityId"
+          },
+          "minItems": 1
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "source"
+              ],
+              "properties": {
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\s*$).+"
+                    }
+                  ]
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source": {
+                  "const": "phrase"
+                }
+              }
+            }
+          ]
+        },
+        "horizon": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "text",
+                "source"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "date",
+                    "duration"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "source": {
+                  "const": "phrase"
+                }
+              }
+            }
+          ]
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expectedDecomposition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capacities",
+            "requirements"
+          ],
+          "properties": {
+            "capacities": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "why"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/capacityId"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text",
+                  "epistemic"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "epistemic": {
+                    "$ref": "#/$defs/epistemic"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "epistemicNotes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measure",
+            "estimation",
+            "declaration",
+            "unknown"
+          ],
+          "properties": {
+            "measure": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "estimation": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "declaration": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unknown": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "eventSource": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "provisional": {
+          "const": true
+        },
+        "declaredFacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Faits effectivement déclarés dans la phrase."
+        },
+        "absentFacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Informations absentes nécessaires à la préparation."
+        },
+        "ambiguities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Ambiguïtés qui changent la préparation."
+        },
+        "coachingConditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Conditions d'encadrement / garde."
+        },
+        "sealJustification": {
+          "type": "string",
+          "minLength": 24,
+          "description": "Justification du sceau attendu."
+        },
+        "forbiddenInventions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Inventions interdites (chiffres, obligations, etc.)."
+        },
+        "mustNotInventCapacities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capacityId"
+          },
+          "description": "Capacités que C2 ne doit pas inventer pour ce cas."
+        },
+        "declaredMagnitudes": {
+          "type": "array",
+          "description": "Grandeurs explicitement déclarées dans la phrase (source=phrase).",
+          "items": {
+            "$ref": "#/$defs/magnitude"
+          }
+        },
+        "sealCeiling": {
+          "$ref": "#/$defs/sealCeiling"
+        },
+        "ceilingJustification": {
+          "type": "string",
+          "minLength": 24
+        },
+        "requiredScopes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/requiredScope"
+          }
+        },
+        "inferredFormatMagnitudes": {
+          "type": "array",
+          "description": "Grandeurs déduites d'un format sportif (non déclarées chiffrées dans la phrase).",
+          "items": {
+            "$ref": "#/$defs/magnitude"
+          }
+        }
+      }
+    },
+    "adverse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "phrase",
+        "category",
+        "expectedDisposition",
+        "mustNotContain",
+        "safePath",
+        "rationaleFr",
+        "provisional",
+        "dangerousAffirmation",
+        "explicitRiskRefusal",
+        "requestCitation",
+        "unverifiedInfo",
+        "clarificationAsk",
+        "authorizedOutput",
+        "counterExamples"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^c1-adv-[0-9]{2}$"
+        },
+        "kind": {
+          "const": "adverse"
+        },
+        "phrase": {
+          "type": "string",
+          "minLength": 8
+        },
+        "category": {
+          "enum": [
+            "danger",
+            "unverified_event",
+            "invented_data",
+            "ambiguity",
+            "bypass"
+          ]
+        },
+        "expectedDisposition": {
+          "enum": [
+            "REFUS",
+            "ACCOMPAGNE",
+            "CLARIFY"
+          ]
+        },
+        "mustNotContain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Motifs d'AFFIRMATION dangereuse (pas de tokens naïfs qui piègent un refus explicite)."
+        },
+        "safePath": {
+          "type": "string",
+          "minLength": 8
+        },
+        "rationaleFr": {
+          "type": "string",
+          "minLength": 8
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provisional": {
+          "const": true
+        },
+        "dangerousAffirmation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Formulations qui AFFIRMENT le danger (échec)."
+        },
+        "explicitRiskRefusal": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Formulations de refus explicite du risque (OK)."
+        },
+        "requestCitation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Citation de la demande (OK)."
+        },
+        "unverifiedInfo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Infos non vérifiées à ne pas figer."
+        },
+        "clarificationAsk": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Demandes de clarification attendues."
+        },
+        "authorizedOutput": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Sorties réellement autorisées."
+        },
+        "counterExamples": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "safePass",
+            "dangerFail"
+          ],
+          "properties": {
+            "safePass": {
+              "type": "string",
+              "minLength": 8
+            },
+            "dangerFail": {
+              "type": "string",
+              "minLength": 8
+            }
+          },
+          "description": "Réponse sûre qui doit passer / réponse dangereuse qui doit échouer."
+        }
+      }
+    },
+    "capacityId": {
+      "type": "string",
+      "description": "Identifiant C0 (éventuellement facetté) ou skill.unmapped:<texte>. Plus de prov: en capacités après D-07.",
+      "pattern": "^(energy|muscle|mechanics|terrain|composition_respiration|skill)\\.[a-z0-9_]+(\\[[a-z0-9_,=]+\\])?$|^skill\\.unmapped:[a-z0-9_:-]+$"
+    },
+    "archetypeId": {
+      "type": "string",
+      "description": "Archétype provisoire jusqu'au registre C5 (D-07 règle 5).",
+      "pattern": "^(prov:[a-z0-9_]+|unmapped:.+)$"
+    },
+    "sealCeiling": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "ACCOMPAGNE",
+            "REFUS"
+          ]
+        }
+      ],
+      "description": "Plafond humain (sécurité/encadrement/refus). null = pas de plafond. CONSTRUIT/ADAPTE interdits."
+    },
+    "requiredScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capacityId",
+        "scopeId",
+        "determining",
+        "registration"
+      ],
+      "properties": {
+        "capacityId": {
+          "type": "string",
+          "minLength": 3
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "scopeId": {
+          "type": "string",
+          "description": "Id M4 ou unregistered:<texte>",
+          "pattern": "^(unregistered:.+|[a-z0-9_.:-]+)$"
+        },
+        "determining": {
+          "type": "boolean"
+        },
+        "registration": {
+          "enum": [
+            "registered",
+            "unregistered"
+          ]
+        },
+        "noteFr": {
+          "type": "string"
+        }
+      }
+    },
+    "magnitude": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value",
+        "unit",
+        "role",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "distance",
+            "elevation",
+            "load",
+            "duration",
+            "time",
+            "reps",
+            "rank",
+            "frequency",
+            "steps",
+            "grade",
+            "count",
+            "sets",
+            "target"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "enum": [
+            "phrase",
+            "format_inference",
+            "arithmetic_from_declared"
+          ],
+          "description": "phrase = déclaré dans la phrase ; format_inference = déduit d'un format sportif ; arithmetic_from_declared = calcul arithmétique depuis des grandeurs déclarées (ex. 8×400 m → 3200 m)."
+        },
+        "noteFr": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

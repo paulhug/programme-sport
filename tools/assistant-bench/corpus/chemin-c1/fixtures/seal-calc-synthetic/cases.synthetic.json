@@ -1,0 +1,338 @@
+{
+  "_notice": "SYNTHETIC-non-product — scénarios discriminants contrat M5/M6 + D-06",
+  "cases": [
+    {
+      "id": "syn-01-method-and-named-scope-test",
+      "title": "méthode + test nommé du même périmètre → CONSTRUIT",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.aerobic_run_flat",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "CONSTRUIT"
+    },
+    {
+      "id": "syn-02-method-without-named-scope-test",
+      "title": "QUALIFIED_SCOPED sans test nommé du périmètre → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "muscle.power",
+          "facets": {},
+          "scopeId": "syn.method_only",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-03-contains-approved",
+      "title": "contains string sous parent APPROVED → CONSTRUIT",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.aerobic_run_5k",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "CONSTRUIT"
+    },
+    {
+      "id": "syn-04-adapts-to-approved",
+      "title": "adapts_to status APPROVED_BY_CLAUDE → ADAPTE",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.aerobic_run_trail",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "ADAPTE"
+    },
+    {
+      "id": "syn-05-inexistant",
+      "title": "périmètre inexistant → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "scopeId": "syn.does_not_exist",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-06-below-ceiling",
+      "title": "couverture CONSTRUIT mais sealCeiling ACCOMPAGNE → plafonné",
+      "sealCeiling": "ACCOMPAGNE",
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.aerobic_run_flat",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "ACCOMPAGNE"
+    },
+    {
+      "id": "syn-07-fake-construit-unregistered",
+      "title": "tentative faux Construit (unregistered) → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "scopeId": "unregistered:fake_construit_attempt",
+          "determining": true,
+          "registration": "unregistered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-08-protocol-ids-only-not-construit",
+      "title": "protocol_ids seuls ≠ CONSTRUIT",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.threshold",
+          "facets": {},
+          "scopeId": "syn.protocol_ids_only",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-09-shortcut-flags-ignored",
+      "title": "qualified_for_scope/has_protocol ignorés → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.shortcut_bait",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-10-reader-not-method",
+      "title": "FEASIBILITY_READER n'est pas une méthode → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.reader_bait",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-11-guard-not-method",
+      "title": "SAFETY_GATE n'est pas une méthode → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.guard_bait",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-12-preparer-cam-incoherent",
+      "title": "PREPARER même avec counts_as_method=true → HORS_CHAMP (M5)",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.preparer_bait",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-13-proposed-scope-refused",
+      "title": "scope PROPOSED → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.proposed_scope",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-14-contains-unapproved",
+      "title": "contains objet status PROPOSED → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.contains_child_unapproved",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-15-adapts-to-absent-status",
+      "title": "adapts_to sans status → non approuvée → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.adapts_target_no_status",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-16-proxy-with-protocol",
+      "title": "PROXY méthode + protocole → ADAPTE",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.threshold",
+          "facets": {},
+          "scopeId": "syn.proxy_scope",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "ADAPTE"
+    },
+    {
+      "id": "syn-17-capacity-mismatch",
+      "title": "capacity soutien ≠ demande → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.capacity_mismatch",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-18-facet-mismatch",
+      "title": "facette run demandée sur scope swim → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.facet_swim",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-19-status-absent-not-approval",
+      "title": "status absent sur scope ≠ approbation → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.status_absent",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-20-composite-useful-not-determining",
+      "title": "composite : utile non couverte n'abaisse pas ; déterminante couverte → CONSTRUIT",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.aerobic_run_flat",
+          "determining": true,
+          "registration": "registered",
+          "noteFr": "déterminante — indispensable"
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "facets": {},
+          "scopeId": "unregistered:cardiac_recovery_complement",
+          "determining": false,
+          "registration": "unregistered",
+          "noteFr": "utile / complémentaire — ne doit PAS forcer HORS_CHAMP"
+        }
+      ],
+      "expectComputed": "CONSTRUIT",
+      "expectUsefulListed": true
+    },
+    {
+      "id": "syn-21-composite-determining-gap",
+      "title": "composite : une déterminante HORS_CHAMP empêche CONSTRUIT",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.aerobic_run_flat",
+          "determining": true,
+          "registration": "registered"
+        },
+        {
+          "capacityId": "terrain.ascent",
+          "facets": {},
+          "scopeId": "unregistered:ascent_required",
+          "determining": true,
+          "registration": "unregistered",
+          "noteFr": "déterminante manquante"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    }
+  ]
+}

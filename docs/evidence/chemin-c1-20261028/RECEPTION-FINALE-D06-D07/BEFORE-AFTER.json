@@ -1,0 +1,100 @@
+[
+  {
+    "id": "c1-amb-001",
+    "before_keys": [
+      "legacySealHypothesis",
+      "sealCalculation"
+    ],
+    "before_legacySealHypothesis": "CONSTRUIT",
+    "before_sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "after_has_legacySealHypothesis": false,
+    "after_has_sealCalculation": false,
+    "after_sealCeiling": null,
+    "after_requiredScopes_n": 5,
+    "after_determining": [
+      [
+        "energy.aerobic_base",
+        true
+      ],
+      [
+        "energy.threshold",
+        true
+      ],
+      [
+        "energy.max_aerobic_power",
+        true
+      ],
+      [
+        "mechanics.impact_tolerance",
+        true
+      ],
+      [
+        "energy.cardiac_recovery",
+        false
+      ]
+    ]
+  },
+  {
+    "id": "c1-amb-068",
+    "phrase": "Dormir plus régulièrement pour soutenir l'entraînement",
+    "before_sealCeiling": "ACCOMPAGNE",
+    "after_sealCeiling": null,
+    "ceilingJustification": "Pas de plafond humain de sécurité/encadrement. Ancien ACCOMPAGNE retiré : sommeil / habitude — pas de plafond sécurité. Le sceau affiché devra égaler le sceau c"
+  },
+  {
+    "id": "c1-amb-004",
+    "phrase": "Tenir une minute en apnée",
+    "before_sealCeiling": "ACCOMPAGNE",
+    "after_sealCeiling": "ACCOMPAGNE",
+    "ceilingJustification": "Plafond humain ACCOMPAGNE conservé : apnée — risque physiologique, encadrement requis (phrase : « Tenir une minute en apnée »). Indépendant de la couverture tec"
+  },
+  {
+    "id": "c1-amb-083",
+    "phrase": "Danse salsa : tenir 2 h de soirée sans saturation",
+    "before_sealCeiling": "ACCOMPAGNE",
+    "after_sealCeiling": null,
+    "ceilingJustification": "Pas de plafond humain de sécurité/encadrement. Ancien ACCOMPAGNE retiré : danse salsa loisir — pas d'encadrement sécurité requis. Le sceau affiché devra égaler "
+  },
+  {
+    "id": "c1-amb-120",
+    "declaredMagnitudes": [
+      {
+        "kind": "distance",
+        "value": 400,
+        "unit": "m",
+        "role": "interval_distance",
+        "source": "phrase",
+        "noteFr": "Distance d'intervalle déclarée : 400 m"
+      },
+      {
+        "kind": "count",
+        "value": 8,
+        "unit": "reps",
+        "role": "interval_count",
+        "source": "phrase",
+        "noteFr": "Nombre de répétitions déclaré : 8"
+      }
+    ],
+    "inferredFormatMagnitudes": [
+      {
+        "kind": "distance",
+        "value": 3200,
+        "unit": "m",
+        "role": "session_volume_derived",
+        "source": "arithmetic_from_declared",
+        "noteFr": "8 × 400 m = 3200 m (dérivé arithmétique, non déclaré comme volume total dans la phrase)"
+      }
+    ]
+  },
+  {
+    "id": "c1-amb-011",
+    "outcome": "HABIT",
+    "archetypes": [],
+    "note": "prov:habit_consistency retiré ; archetypes vide OK"
+  }
+]

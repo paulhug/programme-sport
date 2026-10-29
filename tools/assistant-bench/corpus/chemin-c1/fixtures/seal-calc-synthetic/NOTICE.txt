@@ -1,0 +1,10 @@
+SYNTHETIC / NON-PRODUIT
+=======================
+Ces fichiers sont des fixtures de test pour seal_calc.py uniquement.
+Ils ne constituent PAS le registre M4/M5/M6 du produit.
+Aucun agent ne doit les traiter comme données C0 publiées.
+
+Format volontairement aligné sur le contrat réel Codex (PR #226) :
+  solvers[].supports[] = { capacity_id, support_kind, scope_id, … }
+  + champs M6 de test nommé du périmètre (qualification_tests)
+  pour exercer les chemins positifs et négatifs du calculateur.
