@@ -46,6 +46,13 @@ jobs:
           python3 tools/check_workflow_refs.py
           python3 tools/check_workflow_self_trigger.py
           python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/reports/codex-beta-native/checkout.json
+          if [ "$CODEX_NATIVE_CAMPAIGN" = "health-performance" ]; then
+            python3 tools/le_chemin_c0/report.py --check
+            python3 -m unittest discover -s tools/le_chemin_c0
+            python3 -m unittest discover -s tools/assistant-bench/corpus/chemin-c1/c0-alignment -p 'test_*.py'
+            python3 -m unittest discover -s tools/assistant-bench/corpus/chemin-c5-preuves -p 'test_*.py'
+            python3 tools/assistant-bench/corpus/chemin-c5-protocoles/test_validate_protocoles.py
+          fi
           if [ "$FUNCTIONAL_PRODUCTION" != "true" ]; then
             python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
           fi
@@ -94,6 +101,18 @@ jobs:
         timeout-minutes: 21
         working-directory: ${{ runner.temp }}/health-baseline
         run: ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+      - name: Rétablir KVM et la marge disque après compilation du témoin
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        working-directory: ${{ runner.temp }}/health-baseline
+        run: |
+          set -euo pipefail
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output "$GITHUB_WORKSPACE/build/reports/codex-beta-native/baseline/runner-space-post-build.json"
+          python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" --output "$GITHUB_WORKSPACE/build/reports/codex-beta-native/baseline/disk-space.json"
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
       - name: Mesurer SQLCipher ART avant optimisation sur le même runner
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
         timeout-minutes: 22
@@ -226,7 +245,7 @@ jobs:
                   print(name, json.dumps(json.loads(p.read_text()), ensure_ascii=False))
           for p in sorted(Path('build/reports/codex-beta-native').glob('**/*results.json')):
               r=json.loads(p.read_text())
-              print(p.name, json.dumps({k:r.get(k) for k in ('level','complete','run_count','failure_count','ignored_count','source_sha')}, ensure_ascii=False))
+              print('NATIVE_RESULT', str(p.relative_to(Path('build/reports/codex-beta-native'))), json.dumps(r, ensure_ascii=False))
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

@@ -14,6 +14,7 @@ def compare(root):
         run=json.loads((d/'accelerated.json').read_text())
         assert run['source_sha']==sha and run['api']==34
         assert 'KVM' in run['acceleration']
+        assert run.get('emulatorVersion') and run.get('gpuMode')=='software' and run.get('samsungOfficialSdk') is False
         environments.append({k:run.get(k) for k in ('api','emulatorVersion','gpuMode','samsungOfficialSdk')})
         f=json.loads((d/'native-dense-health/fine-history.json').read_text())
         assert f['complete'] is True and f['originalExact'] is True
@@ -26,16 +27,16 @@ def compare(root):
         results=list(d.glob('**/*results.json'));assert results
         count=0
         for r in results:
-            v=json.loads(r.read_text());assert v['complete'] is True and v['failure_count']==0
+            v=json.loads(r.read_text());assert v['complete'] is True and v['failure_count']==0 and v['ignored_count']==0
             count+=v['run_count']
         assert count==(2 if side=='baseline' else 6),(side,count)
         pairs.append(dict(source_sha=sha,tests=count,openMs=f['openKeyAuthSchemaMs'],ingestMs=f['ingestAndConfirmMs'],
-            timingsMs=p['timingsMs'],sampledPeakPssKb=p['sampledPeakPssKb'],sampledPeakJavaHeapBytes=p['sampledPeakJavaHeapBytes'],
+            timingsMs=p['timingsMs'],revocationArchiveOpens=p['revocationArchiveOpens'],revocationFacts=p['revocationFacts'],sampledPeakPssKb=p['sampledPeakPssKb'],sampledPeakJavaHeapBytes=p['sampledPeakJavaHeapBytes'],
             processOpenMs=process['openMs'],processReadMs=process['readMs'],profile=p['readings'],queryPlans=p['queryPlans']))
     assert environments[0]==environments[1],'Environment mismatch'
     before,after=pairs
     changes={key:dict(before=before['timingsMs'][key],after=after['timingsMs'][key],
-        reductionPercent=round(100*(1-after['timingsMs'][key]/max(1,before['timingsMs'][key])),2)) for key in before['timingsMs']}
+        reductionPercent=(round(100*(1-after['timingsMs'][key]/before['timingsMs'][key]),2) if before['timingsMs'][key]>0 else None)) for key in before['timingsMs']}
     medians=[statistics.median(v['timingsMs'][k] for k in ('coldYear','coldRebuild1','coldRebuild2')) for v in pairs]
     return dict(schema=1,classification='PAIRED_SQLCIPHER_ART_API34_KVM_SYNTHETIC_NOT_GALAXY',
         environment=environments[0],baseline=before,optimized=after,comparison=changes,coldMedianMs=dict(before=medians[0],after=medians[1]),
@@ -46,4 +47,4 @@ def compare(root):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',required=True,type=Path);a=p.parse_args()
     result=compare(a.root);(a.root/'health-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps({k:result[k] for k in ('coldMedianReductionPercent','firstAggregationGoalMet','comparison')},indent=2))
+    print('HEALTH_COMPARISON '+json.dumps(result,ensure_ascii=False))

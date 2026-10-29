@@ -31,7 +31,7 @@
     "docs/le-chemin/c0/COVERAGE-BEFORE.json": "f2d46fb6b10a117fdeb18bd094ad5f73c3a070733bfd807ea00d1b5913b66f44",
     "docs/le-chemin/c0/DECISION-CLAUDE-C0-C1.source.md": "93ee2f09058e85e32c52ca1e56c8b2acf277b197f7cc75eb91b407df3269808f",
     "docs/le-chemin/c0/FUNCTIONAL-CONVERGENCE-CONTEXT.json": "2d7b47399ad60ccbb5a3950625a702c68bc4fd6df91796a3dd84c933a4f16308",
-    "docs/le-chemin/c0/HEALTH-PERFORMANCE-C5-CONTEXT.json": "9ccbdbe18172b7a15534c318b2f0dbf5300d32d3b4717666cf7daa0f51ae5ac2",
+    "docs/le-chemin/c0/HEALTH-PERFORMANCE-C5-CONTEXT.json": "6e86286c1f4888dcddf44fc783bf919c00fd38df71e4d3e776eaa49c69ab216b",
     "docs/le-chemin/c0/INTEGRATION-CONTEXT.json": "cb76b16740e3205c4e223264afc479e50b13623ec07357dcc0fdb6e863090e43",
     "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt": "750bcbd02c0a1a8185204eea90f5c1d99de471abdf399f4a4aba6c0f7cdd8369",
     "engine-core/src/main/kotlin/com/programmesport/AquaticLearning.kt": "8b5c68803e04c05b0f146566c44259524440c4c30d8c7d1822a00cf82e93a883",
