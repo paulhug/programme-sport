@@ -1,0 +1,1 @@
+Baseline measurements collected on 7e16754f before optimization. Initial JFR path was overwritten by an idle test JVM; per-PID JFR fixed it. A mistaken --rerun-tasks profiling build was cancelled before any test result and rerun with normal task inputs. No historical broad test suite executed.

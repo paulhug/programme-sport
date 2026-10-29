@@ -1,0 +1,46 @@
+1. J Sci Med Sport. 2015 May;18(3):262-7. doi: 10.1016/j.jsams.2014.04.008. Epub 
+2014 Apr 26.
+
+Reliability and concurrent validity of a Smartphone, bubble inclinometer and 
+motion analysis system for measurement of hip joint range of motion.
+
+Charlton PC(1), Mentiplay BF(1), Pua YH(2), Clark RA(3).
+
+Author information:
+(1)School of Exercise Science, Australian Catholic University, Melbourne, 
+Australia.
+(2)Department of Physiotherapy, Singapore General Hospital, Singapore.
+(3)School of Exercise Science, Australian Catholic University, Melbourne, 
+Australia. Electronic address: ross.clark@acu.edu.au.
+
+OBJECTIVES: Traditional methods of assessing joint range of motion (ROM) involve 
+specialized tools that may not be widely available to clinicians. This study 
+assesses the reliability and validity of a custom Smartphone application for 
+assessing hip joint range of motion.
+DESIGN: Intra-tester reliability with concurrent validity.
+METHODS: Passive hip joint range of motion was recorded for seven different 
+movements in 20 males on two separate occasions. Data from a Smartphone, bubble 
+inclinometer and a three dimensional motion analysis (3DMA) system were 
+collected simultaneously. Intraclass correlation coefficients (ICCs), 
+coefficients of variation (CV) and standard error of measurement (SEM) were used 
+to assess reliability. To assess validity of the Smartphone application and the 
+bubble inclinometer against the three dimensional motion analysis system, 
+intraclass correlation coefficients and fixed and proportional biases were used.
+RESULTS: The Smartphone demonstrated good to excellent reliability (ICCs>0.75) 
+for four out of the seven movements, and moderate to good reliability for the 
+remaining three movements (ICC=0.63-0.68). Additionally, the Smartphone 
+application displayed comparable reliability to the bubble inclinometer. The 
+Smartphone application displayed excellent validity when compared to the three 
+dimensional motion analysis system for all movements (ICCs>0.88) except one, 
+which displayed moderate to good validity (ICC=0.71).
+CONCLUSIONS: Smartphones are portable and widely available tools that are mostly 
+reliable and valid for assessing passive hip range of motion, with potential for 
+large-scale use when a bubble inclinometer is not available. However, caution 
+must be taken in its implementation as some movement axes demonstrated only 
+moderate reliability.
+
+Copyright © 2014 Sports Medicine Australia. Published by Elsevier Ltd. All 
+rights reserved.
+
+DOI: 10.1016/j.jsams.2014.04.008
+PMID: 24831757 [Indexed for MEDLINE]

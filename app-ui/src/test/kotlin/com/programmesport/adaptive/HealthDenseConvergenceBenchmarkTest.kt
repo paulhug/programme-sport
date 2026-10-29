@@ -48,13 +48,15 @@ class HealthDenseConvergenceBenchmarkTest {
             }
             val raw=sample!!
             val key=HealthMetricExplorer.value(HealthEpisodes.points(VersionedHealthRecord("SYNTHETIC",raw)).first(),raw)!!.let {SeriesKey(it.metric,it.unit,it.sourceKey)}
+            val plans=HealthReadPlans.collect(data,first.atStartOfDay(zone).toInstant(),last.plusDays(1).atStartOfDay(zone).toInstant())
             val measurements=mutableListOf<JsonObject>()
             suspend fun measure(label:String,from:LocalDate=first,through:LocalDate=last,resolution:HistoryResolution=HistoryResolution.YEAR):HistoryRead.Ready {
-                val at=System.nanoTime();val result=readHealthHistory2027(data,key,from,through,resolution,zone)
+                val profile=HealthReadProfile()
+                val at=System.nanoTime();val result=readHealthHistory2027(data,key,from,through,resolution,zone,profile)
                 val elapsed=(System.nanoTime()-at)/1e6
                 assertTrue("$label must be complete: $result",result is HistoryRead.Ready)
                 val ready=result as HistoryRead.Ready
-                measurements+=buildJsonObject {put("phase",label);put("ms",elapsed);put("observations",ready.buckets.sumOf {it.count})}
+                measurements+=buildJsonObject {put("phase",label);put("ms",elapsed);put("observations",ready.buckets.sumOf {it.count});put("profile",buildJsonObject {profile.snapshot().forEach {(name,v)->put(name,buildJsonObject {put("count",v.count);put("ms",v.nanos/1e6)})}})}
                 return ready
             }
             var reference:HistoryRead.Ready?=null
@@ -86,7 +88,7 @@ class HealthDenseConvergenceBenchmarkTest {
             out.writeText(buildJsonObject {
                 put("runtime","Robolectric SDK34 native Framework SQLite, not SQLCipher/Galaxy")
                 put("coldDefinition","Derived monthly caches cleared; new store. OS page cache and JIT retained.")
-                put("points",1095600);put("readings",JsonArray(measurements))
+                put("queryPlans",plans);put("points",1095600);put("readings",JsonArray(measurements))
             }.toString())
         } finally {helper.close()}
     }

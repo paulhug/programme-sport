@@ -5,7 +5,7 @@ The entry point avoids 'platform.py', which shadows Python's standard platform m
 in exception hooks and dependencies when this directory is on sys.path.
 """
 import argparse, hashlib, importlib.util, json, math, pathlib, re, subprocess
-from phase_costs import collect as collect_phase_costs, collect_fine_history
+from phase_costs import collect as collect_phase_costs, collect_fine_history, collect_read_profile
 from platform_progress import collect as collect_platform_progress
 from external_ui import ExternalUiMonitor
 
@@ -223,7 +223,7 @@ def main():
         call('shell','wm','density','480')
     extra=['-e','nativePlatformFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
-    call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')
+    call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json','files/native-health-read-profile.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-thread-samples.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
@@ -255,6 +255,7 @@ def main():
         if samples is not None:(a.output/'thread-samples.json').write_text(json.dumps(samples,indent=2)+'\n')
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
+        collect_read_profile(call,a.output)
         if set(a.classes.split(',')) & {'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude', 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude'}:
             raw=call('shell','run-as',PACKAGE,'cat','files/experience-captures/index.json',check=False)
             if raw.strip().startswith('{'):

@@ -342,20 +342,26 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     fun knowsPending(id: String,k: RecordKey): Boolean = synchronized(gate) {
         sql("SELECT 1 FROM pending_keys WHERE runId=? AND recordKey=?",id,key(k)).use { it.moveToFirst() }
     }
-    fun fineReadSession() = synchronized(gate) {HealthFineReadSession(this).also {fineSessions[it]=Unit}}
+    fun fineReadSession(profile:HealthReadProfile? = null) = synchronized(gate) {HealthFineReadSession(this,profile).also {fineSessions[it]=Unit}}
     private fun page(id: String, session: HealthFineReadSession? = null): ArchiveBatch {
-        val expected=sql("SELECT byteCount,digest FROM pages WHERE id=?",id).use { check(it.moveToFirst());it.getInt(0) to it.getString(1) }
+        val expected=session?.profile.measure(HealthReadProfile.Phase.PAGE_METADATA) {
+            sql("SELECT byteCount,digest FROM pages WHERE id=?",id).use { check(it.moveToFirst());it.getInt(0) to it.getString(1) }
+        }
         require(expected.first in 1..ArchiveLimits.MAX_PAGE_BYTES)
-        if(session!=null)return session.read(this,id,expected.first,expected.second) { pageBytes(id,expected) }
+        if(session!=null)return session.read(this,id,expected.first,expected.second) { pageBytes(id,expected,session.profile) }
         return pageBytes(id,expected)
     }
-    private fun pageBytes(id: String,expected: Pair<Int,String>): ArchiveBatch {
+    private fun pageBytes(id: String,expected: Pair<Int,String>,profile:HealthReadProfile?=null): ArchiveBatch {
         val bytes=ByteArray(expected.first); var offset=0;var n=0
-        sql("SELECT n,body FROM chunks WHERE pageId=? ORDER BY n",id).use { c -> while(c.moveToNext()) {
+        profile.measure(HealthReadProfile.Phase.PAGE_BYTES) { sql("SELECT n,body FROM chunks WHERE pageId=? ORDER BY n",id).use { c -> while(c.moveToNext()) {
             check(c.getInt(0)==n++);val b=c.getBlob(1);check(b.size<=CHUNK && offset+b.size<=bytes.size)
             b.copyInto(bytes,offset);offset+=b.size;b.fill(0)
         } }
-        return try { check(offset==bytes.size && ArchiveCodec.sha256(bytes)==expected.second);ArchiveCodec.decode(bytes) } finally { bytes.fill(0) }
+        }
+        return try {
+            profile.measure(HealthReadProfile.Phase.PAGE_HASH) {check(offset==bytes.size && ArchiveCodec.sha256(bytes)==expected.second)}
+            profile.measure(HealthReadProfile.Phase.PAGE_DECODE) {ArchiveCodec.decode(bytes)}
+        } finally { bytes.fill(0) }
     }
     private fun sources(ids: List<String>,detailFrom:Instant?=null,detailUntil:Instant?=null,session: HealthFineReadSession?=null): List<VersionedHealthRecord> {
         if(ids.isEmpty())return emptyList()

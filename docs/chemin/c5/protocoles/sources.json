@@ -1,0 +1,1458 @@
+{
+  "kind": "c5-protocoles-sources",
+  "schemaVersion": 1,
+  "verifiedAt": "2026-10-29",
+  "noteFr": "Registre propre à la recherche de protocoles C5 (P1 abduction, P2 montée, P3 récupération cardiaque). Indépendant de docs/chemin/c5/preuves/references.json ; les renvois éventuels sont dans crossRef236.",
+  "evidenceRoot": "docs/evidence/chemin-c5-protocoles-20261029",
+  "sources": [
+    {
+      "id": "src:cejudo2015",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Cejudo A, Ayala F, Sainz de Baranda P, Santonja F",
+        "year": 2015,
+        "title": "Reliability of two methods of clinical examination of the flexibility of the hip adductor muscles",
+        "journal": "Int J Sports Phys Ther",
+        "ref": "10(7):976-83",
+        "doi": null,
+        "pmid": "26674136",
+        "pmcid": "PMC4675198"
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/26674136/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC4675198/"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "TEXTE_INTEGRAL_PMC",
+      "evidenceFiles": [
+        "abstracts/26674136.txt",
+        "extraits/PMC4675198.txt"
+      ],
+      "natureEtude": "Étude de fiabilité inter-sessions (4 sessions, intervalle de deux semaines)",
+      "population": "50 sportifs récréatifs sains (25 hommes, 25 femmes), étudiants universitaires",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "Aucun DOI listé par PubMed. Ambiguïté de nommage : « knee flexed over the edge of the plinth » désigne la jambe controlatérale ; la jambe testée est en extension (légende de la figure 1). Le texte écrit une fois « PHE 90° » pour l'inclinomètre, probablement une coquille pour PHA 90° (non tranché).",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "4 sessions",
+          "citation": "performed the PHA and PHA90° on four different occasions"
+        },
+        {
+          "texte": "50 sportifs",
+          "citation": "Fifty healthy recreational athletes"
+        },
+        {
+          "texte": "25 hommes",
+          "citation": "A convenience sample of 25 male"
+        },
+        {
+          "texte": "25 femmes",
+          "citation": "and 25 female"
+        },
+        {
+          "texte": "90°",
+          "citation": "the passive hip abduction test at 90° of hip flexion",
+          "indicateur": "HIP_ABD"
+        }
+      ]
+    },
+    {
+      "id": "src:nussbaumer2010",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Nussbaumer S, Leunig M, Glatthorn JF, Stauffacher S, Gerber H, Maffiuletti NA",
+        "year": 2010,
+        "title": "Validity and test-retest reliability of manual goniometers for measuring passive hip range of motion in femoroacetabular impingement patients",
+        "journal": "BMC Musculoskelet Disord",
+        "ref": "11:194",
+        "doi": "10.1186/1471-2474-11-194",
+        "pmid": "20807405",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/20807405/",
+        "https://doi.org/10.1186/1471-2474-11-194"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/20807405.txt"
+      ],
+      "natureEtude": "Validité concurrente (goniomètre vs suivi électromagnétique) et fiabilité test-retest intra-évaluateur",
+      "population": "15 patients avec conflit fémoro-acétabulaire et 15 témoins appariés",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "15 patients",
+          "citation": "A total of 15 patients"
+        },
+        {
+          "texte": "15 témoins",
+          "citation": "15 sex- and age-matched healthy controls"
+        }
+      ]
+    },
+    {
+      "id": "src:prather2010",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Prather H, Harris-Hayes M, Hunt DM, Steger-May K, Mathew V, Clohisy JC",
+        "year": 2010,
+        "title": "Reliability and agreement of hip range of motion and provocative physical examination tests in asymptomatic volunteers",
+        "journal": "PM R",
+        "ref": "2(10):888-95",
+        "doi": "10.1016/j.pmrj.2010.05.005",
+        "pmid": "20970757",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/20970757/",
+        "https://doi.org/10.1016/j.pmrj.2010.05.005"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/20970757.txt"
+      ],
+      "natureEtude": "Fiabilité intra- et inter-évaluateurs, séance unique, deux examinateurs en aveugle",
+      "population": "28 adultes asymptomatiques (18 à 51 ans)",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "28 adultes",
+          "citation": "Twenty-eight asymptomatic adults"
+        },
+        {
+          "texte": "18 ans",
+          "citation": "range, 18-51 years"
+        },
+        {
+          "texte": "51 ans",
+          "citation": "range, 18-51 years"
+        }
+      ]
+    },
+    {
+      "id": "src:sarac2022",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Sarac DC, Yalcinkaya G, Unver B",
+        "year": 2022,
+        "title": "Validity and reliability of a smartphone goniometer application for measuring hip range of motions",
+        "journal": "Work",
+        "ref": "71(1):275-280",
+        "doi": "10.3233/WOR-213626",
+        "pmid": "34924431",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/34924431/",
+        "https://doi.org/10.3233/WOR-213626"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/34924431.txt"
+      ],
+      "natureEtude": "Étude observationnelle transversale de fiabilité intra/inter-observateurs et validité concurrente",
+      "population": "34 jeunes adultes sains, jambe dominante",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "34 participants",
+          "citation": "Thirty-four healthy young participants"
+        }
+      ]
+    },
+    {
+      "id": "src:weppler2010",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Weppler CH, Magnusson SP",
+        "year": 2010,
+        "title": "Increasing muscle extensibility: a matter of increasing length or modifying sensation?",
+        "journal": "Phys Ther",
+        "ref": "90(3):438-49",
+        "doi": "10.2522/ptj.20090012",
+        "pmid": "20075147",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/20075147/",
+        "https://doi.org/10.2522/ptj.20090012"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/20075147.txt"
+      ],
+      "natureEtude": "Revue narrative (théorie sensorielle de l'extensibilité)",
+      "population": "Sans objet (revue)",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE"
+    },
+    {
+      "id": "src:valenti2011",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Valenti EE, Valenti VE, Ferreira C, et al.",
+        "year": 2011,
+        "title": "Evaluation of movements of lower limbs in non-professional ballet dancers: hip abduction and flexion",
+        "journal": "Sports Med Arthrosc Rehabil Ther Technol",
+        "ref": "3:16",
+        "doi": "10.1186/1758-2555-3-16",
+        "pmid": "21819566",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/21819566/",
+        "https://doi.org/10.1186/1758-2555-3-16"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/21819566.txt"
+      ],
+      "natureEtude": "Étude descriptive transversale, sans données de fiabilité",
+      "population": "10 danseuses/danseurs de ballet non professionnels (16-23 ans)",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 danseurs",
+          "citation": "10 non professional ballet dancers"
+        },
+        {
+          "texte": "16 ans",
+          "citation": "(16-23 years old)"
+        },
+        {
+          "texte": "23 ans",
+          "citation": "(16-23 years old)"
+        }
+      ]
+    },
+    {
+      "id": "src:steinberg2006",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Steinberg N, Hershkovitz I, Peleg S, et al.",
+        "year": 2006,
+        "title": "Range of joint movement in female dancers and nondancers aged 8 to 16 years: anatomical and clinical implications",
+        "journal": "Am J Sports Med",
+        "ref": "34(5):814-23",
+        "doi": "10.1177/0363546505281805",
+        "pmid": "16382012",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/16382012/",
+        "https://doi.org/10.1177/0363546505281805"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/16382012.txt"
+      ],
+      "natureEtude": "Étude transversale (niveau de preuve 3)",
+      "population": "1320 danseuses et 226 non-danseuses de 8 à 16 ans",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "La conclusion de l'article contient une recommandation d'entraînement ; elle n'est PAS reprise.",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "niveau de preuve 3",
+          "citation": "Level of evidence, 3"
+        },
+        {
+          "texte": "1320 danseuses",
+          "citation": "1320 female dancers"
+        },
+        {
+          "texte": "226 non-danseuses",
+          "citation": "226 nondancers"
+        },
+        {
+          "texte": "8 ans",
+          "citation": "aged 8 to 16 years, who participated"
+        },
+        {
+          "texte": "16 ans",
+          "citation": "aged 8 to 16 years, who participated"
+        }
+      ]
+    },
+    {
+      "id": "src:greenspan2024",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Greenspan SJ, Stuckey MI",
+        "year": 2024,
+        "title": "Preparation For Flight: The Physical Profile of Pre-Professional and Professional Circus Artists in the United States",
+        "journal": "Int J Sports Phys Ther",
+        "ref": "19(5):591-608",
+        "doi": "10.26603/001c.116332",
+        "pmid": "38707849",
+        "pmcid": "PMC11065775"
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/38707849/",
+        "https://doi.org/10.26603/001c.116332",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11065775/"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "TEXTE_INTEGRAL_PMC",
+      "evidenceFiles": [
+        "abstracts/38707849.txt",
+        "extraits/PMC11065775.txt"
+      ],
+      "natureEtude": "Étude descriptive de laboratoire (niveau de preuve 3)",
+      "population": "201 artistes de cirque pré-professionnels et professionnels, 13 à 69 ans (172 femmes et 29 hommes selon le sexe assigné à la naissance)",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "Le mode opératoire du test « straddle flexibility » n'a pas été localisé dans le texte HTML consulté (annexes non lues).",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "niveau de preuve 3",
+          "citation": "LEVEL OF EVIDENCE: 3"
+        },
+        {
+          "texte": "201 artistes",
+          "citation": "Circus artists (n=201"
+        },
+        {
+          "texte": "13 ans",
+          "citation": "ages 13-69y"
+        },
+        {
+          "texte": "69 ans",
+          "citation": "ages 13-69y"
+        },
+        {
+          "texte": "172 femmes",
+          "citation": "172 females ASAB"
+        },
+        {
+          "texte": "29 hommes",
+          "citation": "29 males ASAB"
+        }
+      ]
+    },
+    {
+      "id": "src:cejudo2022",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Cejudo A",
+        "year": 2022,
+        "title": "Description of ROM-SPORT I Battery: Keys to Assess Lower Limb Flexibility",
+        "journal": "Int J Environ Res Public Health",
+        "ref": "19(17):10747",
+        "doi": "10.3390/ijerph191710747",
+        "pmid": "36078461",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/36078461/",
+        "https://doi.org/10.3390/ijerph191710747"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/36078461.txt"
+      ],
+      "natureEtude": "Article descriptif d'une batterie de tests",
+      "population": "Sans objet",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "Seul le résumé a été lu ; le détail des tests d'abduction n'a pas été vérifié. Contexte uniquement.",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE"
+    },
+    {
+      "id": "src:charlton2015",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Charlton PC, Mentiplay BF, Pua YH, Clark RA",
+        "year": 2015,
+        "title": "Reliability and concurrent validity of a Smartphone, bubble inclinometer and motion analysis system for measurement of hip joint range of motion",
+        "journal": "J Sci Med Sport",
+        "ref": "18(3):262-7",
+        "doi": "10.1016/j.jsams.2014.04.008",
+        "pmid": "24831757",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/24831757/",
+        "https://doi.org/10.1016/j.jsams.2014.04.008"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/24831757.txt"
+      ],
+      "natureEtude": "Fiabilité intra-évaluateur et validité concurrente",
+      "population": "20 hommes",
+      "rows": [
+        "c5m-02"
+      ],
+      "noteFr": "NON RETENU comme protocole : le résumé ne précise pas si l'abduction fait partie des sept mouvements (détail non vérifié).",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "20 hommes",
+          "citation": "in 20 males on two separate occasions"
+        }
+      ]
+    },
+    {
+      "id": "src:minetti2002",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Minetti AE, Moia C, Roi GS, Susta D, Ferretti G",
+        "year": 2002,
+        "title": "Energy cost of walking and running at extreme uphill and downhill slopes",
+        "journal": "J Appl Physiol",
+        "ref": "93(3):1039-46",
+        "doi": "10.1152/japplphysiol.01177.2001",
+        "pmid": "12183501",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/12183501/",
+        "https://doi.org/10.1152/japplphysiol.01177.2001"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/12183501.txt"
+      ],
+      "natureEtude": "Étude expérimentale en laboratoire (tapis incliné)",
+      "population": "10 coureurs",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 coureurs",
+          "citation": "measured on 10 runners"
+        }
+      ]
+    },
+    {
+      "id": "src:giovanelli2016",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Giovanelli N, Ortiz AL, Henninger K, Kram R",
+        "year": 2016,
+        "title": "Energetics of vertical kilometer foot races; is steeper cheaper?",
+        "journal": "J Appl Physiol",
+        "ref": "120(3):370-5",
+        "doi": "10.1152/japplphysiol.00546.2015",
+        "pmid": "26607247",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/26607247/",
+        "https://doi.org/10.1152/japplphysiol.00546.2015"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/26607247.txt"
+      ],
+      "natureEtude": "Étude expérimentale en laboratoire",
+      "population": "15 coureurs (10 hommes, 5 femmes)",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": "ref:giovanelli2016",
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "15 coureurs",
+          "citation": "Fifteen runners (10 male, 5 female"
+        },
+        {
+          "texte": "10 hommes",
+          "citation": "Fifteen runners (10 male, 5 female"
+        },
+        {
+          "texte": "5 femmes",
+          "citation": "Fifteen runners (10 male, 5 female"
+        }
+      ]
+    },
+    {
+      "id": "src:delucas2022",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "De Lucas RD, Karam De Mattos B, Tremel ADC, et al.",
+        "year": 2022,
+        "title": "A novel treadmill protocol for uphill running assessment: the incline incremental running test (IIRT)",
+        "journal": "Res Sports Med",
+        "ref": "30(5):554-565",
+        "doi": "10.1080/15438627.2021.1917405",
+        "pmid": "33874840",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/33874840/",
+        "https://doi.org/10.1080/15438627.2021.1917405"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/33874840.txt"
+      ],
+      "natureEtude": "Comparaison de deux tests incrémentaux (validité, pas de test-retest)",
+      "population": "20 coureurs de trail entraînés en endurance",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "20 coureurs",
+          "citation": "Twenty endurance-trained trail runners"
+        }
+      ]
+    },
+    {
+      "id": "src:doucende2022",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Doucende G, Chamoux M, Defer T, Rissetto C, Mourot L, Cassirame J",
+        "year": 2022,
+        "title": "Specific Incremental Test for Aerobic Fitness in Trail Running: IncremenTrail",
+        "journal": "Sports (Basel)",
+        "ref": "10(11):174",
+        "doi": "10.3390/sports10110174",
+        "pmid": "36355824",
+        "pmcid": "PMC9693161"
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/36355824/",
+        "https://doi.org/10.3390/sports10110174",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9693161/"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/36355824.txt"
+      ],
+      "natureEtude": "Étude de validité (critères de maximalité, comparaison à un exercice supramaximal)",
+      "population": "20 spécialistes du trail",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "20 coureurs",
+          "citation": "Twenty trail runner specialists"
+        }
+      ]
+    },
+    {
+      "id": "src:scheer2018",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Scheer V, Ramme K, Reinsberger C, Heitkamp HC",
+        "year": 2018,
+        "title": "VO2max Testing in Trail Runners: Is There a Specific Exercise Test Protocol?",
+        "journal": "Int J Sports Med",
+        "ref": "39(6):456-461",
+        "doi": "10.1055/a-0577-4851",
+        "pmid": "29665614",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/29665614/",
+        "https://doi.org/10.1055/a-0577-4851"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/29665614.txt"
+      ],
+      "natureEtude": "Comparaison de trois protocoles incrémentaux",
+      "population": "13 coureurs de trail très entraînés",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "13 coureurs",
+          "citation": "thirteen highly trained trail runners"
+        }
+      ]
+    },
+    {
+      "id": "src:dewaal2026",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "De Waal SJ, Jacobs SD, Lamberts RP",
+        "year": 2026,
+        "title": "Reliability of a trail running submaximal treadmill test and its relationship with flat surface running economy",
+        "journal": "J Sports Med Phys Fitness",
+        "ref": "66(5):614-623",
+        "doi": "10.23736/S0022-4707.25.17316-7",
+        "pmid": "41697200",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/41697200/",
+        "https://doi.org/10.23736/S0022-4707.25.17316-7"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/41697200.txt"
+      ],
+      "natureEtude": "Fiabilité test-retest (deux tests en montée à 7 jours)",
+      "population": "23 coureurs d'ultra-trail masculins",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "7 jours",
+          "citation": "separated by 7 days each"
+        },
+        {
+          "texte": "23 coureurs",
+          "citation": "Twenty-three male ultra-trail runners"
+        }
+      ]
+    },
+    {
+      "id": "src:ferley2015",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Ferley DD, Vukovich MD",
+        "year": 2015,
+        "title": "Time-to-Fatigue During Incline Treadmill Running: Implications for Individualized Training Prescription",
+        "journal": "J Strength Cond Res",
+        "ref": "29(7):1855-62",
+        "doi": "10.1519/JSC.0000000000000834",
+        "pmid": "25756323",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/25756323/",
+        "https://doi.org/10.1519/JSC.0000000000000834"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/25756323.txt"
+      ],
+      "natureEtude": "Essais répétés (deux par condition) ; fiabilité évaluée par absence de différence significative",
+      "population": "12 coureurs de fond modérément entraînés",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "Le titre parle de prescription d'entraînement ; aucune prescription n'est reprise.",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "12 coureurs",
+          "citation": "Twelve moderately trained distance runners"
+        }
+      ]
+    },
+    {
+      "id": "src:schoffl2021",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Schöffl I, Jasinski D, Ehrlich B, Dittrich S, Schöffl V",
+        "year": 2021,
+        "title": "Outdoor Uphill Exercise Testing for Trail Runners, a More Suitable Method?",
+        "journal": "J Hum Kinet",
+        "ref": "79:123-133",
+        "doi": "10.2478/hukin-2021-0066",
+        "pmid": "34400992",
+        "pmcid": "PMC8336550"
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/34400992/",
+        "https://doi.org/10.2478/hukin-2021-0066",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8336550/"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/34400992.txt"
+      ],
+      "natureEtude": "Comparaison test de terrain en montée vs tapis à 1 %",
+      "population": "10 coureurs sur route et 10 coureurs de trail (hommes)",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "1 %",
+          "citation": "a treadmill test with 1% inclination"
+        },
+        {
+          "texte": "10 coureurs",
+          "citation": "Ten male endurance road runners"
+        },
+        {
+          "texte": "10 coureurs",
+          "citation": "ten male trail runners"
+        }
+      ]
+    },
+    {
+      "id": "src:giovanelli2022",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Giovanelli N, Mari L, Patini A, Lazzer S",
+        "year": 2022,
+        "title": "Pole Walking Is Faster but Not Cheaper During Steep Uphill Walking",
+        "journal": "Int J Sports Physiol Perform",
+        "ref": "17(7):1037-1043",
+        "doi": "10.1123/ijspp.2021-0274",
+        "pmid": "35316790",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/35316790/",
+        "https://doi.org/10.1123/ijspp.2021-0274"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/35316790.txt"
+      ],
+      "natureEtude": "Essais de terrain randomisés (avec/sans bâtons, deux intensités)",
+      "population": "15 participants (caractéristiques détaillées non lues)",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "15 participants",
+          "citation": "of the 15 participants"
+        }
+      ]
+    },
+    {
+      "id": "src:jeker2020",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Jeker D, Falbriard M, Vernillo G, et al.",
+        "year": 2020,
+        "title": "Changes in spatio-temporal gait parameters and vertical speed during an extreme mountain ultra-marathon",
+        "journal": "Eur J Sport Sci",
+        "ref": "20(10):1339-1345",
+        "doi": "10.1080/17461391.2020.1712480",
+        "pmid": "31914356",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/31914356/",
+        "https://doi.org/10.1080/17461391.2020.1712480"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/31914356.txt"
+      ],
+      "natureEtude": "Étude observationnelle en course (capteur inertiel)",
+      "population": "27 coureurs d'un ultra-trail de montagne (220 km)",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "27 coureurs",
+          "citation": "27 runners were measured"
+        },
+        {
+          "texte": "220 km",
+          "citation": "a 220 km course"
+        }
+      ]
+    },
+    {
+      "id": "src:berzosa2021",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Berzosa C, Gutierrez H, Bascuas PJ, Arbones I, Bataller-Cervero AV",
+        "year": 2021,
+        "title": "Muscle Tone and Body Weight Predict Uphill Race Time in Amateur Trail Runners",
+        "journal": "Int J Environ Res Public Health",
+        "ref": "18(4):2040",
+        "doi": "10.3390/ijerph18042040",
+        "pmid": "33669770",
+        "pmcid": "PMC7922024"
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/33669770/",
+        "https://doi.org/10.3390/ijerph18042040",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7922024/"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/33669770.txt"
+      ],
+      "natureEtude": "Étude observationnelle sur une course en montée",
+      "population": "10 coureurs masculins expérimentés",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 coureurs",
+          "citation": "Ten male experienced runners"
+        }
+      ]
+    },
+    {
+      "id": "src:menz2021",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Menz V, Niedermeier M, Stehle R, Mugele H, Faulhaber M",
+        "year": 2021,
+        "title": "Assessment of Maximal Aerobic Capacity in Ski Mountaineering: A Laboratory-Based Study",
+        "journal": "Int J Environ Res Public Health",
+        "ref": "18(13):7002",
+        "doi": "10.3390/ijerph18137002",
+        "pmid": "34208925",
+        "pmcid": "PMC8297253"
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/34208925/",
+        "https://doi.org/10.3390/ijerph18137002",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC8297253/"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/34208925.txt"
+      ],
+      "natureEtude": "Accord entre deux protocoles incrémentaux (course en montée vs ski-alpinisme)",
+      "population": "18 ski-alpinistes (11 hommes, 7 femmes)",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "Volume et pagination tirés de la notice PubMed (non revérifiés sur l'éditeur).",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "18 ski-alpinistes",
+          "citation": "Eighteen (eleven males, seven females) ski mountaineers"
+        },
+        {
+          "texte": "11 hommes",
+          "citation": "eleven males"
+        },
+        {
+          "texte": "7 femmes",
+          "citation": "seven females"
+        }
+      ]
+    },
+    {
+      "id": "src:millet2025",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Millet GP, Raberin A, Faiss R, et al.",
+        "year": 2025,
+        "title": "Women Upward-Sex Differences in Uphill Performance in Speed Climbing, Ski Mountaineering, Trail Running, Cross-Country Skiing, and Cycling",
+        "journal": "Int J Sports Physiol Perform",
+        "ref": "20(2):246-255",
+        "doi": "10.1123/ijspp.2024-0354",
+        "pmid": "39732139",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/39732139/",
+        "https://doi.org/10.1123/ijspp.2024-0354"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/39732139.txt"
+      ],
+      "natureEtude": "Analyse de performances de compétition (élite, 10 ans)",
+      "population": "Athlètes de niveau mondial",
+      "rows": [
+        "c5m-05"
+      ],
+      "noteFr": "Contexte uniquement (pas un protocole de mesure).",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 ans",
+          "citation": "over 10 years (2013-2022)"
+        }
+      ]
+    },
+    {
+      "id": "src:fecchio2019",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Fecchio RY, Brito L, Leicht AS, Forjaz CLM, Peçanha T",
+        "year": 2019,
+        "title": "Reproducibility of post-exercise heart rate recovery indices: A systematic review",
+        "journal": "Auton Neurosci",
+        "ref": "221:102582",
+        "doi": "10.1016/j.autneu.2019.102582",
+        "pmid": "31493664",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/31493664/",
+        "https://doi.org/10.1016/j.autneu.2019.102582"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/31493664.txt"
+      ],
+      "natureEtude": "Revue systématique (15 études, 24 conditions)",
+      "population": "Majoritairement hommes en bonne santé",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "15 études",
+          "citation": "15 studies were retained"
+        },
+        {
+          "texte": "24 conditions",
+          "citation": "24 experimental conditions"
+        }
+      ]
+    },
+    {
+      "id": "src:bosquet2008",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Bosquet L, Gamelin FX, Berthoin S",
+        "year": 2008,
+        "title": "Reliability of postexercise heart rate recovery",
+        "journal": "Int J Sports Med",
+        "ref": "29(3):238-43",
+        "doi": "10.1055/s-2007-965162",
+        "pmid": "17614018",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/17614018/",
+        "https://doi.org/10.1055/s-2007-965162"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/17614018.txt"
+      ],
+      "natureEtude": "Fiabilité test-retest",
+      "population": "30 sujets en bonne santé",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "30 sujets",
+          "citation": "Thirty healthy subjects"
+        }
+      ]
+    },
+    {
+      "id": "src:dupuy2012",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Dupuy O, Mekary S, Berryman N, Bherer L, Audiffren M, Bosquet L",
+        "year": 2012,
+        "title": "Reliability of heart rate measures used to assess post-exercise parasympathetic reactivation",
+        "journal": "Clin Physiol Funct Imaging",
+        "ref": "32(4):296-304",
+        "doi": "10.1111/j.1475-097X.2012.01125.x",
+        "pmid": "22681607",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/22681607/",
+        "https://doi.org/10.1111/j.1475-097X.2012.01125.x"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/22681607.txt"
+      ],
+      "natureEtude": "Fiabilité test-retest",
+      "population": "30 hommes en bonne santé",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "30 hommes",
+          "citation": "We studied 30 healthy men"
+        }
+      ]
+    },
+    {
+      "id": "src:arduini2011",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Arduini A, Gomez-Cabrera MC, Romagnoli M",
+        "year": 2011,
+        "title": "Reliability of different models to assess heart rate recovery after submaximal bicycle exercise",
+        "journal": "J Sci Med Sport",
+        "ref": "14(4):352-7",
+        "doi": "10.1016/j.jsams.2011.02.012",
+        "pmid": "21450521",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/21450521/",
+        "https://doi.org/10.1016/j.jsams.2011.02.012"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/21450521.txt"
+      ],
+      "natureEtude": "Fiabilité test-retest (retest sous deux semaines)",
+      "population": "21 personnes en bonne santé",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "21 personnes",
+          "citation": "Twenty-one healthy individuals"
+        }
+      ]
+    },
+    {
+      "id": "src:lamberts2011",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Lamberts RP, Swart J, Noakes TD, Lambert MI",
+        "year": 2011,
+        "title": "A novel submaximal cycle test to monitor fatigue and predict cycling performance",
+        "journal": "Br J Sports Med",
+        "ref": "45(10):797-804",
+        "doi": "10.1136/bjsm.2009.061325",
+        "pmid": "19622525",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/19622525/",
+        "https://doi.org/10.1136/bjsm.2009.061325"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/19622525.txt"
+      ],
+      "natureEtude": "Fiabilité et valeur prédictive (quatre répétitions)",
+      "population": "17 cyclistes sur route masculins bien entraînés",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "17 cyclistes",
+          "citation": "Seventeen well-trained competitive male"
+        }
+      ]
+    },
+    {
+      "id": "src:lamberts2024",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Lamberts RP, van Erp T, Javaloyes A, Eken MM, Langerak NG, Tam N",
+        "year": 2024,
+        "title": "Reliability of recovery heart rate variability measurements as part of the Lamberts Submaximal Cycle Test and the relationship with training status in trained to elite cyclists",
+        "journal": "Eur J Appl Physiol",
+        "ref": "124(6):1659-1668",
+        "doi": "10.1007/s00421-023-05385-z",
+        "pmid": "38198009",
+        "pmcid": "PMC11130066"
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/38198009/",
+        "https://doi.org/10.1007/s00421-023-05385-z",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11130066/"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "TEXTE_INTEGRAL_PMC",
+      "evidenceFiles": [
+        "abstracts/38198009.txt",
+        "extraits/PMC11130066.txt"
+      ],
+      "natureEtude": "Fiabilité (six LSCT) et relations avec le niveau d'entraînement",
+      "population": "14 cyclistes masculins (fiabilité) ; 50 hommes et 20 femmes (partie II)",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "14 cyclistes",
+          "citation": "Fourteen male cyclists"
+        },
+        {
+          "texte": "50 hommes",
+          "citation": "fifty male and twenty female cyclists"
+        },
+        {
+          "texte": "20 femmes",
+          "citation": "fifty male and twenty female cyclists"
+        },
+        {
+          "texte": "60 s",
+          "citation": "which was similar to HRR 60 s",
+          "indicateur": "HRR"
+        }
+      ]
+    },
+    {
+      "id": "src:buchheit2009",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Buchheit M, Al Haddad H, Laursen PB, Ahmaidi S",
+        "year": 2009,
+        "title": "Effect of body posture on postexercise parasympathetic reactivation in men",
+        "journal": "Exp Physiol",
+        "ref": "94(7):795-804",
+        "doi": "10.1113/expphysiol.2009.048041",
+        "pmid": "19395660",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/19395660/",
+        "https://doi.org/10.1113/expphysiol.2009.048041"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/19395660.txt"
+      ],
+      "natureEtude": "Étude expérimentale croisée (quatre postures)",
+      "population": "11 sujets modérément entraînés",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "11 sujets",
+          "citation": "eleven moderately trained subjects"
+        }
+      ]
+    },
+    {
+      "id": "src:lemeur2017",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Le Meur Y, Buchheit M, Aubry A, Coutts AJ, Hausswirth C",
+        "year": 2017,
+        "title": "Assessing Overreaching With Heart-Rate Recovery: What Is the Minimal Exercise Intensity Required?",
+        "journal": "Int J Sports Physiol Perform",
+        "ref": "12(4):569-573",
+        "doi": "10.1123/ijspp.2015-0675",
+        "pmid": "27617566",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/27617566/",
+        "https://doi.org/10.1123/ijspp.2015-0675"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/27617566.txt"
+      ],
+      "natureEtude": "Étude longitudinale (surcharge puis affûtage)",
+      "population": "20 triathlètes masculins expérimentés (8 témoins, 13 surcharge selon le résumé)",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "Le résumé annonce 20 sujets mais 8 + 13 = 21 ; incohérence non résolue.",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "20 sujets",
+          "citation": "in 20 experienced male triathletes"
+        },
+        {
+          "texte": "8 sujets",
+          "citation": "(8 control subjects"
+        },
+        {
+          "texte": "13 sujets",
+          "citation": "13 overload subjects"
+        }
+      ]
+    },
+    {
+      "id": "src:bretonneau2024",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Bretonneau Q, Peruque-Gayou E, Wolfs E, Bosquet L",
+        "year": 2024,
+        "title": "Accuracy of Heart-Rate-Recovery Parameters Assessed From a Wrist-Worn Photoplethysmography Monitor (Polar Unite)",
+        "journal": "Int J Sports Physiol Perform",
+        "ref": "19(1):13-18",
+        "doi": "10.1123/ijspp.2023-0120",
+        "pmid": "37917971",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/37917971/",
+        "https://doi.org/10.1123/ijspp.2023-0120"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/37917971.txt"
+      ],
+      "natureEtude": "Étude d'accord capteur poignet (PPG) vs ECG 10 dérivations",
+      "population": "30 participants (50 % de femmes)",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "10 dérivations",
+          "citation": "a 10-lead electrocardiogram"
+        },
+        {
+          "texte": "30 participants",
+          "citation": "Thirty participants (50% female)"
+        },
+        {
+          "texte": "50 %",
+          "citation": "Thirty participants (50% female)"
+        }
+      ]
+    },
+    {
+      "id": "src:buchheit2014",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Buchheit M",
+        "year": 2014,
+        "title": "Monitoring training status with HR measures: do all roads lead to Rome?",
+        "journal": "Front Physiol",
+        "ref": "5:73",
+        "doi": "10.3389/fphys.2014.00073",
+        "pmid": "24578692",
+        "pmcid": "PMC3936188"
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/24578692/",
+        "https://doi.org/10.3389/fphys.2014.00073",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/24578692.txt"
+      ],
+      "natureEtude": "Revue narrative",
+      "population": "Sans objet",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "Contexte méthodologique.",
+      "crossRef236": null,
+      "verificationStatus": "VERIFIE"
+    },
+    {
+      "id": "src:daanen2012",
+      "kind": "ARTICLE",
+      "citation": {
+        "authors": "Daanen HA, Lamberts RP, Kallen VL, Jin A, Van Meeteren NL",
+        "year": 2012,
+        "title": "A systematic review on heart-rate recovery to monitor changes in training status in athletes",
+        "journal": "Int J Sports Physiol Perform",
+        "ref": "7(3):251-60",
+        "doi": "10.1123/ijspp.7.3.251",
+        "pmid": "22357753",
+        "pmcid": null
+      },
+      "urls": [
+        "https://pubmed.ncbi.nlm.nih.gov/22357753/",
+        "https://doi.org/10.1123/ijspp.7.3.251"
+      ],
+      "verifiedAt": "2026-10-29",
+      "consultation": "RESUME_PUBMED",
+      "evidenceFiles": [
+        "abstracts/22357753.txt"
+      ],
+      "natureEtude": "Revue systématique (5 études transversales et 8 études longitudinales, selon le résumé)",
+      "population": "Athlètes et sujets moins entraînés",
+      "rows": [
+        "c5m-08"
+      ],
+      "noteFr": "Contexte : facteurs de confusion.",
+      "crossRef236": "ref:daanen2012",
+      "verificationStatus": "VERIFIE",
+      "quantitesCitees": [
+        {
+          "texte": "5 études",
+          "citation": "Five cross-sectional studies"
+        },
+        {
+          "texte": "8 études",
+          "citation": "8 studies investigating changes over time"
+        }
+      ]
+    },
+    {
+      "id": "srch:hip-split",
+      "kind": "RECHERCHE",
+      "verifiedAt": "2026-10-29",
+      "rows": [
+        "c5m-02"
+      ],
+      "verificationStatus": "VERIFIE",
+      "base": "PubMed (E-utilities esearch/esummary)",
+      "requetesFr": [
+        "Requêtes combinant split / straddle / grand écart (sport, danse, gymnastique, arts martiaux) avec reliability / reproducibility / test",
+        "Requêtes hip abduction range of motion reliability goniometer / inclinometer / smartphone"
+      ],
+      "resultatFr": "Aucune étude de fiabilité d'un test de grand écart facial comme performance technique n'a été trouvée ; les résultats « split » étaient majoritairement hors sujet (chirurgie). Vus mais non lus : PMID 27646678, 35723587, 42197970.",
+      "evidenceFiles": [
+        "RECHERCHES.md"
+      ]
+    },
+    {
+      "id": "srch:ascent-field",
+      "kind": "RECHERCHE",
+      "verifiedAt": "2026-10-29",
+      "rows": [
+        "c5m-05"
+      ],
+      "verificationStatus": "VERIFIE",
+      "base": "PubMed (E-utilities esearch/esummary)",
+      "requetesFr": [
+        "(uphill OR hill) AND (time trial OR field test) AND (running OR walking) AND (reliab* OR reproducib* OR typical error)",
+        "\"vertical kilometer\" OR \"vertical kilometre\"",
+        "ski mountaineering AND test AND uphill",
+        "(stair OR stairs) AND climb* AND test AND reliab* AND (athletes OR healthy adults OR young)"
+      ],
+      "resultatFr": "Aucun test de terrain en montée (course, marche, ski) avec fiabilité test-retest publiée n'a été trouvé ; la requête escaliers n'a renvoyé que des populations cliniques ou hors sujet.",
+      "evidenceFiles": [
+        "RECHERCHES.md"
+      ]
+    },
+    {
+      "id": "srch:hrr-modalities",
+      "kind": "RECHERCHE",
+      "verifiedAt": "2026-10-29",
+      "rows": [
+        "c5m-08"
+      ],
+      "verificationStatus": "VERIFIE",
+      "base": "PubMed (E-utilities esearch/esummary)",
+      "requetesFr": [
+        "\"heart rate recovery\" AND (reliability OR reproducibility OR typical error) AND (athletes OR healthy OR trained)",
+        "\"heart rate recovery\" AND (posture OR supine OR standing) AND exercise",
+        "\"heart rate recovery\" AND (photoplethysmograph* OR chest strap OR wearable OR heart rate monitor) AND (validity OR agreement)"
+      ],
+      "resultatFr": "Sources de fiabilité trouvées pour la course sur tapis et le vélo ; aucune source ouverte pour natation, escalade, combat, hyrox ou marche lestée.",
+      "evidenceFiles": [
+        "RECHERCHES.md"
+      ]
+    }
+  ]
+}

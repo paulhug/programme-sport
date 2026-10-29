@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.first
 /** One authoritative read, with the same source-day/fine-point readers as metric drill-down. */
 internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey,
     from: LocalDate, through: LocalDate, resolution: HistoryResolution, zone: ZoneId,
-    progress: (Long) -> Unit = {}): HistoryRead = withContext(Dispatchers.Default) {
+    profile: HealthReadProfile? = null, progress: (Long) -> Unit = {}): HistoryRead = withContext(Dispatchers.Default) {
     val range = HealthMetricRange(from.atStartOfDay(zone).toInstant(), through.plusDays(1).atStartOfDay(zone).toInstant())
     val needsDays = HealthCatalog.spec(key.metric).nature == MetricNature.SAMPLES || key.metric in HealthIntervalTotals.metrics
     fun start(d: LocalDate) = when (resolution) {
@@ -35,7 +35,7 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
         var seen = 0L
         var sourceReads = emptyMap<String, HealthMetricAggregationRead>()
         val first = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone,
-            onSources = { sourceReads = it }) {
+            onSources = { sourceReads = it }, profile=profile) {
             progress(++seen)
         }
         if (first.retryRequired) return@withContext HistoryRead.Refused

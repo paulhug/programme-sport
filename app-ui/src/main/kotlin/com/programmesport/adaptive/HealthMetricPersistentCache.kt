@@ -74,10 +74,10 @@ internal object HealthMetricPersistentCache {
     /** Exact local months are independent after a daily append, provider revision or correction.
      * The caller also holds/checks a whole-window receipt, so no mixed snapshot is published. */
     suspend fun readOrBuild(data:HealthDataStore,metric:String,unit:String,range:HealthMetricRange,zone:ZoneId,
-        types:Set<String>,onInvalidated:()->Unit = {},
+        types:Set<String>,onInvalidated:()->Unit = {},profile:HealthReadProfile?=null,
         build:suspend (List<HealthMetricRange>)->List<Map<String,HealthMetricAggregationRead>>?):Map<String,HealthMetricAggregationRead>? {
         val prefix="2|$metric|$unit|${zone.id}|"
-        val stored=optional {withContext(Dispatchers.IO) {data.settingsSnapshot(names.toSet())}}.orEmpty()
+        val stored=profile.measure(HealthReadProfile.Phase.CACHE_READ) {optional {withContext(Dispatchers.IO) {data.settingsSnapshot(names.toSet())}}.orEmpty()}
         var saved:Saved?=null
         for(text in stored.values) {
             if(!text.startsWith(prefix))continue
@@ -86,7 +86,7 @@ internal object HealthMetricPersistentCache {
                 val plain=GZIPInputStream(Base64.getDecoder().decode(text.removePrefix(prefix)).inputStream()).use {
                     InputLimits.read(it,MAX_PLAIN)
                 }
-                try {Codec.json.decodeFromString<Saved>(plain.decodeToString(throwOnInvalidSequence=true))}
+                try {profile.measure(HealthReadProfile.Phase.CACHE_DECODE) {Codec.json.decodeFromString<Saved>(plain.decodeToString(throwOnInvalidSequence=true))}}
                 finally {plain.fill(0)}
             }?.takeIf {it.version==2 && it.rule==ruleVersion && it.metric==metric && it.unit==unit && it.zone==zone.id && it.months.size<=1201}
             if(saved!=null)break
@@ -97,7 +97,7 @@ internal object HealthMetricPersistentCache {
         val sources=linkedSetOf<String>()
         val owner=currentCoroutineContext()
         suspend fun stamp(part:HealthMetricRange)=withContext(Dispatchers.IO) {
-            data.streamingProjectionStamp(part.from,part.until,types,scopedCorrections=true) {owner.ensureActive()}
+            profile.measure(HealthReadProfile.Phase.STAMP) {data.streamingProjectionStamp(part.from,part.until,types,scopedCorrections=true) {owner.ensureActive()}}
         }
         data class Part(val month:String,val range:HealthMetricRange,val receipt:String,
             val old:Month?,var reads:Map<String,HealthMetricAggregationRead>?)
@@ -125,7 +125,7 @@ internal object HealthMetricPersistentCache {
             var end=next+1
             while(end<parts.size && end-next<12 && parts[end].reads==null)end++
             val missing=parts.subList(next,end)
-            var rebuilt=build(missing.map {it.range})
+            var rebuilt=profile.measure(HealthReadProfile.Phase.CACHE_BUILD) {build(missing.map {it.range})}
             // Many producers can exceed the compact accumulator budget of a batch.
             // Keep the former one-month capability rather than rejecting that archive.
             if(rebuilt==null && missing.size>1) {
@@ -172,7 +172,7 @@ internal object HealthMetricPersistentCache {
             val excluded=counts.filterKeys {it.sourceKey==source}.map {(series,c)->HealthSeriesExclusions(series,c.first,c.second)}
             HealthMetricAggregationRead(days.sortedBy {it.day},false,HealthExclusionCounts(excluded,true),names)
         }
-        if(changed)write(data,Saved(rule=ruleVersion,metric=metric,unit=unit,zone=zone.id,months=frames))
+        if(changed)profile.measure(HealthReadProfile.Phase.CACHE_SAVE) {write(data,Saved(rule=ruleVersion,metric=metric,unit=unit,zone=zone.id,months=frames))}
         return result
     }
 

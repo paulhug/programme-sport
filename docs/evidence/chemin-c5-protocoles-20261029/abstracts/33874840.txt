@@ -1,0 +1,33 @@
+1. Res Sports Med. 2022 Sep-Oct;30(5):554-565. doi:
+10.1080/15438627.2021.1917405.  Epub 2021 Apr 19.
+
+A novel treadmill protocol for uphill running assessment: the incline 
+incremental running test (IIRT).
+
+De Lucas RD(1), Karam De Mattos B(1), Tremel ADC(1), Pianezzer L(1), De Souza 
+KM(1), Guglielmo LGA(1), Denadai BS(1).
+
+Author information:
+(1)Physical Effort Laboratory, Sports Centre, Federal University of Santa 
+Catarina (UFSC), Florianópolis, Brazil.
+
+This study aimed to compare the maximal and submaximal aerobic parameters 
+between two incremental running tests, one being horizontal and the other an 
+incline-based test, namely the incline incremental running test (IIRT). Twenty 
+endurance-trained trail runners completed two incremental treadmill tests, until 
+exhaustion. The first test was performed using an incline of 1%, with speed 
+increments. Then, the IIRT was performed with the speed set at 50% of the peak 
+speed obtained during the previous test, and the incline was incremented. 
+Cardiorespiratory measurements and blood lactate concentration ([La]) were 
+assessed. The mean peak workload from the horizontal test was 17.6 ± 1.4 km.h-1 
+and peak workload from IIRT was 17.3 ± 1.3% of incline. The VO2peak and [La]peak 
+were not significantly different between the protocols. However, the HRpeak was 
+significantly lower at IIRT. In conclusion, most of the maximal and submaximal 
+aerobic indices showed no differences between the incremental tests analysed. 
+The exceptions were the HRpeak and HR at the lactate turnpoints, that were 
+lower, and the peak O2 pulse that was greater for the IIRT. Taken together, 
+these data support the validity of the IIRT as a specific test for the 
+physiological assessment of runners involved with uphill performances.
+
+DOI: 10.1080/15438627.2021.1917405
+PMID: 33874840 [Indexed for MEDLINE]

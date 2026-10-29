@@ -1,0 +1,2 @@
+{"sources": 37, "articles": 34, "recherches": 3, "articlesRattaches": 29, "protocols": 33, "gaps": 18, "anchors": 66, "gapCounts": {"résolue": 0, "réduite": 8, "bloquante": 10}, "statusCounts": {"ABSENCE_DE_PREUVE": 5, "PROPOSITION_NON_VERIFIEE": 1, "PROTOCOLE_ETUDIE": 17, "PROTOCOLE_REPRODUCTIBLE": 10}}
+0 erreur(s) ; 37 entrées de registre = 34 articles + 3 journaux de recherche ; 33 fiches ; 18 lacunes (0 résolue, 8 réduites, 10 bloquantes) ; 66 ancres de quantités

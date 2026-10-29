@@ -1,0 +1,51 @@
+1. J Sports Med Phys Fitness. 2026 May;66(5):614-623. doi: 
+10.23736/S0022-4707.25.17316-7. Epub 2026 Feb 16.
+
+Reliability of a trail running submaximal treadmill test and its relationship 
+with flat surface running economy.
+
+DE Waal SJ(1)(2)(3), Jacobs SD(4), Lamberts RP(5).
+
+Author information:
+(1)Division of Movement Science and Exercise Therapy (MSET), Department of 
+Exercise, Sport and Lifestyle Medicine, Faculty of Medicine and Health Sciences, 
+Stellenbosch University, Stellenbosch, South Africa - sdewaal@glos.ac.uk.
+(2)Division of Sport Science, Department of Exercise, Sport and Lifestyle 
+Medicine, Faculty of Medicine and Health Sciences, Stellenbosch University, 
+Stellenbosch, South Africa - sdewaal@glos.ac.uk.
+(3)Community of Sport and Exercise, School of Education and Science, University 
+of Gloucestershire, Gloucestershire, UK - sdewaal@glos.ac.uk.
+(4)Division of Sport Science, Department of Exercise, Sport and Lifestyle 
+Medicine, Faculty of Medicine and Health Sciences, Stellenbosch University, 
+Stellenbosch, South Africa.
+(5)Department of Human Movement Sciences, University Medical Center Groningen, 
+University of Groningen, Groningen, the Netherlands.
+
+BACKGROUND: Cost of exercise increases as a function of incline up to +15% and 
+directly proportional to slope above +15%. Trail running racing consist of 
+significant uphill locomotion at submaximal intensities, but the reliability of 
+submaximal uphill treadmill running tests has not yet been established in 
+ultra-trail runners.
+METHODS: Twenty-three male ultra-trail runners (maximal oxygen consumption 
+(V̇O<inf>2max</inf>) 59.7±6.5 ml∙min-1∙kg-1) completed two uphill and one flat 
+Submaximal Treadmill Running Test (STRT) separated by 7 days each. Uphill STRT 
+test-retest reliability was measured via intraclass correlation coefficient 
+(ICC), typical error of measurement (TEM), and typical error percentage (TEM%) 
+for V̇O<inf>2</inf>, heart rate (HR), respiratory exchange ratio (RER), running 
+economy (RE), and rating of perceived exertion (RPE). Relationships between 
+uphill and flat STRT were determined via Pearson correlations.
+RESULTS: Highest reliability and lowest TEM% were found in HR (ICC: 0.86-0.94; 
+TEM%: 1.9-3.6%), while reliability in V̇O<inf>2</inf> (ICC: 0.57-0.89; TEM%: 
+2.7-5.4%), RE (ICC: 0.57-0.89; TEM%: 2.7-5.4%), and RER (ICC: 0.67-0.86; TEM%: 
+1.8-2.6%) had greater variation between the five stages of the uphill STRT. RPE 
+was least reliable (ICC: 0.57-0.70; TEM%: 9.6-13.3%). Moderate to strong 
+correlations between the uphill and flat STRT HR were observed (r=0.69-0.89), 
+with weaker correlations between flat and 5-10% uphill RE (r=0.45-0.81), and no 
+relationship between flat and +25% RE.
+CONCLUSIONS: The uphill STRT has good overall reliability, showing potential as 
+a training monitoring tool. However, flat and steep uphill (+25%) RE were not 
+correlated indicating the need for uphill testing amongst trail running 
+populations.
+
+DOI: 10.23736/S0022-4707.25.17316-7
+PMID: 41697200 [Indexed for MEDLINE]

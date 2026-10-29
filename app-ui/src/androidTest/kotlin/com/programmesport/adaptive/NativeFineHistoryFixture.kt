@@ -12,6 +12,10 @@ internal object NativeFineHistoryFixture {
     fun run(app:SportApplication)=runBlocking {
         val file=java.io.File(app.filesDir,"native-health-fine-metrics.json")
         val metrics=org.json.JSONObject().put("synthetic",true).put("complete",false)
+        val profileFile=java.io.File(app.filesDir,"native-health-read-profile.json")
+        val profiles=org.json.JSONObject().put("schema",1).put("synthetic",true).put("complete",false)
+        val readings=org.json.JSONObject()
+        profiles.put("readings",readings)
         file.writeText(metrics.toString())
         fun now()=android.os.SystemClock.elapsedRealtimeNanos()
         val zone=ZoneId.of("Europe/Paris")
@@ -47,15 +51,18 @@ internal object NativeFineHistoryFixture {
             }
             data.confirm(run.id,true)
             metrics.put("ingestAndConfirmMs",(now()-ingest)/1_000_000)
+            profiles.put("queryPlans",org.json.JSONObject(HealthReadPlans.collect(data,from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()).toString()))
             val selected=SeriesKey("heart_rate","bpm",HealthMetricExplorer.sourceKey(record(0)))
             suspend fun read(name:String,start:LocalDate,end:LocalDate,resolution:HistoryResolution,expected:Long):HistoryRead.Ready {
+                val profile=HealthReadProfile()
                 val began=now();var firstProgress:Long?=null
-                val result=readHealthHistory2027(data,selected,start,end,resolution,zone) {if(firstProgress==null)firstProgress=(now()-began)/1_000_000} as HistoryRead.Ready
+                val result=readHealthHistory2027(data,selected,start,end,resolution,zone,profile) {if(firstProgress==null)firstProgress=(now()-began)/1_000_000} as HistoryRead.Ready
                 val duration=(now()-began)/1_000_000
                 assertEquals(expected,result.buckets.sumOf {it.count})
                 assertEquals(2,result.buckets.map {it.series.sourceKey}.distinct().size)
                 metrics.put(name+"Ms",duration).put(name+"FirstUsefulMs",duration)
                     .put(name+"FirstIndexProgressMs",firstProgress ?: org.json.JSONObject.NULL)
+                readings.put(name,org.json.JSONObject().also {obj->profile.snapshot().forEach {(phase,v)->obj.put(phase,org.json.JSONObject().put("count",v.count).put("nanos",v.nanos))}})
                 return result
             }
             val expected=days*600L
@@ -89,6 +96,7 @@ internal object NativeFineHistoryFixture {
                 .put("dailyAppendRecords",2).put("dailyAppendFinePoints",600).put("personalExcludedPoints",1)
                 .put("pssKbNotPeak",InferenceProcessProbes.memoryInfo()?.totalPss ?: org.json.JSONObject.NULL)
         } finally { HealthDataFiles.open(app).clear(true) }
+        profiles.put("complete",true);profileFile.writeText(profiles.toString(2))
         metrics.put("complete",true)
         file.writeText(metrics.toString(2))
     }

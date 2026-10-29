@@ -102,3 +102,42 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+# Separate opt-in counter receipt: never relax the existing fine-history whitelist.
+READ_PHASES = {'STAMP','OVERLAP_READ','PAGE_METADATA','PAGE_BYTES','PAGE_HASH','PAGE_DECODE',
+               'PAGE_HIT','PAGE_MISS','DECODED_BYTES','RECORD_FOLD','POINTS','CACHE_READ','CACHE_DECODE','CACHE_BUILD','CACHE_SAVE'}
+READ_NAMES = {'coldYear','warmMonth','reopenYears','reopenNarrowYear','reopenDay','afterAppendYears','afterCorrectionYears'}
+
+def validate_read_profile(data):
+    import re
+    if set(data) != {'schema','synthetic','complete','queryPlans','readings'} or data['schema'] != 1 or data['synthetic'] is not True or data['complete'] is not True:
+        raise ValueError('Invalid read profile envelope')
+    if set(data['readings']) != READ_NAMES:
+        raise ValueError('Incomplete profile readings')
+    for phases in data['readings'].values():
+        if set(phases) != READ_PHASES: raise ValueError('Unexpected profile phase')
+        for row in phases.values():
+            if set(row) != {'count','nanos'} or any(type(v) is not int or not 0 <= v < 2**62 for v in row.values()):
+                raise ValueError('Invalid counter')
+    plans=data['queryPlans']
+    if set(plans) != {'sqliteVersion','cipherVersion','plans'} or set(plans['plans']) != {'overlap','stamp','chunks'}:
+        raise ValueError('Invalid plan fields')
+    for name in ('sqliteVersion','cipherVersion'):
+        value=plans[name]
+        if value is not None and (not isinstance(value,str) or not re.fullmatch(r'[0-9][A-Za-z0-9. _-]{0,99}',value)):
+            raise ValueError('Invalid database version')
+    for rows in plans['plans'].values():
+        if not isinstance(rows,list) or not 1 <= len(rows) <= 16: raise ValueError('Invalid plan size')
+        for row in rows:
+            if not isinstance(row,str) or not re.fullmatch(r'[A-Za-z0-9_ ()?=<>.,:+-]{1,300}',row):
+                raise ValueError('Invalid plan detail')
+    return data
+
+def collect_read_profile(call, output):
+    try:
+        raw=call('shell','run-as','com.programmesport.adaptive.debug','cat','files/native-health-read-profile.json',check=False,timeout=15)
+        if not raw.strip():return
+        data=validate_read_profile(json.loads(raw))
+        (output/'read-profile.json').write_text(json.dumps(data,indent=2)+'\n')
+    except Exception:
+        (output/'read-profile-unavailable.json').write_text('{"complete":false,"validated_profile_available":false}\n')

@@ -110,13 +110,13 @@ private fun metricRecordTypes(metric: String): Set<String> = when (metric) {
 internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: String, unit: String,
     sourceKey: String, range: HealthMetricRange, zone: ZoneId,
     onSources: ((Map<String, HealthMetricAggregationRead>) -> Unit)? = null,
-    progress: (LocalDate) -> Unit = {}): HealthMetricAggregationRead = withContext(Dispatchers.Default) {
+    profile:HealthReadProfile?=null, progress: (LocalDate) -> Unit = {}): HealthMetricAggregationRead = withContext(Dispatchers.Default) {
     if (Duration.between(range.from, range.until) > Duration.ofDays(36600))
         return@withContext HealthMetricAggregationRead(emptyList(), true)
     val types = metricRecordTypes(metric)
     val readingContext = currentCoroutineContext()
     suspend fun stamp() = withContext(Dispatchers.IO) {
-        data.streamingProjectionStamp(range.from, range.until, types) { readingContext.ensureActive() }
+        profile.measure(HealthReadProfile.Phase.STAMP) {data.streamingProjectionStamp(range.from, range.until, types) { readingContext.ensureActive() }}
     }
     val receipt = stamp() ?: return@withContext HealthMetricAggregationRead(emptyList(), true, retryRequired = true)
     // One bounded entry owns every source calculated by this pass. Source switches must
@@ -134,10 +134,10 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     // Reuse month projections during year -> month navigation too. Fine day windows
     // remain direct. A single bounded session can reuse source pages spanning months.
     var invalidated = false
-    val fineSession = data.fineReadSession()
+    val fineSession = data.fineReadSession(profile)
     val retained = try {
         if (metric !in HealthIntervalTotals.metrics && Duration.between(range.from,range.until) > Duration.ofHours(25)) {
-            HealthMetricPersistentCache.readOrBuild(data,metric,unit,range,zone,types,onInvalidated={invalidated=true}) { part ->
+            HealthMetricPersistentCache.readOrBuild(data,metric,unit,range,zone,types,onInvalidated={invalidated=true},profile=profile) { part ->
                 foldHealthMetricSources(data,metric,unit,sourceKey,part,zone,types,fineSession,progress)
             }
         } else foldHealthMetricSources(data,metric,unit,sourceKey,listOf(range),zone,types,fineSession,progress)?.single()
@@ -281,6 +281,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
                 sourceLabel = sourceLabel, sourceKey = sourceIdentity) ?: return@visitPoints
             consider(seen, seenCorrections, value, value.metric in HealthIntervalTotals.metrics)
         }
+        fineSession.profile?.add(HealthReadProfile.Phase.POINTS,count=walked.toLong())
     }
     suspend fun stream(): Boolean {
         if (occupied != null && occupied.isEmpty()) return true
@@ -294,7 +295,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             check(++batches <= 5_000_000) { "HEALTH_AGGREGATION_READ_LIMIT" }
             val page = try {
                 withContext(Dispatchers.IO) {
-                    data.overlappingRecords(range.from, range.until, types, cursorPage, cursorItem, limit, fineSession)
+                    fineSession.profile.measure(HealthReadProfile.Phase.OVERLAP_READ) {data.overlappingRecords(range.from, range.until, types, cursorPage, cursorItem, limit, fineSession)}
                 }
             } catch (c: CancellationException) { throw c }
             catch (t: Throwable) {
@@ -310,7 +311,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             for (record in page.records) {
                 ensureActive()
                 if (record.navigationIssue != null || !HealthTimeAudit.inspect(record.raw).coherent) return false
-                fold(record)
+                fineSession.profile.measure(HealthReadProfile.Phase.RECORD_FOLD) {fold(record)}
             }
         }
         for ((key, accumulator) in accumulators) {

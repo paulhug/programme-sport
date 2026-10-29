@@ -131,7 +131,57 @@ def integration_runtime(root, context):
             'protected_changes': unexpected,
             'policy': 'C0 runtime neutral against receiving HEAD; only the exact reviewed backup delta is allowed.'}
 
+HEALTH_CONTEXT = REPORT_DIR / 'HEALTH-PERFORMANCE-C5-CONTEXT.json'
+HEALTH_BASELINE = '7e16754f53dbec0553b657b971c4ae4d49272d9e'
+C5_PROTOCOL_SOURCE = '2bfdcee8a0522ccd9ccb3bf8516f326178372eaa'
+HEALTH_FILES = {
+    'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt',
+    'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthFineReadSession.kt',
+    'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthReadProfile.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt',
+    'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFineHistoryFixture.kt',
+    'tools/native-durability/shared/HealthReadPlans.kt',
+    'tools/native-durability/phase_costs.py', 'tools/native-durability/test_phases.py',
+    'tools/native-durability/ui_platform.py',
+    'tools/le_chemin_c0/test_functional_reception.py',
+}
+
+def health_runtime_protection(root, historical):
+    context=json.loads((root/HEALTH_CONTEXT).read_text())
+    require(context['receiving_baseline_sha']==HEALTH_BASELINE and historical==ANDROID_BASELINE,
+            'Unreviewed health receiving baseline')
+    require(context['runtime_enabled'] is False and context['dispatch_enabled'] is False and context['C2']=='CLOSED',
+            'Health performance cannot activate Le Chemin')
+    require(git(root,'merge-base',HEALTH_BASELINE,'HEAD')==HEALTH_BASELINE,'Health receiving baseline not preserved')
+    for old in (INTEGRATION_CONTEXT,C1_CONTEXT,C5_CONTEXT,FUNCTIONAL_CONTEXT):
+        require((root/old).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',HEALTH_BASELINE+':'+str(old)]),
+                'Historical receipt changed: '+str(old))
+    reviewed=context['reviewed_files_sha256']
+    require(set(reviewed)==HEALTH_FILES,'Unreviewed health file inventory')
+    for p,h in reviewed.items():require((root/p).is_file() and digest(root/p)==h,'Health fingerprint mismatch: '+p)
+    prior=json.loads((root/FUNCTIONAL_CONTEXT).read_text())
+    for p,h in prior['reviewed_files_sha256'].items():
+        if p not in reviewed:require(digest(root/p)==h,'Functional fingerprint mismatch: '+p)
+        else:require(hashlib.sha256(subprocess.check_output(['git','-C',str(root),'show',HEALTH_BASELINE+':'+p])).hexdigest()==h,'Prior functional source changed')
+    received=context['c5_protocol_files_sha256']
+    require(context['c5_protocol_source_sha']==C5_PROTOCOL_SOURCE and context['c5_status']=='CANDIDATE_NON_QUALIFIEE','Unreviewed C5 protocol source/status')
+    expected=set(git(root,'diff','--name-only',C5_SOURCE,C5_PROTOCOL_SOURCE).splitlines())
+    require(set(received)==expected and len(expected)==58,'Unexpected C5 protocol inventory')
+    for p,h in received.items():
+        source=subprocess.check_output(['git','-C',str(root),'show',C5_PROTOCOL_SOURCE+':'+p])
+        require((root/p).read_bytes()==source and digest(root/p)==h,'C5 protocol fingerprint mismatch: '+p)
+    allowed=set(reviewed)|set(received)|{str(HEALTH_CONTEXT),'docs/le-chemin/c0/COVERAGE.json','tools/le_chemin_c0/report.py','HANDOFF.md'}
+    changed=set(git(root,'diff','--name-only',HEALTH_BASELINE).splitlines())|set(git(root,'ls-files','--others','--exclude-standard').splitlines())
+    unexpected=sorted(p for p in changed if p not in allowed and not p.startswith('docs/evidence/health-performance-c5-20261029/'))
+    require(not unexpected,'Protected Android/runtime or existing file changed: '+', '.join(unexpected))
+    return {'baseline_sha':HEALTH_BASELINE,'historical_baseline_sha':historical,'protected_changes':unexpected,
+            'health_performance':context,'policy':'Exact reviewed health delta and 58 candidate C5 additions only; no C0/C1/C5 activation.'}
+
 def runtime_protection(root, historical):
+    if (root/HEALTH_CONTEXT).is_file():return health_runtime_protection(root,historical)
     path = root / INTEGRATION_CONTEXT
     if not path.is_file():
         return unchanged_runtime(root, historical)
@@ -463,6 +513,7 @@ def coverage(data, root=ROOT):
     if (root/C1_CONTEXT).is_file(): paths.add(str(C1_CONTEXT))
     if (root/C5_CONTEXT).is_file(): paths.add(str(C5_CONTEXT))
     if (root/FUNCTIONAL_CONTEXT).is_file(): paths.add(str(FUNCTIONAL_CONTEXT))
+    if (root/HEALTH_CONTEXT).is_file(): paths.add(str(HEALTH_CONTEXT))
     paths.update(str(PROPOSAL/name) for name in sorted(p.name for p in (root/PROPOSAL).glob('*.json')))
     for solver in registry['solvers']:
         paths.add(solver['owner']['path']);paths.update(solver['qualification_test_paths'])
