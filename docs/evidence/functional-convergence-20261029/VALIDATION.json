@@ -1,0 +1,149 @@
+{
+  "baseline_sha": "95cfb4d37dc90b779d91297971fcefbfca2d8d2e",
+  "code_checkpoint_sha": "45c9dee648bf89d3fb71b26353718d7caf405830",
+  "receipt_head": "Commit containing this receipt, published on PR #209; code is pinned separately above.",
+  "production_changes": 2,
+  "runtime_files": 1371,
+  "runtime_files_identical_to_baseline": 1369,
+  "native": {
+    "unique_validated_paths": 5,
+    "actual_invocations": 7,
+    "passed_invocations": 5,
+    "initial_fixture_failures": 2,
+    "ignored": 0,
+    "all_five_on_one_sha": false,
+    "receipts": [
+      {
+        "path": "native-42131640/native-week-p4/results.json",
+        "source_sha": "421316409bb287369fdb38256b2980ebf08e2496",
+        "run_id": 40872780220,
+        "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+        "status": "passed",
+        "seconds": 209.548389035,
+        "application_apk_sha256": "55a7cf78a1a23d50b1902264097afc875871bfb7f4ac4d1614f7027d9947d682",
+        "test_apk_sha256": "090a8e788b6d9fb2ed22aa7a5d2107b970276bedcd6dd14c19b371c70a3d3f47",
+        "receipt_sha256": "dd2c996c5985ac2ffcd1594f6ce6ff36c8bd9d8e6d41702911283d698d3cf096"
+      },
+      {
+        "path": "native-42131640/native-week-context/results.json",
+        "source_sha": "421316409bb287369fdb38256b2980ebf08e2496",
+        "run_id": 40872780220,
+        "test": "copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+        "status": "passed",
+        "seconds": 87.606390053,
+        "application_apk_sha256": "55a7cf78a1a23d50b1902264097afc875871bfb7f4ac4d1614f7027d9947d682",
+        "test_apk_sha256": "090a8e788b6d9fb2ed22aa7a5d2107b970276bedcd6dd14c19b371c70a3d3f47",
+        "receipt_sha256": "1ead0551cbe012a4738b8e46beba0c36d2d8d6c95e58a6fcd878fea9f4f5a19f"
+      },
+      {
+        "path": "native-42131640/native-journal-correction/results.json",
+        "source_sha": "421316409bb287369fdb38256b2980ebf08e2496",
+        "run_id": 40872780220,
+        "test": "journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity",
+        "status": "passed",
+        "seconds": 19.616510346,
+        "application_apk_sha256": "55a7cf78a1a23d50b1902264097afc875871bfb7f4ac4d1614f7027d9947d682",
+        "test_apk_sha256": "090a8e788b6d9fb2ed22aa7a5d2107b970276bedcd6dd14c19b371c70a3d3f47",
+        "receipt_sha256": "84ca78360abc034650c8739350dfcf400465e508eb4fc1e45df4d0ef063b07fb"
+      },
+      {
+        "path": "native-45c9dee6/native-dense-health/results.json",
+        "source_sha": "45c9dee648bf89d3fb71b26353718d7caf405830",
+        "run_id": 40878463347,
+        "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+        "status": "passed",
+        "seconds": 244.835659983,
+        "application_apk_sha256": "5c17f94a9c4bd46c9f2a4222c0d7c58c9bddcd27adcee0d617d9b24ab965171e",
+        "test_apk_sha256": "4ec51da05896642026feaf5796c5f0b0651a94177238b011d95f61a3037348f5",
+        "receipt_sha256": "b11641e09de6c47db84a0e23cec3a5fac5115198562245e1c772985693a47f1d"
+      },
+      {
+        "path": "native-45c9dee6/native-health-return/results.json",
+        "source_sha": "45c9dee648bf89d3fb71b26353718d7caf405830",
+        "run_id": 40878463347,
+        "test": "healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog",
+        "status": "passed",
+        "seconds": 47.296877234,
+        "application_apk_sha256": "5c17f94a9c4bd46c9f2a4222c0d7c58c9bddcd27adcee0d617d9b24ab965171e",
+        "test_apk_sha256": "4ec51da05896642026feaf5796c5f0b0651a94177238b011d95f61a3037348f5",
+        "receipt_sha256": "aafae5b008f0e73b557cb968d979a533211038190d1d9b0820921ee6bf53fe11"
+      }
+    ],
+    "failed_receipts_retained": "native-42131640",
+    "production_sources_identical_between_native_runs": true,
+    "reused_inputs": "REUSED-NATIVE-INPUTS.json"
+  },
+  "host_validation": "VALIDATION-HOST.json",
+  "host_source_map": "HOST-TEST-SOURCE-MAP.json",
+  "native_dense_metrics": {
+    "synthetic": true,
+    "complete": true,
+    "openKeyAuthSchemaMs": 2434,
+    "ingestAndConfirmMs": 184320,
+    "coldYearMs": 34841,
+    "coldYearFirstUsefulMs": 34841,
+    "coldYearFirstIndexProgressMs": 406,
+    "warmMonthMs": 19,
+    "warmMonthFirstUsefulMs": 19,
+    "warmMonthFirstIndexProgressMs": null,
+    "reopenYearsMs": 2759,
+    "reopenYearsFirstUsefulMs": 2759,
+    "reopenYearsFirstIndexProgressMs": null,
+    "reopenNarrowYearMs": 890,
+    "reopenNarrowYearFirstUsefulMs": 890,
+    "reopenNarrowYearFirstIndexProgressMs": null,
+    "reopenDayMs": 25,
+    "reopenDayFirstUsefulMs": 25,
+    "reopenDayFirstIndexProgressMs": 3,
+    "afterAppendYearsMs": 2827,
+    "afterAppendYearsFirstUsefulMs": 2827,
+    "afterAppendYearsFirstIndexProgressMs": 2338,
+    "afterCorrectionYearsMs": 3604,
+    "afterCorrectionYearsFirstUsefulMs": 3604,
+    "afterCorrectionYearsFirstIndexProgressMs": 2193,
+    "records": 3652,
+    "finePoints": 1095600,
+    "sources": 2,
+    "originalExact": true,
+    "dailyAppendRecords": 2,
+    "dailyAppendFinePoints": 600,
+    "personalExcludedPoints": 1,
+    "pssKbNotPeak": 170786
+  },
+  "artifacts": [
+    {
+      "run": 40872780220,
+      "artifact": 12898641818,
+      "sha256": "0d229aaf57494bfa35598ee6d3663b9e3a69281289c1f376f119f0cf2e265458"
+    },
+    {
+      "run": 40878463347,
+      "artifact": 12900882092,
+      "sha256": "b63a621437a8abb231716456b2a00cc9b63eb17448c951c8e4b0c3d0fe462b35"
+    }
+  ],
+  "limits": {
+    "PHANTOM_02": "OPEN_NOT_REPRODUCED",
+    "SEC_O2": "UNCHANGED",
+    "initial_dense_health_cost": "OPEN_MEASURED_34841_MS_NATIVE_FIRST_AGGREGATION",
+    "Galaxy": "NOT_TESTED",
+    "physical_TalkBack": "NOT_TESTED",
+    "official_Samsung": "NOT_TESTED",
+    "real_Gemma_weights": "NOT_TESTED",
+    "global_archive_transaction": "NOT_CLAIMED",
+    "apk_user_publication": false
+  },
+  "chemin": {
+    "C0": "DOCUMENTARY",
+    "C1": "CANDIDAT_NON_APPROUVE",
+    "C5": "CANDIDATE_NON_QUALIFIEE",
+    "M4": "47_PROPOSED",
+    "M6": "FIVE_PROXY",
+    "runtime_enabled": false,
+    "dispatch_enabled": false,
+    "adapters": "NOT_IMPLEMENTED",
+    "C2": "CLOSED",
+    "pr237_received": false,
+    "pr238_received": false
+  }
+}

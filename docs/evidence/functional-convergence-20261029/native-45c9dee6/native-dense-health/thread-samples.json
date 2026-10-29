@@ -1,0 +1,637 @@
+{
+  "samples": [
+    {
+      "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+      "last_phase": "FIXTURE_READY",
+      "elapsed_ms": 30543,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "kotlinx.serialization.json.internal.StreamingJsonEncoder.encodeSerializableValue",
+              "line": 0
+            },
+            {
+              "method": "kotlinx.serialization.json.JsonElementSerializer.serialize",
+              "line": 43
+            },
+            {
+              "method": "kotlinx.serialization.json.JsonElementSerializer.serialize",
+              "line": 27
+            },
+            {
+              "method": "kotlinx.serialization.json.internal.StreamingJsonEncoder.encodeSerializableValue",
+              "line": 259
+            },
+            {
+              "method": "kotlinx.serialization.encoding.AbstractEncoder.encodeSerializableElement",
+              "line": 80
+            },
+            {
+              "method": "kotlinx.serialization.internal.CollectionLikeSerializer.serialize",
+              "line": 69
+            },
+            {
+              "method": "kotlinx.serialization.json.JsonArraySerializer.serialize",
+              "line": 184
+            },
+            {
+              "method": "kotlinx.serialization.json.JsonArraySerializer.serialize",
+              "line": 172
+            },
+            {
+              "method": "kotlinx.serialization.json.internal.StreamingJsonEncoder.encodeSerializableValue",
+              "line": 259
+            },
+            {
+              "method": "kotlinx.serialization.json.JsonElementSerializer.serialize",
+              "line": 44
+            },
+            {
+              "method": "kotlinx.serialization.json.JsonElementSerializer.serialize",
+              "line": 27
+            },
+            {
+              "method": "kotlinx.serialization.json.internal.StreamingJsonEncoder.encodeSerializableValue",
+              "line": 259
+            },
+            {
+              "method": "kotlinx.serialization.encoding.AbstractEncoder.encodeSerializableElement",
+              "line": 80
+            },
+            {
+              "method": "kotlinx.serialization.internal.MapLikeSerializer.serialize",
+              "line": 123
+            },
+            {
+              "method": "kotlinx.serialization.json.JsonObjectSerializer.serialize",
+              "line": 159
+            },
+            {
+              "method": "kotlinx.serialization.json.JsonObjectSerializer.serialize",
+              "line": 147
+            },
+            {
+              "method": "kotlinx.serialization.json.internal.StreamingJsonEncoder.encodeSerializableValue",
+              "line": 259
+            },
+            {
+              "method": "kotlinx.serialization.encoding.AbstractEncoder.encodeSerializableElement",
+              "line": 80
+            },
+            {
+              "method": "com.programmesport.healtharchive.RawHealthRecord.write$Self$ProgrammeSport_domain_model",
+              "line": 32
+            },
+            {
+              "method": "com.programmesport.healtharchive.RawHealthRecord$$serializer.serialize",
+              "line": 32
+            },
+            {
+              "method": "com.programmesport.healtharchive.RawHealthRecord$$serializer.serialize",
+              "line": 32
+            },
+            {
+              "method": "kotlinx.serialization.json.internal.StreamingJsonEncoder.encodeSerializableValue",
+              "line": 259
+            },
+            {
+              "method": "kotlinx.serialization.encoding.AbstractEncoder.encodeSerializableElement",
+              "line": 80
+            },
+            {
+              "method": "kotlinx.serialization.internal.CollectionLikeSerializer.serialize",
+              "line": 69
+            },
+            {
+              "method": "kotlinx.serialization.json.internal.StreamingJsonEncoder.encodeSerializableValue",
+              "line": 259
+            },
+            {
+              "method": "kotlinx.serialization.encoding.AbstractEncoder.encodeSerializableElement",
+              "line": 80
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveBatch.write$Self$ProgrammeSport_domain_model",
+              "line": 58
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveBatch$$serializer.serialize",
+              "line": 58
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveBatch$$serializer.serialize",
+              "line": 58
+            },
+            {
+              "method": "kotlinx.serialization.json.internal.StreamingJsonEncoder.encodeSerializableValue",
+              "line": 259
+            },
+            {
+              "method": "kotlinx.serialization.json.internal.JsonStreamsKt.encodeByWriter",
+              "line": 99
+            },
+            {
+              "method": "kotlinx.serialization.json.Json.encodeToString",
+              "line": 125
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveCodec.encode",
+              "line": 82
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.append$lambda$0",
+              "line": 287
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore$$ExternalSyntheticLambda29.invoke",
+              "line": 0
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.tx",
+              "line": 127
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.tx$default",
+              "line": 125
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.append",
+              "line": 278
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.append$default",
+              "line": 275
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFineHistoryFixture$run$1.invokeSuspend",
+              "line": 45
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.os.MessageQueue.nativePollOnce",
+              "line": -2
+            },
+            {
+              "method": "android.os.MessageQueue.next",
+              "line": 335
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 162
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+      "last_phase": "FIXTURE_READY",
+      "elapsed_ms": 90628,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "java.lang.Object.identityHashCode",
+              "line": 134
+            },
+            {
+              "method": "java.lang.Object.hashCode",
+              "line": 122
+            },
+            {
+              "method": "java.lang.Enum.hashCode",
+              "line": 175
+            },
+            {
+              "method": "java.util.HashMap.hash",
+              "line": 336
+            },
+            {
+              "method": "java.util.HashMap.getNode",
+              "line": 566
+            },
+            {
+              "method": "java.util.HashMap.get",
+              "line": 554
+            },
+            {
+              "method": "java.time.format.DateTimeParseContext.getParsed",
+              "line": 348
+            },
+            {
+              "method": "java.time.format.DateTimeFormatterBuilder$InstantPrinterParser.parse",
+              "line": 3585
+            },
+            {
+              "method": "java.time.format.DateTimeFormatterBuilder$CompositePrinterParser.parse",
+              "line": 2466
+            },
+            {
+              "method": "java.time.format.DateTimeFormatter.parseUnresolved0",
+              "line": 2111
+            },
+            {
+              "method": "java.time.format.DateTimeFormatter.parseResolved0",
+              "line": 2040
+            },
+            {
+              "method": "java.time.format.DateTimeFormatter.parse",
+              "line": 1952
+            },
+            {
+              "method": "java.time.Instant.parse",
+              "line": 390
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveLimits.record",
+              "line": 95
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveLimits.batch",
+              "line": 116
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveCodec.encode",
+              "line": 13
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.append$lambda$0",
+              "line": 287
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore$$ExternalSyntheticLambda29.invoke",
+              "line": 0
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.tx",
+              "line": 127
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.tx$default",
+              "line": 125
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.append",
+              "line": 278
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.append$default",
+              "line": 275
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFineHistoryFixture$run$1.invokeSuspend",
+              "line": 45
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+              "line": 263
+            },
+            {
+              "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+              "line": 94
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+              "line": 70
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+              "line": 1
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+              "line": 48
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+              "line": 1
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFineHistoryFixture.run",
+              "line": 12
+            },
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeCipherMillionFinePointsRevisitAndReopenExactly",
+              "line": 542
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+              "line": 80
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+              "line": 61
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.os.MessageQueue.nativePollOnce",
+              "line": -2
+            },
+            {
+              "method": "android.os.MessageQueue.next",
+              "line": 335
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 162
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+      "last_phase": "FIXTURE_READY",
+      "elapsed_ms": 180781,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "com.android.org.conscrypt.NativeCrypto.EVP_DigestUpdate",
+              "line": -2
+            },
+            {
+              "method": "com.android.org.conscrypt.OpenSSLMessageDigestJDK.engineUpdate",
+              "line": 103
+            },
+            {
+              "method": "java.security.MessageDigest$Delegate.engineUpdate",
+              "line": 668
+            },
+            {
+              "method": "java.security.MessageDigest.update",
+              "line": 395
+            },
+            {
+              "method": "java.security.MessageDigest.digest",
+              "line": 470
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveCodec.sha256$data_local",
+              "line": 73
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.pageBytes",
+              "line": 358
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.page",
+              "line": 350
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.page$default",
+              "line": 346
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.apply$lambda$0",
+              "line": 440
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore$$ExternalSyntheticLambda37.invoke",
+              "line": 0
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.tx",
+              "line": 127
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.apply",
+              "line": 422
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.confirm",
+              "line": 420
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFineHistoryFixture$run$1.invokeSuspend",
+              "line": 48
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+              "line": 263
+            },
+            {
+              "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+              "line": 94
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+              "line": 70
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+              "line": 1
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+              "line": 48
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+              "line": 1
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFineHistoryFixture.run",
+              "line": 12
+            },
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeCipherMillionFinePointsRevisitAndReopenExactly",
+              "line": 542
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+              "line": 80
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+              "line": 61
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "line": 306
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+              "line": 100
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runLeaf",
+              "line": 366
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+              "line": 103
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+              "line": 63
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$4.run",
+              "line": 331
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$1.schedule",
+              "line": 79
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runChildren",
+              "line": 329
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.os.MessageQueue.nativePollOnce",
+              "line": -2
+            },
+            {
+              "method": "android.os.MessageQueue.next",
+              "line": 335
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 162
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

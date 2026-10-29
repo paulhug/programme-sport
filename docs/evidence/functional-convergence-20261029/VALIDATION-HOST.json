@@ -381,7 +381,7 @@
   "gradle": "9.6.0",
   "dependency_verification": "strict",
   "samsung_sdk_used_locally": false,
-  "native_status": "THREE_PASSED_TWO_FIXTURE_FAILURES_FOLLOWUP_PENDING",
+  "native_status": "RECEIVED_THREE_AT_42131640_PLUS_TWO_AT_45C9DEE6",
   "apk_user_publication": false,
   "C2": "CLOSED",
   "PHANTOM_02": "OPEN_NOT_REPRODUCED",
@@ -447,5 +447,6 @@
       }
     ]
   },
-  "ci_host_receipt": "native-42131640/host-receipt.json"
+  "ci_host_receipt": "native-42131640/host-receipt.json",
+  "native_receipt": "VALIDATION.json"
 }

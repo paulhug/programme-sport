@@ -1,10 +1,12 @@
-# Convergence fonctionnelle — qualification en cours, 29 octobre 2026
+# Convergence fonctionnelle reçue — 29 octobre 2026
 
-Base `95cfb4d37dc90b779d91297971fcefbfca2d8d2e`. Deux correctifs démontrés : RESET_STEP d’une séance clôturée republie PARTIAL/ABANDONED au lieu de conserver COMPLETED ; retour à la mesure Santé rattaché à la navigation pour survivre à une longue explication. Aucun changement de règle sportive, schéma, chiffrement ou permission.
+Code `45c9dee648bf89d3fb71b26353718d7caf405830`, base `95cfb4d3`. Deux corrections démontrées : RESET_STEP publie PARTIAL/ABANDONED sans ressusciter CANCELLED ; le retour à la source Santé survit à la longue conversation. 1 369 des 1 371 fichiers runtime identiques à la base, aucun build Android/schéma/chiffrement/permission modifié.
 
-Fixture commune six mois, commandes réelles, consentement Santé, Outdoor en revue, restauration répétée, contention SQLite et lecture de 1 095 600 points. [Reçu et limites](docs/evidence/functional-convergence-20261029/RECEPTION.md). La qualification native du code publié doit être reçue séparément ; aucune preuve historique réattribuée.
+60 cas Robolectric UI, huit data-local, 52 moteur et quatre contrats JVM reçus ; 37 cas CI sous-ensemble, C0/C1/C5 verts. Natif : trois parcours reçus au SHA 42131640, puis deux reprises Santé réussies au SHA 45c9dee6. Sept invocations, deux échecs initiaux conservés ; aucun passage renommé au nouveau binaire. [Reçu complet et empreintes](docs/evidence/functional-convergence-20261029/RECEPTION.md).
 
-C0/C1/C5 documentaires préservés, #237/#238 non reçues, M4 PROPOSED, soutiens M6 PROXY, runtime/dispatch false, adaptateurs NOT_IMPLEMENTED, **C2 fermé**. PHANTOM-02 et SEC-O2 restent ouverts ; aucune APK utilisateur nouvelle.
+SQLCipher : 1 095 600 points exacts, première agrégation 34 841 ms, chaude 19 ms, réouverture 2 759 ms ; dette initiale toujours ouverte, aucune accélération revendiquée. PHANTOM-02 non reproduit et ouvert, SEC-O2 inchangée. Galaxy/TalkBack réel/Samsung/Gemma non qualifiés ; [procédure physique séparant lectures et écritures](docs/evidence/functional-convergence-20261029/RECETTE-GALAXY.md).
+
+C0/C1/C5 documentaires préservés, #237/#238 non reçues, M4 PROPOSED, M6 PROXY, runtime/dispatch false, adaptateurs NOT_IMPLEMENTED, **C2 fermé**. Aucun APK utilisateur, nouvelle clé manuelle, Release ou fusion main. Le commit de ce reçu est le HEAD documentaire final ; le code qualifié reste épinglé ci-dessus.
 
 ---
 

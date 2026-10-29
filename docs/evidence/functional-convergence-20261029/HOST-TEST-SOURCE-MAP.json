@@ -1,0 +1,206 @@
+{
+  "candidate_source_sha": "45c9dee648bf89d3fb71b26353718d7caf405830",
+  "entries": [
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantConversationLayoutTest.kt",
+      "source_sha256": "207c2e437c85ee18f74ee2be6219b4735935190e8df91540ca9e91d681683fd4",
+      "candidate_blob": "7b364399327ff4616e612631bcb675aba9607d09",
+      "cases": 7
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantLifecyclePlatformTest.kt",
+      "source_sha256": "994c25445bb1cb87eae02b2780419538e04984b2b53ed9395ae282aca5d93030",
+      "candidate_blob": "dbc7f94c1dde14d5dfd7fafd8d166f30cb9eeea5",
+      "cases": 5
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantThreadPlatformTest.kt",
+      "source_sha256": "fd07eff321e7b3d4727b3844cb3a53f2373cf71d1d2686642e68c4626369bd4f",
+      "candidate_blob": "1aa352d5f35582b5d648ebd0c882ffedb5a0de97",
+      "cases": 3
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/BackupRestoreReliabilityCampaignTest.kt",
+      "source_sha256": "da2a2ed98aef9da27e1df4d2e28b563b8862554fdcb2fd4a21dfd1960af47fd9",
+      "candidate_blob": "dd1a3985454e6320fbc11d75421c7f4c5e8afe0a",
+      "cases": 5
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.FunctionalConvergencePrivacyTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergencePrivacyTest.kt",
+      "source_sha256": "68388b5834ca043dbc73e7b99a91d6f068b8580e5ea1b59742ac9170914f50cd",
+      "candidate_blob": "13478bcb88bc639dfabe8052dc5283ea60f159e2",
+      "cases": 1
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt",
+      "source_sha256": "57acc363804c59bcb89c1f0dcfe65f078c0af3c482245ce8685f812d0a162546",
+      "candidate_blob": "e4a47f27ffc8a7e85e9b4a4645fafe13a3d07a35",
+      "cases": 4
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAssistantJourney152Test.kt",
+      "source_sha256": "31fcb45ad58ea722115337a228e8f8c1c5684062d2bc2b5f3c703aa45f99ebfd",
+      "candidate_blob": "2656c5296b667a3d92f5bd74ec6bae9fb5c6679b",
+      "cases": 2
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.HealthContentionConvergenceTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthContentionConvergenceTest.kt",
+      "source_sha256": "91a222769bcfcb9727fa3ff5f013e9c028a7bab2fcbb23283f297f3ccbf6b42b",
+      "candidate_blob": "3bf100e00b775f5805bb8cbfaba8e1475623d4d3",
+      "cases": 1
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.HealthRestoreCleanupTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRestoreCleanupTest.kt",
+      "source_sha256": "d0a16388ff602e89b9fc07629959ee9703751bdffe1bee733f86950c1e8de79b",
+      "candidate_blob": "ecf94eb7f5b19e80593224f549571c4ac8096637",
+      "cases": 2
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.OutdoorRestorePublicationTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt",
+      "source_sha256": "01fa432e17a4f331a5acb2688244664f28e3ea1984af97fd00655251fc0ae201",
+      "candidate_blob": "6bee27cb7e7204c798d75bdb1c1806da7eaabebd",
+      "cases": 2
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RepositoryRestoreSafetyTest.kt",
+      "source_sha256": "4b56e37b732ef0a1bae8f2a605d52c4fc9af08e7f3fdc2a5f0dda23789bebbe4",
+      "candidate_blob": "2b6fab8d62af586e282ea9c2b4cd24a09f474bc8",
+      "cases": 8
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalBackupReliabilityCampaignTest.kt",
+      "source_sha256": "326a730d14ac5ab9f4592830a6962c866d128a861f5cc29db87f0de970712192",
+      "candidate_blob": "a9e47f86690d3d53e3ef1543ababb7d452e8a4f8",
+      "cases": 2
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.WeekReviewJourneyTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeekReviewJourneyTest.kt",
+      "source_sha256": "e4244d97c683b5561271e05482dfcb22cdcb1038618264427ff16ca9276077d9",
+      "candidate_blob": "ec5e0c7a49437f8f43d968e1ac0f0690fd808533",
+      "cases": 7
+    },
+    {
+      "result_section": "robolectric",
+      "suite": "com.programmesport.adaptive.WeeklyActionsP4Test",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyActionsP4Test.kt",
+      "source_sha256": "f71677f2c4c81c1cb092298d90c62f2e63d3c0a412c9b82c85b55f43203772bc",
+      "candidate_blob": "627c36a7a804fbcbc9b770a2dfd8382b73e98f96",
+      "cases": 7
+    },
+    {
+      "result_section": "robolectric_context",
+      "suite": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantContextV2JourneyTest.kt",
+      "source_sha256": "0755f1c5d55cffc42e95a55837b1594d1c69e01d21726243fb5e7b6f15bf5c91",
+      "candidate_blob": "e9b79ccf9f2dc7f3400b871cff1dfe2f2ae21f7f",
+      "cases": 4
+    },
+    {
+      "result_section": "data-local",
+      "suite": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+      "path": "data-local/src/test/kotlin/com/programmesport/healtharchive/ReviewedHealthPagesTest.kt",
+      "source_sha256": "992f2e6eafd38484c97a907ca17e6856f4d948324a4065dbd5313d7042b3c9dc",
+      "candidate_blob": "776706ff44eb4a200df4e146110b883bb9de7c64",
+      "cases": 8
+    },
+    {
+      "result_section": "engine",
+      "suite": "com.programmesport.LiveSessionEditingTest",
+      "path": "engine-core/src/test/kotlin/com/programmesport/LiveSessionEditingTest.kt",
+      "source_sha256": "b99c08476c9cc0795f2d3828b95243224c1d7f2b7e4cfdd3d2800c728857c8a6",
+      "candidate_blob": "c5e7fe4ce3886aecbb879e24fc7d2b58fcd531f4",
+      "cases": 7
+    },
+    {
+      "result_section": "engine",
+      "suite": "com.programmesport.SelfModelERestrictionsTest",
+      "path": "engine-core/src/test/kotlin/com/programmesport/SelfModelERestrictionsTest.kt",
+      "source_sha256": "93a8954b752328735608c4b4680fe9fd920f3de6e106fa302a1cc082008c1e9b",
+      "candidate_blob": "687a10910d3956e31fa918809ef8d949c65fd08b",
+      "cases": 3
+    },
+    {
+      "result_section": "engine",
+      "suite": "com.programmesport.SelfModelETest",
+      "path": "engine-core/src/test/kotlin/com/programmesport/SelfModelETest.kt",
+      "source_sha256": "6cec822cba2add0e9d8f7f724023147161dc7b85ad376528038093eb85c0b735",
+      "candidate_blob": "6c4b4f2aa374f47f205d7453e699c100e58e83de",
+      "cases": 7
+    },
+    {
+      "result_section": "engine",
+      "suite": "com.programmesport.SessionTest",
+      "path": "engine-core/src/test/kotlin/com/programmesport/SessionTest.kt",
+      "source_sha256": "df3c6df4d4b6eda6713d49af913a40908729c39b48a1f50c9f8d4f3cb063babe",
+      "candidate_blob": "a03b66776cdad2a8bf119c5424284074d6e017ee",
+      "cases": 12
+    },
+    {
+      "result_section": "engine",
+      "suite": "com.programmesport.SessionTimeTest",
+      "path": "engine-core/src/test/kotlin/com/programmesport/SessionTimeTest.kt",
+      "source_sha256": "5a3090332f36c65e74b5d25019ca48df2f15d28360e7a6b18c27adedf3542b63",
+      "candidate_blob": "88db6198ff4d9fa2091511f8b42948997227dad9",
+      "cases": 13
+    },
+    {
+      "result_section": "engine",
+      "suite": "com.programmesport.SportReceptionLoopTest",
+      "path": "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt",
+      "source_sha256": "615a36483f97bd7d49a4634f23ab3f2a507e3311c73c31a1f8b49e37c7b1a68a",
+      "candidate_blob": "fe2fc961f63ad5ce0c35a340c8a1b6ad1fbd1ef2",
+      "cases": 10
+    },
+    {
+      "result_section": "foundations_jvm",
+      "suite": "com.programmesport.CheminC1CorpusReplayTest",
+      "path": "engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt",
+      "source_sha256": "5888d1149502baeeb831fa21745fc692eed7bfa485eb352cc1d6b0d1ecc4430d",
+      "candidate_blob": "25c34c0aeaa17b4f5b4f856c495cb0f63a5e3fae",
+      "cases": 1
+    },
+    {
+      "result_section": "foundations_jvm",
+      "suite": "com.programmesport.M6ExistingSolversEvidenceTest",
+      "path": "engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt",
+      "source_sha256": "dca736c38804e5bef953ee4da468c52ea7a57cff067d8676b0ecbb447f055dff",
+      "candidate_blob": "c585058c739f052adaa509cff9bbf516cceaf3ad",
+      "cases": 3
+    },
+    {
+      "result_section": "dense_benchmark",
+      "suite": "HealthDenseConvergenceBenchmarkTest",
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt",
+      "source_sha256": "7a2f0b2acef6b7663f68fb4759664c56b109a3b1f607944c2dde992f485d3343",
+      "cases": 1,
+      "final_proof": "functional-targeted-final.log + health-dense.json; final JUnit not retained, initial red JUnit kept separately"
+    }
+  ],
+  "claim": "Exact current source mapping; individual execution provenance remains in VALIDATION-HOST and its logs, not relabelled."
+}

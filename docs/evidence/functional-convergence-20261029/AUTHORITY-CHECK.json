@@ -44,5 +44,9 @@
   ],
   "c5_pr238_observed": "2bfdcee8a0522ccd9ccb3bf8516f326178372eaa",
   "c5_pr238_received": false,
-  "C2": "CLOSED"
+  "C2": "CLOSED",
+  "final_checkpoint_rechecked_at_utc": "2026-10-29T13:32:51Z",
+  "final_integration_source_sha": "45c9dee648bf89d3fb71b26353718d7caf405830",
+  "authority_unchanged_at_final_checkpoint": true,
+  "pr238_unchanged_at_final_checkpoint": true
 }
