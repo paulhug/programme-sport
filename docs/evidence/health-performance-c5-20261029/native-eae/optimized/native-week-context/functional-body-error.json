@@ -1,0 +1,65 @@
+{
+  "test": "copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+  "phase": "waiting for review-context-ime-visible",
+  "category": "ComposeTimeoutException",
+  "context_window": {
+    "phase": "context-await-ime",
+    "ime_visible": false,
+    "window_focused": false,
+    "decor_attached": true,
+    "activity_destroyed": false,
+    "insets_present": true,
+    "editor_focused": true,
+    "input_displayed": true,
+    "active_owner": "OTHER",
+    "semantic_roots": 1,
+    "ime_bottom_px": 0
+  },
+  "source_frames": [
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 154
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 776
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$default",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 681
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 679
+    },
+    {
+      "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+      "file": "AndroidJUnit4.java",
+      "line": 162
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 68
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 59
+    },
+    {
+      "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+      "file": "AndroidJUnitRunner.java",
+      "line": 467
+    },
+    {
+      "method": "android.app.Instrumentation$InstrumentationThread.run",
+      "file": "Instrumentation.java",
+      "line": 2402
+    }
+  ]
+}

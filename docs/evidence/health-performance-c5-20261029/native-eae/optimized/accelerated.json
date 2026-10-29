@@ -1,0 +1,82 @@
+{
+  "source_sha": "eae67fb9c47935978ebf596482f5b88a4ad6b2a1",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "health-performance",
+  "diagnosticOnly": false,
+  "status": "NOT_COMPLETED",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.12",
+  "storage": {
+    "freeBeforeAvdBytes": 13114646528,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1675649024,
+      "logicalBytes": 1739562384,
+      "files": 35
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 13114191872
+  },
+  "bootSeconds": 57.319,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "native-week-p4",
+      "timeoutSeconds": 720,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-week-context",
+      "timeoutSeconds": 360,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-journal-correction",
+      "timeoutSeconds": 300,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-dense-health",
+      "timeoutSeconds": 1200,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-health-process",
+      "timeoutSeconds": 300,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-health-return",
+      "timeoutSeconds": 360,
+      "status": "VALIDÉ INSTRUMENTATION"
+    }
+  ],
+  "failures": [
+    {
+      "suite": "native-week-p4",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-week-context",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failureCategory": "RuntimeError"
+}

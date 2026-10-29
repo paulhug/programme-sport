@@ -1,0 +1,88 @@
+{
+  "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+  "phase": "waiting for copilot-ime-long",
+  "category": "ComposeTimeoutException",
+  "copilot_geometry": {
+    "phase": "copilot-ime-long",
+    "ime_visible": false,
+    "input_displayed": true,
+    "send_displayed": true,
+    "orientation": 1,
+    "font_scale": 1,
+    "decor_height_px": 1920,
+    "display_height_px": 1857,
+    "visible_bottom_px": 1857,
+    "decor_top_on_screen_px": 0,
+    "ime_bottom_px": 0,
+    "soft_input_mode": 304,
+    "root_top_px": 0,
+    "thread_height_dp": 400.38095,
+    "input_bottom_px": 1567,
+    "send_bottom_px": 1567
+  },
+  "context_window": {
+    "phase": "critical-before-send",
+    "ime_visible": false,
+    "window_focused": false,
+    "decor_attached": true,
+    "activity_destroyed": false,
+    "insets_present": true,
+    "editor_focused": true,
+    "input_displayed": true,
+    "active_owner": "OTHER",
+    "semantic_roots": 1,
+    "ime_bottom_px": 0
+  },
+  "source_frames": [
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 154
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$assertComposer",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 864
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 914
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$default",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 681
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 677
+    },
+    {
+      "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+      "file": "AndroidJUnit4.java",
+      "line": 162
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 68
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 59
+    },
+    {
+      "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+      "file": "AndroidJUnitRunner.java",
+      "line": 467
+    },
+    {
+      "method": "android.app.Instrumentation$InstrumentationThread.run",
+      "file": "Instrumentation.java",
+      "line": 2402
+    }
+  ]
+}

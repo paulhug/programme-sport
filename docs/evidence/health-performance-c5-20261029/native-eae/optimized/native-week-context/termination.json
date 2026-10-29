@@ -1,0 +1,101 @@
+{
+  "process_crashed": false,
+  "runner_failed": false,
+  "fatal_exception": false,
+  "native_signal": [],
+  "exception_classes": [
+    "androidx.compose.ui.test.ComposeTimeoutException"
+  ],
+  "source_frames": [
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil",
+      "file": "ComposeUiTest.android.kt",
+      "line": 901
+    },
+    {
+      "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil",
+      "file": "AndroidComposeTestRule.android.kt",
+      "line": 500
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 154
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 776
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$default",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 681
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 679
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil",
+      "file": "ComposeUiTest.android.kt",
+      "line": 901
+    },
+    {
+      "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil",
+      "file": "AndroidComposeTestRule.android.kt",
+      "line": 500
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 154
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 776
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$default",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 681
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 679
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil",
+      "file": "ComposeUiTest.android.kt",
+      "line": 901
+    },
+    {
+      "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil",
+      "file": "AndroidComposeTestRule.android.kt",
+      "line": 500
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 154
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 776
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$default",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 681
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 679
+    }
+  ]
+}

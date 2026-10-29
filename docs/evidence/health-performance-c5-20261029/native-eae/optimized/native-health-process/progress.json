@@ -1,0 +1,21 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 8588,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": false,
+  "run_count": 1,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeCipherFineHistoryReopensInAFreshProcessExactly",
+      "status": "passed",
+      "last_phase": "FIXTURE_READY",
+      "duration_ms": 14283.996143
+    }
+  ]
+}

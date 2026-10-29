@@ -135,6 +135,7 @@ HEALTH_CONTEXT = REPORT_DIR / 'HEALTH-PERFORMANCE-C5-CONTEXT.json'
 HEALTH_BASELINE = '7e16754f53dbec0553b657b971c4ae4d49272d9e'
 C5_PROTOCOL_SOURCE = '2bfdcee8a0522ccd9ccb3bf8516f326178372eaa'
 HEALTH_FILES = {
+    'tools/native-durability/test_platform_case_diagnostics.py',
     'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt',
     'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthFineReadSession.kt',
     'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthReadProfile.kt',

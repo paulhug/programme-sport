@@ -8,7 +8,7 @@
   "reviewed_files_sha256": {
     ".github/workflows/codex-convergence-candidate.yml": "329fad01f17db247f6d8f9ee82e56299761e78054d7a62ddcf604442623ebbce",
     "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFineHistoryFixture.kt": "6b6b4275ca0823c5710680f8e4fac0c7d53c1fc6a2c5f1cc42eb2ac4c3b67e0e",
-    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "6627b2b7160fa4d6b14ec5f61fa8ab77446415c6b82fbf4c15255805f238a620",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "1450c263a20b210a984d6feffedbff56db917b0c4ff4fa2b8cc2ce68c224851c",
     "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt": "5dd0576a467cdc0ab356fb16a9256f75f7fdd59ddbb1c2c31d6c90ea3b663839",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt": "4b8839f6893bc24bdbb1e4d89686d572aae5c000ccd81290d3bc7e21eec601af",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt": "e086a5ed2ae68be0119a0fbe2d2f0418c5e6a60e228c4b50580a115abeb06b7f",
@@ -35,7 +35,8 @@
     "tools/native-durability/shared/HealthReadPlans.kt": "5270afd31c387ab670f2d2248edbcacf2bbe59153118f31547c450386c19e537",
     "tools/native-durability/test_health_comparison.py": "1cf805babd30958c975fb4f06fc96dbcdde89e75e4fd190f2e727299d2f721c3",
     "tools/native-durability/test_phases.py": "56d55e82926ca3253fdd2110fc37f03b4b18c1afdaff1630ed79b094bee3bf09",
-    "tools/native-durability/ui_platform.py": "ca8f17aa3f76cd69e40dda899105c0eff7b82a6c89a2a7a70d514b926536d9d1"
+    "tools/native-durability/ui_platform.py": "55e69322985895e426e312b344e6cda3b970ecc6b9702c58222b8c764188dfb9",
+    "tools/native-durability/test_platform_case_diagnostics.py": "98c45e7c7d7efa2d296cd9f629a2173a310b1370ff6265625357410a2e72b8de"
   },
   "c5_protocol_files_sha256": {
     "docs/chemin/c5/protocoles/DOSSIER-HANCHE-ABDUCTION.md": "a4c09c1e83fef505f402886327f51715a39d83efd9f467544a935bca140f220a",

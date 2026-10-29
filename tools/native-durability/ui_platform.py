@@ -85,10 +85,12 @@ def context_window(raw):
         try:raw=json.loads(raw)
         except (ValueError,TypeError):return None
     booleans={'ime_visible','window_focused','decor_attached','activity_destroyed','insets_present','editor_focused','input_displayed'}
-    if not isinstance(raw,dict) or set(raw)!=booleans|{'phase','active_owner','semantic_roots','ime_bottom_px'}:return None
+    extra={'keyguard_locked','device_locked','interactive'}
+    if not isinstance(raw,dict) or set(raw) not in (booleans|{'phase','active_owner','semantic_roots','ime_bottom_px'},booleans|extra|{'phase','active_owner','semantic_roots','ime_bottom_px'}):return None
     if not isinstance(raw['phase'],str) or raw['phase'] not in {'context-before-ime','context-await-ime','context-after-ime-back','context-before-review-back','critical-before-send'}:return None
-    if not isinstance(raw['active_owner'],str) or raw['active_owner'] not in {'APP','IME','OTHER','NONE'}:return None
+    if not isinstance(raw['active_owner'],str) or raw['active_owner'] not in {'APP','IME','OTHER','NONE','SYSTEM_UI','LAUNCHER','PERMISSION_CONTROLLER','ANDROID_PLATFORM'}:return None
     if any(type(raw[key]) is not bool for key in booleans):return None
+    if any(type(raw[key]) is not bool for key in extra if key in raw):return None
     if type(raw['semantic_roots']) is not int or not 0<=raw['semantic_roots']<=32:return None
     if type(raw['ime_bottom_px']) is not int or not 0<=raw['ime_bottom_px']<=16384:return None
     return raw

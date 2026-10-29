@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FunctionalConvergencePrivacyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-29T18:12:22.794Z" hostname="runnervm48cm3" time="10.193">
+  <properties/>
+  <testcase name="theSameJournalConsentControlsNewHealthReadsAfterCorrectionAndRevocation" classname="com.programmesport.adaptive.FunctionalConvergencePrivacyTest" time="5.783"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

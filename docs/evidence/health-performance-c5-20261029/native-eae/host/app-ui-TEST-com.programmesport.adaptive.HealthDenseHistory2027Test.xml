@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthDenseHistory2027Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-29T18:13:16.646Z" hostname="runnervm48cm3" time="13.187">
+  <properties/>
+  <testcase name="changingResolutionReusesCompleteFineResultsButCorrectionsInvalidateThem" classname="com.programmesport.adaptive.HealthDenseHistory2027Test" time="0.667"/>
+  <testcase name="denseFiveYearsStayExactAcrossResolutionDetailSourceAndColdReopen" classname="com.programmesport.adaptive.HealthDenseHistory2027Test" time="12.207"/>
+  <testcase name="cancellationStopsOccupiedDayScanWithoutWaitingForTheEntireIndex" classname="com.programmesport.adaptive.HealthDenseHistory2027Test" time="0.305"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.HealthNumericStreamingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-29T18:01:46.143Z" hostname="runnervm48cm3" time="0.141">
+  <properties/>
+  <testcase name="numericStreamHasExactlyTheEvidenceStreamValuesAndProvenance" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.022"/>
+  <testcase name="identityUnitNormalizationPreservesTheDeclaredDecimalScale" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.001"/>
+  <testcase name="discoveryCatalogMatchesHistoricalEvidenceSampling" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.015"/>
+  <testcase name="reusableNormalizerCannotReuseAnEarlierNumberAfterInvalidInput" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.001"/>
+  <testcase name="commonHeartSamplesMatchTheGenericWalkerIncludingMalformedAndNestedForms" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.021"/>
+  <testcase name="deferredDayWitnessesPreserveOrderTiesNanosecondsAndExactSums" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.018"/>
+  <testcase name="stableSourceIdentifierMatchesHistoricalSha256Formatting" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

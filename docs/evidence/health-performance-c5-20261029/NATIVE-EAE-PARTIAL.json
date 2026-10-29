@@ -1,0 +1,30 @@
+{
+  "run": 40925965042,
+  "job": 123631416159,
+  "source_sha": "eae67fb9c47935978ebf596482f5b88a4ad6b2a1",
+  "status": "PARTIAL_CAMPAIGN_NOT_QUALIFIED",
+  "native_baseline": {
+    "passed": 2,
+    "failed": 0
+  },
+  "native_current": {
+    "passed": 4,
+    "failed": 2
+  },
+  "first_aggregation": {
+    "before_ms": 37893,
+    "after_ms": 27940,
+    "reduction_percent": 26.266064972422342,
+    "goal_met": false
+  },
+  "artifact": {
+    "id": 12923443144,
+    "zip_sha256": "bb222d042ba28a5a37a5b2c133e6f2387edf1d3973e8bd93ee3b2b1d85f7043b",
+    "zip_bytes": 82678
+  },
+  "failures": [
+    "Copilot IME: window_focused=false, active_owner=OTHER, IME absent; no geometry regression demonstrated",
+    "Context recreation: same external-window focus loss; unknown owner not dismissed"
+  ],
+  "next": "Focused native window-category diagnostics; inspect remaining fold cost before another optimization. No success qualification asserted."
+}

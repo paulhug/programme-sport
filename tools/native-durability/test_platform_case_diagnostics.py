@@ -188,6 +188,11 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
             phase='waiting for review-context-ime-visible',category='AssertionError',context_window=window)
         self.assertEqual(window,module.functional_body_error(json.dumps(row))['context_window'])
         self.assertEqual(window,module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_context_window='+json.dumps(window)+'\n')[0]['native_context_windows'][0])
+        for owner in ('SYSTEM_UI','LAUNCHER','PERMISSION_CONTROLLER','ANDROID_PLATFORM'):
+            classified=dict(window,active_owner=owner,keyguard_locked=True,device_locked=False,interactive=True)
+            self.assertEqual(classified,module.context_window(classified))
+            self.assertIsNone(module.context_window(dict(classified,interactive='PRIVATE')))
+            self.assertIsNone(module.context_window(dict(classified,window_title='PRIVATE')))
         for changes in ({'active_owner':'PRIVATE@owner.test'},{'phase':'PRIVATE'},{'semantic_roots':True},
                         {'ime_bottom_px':-1},{'editor_focused':'PRIVATE'},{'text':'PRIVATE'},
                         {'active_owner':['PRIVATE']},{'phase':{'PRIVATE':True}}):

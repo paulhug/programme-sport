@@ -1,0 +1,160 @@
+[
+  {
+    "class": null,
+    "test": null,
+    "status": "failed",
+    "failure_category": null,
+    "last_phase": null,
+    "duration_ms": null
+  },
+  {
+    "failed_test_source_locations": [
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 154
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$assertComposer",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 864
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 914
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$default",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 681
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 677
+      }
+    ]
+  },
+  {
+    "native_failure_frames": [
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 154
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$assertComposer",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 864
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 914
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$default",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 681
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 677
+      },
+      {
+        "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+        "file": "FrameworkMethod.java",
+        "line": 59
+      },
+      {
+        "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+        "file": "ReflectiveCallable.java",
+        "line": 12
+      },
+      {
+        "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+        "file": "FrameworkMethod.java",
+        "line": 56
+      },
+      {
+        "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+        "file": "InvokeMethod.java",
+        "line": 17
+      },
+      {
+        "method": "org.junit.rules.TestWatcher$1.evaluate",
+        "file": "TestWatcher.java",
+        "line": 61
+      },
+      {
+        "method": "org.junit.rules.ExternalResource$1.evaluate",
+        "file": "ExternalResource.java",
+        "line": 54
+      },
+      {
+        "method": "org.junit.rules.ExternalResource$1.evaluate",
+        "file": "ExternalResource.java",
+        "line": 54
+      },
+      {
+        "method": "org.junit.runners.ParentRunner$3.evaluate",
+        "file": "ParentRunner.java",
+        "line": 306
+      },
+      {
+        "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+        "file": "BlockJUnit4ClassRunner.java",
+        "line": 100
+      },
+      {
+        "method": "org.junit.runners.ParentRunner.runLeaf",
+        "file": "ParentRunner.java",
+        "line": 366
+      },
+      {
+        "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+        "file": "BlockJUnit4ClassRunner.java",
+        "line": 103
+      },
+      {
+        "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+        "file": "BlockJUnit4ClassRunner.java",
+        "line": 63
+      },
+      {
+        "method": "org.junit.runners.ParentRunner$4.run",
+        "file": "ParentRunner.java",
+        "line": 331
+      },
+      {
+        "method": "org.junit.runners.ParentRunner$1.schedule",
+        "file": "ParentRunner.java",
+        "line": 79
+      },
+      {
+        "method": "org.junit.runners.ParentRunner.runChildren",
+        "file": "ParentRunner.java",
+        "line": 329
+      }
+    ]
+  },
+  {
+    "native_context_windows": [
+      {
+        "phase": "critical-before-send",
+        "ime_visible": false,
+        "window_focused": false,
+        "decor_attached": true,
+        "activity_destroyed": false,
+        "insets_present": true,
+        "editor_focused": true,
+        "input_displayed": true,
+        "active_owner": "OTHER",
+        "semantic_roots": 1,
+        "ime_bottom_px": 0
+      }
+    ]
+  }
+]

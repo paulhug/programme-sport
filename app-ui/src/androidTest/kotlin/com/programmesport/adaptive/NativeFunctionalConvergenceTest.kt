@@ -695,8 +695,14 @@ class NativeFunctionalConvergenceTest {
                 activePackage==null -> "NONE"
                 activePackage==activity.packageName -> "APP"
                 activePackage==keyboardPackage -> "IME"
+                activePackage=="com.android.systemui" -> "SYSTEM_UI"
+                activePackage in setOf("com.android.launcher3","com.google.android.apps.nexuslauncher") -> "LAUNCHER"
+                activePackage in setOf("com.android.permissioncontroller","com.google.android.permissioncontroller") -> "PERMISSION_CONTROLLER"
+                activePackage=="android" -> "ANDROID_PLATFORM"
                 else -> "OTHER"
             }
+            val keyguard=activity.getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+            val power=activity.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
             val sample=org.json.JSONObject().put("phase",stage)
                 .put("ime_visible",insets?.isVisible(android.view.WindowInsets.Type.ime())==true)
                 .put("window_focused",decor.hasWindowFocus()).put("decor_attached",decor.isAttachedToWindow)
@@ -704,6 +710,8 @@ class NativeFunctionalConvergenceTest {
                 .put("editor_focused",inputs.singleOrNull()?.config?.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Focused)==true)
                 .put("input_displayed",inputs.size==1 && compose.onNodeWithTag("assistant-input").isDisplayed())
                 .put("active_owner",owner).put("semantic_roots",compose.onAllNodes(isRoot()).fetchSemanticsNodes().size)
+                .put("keyguard_locked",keyguard.isKeyguardLocked).put("device_locked",keyguard.isDeviceLocked)
+                .put("interactive",power.isInteractive)
                 .put("ime_bottom_px",insets?.getInsets(android.view.WindowInsets.Type.ime())?.bottom ?: 0)
             contextWindow=sample
             if(recordedWindows.size<20 && recordedWindows.add(sample.toString())) {

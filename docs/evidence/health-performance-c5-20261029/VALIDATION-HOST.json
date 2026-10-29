@@ -1,0 +1,460 @@
+{
+  "source_sha": "eae67fb9c47935978ebf596482f5b88a4ad6b2a1",
+  "jvm_tests": 136,
+  "robolectric_tests": 34,
+  "tests": 170,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "phases": [
+    {
+      "module": "domain-model",
+      "tests": 109,
+      "suites": [
+        {
+          "name": "com.programmesport.healtharchive.EventIdentityTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "complementaryTreadmillObservationsStayOneEventWithBothValues",
+            "indexedTemporalSweepHandlesMultiYearActivitiesWithoutAllPairs",
+            "totalsCountEventOnceAndMissingNeverBecomesZero",
+            "lateArrivalRebuildsSameEventAndTenReimportsDontMultiplyIt",
+            "identicalSameWriterRecordsWithDifferentIdsStayAmbiguous",
+            "machineWinsTreadmillDistanceWhileWatchWinsHeartRate",
+            "incompleteProvenanceIsCandidateNotAutomaticMerge",
+            "multisportSegmentsHaveAParentButNotOneCollapsedSegment",
+            "consecutiveRunsNeverMergeBecauseTheyLookSimilar",
+            "conflictAndUnknownUnitsNeverProduceInventedCanonicalValues",
+            "transportCopyNeedsProducerIdentityNotSimilarValues",
+            "historicalThreeSourceExampleIsOneEventDespiteDifferentValuesAndTimes",
+            "largeDistanceConflictStaysAuditableWithinVeryStrongTemporalEvidence",
+            "bridgeDoesNotTransitivelyMergeDistinctEvents",
+            "commonIdWithInconsistentIntervalIsNotTrustedBlindly"
+          ],
+          "junit_sha256": "3dc8936c7759313b1cbff1fad0476d7620fe3cd172e4c75d51d1ba82cc4c9e06"
+        },
+        {
+          "name": "com.programmesport.healtharchive.EventReconstructionTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "actualProjectionTransportCopyKeepsOneEventAndTwoOriginalRecords",
+            "heartRateAloneIsUnknownButCoincidentStepsAndCardioChangeSupportCautiousMovement",
+            "machineDistanceEnrichesWatchActivityWithoutCreatingAnotherSession",
+            "richEvidenceQueryDoesNotTreatPartialNightOrUnknownPaceAsComparable",
+            "sameNightFromTwoChannelsNeverDoublesSleepAndAssociatedPhysiologySurvives",
+            "personalActivityClassIsExplicitInComparabilityAndConflictStopsComparison",
+            "comparisonMethodSurvivesReimportButSeparatesKnownDeviceAndMapperChanges",
+            "declaredMethodsSeparateSeriesEvenWhenHcProvidesNoDeviceId",
+            "adjacentIntervalsAndConflictingSportDoNotCollapse",
+            "lateComplementAndReconstructionAreDeterministicFromRawSources",
+            "completeNightsFromDifferentDeclaredSensorsUseSeparateReferences",
+            "nestedSessionWithoutSourceDatesCannotBecomeAComparableEffort",
+            "aSensorChangeCannotManufactureAHeartRateTrendButRepeatedSameMethodCan",
+            "equipmentIsNotAutomaticallyATreadmillAndImpossibleValuesAreNotCanonical"
+          ],
+          "junit_sha256": "37328edfa01e9b85cca16bc409771b0f76ca1c1beeb3ed78a258a72fb0f8918c"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthCorrectionsTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "competingPersonalPreferencesAfterLateMergeRequireNewChoice",
+            "pointExclusionSurvivesMetadataRevisionButNotAChangedValueAndCanBeRestored",
+            "activityTypeIsPersonalReversibleAndDoesNotRewriteProvider",
+            "simultaneousActivityChoicesRequireResolutionWithoutAProviderPriority",
+            "spo2CompatibilityDoesNotAllowHostileIdentifiersOrWeakenCorrectionScopes",
+            "missingPreferredSourceIsVisibleAndReturningSourceRestoresSameChoice",
+            "sameEventDoesNotBridgeAnExplicitlyDistinctThirdSourceOrAdjacentSession",
+            "hostileCommandAndDuplicateHistoryAreRejected",
+            "originalSpo2ExclusionAndRestoreSurviveSerializationWithoutRewritingTheSource",
+            "distinctOverrideSplitsAutomaticMergeAndResetRestoresIt",
+            "personalMetricSurvivesNewRevisionTenReplaysAndRawIsUntouched",
+            "allExcludedOrphanPointsRemainAuditableAndNeverBecomeZero",
+            "removingMetricFromRevisedSourceNeverDropsThePersonalDecisionSilently"
+          ],
+          "junit_sha256": "bd9c3386d3387c7f4c9176ca842203ca38f8b197d5b9b433cc12fc36661ab442"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthCoverageTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "requestDatesStaySeparateFromTheImportTimestampAndHcEnvelopeIsSupported",
+            "producerCalendarAllocationIsBoundedWithoutDroppingChannelPresence",
+            "errorsAndPendingImportsCannotBecomeACompleteRead",
+            "anEnvelopeNeverInventsMeasurementsOnAllDaysAndChannelsRemainSeparate",
+            "completedTasksProveTraversalButNeverProviderExhaustivity",
+            "producerIdentityComesOnlyFromIndexedProvenanceAndUnknownIsNotAnUnbuiltIndex",
+            "latestAttemptUsesChronologyAcrossTheOldestFirstPendingQueueAndConfirmedMilestones",
+            "labelsDoNotGuessAnApplicationFromLookalikeIdsAndNumberedUnknownsKeepDistinctIdentities"
+          ],
+          "junit_sha256": "1a767f8edd0a9f67c87573b96d5de0027956005262fbb956033b29c5bfc1e4c7"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthEpisodesTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "structuredAnalysisReportsItsLimitAndNoCausality",
+            "sleepStagesAreExactAcrossDstWithGapsUnknownRatherThanFilled",
+            "observedSportWinsOverSleepAndEndBoundaryIsExclusive",
+            "streamedPointDatesKeepIsoSemanticsAcrossMinuteCacheAndUnusualForms",
+            "twoMovementFamiliesCreateOnlyProbableDailyActivityAndKeepRawUntouched",
+            "addingAnExerciseRevisesContextWithoutMutatingSources",
+            "largeFineSeriesIsPreservedAndAnalyticalQueryIsBounded",
+            "knownButIncompatibleUnitsAreNotUsedAsPhysiologicalEvidence",
+            "dailyTotalDoesNotExplainBriefHeartRateRise",
+            "overlappingAndUnknownStagesNeverProduceInventedTotals",
+            "heartRateAloneNeverClaimsEffortOrRest",
+            "evidenceCrossingTheFiveMinuteBoundaryIsNotAssignedToAShorterEpisode",
+            "fineSeriesKeepNanosecondsMissingAndUnknownDoNotBecomeZero",
+            "fullProviderIntervalMustFitEpisodeNoProration",
+            "poolAndOpenWaterAreKnownSwimmingWithoutInferringTechniqueFromDistance",
+            "ambiguousSportsRemainUnknownRatherThanDuplicatingOrGuessing",
+            "embeddedSourceAndExternalProviderAreSeparateSeries"
+          ],
+          "junit_sha256": "d711d3e565e758727fb34ae5c5a9b13289738e1863927d6f33d887acb266ac6a"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthImportIdentityTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "legacyCopyAndDamagedTypedSamsungRequestRemainDistinct",
+            "contradictoryDeclaredSourceOrMixedTasksStaysUnknown",
+            "healthConnectEnvelopeAndTasksCannotBeTakenBySamsung",
+            "familiesAloneDoesNotIdentifyAnImport"
+          ],
+          "junit_sha256": "e20e01234c22949a74b8c90a46ceb525888a1f2175fc90ea9d0b8604679da9ca"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "associatedSleepRequiresBothTheParentAndChildFamilies",
+            "legacyEnvelopeCannotBecomeHealthConnectBecauseItsRecordKeptThatProvider",
+            "healthConnectUsesOnlyTheTaskFamilyNotEveryFamilyOfTheRequest",
+            "partialConfirmedRecordsHaveAnIdentityButNoCoverageIsCreatedByThatIdentity",
+            "changesUseTheirCanonicalRecordFamilyWithoutRenamingTheMeasure",
+            "pendingRunMissingTaskDuplicateTaskAndMismatchedRecordStayUnknown"
+          ],
+          "junit_sha256": "09fca3b1cc7a66e8db4ec973fd23dd9ae7616f57ca275a707d04203256260107"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "numericStreamHasExactlyTheEvidenceStreamValuesAndProvenance",
+            "identityUnitNormalizationPreservesTheDeclaredDecimalScale",
+            "discoveryCatalogMatchesHistoricalEvidenceSampling",
+            "reusableNormalizerCannotReuseAnEarlierNumberAfterInvalidInput",
+            "commonHeartSamplesMatchTheGenericWalkerIncludingMalformedAndNestedForms",
+            "deferredDayWitnessesPreserveOrderTiesNanosecondsAndExactSums",
+            "stableSourceIdentifierMatchesHistoricalSha256Formatting"
+          ],
+          "junit_sha256": "673d4071013f2bb9b22fa2b6eeaaaa55c8cb88f29bd066e41c08b29fa66b7368"
+        },
+        {
+          "name": "com.programmesport.healtharchive.HealthReasoningTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "activeIntentAndUnassignedCardioAllowTentativeEffortWithoutInventingExercise",
+            "editedPrescriptionRemainsPlannedAndRestUsesTheVersionAtValidation",
+            "isolatedPoorPerformanceLowHrvHighHeartRateAndLongRestRemainObservations",
+            "longerRestIsAnObservedClickIntervalNotFatigue",
+            "absentClickAllowsEffortHypothesisButNeverInventsRepetitions",
+            "trailAndTreadmillCannotManufactureComparableTrend",
+            "lowConfidenceDoesNotSilenceAnObservation",
+            "contraryObservedSportDoesNotBecomePlannedRun",
+            "convergentSingleEventAllowsExplicitlyTentativeHypothesis",
+            "recurrentPerformanceDeclineAndRpeCanSupportHypothesisWithoutParalysis",
+            "lateObservationRebuildsTimelineWithoutChangingPlanOrRecord",
+            "reproducibleImprovementProducesTrendWithoutClaimingPermanentLevel",
+            "repeatedLowerHeartRateAtComparablePaceProducesTrend",
+            "annotationPreventsInventedPhysiologicalCause",
+            "tenDuplicateImportsDontBecomeTenIndependentObservations"
+          ],
+          "junit_sha256": "b32a140944bc2aa0632f636c798201dbb6b99c7849d790f2eea0f3ed545222a5"
+        },
+        {
+          "name": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "aggregationCanSkipTextWithoutChangingExactEvidenceOrItsInterpretation",
+            "presentationIsNonMutatingAndUnknownFieldsSurviveTheTechnicalEnvelope",
+            "minutesNeverBecomeSecondsAndMillilitersNeverBecomeLiters",
+            "nullMalformedAndExcessiveValuesAreNeverZeroOrGuessed",
+            "localTimeKeepsFractionsAndDistinguishesDstRepeatedHour",
+            "isoDurationPreservesEveryFractionAndExactSource",
+            "medicalValuesStayInTheirSuppliedUnitWithoutAnalyteAssumptions",
+            "sampleEvidenceKeepsItsOwnInstantRatherThanTheRecordStart",
+            "everyRecognizedLinearUnitRoundTripsWithoutFloatingPoint",
+            "displayHasIndependentSemanticChecks"
+          ],
+          "junit_sha256": "b436b769e384e7aaa8e2526e895ff8facd49693ba256d30fb3998a5e7751ef5a"
+        }
+      ]
+    },
+    {
+      "module": "data-local",
+      "tests": 27,
+      "suites": [
+        {
+          "name": "com.programmesport.healtharchive.ArchiveFingerprintEquivalenceTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "canonicalStreamingKeepsValidationBounds",
+            "streamingFingerprintIsByteIdenticalForOrderingEscapesDecimalsAndUnicode"
+          ],
+          "junit_sha256": "921ac73f805e07d62b971a0451d16ed1e5015c025b2fce56e44f8ce3091e8a9d"
+        },
+        {
+          "name": "com.programmesport.healtharchive.EncryptedArchiveTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "tombstoneRoundTripPreservesDetectionTime",
+            "totalPageNodeBudgetCannotCreateAnUnreadableJournal",
+            "missingInteriorPageDetected",
+            "malformedUtf8CannotSilentlyChangeProvenance",
+            "orphanEncryptedTemporaryDoesNotAdvanceCursor",
+            "largeScaleHistoricalArchiveKeepsCursorAndEveryPageReadable",
+            "duplicateCommitDoesNotAppendAgain",
+            "symlinkPageRejected",
+            "impossibleTimestampAndOffsetNeverCommit",
+            "largePayloadIsRejectedWithoutCursorCommit",
+            "maliciousDeepJsonRejectedBeforeDecode",
+            "canonicalHashIgnoresImportTimeButDetectsChangedValue",
+            "copiedPageFromOtherArchiveDetected",
+            "unknownRawMetricAndRevisionRoundTrip",
+            "wrongKeyFailsClosedAndDoesNotResetFiles",
+            "ciphertextTamperingDetected",
+            "restartRecoversDataAndCursorTogether"
+          ],
+          "junit_sha256": "7ee4ae9a90746ca07d2422cb15c62ed9c554a2b72c13760bd6b725a121a01f02"
+        },
+        {
+          "name": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "noWriteWithoutConfirmation",
+            "browsingPagesNeverRewritesEncryptedArchiveOrLosesLaterRecords",
+            "wrongKeyFailsWithoutReplacingCiphertext",
+            "deletionRequiresConfirmationAndIsVerifiableAfterReopen",
+            "pathTraversalAndSymlinksFailClosed",
+            "repeatedConfirmationAndChangedQueryCannotOverwritePages",
+            "reopenPreservesContextAndCursorAndFineValues",
+            "explicitPageLimitDoesNotDiscardConfirmedHistory"
+          ],
+          "junit_sha256": "83e5c437af0187ec5eeb64f330a410529a8b59a4b9dd3f96f9bea4def99e3903"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "tests": 34,
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.FunctionalConvergencePrivacyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "theSameJournalConsentControlsNewHealthReadsAfterCorrectionAndRevocation"
+          ],
+          "junit_sha256": "841bcffffc72dd2d1143de8fe880fdec88345fdbbb3bbab6149e91d3525bebbe"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "twoYearsKeepHolesSeparateSourcesLateCorrectionsAndRevokedConsent",
+            "historyTransfersItsSourceAndPeriodAndReturnsToTheSameCursor"
+          ],
+          "junit_sha256": "1b47ced71160379a0cc198cfd2effb4beda8d1f85042f8e6465a7cb07659b006"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthContentionConvergenceTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "anExternalWriterRefusesAtomicallyThenTheArchiveReopensIntact"
+          ],
+          "junit_sha256": "c93191eacad4a72bb22d3a9d3eec4d79b91ecb5018f8c0cd669d5fcd41c7a304"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthDenseConvergenceBenchmarkTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "denseInitialReopenPeriodAndInvalidationKeepEveryOriginalPoint"
+          ],
+          "junit_sha256": "182dcef5af0afdb9faab39fc1cf0d2c52faec93808bd99a656321f2be67351af"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthDenseHistory2027Test",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "changingResolutionReusesCompleteFineResultsButCorrectionsInvalidateThem",
+            "denseFiveYearsStayExactAcrossResolutionDetailSourceAndColdReopen",
+            "cancellationStopsOccupiedDayScanWithoutWaitingForTheEntireIndex"
+          ],
+          "junit_sha256": "42ccbcb9119defe7276784c5bc61bb7a5d3affd62d6c780e64181168a1cb3ad1"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "repeatedFineWindowsKeepExactRecordsAndReducePageReadsWithoutAnIndexMigration",
+            "twoPageLimitEvictsOldestAndChangedManifestCannotUseCachedContent",
+            "sessionCannotLeakAcrossStoresRevisionsClearOrClose"
+          ],
+          "junit_sha256": "79b3df0e17ab554e9872566270f98c5f78a7666f0833c1f32b5d1aae8b9b483d"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "fiveSyntheticYearsExposeCompleteCoarseHistoryAndBoundedDailyDetail",
+            "anOpenedEpisodeCannotReturnItsOldOverviewAfterTheArchiveWasCleared",
+            "aggregationSpansKeepEachSourceAndDoNotFillAMissingDay",
+            "fineHistoryUsesSamplesKeepsSourcesAndReReadsCorrectionsAndRevisions",
+            "revisionDuringReadRefusesWholeResultAndCancellationPropagates",
+            "correctionDuringAggregationRefusesTheWholePassAndLeavesTheOriginal",
+            "dailyAppendCorrectionAndProviderRevisionOnlyRebuildTheirOwnMonths",
+            "fourSourcesReuseOneFinePassWithoutEvictingEachOther",
+            "intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst",
+            "aSpanBeyondTheSummaryBudgetIsTooDenseWhileAChangedStampStaysRefused",
+            "cancelledAggregationPublishesNothingAndTheNextReadStaysComplete"
+          ],
+          "junit_sha256": "c329c8eba2fa89d146f40ec1d427e2fd46099119b52448631ef21f0c80c3eace"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthMixedArchiveStressTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "realisticArchiveRetainsEveryFactAndMeasuresReadersInAlternatingOrder"
+          ],
+          "junit_sha256": "f276df030066e9d9b0cb68794e46fd5eca736b54fded7e89255ea7d64a118419"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthMultiYearResumeTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "interruptedThreeYearReadResumesPersistedPagesAndPublishesBeforeProviderCall"
+          ],
+          "junit_sha256": "100450f42baabaa3eeab2338320781d874a65f756e06be56a31728aa0487e6cc"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthPageOrderConvergenceTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "aSharedTrailingPageIsDecodedOnceAndPublicRecordOrderRemainsExact"
+          ],
+          "junit_sha256": "8c8f4ceaebd431bfcf901e8ab848eb0430b1af8b385b1e2e849dcc9110a4eb2e"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+            "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen"
+          ],
+          "junit_sha256": "ead4beea5fc1c85a308c6a16496d4f6dee144fa3495e3867c96a7299ff08ffc3"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthProjectionReliabilityTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "aLateCorrectionRefusesTheWholeReadAndNextReadUsesTheCorrection",
+            "twoSourcesDstUnknownDaysAndOriginalPrecisionSurviveColdAndWarmProjection",
+            "closureDuringAReadCannotReturnSuccessAndReopenKeepsOriginals",
+            "cancellationNeverPublishesAPartialResultOrPoisonsTheNextRead",
+            "aConcurrentImportRefusesMixedProjectionAndReopenUsesAllCommittedPoints"
+          ],
+          "junit_sha256": "2e647cabdd06b1d621676906855e8066011ce20440cf7d26c365feace314068f"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthRestoreCleanupTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "cancellationStaysPrimaryWhenCleanupAlsoFails",
+            "cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess"
+          ],
+          "junit_sha256": "b325281f0e072c698f394bd02d69f16c03728c650449187fd9fb7cd4bdbf0a1b"
+        }
+      ]
+    }
+  ],
+  "native": "Separate instrumentation receipt"
+}
