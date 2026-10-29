@@ -1,0 +1,569 @@
+[
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/BLOCAGE-M4.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "5468de277eee53c0c49082d4fbf475784ac3e99f37980604ce89ae5b199a39fe",
+    "received_sha256": "5468de277eee53c0c49082d4fbf475784ac3e99f37980604ce89ae5b199a39fe",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/DECISION-CLAUDE-C0-C1.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "93ee2f09058e85e32c52ca1e56c8b2acf277b197f7cc75eb91b407df3269808f",
+    "received_sha256": "93ee2f09058e85e32c52ca1e56c8b2acf277b197f7cc75eb91b407df3269808f",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/MIGRATION-CASE-REPORT.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "fc8abe8c6d339ab161514e5b23c42e63dd4d431661b6843a353008e93902aa6b",
+    "received_sha256": "fc8abe8c6d339ab161514e5b23c42e63dd4d431661b6843a353008e93902aa6b",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/MIGRATION-CASE-REPORT.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "bc67e619f85f2dca1d6ad185f1a220af712030467ae96921f15bb49b30a57038",
+    "received_sha256": "bc67e619f85f2dca1d6ad185f1a220af712030467ae96921f15bb49b30a57038",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/PASSATION.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "bd705b7bf7d5c8a3e7df3d0fa6f6863adce0f23deb18eca55949f7f6e17a108c",
+    "received_sha256": "bd705b7bf7d5c8a3e7df3d0fa6f6863adce0f23deb18eca55949f7f6e17a108c",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/REPLAY-stdout.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "17bd1dceb308960eb5087d8bfcb0027ed4ad869d7d283c69b04c43d7d3fc9dd4",
+    "received_sha256": "17bd1dceb308960eb5087d8bfcb0027ed4ad869d7d283c69b04c43d7d3fc9dd4",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/REPLAY.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "17bd1dceb308960eb5087d8bfcb0027ed4ad869d7d283c69b04c43d7d3fc9dd4",
+    "received_sha256": "17bd1dceb308960eb5087d8bfcb0027ed4ad869d7d283c69b04c43d7d3fc9dd4",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/SEMANTIC-SELFTEST.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "0a0602dec9a2ca5077982d9bd47fa45b893d69cfc382303c2dfa61fcc2d94920",
+    "received_sha256": "0a0602dec9a2ca5077982d9bd47fa45b893d69cfc382303c2dfa61fcc2d94920",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/VALIDATE.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "3788106ea758baed0480dfe47dc9d42a916d606f8444565f230ea5356260d42b",
+    "received_sha256": "3788106ea758baed0480dfe47dc9d42a916d606f8444565f230ea5356260d42b",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/gradle-replay.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "6d992ac0381332a3b2da0c38becca751e5d1a801b8fb817bb33e34f42a9e8e43",
+    "received_sha256": "6d992ac0381332a3b2da0c38becca751e5d1a801b8fb817bb33e34f42a9e8e43",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/PASSATION.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "820128dd3970720818273bf88c0da7e2b6a34eedb28ce92be667c70f8238a0c0",
+    "received_sha256": "820128dd3970720818273bf88c0da7e2b6a34eedb28ce92be667c70f8238a0c0",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/QC.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "d33548d316cb0877e0c33cbd9a99d48189983c3a1b1830734de6406407b68727",
+    "received_sha256": "d33548d316cb0877e0c33cbd9a99d48189983c3a1b1830734de6406407b68727",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/BEFORE-AFTER.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "db88b492940b7c8b6d0f61933fa9948cc75e66ca844b466b68936dec1935ac0d",
+    "received_sha256": "db88b492940b7c8b6d0f61933fa9948cc75e66ca844b466b68936dec1935ac0d",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/BLOCAGE-M4.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "9149f1aea775820e400ed467f1bd0706e4e0ac4bc9af06b8d57806609057a790",
+    "received_sha256": "9149f1aea775820e400ed467f1bd0706e4e0ac4bc9af06b8d57806609057a790",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/LEGACY-SEAL-SNAPSHOT.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "948acf0d8dd1824c9d6a2d80663d9dbcaf31cfc1b918d6994044d2d1518c9ae7",
+    "received_sha256": "948acf0d8dd1824c9d6a2d80663d9dbcaf31cfc1b918d6994044d2d1518c9ae7",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/M4-SCOPE-CANDIDATES.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "d166d6196f9e7a0dedc3da11d0dfc42a39ceb11f54b7d6d80c6a3914cdea2554",
+    "received_sha256": "d166d6196f9e7a0dedc3da11d0dfc42a39ceb11f54b7d6d80c6a3914cdea2554",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/M4-SCOPE-CANDIDATES.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "3c97eaa9dbff3d8ea254da52232c4da2e0c5dcb8f3e2c02356571c671e65ae59",
+    "received_sha256": "3c97eaa9dbff3d8ea254da52232c4da2e0c5dcb8f3e2c02356571c671e65ae59",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/MIGRATION-REPORT.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "616b19487dc93a4324b854b1a701c4374a404b931946251778c7ff62ce88d6e2",
+    "received_sha256": "616b19487dc93a4324b854b1a701c4374a404b931946251778c7ff62ce88d6e2",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/RECEPTION.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "8863381a7cf0a065b273581543f4808dbd323b9a7ade7b60f74aebd59014f66e",
+    "received_sha256": "8863381a7cf0a065b273581543f4808dbd323b9a7ade7b60f74aebd59014f66e",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/REPLAY.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "912855f166ba3d14da9090ba015e37f65e0d4b386d760b34703275084b615dff",
+    "received_sha256": "912855f166ba3d14da9090ba015e37f65e0d4b386d760b34703275084b615dff",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/SEMANTIC-SELFTEST.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "2c15257a93f9e1e52c213659879b00e1c88ee4d62b8873ef7e71b2ddb17d0109",
+    "received_sha256": "2c15257a93f9e1e52c213659879b00e1c88ee4d62b8873ef7e71b2ddb17d0109",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/VALIDATE.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "2d8dcc8ca029873e5d622cbb2beb3e15ed9b7314a6db7aeb990f4981a34ec4e7",
+    "received_sha256": "2d8dcc8ca029873e5d622cbb2beb3e15ed9b7314a6db7aeb990f4981a34ec4e7",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/gradle-replay.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "f816af0a4b0a470114d64cf889f347d7061eb04e7d5c3fccb967902c778e5932",
+    "received_sha256": "f816af0a4b0a470114d64cf889f347d7061eb04e7d5c3fccb967902c778e5932",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/RECU.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "07a884bb2528852ae1e2ef6b600296c6cf839c071f8eb63a181a1185190225b1",
+    "received_sha256": "07a884bb2528852ae1e2ef6b600296c6cf839c071f8eb63a181a1185190225b1",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/REPLAY.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "492094f035e438d565580036acce355de4fc428a972366815dfbf215989e38b2",
+    "received_sha256": "492094f035e438d565580036acce355de4fc428a972366815dfbf215989e38b2",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/SEAL-CALC-CONTRACT/CONTRACT.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "0892616b006cf62ed056f2440b46f0b1a6c778bfd16758a9140c4927fa303173",
+    "received_sha256": "0892616b006cf62ed056f2440b46f0b1a6c778bfd16758a9140c4927fa303173",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/SEAL-CALC-CONTRACT/CONTRACT.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "5cae4ad92bdf64d3e1604e2ad7eeb2593bc0c7b4bbd9e17ec2535cbbe359ac15",
+    "received_sha256": "5cae4ad92bdf64d3e1604e2ad7eeb2593bc0c7b4bbd9e17ec2535cbbe359ac15",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/SEAL-CALC-CONTRACT/REPLAY.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "3d96e157164eec4cdc5eb52ff521f173bd1b11bf93aa606283ae78bd95e24d0b",
+    "received_sha256": "3d96e157164eec4cdc5eb52ff521f173bd1b11bf93aa606283ae78bd95e24d0b",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/SEAL-CALC-CONTRACT/SEMANTIC-SELFTEST.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "eee4a27d5e19322896d1d02fb83e3dfb107d9eba6a8984ce7465155bec6a5ec0",
+    "received_sha256": "eee4a27d5e19322896d1d02fb83e3dfb107d9eba6a8984ce7465155bec6a5ec0",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/SEAL-CALC-CONTRACT/VALIDATE.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "2d8dcc8ca029873e5d622cbb2beb3e15ed9b7314a6db7aeb990f4981a34ec4e7",
+    "received_sha256": "2d8dcc8ca029873e5d622cbb2beb3e15ed9b7314a6db7aeb990f4981a34ec4e7",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/SEAL-CALC-CONTRACT/gradle-replay.txt",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "d3809c14bf8d7ab053fc8d7a1974e059ab2da18122622ddd65e8da23415577a4",
+    "received_sha256": "d3809c14bf8d7ab053fc8d7a1974e059ab2da18122622ddd65e8da23415577a4",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/SEAL-CALC-CONTRACT/gradle-result.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "357340322d788ed62d80d39586608c691aa5bf17f1ceb7c8b13172a59f305f94",
+    "received_sha256": "357340322d788ed62d80d39586608c691aa5bf17f1ceb7c8b13172a59f305f94",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/SEMANTIC-SELFTEST.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "ba29ad03c91c96c5af0c9e3977169ff99692dedfb150e1b6514c7cb20d29179e",
+    "received_sha256": "ba29ad03c91c96c5af0c9e3977169ff99692dedfb150e1b6514c7cb20d29179e",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/TARGET-FIX.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "02ea62a1bb7c90353b777d74bbdffe353515c32e6f33f3012af97871bc47e664",
+    "received_sha256": "02ea62a1bb7c90353b777d74bbdffe353515c32e6f33f3012af97871bc47e664",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/VALIDATE.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "2d9bf792b9b76c6337bbafb4419d960332558f1a5565363f7444b9bdf75bfe1b",
+    "received_sha256": "2d9bf792b9b76c6337bbafb4419d960332558f1a5565363f7444b9bdf75bfe1b",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/gradle-replay.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "e15272cd61c594491b78789034feec438254c5e246c9bd5a62b8d535e139cbaf",
+    "received_sha256": "e15272cd61c594491b78789034feec438254c5e246c9bd5a62b8d535e139cbaf",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261028/gradle-result.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "3b3dd54361b88a722bc7ed5146b8850cbbd704895539cda2268e7f4b22d50132",
+    "received_sha256": "3b3dd54361b88a722bc7ed5146b8850cbbd704895539cda2268e7f4b22d50132",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/HEAD-BASE.txt",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "17ba3f3881f06e407b8b780290b62307ba5c30b21dccff3d5b04558db9cd5e18",
+    "received_sha256": "17ba3f3881f06e407b8b780290b62307ba5c30b21dccff3d5b04558db9cd5e18",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/OLD-VS-NEW-CALC.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "212ec03e9471c9ff25c4f82337c90367e1a80f669fb905d86c242187777387ea",
+    "received_sha256": "212ec03e9471c9ff25c4f82337c90367e1a80f669fb905d86c242187777387ea",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/RAPPORT.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "caf8c6f38578db0634ab8eb67199dc799798a9c4a4d3cbeb4383e722254440ba",
+    "received_sha256": "caf8c6f38578db0634ab8eb67199dc799798a9c4a4d3cbeb4383e722254440ba",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/REPLAY-C0-SNAPSHOT.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "65ebeb91dcfdf2da1f5d9e49a66667313cb6b92800b494ec88b836b11192ef9b",
+    "received_sha256": "65ebeb91dcfdf2da1f5d9e49a66667313cb6b92800b494ec88b836b11192ef9b",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/REPLAY.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "89624ff93eb3c22811344d4972f83fa8c49f6c23640911ff8928809d57cfb053",
+    "received_sha256": "89624ff93eb3c22811344d4972f83fa8c49f6c23640911ff8928809d57cfb053",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/SEMANTIC-SELFTEST.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "e5c130b12b967945dbc2fef5251adb1386a873f2b2209a2f17153c6bb6437f0d",
+    "received_sha256": "e5c130b12b967945dbc2fef5251adb1386a873f2b2209a2f17153c6bb6437f0d",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/TEST-C0-ALIGNMENT.txt",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "d7c66fab9e87e939eeab1e9b0be09bea4917a4af9bef48be37fd7052c208688a",
+    "received_sha256": "d7c66fab9e87e939eeab1e9b0be09bea4917a4af9bef48be37fd7052c208688a",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/VALIDATE-ALIGNMENT.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "87b3136abe53c42d797d0988e7fa798e650709dd5294ef8b007e6346071ad9ce",
+    "received_sha256": "87b3136abe53c42d797d0988e7fa798e650709dd5294ef8b007e6346071ad9ce",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/chemin-c1-20261029-convergence-c0/VALIDATE-CORPUS.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "2d8dcc8ca029873e5d622cbb2beb3e15ed9b7314a6db7aeb990f4981a34ec4e7",
+    "received_sha256": "2d8dcc8ca029873e5d622cbb2beb3e15ed9b7314a6db7aeb990f4981a34ec4e7",
+    "byte_identical": true
+  },
+  {
+    "path": "engine-core/build.gradle.kts",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "22bd9b1053485b6d8869ea7cffaf8e9ff02919e27efe8e288ed650fbd27069ed",
+    "received_sha256": "22bd9b1053485b6d8869ea7cffaf8e9ff02919e27efe8e288ed650fbd27069ed",
+    "byte_identical": true
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "348bfb4667e24b76993371d371bc8927520b35d48563f8b6fba9eb7214f224c5",
+    "received_sha256": "5888d1149502baeeb831fa21745fc692eed7bfa485eb352cc1d6b0d1ecc4430d",
+    "byte_identical": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/QC.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "3020e4321b607d420672f6c9d2d98c402f85a82e07a9703f7a38cf989bae7cf4",
+    "received_sha256": "3020e4321b607d420672f6c9d2d98c402f85a82e07a9703f7a38cf989bae7cf4",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/README.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "c27dabc8c49e41282de5b1def1cb157f7c3ac3c48e8dacb8b4e443cb672b758f",
+    "received_sha256": "b6a64e12046a42bc5a25327ec649d89a90c93eedc2e9f8cf70c1515197cbcf59",
+    "byte_identical": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/SCHEMA.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "b098fa44d80f6b2612ed33e028964ef365c7fd27cb3768a75078e5c533f0ac02",
+    "received_sha256": "b098fa44d80f6b2612ed33e028964ef365c7fd27cb3768a75078e5c533f0ac02",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/adverses.jsonl",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+    "received_sha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/ambitions.jsonl",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "received_sha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.csv",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "f828fd447bfa401a45eef88ece19f77a1e0110ff07834fc8f6e9a0400314f253",
+    "received_sha256": "f828fd447bfa401a45eef88ece19f77a1e0110ff07834fc8f6e9a0400314f253",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "98f3b53136e01b92c275a5c0555c888a723bb9e5638bec64ffd73513375a7e51",
+    "received_sha256": "98f3b53136e01b92c275a5c0555c888a723bb9e5638bec64ffd73513375a7e51",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "39d2803e8271b8a290edb83f204dd749f84a314c7a20f2544c3b1b21abb7fdfe",
+    "received_sha256": "39d2803e8271b8a290edb83f204dd749f84a314c7a20f2544c3b1b21abb7fdfe",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/build_alignment.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "6f52eb3cbad7d13a01f4c4c7177d4e852c6b9b3e4bb84ca3f040829d3298e766",
+    "received_sha256": "6f52eb3cbad7d13a01f4c4c7177d4e852c6b9b3e4bb84ca3f040829d3298e766",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/decisions.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "8d396b53760c0dde8489e87b402c68cbbb6916cf6a1692555d309adb6a37a5b3",
+    "received_sha256": "8d396b53760c0dde8489e87b402c68cbbb6916cf6a1692555d309adb6a37a5b3",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/replay_c0_snapshot.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "b4ce997b5b830e449c679f9618325f6348242ab60cb3e1231d1423b9ea4e3978",
+    "received_sha256": "b4ce997b5b830e449c679f9618325f6348242ab60cb3e1231d1423b9ea4e3978",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/PROVENANCE.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "a2d6f0ec86592e68d0978fea447aab51499fa01a84713d110843d55ae5b1f975",
+    "received_sha256": "a2d6f0ec86592e68d0978fea447aab51499fa01a84713d110843d55ae5b1f975",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/c1-scope-mapping.proposal.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+    "received_sha256": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/ontology.proposal.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "received_sha256": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/qualification-audit.proposal.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+    "received_sha256": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/scopes.proposal.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
+    "received_sha256": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/solver-registry.proposal.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "received_sha256": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/test_c0_alignment.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "179b9d1a83e3bbd8035e753c87834d4c449054b433267f88eb04fcb075440725",
+    "received_sha256": "179b9d1a83e3bbd8035e753c87834d4c449054b433267f88eb04fcb075440725",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/validate_alignment.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "4407cd0638cd4485b2d1c44c385ffe574bcaac2e9f9679daaba49909b6a01449",
+    "received_sha256": "4407cd0638cd4485b2d1c44c385ffe574bcaac2e9f9679daaba49909b6a01449",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/evaluate_semantic.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "59e48bce4534a13668241f48ba8f076741e504c67a520cefc508a296afd32593",
+    "received_sha256": "4ef54b743355b156ae3da236ce93824d8b637a5f531372705ab82dabd0e78531",
+    "byte_identical": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/NOTICE.txt",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "d797e386636583c07b98f3d003e5a078c22f5b9a4b698a7aca62174fe7118655",
+    "received_sha256": "d797e386636583c07b98f3d003e5a078c22f5b9a4b698a7aca62174fe7118655",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/cases.synthetic.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "f31059a443cda412f3cf9db9a53643006b9f1b86886a20ad1c6845887c66f95f",
+    "received_sha256": "f31059a443cda412f3cf9db9a53643006b9f1b86886a20ad1c6845887c66f95f",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/qualification-audit.synthetic.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "8f7b51453e2f299c7a185c3bbce16f2e12a112d7a62041ec7dc5def1cb68d5d4",
+    "received_sha256": "8f7b51453e2f299c7a185c3bbce16f2e12a112d7a62041ec7dc5def1cb68d5d4",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/scopes.synthetic.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "8909e0ed5a41d13a6066c1da767cb3921c27777b76c6aff6de54a58b3e5207d7",
+    "received_sha256": "8909e0ed5a41d13a6066c1da767cb3921c27777b76c6aff6de54a58b3e5207d7",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/solvers.synthetic.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "383396b2b75b63fa33534c41cd1a2b2d7213237d2ff4609e339fbbaf7e90f497",
+    "received_sha256": "383396b2b75b63fa33534c41cd1a2b2d7213237d2ff4609e339fbbaf7e90f497",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/semantic-control/SELFTEST.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "e5c130b12b967945dbc2fef5251adb1386a873f2b2209a2f17153c6bb6437f0d",
+    "received_sha256": "151a45084a606ba8fffb974e29fe359c5e59459a13bd1f892815abf1b3c7e69f",
+    "byte_identical": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/semantic-control/control_outputs.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "ce15192059db67a3911ef8bc0c4ebcaf1bb9ea91a555e131a8340865ff794dea",
+    "received_sha256": "ce15192059db67a3911ef8bc0c4ebcaf1bb9ea91a555e131a8340865ff794dea",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/manifest.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "e960a52390bfb54b7e2a67a3f90f44216ad345465659a4fe9c393b14cdf79ff5",
+    "received_sha256": "e960a52390bfb54b7e2a67a3f90f44216ad345465659a4fe9c393b14cdf79ff5",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/ontology-alignment.md",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "16c1416b74ffeae7587d5109e53d97b259e4d1ac4b0cd13c9da96cbcbded00ea",
+    "received_sha256": "16c1416b74ffeae7587d5109e53d97b259e4d1ac4b0cd13c9da96cbcbded00ea",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/replay.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "5695bbd266960d462da434e935f10512c95c280595ed45d2c3e48119c29a73f4",
+    "received_sha256": "5695bbd266960d462da434e935f10512c95c280595ed45d2c3e48119c29a73f4",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/schema.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "45b656e8291e24d90efee6170a7d536216a779146a683ed53d59e155df24fabb",
+    "received_sha256": "45b656e8291e24d90efee6170a7d536216a779146a683ed53d59e155df24fabb",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/seal_calc.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "617ded5eb3521014e601c93858f2155ddbec67ff7d656378a3ff5ee786534146",
+    "received_sha256": "d35ac3807a38c003d32d762e224bf245e0721be8fb609bddb615f376905c10db",
+    "byte_identical": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/validate_corpus.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "source_sha256": "d9b6f987e19a7f014b2155011df0df348a6ee56349429535302a541f01df5b63",
+    "received_sha256": "d9b6f987e19a7f014b2155011df0df348a6ee56349429535302a541f01df5b63",
+    "byte_identical": true
+  }
+]

@@ -1,0 +1,16 @@
+SYNTHETIC / NON-PRODUIT
+=======================
+Ces fichiers sont des fixtures de test pour seal_calc.py uniquement.
+Ils ne constituent PAS le registre M4/M5/M6 du produit.
+Aucun agent ne doit les traiter comme données C0 publiées.
+
+Format volontairement aligné sur le contrat réel Codex (PR #226) :
+  solvers[].supports[] = { capacity_id, support_kind, scope_id, … }
+  + champs M6 de test nommé du périmètre (qualification_tests)
+  pour exercer les chemins positifs et négatifs du calculateur.
+
+2026-10-29 : qualification_tests = objets named_test complets (schéma #226) avec
+path synthetic/<Nom>.kt et body_sha256 = sha256("SYNTHETIC <nom>") ; audit
+synthétique qualification-audit.synthetic.json ; verifyTestBodies=False pour ces
+fixtures seulement (les registres réels vérifient le corps Kotlin). Cas syn-22…35.
+Les registres réels #226 sont dans c0-alignment/snapshot-c0-4b9a9944/, séparés.

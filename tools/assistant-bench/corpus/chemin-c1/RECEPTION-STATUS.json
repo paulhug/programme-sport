@@ -1,0 +1,12 @@
+{
+  "status": "CANDIDAT NON APPROUVE",
+  "source_c1_sha": "e917de9b16e2d56d6c8bacb8cc1b5991f5c06984",
+  "source_convergence_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+  "receiving_baseline_sha": "113079b5ad381051a399ffa9f5827168daf31aef",
+  "c0_source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+  "claude_approval": "NONE",
+  "corpus_migration": false,
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "c2_open": false
+}

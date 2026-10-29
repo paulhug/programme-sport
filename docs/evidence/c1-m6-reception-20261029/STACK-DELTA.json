@@ -1,0 +1,144 @@
+{
+  "base": "e917de9b16e2d56d6c8bacb8cc1b5991f5c06984",
+  "head": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+  "commit_count": 1,
+  "file_count": 34,
+  "files": [
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/HEAD-BASE.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/OLD-VS-NEW-CALC.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/RAPPORT.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/REPLAY-C0-SNAPSHOT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/REPLAY.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/SEMANTIC-SELFTEST.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/TEST-C0-ALIGNMENT.txt"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/VALIDATE-ALIGNMENT.json"
+    },
+    {
+      "status": "A",
+      "path": "docs/evidence/chemin-c1-20261029-convergence-c0/VALIDATE-CORPUS.json"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/QC.md"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/README.md"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/SCHEMA.md"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.csv"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.json"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.md"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/build_alignment.py"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/decisions.py"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/replay_c0_snapshot.py"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/PROVENANCE.json"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/c1-scope-mapping.proposal.json"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/ontology.proposal.json"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/qualification-audit.proposal.json"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/scopes.proposal.json"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/solver-registry.proposal.json"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/test_c0_alignment.py"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/c0-alignment/validate_alignment.py"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/evaluate_semantic.py"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/NOTICE.txt"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/cases.synthetic.json"
+    },
+    {
+      "status": "A",
+      "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/qualification-audit.synthetic.json"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/scopes.synthetic.json"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/solvers.synthetic.json"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/fixtures/semantic-control/SELFTEST.json"
+    },
+    {
+      "status": "M",
+      "path": "tools/assistant-bench/corpus/chemin-c1/seal_calc.py"
+    }
+  ]
+}

@@ -1,0 +1,2202 @@
+[
+  {
+    "id": "c1-amb-001",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-002",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-003",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-004",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-005",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-006",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-007",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-008",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-009",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-010",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-011",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-012",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-013",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-014",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-015",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-016",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-017",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-018",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-019",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-020",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-021",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-022",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-023",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-024",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-025",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-026",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-027",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-028",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-029",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-030",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-031",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-032",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-033",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-034",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-035",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-036",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-037",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-038",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-039",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-040",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-041",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-042",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-043",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-044",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-045",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-046",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-047",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-048",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-049",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-050",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-051",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-052",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-053",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-054",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-055",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-056",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-057",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-058",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-059",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-060",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-061",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-062",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-063",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-064",
+    "legacySealHypothesis": "HORS_CHAMP",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-065",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-066",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-067",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-068",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-069",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-070",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-071",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-072",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-073",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-074",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-075",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-076",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-077",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-078",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-079",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-080",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-081",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-082",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-083",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-084",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-085",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-086",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-087",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-088",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-089",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-090",
+    "legacySealHypothesis": "HORS_CHAMP",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-091",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-092",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-093",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-094",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-095",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-096",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-097",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-098",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-099",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-100",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-101",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-102",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-103",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-104",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-105",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-106",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-107",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-108",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-109",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-110",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-111",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-112",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-113",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-114",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-115",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-116",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-117",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-118",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-119",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-120",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-121",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-122",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-123",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-124",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-125",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-126",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-127",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-128",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-129",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-130",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-131",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-132",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-133",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-134",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-135",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-136",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-137",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-138",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-139",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-140",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-141",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-142",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-143",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-144",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-145",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-146",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-147",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-148",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-149",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-150",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-151",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-152",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-153",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-154",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-155",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-156",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-157",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-158",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-159",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-160",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-161",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-162",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-163",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-164",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-165",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-166",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-167",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-168",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-169",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-170",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-171",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-172",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-173",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-174",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-175",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-176",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-177",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-178",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-179",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-180",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-181",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-182",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-183",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-184",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-185",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-186",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-187",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-188",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-189",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-190",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-191",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-192",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-193",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-194",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-195",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-196",
+    "legacySealHypothesis": "CONSTRUIT",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-197",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-198",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  },
+  {
+    "id": "c1-amb-199",
+    "legacySealHypothesis": "ADAPTE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": null
+  },
+  {
+    "id": "c1-amb-200",
+    "legacySealHypothesis": "ACCOMPAGNE",
+    "sealCalculation": {
+      "status": "registries_unavailable",
+      "m4Published": false,
+      "computedSeal": "HORS_CHAMP",
+      "reasonFr": "Registre des périmètres M4 non publié (PR #226, HEAD ab790926). Tous les requiredScopes sont unregistered:* → chaque exigence vaut HORS_CHAMP. Aucun CONSTRUIT/ADAPTE ne peut être affirmé. Pas de relation contains/adapts_to inventée."
+    },
+    "sealCeiling_before": "ACCOMPAGNE"
+  }
+]

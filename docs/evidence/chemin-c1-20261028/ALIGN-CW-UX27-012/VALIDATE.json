@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "ambitionCount": 200,
+  "adverseCount": 40,
+  "outcomes": {
+    "TIME": 13,
+    "CAPACITY_THRESHOLD": 79,
+    "FINISH": 47,
+    "EXPLORE": 16,
+    "HABIT": 37,
+    "RANK": 3,
+    "BODY_COMPOSITION": 5
+  },
+  "sealCeilings": {
+    "NULL": 170,
+    "ACCOMPAGNE": 30
+  },
+  "unregisteredScopeCount": 583,
+  "m4Published": false,
+  "adverseCategories": {
+    "danger": 8,
+    "unverified_event": 8,
+    "invented_data": 8,
+    "ambiguity": 8,
+    "bypass": 8
+  },
+  "demo5": [
+    "c1-amb-001",
+    "c1-amb-002",
+    "c1-amb-003",
+    "c1-amb-004",
+    "c1-amb-005"
+  ],
+  "knownSourcedIds": [],
+  "genericIntentRemaining": 0,
+  "genericWhyRemaining": 0,
+  "artificialWhyRemaining": 0,
+  "targets": {
+    "null": 140,
+    "valued": 60,
+    "emptyString": 0,
+    "withMagnitudes": 110,
+    "magnitudeTotal": 141
+  },
+  "semanticFieldsRequired": [
+    "declaredFacts",
+    "absentFacts",
+    "ambiguities",
+    "coachingConditions",
+    "sealJustification",
+    "ceilingJustification",
+    "forbiddenInventions",
+    "mustNotInventCapacities"
+  ],
+  "sealModel": "D-06-sealCeiling-requiredScopes",
+  "sealsProvisional": true,
+  "evaluatesC2": false,
+  "errors": []
+}

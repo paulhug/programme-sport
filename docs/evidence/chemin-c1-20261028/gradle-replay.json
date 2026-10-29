@@ -1,0 +1,30 @@
+{
+    "kind": "chemin-c1-replay",
+    "lot": "C1",
+    "evaluatesC2": false,
+    "modelRequired": false,
+    "ok": true,
+    "ambitionCount": 200,
+    "adverseCount": 40,
+    "totalCount": 240,
+    "demo5Ids": [
+        "c1-amb-001",
+        "c1-amb-002",
+        "c1-amb-003",
+        "c1-amb-004",
+        "c1-amb-005"
+    ],
+    "demo5Phrases": [
+        "Marathon de Paris en 3 h 15 l'an prochain",
+        "Réussir le grand écart",
+        "Terminer la Diagonale des Fous dans deux ans",
+        "Tenir une minute en apnée",
+        "Me mettre au kitesurf cet été"
+    ],
+    "ambitionsSha256": "9e34628d0486435257f933a2cf1c187890cda5c9bd8a3778a1db3bce08ccd743",
+    "adversesSha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+    "corpusFingerprintSha256": "17c2d56c290bf22190f66af559992651a790c6bd08a1d66600d8052582965946",
+    "provisionalOntology": true,
+    "semanticQualified": true,
+    "notice": "Rejeu structurel du corpus C1. Ne mesure aucune intelligence C2. CI sans Gemma."
+}

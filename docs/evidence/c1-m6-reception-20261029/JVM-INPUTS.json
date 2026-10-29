@@ -1,0 +1,10 @@
+{
+  "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt": "ab24487752360c2e76bc0040c90291eff886d031c5de76979cea53ce31478abf",
+  "engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt": "5888d1149502baeeb831fa21745fc692eed7bfa485eb352cc1d6b0d1ecc4430d",
+  "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt": "405bda3fde0b468894c9ff9e01a421fc36e4188fa0e0f349520881152f806b56",
+  "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt": "615a36483f97bd7d49a4634f23ab3f2a507e3311c73c31a1f8b49e37c7b1a68a",
+  "engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt": "dca736c38804e5bef953ee4da468c52ea7a57cff067d8676b0ecbb447f055dff",
+  "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt": "1db771e307be39dd8d3b8ebe61254a1c9de3487c8159db605c4dbb7f03a4ae3a",
+  "engine-core/src/test/kotlin/com/programmesport/HyroxProgramsTest.kt": "a1fb8bf198bee7aaf20e30e7e037cb4be4f71d741ab790c0cd6e40e67395f963",
+  "engine-core/build.gradle.kts": "22bd9b1053485b6d8869ea7cffaf8e9ff02919e27efe8e288ed650fbd27069ed"
+}

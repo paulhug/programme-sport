@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import report
@@ -33,6 +34,18 @@ class ProposalTest(unittest.TestCase):
         for target, source, key in [('quality_compatibility','qualities','quality_id'),
                                     ('exercises','exercises','exercise_id'),('tests','tests','test_id'),('sports','sports','sport_id')]:
             self.assertEqual({x['id'] for x in self.data['pack'][source]}, {x[key] for x in self.data['bindings'][target]})
+
+    def test_c1_reception_still_rejects_untracked_application_code(self):
+        self.assertTrue((report.ROOT/report.C1_CONTEXT).is_file())
+        original_git=report.git
+        def listed(root,*args):
+            value=original_git(root,*args)
+            if args==('ls-files','--others','--exclude-standard'):
+                value+='\napp-ui/src/main/SYNTHETIC-Forbidden.kt'
+            return value
+        with patch.object(report,'git',side_effect=listed):
+            with self.assertRaisesRegex(report.InvalidProposal,'Protected Android/runtime'):
+                report.runtime_protection(report.ROOT,report.ANDROID_BASELINE)
 
     def test_report_is_deterministic_from_independently_loaded_inputs(self):
         self.assertEqual(report.rendered(report.load()), report.rendered(report.load()))

@@ -1,0 +1,66 @@
+{
+  "status": "CANDIDAT NON APPROUVE",
+  "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+  "stack_base_sha": "e917de9b16e2d56d6c8bacb8cc1b5991f5c06984",
+  "requirements": 583,
+  "source_counts": {
+    "ALIGNE": 27,
+    "NON_ENREGISTRE": 521,
+    "A_REVOIR": 35
+  },
+  "scope_count": 47,
+  "actual_scope_statuses": {
+    "PROPOSED": 47
+  },
+  "actual_registry_files_sha256": {
+    "proposals/le-chemin/c0-v1/proposal.schema.json": "34be82b37502569d50d324ac5443fa55579bf6a5c4ec9fc85d8626a0e8e70e76",
+    "proposals/le-chemin/c0-v1/qualification-audit.proposal.json": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+    "proposals/le-chemin/c0-v1/scope-aliases.proposal.json": "48bf327bd11626a0c7c4d0df99eae4b02480cbaa060a29d3b5a2c6583ebcfe35",
+    "proposals/le-chemin/c0-v1/solver-registry.proposal.json": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "proposals/le-chemin/c0-v1/ontology.proposal.json": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "proposals/le-chemin/c0-v1/bindings.proposal.json": "c74c34ec89be7d74acb674b46c06f00db97a7f4eee70337edbfe3f1d4e3bd9db",
+    "proposals/le-chemin/c0-v1/c1-scope-candidates.source.json": "d166d6196f9e7a0dedc3da11d0dfc42a39ceb11f54b7d6d80c6a3914cdea2554",
+    "proposals/le-chemin/c0-v1/baseline-android.json": "5abd8e0aaf7f4f3bda9b6024c9a2c2714b64c418f4d5d0785c8face9af9eca56",
+    "proposals/le-chemin/c0-v1/c1-scope-mapping.proposal.json": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+    "proposals/le-chemin/c0-v1/scopes.proposal.json": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00"
+  },
+  "corpus_source_sha256": {
+    "tools/assistant-bench/corpus/chemin-c1/ambitions.jsonl": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "tools/assistant-bench/corpus/chemin-c1/adverses.jsonl": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+    "tools/assistant-bench/corpus/chemin-c1/manifest.json": "e960a52390bfb54b7e2a67a3f90f44216ad345465659a4fe9c393b14cdf79ff5"
+  },
+  "semantic_approval": false,
+  "corpus_migration": false,
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "c2_open": false,
+  "checks_scope_fr": "583 identités/facettes/références/justifications contrôlées ; candidats et conditions restent soumis à Claude. Ces contrôles ne constituent pas une validation conceptuelle des 27 ALIGNE.",
+  "flat_candidates_with_unstated_terrain": [
+    "c1-amb-001#0",
+    "c1-amb-006#0",
+    "c1-amb-007#0",
+    "c1-amb-009#0",
+    "c1-amb-014#0",
+    "c1-amb-015#0",
+    "c1-amb-074#0",
+    "c1-amb-076#1",
+    "c1-amb-080#0",
+    "c1-amb-131#0",
+    "c1-amb-155#0",
+    "c1-amb-170#0"
+  ],
+  "actual_replay_counts": {
+    "asIs": {
+      "HORS_CHAMP": 200
+    },
+    "candidateAligned": {
+      "HORS_CHAMP": 200
+    },
+    "candidateToReview": {
+      "HORS_CHAMP": 200
+    }
+  },
+  "synthetic_scenarios": 35,
+  "old_divergences": 7,
+  "received_divergences": 0
+}

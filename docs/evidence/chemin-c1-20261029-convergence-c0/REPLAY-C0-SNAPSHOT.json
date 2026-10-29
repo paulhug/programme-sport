@@ -1,0 +1,46 @@
+{
+  "auditTechnicalQualifications": 0,
+  "contractNotes": [
+    "Lecture : solvers[].supports[] → capacity_id, facets, support_kind, scope_id, qualification_tests[]",
+    "M5 : méthode seulement si rôle ∈ METHOD_ROLES (booléen counts_as_method non libre)",
+    "M6 : CONSTRUIT exige un named_test complet (schéma #226) présent dans l'audit technical_qualifications, + protocole qualifié du périmètre (§3.1) ; chaîne / chemin de fichier / objet partiel refusés",
+    "Facettes : égalité exacte demande = périmètre",
+    "Interdit comme preuve : qualified_for_scope=true, has_protocol=true, associated_protocol_ids",
+    "Statut absent ≠ approbation (contains / adapts_to / scope)",
+    "Audit M6 chargé : technical_qualifications vide — CONSTRUIT impossible dans cette révision",
+    "Registre chargé : aucun support QUALIFIED_SCOPED (tous PROXY/STRUCTURAL)"
+  ],
+  "kind": "chemin-c1-replay-c0-snapshot",
+  "noticeFr": "Calcul D-06 sur les formats réels #226. Tout HORS_CHAMP = résultat attendu et légitime tant qu'aucun périmètre n'est APPROVED_BY_CLAUDE et que l'audit M6 est vide.",
+  "ok": true,
+  "reasonCounts": {
+    "aligned": {
+      "périmètre non enregistré (unregistered) → HORS_CHAMP": 195,
+      "périmètre status=PROPOSED — qualification refusée (D-04/M4)": 21
+    },
+    "asIs": {
+      "périmètre non enregistré (unregistered) → HORS_CHAMP": 200
+    },
+    "toReview": {
+      "périmètre non enregistré (unregistered) → HORS_CHAMP": 195,
+      "périmètre status=PROPOSED — qualification refusée (D-04/M4)": 42
+    }
+  },
+  "registriesSource": "C0-READ-ONLY-SNAPSHOT@4b9a9944",
+  "scopeCount": 47,
+  "scopeStatuses": {
+    "PROPOSED": 47
+  },
+  "sealCounts": {
+    "aligned": {
+      "HORS_CHAMP": 200
+    },
+    "asIs": {
+      "HORS_CHAMP": 200
+    },
+    "toReview": {
+      "HORS_CHAMP": 200
+    }
+  },
+  "sourceCommit": "4b9a99442e4a4a98406ca097a882d9b85ac0419f"
+}

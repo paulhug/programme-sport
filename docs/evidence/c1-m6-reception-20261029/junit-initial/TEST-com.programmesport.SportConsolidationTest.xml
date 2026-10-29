@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportConsolidationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-29T09:41:25.198Z" hostname="5fc793d85e98" time="0.443">
+  <properties/>
+  <testcase name="partialOutingFeedsTheNextPrescriptionAndAnAbandonedOneDoesNot" classname="com.programmesport.SportConsolidationTest" time="0.006"/>
+  <testcase name="sevenStatesStayDistinctInTheJournalWording" classname="com.programmesport.SportConsolidationTest" time="0.004"/>
+  <testcase name="gripDoseComesFromAValidTestAndRejectsAMismatchedAttempt" classname="com.programmesport.SportConsolidationTest" time="0.012"/>
+  <testcase name="legacyActivityDecodesAndNewStatesRoundTripWithoutBecomingACorrection" classname="com.programmesport.SportConsolidationTest" time="0.393"/>
+  <testcase name="longGoalFollowsTheLongestDemonstratedOutingNotTheMostRecentShortOne" classname="com.programmesport.SportConsolidationTest" time="0.014"/>
+  <testcase name="lateFusionKeepsPartialSetsAndNeverMergesADifferentState" classname="com.programmesport.SportConsolidationTest" time="0.009"/>
+  <testcase name="anAbandonedContinuousRunPassedDirectlyDoesNotSizeTheEasyPlan" classname="com.programmesport.SportConsolidationTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

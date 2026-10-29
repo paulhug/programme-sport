@@ -1,0 +1,42 @@
+{
+  "kind": "C0-READ-ONLY-SNAPSHOT",
+  "sourcePr": 226,
+  "sourceBranch": "codex/le-chemin-c0-ontology-v1-20261028",
+  "sourceCommit": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+  "statusFr": "Copie verbatim en lecture seule des registres C0 M1–M6 de la PR #226, pour tester le calculateur C1 sur les formats réels. Ce n'est PAS une intégration de C0 : aucun fichier n'est placé sous proposals/ à la racine, aucun runtime, aucune approbation. Toute modification de ces fichiers fait échouer validate_alignment.py.",
+  "integratesC0": false,
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "files": [
+    {
+      "path": "proposals/le-chemin/c0-v1/scopes.proposal.json",
+      "gitBlob": "454f002dd98693c1826f9999f341f642048d497b",
+      "sha256": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
+      "bytes": 62604
+    },
+    {
+      "path": "proposals/le-chemin/c0-v1/solver-registry.proposal.json",
+      "gitBlob": "84c9a4ef16fbf4ccef6b06dc2c157ee47c4552b7",
+      "sha256": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+      "bytes": 30912
+    },
+    {
+      "path": "proposals/le-chemin/c0-v1/qualification-audit.proposal.json",
+      "gitBlob": "c8057346cbc88beacd809fd4cae2fd018da9d6c9",
+      "sha256": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+      "bytes": 4377
+    },
+    {
+      "path": "proposals/le-chemin/c0-v1/ontology.proposal.json",
+      "gitBlob": "6056ec5ac0599c63aee3e42230d9717b1790d33e",
+      "sha256": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+      "bytes": 23645
+    },
+    {
+      "path": "proposals/le-chemin/c0-v1/c1-scope-mapping.proposal.json",
+      "gitBlob": "cc5b5ddc114938a3a203bf55ccf6f2f2b0c335bc",
+      "sha256": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+      "bytes": 141986
+    }
+  ]
+}

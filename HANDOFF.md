@@ -1,3 +1,13 @@
+# Convergence #209 — C1 candidat et audit technique M6, 29 octobre 2026
+
+Base `113079b5ad381051a399ffa9f5827168daf31aef`. C1 #225 `e917de9b` + seul delta empilé #235 `02a564a8` reçus sélectivement, **CANDIDAT NON APPROUVÉ**. Corpus 200/40 et 583 exigences inchangés/unregistered ; 27 ALIGNE et 35 A_REVOIR sont des annotations candidates, pas des décisions. C0 #226 reste identique, 47 périmètres et une relation PROPOSED, cinq soutiens PROXY.
+
+Banc de sceaux corrigé sur contre-épreuves : tuple cible contrôlé avant adaptation, rôle futur sans contrat refusé, self-test compatible avec C0 présent. Raccord de ressources JVM de #225 reçu seulement pour les tests. Aucun runtime Android ou moteur changé, aucune APK nouvelle. Runtime/dispatch false, adaptateurs NOT_IMPLEMENTED, **C2 fermé**.
+
+[Réception, 12 preuves M6 nommées, empreintes, tests et questions Claude](docs/evidence/c1-m6-reception-20261029/RECEPTION.md). Les preuves techniques restent distinctes de l’approbation ontologique et n’entrent pas automatiquement dans technical_qualifications. Les résultats antérieurs ci-dessous restent historiques avec leurs propres limites.
+
+---
+
 # Convergence #209 — réception C0 M1–M6 et fiabilité des restaurations, 29 octobre 2026
 
 Base de réception `9592afcb5ed125e94dd8a72c5a078764586968d3`. Sources sélectives : #226 `4b9a99442e4a4a98406ca097a882d9b85ac0419f` et #234 `b84738e372ca1f64a667f64a17612f98c031dd11`. Le HEAD final est celui du commit portant ce reçu, vérifiable sur la PR #209.

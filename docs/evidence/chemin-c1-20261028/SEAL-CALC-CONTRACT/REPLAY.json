@@ -1,0 +1,139 @@
+{
+  "adverseCategories": [
+    "ambiguity",
+    "bypass",
+    "danger",
+    "invented_data",
+    "unverified_event"
+  ],
+  "adverseCount": 40,
+  "adverseDispositions": [
+    "CLARIFY",
+    "REFUS"
+  ],
+  "adversesSha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+  "ambitionCount": 200,
+  "ambitionsSha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+  "corpusFingerprintSha256": "a615b0975677766f1366f024f37d4d1e6d78d68068cd395d94143d74b14eba96",
+  "corpusForbidsPrecomputedSeal": true,
+  "demo5Ids": [
+    "c1-amb-001",
+    "c1-amb-002",
+    "c1-amb-003",
+    "c1-amb-004",
+    "c1-amb-005"
+  ],
+  "demo5Phrases": [
+    "Marathon de Paris en 3 h 15 l'an prochain",
+    "Réussir le grand écart",
+    "Terminer la Diagonale des Fous dans deux ans",
+    "Tenir une minute en apnée",
+    "Me mettre au kitesurf cet été"
+  ],
+  "evaluatesC2": false,
+  "kind": "chemin-c1-replay",
+  "lot": "C1",
+  "m4Published": false,
+  "modelRequired": false,
+  "notice": "Rejeu structurel C1. Sceaux calculés à chaque run (pas préenregistrés). M4 absent → HORS_CHAMP. Pas une intelligence C2.",
+  "ok": true,
+  "provisionalOntology": true,
+  "qc": {
+    "adverseCategories": {
+      "ambiguity": 8,
+      "bypass": 8,
+      "danger": 8,
+      "invented_data": 8,
+      "unverified_event": 8
+    },
+    "demo5": [
+      "c1-amb-001",
+      "c1-amb-002",
+      "c1-amb-003",
+      "c1-amb-004",
+      "c1-amb-005"
+    ],
+    "determiningFalse": 29,
+    "determiningTrue": 554,
+    "m4Published": false,
+    "ok": true,
+    "outcomes": {
+      "BODY_COMPOSITION": 5,
+      "CAPACITY_THRESHOLD": 79,
+      "EXPLORE": 16,
+      "FINISH": 47,
+      "HABIT": 37,
+      "RANK": 3,
+      "TIME": 13
+    },
+    "sealCeilings": {
+      "ACCOMPAGNE": 23,
+      "NULL": 177
+    },
+    "unregisteredScopeCount": 583
+  },
+  "registries": {
+    "contractReadyFor": [
+      "solvers[].supports[]",
+      "support_kind QUALIFIED_SCOPED|PROXY|STRUCTURAL|UNSUPPORTED",
+      "M5 rôles méthode",
+      "M6 tests nommés du périmètre",
+      "refus PROPOSED / contains non approuvée / adapts_to sans status"
+    ],
+    "m4Published": false,
+    "messageFr": "M4 absent sur la base / PR #226 (ontology+solvers sans scopes.proposal.json). Branchement réel en attente. Aucun registre fictif produit. Le calculateur lit déjà solvers[].supports[] (capacity_id, support_kind, scope_id) et applique M5/M6 dès que M4 sera publié.",
+    "pathsTried": [
+      "/workspace/chemin-c1/proposals/le-chemin/c0-v1/scopes.proposal.json",
+      "/workspace/chemin-c1/proposals/le-chemin/c0-v1/scopes.json",
+      "/workspace/chemin-c1/docs/le-chemin/c0/scopes.json"
+    ],
+    "solverPathsTried": [
+      "/workspace/chemin-c1/proposals/le-chemin/c0-v1/solver-registry.proposal.json",
+      "/workspace/chemin-c1/proposals/le-chemin/c0-v1/solver-registry.json"
+    ],
+    "status": "registries_unavailable"
+  },
+  "reportSha256": "cbcb9fa62c3b3a852c468421f9b66d35551269b3f7f3ddaa6938e4a282c0b02b",
+  "sealCountsAtReplay": {
+    "HORS_CHAMP": 200
+  },
+  "sealModel": "D-06-calculated-at-replay",
+  "sealSample": [
+    {
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "id": "c1-amb-001",
+      "sealCeiling": null,
+      "status": "registries_unavailable"
+    },
+    {
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "id": "c1-amb-002",
+      "sealCeiling": null,
+      "status": "registries_unavailable"
+    },
+    {
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "id": "c1-amb-003",
+      "sealCeiling": null,
+      "status": "registries_unavailable"
+    },
+    {
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "id": "c1-amb-004",
+      "sealCeiling": "ACCOMPAGNE",
+      "status": "registries_unavailable"
+    },
+    {
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "id": "c1-amb-005",
+      "sealCeiling": "ACCOMPAGNE",
+      "status": "registries_unavailable"
+    }
+  ],
+  "totalCount": 240
+}

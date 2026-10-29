@@ -1,0 +1,220 @@
+{
+  "status": "CANDIDAT NON APPROUVE",
+  "receiving_baseline_sha": "113079b5ad381051a399ffa9f5827168daf31aef",
+  "source_c1_sha": "e917de9b16e2d56d6c8bacb8cc1b5991f5c06984",
+  "source_convergence_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+  "c0_source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+  "kotlin_suites": [
+    {
+      "suite": "com.programmesport.CheminC1CorpusReplayTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "5942d6c2b67ddfe6bb10043c6b1480962caa588cb675a1616fe2f28fed9c900b",
+      "cases": [
+        "replayCorpusStructureWithoutModel"
+      ]
+    },
+    {
+      "suite": "com.programmesport.HyroxProgramsTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "c81a8a394183f2d5522adfe40928c7c95f78ac0388035fd0361c2ff93dc52ad5",
+      "cases": [
+        "dose reprise de la derniere exposition complete - provenance datede dans les raisons",
+        "charges - poids du corps ou convention explicite, jamais de charge inventee",
+        "seance en cours ou hyrox indisponible - blocages explicites",
+        "sans objectif hybride actif - refus avec raison, aucune seance inventee",
+        "progression de charge - un seul palier apres deux seances comparables reussies, jamais avant",
+        "materiel non confirme - stations chargees ecartees, pas de charge fantome",
+        "red flag ou restriction de course - blocage, aucune seance dangereuse",
+        "determinisme - meme entree, meme seance, aucune horloge interne",
+        "sans allure declaree - refus, jamais d'allure inventee",
+        "reprise apres interruption - volume plafonne, stations reduites, aucun rattrapage",
+        "restriction no_heavy - aucune hausse proposee sur la station chargee",
+        "seance hybride valide - alternance course et stations, allures explicites, blocs completes",
+        "alternance anatomique - deux stations de meme dominante ne restent pas voisines si le pool le permet",
+        "repetitions au poids du corps - un pas de +2 seulement apres deux seances completes reussies",
+        "pas de standard officiel extrapolé - la seance ne pretend jamais etre un protocole HYROX",
+        "exposition incomplete - dose facile par defaut, jamais le maximum partiel",
+        "stations avec reference complete placees en tete - trie par historique"
+      ]
+    },
+    {
+      "suite": "com.programmesport.M6ExistingSolversEvidenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "1f9d1af596689dfc188357394e07364650d5d78142455f88354325eb9b609e4d",
+      "cases": [
+        "triathlonBuildIsNonVacuousOrderedAndDoesNotInventTransitionTimes",
+        "swimrunKeepsRepeatedPhasesDistinctAndUnknownCompositionIsRefused",
+        "gripUsesLatestEligibleProtocolAndRefusesStaleOrWrongProtocolWithoutChangingInput"
+      ]
+    },
+    {
+      "suite": "com.programmesport.RunSessionsOnDemandTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "7ba62de59c928f111ed2a5d6bd18d2d2d01d93e6d9dff16980a252a91d155790",
+      "cases": [
+        "long run without sufficient history is refused with the real progression path",
+        "long run is bounded by demonstrated level and budget never rigidly 70",
+        "easy run without history is prudent and paced",
+        "typed run session writes nothing and creates no goal nor performance",
+        "pain restricting run refuses the session with named reason",
+        "long run adapted to last demonstrated run",
+        "conversation keeps last explicit run kind and replaces stale proposal",
+        "tempo preferred over footing changes the prescription not only the title",
+        "easy and null keep the exact cp46 run behaviour",
+        "tempo and short intervals are genuinely different with a valid reference",
+        "threshold and vma types use their sourced windows",
+        "aggregate duration partial workout and stale effort never demonstrate a continuous long run",
+        "long run request shorter than habit gets the requested duration not 70 minutes",
+        "intervals without reference are refused with the real calibration path",
+        "long run instruction states each pace once and keeps the declared seconds"
+      ]
+    },
+    {
+      "suite": "com.programmesport.RunningProgramsTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "32d8286da51b15eacb3a90fa65b0fb16922190bc9bebb26b9978f32ddb827125",
+      "cases": [
+        "HighestPriorityGoalIsDefaultButAnExplicitChoiceIsStable",
+        "RestLiveAvailabilityPainAndFatiguePreventNewWorkWithoutCreatingDebt",
+        "MissingFactsExplainWhyNoSessionIsOfferedWithoutInventingDefaults",
+        "EveryRunningGoalGetsSpecificWorkOnlyFromItsOwnStandardizedResult",
+        "DistancesHaveDistinctDosesAndLucLegerUsesMeasuredFortyMetreRepeatsWithoutAFalseScore",
+        "EasySessionKeepsTheLastEasyDurationAndIncludesWarmupCoreMobilityAndCooldown"
+      ]
+    },
+    {
+      "suite": "com.programmesport.SportConsolidationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "91bb6efe3266856632fb8bbdfd7e02663ada86649f9d15d899e1e93a8056de4e",
+      "cases": [
+        "partialOutingFeedsTheNextPrescriptionAndAnAbandonedOneDoesNot",
+        "sevenStatesStayDistinctInTheJournalWording",
+        "gripDoseComesFromAValidTestAndRejectsAMismatchedAttempt",
+        "legacyActivityDecodesAndNewStatesRoundTripWithoutBecomingACorrection",
+        "longGoalFollowsTheLongestDemonstratedOutingNotTheMostRecentShortOne",
+        "lateFusionKeepsPartialSetsAndNeverMergesADifferentState",
+        "anAbandonedContinuousRunPassedDirectlyDoesNotSizeTheEasyPlan"
+      ]
+    },
+    {
+      "suite": "com.programmesport.SportReceptionLoopTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "45b9cb3242a5e4af2a987e2edfb08bd17ea0f6ec108216314fa6703d1f4292e6",
+      "cases": [
+        "etape9 - materiel indisponible douleur et reference manquante produisent des refus honnetes coherents",
+        "etape7 - arret de plusieurs semaines puis reprise prudente sans dette de seances",
+        "etape6 - correction d'activite remplace la contribution sans double comptage",
+        "etape1 - batterie de depart partielle reste honnete et nourrit l'historique des tests",
+        "etape4 - force au poids du corps progresse sur les expositions comparables",
+        "etape8 - facade boucle complete avec decisions coherentes sur le meme journal",
+        "etape2 - coach arbitre deux objectifs simultanes sans empiler de programmes",
+        "etape5 - engagement club contraint le planning sans creer d'activite ni de dette",
+        "etape10 - triathlon phases et transitions coherentes avec le journal",
+        "etape3 - seance prescrite puis realisee alimente charge recuperation et progression"
+      ]
+    }
+  ],
+  "kotlin_tests": 59,
+  "kotlin_failures": 0,
+  "kotlin_errors": 0,
+  "kotlin_skipped": 0,
+  "c0_tests": 73,
+  "c0_failures": 0,
+  "c1_real_format_tests": 12,
+  "c1_independent_contract_tests": 8,
+  "synthetic_scenarios": 35,
+  "old_divergences_reproduced": 7,
+  "received_divergences": 0,
+  "semantic_selftest_ok": true,
+  "runtime_main_tree_ids": {
+    "anatomy-v2": "096140f7c5517b249626faa1481bed0d0a0719b4",
+    "app-ui": "fd5f7634cc8d67283d75bec9f2ecb1598e134bcb",
+    "connectors": "60473a1721044cce1920836acb044c8f2fa20fe6",
+    "content": "49fd33a74757a35666356292b53e71ae63c8e080",
+    "data-local": "2ce431bb32cde95b88212fe8bbe26b256eae1ced",
+    "domain-model": "38834b8c6ca7b456c7eb84250ecf6614fe408d09",
+    "editorial-2027": "a42cbec408e22043a515a593bb8a1c04c331894a",
+    "engine-core": "34a5799338fbb91ac5934c2c3edec1f679d37720",
+    "exercise-media-v2": "7a58c0f7869f7fc5bc4ba657a53571c71d359de5",
+    "exercise-visual-2027": "33dae539ebf5ab785bbd3f4ca8c208d6922cbf99",
+    "experience-2027": "9402e7e3b62c444639d362c993a362e479a30a61",
+    "map-v2": "55d819cc1faa7640cc3bb80d0272b74a844eb867",
+    "media-factory-v2": "167ca63d52e78527eb565218bc0b858a041bd627",
+    "navigation-v2": "b8956782bc3b57606608a15fb8a92ef4ada5c16e",
+    "outdoor-follow": "f6af48111835b2f2a0e48ecd5f08373f3720aa32",
+    "route-export-v2": "bf065d649c8b9b12e330477d11e4ea51504ce324",
+    "route-safety-v2": "64114dc34806e6d934b4dd09c20783643a151e01"
+  },
+  "runtime_main_changed_files": [],
+  "m6_named_proofs": 12,
+  "m6_all_named_proofs_executed": true,
+  "m6_support_promotions": 0,
+  "m6_technical_qualifications_added": 0,
+  "proposed_scopes": 47,
+  "approved_scopes": 0,
+  "approved_relations": 0,
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "adapters": "NOT_IMPLEMENTED",
+  "c2_open": false,
+  "new_apk": false,
+  "android_native_rerun": false,
+  "limitations": [
+    "Candidate annotations are not semantic approval",
+    "M6 code evidence does not approve an ontology scope",
+    "No new SQLCipher/Galaxy qualification; Android runtime unchanged"
+  ],
+  "initial_jvm_failure": "C1 corpus resource missing before receiving test resource wiring from #225; corrected without changing assertions",
+  "jvm_executed_from": "/workspace/programme-sport",
+  "test_build_delta": "Only sourceSets.test.resources from #225; no production dependency change",
+  "reproducible_reports": {
+    "c0": "PASS",
+    "c1_independent_review": "PASS",
+    "m6_technical_observations": "PASS"
+  },
+  "input_sha256": {
+    "tools/le_chemin_c0/report.py": "e4c86bdad7f95b21e70eb5856673299b5257476c87f41d050bc53a9a3607ec76",
+    "tools/le_chemin_c0/audit_m6.py": "9e4b9a4c7937b25fadee1ca490938ec7b778b3336a3157940154d3604d7b7016",
+    "tools/le_chemin_c0/review_c1.py": "079793971d4ce65b4e3a470040a217951b6ade4a11327a06d5cf0309ce41fd1f",
+    "tools/le_chemin_c0/test_report.py": "d5edac59f6fcabc0ea7ccc4f73bdee4ac919a13a0cc58a80f006bc43ce6dd0b2",
+    "tools/assistant-bench/corpus/chemin-c1/seal_calc.py": "d35ac3807a38c003d32d762e224bf245e0721be8fb609bddb615f376905c10db",
+    "tools/assistant-bench/corpus/chemin-c1/evaluate_semantic.py": "4ef54b743355b156ae3da236ce93824d8b637a5f531372705ab82dabd0e78531",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/test_reception_contract.py": "c46808f0ca36f38a0ddc48ec1f4f3946dd1af762f5b39d037695dff1cac6e957",
+    "docs/le-chemin/c0/C1-M6-RECEPTION-CONTEXT.json": "e883b2969eb44e99c1c5950c53ce1b7eba8c6183d5e3511838fc5af26a28d5b8"
+  },
+  "test_log_sha256": {
+    "C0-73-TESTS.txt": "dd13d623887bf2e245f71c293ceecc514b10c7d03cf1311eff8420617f4f1388",
+    "C1-12-TESTS.txt": "8d26b6db2ddfeb1aaacdafdae02898b0378909beeec01bc9e88a7d926c9d926a",
+    "INDEPENDENT-8-TESTS.txt": "df67561c6540d754a6bec4e99db11320b5781c0b6d1aed3423d93a9ffef5abce",
+    "JVM-FINAL.txt": "b9ab1923023a1408830ade38c443f19660eefa9e4c7e78244a9b63d864719335"
+  },
+  "source_files_received": 81,
+  "historical_generators_not_received": 9,
+  "post_selection_structural_jvm": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

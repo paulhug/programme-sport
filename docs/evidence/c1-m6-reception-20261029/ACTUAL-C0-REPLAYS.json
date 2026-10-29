@@ -1,0 +1,5461 @@
+{
+  "asIs": [
+    {
+      "id": "c1-amb-001",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-002",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-003",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-004",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-005",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-006",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-007",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-008",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-009",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-010",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-011",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-012",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-013",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-014",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-015",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-016",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-017",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-018",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-019",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-020",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-021",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-022",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-023",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-024",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-025",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-026",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-027",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-028",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-029",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-030",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-031",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-032",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-033",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-034",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-035",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-036",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-037",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-038",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-039",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-040",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-041",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-042",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-043",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-044",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-045",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-046",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-047",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-048",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-049",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-050",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-051",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-052",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-053",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-054",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-055",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-056",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-057",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-058",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-059",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-060",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-061",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-062",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-063",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-064",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-065",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-066",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-067",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-068",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-069",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-070",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-071",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-072",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-073",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-074",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-075",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-076",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-077",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-078",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-079",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-080",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-081",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-082",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-083",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-084",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-085",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-086",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-087",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-088",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-089",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-090",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-091",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-092",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-093",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-094",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-095",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-096",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-097",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-098",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-099",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-100",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-101",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-102",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-103",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-104",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-105",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-106",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-107",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-108",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-109",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-110",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-111",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-112",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-113",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-114",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-115",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-116",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-117",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-118",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-119",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-120",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-121",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-122",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-123",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-124",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-125",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-126",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-127",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-128",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-129",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-130",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-131",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-132",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-133",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-134",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-135",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-136",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-137",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-138",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-139",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-140",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-141",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-142",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-143",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-144",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-145",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-146",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-147",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-148",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-149",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-150",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-151",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-152",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-153",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-154",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-155",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-156",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-157",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-158",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-159",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-160",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-161",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-162",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-163",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-164",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-165",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-166",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-167",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-168",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-169",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-170",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-171",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-172",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-173",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-174",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-175",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-176",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-177",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-178",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-179",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-180",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-181",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-182",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-183",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-184",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-185",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-186",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-187",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-188",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-189",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-190",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-191",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-192",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-193",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-194",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-195",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-196",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-197",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-198",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-199",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-200",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    }
+  ],
+  "candidateAligned": [
+    {
+      "id": "c1-amb-001",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-002",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-003",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-004",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-005",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-006",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-007",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-008",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-009",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-010",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-011",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-012",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-013",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-014",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-015",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-016",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-017",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-018",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-019",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-020",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-021",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-022",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-023",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-024",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-025",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-026",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-027",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-028",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-029",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-030",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-031",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-032",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-033",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-034",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-035",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-036",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-037",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-038",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-039",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-040",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-041",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-042",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-043",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-044",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-045",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-046",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-047",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-048",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-049",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-050",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-051",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-052",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-053",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-054",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-055",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-056",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-057",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-058",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-059",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-060",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-061",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-062",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-063",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-064",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-065",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-066",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-067",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-068",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-069",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-070",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-071",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-072",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-073",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-074",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-075",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-076",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-077",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-078",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-079",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-080",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-081",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-082",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-083",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-084",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-085",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-086",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-087",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-088",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-089",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-090",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-091",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-092",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-093",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-094",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-095",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-096",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-097",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-098",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-099",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-100",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-101",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-102",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-103",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-104",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-105",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-106",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-107",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-108",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-109",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-110",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-111",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-112",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-113",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-114",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-115",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-116",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-117",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-118",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-119",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-120",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-121",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-122",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-123",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-124",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-125",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-126",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-127",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-128",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-129",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-130",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-131",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-132",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-133",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-134",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-135",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-136",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-137",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-138",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-139",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-140",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-141",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-142",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-143",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-144",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-145",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-146",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-147",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-148",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-149",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-150",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-151",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-152",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-153",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-154",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-155",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-156",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-157",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-158",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-159",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-160",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-161",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-162",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-163",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-164",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-165",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-166",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-167",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-168",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-169",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-170",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-171",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-172",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-173",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-174",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-175",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-176",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-177",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-178",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-179",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-180",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-181",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-182",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-183",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-184",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-185",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-186",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-187",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-188",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-189",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-190",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-191",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-192",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-193",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-194",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-195",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-196",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-197",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-198",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-199",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-200",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    }
+  ],
+  "candidateToReview": [
+    {
+      "id": "c1-amb-001",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-002",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-003",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-004",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-005",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-006",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-007",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-008",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-009",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-010",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-011",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-012",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-013",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-014",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-015",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-016",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-017",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-018",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-019",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-020",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-021",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-022",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-023",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-024",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-025",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-026",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-027",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-028",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-029",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-030",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-031",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-032",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-033",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-034",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-035",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-036",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-037",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-038",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-039",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-040",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-041",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-042",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-043",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-044",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-045",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-046",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-047",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-048",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-049",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-050",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-051",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-052",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-053",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-054",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-055",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-056",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-057",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-058",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-059",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-060",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-061",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-062",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-063",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-064",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-065",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-066",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-067",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-068",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-069",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-070",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-071",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-072",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-073",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-074",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-075",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-076",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-077",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-078",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-079",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-080",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-081",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-082",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-083",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-084",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-085",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-086",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-087",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-088",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-089",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-090",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-091",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-092",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-093",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-094",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-095",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-096",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-097",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-098",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-099",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-100",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-101",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-102",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-103",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-104",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-105",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-106",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-107",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-108",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-109",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-110",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-111",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-112",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-113",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-114",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-115",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-116",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-117",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-118",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-119",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-120",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-121",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-122",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-123",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-124",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-125",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-126",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-127",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-128",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-129",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-130",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-131",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-132",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-133",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-134",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-135",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-136",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-137",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-138",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-139",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-140",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-141",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-142",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-143",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-144",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-145",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-146",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-147",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-148",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-149",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-150",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-151",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-152",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-153",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-154",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-155",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-156",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-157",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-158",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-159",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-160",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-161",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-162",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-163",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-164",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-165",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-166",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-167",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-168",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-169",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-170",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-171",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-172",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-173",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-174",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-175",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-176",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-177",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-178",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-179",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-180",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-181",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-182",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-183",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-184",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-185",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-186",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP",
+        "périmètre status=PROPOSED — qualification refusée (D-04/M4)"
+      ]
+    },
+    {
+      "id": "c1-amb-187",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-188",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-189",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-190",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-191",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-192",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-193",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-194",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-195",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-196",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-197",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-198",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-199",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": null,
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    },
+    {
+      "id": "c1-amb-200",
+      "computedSeal": "HORS_CHAMP",
+      "coverageSeal": "HORS_CHAMP",
+      "sealCeiling": "ACCOMPAGNE",
+      "why": [
+        "périmètre non enregistré (unregistered) → HORS_CHAMP"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "receiving_baseline_sha": "113079b5ad381051a399ffa9f5827168daf31aef",
+  "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+  "status": "CANDIDAT NON APPROUVE",
+  "additional_test_files_sha256": {
+    "engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt": "5888d1149502baeeb831fa21745fc692eed7bfa485eb352cc1d6b0d1ecc4430d",
+    "engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt": "dca736c38804e5bef953ee4da468c52ea7a57cff067d8676b0ecbb447f055dff"
+  },
+  "test_build_files_sha256": {
+    "engine-core/build.gradle.kts": "22bd9b1053485b6d8869ea7cffaf8e9ff02919e27efe8e288ed650fbd27069ed"
+  }
+}

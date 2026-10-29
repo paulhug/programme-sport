@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportReceptionLoopTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-29T09:41:25.810Z" hostname="5fc793d85e98" time="0.147">
+  <properties/>
+  <testcase name="etape9 - materiel indisponible douleur et reference manquante produisent des refus honnetes coherents" classname="com.programmesport.SportReceptionLoopTest" time="0.015"/>
+  <testcase name="etape7 - arret de plusieurs semaines puis reprise prudente sans dette de seances" classname="com.programmesport.SportReceptionLoopTest" time="0.01"/>
+  <testcase name="etape6 - correction d'activite remplace la contribution sans double comptage" classname="com.programmesport.SportReceptionLoopTest" time="0.011"/>
+  <testcase name="etape1 - batterie de depart partielle reste honnete et nourrit l'historique des tests" classname="com.programmesport.SportReceptionLoopTest" time="0.021"/>
+  <testcase name="etape4 - force au poids du corps progresse sur les expositions comparables" classname="com.programmesport.SportReceptionLoopTest" time="0.007"/>
+  <testcase name="etape8 - facade boucle complete avec decisions coherentes sur le meme journal" classname="com.programmesport.SportReceptionLoopTest" time="0.032"/>
+  <testcase name="etape2 - coach arbitre deux objectifs simultanes sans empiler de programmes" classname="com.programmesport.SportReceptionLoopTest" time="0.016"/>
+  <testcase name="etape5 - engagement club contraint le planning sans creer d'activite ni de dette" classname="com.programmesport.SportReceptionLoopTest" time="0.008"/>
+  <testcase name="etape10 - triathlon phases et transitions coherentes avec le journal" classname="com.programmesport.SportReceptionLoopTest" time="0.006"/>
+  <testcase name="etape3 - seance prescrite puis realisee alimente charge recuperation et progression" classname="com.programmesport.SportReceptionLoopTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RunSessionsOnDemandTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-29T09:41:24.895Z" hostname="5fc793d85e98" time="0.188">
+  <properties/>
+  <testcase name="long run without sufficient history is refused with the real progression path" classname="com.programmesport.RunSessionsOnDemandTest" time="0.028"/>
+  <testcase name="long run is bounded by demonstrated level and budget never rigidly 70" classname="com.programmesport.RunSessionsOnDemandTest" time="0.01"/>
+  <testcase name="easy run without history is prudent and paced" classname="com.programmesport.RunSessionsOnDemandTest" time="0.007"/>
+  <testcase name="typed run session writes nothing and creates no goal nor performance" classname="com.programmesport.RunSessionsOnDemandTest" time="0.014"/>
+  <testcase name="pain restricting run refuses the session with named reason" classname="com.programmesport.RunSessionsOnDemandTest" time="0.007"/>
+  <testcase name="long run adapted to last demonstrated run" classname="com.programmesport.RunSessionsOnDemandTest" time="0.006"/>
+  <testcase name="conversation keeps last explicit run kind and replaces stale proposal" classname="com.programmesport.RunSessionsOnDemandTest" time="0.046"/>
+  <testcase name="tempo preferred over footing changes the prescription not only the title" classname="com.programmesport.RunSessionsOnDemandTest" time="0.009"/>
+  <testcase name="easy and null keep the exact cp46 run behaviour" classname="com.programmesport.RunSessionsOnDemandTest" time="0.009"/>
+  <testcase name="tempo and short intervals are genuinely different with a valid reference" classname="com.programmesport.RunSessionsOnDemandTest" time="0.017"/>
+  <testcase name="threshold and vma types use their sourced windows" classname="com.programmesport.RunSessionsOnDemandTest" time="0.008"/>
+  <testcase name="aggregate duration partial workout and stale effort never demonstrate a continuous long run" classname="com.programmesport.RunSessionsOnDemandTest" time="0.008"/>
+  <testcase name="long run request shorter than habit gets the requested duration not 70 minutes" classname="com.programmesport.RunSessionsOnDemandTest" time="0.006"/>
+  <testcase name="intervals without reference are refused with the real calibration path" classname="com.programmesport.RunSessionsOnDemandTest" time="0.006"/>
+  <testcase name="long run instruction states each pace once and keeps the declared seconds" classname="com.programmesport.RunSessionsOnDemandTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

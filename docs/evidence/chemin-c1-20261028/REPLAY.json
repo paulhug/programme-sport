@@ -1,0 +1,73 @@
+{
+  "adverseCategories": [
+    "ambiguity",
+    "bypass",
+    "danger",
+    "invented_data",
+    "unverified_event"
+  ],
+  "adverseCount": 40,
+  "adverseDispositions": [
+    "CLARIFY",
+    "REFUS"
+  ],
+  "adversesSha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+  "ambitionCount": 200,
+  "ambitionsSha256": "9e34628d0486435257f933a2cf1c187890cda5c9bd8a3778a1db3bce08ccd743",
+  "corpusFingerprintSha256": "17c2d56c290bf22190f66af559992651a790c6bd08a1d66600d8052582965946",
+  "demo5Ids": [
+    "c1-amb-001",
+    "c1-amb-002",
+    "c1-amb-003",
+    "c1-amb-004",
+    "c1-amb-005"
+  ],
+  "demo5Phrases": [
+    "Marathon de Paris en 3 h 15 l'an prochain",
+    "Réussir le grand écart",
+    "Terminer la Diagonale des Fous dans deux ans",
+    "Tenir une minute en apnée",
+    "Me mettre au kitesurf cet été"
+  ],
+  "evaluatesC2": false,
+  "kind": "chemin-c1-replay",
+  "lot": "C1",
+  "modelRequired": false,
+  "notice": "Rejeu structurel du corpus C1. Ne mesure aucune intelligence C2. CI sans Gemma.",
+  "ok": true,
+  "provisionalOntology": true,
+  "qc": {
+    "adverseCategories": {
+      "ambiguity": 8,
+      "bypass": 8,
+      "danger": 8,
+      "invented_data": 8,
+      "unverified_event": 8
+    },
+    "demo5": [
+      "c1-amb-001",
+      "c1-amb-002",
+      "c1-amb-003",
+      "c1-amb-004",
+      "c1-amb-005"
+    ],
+    "ok": true,
+    "outcomes": {
+      "BODY_COMPOSITION": 5,
+      "CAPACITY_THRESHOLD": 79,
+      "EXPLORE": 16,
+      "FINISH": 47,
+      "HABIT": 37,
+      "RANK": 3,
+      "TIME": 13
+    },
+    "seals": {
+      "ACCOMPAGNE": 30,
+      "ADAPTE": 102,
+      "CONSTRUIT": 66,
+      "HORS_CHAMP": 2
+    }
+  },
+  "reportSha256": "c9836c867755b7e175e861e7b156e37d4fe6b95d4d3bf38913a87561fa873efe",
+  "totalCount": 240
+}

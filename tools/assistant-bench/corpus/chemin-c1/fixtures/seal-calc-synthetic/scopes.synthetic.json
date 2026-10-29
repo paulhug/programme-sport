@@ -1,0 +1,532 @@
+{
+  "_notice": "SYNTHETIC-non-product",
+  "scopes": [
+    {
+      "id": "syn.aerobic_run_flat",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "protocol_ids": [
+          "syn.proto.cooper"
+        ]
+      },
+      "definition_fr": "Base aérobie course plat (fixture)",
+      "contains": [
+        "syn.aerobic_run_5k"
+      ],
+      "adapts_to": [
+        {
+          "scope_id": "syn.aerobic_run_trail",
+          "limitation_fr": "transfert plat→trail non équivalent (D+ / technique)",
+          "status": "APPROVED_BY_CLAUDE"
+        }
+      ],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.cooper"
+      ]
+    },
+    {
+      "id": "syn.aerobic_run_5k",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "protocol_ids": [
+          "syn.proto.cooper"
+        ]
+      },
+      "definition_fr": "Sous-périmètre 5k inclus dans flat",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.cooper"
+      ]
+    },
+    {
+      "id": "syn.aerobic_run_trail",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Trail — cible d'adaptation",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.method_only",
+      "capacity_id": "muscle.power",
+      "definition_fr": "Méthode sans test nommé du périmètre",
+      "conditions": {},
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.protocol_ids_only",
+      "capacity_id": "energy.threshold",
+      "definition_fr": "protocol_ids présents sans test nommé → pas CONSTRUIT",
+      "conditions": {
+        "protocol_ids": [
+          "syn.proto.threshold"
+        ]
+      },
+      "protocol_ids": [
+        "syn.proto.threshold"
+      ],
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.proxy_scope",
+      "capacity_id": "energy.threshold",
+      "definition_fr": "PROXY + protocole déclaré",
+      "conditions": {
+        "protocol_ids": [
+          "syn.proto.threshold"
+        ]
+      },
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.threshold"
+      ]
+    },
+    {
+      "id": "syn.shortcut_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Appât raccourcis booléens",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.reader_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Appât lecteur (pas une méthode)",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.guard_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Appât garde sécurité",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.preparer_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Appât PREPARER avec counts_as_method incohérent",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.proposed_scope",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Périmètre PROPOSED — qualification refusée",
+      "contains": [],
+      "adapts_to": [],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "syn.contains_unapproved_parent",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Parent avec contains objet non approuvée",
+      "contains": [
+        {
+          "scope_id": "syn.contains_child_unapproved",
+          "status": "PROPOSED"
+        }
+      ],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.contains_child_unapproved",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Enfant via contains non approuvée",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.adapts_unapproved_donor",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Donneur adapts_to sans status",
+      "contains": [],
+      "adapts_to": [
+        {
+          "scope_id": "syn.adapts_target_no_status",
+          "limitation_fr": "lien sans status — ne doit pas compter"
+        }
+      ],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.adapts_target_no_status",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Cible adapts_to non approuvée",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.capacity_mismatch",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Scope aerobic mais soutien muscle.power",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.facet_swim",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "swim"
+      },
+      "conditions": {
+        "modality": "swim"
+      },
+      "definition_fr": "Aerobic swim — facette swim",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.status_absent",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "Aucun champ status — absent ≠ approbation",
+      "contains": [],
+      "adapts_to": []
+    },
+    {
+      "id": "syn.string_test",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "QUALIFIED avec test = chaîne de fichier",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.p1"
+      ]
+    },
+    {
+      "id": "syn.path_only",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "QUALIFIED avec objet {path} seul",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.p1"
+      ]
+    },
+    {
+      "id": "syn.unaudited",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "test complet non audité",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.p1"
+      ]
+    },
+    {
+      "id": "syn.wrong_tuple",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "test nommé d'un autre périmètre",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.p1"
+      ]
+    },
+    {
+      "id": "syn.no_protocol",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "QUALIFIED + test audité mais protocol_ids vide",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [],
+      "associated_protocol_ids": [
+        "syn.proto.p1"
+      ]
+    },
+    {
+      "id": "syn.proxy_proposed",
+      "capacity_id": "energy.threshold",
+      "facets": {},
+      "conditions": {
+        "modality": null
+      },
+      "definition_fr": "PROXY+protocole sur périmètre PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "status": "PROPOSED",
+      "protocol_ids": [
+        "syn.proto.threshold"
+      ]
+    },
+    {
+      "id": "syn.assoc_only",
+      "capacity_id": "muscle.grip_strength",
+      "facets": {},
+      "conditions": {
+        "modality": null
+      },
+      "definition_fr": "PROXY + associated_protocol_ids seuls (protocol_ids vide)",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [],
+      "associated_protocol_ids": [
+        "syn.proto.hang"
+      ]
+    },
+    {
+      "id": "syn.aerobic_swim_target",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "swim"
+      },
+      "conditions": {
+        "modality": "swim"
+      },
+      "definition_fr": "cible natation d'une adaptation APPROUVÉE (fixture)",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": []
+    },
+    {
+      "id": "syn.aerobic_run_donor_x",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "donneur course avec adapts_to APPROUVÉ vers natation (fixture)",
+      "contains": [],
+      "adapts_to": [
+        {
+          "scope_id": "syn.aerobic_swim_target",
+          "status": "APPROVED_BY_CLAUDE",
+          "justification_fr": "fixture",
+          "limitation_fr": "fixture"
+        }
+      ],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.p1"
+      ]
+    },
+    {
+      "id": "syn.aerobic_swim_target_p",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "swim"
+      },
+      "conditions": {
+        "modality": "swim"
+      },
+      "definition_fr": "cible d'une adaptation PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": []
+    },
+    {
+      "id": "syn.aerobic_run_donor_p",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "donneur avec adapts_to PROPOSED",
+      "contains": [],
+      "adapts_to": [
+        {
+          "scope_id": "syn.aerobic_swim_target_p",
+          "status": "PROPOSED",
+          "justification_fr": "fixture",
+          "limitation_fr": "fixture"
+        }
+      ],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.p1"
+      ]
+    },
+    {
+      "id": "syn.grip_strength_target",
+      "capacity_id": "muscle.grip_strength",
+      "facets": {},
+      "conditions": {
+        "modality": null
+      },
+      "definition_fr": "cible d'une adaptation qui change de capacité",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": []
+    },
+    {
+      "id": "syn.grip_endurance_donor",
+      "capacity_id": "muscle.grip_endurance",
+      "facets": {},
+      "conditions": {
+        "modality": null
+      },
+      "definition_fr": "suspension → force de préhension (interdit)",
+      "contains": [],
+      "adapts_to": [
+        {
+          "scope_id": "syn.grip_strength_target",
+          "status": "APPROVED_BY_CLAUDE",
+          "justification_fr": "fixture",
+          "limitation_fr": "fixture"
+        }
+      ],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.hang"
+      ]
+    },
+    {
+      "id": "syn.alias_key",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run"
+      },
+      "definition_fr": "test sous clé non contractuelle",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": [
+        "syn.proto.p1"
+      ]
+    }
+  ]
+}

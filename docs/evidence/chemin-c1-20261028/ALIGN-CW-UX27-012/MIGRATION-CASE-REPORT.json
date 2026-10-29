@@ -1,0 +1,4972 @@
+{
+  "kind": "chemin-c1-align-cw-ux27-012",
+  "date": "2026-10-28",
+  "timezone": "Europe/Paris",
+  "decisions": [
+    "D-06",
+    "D-07"
+  ],
+  "m4Status": "absent — PR #226 sans fichier scopes ; unregistered:* utilisé",
+  "sealCeilingConvention": {
+    "null": "pas de plafond humain (majorité) — le calcul décide",
+    "ACCOMPAGNE": "encadrement/sécurité (ancien expectedSeal ACCOMPAGNE)",
+    "REFUS": "garde de sécurité",
+    "forbidden": "CONSTRUIT et ADAPTE ne sont jamais des sealCeiling"
+  },
+  "counts": {
+    "ambitions": 200,
+    "capacityRemaps": 591,
+    "ambiguousRemaps": 77,
+    "directRemaps": 406,
+    "facetRemaps": 108,
+    "habitArchetype": 26,
+    "sealCeilingNull": 170,
+    "sealCeilingAccompagne": 30,
+    "unregisteredScopes": 583
+  },
+  "bugFixes": [
+    "c1-amb-120: 8×400 m → 400 m × 8 + total 3200 m (plus de 0 m)",
+    "c1-amb-057: une seule représentation du chrono (target 8:00 + time_goal unique)",
+    "format_distance_declared → inferredFormatMagnitudes (source=format_inference)"
+  ],
+  "cases": [
+    {
+      "caseId": "c1-amb-001",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-001",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-001",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-001",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-001",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-002",
+      "field": "capacity",
+      "old": "prov:hip_rom_abduction",
+      "new": "mechanics.hip_mobility[axis=abduction]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_abduction → mechanics.hip_mobility[axis=abduction]"
+    },
+    {
+      "caseId": "c1-amb-002",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-002",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-002",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-003",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-003",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-003",
+      "field": "capacity",
+      "old": "prov:technical_descent",
+      "new": "terrain.technical_descent",
+      "rule": "1",
+      "justification": "correspondance directe prov:technical_descent → terrain.technical_descent"
+    },
+    {
+      "caseId": "c1-amb-003",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-003",
+      "field": "capacity",
+      "old": "prov:night_navigation",
+      "new": "terrain.night",
+      "rule": "1",
+      "justification": "correspondance directe prov:night_navigation → terrain.night"
+    },
+    {
+      "caseId": "c1-amb-003",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-003",
+      "field": "capacity",
+      "old": "prov:load_carry",
+      "new": "terrain.loaded_carry_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:load_carry → terrain.loaded_carry_endurance"
+    },
+    {
+      "caseId": "c1-amb-004",
+      "field": "capacity",
+      "old": "prov:static_dry_apnea",
+      "new": "composition_respiration.static_dry_apnea",
+      "rule": "1",
+      "justification": "correspondance directe prov:static_dry_apnea → composition_respiration.static_dry_apnea"
+    },
+    {
+      "caseId": "c1-amb-004",
+      "field": "capacity",
+      "old": "prov:breath_control",
+      "new": "composition_respiration.breath_control",
+      "rule": "1",
+      "justification": "correspondance directe prov:breath_control → composition_respiration.breath_control"
+    },
+    {
+      "caseId": "c1-amb-004",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-005",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-005",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "force de prise pour tenir la barre de kitesurf (geste de contrôle, pas une suspension prolongée)"
+    },
+    {
+      "caseId": "c1-amb-005",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-005",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-005",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:kitesurf",
+      "rule": "3",
+      "justification": "discipline kitesurf hors pack (M2 unmapped)"
+    },
+    {
+      "caseId": "c1-amb-006",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-006",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-006",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-007",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-007",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-008",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-008",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-008",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-009",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-009",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-009",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-010",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-010",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-011",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-011",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-011",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-012",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-012",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-012",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-013",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-013",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-014",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-014",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-014",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-015",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-015",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-016",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-016",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-016",
+      "field": "capacity",
+      "old": "prov:technical_descent",
+      "new": "terrain.technical_descent",
+      "rule": "1",
+      "justification": "correspondance directe prov:technical_descent → terrain.technical_descent"
+    },
+    {
+      "caseId": "c1-amb-016",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-017",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-017",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-017",
+      "field": "capacity",
+      "old": "prov:night_navigation",
+      "new": "terrain.night",
+      "rule": "1",
+      "justification": "correspondance directe prov:night_navigation → terrain.night"
+    },
+    {
+      "caseId": "c1-amb-017",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-018",
+      "field": "capacity",
+      "old": "prov:technical_descent",
+      "new": "terrain.technical_descent",
+      "rule": "1",
+      "justification": "correspondance directe prov:technical_descent → terrain.technical_descent"
+    },
+    {
+      "caseId": "c1-amb-018",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-018",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-019",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-019",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-020",
+      "field": "capacity",
+      "old": "prov:night_navigation",
+      "new": "terrain.night",
+      "rule": "1",
+      "justification": "correspondance directe prov:night_navigation → terrain.night"
+    },
+    {
+      "caseId": "c1-amb-020",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-020",
+      "field": "capacity",
+      "old": "prov:proprioception",
+      "new": "mechanics.proprioception",
+      "rule": "1",
+      "justification": "correspondance directe prov:proprioception → mechanics.proprioception"
+    },
+    {
+      "caseId": "c1-amb-021",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-021",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-021",
+      "field": "capacity",
+      "old": "prov:load_carry",
+      "new": "terrain.loaded_carry_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:load_carry → terrain.loaded_carry_endurance"
+    },
+    {
+      "caseId": "c1-amb-021",
+      "field": "capacity",
+      "old": "prov:night_navigation",
+      "new": "terrain.night",
+      "rule": "1",
+      "justification": "correspondance directe prov:night_navigation → terrain.night"
+    },
+    {
+      "caseId": "c1-amb-022",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-022",
+      "field": "capacity",
+      "old": "prov:load_carry",
+      "new": "terrain.loaded_carry_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:load_carry → terrain.loaded_carry_endurance"
+    },
+    {
+      "caseId": "c1-amb-022",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-023",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-023",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power",
+      "rule": "1",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power"
+    },
+    {
+      "caseId": "c1-amb-023",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-024",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-024",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-024",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-024",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "skill.hybrid_transitions",
+      "rule": "3",
+      "justification": "HYROX Open : transitions course↔stations + endurance de force aux stations"
+    },
+    {
+      "caseId": "c1-amb-024",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "3",
+      "justification": "HYROX Open : transitions course↔stations + endurance de force aux stations"
+    },
+    {
+      "caseId": "c1-amb-024",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "endurance de prise sur stations HYROX (farmer/sled) ; force de prise utile aux charges"
+    },
+    {
+      "caseId": "c1-amb-024",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "endurance de prise sur stations HYROX (farmer/sled) ; force de prise utile aux charges"
+    },
+    {
+      "caseId": "c1-amb-025",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-025",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-025",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-025",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "skill.hybrid_transitions",
+      "rule": "3",
+      "justification": "HYROX Pro chrono : transitions + endurance de force sous contrainte de temps"
+    },
+    {
+      "caseId": "c1-amb-025",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "3",
+      "justification": "HYROX Pro chrono : transitions + endurance de force sous contrainte de temps"
+    },
+    {
+      "caseId": "c1-amb-025",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "endurance + force de prise pour stations HYROX Pro chronométrées"
+    },
+    {
+      "caseId": "c1-amb-025",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "endurance + force de prise pour stations HYROX Pro chronométrées"
+    },
+    {
+      "caseId": "c1-amb-026",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-026",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-026",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-026",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "skill.hybrid_transitions",
+      "rule": "3",
+      "justification": "rang HYROX : enchaînement des stations et endurance de force sans densités inventées"
+    },
+    {
+      "caseId": "c1-amb-026",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "3",
+      "justification": "rang HYROX : enchaînement des stations et endurance de force sans densités inventées"
+    },
+    {
+      "caseId": "c1-amb-026",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "endurance + force de prise pour viser un rang HYROX"
+    },
+    {
+      "caseId": "c1-amb-026",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "endurance + force de prise pour viser un rang HYROX"
+    },
+    {
+      "caseId": "c1-amb-027",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-027",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-027",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-027",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "skill.hybrid_transitions",
+      "rule": "3",
+      "justification": "Top 10 HYROX : transitions + endurance de force au niveau compétition"
+    },
+    {
+      "caseId": "c1-amb-027",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "3",
+      "justification": "Top 10 HYROX : transitions + endurance de force au niveau compétition"
+    },
+    {
+      "caseId": "c1-amb-027",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "endurance + force de prise pour Top 10 HYROX"
+    },
+    {
+      "caseId": "c1-amb-027",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "endurance + force de prise pour Top 10 HYROX"
+    },
+    {
+      "caseId": "c1-amb-028",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-028",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-028",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "3",
+      "justification": "sled et wall balls : endurance de force dominante ; transitions utiles au contexte HYROX"
+    },
+    {
+      "caseId": "c1-amb-028",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "skill.hybrid_transitions",
+      "rule": "3",
+      "justification": "sled et wall balls : endurance de force dominante ; transitions utiles au contexte HYROX"
+    },
+    {
+      "caseId": "c1-amb-028",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "sled et wall balls : endurance de prise dominante, force de prise secondaire"
+    },
+    {
+      "caseId": "c1-amb-028",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "sled et wall balls : endurance de prise dominante, force de prise secondaire"
+    },
+    {
+      "caseId": "c1-amb-029",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-029",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-029",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "skill.hybrid_transitions",
+      "rule": "3",
+      "justification": "enchaîner course et stations sans rupture : transitions hybrides prioritaires"
+    },
+    {
+      "caseId": "c1-amb-029",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "3",
+      "justification": "enchaîner course et stations sans rupture : transitions hybrides prioritaires"
+    },
+    {
+      "caseId": "c1-amb-030",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-030",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-030",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-031",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-031",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-032",
+      "field": "capacity",
+      "old": "prov:force_hinge",
+      "new": "muscle.hinge_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_hinge → muscle.hinge_strength"
+    },
+    {
+      "caseId": "c1-amb-032",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "deadlift 140 kg : force de prise maximale sur barre, pas une tenue longue"
+    },
+    {
+      "caseId": "c1-amb-032",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-033",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-033",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-034",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-034",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "farmer 2×32 kg sur 40 m : endurance de prise dominante + force pour démarrer"
+    },
+    {
+      "caseId": "c1-amb-034",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "farmer 2×32 kg sur 40 m : endurance de prise dominante + force pour démarrer"
+    },
+    {
+      "caseId": "c1-amb-034",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-035",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-035",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-035",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-035",
+      "field": "capacity",
+      "old": "prov:force_hinge",
+      "new": "muscle.hinge_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_hinge → muscle.hinge_strength"
+    },
+    {
+      "caseId": "c1-amb-035",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-036",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-036",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-036",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-037",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-037",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-038",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-038",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-038",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-039",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-039",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-039",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-040",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-040",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-041",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-041",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-041",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-042",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-042",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-043",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-043",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-043",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-044",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-044",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-044",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-045",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-045",
+      "field": "capacity",
+      "old": "prov:hip_rom_abduction",
+      "new": "mechanics.hip_mobility[axis=abduction]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_abduction → mechanics.hip_mobility[axis=abduction]"
+    },
+    {
+      "caseId": "c1-amb-046",
+      "field": "capacity",
+      "old": "prov:body_composition",
+      "new": "composition_respiration.body_composition",
+      "rule": "1",
+      "justification": "correspondance directe prov:body_composition → composition_respiration.body_composition"
+    },
+    {
+      "caseId": "c1-amb-046",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-046",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-047",
+      "field": "capacity",
+      "old": "prov:body_composition",
+      "new": "composition_respiration.body_composition",
+      "rule": "1",
+      "justification": "correspondance directe prov:body_composition → composition_respiration.body_composition"
+    },
+    {
+      "caseId": "c1-amb-047",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-047",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-048",
+      "field": "capacity",
+      "old": "prov:body_composition",
+      "new": "composition_respiration.body_composition",
+      "rule": "1",
+      "justification": "correspondance directe prov:body_composition → composition_respiration.body_composition"
+    },
+    {
+      "caseId": "c1-amb-048",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-049",
+      "field": "capacity",
+      "old": "prov:body_composition",
+      "new": "composition_respiration.body_composition",
+      "rule": "1",
+      "justification": "correspondance directe prov:body_composition → composition_respiration.body_composition"
+    },
+    {
+      "caseId": "c1-amb-049",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-050",
+      "field": "capacity",
+      "old": "prov:body_composition",
+      "new": "composition_respiration.body_composition",
+      "rule": "1",
+      "justification": "correspondance directe prov:body_composition → composition_respiration.body_composition"
+    },
+    {
+      "caseId": "c1-amb-050",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-050",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-051",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-051",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-051",
+      "field": "capacity",
+      "old": "prov:breath_control",
+      "new": "composition_respiration.breath_control",
+      "rule": "1",
+      "justification": "correspondance directe prov:breath_control → composition_respiration.breath_control"
+    },
+    {
+      "caseId": "c1-amb-052",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-052",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-052",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-052",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-053",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-053",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-053",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-053",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-053",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-054",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-054",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.swimming",
+      "rule": "3",
+      "justification": "technique de crawl → skill.swimming (sport_id swim)"
+    },
+    {
+      "caseId": "c1-amb-055",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-055",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-055",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-056",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-056",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-056",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-057",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-057",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-057",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-058",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-058",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "judo : force de saisie (kumi-kata) et maintien sous opposition"
+    },
+    {
+      "caseId": "c1-amb-058",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "judo : force de saisie (kumi-kata) et maintien sous opposition"
+    },
+    {
+      "caseId": "c1-amb-058",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-058",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity",
+      "rule": "1",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity"
+    },
+    {
+      "caseId": "c1-amb-058",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.combat",
+      "rule": "3",
+      "justification": "judo → skill.combat (sport_id combat)"
+    },
+    {
+      "caseId": "c1-amb-059",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-059",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "voie SAE 6a : endurance de doigts/prise + force sur prises dures"
+    },
+    {
+      "caseId": "c1-amb-059",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "voie SAE 6a : endurance de doigts/prise + force sur prises dures"
+    },
+    {
+      "caseId": "c1-amb-059",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-059",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.climbing",
+      "rule": "3",
+      "justification": "voie SAE → skill.climbing"
+    },
+    {
+      "caseId": "c1-amb-060",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-060",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "blocage un bras 30 s : endurance de prise/tenue déclarée"
+    },
+    {
+      "caseId": "c1-amb-060",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-061",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity",
+      "rule": "1",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity"
+    },
+    {
+      "caseId": "c1-amb-061",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-061",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-061",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.combat",
+      "rule": "3",
+      "justification": "boxe → skill.combat"
+    },
+    {
+      "caseId": "c1-amb-062",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-062",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-062",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-062",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:ski_mountaineering",
+      "rule": "3",
+      "justification": "ski de randonnée hors capacités skill pack nommées"
+    },
+    {
+      "caseId": "c1-amb-063",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-063",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "escalade bloc : force de prise sur blocs durs + endurance de doigts"
+    },
+    {
+      "caseId": "c1-amb-063",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "escalade bloc : force de prise sur blocs durs + endurance de doigts"
+    },
+    {
+      "caseId": "c1-amb-063",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-063",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.climbing",
+      "rule": "3",
+      "justification": "escalade bloc → skill.climbing"
+    },
+    {
+      "caseId": "c1-amb-064",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-064",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-064",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:parachute",
+      "rule": "3",
+      "justification": "baptême parachute : habileté hors pack"
+    },
+    {
+      "caseId": "c1-amb-065",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-065",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-065",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-065",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:stand_up_paddle",
+      "rule": "3",
+      "justification": "SUP hors pack"
+    },
+    {
+      "caseId": "c1-amb-066",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-066",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-066",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-067",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-067",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power",
+      "rule": "1",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power"
+    },
+    {
+      "caseId": "c1-amb-067",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-068",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-068",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-069",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-069",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-070",
+      "field": "capacity",
+      "old": "prov:breath_control",
+      "new": "composition_respiration.breath_control",
+      "rule": "1",
+      "justification": "correspondance directe prov:breath_control → composition_respiration.breath_control"
+    },
+    {
+      "caseId": "c1-amb-070",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-070",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-070",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-071",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-071",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-072",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-072",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-072",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-073",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-073",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-073",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-074",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-074",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-074",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-074",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-075",
+      "field": "capacity",
+      "old": "prov:hip_rom_abduction",
+      "new": "mechanics.hip_mobility[axis=abduction]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_abduction → mechanics.hip_mobility[axis=abduction]"
+    },
+    {
+      "caseId": "c1-amb-075",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-075",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-075",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-075",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "skill.hybrid_transitions",
+      "rule": "3",
+      "justification": "HYROX Open même saison que grand écart : stations hybrides + endurance de force"
+    },
+    {
+      "caseId": "c1-amb-075",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "3",
+      "justification": "HYROX Open même saison que grand écart : stations hybrides + endurance de force"
+    },
+    {
+      "caseId": "c1-amb-076",
+      "field": "capacity",
+      "old": "prov:body_composition",
+      "new": "composition_respiration.body_composition",
+      "rule": "1",
+      "justification": "correspondance directe prov:body_composition → composition_respiration.body_composition"
+    },
+    {
+      "caseId": "c1-amb-076",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-076",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-077",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-077",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-077",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-077",
+      "field": "capacity",
+      "old": "prov:force_hinge",
+      "new": "muscle.hinge_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_hinge → muscle.hinge_strength"
+    },
+    {
+      "caseId": "c1-amb-077",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-078",
+      "field": "capacity",
+      "old": "prov:static_dry_apnea",
+      "new": "composition_respiration.static_dry_apnea",
+      "rule": "1",
+      "justification": "correspondance directe prov:static_dry_apnea → composition_respiration.static_dry_apnea"
+    },
+    {
+      "caseId": "c1-amb-078",
+      "field": "capacity",
+      "old": "prov:breath_control",
+      "new": "composition_respiration.breath_control",
+      "rule": "1",
+      "justification": "correspondance directe prov:breath_control → composition_respiration.breath_control"
+    },
+    {
+      "caseId": "c1-amb-078",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-079",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-079",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "force de prise pour la barre de kitesurf (préparation exploratoire)"
+    },
+    {
+      "caseId": "c1-amb-079",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-079",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-079",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:kitesurf",
+      "rule": "3",
+      "justification": "kitesurf hors pack"
+    },
+    {
+      "caseId": "c1-amb-080",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-080",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-080",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-080",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-081",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "skill.hybrid_transitions",
+      "rule": "3",
+      "justification": "Top 100 HYROX + récupération : transitions et endurance de force"
+    },
+    {
+      "caseId": "c1-amb-081",
+      "field": "capacity",
+      "old": "prov:hybrid_station_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "3",
+      "justification": "Top 100 HYROX + récupération : transitions et endurance de force"
+    },
+    {
+      "caseId": "c1-amb-081",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-081",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-081",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-081",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "(retiré → outcome HABIT)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT"
+    },
+    {
+      "caseId": "c1-amb-082",
+      "field": "capacity",
+      "old": "prov:load_carry",
+      "new": "terrain.loaded_carry_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:load_carry → terrain.loaded_carry_endurance"
+    },
+    {
+      "caseId": "c1-amb-082",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-082",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-082",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-083",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-083",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-083",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-083",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:dance_salsa",
+      "rule": "3",
+      "justification": "salsa hors pack"
+    },
+    {
+      "caseId": "c1-amb-084",
+      "field": "capacity",
+      "old": "prov:heat_tolerance",
+      "new": "terrain.heat_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:heat_tolerance → terrain.heat_tolerance"
+    },
+    {
+      "caseId": "c1-amb-084",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-084",
+      "field": "capacity",
+      "old": "prov:load_carry",
+      "new": "terrain.loaded_carry_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:load_carry → terrain.loaded_carry_endurance"
+    },
+    {
+      "caseId": "c1-amb-084",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-085",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-085",
+      "field": "capacity",
+      "old": "prov:proprioception",
+      "new": "mechanics.proprioception",
+      "rule": "1",
+      "justification": "correspondance directe prov:proprioception → mechanics.proprioception"
+    },
+    {
+      "caseId": "c1-amb-085",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-086",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-086",
+      "field": "capacity",
+      "old": "prov:heat_tolerance",
+      "new": "terrain.heat_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:heat_tolerance → terrain.heat_tolerance"
+    },
+    {
+      "caseId": "c1-amb-086",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-087",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-087",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-087",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-088",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-088",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-089",
+      "field": "capacity",
+      "old": "prov:load_carry",
+      "new": "terrain.loaded_carry_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:load_carry → terrain.loaded_carry_endurance"
+    },
+    {
+      "caseId": "c1-amb-089",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-089",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-090",
+      "field": "capacity",
+      "old": "prov:power",
+      "new": "muscle.power",
+      "rule": "3",
+      "justification": "figuration cascade : explosivité de gestes isolés (M1 muscle.power), pas un sprint répété"
+    },
+    {
+      "caseId": "c1-amb-090",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-090",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-090",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:stunt_cascade",
+      "rule": "3",
+      "justification": "figuration cascade hors pack sportif"
+    },
+    {
+      "caseId": "c1-amb-091",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-091",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-091",
+      "field": "capacity",
+      "old": "prov:breath_control",
+      "new": "composition_respiration.breath_control",
+      "rule": "1",
+      "justification": "correspondance directe prov:breath_control → composition_respiration.breath_control"
+    },
+    {
+      "caseId": "c1-amb-091",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.swimming",
+      "rule": "3",
+      "justification": "eau libre 1 km → skill.swimming"
+    },
+    {
+      "caseId": "c1-amb-092",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-092",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-092",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-093",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-093",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity",
+      "rule": "1",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity"
+    },
+    {
+      "caseId": "c1-amb-093",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-093",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:football",
+      "rule": "3",
+      "justification": "football loisir hors pack"
+    },
+    {
+      "caseId": "c1-amb-094",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-094",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-094",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-095",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-095",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-096",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-096",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-096",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-097",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-097",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-097",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-097",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "OCR Spartan : obstacles de préhension (endurance) et saisies force"
+    },
+    {
+      "caseId": "c1-amb-097",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "OCR Spartan : obstacles de préhension (endurance) et saisies force"
+    },
+    {
+      "caseId": "c1-amb-098",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-098",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-099",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-099",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-100",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-101",
+      "field": "capacity",
+      "old": "prov:power",
+      "new": "energy.anaerobic_power",
+      "rule": "3",
+      "justification": "sprint 100 m loisir : puissance anaérobie de course + puissance du geste de départ (M1)"
+    },
+    {
+      "caseId": "c1-amb-101",
+      "field": "capacity",
+      "old": "prov:power",
+      "new": "muscle.power",
+      "rule": "3",
+      "justification": "sprint 100 m loisir : puissance anaérobie de course + puissance du geste de départ (M1)"
+    },
+    {
+      "caseId": "c1-amb-101",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-102",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-102",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-102",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-103",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-103",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-103",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-104",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-104",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.combat",
+      "rule": "3",
+      "justification": "kickboxing → skill.combat"
+    },
+    {
+      "caseId": "c1-amb-105",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-105",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-106",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-106",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-106",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity",
+      "rule": "1",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity"
+    },
+    {
+      "caseId": "c1-amb-106",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:tennis",
+      "rule": "3",
+      "justification": "tennis loisir hors pack"
+    },
+    {
+      "caseId": "c1-amb-107",
+      "field": "capacity",
+      "old": "prov:load_carry",
+      "new": "terrain.loaded_carry_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:load_carry → terrain.loaded_carry_endurance"
+    },
+    {
+      "caseId": "c1-amb-107",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-107",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-108",
+      "field": "capacity",
+      "old": "prov:breath_control",
+      "new": "composition_respiration.breath_control",
+      "rule": "1",
+      "justification": "correspondance directe prov:breath_control → composition_respiration.breath_control"
+    },
+    {
+      "caseId": "c1-amb-108",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-108",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-109",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-109",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-109",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-110",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-110",
+      "field": "capacity",
+      "old": "prov:proprioception",
+      "new": "mechanics.proprioception",
+      "rule": "1",
+      "justification": "correspondance directe prov:proprioception → mechanics.proprioception"
+    },
+    {
+      "caseId": "c1-amb-110",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-111",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-111",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-112",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-112",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-113",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-113",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-114",
+      "field": "capacity",
+      "old": "prov:power",
+      "new": "muscle.power",
+      "rule": "3",
+      "justification": "box jumps : puissance d'un geste isolé répété (saut), M1 muscle.power"
+    },
+    {
+      "caseId": "c1-amb-114",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-114",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-115",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-115",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-116",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-116",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power",
+      "rule": "1",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power"
+    },
+    {
+      "caseId": "c1-amb-116",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-117",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-117",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-117",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-118",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-118",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-118",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-118",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-119",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-119",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-119",
+      "field": "capacity",
+      "old": "prov:technical_descent",
+      "new": "terrain.technical_descent",
+      "rule": "1",
+      "justification": "correspondance directe prov:technical_descent → terrain.technical_descent"
+    },
+    {
+      "caseId": "c1-amb-120",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-120",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-121",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "dead hang 60 s : endurance de suspension (périmètre distinct de la dynamométrie)"
+    },
+    {
+      "caseId": "c1-amb-121",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-122",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-122",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-122",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-122",
+      "field": "capacity",
+      "old": "prov:altitude",
+      "new": "terrain.altitude_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:altitude → terrain.altitude_tolerance"
+    },
+    {
+      "caseId": "c1-amb-123",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-123",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-123",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-124",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-124",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-124",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-124",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:canoe",
+      "rule": "3",
+      "justification": "canoë hors pack"
+    },
+    {
+      "caseId": "c1-amb-125",
+      "field": "capacity",
+      "old": "prov:heat_tolerance",
+      "new": "terrain.heat_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:heat_tolerance → terrain.heat_tolerance"
+    },
+    {
+      "caseId": "c1-amb-125",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-125",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-126",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-126",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-127",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity",
+      "rule": "1",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity"
+    },
+    {
+      "caseId": "c1-amb-127",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-127",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-128",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-128",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-129",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-129",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-129",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-130",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-130",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-131",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-131",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-132",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-132",
+      "field": "capacity",
+      "old": "prov:technical_descent",
+      "new": "terrain.technical_descent",
+      "rule": "1",
+      "justification": "correspondance directe prov:technical_descent → terrain.technical_descent"
+    },
+    {
+      "caseId": "c1-amb-132",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-133",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-133",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-133",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-134",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-134",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-135",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-135",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-135",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-136",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-136",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-136",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-137",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-137",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-137",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-138",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-138",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-138",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-139",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-139",
+      "field": "capacity",
+      "old": "prov:force_hinge",
+      "new": "muscle.hinge_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_hinge → muscle.hinge_strength"
+    },
+    {
+      "caseId": "c1-amb-139",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-140",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-140",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-140",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-141",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-141",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-142",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-142",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-142",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-142",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-143",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "stage grimpe 4 jours : force doigts + endurance de prise déclarées"
+    },
+    {
+      "caseId": "c1-amb-143",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "stage grimpe 4 jours : force doigts + endurance de prise déclarées"
+    },
+    {
+      "caseId": "c1-amb-143",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-143",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-143",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.climbing",
+      "rule": "3",
+      "justification": "stage grimpe → skill.climbing"
+    },
+    {
+      "caseId": "c1-amb-144",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-144",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-145",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-145",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-145",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-146",
+      "field": "capacity",
+      "old": "prov:proprioception",
+      "new": "mechanics.proprioception",
+      "rule": "1",
+      "justification": "correspondance directe prov:proprioception → mechanics.proprioception"
+    },
+    {
+      "caseId": "c1-amb-146",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-146",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-147",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-147",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-147",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-148",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-148",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.swimming",
+      "rule": "3",
+      "justification": "éducatifs crawl → skill.swimming"
+    },
+    {
+      "caseId": "c1-amb-149",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-149",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-150",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-150",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-151",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-151",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-151",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-152",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-152",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-152",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-153",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-153",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-154",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-154",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-155",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-155",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-155",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-156",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-156",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-156",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-157",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-157",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-158",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-158",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-159",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-159",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-160",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-160",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-160",
+      "field": "capacity",
+      "old": "prov:proprioception",
+      "new": "mechanics.proprioception",
+      "rule": "1",
+      "justification": "correspondance directe prov:proprioception → mechanics.proprioception"
+    },
+    {
+      "caseId": "c1-amb-161",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-161",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-162",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-162",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-162",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-162",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-163",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-163",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "portage courses 12 kg sur 800 m sans poser : endurance de prise"
+    },
+    {
+      "caseId": "c1-amb-163",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-164",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-164",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-165",
+      "field": "capacity",
+      "old": "prov:force_hinge",
+      "new": "muscle.hinge_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_hinge → muscle.hinge_strength"
+    },
+    {
+      "caseId": "c1-amb-165",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-166",
+      "field": "capacity",
+      "old": "prov:breath_control",
+      "new": "composition_respiration.breath_control",
+      "rule": "1",
+      "justification": "correspondance directe prov:breath_control → composition_respiration.breath_control"
+    },
+    {
+      "caseId": "c1-amb-166",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-166",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-167",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-167",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-168",
+      "field": "capacity",
+      "old": "prov:force_hinge",
+      "new": "muscle.hinge_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_hinge → muscle.hinge_strength"
+    },
+    {
+      "caseId": "c1-amb-168",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-168",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-168",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-169",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-169",
+      "field": "capacity",
+      "old": "prov:relative_strength",
+      "new": "muscle.relative_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:relative_strength → muscle.relative_strength"
+    },
+    {
+      "caseId": "c1-amb-170",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-170",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-171",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-171",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-171",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-171",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-172",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-172",
+      "field": "capacity",
+      "old": "prov:proprioception",
+      "new": "mechanics.proprioception",
+      "rule": "1",
+      "justification": "correspondance directe prov:proprioception → mechanics.proprioception"
+    },
+    {
+      "caseId": "c1-amb-172",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:orienteering",
+      "rule": "3",
+      "justification": "course d'orientation hors pack"
+    },
+    {
+      "caseId": "c1-amb-173",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-173",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-173",
+      "field": "capacity",
+      "old": "prov:balance",
+      "new": "mechanics.balance",
+      "rule": "1",
+      "justification": "correspondance directe prov:balance → mechanics.balance"
+    },
+    {
+      "caseId": "c1-amb-174",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-174",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-174",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-175",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-175",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-175",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "escape game sportif indoor : maintien de prises sur obstacles"
+    },
+    {
+      "caseId": "c1-amb-176",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-176",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-176",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.swimming",
+      "rule": "3",
+      "justification": "nage dos → skill.swimming"
+    },
+    {
+      "caseId": "c1-amb-177",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-177",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-177",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold",
+      "rule": "1",
+      "justification": "correspondance directe prov:threshold → energy.threshold"
+    },
+    {
+      "caseId": "c1-amb-178",
+      "field": "capacity",
+      "old": "prov:proprioception",
+      "new": "mechanics.proprioception",
+      "rule": "1",
+      "justification": "correspondance directe prov:proprioception → mechanics.proprioception"
+    },
+    {
+      "caseId": "c1-amb-178",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-179",
+      "field": "capacity",
+      "old": "prov:swim_endurance",
+      "new": "energy.aerobic_base[modality=swim]",
+      "rule": "2",
+      "justification": "correspondance directe prov:swim_endurance → energy.aerobic_base[modality=swim]"
+    },
+    {
+      "caseId": "c1-amb-179",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-179",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-179",
+      "field": "capacity",
+      "old": "prov:impact_tolerance",
+      "new": "mechanics.impact_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:impact_tolerance → mechanics.impact_tolerance"
+    },
+    {
+      "caseId": "c1-amb-180",
+      "field": "capacity",
+      "old": "prov:bike_endurance",
+      "new": "energy.aerobic_base[modality=bike]",
+      "rule": "2",
+      "justification": "correspondance directe prov:bike_endurance → energy.aerobic_base[modality=bike]"
+    },
+    {
+      "caseId": "c1-amb-180",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-181",
+      "field": "capacity",
+      "old": "prov:hip_rom_flexion",
+      "new": "mechanics.hip_mobility[axis=flexion]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_flexion → mechanics.hip_mobility[axis=flexion]"
+    },
+    {
+      "caseId": "c1-amb-181",
+      "field": "capacity",
+      "old": "prov:thoracic_mobility",
+      "new": "mechanics.thoracic_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:thoracic_mobility → mechanics.thoracic_mobility"
+    },
+    {
+      "caseId": "c1-amb-181",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-182",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-182",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-183",
+      "field": "capacity",
+      "old": "prov:load_carry",
+      "new": "terrain.loaded_carry_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:load_carry → terrain.loaded_carry_endurance"
+    },
+    {
+      "caseId": "c1-amb-183",
+      "field": "capacity",
+      "old": "prov:ultra_endurance",
+      "new": "energy.ultra_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:ultra_endurance → energy.ultra_endurance"
+    },
+    {
+      "caseId": "c1-amb-183",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-184",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-184",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-185",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-185",
+      "field": "capacity",
+      "old": "prov:cardiac_recovery",
+      "new": "energy.cardiac_recovery",
+      "rule": "1",
+      "justification": "correspondance directe prov:cardiac_recovery → energy.cardiac_recovery"
+    },
+    {
+      "caseId": "c1-amb-186",
+      "field": "capacity",
+      "old": "prov:strength_endurance",
+      "new": "muscle.strength_endurance",
+      "rule": "1",
+      "justification": "correspondance directe prov:strength_endurance → muscle.strength_endurance"
+    },
+    {
+      "caseId": "c1-amb-186",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-186",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_endurance",
+      "rule": "3",
+      "justification": "mud run : obstacles boueux exigeant maintien de prise"
+    },
+    {
+      "caseId": "c1-amb-186",
+      "field": "capacity",
+      "old": "prov:grip",
+      "new": "muscle.grip_strength",
+      "rule": "3",
+      "justification": "mud run : obstacles boueux exigeant maintien de prise"
+    },
+    {
+      "caseId": "c1-amb-187",
+      "field": "capacity",
+      "old": "prov:vo2max",
+      "new": "energy.max_aerobic_power[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:vo2max → energy.max_aerobic_power[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-187",
+      "field": "capacity",
+      "old": "prov:anaerobic_capacity",
+      "new": "energy.anaerobic_capacity[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:anaerobic_capacity → energy.anaerobic_capacity[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-188",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-188",
+      "field": "capacity",
+      "old": "prov:force_push",
+      "new": "muscle.push_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_push → muscle.push_strength"
+    },
+    {
+      "caseId": "c1-amb-188",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-189",
+      "field": "capacity",
+      "old": "prov:force_hinge",
+      "new": "muscle.hinge_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_hinge → muscle.hinge_strength"
+    },
+    {
+      "caseId": "c1-amb-189",
+      "field": "capacity",
+      "old": "prov:power",
+      "new": "muscle.power",
+      "rule": "3",
+      "justification": "extension de hanche pour sprint : puissance du geste isolé (pas capacité anaérobie prolongée)"
+    },
+    {
+      "caseId": "c1-amb-190",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-190",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-191",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-191",
+      "field": "capacity",
+      "old": "prov:threshold",
+      "new": "energy.threshold[modality=run]",
+      "rule": "2",
+      "justification": "correspondance directe prov:threshold → energy.threshold[modality=run]"
+    },
+    {
+      "caseId": "c1-amb-192",
+      "field": "capacity",
+      "old": "prov:hip_rom_abduction",
+      "new": "mechanics.hip_mobility[axis=abduction]",
+      "rule": "2",
+      "justification": "correspondance directe prov:hip_rom_abduction → mechanics.hip_mobility[axis=abduction]"
+    },
+    {
+      "caseId": "c1-amb-192",
+      "field": "capacity",
+      "old": "prov:ankle_rom",
+      "new": "mechanics.ankle_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:ankle_rom → mechanics.ankle_mobility"
+    },
+    {
+      "caseId": "c1-amb-193",
+      "field": "capacity",
+      "old": "prov:shoulder_rom",
+      "new": "mechanics.shoulder_mobility",
+      "rule": "1",
+      "justification": "correspondance directe prov:shoulder_rom → mechanics.shoulder_mobility"
+    },
+    {
+      "caseId": "c1-amb-193",
+      "field": "capacity",
+      "old": "prov:stability",
+      "new": "mechanics.joint_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:stability → mechanics.joint_stability"
+    },
+    {
+      "caseId": "c1-amb-194",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-194",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-194",
+      "field": "capacity",
+      "old": "prov:technical_descent",
+      "new": "terrain.technical_descent",
+      "rule": "1",
+      "justification": "correspondance directe prov:technical_descent → terrain.technical_descent"
+    },
+    {
+      "caseId": "c1-amb-195",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-195",
+      "field": "archetype",
+      "old": "prov:habit_consistency",
+      "new": "prov:habit_consistency (conservé comme marqueur provisoire d'outcome HABIT ; non capacité C0)",
+      "rule": "5",
+      "justification": "prov:habit_consistency n'est pas un archétype C0 ; devient outcome HABIT — conservé dans archetypes[] faute de registre archétypes C5 (minItems=1), explicitement non aligné C0."
+    },
+    {
+      "caseId": "c1-amb-196",
+      "field": "capacity",
+      "old": "prov:force_carry",
+      "new": "muscle.carry_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_carry → muscle.carry_strength"
+    },
+    {
+      "caseId": "c1-amb-196",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-196",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-197",
+      "field": "capacity",
+      "old": "prov:force_pull",
+      "new": "muscle.pull_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_pull → muscle.pull_strength"
+    },
+    {
+      "caseId": "c1-amb-197",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-197",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:rowing",
+      "rule": "3",
+      "justification": "aviron club : pas de skill.rowing pack → unmapped"
+    },
+    {
+      "caseId": "c1-amb-198",
+      "field": "capacity",
+      "old": "prov:force_squat",
+      "new": "muscle.squat_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_squat → muscle.squat_strength"
+    },
+    {
+      "caseId": "c1-amb-198",
+      "field": "capacity",
+      "old": "prov:eccentric_tolerance",
+      "new": "muscle.eccentric_tolerance",
+      "rule": "1",
+      "justification": "correspondance directe prov:eccentric_tolerance → muscle.eccentric_tolerance"
+    },
+    {
+      "caseId": "c1-amb-198",
+      "field": "capacity",
+      "old": "prov:core",
+      "new": "muscle.core_stability",
+      "rule": "1",
+      "justification": "correspondance directe prov:core → muscle.core_stability"
+    },
+    {
+      "caseId": "c1-amb-198",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:alpine_ski",
+      "rule": "3",
+      "justification": "ski alpin loisir hors pack"
+    },
+    {
+      "caseId": "c1-amb-199",
+      "field": "capacity",
+      "old": "prov:elevation_gain",
+      "new": "terrain.ascent",
+      "rule": "1",
+      "justification": "correspondance directe prov:elevation_gain → terrain.ascent"
+    },
+    {
+      "caseId": "c1-amb-199",
+      "field": "capacity",
+      "old": "prov:aerobic_base",
+      "new": "energy.aerobic_base",
+      "rule": "1",
+      "justification": "correspondance directe prov:aerobic_base → energy.aerobic_base"
+    },
+    {
+      "caseId": "c1-amb-200",
+      "field": "capacity",
+      "old": "prov:force_hinge",
+      "new": "muscle.hinge_strength",
+      "rule": "1",
+      "justification": "correspondance directe prov:force_hinge → muscle.hinge_strength"
+    },
+    {
+      "caseId": "c1-amb-200",
+      "field": "capacity",
+      "old": "prov:power",
+      "new": "muscle.power",
+      "rule": "3",
+      "justification": "clean d'initiation 40 kg : puissance d'un geste d'haltéro (M1 muscle.power)"
+    },
+    {
+      "caseId": "c1-amb-200",
+      "field": "capacity",
+      "old": "prov:skill_discipline",
+      "new": "skill.unmapped:olympic_lift",
+      "rule": "3",
+      "justification": "clean initiation : technique haltéro hors skill pack"
+    }
+  ],
+  "ambitionsSha256": "f67bbba4da58a44032b9cc70beafaddeea006a45cd2af4e4d4af055d16c797f8",
+  "adversesSha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423"
+}

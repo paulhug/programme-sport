@@ -1,0 +1,56 @@
+[
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/_adverses.json",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "4a225f4032a9becacd0f21bbfef9434fdea8eb5d94be76f080030c1b65e4fc15",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/_part_demos.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "57ea83f6a94834e1c6681abbe1a203d17821aad935129849964cdc4eacdce262",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/_part_header.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "056db37fab2563154b3522755c3de0a2028057b845ea107894fcddc62b98e074",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/_rows.tsv",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "42290d24c897d02d5db703e033f9f59e24fae2aed49591a9876d7cd65533d72f",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/generate_corpus.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "fac04b5fd5657db89fb0807605572002b6607819b3c05610d3281d7233ae1c42",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/scripts/fix_targets_whys_eval.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "03265905777fe0a602d0e0c80cfb7fd7b611be9df03364d1514ebb935ba5ee7d",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/scripts/migrate_align_cw_ux27_012.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "4b918decc347710305cff7b78225075da808febea01ac6ae9b159878e4261577",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/scripts/qualify_semantic.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "1c29af303e435307cabe7de589335f99cf21ab66444b2b5b1ab99bdbff3a9d9c",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c1/scripts/reception_finale_d06_d07.py",
+    "source_sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+    "sha256": "e7ef7cd6b8d0da7206860443bb9e9427fd334efb146e8b351e6f8a4a1dc1032a",
+    "reason": "Historical generation/migration inputs, not needed by the validated replay. Legacy generator writes expectedSeal from manual seals; historical migrations rewrite canonical JSONL. Kept only on source branches, not received."
+  }
+]

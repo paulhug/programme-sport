@@ -1,0 +1,351 @@
+{
+  "status": "CANDIDAT NON APPROUVE",
+  "kind": "M6-TECHNICAL-OBSERVATIONS-NOT-QUALIFICATION-REGISTRY",
+  "baseline_sha": "113079b5ad381051a399ffa9f5827168daf31aef",
+  "support_count": 5,
+  "technical_qualifications_added": 0,
+  "support_promotions": 0,
+  "scope_approvals": 0,
+  "rows": [
+    {
+      "solver_id": "legacy.running_programs",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+      "scope_definition_fr": "Temps sur distance mesurée en course plate. Chaque distance et sa version de protocole restent distinctes.",
+      "scope_conditions": {
+        "modality": "run",
+        "terrain": "flat",
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "scope_protocol_ids": [
+        "run_5k",
+        "run_10k",
+        "run_15k",
+        "run_21k",
+        "run_30k",
+        "run_42k"
+      ],
+      "scope_status": "PROPOSED",
+      "support_status": "PROXY",
+      "technical_evidence": [
+        {
+          "class_name": "com.programmesport.RunningProgramsTest",
+          "name": "EveryRunningGoalGetsSpecificWorkOnlyFromItsOwnStandardizedResult",
+          "path": "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt",
+          "file_sha256": "ab24487752360c2e76bc0040c90291eff886d031c5de76979cea53ce31478abf",
+          "body_sha256": "1b18388999898c633c4b8856960dc1abaa13061dfe1398a8d4f34f8345b0d83f",
+          "protocol_ids_exercised": [
+            "run_5k",
+            "run_10k",
+            "run_15k",
+            "run_21k",
+            "run_30k",
+            "run_42k",
+            "cooper_720",
+            "leger_20m"
+          ],
+          "protocol_ids_in_proposed_scope": [
+            "run_10k",
+            "run_15k",
+            "run_21k",
+            "run_30k",
+            "run_42k",
+            "run_5k"
+          ],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Course ; BenchmarkCourse measured=true et flat=true dans le helper ; contexte standardized ; référence récente et version du protocole ; allure facile déclarée.",
+          "behavior_exercised_fr": "Huit protocoles, référence standardisée propre au résultat, plan spécifique valide ; cible future ne change pas la dose ; contexte libre refusé.",
+          "conditions_not_covered_fr": "Fixture BenchmarkCourse measured=true/flat=true. Pas de comparaison expérimentale de population, terrain réel ou efficacité physiologique.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        },
+        {
+          "class_name": "com.programmesport.RunningProgramsTest",
+          "name": "DistancesHaveDistinctDosesAndLucLegerUsesMeasuredFortyMetreRepeatsWithoutAFalseScore",
+          "path": "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt",
+          "file_sha256": "ab24487752360c2e76bc0040c90291eff886d031c5de76979cea53ce31478abf",
+          "body_sha256": "c9bca3efaf74a093d5b76a1cfa40a0a5fd60ccb2cef40146d0a6629980edfb72",
+          "protocol_ids_exercised": [
+            "run_5k",
+            "run_21k",
+            "run_42k",
+            "leger_20m"
+          ],
+          "protocol_ids_in_proposed_scope": [
+            "run_21k",
+            "run_42k",
+            "run_5k"
+          ],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Course ; BenchmarkCourse measured=true et flat=true dans le helper ; contexte standardized ; référence récente et version du protocole ; allure facile déclarée.",
+          "behavior_exercised_fr": "Doses distinctes par distance ; navettes restent une métrique séparée.",
+          "conditions_not_covered_fr": "Ne démontre pas un transfert entre protocoles ; aucune performance de personne mesurée.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        }
+      ],
+      "proposed_scope_verdict": "PARTIELLE",
+      "additional_discriminating_test_fr": "Étendre les conditions seulement après définition précise de la portée ; les deux tests nommés existants sont déjà discriminants pour les protocoles exécutés.",
+      "qualification_registry_updated": false,
+      "claude_approval": "NONE",
+      "remaining_gap_fr": "Preuve logicielle concrète sur protocoles identifiés ; portée de population/conditions et approbation M4 restent ouvertes. Les protocoles Cooper/Léger restent hors de ce périmètre."
+    },
+    {
+      "solver_id": "legacy.run_on_demand",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+      "scope_definition_fr": "Temps sur distance mesurée en course plate. Chaque distance et sa version de protocole restent distinctes.",
+      "scope_conditions": {
+        "modality": "run",
+        "terrain": "flat",
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "scope_protocol_ids": [
+        "run_5k",
+        "run_10k",
+        "run_15k",
+        "run_21k",
+        "run_30k",
+        "run_42k"
+      ],
+      "scope_status": "PROPOSED",
+      "support_status": "PROXY",
+      "technical_evidence": [
+        {
+          "class_name": "com.programmesport.RunSessionsOnDemandTest",
+          "name": "tempo and short intervals are genuinely different with a valid reference",
+          "path": "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt",
+          "file_sha256": "1db771e307be39dd8d3b8ebe61254a1c9de3487c8159db605c4dbb7f03a4ae3a",
+          "body_sha256": "42d4052d4749cbaec5a4840c0e154626760915caadbf8f9add1b2a437478d55d",
+          "protocol_ids_exercised": [
+            "leger_20m"
+          ],
+          "protocol_ids_in_proposed_scope": [],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Course à la demande ; allure facile déclarée ; matériel confirmé ; référence Luc Léger standardisée dans les tests avec référence, absence explicite dans le refus.",
+          "behavior_exercised_fr": "Tempo et intervalles ont des structures et allures distinctes à partir du Luc Léger standardisé.",
+          "conditions_not_covered_fr": "Le goal mentionne 5 km mais la référence exécutée est leger_20m, hors protocol_ids du périmètre flat_running_performance.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        },
+        {
+          "class_name": "com.programmesport.RunSessionsOnDemandTest",
+          "name": "intervals without reference are refused with the real calibration path",
+          "path": "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt",
+          "file_sha256": "1db771e307be39dd8d3b8ebe61254a1c9de3487c8159db605c4dbb7f03a4ae3a",
+          "body_sha256": "5d35f1e817221440a0c0680a428b69914e22bf2612c247fe47f2502923a4241b",
+          "protocol_ids_exercised": [],
+          "protocol_ids_in_proposed_scope": [],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Course à la demande ; allure facile déclarée ; matériel confirmé ; référence Luc Léger standardisée dans les tests avec référence, absence explicite dans le refus.",
+          "behavior_exercised_fr": "Absence de référence : pas de plan ; voie de calibration explicite.",
+          "conditions_not_covered_fr": "Un refus ne constitue pas une préparation qualifiée sur distance mesurée.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        },
+        {
+          "class_name": "com.programmesport.RunSessionsOnDemandTest",
+          "name": "typed run session writes nothing and creates no goal nor performance",
+          "path": "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt",
+          "file_sha256": "1db771e307be39dd8d3b8ebe61254a1c9de3487c8159db605c4dbb7f03a4ae3a",
+          "body_sha256": "890335fcc56639358865da7bc3b18a20034b64842e2bcf78cf6621ddf55309f2",
+          "protocol_ids_exercised": [
+            "leger_20m"
+          ],
+          "protocol_ids_in_proposed_scope": [],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Course à la demande ; allure facile déclarée ; matériel confirmé ; référence Luc Léger standardisée dans les tests avec référence, absence explicite dans le refus.",
+          "behavior_exercised_fr": "Proposition typée pure ; aucun objectif, réalisé, décision ou séance ajouté à Input.",
+          "conditions_not_covered_fr": "Preuve de non-écriture, pas de protocole de performance sur course plate.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        }
+      ],
+      "proposed_scope_verdict": "INSUFFISANTE",
+      "additional_discriminating_test_fr": "Réexaminer d’abord le rattachement au périmètre temps sur distance ; ne pas changer les prescriptions pour fabriquer cette preuve.",
+      "qualification_registry_updated": false,
+      "claude_approval": "NONE",
+      "remaining_gap_fr": "Référence testée Luc Léger, pas temps sur distance : décider du périmètre adapté avant de chercher un test discriminant supplémentaire sur une distance que ce test ne démontre pas."
+    },
+    {
+      "solver_id": "legacy.grip_programs",
+      "capacity_id": "muscle.grip_endurance",
+      "facets": {},
+      "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+      "scope_definition_fr": "Suspension continue au poids du corps ; prise et conditions doivent rester comparables. Ne mesure pas une force dynamométrique.",
+      "scope_conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": "bodyweight",
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "scope_protocol_ids": [
+        "hang_max"
+      ],
+      "scope_status": "PROPOSED",
+      "support_status": "PROXY",
+      "technical_evidence": [
+        {
+          "class_name": "com.programmesport.SportConsolidationTest",
+          "name": "gripDoseComesFromAValidTestAndRejectsAMismatchedAttempt",
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt",
+          "file_sha256": "405bda3fde0b468894c9ff9e01a421fc36e4188fa0e0f349520881152f806b56",
+          "body_sha256": "31630c0332872056c504c314129074c7ab56debbc9b82a261786209f036fdd07",
+          "protocol_ids_exercised": [
+            "hang_max"
+          ],
+          "protocol_ids_in_proposed_scope": [
+            "hang_max"
+          ],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Suspension au poids du corps ; barre confirmée ; résultat standardisé hang_max 44 s. Les variations effectivement exercées par chaque test sont précisées dans behavior_exercised_fr.",
+          "behavior_exercised_fr": "Résultat standardisé 44 s → série 22 s ; tentative discordante refusée ; raccord Coach vérifié.",
+          "conditions_not_covered_fr": "Prise, barre, population et comparabilité physique ne sont pas variées.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        },
+        {
+          "class_name": "com.programmesport.M6ExistingSolversEvidenceTest",
+          "name": "gripUsesLatestEligibleProtocolAndRefusesStaleOrWrongProtocolWithoutChangingInput",
+          "path": "engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt",
+          "file_sha256": "dca736c38804e5bef953ee4da468c52ea7a57cff067d8676b0ecbb447f055dff",
+          "body_sha256": "6cf19e91d952cf72142176156e6b774838b27c9373189bf97aa31936d8ed5348",
+          "protocol_ids_exercised": [
+            "hang_max"
+          ],
+          "protocol_ids_in_proposed_scope": [
+            "hang_max"
+          ],
+          "declared_in_solver_test_paths": false,
+          "conditions_covered_fr": "Suspension au poids du corps ; barre confirmée ; résultat standardisé hang_max 44 s. Les variations effectivement exercées par chaque test sont précisées dans behavior_exercised_fr.",
+          "behavior_exercised_fr": "Référence récente 44 s retenue plutôt que l’ancienne 88 s et qu’une référence plus récente au mauvais protocole ; poids du corps sans kg ; limite 28 jours refusée ; Input intact.",
+          "conditions_not_covered_fr": "Une seule configuration synthétique de prise/barre et de population ; nouveau fichier non déclaré dans qualification_test_paths.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        }
+      ],
+      "proposed_scope_verdict": "PARTIELLE",
+      "additional_discriminating_test_fr": "Ajout reçu : limite 28 jours, mauvais protocole et poids du corps. Comparabilité de prise/barre à définir avant une preuve plus large.",
+      "qualification_registry_updated": false,
+      "claude_approval": "NONE",
+      "remaining_gap_fr": "Comparabilité de prise/barre et population non couvertes ; nouveau test à déclarer si retenu ultérieurement, sans admission implicite."
+    },
+    {
+      "solver_id": "legacy.hyrox_programs",
+      "capacity_id": "skill.hybrid_transitions",
+      "facets": {},
+      "scope_id": "skill.hybrid_transitions:personal_hyrox_chain",
+      "scope_definition_fr": "Enchaînement HYROX personnel préparé ; aucune équivalence avec une compétition complète.",
+      "scope_conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "scope_protocol_ids": [],
+      "scope_status": "PROPOSED",
+      "support_status": "PROXY",
+      "technical_evidence": [
+        {
+          "class_name": "com.programmesport.HyroxProgramsTest",
+          "name": "seance hybride valide - alternance course et stations, allures explicites, blocs completes",
+          "path": "engine-core/src/test/kotlin/com/programmesport/HyroxProgramsTest.kt",
+          "file_sha256": "a1fb8bf198bee7aaf20e30e7e037cb4be4f71d741ab790c0cd6e40e67395f963",
+          "body_sha256": "45445faf1c40b0792b19e0e0ae8df740e36e6ca1b21e29e716939c9dce549245",
+          "protocol_ids_exercised": [],
+          "protocol_ids_in_proposed_scope": [],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Enchaînement personnel ; allure facile déclarée ; activité synthétique récente course/station ; signal d’alerte et restriction no_run dans le test de refus.",
+          "behavior_exercised_fr": "Plan non nul, valide, blocs complets ; course et stations alternées, allures explicites et RIR facile.",
+          "conditions_not_covered_fr": "Référence = Activity synthétique ; aucun protocole de transition qualifié ni format de compétition officiel.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        },
+        {
+          "class_name": "com.programmesport.HyroxProgramsTest",
+          "name": "red flag ou restriction de course - blocage, aucune seance dangereuse",
+          "path": "engine-core/src/test/kotlin/com/programmesport/HyroxProgramsTest.kt",
+          "file_sha256": "a1fb8bf198bee7aaf20e30e7e037cb4be4f71d741ab790c0cd6e40e67395f963",
+          "body_sha256": "da63c9645ec60396d7d2d7ecf33c1abcf42f18d7c0ea26dbf517b409465936a2",
+          "protocol_ids_exercised": [],
+          "protocol_ids_in_proposed_scope": [],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Enchaînement personnel ; allure facile déclarée ; activité synthétique récente course/station ; signal d’alerte et restriction no_run dans le test de refus.",
+          "behavior_exercised_fr": "Signal d’alerte et no_run bloquent la séance.",
+          "conditions_not_covered_fr": "Garde déterministe, pas une preuve de progression ou d’efficacité des transitions.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        }
+      ],
+      "proposed_scope_verdict": "PARTIELLE",
+      "additional_discriminating_test_fr": "Un futur protocole de transition et ses conditions sont nécessaires ; les tests de plan valide ne le remplacent pas.",
+      "qualification_registry_updated": false,
+      "claude_approval": "NONE",
+      "remaining_gap_fr": "Aucun protocole de transition qualifié dans ce périmètre ; les gardes et un plan valide ne mesurent pas une préparation officielle."
+    },
+    {
+      "solver_id": "legacy.brick_programs",
+      "capacity_id": "skill.hybrid_transitions",
+      "facets": {},
+      "scope_id": "skill.hybrid_transitions:personal_multisport_brick",
+      "scope_definition_fr": "Enchaînement personnel de disciplines ; chaque phase et transition garde ses limites.",
+      "scope_conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "scope_protocol_ids": [],
+      "scope_status": "PROPOSED",
+      "support_status": "PROXY",
+      "technical_evidence": [
+        {
+          "class_name": "com.programmesport.SportReceptionLoopTest",
+          "name": "etape10 - triathlon phases et transitions coherentes avec le journal",
+          "path": "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt",
+          "file_sha256": "615a36483f97bd7d49a4634f23ab3f2a507e3311c73c31a1f8b49e37c7b1a68a",
+          "body_sha256": "366ced9e8b25549f6a40d6cd32c55cd2f61359d4661535fd419d3081fc5b5d6d",
+          "protocol_ids_exercised": [],
+          "protocol_ids_in_proposed_scope": [],
+          "declared_in_solver_test_paths": true,
+          "conditions_covered_fr": "Journal synthétique avec objectif actif et allure facile ; triathlon et swimrun ; matériel confirmé dans les nouveaux tests ; aucune référence de vitesse natation/vélo.",
+          "behavior_exercised_fr": "Les exercices et allures sont contrôlés uniquement si tri.plan existe.",
+          "conditions_not_covered_fr": "INSUFFISANTE seule : if (tri.plan != null) rend la preuve vacueuse si le plan est absent.",
+          "technical_verdict": "INSUFFISANTE"
+        },
+        {
+          "class_name": "com.programmesport.M6ExistingSolversEvidenceTest",
+          "name": "triathlonBuildIsNonVacuousOrderedAndDoesNotInventTransitionTimes",
+          "path": "engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt",
+          "file_sha256": "dca736c38804e5bef953ee4da468c52ea7a57cff067d8676b0ecbb447f055dff",
+          "body_sha256": "aee93b3aad54f81c69dcad50842db0ef72afff1e066d13b685f63f6577c96e82",
+          "protocol_ids_exercised": [],
+          "protocol_ids_in_proposed_scope": [],
+          "declared_in_solver_test_paths": false,
+          "conditions_covered_fr": "Journal synthétique avec objectif actif et allure facile ; triathlon et swimrun ; matériel confirmé dans les nouveaux tests ; aucune référence de vitesse natation/vélo.",
+          "behavior_exercised_fr": "Plan/session obligatoirement non nuls ; swim→bike→run, transitions adjacentes sans temps inventé ; métriques disciplinaires conservées.",
+          "conditions_not_covered_fr": "Préparation personnelle synthétique seulement ; aucun protocole ni population qualifiés ; nouveau fichier non déclaré dans qualification_test_paths.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        },
+        {
+          "class_name": "com.programmesport.M6ExistingSolversEvidenceTest",
+          "name": "swimrunKeepsRepeatedPhasesDistinctAndUnknownCompositionIsRefused",
+          "path": "engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt",
+          "file_sha256": "dca736c38804e5bef953ee4da468c52ea7a57cff067d8676b0ecbb447f055dff",
+          "body_sha256": "c321f8257e45786b47e8a0d293d34c52583089a49a156246dd7315e5742563bc",
+          "protocol_ids_exercised": [],
+          "protocol_ids_in_proposed_scope": [],
+          "declared_in_solver_test_paths": false,
+          "conditions_covered_fr": "Journal synthétique avec objectif actif et allure facile ; triathlon et swimrun ; matériel confirmé dans les nouveaux tests ; aucune référence de vitesse natation/vélo.",
+          "behavior_exercised_fr": "Swimrun non nul avec quatre phases distinctes, trois transitions ; discipline inconnue refusée.",
+          "conditions_not_covered_fr": "Ne démontre ni performance de transition, ni compétition, ni protocole qualifié ; nouveau fichier non déclaré dans qualification_test_paths.",
+          "technical_verdict": "TECHNIQUEMENT_RECEVABLE_POUR_COMPORTEMENT_DE_CODE"
+        }
+      ],
+      "proposed_scope_verdict": "PARTIELLE",
+      "additional_discriminating_test_fr": "Deux tests non vacueux ajoutés ; un protocole mesurable reste manquant, sans durée de transition inventée.",
+      "qualification_registry_updated": false,
+      "claude_approval": "NONE",
+      "remaining_gap_fr": "Ancien test conditionnel insuffisant ; nouveaux tests non vacueux reçus, mais protocole et conditions du périmètre restent à définir/approuver."
+    }
+  ]
+}

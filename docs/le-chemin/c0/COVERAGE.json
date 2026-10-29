@@ -26,6 +26,7 @@
     "build.gradle.kts": "d102540e2df0746d0d0fa342fec727b36263496b2de29a64c0a12cc3739c29d4",
     "content/src/main/resources/base-fr.json": "a5d8bbf3520ef0b89101a5b582b7ccbd6214157a2c4a0420ad009ca580966c95",
     "content/src/main/resources/knowledge-fr.json": "6a811ebddca062c78a0920279d6db58f69438c66397c872ea57735a73485f10a",
+    "docs/le-chemin/c0/C1-M6-RECEPTION-CONTEXT.json": "e883b2969eb44e99c1c5950c53ce1b7eba8c6183d5e3511838fc5af26a28d5b8",
     "docs/le-chemin/c0/COVERAGE-BEFORE.json": "f2d46fb6b10a117fdeb18bd094ad5f73c3a070733bfd807ea00d1b5913b66f44",
     "docs/le-chemin/c0/DECISION-CLAUDE-C0-C1.source.md": "93ee2f09058e85e32c52ca1e56c8b2acf277b197f7cc75eb91b407df3269808f",
     "docs/le-chemin/c0/INTEGRATION-CONTEXT.json": "cb76b16740e3205c4e223264afc479e50b13623ec07357dcc0fdb6e863090e43",
@@ -86,11 +87,13 @@
     "proposals/le-chemin/c0-v1/scope-aliases.proposal.json": "48bf327bd11626a0c7c4d0df99eae4b02480cbaa060a29d3b5a2c6583ebcfe35",
     "proposals/le-chemin/c0-v1/scopes.proposal.json": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
     "proposals/le-chemin/c0-v1/solver-registry.proposal.json": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "tools/le_chemin_c0/audit_m6.py": "9e4b9a4c7937b25fadee1ca490938ec7b778b3336a3157940154d3604d7b7016",
     "tools/le_chemin_c0/check_c1.py": "44d0a82ae3ee862e849665abeff4514e4d6bc17dc3e533bd0d760a1948f6bcb0",
     "tools/le_chemin_c0/compile_contract.py": "0d2fd54eaf41a969948ad88ba936f560ec0d33576ba034a000232625d16f1465",
-    "tools/le_chemin_c0/report.py": "886611ce4fe531546bb5de885d35e19bc275afac3adba85493f32fff02fe9592",
+    "tools/le_chemin_c0/report.py": "e4c86bdad7f95b21e70eb5856673299b5257476c87f41d050bc53a9a3607ec76",
     "tools/le_chemin_c0/requirements.txt": "756cc9e506ae4ee1a6f6c0507088b5cfc0dc8ba350fb2d2d46f1ffa72033adb6",
-    "tools/le_chemin_c0/test_report.py": "adce755f5d1ad511fbd8e8877f0675b56328818b0bb58be6bed7233287ff3e41"
+    "tools/le_chemin_c0/review_c1.py": "079793971d4ce65b4e3a470040a217951b6ade4a11327a06d5cf0309ce41fd1f",
+    "tools/le_chemin_c0/test_report.py": "d5edac59f6fcabc0ea7ccc4f73bdee4ac919a13a0cc58a80f006bc43ce6dd0b2"
   },
   "capacities": [
     {

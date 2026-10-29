@@ -22,6 +22,9 @@ ANDROID_BASELINE = 'd573d71a645661e553c64b207223de9f4dc141ce'
 INTEGRATION_CONTEXT = REPORT_DIR / 'INTEGRATION-CONTEXT.json'
 INTEGRATION_BASELINE = '9592afcb5ed125e94dd8a72c5a078764586968d3'
 C0_SOURCE = '4b9a99442e4a4a98406ca097a882d9b85ac0419f'
+C1_CONTEXT = REPORT_DIR / 'C1-M6-RECEPTION-CONTEXT.json'
+C1_BASELINE = '113079b5ad381051a399ffa9f5827168daf31aef'
+C1_SOURCE = '02a564a877c1bf650bccaf195a3b42562f21d14b'
 BACKUP_SOURCE = 'b84738e372ca1f64a667f64a17612f98c031dd11'
 RECEPTION_DOCS = 'docs/evidence/convergence-c0-backup-20261029/'
 PROTOCOL_UNITS = {'secondes':'s', 'répétitions':'rep', 'mètres':'m', 'navettes':'count'}
@@ -121,6 +124,37 @@ def runtime_protection(root, historical):
     for name in originals:
         source = subprocess.check_output(['git', '-C', str(root), 'show', C0_SOURCE + ':' + name])
         require((root/name).read_bytes() == source, 'Received C0 proposal changed: ' + name)
+    if (root/C1_CONTEXT).is_file():
+        receipt = json.loads((root/C1_CONTEXT).read_text())
+        require(receipt['receiving_baseline_sha']==C1_BASELINE and receipt['source_sha']==C1_SOURCE,
+                'Unreviewed C1 reception context')
+        require(receipt['status']=='CANDIDAT NON APPROUVE', 'C1 cannot be approved by reception')
+        require(git(root,'merge-base',INTEGRATION_BASELINE,C1_BASELINE)==INTEGRATION_BASELINE,
+                'C1 receiving base does not preserve previous reception')
+        prefixes=ALLOWED+('tools/assistant-bench/corpus/chemin-c1/',
+            'docs/evidence/chemin-c1-20261028/', 'docs/evidence/chemin-c1-20261029-convergence-c0/',
+            'docs/evidence/c1-m6-reception-20261029/')
+        tests=receipt['additional_test_files_sha256']
+        require(set(tests)=={'engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt',
+                            'engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt'},
+                'Unreviewed C1/M6 test files')
+        for p,h in tests.items():require((root/p).is_file() and digest(root/p)==h,'C1/M6 test fingerprint mismatch: '+p)
+        builds=receipt.get('test_build_files_sha256',{})
+        require(set(builds)=={'engine-core/build.gradle.kts'}, 'Unreviewed C1 test build files')
+        for p,h in builds.items():
+            source=subprocess.check_output(['git','-C',str(root),'show',C1_SOURCE+':'+p])
+            require((root/p).read_bytes()==source and digest(root/p)==h,'C1 test build fingerprint mismatch')
+        for name in ('ambitions.jsonl','adverses.jsonl','manifest.json'):
+            p='tools/assistant-bench/corpus/chemin-c1/'+name
+            source=subprocess.check_output(['git','-C',str(root),'show',C1_SOURCE+':'+p])
+            require((root/p).read_bytes()==source,'C1 corpus cannot be migrated by reception: '+p)
+        changed=set(git(root,'diff','--name-only',C1_BASELINE).splitlines())
+        changed.update(git(root,'ls-files','--others','--exclude-standard').splitlines())
+        unexpected=sorted(p for p in changed if not p.startswith(prefixes) and p not in tests and p not in builds and p!='HANDOFF.md')
+        require(not unexpected,'Protected Android/runtime or existing file changed: '+', '.join(unexpected))
+        return {'baseline_sha':C1_BASELINE,'historical_baseline_sha':historical,'c1_source_sha':C1_SOURCE,
+                'protected_changes':unexpected,'additional_test_files_sha256':tests,'test_build_files_sha256':builds,
+                'policy':'C1/M6 documentary reception only; all runtime and original C0 proposal bytes preserved.'}
     proof = integration_runtime(root, context)
     proof['preexisting_changes_since_historical'] = git(root, 'diff', '--name-only', historical, INTEGRATION_BASELINE).splitlines()
     return proof
@@ -368,6 +402,7 @@ def coverage(data, root=ROOT):
     paths.update(str(p.relative_to(root)) for p in (root/'tools/le_chemin_c0').glob('*.py'))
     paths.update({'docs/le-chemin/c0/COVERAGE-BEFORE.json','docs/le-chemin/c0/DECISION-CLAUDE-C0-C1.source.md'})
     if (root/INTEGRATION_CONTEXT).is_file(): paths.add(str(INTEGRATION_CONTEXT))
+    if (root/C1_CONTEXT).is_file(): paths.add(str(C1_CONTEXT))
     paths.update(str(PROPOSAL/name) for name in sorted(p.name for p in (root/PROPOSAL).glob('*.json')))
     for solver in registry['solvers']:
         paths.add(solver['owner']['path']);paths.update(solver['qualification_test_paths'])
