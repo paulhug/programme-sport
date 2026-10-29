@@ -1,0 +1,20 @@
+{
+  "baseline_sha": "95cfb4d37dc90b779d91297971fcefbfca2d8d2e",
+  "source_sha": "421316409bb287369fdb38256b2980ebf08e2496",
+  "baseline_runtime_files": 1371,
+  "candidate_runtime_files": 1371,
+  "runtime_differences": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "before_blob": "00d1b644f3e0e611ffe8b371c201759c891061b1",
+      "after_blob": "f54ebb67a8c2bcd4d59b149fa9ba2aadc3580919"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "before_blob": "1283f1926b61432c93c9a6975d9219fb5dc6516c",
+      "after_blob": "3d5f41dd8d9144b03b755d74d2c346432fe45f11"
+    }
+  ],
+  "identical_runtime_files": 1369,
+  "build_and_manifest_changed": []
+}

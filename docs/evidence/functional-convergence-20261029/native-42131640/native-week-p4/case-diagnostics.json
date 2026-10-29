@@ -1,0 +1,147 @@
+[
+  {
+    "class": null,
+    "test": null,
+    "status": "failed",
+    "failure_category": null,
+    "last_phase": null,
+    "duration_ms": null
+  },
+  {
+    "failed_test_source_locations": []
+  },
+  {
+    "native_weekly_viewport": [
+      {
+        "ime_visible": true,
+        "send_displayed": true,
+        "input_displayed": true
+      }
+    ]
+  },
+  {
+    "native_copilot_ime": [
+      {
+        "long_reply_ime": true,
+        "font_200_ime": true,
+        "landscape_200_ime": true,
+        "recreation_ime": true,
+        "back_keeps_thread": true,
+        "draft_preserved": true,
+        "reply_preserved": true,
+        "android_accessibility": true
+      }
+    ]
+  },
+  {
+    "native_copilot_geometry": [
+      {
+        "phase": "copilot-ime-long",
+        "ime_visible": true,
+        "input_displayed": true,
+        "send_displayed": true,
+        "orientation": 1,
+        "font_scale": 1,
+        "decor_height_px": 1920,
+        "display_height_px": 1857,
+        "visible_bottom_px": 1857,
+        "decor_top_on_screen_px": 0,
+        "ime_bottom_px": 872,
+        "soft_input_mode": 48,
+        "root_top_px": 0,
+        "thread_height_dp": 238.4762,
+        "input_bottom_px": 1016,
+        "send_bottom_px": 1016
+      },
+      {
+        "phase": "copilot-ime-font-200",
+        "ime_visible": true,
+        "input_displayed": true,
+        "send_displayed": true,
+        "orientation": 1,
+        "font_scale": 2,
+        "decor_height_px": 1920,
+        "display_height_px": 1857,
+        "visible_bottom_px": 1857,
+        "decor_top_on_screen_px": 0,
+        "ime_bottom_px": 872,
+        "soft_input_mode": 48,
+        "root_top_px": 0,
+        "thread_height_dp": 142.85715,
+        "input_bottom_px": 1016,
+        "send_bottom_px": 1016
+      },
+      {
+        "phase": "copilot-ime-landscape-200",
+        "ime_visible": true,
+        "input_displayed": true,
+        "send_displayed": true,
+        "orientation": 2,
+        "font_scale": 2,
+        "decor_height_px": 1080,
+        "display_height_px": 1017,
+        "visible_bottom_px": 1017,
+        "decor_top_on_screen_px": 0,
+        "ime_bottom_px": 126,
+        "soft_input_mode": 48,
+        "root_top_px": 0,
+        "thread_height_dp": 49.52381,
+        "input_bottom_px": 382.99997,
+        "send_bottom_px": 382.99997
+      },
+      {
+        "phase": "copilot-ime-recreated",
+        "ime_visible": true,
+        "input_displayed": true,
+        "send_displayed": true,
+        "orientation": 2,
+        "font_scale": 2,
+        "decor_height_px": 1080,
+        "display_height_px": 1017,
+        "visible_bottom_px": 1017,
+        "decor_top_on_screen_px": 0,
+        "ime_bottom_px": 686,
+        "soft_input_mode": 48,
+        "root_top_px": 0,
+        "thread_height_dp": 49.52381,
+        "input_bottom_px": 382.99997,
+        "send_bottom_px": 382.99997
+      },
+      {
+        "phase": "copilot-ime-portrait",
+        "ime_visible": true,
+        "input_displayed": true,
+        "send_displayed": true,
+        "orientation": 1,
+        "font_scale": 1,
+        "decor_height_px": 1920,
+        "display_height_px": 1857,
+        "visible_bottom_px": 1857,
+        "decor_top_on_screen_px": 0,
+        "ime_bottom_px": 872,
+        "soft_input_mode": 48,
+        "root_top_px": 0,
+        "thread_height_dp": 238.4762,
+        "input_bottom_px": 1016,
+        "send_bottom_px": 1016
+      }
+    ]
+  },
+  {
+    "native_context_windows": [
+      {
+        "phase": "critical-before-send",
+        "ime_visible": false,
+        "window_focused": true,
+        "decor_attached": true,
+        "activity_destroyed": false,
+        "insets_present": true,
+        "editor_focused": true,
+        "input_displayed": true,
+        "active_owner": "APP",
+        "semantic_roots": 1,
+        "ime_bottom_px": 0
+      }
+    ]
+  }
+]

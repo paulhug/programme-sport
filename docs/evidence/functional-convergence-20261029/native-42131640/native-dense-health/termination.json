@@ -1,0 +1,71 @@
+{
+  "process_crashed": false,
+  "runner_failed": false,
+  "fatal_exception": false,
+  "native_signal": [],
+  "exception_classes": [
+    "java.lang.IllegalStateException"
+  ],
+  "source_frames": [
+    {
+      "method": "com.programmesport.adaptive.NativeFineHistoryFixture$run$1.invokeSuspend",
+      "file": "NativeFineHistoryFixture.kt",
+      "line": 35
+    },
+    {
+      "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+      "file": "ContinuationImpl.kt",
+      "line": 34
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFineHistoryFixture.run",
+      "file": "NativeFineHistoryFixture.kt",
+      "line": 12
+    },
+    {
+      "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeCipherMillionFinePointsRevisitAndReopenExactly",
+      "file": "NativePlatformDurabilityTest.kt",
+      "line": 542
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFineHistoryFixture$run$1.invokeSuspend",
+      "file": "NativeFineHistoryFixture.kt",
+      "line": 35
+    },
+    {
+      "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+      "file": "ContinuationImpl.kt",
+      "line": 34
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFineHistoryFixture.run",
+      "file": "NativeFineHistoryFixture.kt",
+      "line": 12
+    },
+    {
+      "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeCipherMillionFinePointsRevisitAndReopenExactly",
+      "file": "NativePlatformDurabilityTest.kt",
+      "line": 542
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFineHistoryFixture$run$1.invokeSuspend",
+      "file": "NativeFineHistoryFixture.kt",
+      "line": 35
+    },
+    {
+      "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+      "file": "ContinuationImpl.kt",
+      "line": 34
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFineHistoryFixture.run",
+      "file": "NativeFineHistoryFixture.kt",
+      "line": 12
+    },
+    {
+      "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeCipherMillionFinePointsRevisitAndReopenExactly",
+      "file": "NativePlatformDurabilityTest.kt",
+      "line": 542
+    }
+  ]
+}

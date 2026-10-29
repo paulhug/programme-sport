@@ -1,0 +1,267 @@
+{
+  "schema": 1,
+  "status": "TARGETED_HOST_PASS",
+  "source_sha": "421316409bb287369fdb38256b2980ebf08e2496",
+  "tests": 37,
+  "failures": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "AssistantContextV2JourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "824a13246b797bace54fbe97eaf4d3cb8aab702710d5a6fbfe753284d5baf4ad",
+      "cases": [
+        {
+          "name": "switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend",
+          "seconds": 13.273,
+          "status": "passed"
+        },
+        {
+          "name": "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+          "seconds": 3.83,
+          "status": "passed"
+        },
+        {
+          "name": "retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage",
+          "seconds": 0.785,
+          "status": "passed"
+        },
+        {
+          "name": "futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork",
+          "seconds": 0.596,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "AssistantConversationLayoutTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "27ceb623cacf506b4f71fc6c27dac54dc2e7123e634c237606b692fb8cf62b1b",
+      "cases": [
+        {
+          "name": "largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable",
+          "seconds": 4.149,
+          "status": "passed"
+        },
+        {
+          "name": "keyboardLeavesBothControlsVisibleAndFullAnswerReachable",
+          "seconds": 0.199,
+          "status": "passed"
+        },
+        {
+          "name": "conversationRestoresTheCallersWindowAdjustmentWhenLeaving",
+          "seconds": 0.119,
+          "status": "passed"
+        },
+        {
+          "name": "emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport",
+          "seconds": 0.289,
+          "status": "passed"
+        },
+        {
+          "name": "contextHeaderNeverBecomesASavedConversationAnchor",
+          "seconds": 0.173,
+          "status": "passed"
+        },
+        {
+          "name": "veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply",
+          "seconds": 0.218,
+          "status": "passed"
+        },
+        {
+          "name": "shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable",
+          "seconds": 0.21,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "AssistantLifecyclePlatformTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "9e8d4e4669c379509081fd3fc4c997a4a94e0ddb1af3284b526f1145eb41be1c",
+      "cases": [
+        {
+          "name": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+          "seconds": 0.163,
+          "status": "passed"
+        },
+        {
+          "name": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+          "seconds": 0.241,
+          "status": "passed"
+        },
+        {
+          "name": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+          "seconds": 0.631,
+          "status": "passed"
+        },
+        {
+          "name": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+          "seconds": 0.421,
+          "status": "passed"
+        },
+        {
+          "name": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+          "seconds": 0.253,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "AssistantThreadPlatformTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "11d3dd85889c666e4f145bd29c22937e2a85de71ea1942702588e07e73376135",
+      "cases": [
+        {
+          "name": "shortResumeRestoresAnchorRatherThanLatest",
+          "seconds": 0.131,
+          "status": "passed"
+        },
+        {
+          "name": "userReadingHistoryKeepsPositionWhileStreamingContinues",
+          "seconds": 0.413,
+          "status": "passed"
+        },
+        {
+          "name": "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner",
+          "seconds": 0.131,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "FunctionalConvergenceRepositoryTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "b05cfae476733bdd617ac7d027db32f2de45a43a6858edb1a24f5a40477df49b",
+      "cases": [
+        {
+          "name": "editingAResultDoesNotReviveAnActivityExplicitlyCancelledInTheJournal",
+          "seconds": 5.604,
+          "status": "passed"
+        },
+        {
+          "name": "correctionDowngradesCompletedToPartialThenAbandonedWithoutChangingIdentity",
+          "seconds": 0.634,
+          "status": "passed"
+        },
+        {
+          "name": "correctionInvalidatesReviewedWeekAndCannotConfirmStaleP4",
+          "seconds": 1.331,
+          "status": "passed"
+        },
+        {
+          "name": "outdoorReviewAndRestoreKeepTheSameFactsWithoutPromotingAnUnverifiedOuting",
+          "seconds": 0.692,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "WeekReviewJourneyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "214856ec9dd03005ba7cb179e59f7b1659d235c13965af4608de70d0f68981e9",
+      "cases": [
+        {
+          "name": "changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation",
+          "seconds": 13.185,
+          "status": "passed"
+        },
+        {
+          "name": "sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts",
+          "seconds": 2.466,
+          "status": "passed"
+        },
+        {
+          "name": "copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview",
+          "seconds": 3.096,
+          "status": "passed"
+        },
+        {
+          "name": "copilotReceivesTheReviewedPeriodAndBackRestoresItsSectionAfterRecreation",
+          "seconds": 1.797,
+          "status": "passed"
+        },
+        {
+          "name": "dark360PreviewDoesNotWrite",
+          "seconds": 1.479,
+          "status": "passed"
+        },
+        {
+          "name": "light360PreviewDoesNotWrite",
+          "seconds": 0.979,
+          "status": "passed"
+        },
+        {
+          "name": "largeTextPreviewDoesNotWrite",
+          "seconds": 1.325,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "WeeklyActionsP4Test",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "55917b3faeeaf366f3f712a22ce93db3ca611c7d1b90a42ecafedfa1039490e8",
+      "cases": [
+        {
+          "name": "weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts",
+          "seconds": 4.069,
+          "status": "passed"
+        },
+        {
+          "name": "adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap",
+          "seconds": 0.451,
+          "status": "passed"
+        },
+        {
+          "name": "lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite",
+          "seconds": 0.385,
+          "status": "passed"
+        },
+        {
+          "name": "correctedPlannedActivityCannotBeStartedFromAnOldPreview",
+          "seconds": 0.233,
+          "status": "passed"
+        },
+        {
+          "name": "secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit",
+          "seconds": 0.277,
+          "status": "passed"
+        },
+        {
+          "name": "anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba",
+          "seconds": 0.312,
+          "status": "passed"
+        },
+        {
+          "name": "budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo",
+          "seconds": 0.206,
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "dependency_verification": "strict",
+  "previous_4268": "Retained, not replayed"
+}

@@ -43,7 +43,7 @@ Les JUnit et journaux de ces échecs sont conservés distinctement des résultat
 
 ## Résultats hôte effectivement exécutés
 
-- 56 cas Robolectric de la sélection intégrée, huit cas data-local, 52 cas JVM moteur, plus quatre contrats JVM C1/M6 rejoués : zéro échec, erreur ou ignoré dans les résultats finaux.
+- 56 cas Robolectric de la sélection intégrée, quatre cas de contexte supplémentaires distincts (60 au total), huit cas data-local, 52 cas JVM moteur, plus quatre contrats JVM C1/M6 rejoués : zéro échec, erreur ou ignoré dans les résultats finaux.
 - Mesure dense distincte : un test réussi ; six cas ciblés réussis avant la campagne finale (dont quatre Repository et une contention), sans les additionner une seconde fois au total intégré.
 - C0 : 74 tests ; C1 : huit contrats et revue reproductible des 35 scénarios/sept divergences ; C5 : 24 tests avec ses 74 fixtures négatives ; banc natif Python : 102 tests **simulés**, sans qualification matérielle.
 - Compilation AndroidTest réussie ; instrumentation non encore exécutée au moment du commit de code. Les autres tests compilés ne sont pas déclarés exécutés.
@@ -66,3 +66,11 @@ Premier code publié : `8a22955b5cb8d5b678f4ab423bd3bf82b70c48a6`. Contre-épreu
 Questions maintenues pour Claude : revue des 47 périmètres M4 et de la relation candidate ; décision séparée sur les archétypes #237 et la réception future du dossier #238 ; accord consigné avant toute ouverture C2. Aucun de ces points n’est tranché ici.
 
 Le reçu CI avait conservé le décompte historique 33 après ajout des quatre cas Repository. Le garde est corrigé à 37 avant exécution de la sélection CI ; aucune assertion métier ne change. Le run 40871541299 est remplacé avant instrumentation. Code produit et instrumentation restent identiques à 6c69ef7c ; seul le décompte du reçu et les documents évoluent.
+
+## Résultat natif reçu et reprise ciblée
+
+Source `421316409bb287369fdb38256b2980ebf08e2496`, run 40872780220 : **37 cas hôte CI réussis**, puis **trois passages natifs réussis et deux échecs de fixture**, aucun ignoré. Le run reste rouge. Les résultats originaux, empreintes APK et diagnostics sont conservés dans `native-42131640`, avec explication dans NATIVE-42131640.md.
+
+Clavier/P4, retour contextuel et journal corrigé/recréé sont reçus à leur vrai SHA. La reprise corrige seulement la question du scénario Santé et l’ordre des fixtures : le banc conserve base/Keystore, donc le test dense exigeant une archive vide précède l’alimentation Santé. Aucun effacement ajouté, garde ou assertion métier affaiblie. Seules les deux invocations échouées sont rejouées. La production et le reste de la classe native sont identiques (REUSED-NATIVE-INPUTS.json). Aucun passage ancien n’est renommé au SHA de reprise.
+
+Le contrôle distant conserve #209 à 42131640 et trouve les six documents d’autorité identiques à leur ancêtre Claude ab208a6a. #238 est observée à 2bfdcee8a0522ccd9ccb3bf8516f326178372eaa, sans réception. Voir AUTHORITY-CHECK.json.

@@ -1,0 +1,255 @@
+{
+  "samples": [
+    {
+      "test": "copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+      "last_phase": null,
+      "elapsed_ms": 30137,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "WAITING",
+          "frames": [
+            {
+              "method": "jdk.internal.misc.Unsafe.park",
+              "line": -2
+            },
+            {
+              "method": "java.util.concurrent.locks.LockSupport.park",
+              "line": 211
+            },
+            {
+              "method": "java.util.concurrent.FutureTask.awaitDone",
+              "line": 447
+            },
+            {
+              "method": "java.util.concurrent.FutureTask.get",
+              "line": 190
+            },
+            {
+              "method": "androidx.test.espresso.Espresso.onIdle",
+              "line": 12
+            },
+            {
+              "method": "androidx.test.espresso.Espresso.onIdle",
+              "line": 1
+            },
+            {
+              "method": "androidx.compose.ui.test.EspressoLink_androidKt.runEspressoOnIdle",
+              "line": 88
+            },
+            {
+              "method": "androidx.compose.ui.test.EspressoLink.runUntilIdle",
+              "line": 82
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment.waitForIdle",
+              "line": 716
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$waitForIdle",
+              "line": 481
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidTestOwner.getRoots",
+              "line": 988
+            },
+            {
+              "method": "androidx.compose.ui.test.TestOwnerKt.getAllSemanticsNodes",
+              "line": 116
+            },
+            {
+              "method": "androidx.compose.ui.test.TestOwnerKt.getAllSemanticsNodes$default",
+              "line": 109
+            },
+            {
+              "method": "androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes",
+              "line": 249
+            },
+            {
+              "method": "androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default",
+              "line": 245
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.tap$lambda$0",
+              "line": 169
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest$$ExternalSyntheticLambda57.invoke",
+              "line": 0
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil",
+              "line": 893
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil",
+              "line": 500
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+              "line": 154
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.tap",
+              "line": 169
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+              "line": 716
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$default",
+              "line": 671
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+              "line": 669
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "org.junit.rules.TestWatcher$1.evaluate",
+              "line": 61
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate",
+              "line": 426
+            },
+            {
+              "method": "org.junit.rules.ExternalResource$1.evaluate",
+              "line": 54
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend",
+              "line": 448
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend",
+              "line": 689
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 2
+            },
+            {
+              "method": "androidx.compose.ui.test.EspressoLink.withStrategy",
+              "line": 69
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend",
+              "line": 686
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "androidx.compose.ui.unit.ConstraintsKt.bitsNeedForSizeUnchecked",
+              "line": 455
+            },
+            {
+              "method": "androidx.compose.ui.unit.ConstraintsKt.createConstraints",
+              "line": 422
+            },
+            {
+              "method": "androidx.compose.ui.unit.ConstraintsKt.Constraints",
+              "line": 496
+            },
+            {
+              "method": "androidx.compose.foundation.layout.ColumnKt.createColumnConstraints",
+              "line": 274
+            },
+            {
+              "method": "androidx.compose.foundation.layout.RowColumnMeasurePolicyKt.measure",
+              "line": 128
+            },
+            {
+              "method": "androidx.compose.foundation.layout.RowColumnMeasurePolicyKt.measure$default",
+              "line": 77
+            },
+            {
+              "method": "androidx.compose.ui.node.MeasurePassDelegate.performMeasureBlock$lambda$0",
+              "line": 174
+            },
+            {
+              "method": "androidx.compose.ui.node.MeasurePassDelegate$$ExternalSyntheticLambda0.invoke",
+              "line": 0
+            },
+            {
+              "method": "androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads",
+              "line": 758
+            },
+            {
+              "method": "androidx.compose.ui.node.MeasureAndLayoutDelegate.remeasureIfNeeded",
+              "line": 674
+            },
+            {
+              "method": "androidx.compose.ui.node.MeasureAndLayoutDelegate.access$remeasureIfNeeded",
+              "line": 46
+            },
+            {
+              "method": "androidx.compose.ui.node.MeasureAndLayoutDelegate.measureAndLayout",
+              "line": 411
+            },
+            {
+              "method": "androidx.compose.ui.platform.AndroidComposeView.measureAndLayout",
+              "line": 1883
+            },
+            {
+              "method": "androidx.compose.ui.node.Owner.measureAndLayout$default",
+              "line": 257
+            },
+            {
+              "method": "androidx.compose.ui.platform.AndroidComposeView.measureAndLayoutForTest",
+              "line": 1963
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment._init_$lambda$0",
+              "line": 557
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$$ExternalSyntheticLambda0.invoke",
+              "line": 0
+            },
+            {
+              "method": "androidx.compose.ui.test.TestMonotonicFrameClock.performFrame$lambda$0",
+              "line": 156
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

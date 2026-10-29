@@ -1,0 +1,48 @@
+{
+  "checked_at_utc": "2026-10-29T12:52:00Z",
+  "integration": "421316409bb287369fdb38256b2980ebf08e2496",
+  "authority_ref": "refs/heads/ccr-2063f853-zxv9rl",
+  "authority_sha": "ab208a6a96abd25227a1131aac3fb052b511f230",
+  "already_ancestor": true,
+  "documents": [
+    {
+      "path": "docs/DIRECTION-CLAUDE.md",
+      "integration_blob": "8019b05dbd8e895503ba2e70d10a58f9b05c2395",
+      "authority_blob": "8019b05dbd8e895503ba2e70d10a58f9b05c2395",
+      "equal": true
+    },
+    {
+      "path": "docs/PLANS-INSTRUMENT-VIVANT.md",
+      "integration_blob": "02398b9dc5471d378fdd3077fff0422a86f443c9",
+      "authority_blob": "02398b9dc5471d378fdd3077fff0422a86f443c9",
+      "equal": true
+    },
+    {
+      "path": "docs/LE-CHEMIN-PLAN-DIRECTEUR.md",
+      "integration_blob": "bf6a6173399cd4f019584125f81ad4844705e0c9",
+      "authority_blob": "bf6a6173399cd4f019584125f81ad4844705e0c9",
+      "equal": true
+    },
+    {
+      "path": "docs/LE-CHEMIN-EXPERIENCE.md",
+      "integration_blob": "2e3bd275c297f8de238c45082383d4d681cc2b9d",
+      "authority_blob": "2e3bd275c297f8de238c45082383d4d681cc2b9d",
+      "equal": true
+    },
+    {
+      "path": "docs/le-chemin/DECISION-CLAUDE-C0-C1.md",
+      "integration_blob": "6b0ff48db19c1c8bf472dc2a6b07bf2a38ad1b3a",
+      "authority_blob": "6b0ff48db19c1c8bf472dc2a6b07bf2a38ad1b3a",
+      "equal": true
+    },
+    {
+      "path": "docs/contracts/CLAUDE-WORK-RELAYS.md",
+      "integration_blob": "721360854da97739dad4dd193f325fb698db206e",
+      "authority_blob": "721360854da97739dad4dd193f325fb698db206e",
+      "equal": true
+    }
+  ],
+  "c5_pr238_observed": "2bfdcee8a0522ccd9ccb3bf8516f326178372eaa",
+  "c5_pr238_received": false,
+  "C2": "CLOSED"
+}

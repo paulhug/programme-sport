@@ -1,0 +1,13 @@
+{
+  "passed_source_sha": "421316409bb287369fdb38256b2980ebf08e2496",
+  "passed_run": 40872780220,
+  "passed_methods": [
+    "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+    "copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+    "journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity"
+  ],
+  "native_class_excluding_changed_health_method_sha256": "a513d30cc9ef1e8ce71bf0d7894884d7a6cb951bfe27aa01dd0273f02c1134cd",
+  "all_other_native_class_code_identical": true,
+  "runtime_changed_since_passed_source": false,
+  "qualification_not_relabelled_to_followup_sha": true
+}

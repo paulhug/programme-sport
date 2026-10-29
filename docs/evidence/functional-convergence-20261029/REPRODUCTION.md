@@ -19,3 +19,14 @@ Les filtres --tests s’appliquent à la tâche de test immédiatement concerné
 Les deux rouges de production sont conservés séparément : RESET_STEP sur séance terminée produit COMPLETED à tort sur la base ; le garde CANCELLED manque dans le premier correctif `8a22955b`. Les tests verts finaux conservent ces deux assertions. Le retour Santé est démontré par le test existant non modifié HealthAssistantJourney152Test.
 
 La qualification native utilise le workflow codex-convergence-candidate, campagne functional-convergence, les cinq méthodes explicites de suite_plan dans tools/native-durability/accelerated.py et un package Debug jetable protégé. Ne pas lancer ce banc sur un journal personnel. Les APK sont internes, jamais une livraison utilisateur.
+
+Sélections hôte complémentaires effectivement exécutées (chaque tâche de test séparée) :
+
+```sh
+gradle :app-ui:testDebugUnitTest --tests '*AssistantContextV2JourneyTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
+gradle :data-local:testDebugUnitTest --tests '*ReviewedHealthPagesTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
+gradle :engine-core:test --tests '*SessionTest' --tests '*SessionTimeTest' --tests '*LiveSessionEditingTest' --tests '*SportReceptionLoopTest' --tests '*SelfModelETest' --tests '*SelfModelERestrictionsTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
+gradle :engine-core:test --tests '*CheminC1CorpusReplayTest' --tests '*M6ExistingSolversEvidenceTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
+```
+
+Source native finale : `421316409bb287369fdb38256b2980ebf08e2496`, run `40872780220`. Le code produit/instrumentation reste identique à `6c69ef7c` ; le décompte du reçu hôte CI passe de 33 à 37. Les empreintes exactes du candidat sont dans QUALIFIED-SOURCE-FILES.json ; CHANGED-FILES.json garde l’inventaire du candidat précédent épinglé à son propre SHA.

@@ -647,11 +647,21 @@ class NativeFunctionalConvergenceTest {
         }}}
         waitTag("health-history-chart")
         compose.onNodeWithTag("health-history-explain").performScrollTo().performClick()
-        repeat(4) {
+        // A typed attachment is consumed once. Later questions explicitly request health
+        // analysis, whose denial retains real evidence; generic replies need not offer Why.
+        repeat(4) { index ->
             val before=vm.assistantTurns.value
-            compose.onNodeWithTag("assistant-input").performTextReplacement("Explique cette période.")
+            val question=if(index==0) "Explique cette période."
+                else "Quelle est la tendance de ma fréquence cardiaque au repos ?"
+            compose.onNodeWithTag("assistant-input").performTextReplacement(question)
             compose.onNodeWithTag("assistant-send").performClick()
             waitFor("health-turn") {vm.assistantPending.value==null && vm.assistantTurns.value>before}
+        }
+        runBlocking {
+            val turns=vm.repo.conversation(vm.assistantConversation.value)
+            assertEquals(selection,turns.first().selectedContext)
+            assertTrue(turns.last().answer.contains("désactivé"))
+            assertTrue(turns.last().engineFacts.any {AssistantHealthAnalysis.VERSION in it})
         }
         compose.onAllNodesWithText("Voir pourquoi").onLast().performScrollTo().performClick()
         compose.onNodeWithText("Pourquoi cette réponse").assertExists()

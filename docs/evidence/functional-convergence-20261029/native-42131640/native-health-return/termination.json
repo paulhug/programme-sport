@@ -1,0 +1,86 @@
+{
+  "process_crashed": false,
+  "runner_failed": false,
+  "fatal_exception": false,
+  "native_signal": [],
+  "exception_classes": [
+    "java.lang.AssertionError"
+  ],
+  "source_frames": [
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 178
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 150
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 84
+    },
+    {
+      "method": "androidx.compose.ui.test.ActionsKt.performScrollTo",
+      "file": "Actions.kt",
+      "line": 82
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 656
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 178
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 150
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 84
+    },
+    {
+      "method": "androidx.compose.ui.test.ActionsKt.performScrollTo",
+      "file": "Actions.kt",
+      "line": 82
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 656
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 178
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 150
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 84
+    },
+    {
+      "method": "androidx.compose.ui.test.ActionsKt.performScrollTo",
+      "file": "Actions.kt",
+      "line": 82
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 656
+    }
+  ]
+}

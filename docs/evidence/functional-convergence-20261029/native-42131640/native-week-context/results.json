@@ -1,0 +1,22 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 6765,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+      "test": "copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+      "status": "passed",
+      "duration_ms": 87606.390053
+    }
+  ],
+  "application_apk_sha256": "55a7cf78a1a23d50b1902264097afc875871bfb7f4ac4d1614f7027d9947d682",
+  "test_apk_sha256": "090a8e788b6d9fb2ed22aa7a5d2107b970276bedcd6dd14c19b371c70a3d3f47"
+}

@@ -1,0 +1,57 @@
+{
+  "test": "healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog",
+  "phase": "unclassified",
+  "category": "AssertionError",
+  "source_frames": [
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 178
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 150
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 84
+    },
+    {
+      "method": "androidx.compose.ui.test.ActionsKt.performScrollTo",
+      "file": "Actions.kt",
+      "line": 82
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 656
+    },
+    {
+      "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+      "file": "AndroidJUnit4.java",
+      "line": 162
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 68
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 59
+    },
+    {
+      "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+      "file": "AndroidJUnitRunner.java",
+      "line": 467
+    },
+    {
+      "method": "android.app.Instrumentation$InstrumentationThread.run",
+      "file": "Instrumentation.java",
+      "line": 2402
+    }
+  ]
+}

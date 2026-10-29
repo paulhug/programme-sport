@@ -11,7 +11,7 @@ on:
       - 'app-ui/src/test/**'
       - 'app-ui/src/main/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[functional-convergence]') && 'functional-convergence' || contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
+  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[functional-health-followup]') && 'functional-health-followup' || contains(github.event.head_commit.message, '[functional-convergence]') && 'functional-convergence' || contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
 permissions:
   contents: read
 concurrency:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            functional-convergence|experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
+            functional-health-followup|functional-convergence|experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -184,7 +184,7 @@ jobs:
         # Collect the independent weekly native proof even when its host gate is red.
         # The failed host step still makes the job fail; unverified APKs never run.
         if: >-
-          (!cancelled() && steps.verified_fixtures.conclusion == 'success' && (env.CODEX_NATIVE_CAMPAIGN == 'experience-week-review' || env.CODEX_NATIVE_CAMPAIGN == 'functional-convergence')) ||
+          (!cancelled() && steps.verified_fixtures.conclusion == 'success' && (env.CODEX_NATIVE_CAMPAIGN == 'experience-week-review' || env.CODEX_NATIVE_CAMPAIGN == 'functional-convergence' || env.CODEX_NATIVE_CAMPAIGN == 'functional-health-followup')) ||
           (success() && (env.CODEX_NATIVE_CAMPAIGN == 'experience-captures' || env.CODEX_NATIVE_CAMPAIGN == 'experience-final' || env.CODEX_NATIVE_CAMPAIGN == 'experience-navigation-repair'))
         timeout-minutes: 70
         run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native

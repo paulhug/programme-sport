@@ -1,0 +1,123 @@
+[
+  {
+    "class": null,
+    "test": null,
+    "status": "failed",
+    "failure_category": null,
+    "last_phase": null,
+    "duration_ms": null
+  },
+  {
+    "failed_test_source_locations": [
+      {
+        "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeCipherMillionFinePointsRevisitAndReopenExactly",
+        "file": "NativePlatformDurabilityTest.kt",
+        "line": 542
+      }
+    ]
+  },
+  {
+    "native_failure_frames": [
+      {
+        "method": "com.programmesport.adaptive.NativeFineHistoryFixture$run$1.invokeSuspend",
+        "file": "NativeFineHistoryFixture.kt",
+        "line": 35
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFineHistoryFixture.run",
+        "file": "NativeFineHistoryFixture.kt",
+        "line": 12
+      },
+      {
+        "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeCipherMillionFinePointsRevisitAndReopenExactly",
+        "file": "NativePlatformDurabilityTest.kt",
+        "line": 542
+      },
+      {
+        "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+        "file": "FrameworkMethod.java",
+        "line": 59
+      },
+      {
+        "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+        "file": "ReflectiveCallable.java",
+        "line": 12
+      },
+      {
+        "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+        "file": "FrameworkMethod.java",
+        "line": 56
+      },
+      {
+        "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+        "file": "InvokeMethod.java",
+        "line": 17
+      },
+      {
+        "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+        "file": "RunBefores.java",
+        "line": 80
+      },
+      {
+        "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+        "file": "RunAfters.java",
+        "line": 61
+      },
+      {
+        "method": "org.junit.runners.ParentRunner$3.evaluate",
+        "file": "ParentRunner.java",
+        "line": 306
+      },
+      {
+        "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+        "file": "BlockJUnit4ClassRunner.java",
+        "line": 100
+      },
+      {
+        "method": "org.junit.runners.ParentRunner.runLeaf",
+        "file": "ParentRunner.java",
+        "line": 366
+      },
+      {
+        "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+        "file": "BlockJUnit4ClassRunner.java",
+        "line": 103
+      },
+      {
+        "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+        "file": "BlockJUnit4ClassRunner.java",
+        "line": 63
+      },
+      {
+        "method": "org.junit.runners.ParentRunner$4.run",
+        "file": "ParentRunner.java",
+        "line": 331
+      },
+      {
+        "method": "org.junit.runners.ParentRunner$1.schedule",
+        "file": "ParentRunner.java",
+        "line": 79
+      },
+      {
+        "method": "org.junit.runners.ParentRunner.runChildren",
+        "file": "ParentRunner.java",
+        "line": 329
+      },
+      {
+        "method": "org.junit.runners.ParentRunner.access$100",
+        "file": "ParentRunner.java",
+        "line": 66
+      },
+      {
+        "method": "org.junit.runners.ParentRunner$2.evaluate",
+        "file": "ParentRunner.java",
+        "line": 293
+      },
+      {
+        "method": "org.junit.runners.ParentRunner$3.evaluate",
+        "file": "ParentRunner.java",
+        "line": 306
+      }
+    ]
+  }
+]
