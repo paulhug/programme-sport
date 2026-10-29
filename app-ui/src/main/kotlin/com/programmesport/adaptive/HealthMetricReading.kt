@@ -232,7 +232,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             }
         return accumulator
     }
-    fun consider(seenPaths: MutableSet<String>, seenCorrections: MutableSet<String>,
+    fun consider(seenPaths: HealthMetricPathSet, seenCorrections: MutableSet<String>,
         value: HealthDashboardValue, interval: Boolean) {
         if (value.metric != metric || value.unit != unit || !interval && !range.contains(value.at)) return
         // Both sets belong to one source revision. The public id is revision:path;
@@ -262,7 +262,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
         accumulator.addObservation(value)
     }
     // Reuse the request-owned tables; clear removes every path from the previous record.
-    val seen=HashSet<String>()
+    val seen=HealthMetricPathSet()
     val seenCorrections=HashSet<String>()
     fun fold(record: VersionedHealthRecord) {
         val raw = record.raw

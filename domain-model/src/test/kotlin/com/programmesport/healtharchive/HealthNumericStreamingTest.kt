@@ -10,6 +10,36 @@ import java.security.MessageDigest
 import java.time.*
 
 class HealthNumericStreamingTest {
+    @Test fun requestPathSetMatchesJdkSetAcrossGrowthDuplicatesAndRecordClears() {
+        val actual=HealthMetricPathSet();val expected=HashSet<String>()
+        val random=java.util.Random(20261029)
+        repeat(8) {record->
+            repeat(25_000) {
+                val path="fields.samples[${random.nextInt(18_000)}].metric-$record"
+                assertEquals(expected.add(path),actual.add(path))
+            }
+            expected.forEach {assertFalse(actual.add(it))}
+            actual.clear();expected.clear()
+        }
+    }
+    @Test fun hostileHashCollisionsKeepExactIdentityBeforeAndAfterClear() {
+        val values=(0 until 4096).map {bits->
+            "fields."+(0 until 12).joinToString("") {if(bits and (1 shl it)==0)"Aa" else "BB"}+".heartRate"
+        }
+        assertEquals(1,values.map {it.hashCode()}.distinct().size)
+        val actual=HealthMetricPathSet();val expected=HashSet<String>()
+        repeat(2) {
+            values.forEach {assertEquals(expected.add(it),actual.add(it))}
+            values.reversed().forEach {assertEquals(expected.add(it),actual.add(it))}
+            actual.clear();expected.clear()
+        }
+    }
+    @Test fun renderedPathAliasesStayDuplicatesButUnicodeAndLiteralKeysStayDistinct() {
+        val paths=listOf("fields.a.b.heartRate","fields.a.b.heartRate","fields.samples[0].beatsPerMinute",
+            "fields.samples[00].beatsPerMinute","fields.é.heartRate","fields.e\u0301.heartRate","","fields.\u0000.heartRate")
+        val actual=HealthMetricPathSet();val expected=HashSet<String>()
+        repeat(3) {paths.forEach {assertEquals(expected.add(it),actual.add(it))};actual.clear();expected.clear()}
+    }
     private fun quantity(value:String,unit:String)=buildJsonObject {put("value",JsonUnquotedLiteral(value));put("unit",unit)}
     private fun records():List<VersionedHealthRecord> {
         val base=Instant.parse("2025-10-25T22:30:00.123456789Z")

@@ -4,6 +4,50 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.*
 
+/** Request-owned exact path identities, with no entry object per point. Source JSON can
+ * contain colliding rendered paths or hostile String hashes: neither may lose a point
+ * or turn this fast path into an unbounded linear probe. The JDK set remains the fallback.
+ * clear drops every source path; only a bounded empty slot array survives the record. */
+class HealthMetricPathSet {
+    private var slots=arrayOfNulls<String>(64)
+    private var count=0
+    private var fallback:HashSet<String>?=null
+    fun add(path:String):Boolean {
+        fallback?.let {return it.add(path)}
+        val hash=path.hashCode()
+        var index=(hash xor (hash ushr 16)) and (slots.size-1)
+        var probes=0
+        while(true) {
+            val previous=slots[index]
+            if(previous==path)return false
+            if(previous==null) {
+                if(count>=slots.size/2) {
+                    if(slots.size>=32_768)return useFallback().add(path)
+                    val old=slots;slots=arrayOfNulls(old.size*2);count=0
+                    old.forEach {if(it!=null)add(it)}
+                    return add(path)
+                }
+                slots[index]=path;count++;return true
+            }
+            if(++probes>=16)return useFallback().add(path)
+            index=(index+1) and (slots.size-1)
+        }
+    }
+    private fun useFallback():HashSet<String> {
+        fallback?.let {return it}
+        val set=HashSet<String>(count*2)
+        slots.forEach {if(it!=null)set.add(it)}
+        java.util.Arrays.fill(slots,null);count=0
+        fallback=set
+        return set
+    }
+    fun clear() {
+        java.util.Arrays.fill(slots,null);count=0
+        fallback?.clear();fallback=null
+    }
+    override fun toString()="HealthMetricPathSet(REDACTED)"
+}
+
 /** A calculated day is not an original sample. Empty days are absent rather than zero. */
 data class HealthMetricDayAggregate(val day: LocalDate, val from: Instant, val until: Instant,
     val count: Long, val sum: BigDecimal, val minimum: HealthDashboardValue,

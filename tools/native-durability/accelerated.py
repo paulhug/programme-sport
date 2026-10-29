@@ -55,9 +55,11 @@ def suite_plan(campaign):
             ("native-health-process",base+["com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherFineHistoryReopensInAFreshProcessExactly"],300,False),
         ]
         if campaign=="health-performance-baseline":return health
-        return suite_plan("experience-week-review")+[
+        # The first two cases now condition both sides identically: a fresh
+        # million-point archive and a distinct process, before any UI journey.
+        return health+suite_plan("experience-week-review")+[
             ("native-journal-correction",base+["com.programmesport.adaptive.NativeFunctionalConvergenceTest#journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity"],300,False),
-        ]+health+[
+        ]+[
             ("native-health-return",base+["com.programmesport.adaptive.NativeFunctionalConvergenceTest#healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog"],360,False),
         ]
     if campaign in ("functional-convergence", "functional-health-followup"):

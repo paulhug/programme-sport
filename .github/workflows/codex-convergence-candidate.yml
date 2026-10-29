@@ -108,7 +108,7 @@ jobs:
           from pathlib import Path
           target=Path('build/reports/codex-beta-native/host');target.mkdir(parents=True,exist_ok=True)
           phases=[]
-          for module,folder,expected in [('domain-model','test',109),('data-local','testDebugUnitTest',27),('app-ui','testDebugUnitTest',34)]:
+          for module,folder,expected in [('domain-model','test',112),('data-local','testDebugUnitTest',27),('app-ui','testDebugUnitTest',34)]:
               suites=[]
               for path in sorted(Path(module+'/build/test-results/'+folder).glob('TEST-*.xml')):
                   root=ET.fromstring(path.read_bytes())
@@ -119,7 +119,7 @@ jobs:
               count=sum(v['tests'] for v in suites);assert count==expected,(module,count)
               phases.append(dict(module=module,tests=count,suites=suites))
           shutil.copyfile('app-ui/build/reports/functional-convergence/health-dense.json',target/'health-dense.json')
-          result=dict(source_sha=os.environ['GITHUB_SHA'],jvm_tests=136,robolectric_tests=34,tests=170,failures=0,errors=0,skipped=0,phases=phases,native='Separate instrumentation receipt')
+          result=dict(source_sha=os.environ['GITHUB_SHA'],jvm_tests=139,robolectric_tests=34,tests=173,failures=0,errors=0,skipped=0,phases=phases,native='Separate instrumentation receipt')
           (target/'validation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
           print('HEALTH_HOST_VALIDATION '+json.dumps(result,ensure_ascii=False))
           PYHEALTHHOST
