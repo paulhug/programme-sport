@@ -150,7 +150,7 @@ def strip_comments_and_strings(source: str) -> str:
     return "".join(out)
 
 
-def find_import_requiring_use(code: str, name: str, extension_only: bool = False, known_members=frozenset()) -> int | None:
+def find_import_requiring_use(code: str, name: str, extension_only: bool = False, known_members=frozenset(), serializer_receivers=frozenset()) -> int | None:
     """Position de la premiere utilisation de `name` qui exigerait un import.
 
     Trois formes seulement comptent, et le prefixe qualifie decide :
@@ -170,6 +170,12 @@ def find_import_requiring_use(code: str, name: str, extension_only: bool = False
     )
     for match in pattern.finditer(code):
         segments = [part.strip() for part in match.group(1).split(".") if part.strip()]
+        # Explicit-serializer overloads are Json members. Its one-argument
+        # reified extensions still require an import: no blanket Json exemption.
+        if (len(segments) == 1 and segments[0] in serializer_receivers and
+                name in {"decodeFromString", "encodeToString"} and
+                re.match(r"\s*[A-Za-z_][A-Za-z0-9_.]*\s*\.\s*serializer\s*\(\s*\)\s*,", code[match.end():])):
+            continue
         if len(segments) == 1 and (segments[0], name) in known_members:
             continue  # Verified platform class member, not an extension import.
         if len(segments) >= 2:
@@ -345,6 +351,8 @@ def main() -> int:
         class_imports = {"Math": "java.lang.Math", **imports}
         known_members = {(receiver, member) for receiver, target in class_imports.items()
                          for member in PLATFORM_MEMBERS.get(target, ())}
+        serializer_receivers = {receiver for receiver, target in imports.items()
+                                if target == "kotlinx.serialization.json.Json"}
         local_declarations = {
             decl.group(1) for decl in (DECL_RE.match(line) for line in code.splitlines()) if decl
         }
@@ -356,7 +364,7 @@ def main() -> int:
             extension_only = bool(corpus[name]) and all(
                 target.startswith(EXTENSION_ONLY_PREFIXES) for target in corpus[name]
             )
-            hit = find_import_requiring_use(code, name, extension_only, known_members)
+            hit = find_import_requiring_use(code, name, extension_only, known_members, serializer_receivers)
             if hit is None:
                 continue
             line_no = code[:hit].count("\n") + 1

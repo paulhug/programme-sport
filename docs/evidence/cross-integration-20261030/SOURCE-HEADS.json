@@ -1,0 +1,13 @@
+{
+  "observed_at": "2026-10-30T16:38:57.525905+00:00",
+  "heads": {
+    "central": "21e629feeecd71e37036f60b94690ab37b106e4e",
+    "outdoor_published": "1e074e34ad78ebb6af16fa8760909b4ea75dfa18",
+    "outdoor_qualified": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
+    "minimax": "731429d8e79f55eac143d3d54f2e24387fe48232",
+    "glm": "4dc973e86df595c0b2b812ec196155653970321b"
+  },
+  "workspace_initially_clean": true,
+  "local_unpublished_source_changes_received": false,
+  "receipt_branch": "codex/cross-integration-reception-20261030"
+}

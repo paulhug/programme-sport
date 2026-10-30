@@ -1,0 +1,110 @@
+name: Réception croisée — source combinée API34
+on:
+  pull_request:
+    branches: ['codex/integration-experience-190-20261027']
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/cross-integration-reception.yml'
+      - 'app-ui/src/main/**'
+      - 'app-ui/src/androidTest/**'
+      - 'connectors/src/main/**'
+      - 'engine-core/src/main/**'
+      - 'experience-2027/src/main/**'
+      - 'domain-model/src/main/**'
+      - 'tools/native-durability/**'
+permissions:
+  contents: read
+concurrency:
+  group: cross-integration-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  scope:
+    if: github.head_ref == 'codex/cross-integration-reception-20261030'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      native: ${{ steps.selection.outputs.native }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Vérifier les protections et la portée du nouveau push
+        id: selection
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIOUS_SHA: ${{ github.event.before }}
+          PR_ACTION: ${{ github.event.action }}
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/native-durability/cross_integration_ci_scope.py
+  native:
+    needs: scope
+    if: github.head_ref == 'codex/cross-integration-reception-20261030' && needs.scope.outputs.native == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Vérifier le SHA, le banc et les protections CI
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$SOURCE_SHA" --output build/reports/cross-integration-native/checkout.json
+          python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
+          python3 -m unittest discover -s tools -p 'test_check_compose_imports.py'
+          python3 tools/check_compose_imports.py
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Préparer le SDK officiel et vérifier KVM
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/cross-integration-native/runner-space.json
+          python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/cross-integration-native/preflight
+      - name: Compiler uniquement les fixtures internes existantes
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          python3 tools/native-durability/verify_fixtures.py --output build/reports/cross-integration-native/fixtures.json
+      - name: Exécuter les cinq parcours de réception sur API34 KVM
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/cross-integration-native/runner-space-post-build.json
+          # Le périphérique peut être recréé depuis le prévol (même garde que work-native-2027).
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          python3 tools/native-durability/accelerated.py --campaign cross-integration --output build/reports/cross-integration-native/campaign
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: cross-integration-native-evidence
+          retention-days: 3
+          if-no-files-found: error
+          path: build/reports/cross-integration-native/

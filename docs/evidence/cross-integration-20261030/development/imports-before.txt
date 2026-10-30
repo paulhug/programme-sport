@@ -1,0 +1,10 @@
+check_compose_imports : symboles utilises sans import
+
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt:86  'withTimeoutOrNull' utilise sans import
+      import attendu : kotlinx.coroutines.withTimeoutOrNull
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthArchiveBackfill.kt:39  'decodeFromString' utilise sans import
+      import attendu : kotlinx.serialization.decodeFromString
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthArchiveBackfill.kt:42  'encodeToString' utilise sans import
+      import attendu : kotlinx.serialization.encodeToString
+
+3 signalement(s).

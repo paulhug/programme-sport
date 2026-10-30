@@ -5,6 +5,12 @@ from ui_platform import outdoor_metrics
 from platform_progress import validate
 
 class OutdoorReliabilityPlanTest(unittest.TestCase):
+    def test_combined_campaign_preserves_four_received_paths_and_adds_only_existing_chapters(self):
+        rows = suite_plan('cross-integration')
+        self.assertEqual(suite_plan('outdoor-reliability'), rows[:4])
+        self.assertEqual(5, len(rows))
+        self.assertIn('NativeFunctionalConvergenceTest#widgetHostAndChapterImage', rows[4][1][-1])
+        self.assertEqual((300, False), rows[4][2:])
     def test_incomplete_outdoor_case_keeps_strict_identity_even_before_its_first_phase(self):
         cls='com.programmesport.adaptive.NativeOutdoorReliabilityTest'
         selection=[cls+'#syntheticCase']

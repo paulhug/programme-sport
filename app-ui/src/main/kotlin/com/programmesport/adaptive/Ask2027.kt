@@ -95,7 +95,8 @@ internal fun Modifier.askable(
     if (ask != null && node != null) modifier = modifier.pointerInput(node) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                // AwaitPointerEventScope member, not the kotlinx.coroutines extension.
+                val ended = this.withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                     while (true) {
                         val e = awaitPointerEvent(PointerEventPass.Initial)
                         val c = e.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true

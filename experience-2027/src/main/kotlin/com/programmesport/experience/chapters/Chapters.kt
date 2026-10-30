@@ -217,11 +217,17 @@ object Chapters {
 
     private fun chapter(w: SelfWorld, p: Prepared, moments: List<Moment>, periods: List<SignificantPeriod>,
                         from: LocalDate, until: LocalDate, scale: ChapterScale, titleFr: String, id: String): Chapter {
-        // Découpe de la préparation : les jours sont précalculés et non décroissants, la période est [from, until).
-        val lo = lowerBound(p.days, from)
-        val hi = maxOf(lowerBound(p.days, until), lo)
-        val inside = p.facts.subList(lo, hi)
-        val insideDays = p.days.subList(lo, hi)
+        // Rare historical midnight rollbacks can move the local date backwards
+        // across a month boundary despite sorted instants (Goose Bay, 2009-11-01).
+        // Keep the original stable filter in that case; binary bounds require ordered days.
+        val (inside, insideDays) = if (p.daysIncreasing) {
+            val lo = lowerBound(p.days, from)
+            val hi = maxOf(lowerBound(p.days, until), lo)
+            p.facts.subList(lo, hi) to p.days.subList(lo, hi)
+        } else {
+            val indices = p.days.indices.filter { !p.days[it].isBefore(from) && p.days[it].isBefore(until) }
+            indices.map { p.facts[it] } to indices.map { p.days[it] }
+        }
         val secs = inside.mapNotNull { (it.activeDuration ?: it.duration)?.takeIf { s -> s > 0 } }
         val dist = inside.mapNotNull { it.distanceM?.takeIf { d -> d > 0 } }
         // Séances closes du chapitre : déjà triées par début dans la préparation (tri stable, même ordre qu'avant).

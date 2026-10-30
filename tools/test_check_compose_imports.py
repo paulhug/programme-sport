@@ -63,6 +63,30 @@ class StripCommentsAndStrings(unittest.TestCase):
         self.assertIsNotNone(find_import_requiring_use(code, "Column"))
 
 
+class ExplicitSerializerMembers(unittest.TestCase):
+    def test_explicit_serializer_members_need_no_extension_import(self):
+        for name in ("decodeFromString", "encodeToString"):
+            code = f"Json.{name}(HealthArchiveTicket.serializer(), value)"
+            self.assertIsNone(find_import_requiring_use(code, name, serializer_receivers={"Json"}))
+
+    def test_one_argument_extensions_are_still_reported(self):
+        for name in ("decodeFromString", "encodeToString"):
+            self.assertIsNotNone(find_import_requiring_use(f"Json.{name}(value)", name, serializer_receivers={"Json"}))
+
+    def test_alias_and_unrelated_receiver_are_distinguished(self):
+        code = "Wire.decodeFromString(Ticket.serializer(), value)"
+        self.assertIsNone(find_import_requiring_use(code, "decodeFromString", serializer_receivers={"Wire"}))
+        self.assertIsNotNone(find_import_requiring_use(code, "decodeFromString", serializer_receivers={"Json"}))
+
+    def test_a_later_missing_extension_is_not_hidden_by_an_earlier_member(self):
+        code = "Json.decodeFromString(Ticket.serializer(), value); Json.decodeFromString(other)"
+        self.assertIsNotNone(find_import_requiring_use(code, "decodeFromString", serializer_receivers={"Json"}))
+
+    def test_explicit_gesture_receiver_does_not_excuse_an_unqualified_coroutine_call(self):
+        self.assertIsNone(find_import_requiring_use("this.withTimeoutOrNull(20) { work() }", "withTimeoutOrNull"))
+        self.assertIsNotNone(find_import_requiring_use("withTimeoutOrNull(20) { work() }", "withTimeoutOrNull"))
+
+
 class InternalImportVerdict(unittest.TestCase):
     """Cycle 0.37, ProgramsHubScreen.kt : `Unresolved reference 'Snapshot'`.
 
