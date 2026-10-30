@@ -1,0 +1,86 @@
+{
+  "base": "1134cb7c384ecc0cc231907c0c4220a808fb49fe",
+  "pr": "https://github.com/paulhug/programme-sport/pull/245",
+  "host": {
+    "distinct": 116,
+    "passed": 116,
+    "failed": 0,
+    "skipped": 0,
+    "modules": {
+      "app-ui": {
+        "classes": 15,
+        "PASS": 78,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "connectors": {
+        "classes": 2,
+        "PASS": 17,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "engine-core": {
+        "classes": 2,
+        "PASS": 21,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    "levels": {
+      "JVM": 43,
+      "Robolectric": 73
+    },
+    "source_sha": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+    "inputs_unchanged_after_host_run": false,
+    "followup_scope": "Only one optional capture call restored in IntelligenceJourneyTest; affected case rerun separately with export enabled. Other host inputs unchanged.",
+    "capture_followup": {
+      "source_sha": "50fa8099ce5a6351b07ba6ef07cddc2daac6934f",
+      "passed": 1,
+      "distinct_additional_cases": 0,
+      "export_enabled": true
+    }
+  },
+  "lint": {
+    "status": "PASSED",
+    "errors": 0,
+    "warnings": 74,
+    "hints": 7
+  },
+  "harness": {
+    "passed": 120
+  },
+  "import_guard": {
+    "status": "PASSED",
+    "files": 762,
+    "symbols": 392
+  },
+  "native": {
+    "source_sha": "d68aad668ee292e98e2350f0c1e0bfcb429b614f",
+    "status": "BLOCKED_BEFORE_EXECUTION_ON_FINAL_FIXTURE",
+    "expected": 3,
+    "first_run": {
+      "run_id": 41120946455,
+      "job_id": 124287073474,
+      "source_sha": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+      "passed": 2,
+      "failed": 1,
+      "cause": "New fixture queried merged ask-title; title child belongs to unmerged heading. No return assertion reached."
+    },
+    "run_id": 41124816042,
+    "run_attempts": 2,
+    "passed_on_final_fixture": 0,
+    "executed_on_final_fixture": 0,
+    "previous_production_native_regressions_passed": 2,
+    "new_origin_native_qualified": false,
+    "blocked_job_ids": [
+      124300351957,
+      124302424990
+    ]
+  },
+  "galaxy_physical": "NOT_EXECUTED",
+  "talkback_physical": "NOT_EXECUTED",
+  "phantom_02": "OPEN",
+  "sec_o2": "UNCHANGED",
+  "candidate_source": "50fa8099ce5a6351b07ba6ef07cddc2daac6934f",
+  "verdict": "HOST_PASSED_NATIVE_ORIGIN_NOT_QUALIFIED"
+}

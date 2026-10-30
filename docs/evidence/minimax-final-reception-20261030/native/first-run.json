@@ -1,0 +1,517 @@
+{
+  "source_sha": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+  "run_id": 41120946455,
+  "job_id": 124287073474,
+  "conclusion": "failure",
+  "classification": "2 native regressions passed; new origin fixture failed before Copilot entry",
+  "functional_bodies": [
+    {
+      "test": "originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme",
+      "phase": "waiting for origin-configuration",
+      "category": "ComposeTimeoutException",
+      "source_frames": [
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitTag",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 86
+        },
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 722
+        },
+        {
+          "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+          "file": "AndroidJUnit4.java",
+          "line": 162
+        },
+        {
+          "method": "androidx.test.internal.runner.TestExecutor.execute",
+          "file": "TestExecutor.java",
+          "line": 68
+        },
+        {
+          "method": "androidx.test.internal.runner.TestExecutor.execute",
+          "file": "TestExecutor.java",
+          "line": 59
+        },
+        {
+          "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+          "file": "AndroidJUnitRunner.java",
+          "line": 467
+        },
+        {
+          "method": "android.app.Instrumentation$InstrumentationThread.run",
+          "file": "Instrumentation.java",
+          "line": 2402
+        }
+      ]
+    }
+  ],
+  "case_groups": [
+    [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme",
+        "status": "failed",
+        "failure_category": "ComposeTimeoutException",
+        "last_phase": null,
+        "duration_ms": 185772.699775
+      },
+      {
+        "failed_test_source_locations": [
+          {
+            "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitTag",
+            "file": "NativeFunctionalConvergenceTest.kt",
+            "line": 86
+          },
+          {
+            "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme",
+            "file": "NativeFunctionalConvergenceTest.kt",
+            "line": 722
+          }
+        ]
+      },
+      {
+        "native_failure_frames": [
+          {
+            "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitTag",
+            "file": "NativeFunctionalConvergenceTest.kt",
+            "line": 86
+          },
+          {
+            "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme",
+            "file": "NativeFunctionalConvergenceTest.kt",
+            "line": 722
+          },
+          {
+            "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+            "file": "FrameworkMethod.java",
+            "line": 59
+          },
+          {
+            "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+            "file": "ReflectiveCallable.java",
+            "line": 12
+          },
+          {
+            "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+            "file": "FrameworkMethod.java",
+            "line": 56
+          },
+          {
+            "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+            "file": "InvokeMethod.java",
+            "line": 17
+          },
+          {
+            "method": "org.junit.rules.TestWatcher$1.evaluate",
+            "file": "TestWatcher.java",
+            "line": 61
+          },
+          {
+            "method": "org.junit.rules.ExternalResource$1.evaluate",
+            "file": "ExternalResource.java",
+            "line": 54
+          },
+          {
+            "method": "org.junit.rules.ExternalResource$1.evaluate",
+            "file": "ExternalResource.java",
+            "line": 54
+          },
+          {
+            "method": "org.junit.runners.ParentRunner$3.evaluate",
+            "file": "ParentRunner.java",
+            "line": 306
+          },
+          {
+            "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+            "file": "BlockJUnit4ClassRunner.java",
+            "line": 100
+          },
+          {
+            "method": "org.junit.runners.ParentRunner.runLeaf",
+            "file": "ParentRunner.java",
+            "line": 366
+          },
+          {
+            "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+            "file": "BlockJUnit4ClassRunner.java",
+            "line": 103
+          },
+          {
+            "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+            "file": "BlockJUnit4ClassRunner.java",
+            "line": 63
+          },
+          {
+            "method": "org.junit.runners.ParentRunner$4.run",
+            "file": "ParentRunner.java",
+            "line": 331
+          },
+          {
+            "method": "org.junit.runners.ParentRunner$1.schedule",
+            "file": "ParentRunner.java",
+            "line": 79
+          },
+          {
+            "method": "org.junit.runners.ParentRunner.runChildren",
+            "file": "ParentRunner.java",
+            "line": 329
+          },
+          {
+            "method": "org.junit.runners.ParentRunner.access$100",
+            "file": "ParentRunner.java",
+            "line": 66
+          },
+          {
+            "method": "org.junit.runners.ParentRunner$2.evaluate",
+            "file": "ParentRunner.java",
+            "line": 293
+          },
+          {
+            "method": "org.junit.runners.ParentRunner$3.evaluate",
+            "file": "ParentRunner.java",
+            "line": 306
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 122791.835322
+      },
+      {
+        "native_weekly_viewport": [
+          {
+            "ime_visible": true,
+            "send_displayed": true,
+            "input_displayed": true
+          }
+        ]
+      },
+      {
+        "native_copilot_ime": [
+          {
+            "long_reply_ime": true,
+            "font_200_ime": true,
+            "landscape_200_ime": true,
+            "recreation_ime": true,
+            "back_keeps_thread": true,
+            "draft_preserved": true,
+            "reply_preserved": true,
+            "android_accessibility": true
+          }
+        ]
+      },
+      {
+        "native_copilot_geometry": [
+          {
+            "phase": "copilot-ime-long",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 1,
+            "font_scale": 1,
+            "decor_height_px": 1920,
+            "display_height_px": 1857,
+            "visible_bottom_px": 1857,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 872,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 238.4762,
+            "input_bottom_px": 1016,
+            "send_bottom_px": 1016
+          },
+          {
+            "phase": "copilot-ime-font-200",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 1,
+            "font_scale": 2,
+            "decor_height_px": 1920,
+            "display_height_px": 1857,
+            "visible_bottom_px": 1857,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 872,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 235.42856,
+            "input_bottom_px": 1037,
+            "send_bottom_px": 1037
+          },
+          {
+            "phase": "copilot-ime-landscape-200",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 2,
+            "font_scale": 2,
+            "decor_height_px": 1080,
+            "display_height_px": 1017,
+            "visible_bottom_px": 1017,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 686,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 49.52381,
+            "input_bottom_px": 382.99997,
+            "send_bottom_px": 382.99997
+          },
+          {
+            "phase": "copilot-ime-recreated",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 2,
+            "font_scale": 2,
+            "decor_height_px": 1080,
+            "display_height_px": 1017,
+            "visible_bottom_px": 1017,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 686,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 49.52381,
+            "input_bottom_px": 382.99997,
+            "send_bottom_px": 382.99997
+          },
+          {
+            "phase": "copilot-ime-portrait",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 1,
+            "font_scale": 1,
+            "decor_height_px": 1920,
+            "display_height_px": 1857,
+            "visible_bottom_px": 1857,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 872,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 238.4762,
+            "input_bottom_px": 1016,
+            "send_bottom_px": 1016
+          }
+        ]
+      },
+      {
+        "native_context_windows": [
+          {
+            "phase": "critical-before-send",
+            "ime_visible": true,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "keyguard_locked": false,
+            "device_locked": false,
+            "interactive": true,
+            "ime_bottom_px": 872
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 61010.719786
+      },
+      {
+        "native_context_windows": [
+          {
+            "phase": "context-before-ime",
+            "ime_visible": false,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "keyguard_locked": false,
+            "device_locked": false,
+            "interactive": true,
+            "ime_bottom_px": 0
+          },
+          {
+            "phase": "context-await-ime",
+            "ime_visible": true,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "keyguard_locked": false,
+            "device_locked": false,
+            "interactive": true,
+            "ime_bottom_px": 872
+          },
+          {
+            "phase": "context-after-ime-back",
+            "ime_visible": false,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "keyguard_locked": false,
+            "device_locked": false,
+            "interactive": true,
+            "ime_bottom_px": 0
+          },
+          {
+            "phase": "context-before-review-back",
+            "ime_visible": false,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "keyguard_locked": false,
+            "device_locked": false,
+            "interactive": true,
+            "ime_bottom_px": 0
+          }
+        ]
+      }
+    ]
+  ],
+  "external_ui": [
+    {
+      "owned_emulator_only": true,
+      "launcher_anr_recoveries": 0,
+      "target_error_seen": false,
+      "other_error_seen": false,
+      "reason_kind": null
+    },
+    {
+      "owned_emulator_only": true,
+      "launcher_anr_recoveries": 0,
+      "target_error_seen": false,
+      "other_error_seen": false,
+      "reason_kind": null
+    },
+    {
+      "owned_emulator_only": true,
+      "launcher_anr_recoveries": 0,
+      "target_error_seen": false,
+      "other_error_seen": false,
+      "reason_kind": null
+    }
+  ],
+  "campaign": {
+    "source_sha": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "minimax-final-reception",
+    "diagnosticOnly": false,
+    "status": "NOT_COMPLETED",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.13",
+    "storage": {
+      "freeBeforeAvdBytes": 11580686336,
+      "requiredFreeBytes": 8589934592,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1556242432,
+        "logicalBytes": 1620155791,
+        "files": 35
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 11580608512
+    },
+    "bootSeconds": 58.75,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "native-origin-return",
+        "timeoutSeconds": 600,
+        "status": "FAILED_OR_INCOMPLETE",
+        "category": "CalledProcessError"
+      },
+      {
+        "suite": "native-week-p4",
+        "timeoutSeconds": 720,
+        "status": "VALIDÉ INSTRUMENTATION"
+      },
+      {
+        "suite": "native-week-context",
+        "timeoutSeconds": 360,
+        "status": "VALIDÉ INSTRUMENTATION"
+      }
+    ],
+    "failures": [
+      {
+        "suite": "native-origin-return",
+        "category": "CalledProcessError"
+      }
+    ],
+    "failureCategory": "RuntimeError"
+  },
+  "fixture_inputs": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24639873,
+        "sha256": "fe7bacf5c4e2a0dc8bc5befab4a390b8c030251aa8a29c2a9ead2985fb53143e"
+      },
+      {
+        "role": "application",
+        "octets": 184421433,
+        "sha256": "3b8bcda030ac1ad3c510a7499c0fc3f69bac6d802ffdfbf9a01c0d0e9b876735"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3517649,
+        "sha256": "b98976f41b16afc37016b7e0561687e1bed5b63806b517af038d4a710dedc553"
+      }
+    ]
+  },
+  "artifact": {
+    "id": 13008734644,
+    "sha256": "2486413b8c606e9dc2cfefa8b2135d6a56a5002553b04f2824c4411625e0df15",
+    "retention_days": 3,
+    "contains": "reports only; APK inputs not uploaded"
+  }
+}

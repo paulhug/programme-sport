@@ -1,0 +1,64 @@
+{
+  "run": {
+    "id": 41124816042,
+    "head_sha": "d68aad668ee292e98e2350f0c1e0bfcb429b614f",
+    "status": "completed",
+    "conclusion": "failure",
+    "run_attempt": 2,
+    "created_at": "2026-10-30T20:38:27Z",
+    "updated_at": "2026-10-30T20:43:11Z"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 124300351957,
+          "name": "scope",
+          "conclusion": "failure",
+          "runner_name": "",
+          "steps": []
+        },
+        {
+          "id": 124301099405,
+          "name": "native",
+          "conclusion": "skipped",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "jobs": [
+        {
+          "id": 124302424990,
+          "name": "scope",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-10-30T20:43:00Z",
+          "completed_at": "2026-10-30T20:43:02Z",
+          "runner_name": "",
+          "steps": []
+        },
+        {
+          "id": 124302627318,
+          "name": "native",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-10-30T20:43:22Z",
+          "completed_at": "2026-10-30T20:43:02Z",
+          "runner_name": null,
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "annotation": {
+    "count": 1,
+    "content": "UNAVAILABLE: connector does not expose annotations endpoint; direct api.github.com denied by environment network policy"
+  },
+  "diagnosis": "No runner name or executed step in either attempt. Platform/runner assignment failure before repository checks; detailed cause unestablished. No billing/quota diagnosis inferred.",
+  "local_kvm_available": false,
+  "qualification": "NOT_EXECUTED_ON_FINAL_NATIVE_FIXTURE",
+  "retry_policy": "One retry of failed scope only to test transient runner allocation; stopped after same pre-execution failure."
+}

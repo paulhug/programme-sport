@@ -1,0 +1,17 @@
+[
+  "com.programmesport.adaptive.AssistantOriginReceptionTest",
+  "com.programmesport.adaptive.TrajectoryZoneReceptionTest",
+  "com.programmesport.adaptive.ConvergenceBindingsTest",
+  "com.programmesport.adaptive.IntelligenceJourneyTest",
+  "com.programmesport.adaptive.AssistantConversationLayoutTest",
+  "com.programmesport.adaptive.AssistantThreadPlatformTest",
+  "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+  "com.programmesport.adaptive.AssistantContextRestoreTest",
+  "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+  "com.programmesport.adaptive.AssistantSessionPrefillTest",
+  "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+  "com.programmesport.adaptive.AssistantViewportStoreTest",
+  "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+  "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+  "com.programmesport.adaptive.StableGuideReading2027Test"
+]

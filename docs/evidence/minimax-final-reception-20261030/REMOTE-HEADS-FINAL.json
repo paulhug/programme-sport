@@ -1,0 +1,15 @@
+{
+  "observed_at": "2026-10-30T21:52:57.975516+01:00",
+  "heads": {
+    "claude/ux-entrainement-20261026": "9e118f188d91b67e30a3d5c1f2bf785ef6e720ca",
+    "codex/chemin-c3-capacity-state-20261030": "07c387cc4d7198a58f066fb0f193274f45e10e76",
+    "codex/cross-integration-reception-20261030": "1134cb7c384ecc0cc231907c0c4220a808fb49fe",
+    "codex/integration-experience-190-20261027": "0b01dc94e22ce6914af280374ea2c5a3a0f40dcf",
+    "codex/outdoor-gps-map-reliability-20261030": "1e074e34ad78ebb6af16fa8760909b4ea75dfa18",
+    "glm/opencode-20261030": "4ab0a9342845265903fd8d102f25ea891eb5d67c",
+    "main": "6ee2667334388ebfe9e76425cd7f994ee133f715",
+    "minimax/training-continuity-20261030": "05d982a60559ff77b53b3252310e14d265328fe3"
+  },
+  "new_glm_commits_received": false,
+  "source_branches_modified": false
+}

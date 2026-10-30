@@ -1,0 +1,52 @@
+Not a product verdict. Test process stopped intentionally after ~7 minutes. This stack sample places the expensive work in Compose semantics error rendering, before the geometry assertion. The same production with geometry asserted before scroll fails in 6 seconds; see XML and fixture patch. No assertions removed in committed candidate.
+
+"SDK 34 Main Thread @kotlinx.coroutines.test runner#3" #26 [560993] prio=5 os_prio=0 cpu=281011.91ms elapsed=285.15s tid=0x00007f0f88a81da0 nid=560993 runnable  [0x00007f0f5d7fb000]
+   java.lang.Thread.State: RUNNABLE
+	at kotlin.collections.CollectionsKt___CollectionsKt.toCollection(_Collections.kt:1485)
+	at kotlin.collections.CollectionsKt___CollectionsKt.toMutableList(_Collections.kt:1518)
+	at kotlin.collections.CollectionsKt___CollectionsKt.toList(_Collections.kt:1509)
+	at androidx.compose.ui.test.OutputKt.appendConfigInfo(Output.kt:228)
+	at androidx.compose.ui.test.OutputKt.printToStringInner(Output.kt:177)
+	at androidx.compose.ui.test.OutputKt.printToString(Output.kt:137)
+	at androidx.compose.ui.test.OutputKt.printToString$default(Output.kt:135)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:189)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.scrollToMatchingDescendantOrReturnScrollable(Actions.kt:278)
+	at androidx.compose.ui.test.ActionsKt.performScrollToNode(Actions.kt:252)
+	at com.programmesport.adaptive.AssistantOriginReceptionTest.receive(AssistantOriginReceptionTest.kt:65)
+	at com.programmesport.adaptive.AssistantOriginReceptionTest.portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn(AssistantOriginReceptionTest.kt:30)
+	
+SizedViewportAtTwoHundredPercentKeepsAnActualReturn STARTED
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+
+AssistantOriginReceptionTest > portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn SKIPPED
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///workspace/scratch/mm-reference-243/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest' (registered by plugin 'com.android.internal.application').
+> Test process encountered an unexpected problem.
+   > Process 'Gradle Test Executor 1' finished with non-zero exit value 143 (this value may indicate that the process was terminated with the SIGTERM signal)
+
+* Try:
+> Check common problems https://docs.gradle.org/9.6.0/userguide/java_testing.html#sec:java_testing_troubleshooting.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 7m 8s
+92 actionable tasks: 7 executed, 85 up-to-date

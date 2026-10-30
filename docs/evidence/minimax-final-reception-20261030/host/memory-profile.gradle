@@ -1,0 +1,13 @@
+gradle.projectsEvaluated {
+    allprojects {
+        tasks.withType(Test).configureEach {
+            maxHeapSize = '800m'
+            maxParallelForks = 1
+            forkEvery = 2
+            jvmArgs += ['-XX:MaxMetaspaceSize=1000m', '-XX:+UseSerialGC']
+            doFirst {
+                println("MM_RECEPTION_TEST_PROFILE task=${path} heap=${maxHeapSize} forks=${maxParallelForks} forkEvery=${forkEvery} metaspace=1000m codeCache=default java=${executable}")
+            }
+        }
+    }
+}

@@ -1,0 +1,163 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:processResources NO-SOURCE
+> Task :anatomy-v2:processResources
+> Task :exercise-media-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-media-v2:processResources
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources
+> Task :editorial-2027:classes
+> Task :editorial-2027:jar
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:processResources NO-SOURCE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:processResources NO-SOURCE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :experience-2027:processResources
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:processResources
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:processResources
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig
+> Task :app-ui:generateDebugResources
+> Task :app-ui:packageDebugResources
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources
+> Task :app-ui:processDebugNavigationResources
+> Task :app-ui:parseDebugLocalResources
+> Task :app-ui:generateDebugRFile
+> Task :connectors:generateDebugResources
+> Task :connectors:packageDebugResources
+> Task :connectors:parseDebugLocalResources
+> Task :connectors:generateDebugRFile
+> Task :connectors:javaPreCompileDebug
+> Task :data-local:generateDebugResources
+> Task :data-local:packageDebugResources
+> Task :data-local:parseDebugLocalResources
+> Task :data-local:generateDebugRFile
+> Task :data-local:javaPreCompileDebug
+> Task :app-ui:javaPreCompileDebug
+> Task :connectors:writeDebugAarMetadata
+> Task :data-local:writeDebugAarMetadata
+> Task :app-ui:checkDebugAarMetadata
+> Task :app-ui:mapDebugSourceSetPaths
+> Task :app-ui:compileDebugNavigationResources
+> Task :domain-model:compileKotlin
+> Task :app-ui:mergeDebugResources
+> Task :app-ui:createDebugCompatibleScreenManifests
+> Task :app-ui:extractDeepLinksDebug
+> Task :connectors:extractDeepLinksDebug
+> Task :connectors:processDebugManifest
+> Task :data-local:extractDeepLinksDebug
+> Task :data-local:processDebugManifest
+> Task :app-ui:processDebugMainManifest
+> Task :app-ui:processDebugManifest
+> Task :app-ui:processDebugManifestForPackage
+> Task :connectors:mapDebugSourceSetPaths
+> Task :connectors:compileDebugLibraryResources
+> Task :data-local:mapDebugSourceSetPaths
+> Task :data-local:compileDebugLibraryResources
+> Task :app-ui:processDebugResources
+> Task :app-ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :app-ui:javaPreCompileDebugUnitTest
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets
+> Task :app-ui:mergeDebugAssets
+> Task :app-ui:packageDebugUnitTestForUnitTest
+> Task :app-ui:mergeDebugUnitTestManifest
+> Task :app-ui:processDebugUnitTestManifest
+> Task :app-ui:generateDebugUnitTestConfig
+> Task :domain-model:compileKotlin
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :anatomy-v2:compileKotlin
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:classes
+> Task :anatomy-v2:jar
+> Task :exercise-media-v2:compileKotlin
+> Task :exercise-media-v2:compileJava NO-SOURCE
+> Task :exercise-media-v2:classes
+> Task :exercise-media-v2:jar
+> Task :map-v2:compileKotlin
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar
+> Task :route-safety-v2:compileKotlin
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:classes
+> Task :content:jar
+> Task :engine-core:compileKotlin
+> Task :exercise-visual-2027:compileKotlin
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:classes
+> Task :exercise-visual-2027:jar
+> Task :engine-core:compileKotlin
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar
+> Task :outdoor-follow:compileKotlin
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar
+> Task :connectors:compileDebugKotlin
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug
+> Task :experience-2027:compileKotlin
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:classes
+> Task :data-local:kspDebugKotlin
+> Task :experience-2027:jar
+> Task :connectors:bundleLibRuntimeToJarDebug
+> Task :connectors:processDebugJavaRes
+> Task :data-local:compileDebugKotlin
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug
+> Task :data-local:bundleLibRuntimeToJarDebug
+> Task :data-local:processDebugJavaRes
+> Task :app-ui:compileDebugKotlin
+> Task :app-ui:compileDebugJavaWithJavac
+> Task :app-ui:bundleDebugClassesToRuntimeJar
+> Task :app-ui:processDebugJavaRes
+> Task :app-ui:bundleDebugClassesToCompileJar
+> Task :app-ui:compileDebugUnitTestKotlin
+> Task :app-ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app-ui:processDebugUnitTestJavaRes
+> Task :app-ui:testDebugUnitTest
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+ExerciseSheet2027JourneyTest > anEssentialSheetTeachesAndSaysWhereItComesFrom STARTED
+ExerciseSheet2027JourneyTest > aTechnicalLiftSaysToLearnItWithSomeoneFirst STARTED
+ExerciseSheet2027JourneyTest > coachingAndSectionsRemainReadableAtFontScaleTwo STARTED
+ExerciseSheet2027JourneyTest > aCatalogueSheetKeepsTheStructureWithoutInventingCorrections STARTED
+ExerciseSheet2027JourneyTest > theRealExerciseDetailLoadsRepresentativeFamiliesAndKeepsItsReturn STARTED
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+BUILD SUCCESSFUL in 5m 14s
+92 actionable tasks: 92 executed

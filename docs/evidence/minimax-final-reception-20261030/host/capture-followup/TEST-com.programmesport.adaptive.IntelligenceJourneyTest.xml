@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.IntelligenceJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-30T20:50:10.042Z" hostname="49c8cabc60ae" time="7.814">
+  <properties/>
+  <testcase name="anEmptyJournalKeepsTheBriefQuietAndTheOrbCalmWithoutAnyModel" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="7.291"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

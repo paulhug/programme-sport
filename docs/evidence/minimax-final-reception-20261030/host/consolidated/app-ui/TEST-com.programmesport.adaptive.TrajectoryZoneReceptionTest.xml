@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TrajectoryZoneReceptionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T20:12:31.558Z" hostname="49c8cabc60ae" time="0.367">
+  <properties/>
+  <testcase name="bothSidesOfTheDstClockChangesKeepTheLiteralCivilDay" classname="com.programmesport.adaptive.TrajectoryZoneReceptionTest" time="0.285"/>
+  <testcase name="explicitAliasesAndParisKeepTheirDeclaredZoneAndCivilDay" classname="com.programmesport.adaptive.TrajectoryZoneReceptionTest" time="0.049"/>
+  <testcase name="missingZoneUsesDeterministicUtcInEngineAndSystemCivilZoneInAdapter" classname="com.programmesport.adaptive.TrajectoryZoneReceptionTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

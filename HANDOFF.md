@@ -1,3 +1,15 @@
+# Réception MiniMax finale — candidate #245 — 30 octobre 2026
+
+PR brouillon [#245](https://github.com/paulhug/programme-sport/pull/245), empilée sur #243 `1134cb7c`. Delta final MiniMax `731429d8` → `05d982a6` reçu sélectivement ; aucun nouveau travail GLM importé. Production/hôte `2d4b7b00`, fixture native finale seulement `d68aad66`, capture unitaire conservée en `50fa8099` ; le HEAD de clôture contient les preuves/documentation.
+
+**116 cas hôte distincts réussis (73 Robolectric/43 JVM), zéro échec/ignoré ; Lint zéro erreur ; 120 tests du banc réussis.** Retours courts et perte d'espace du fil à 200 % contre-éprouvés, corrigés dans les composants existants ; oracles civils de fuseaux indépendants. Aucun routage ni algorithme historique déjà reçu réécrit. Résiduel fiche exercice déclaré intermittent : non reproduit dans quatre conditions, sans cause démontrée ni correction spéculative.
+
+**Réception native finale F3 non prononcée.** Run [41120946455](https://github.com/paulhug/programme-sport/actions/runs/41120946455) : deux parcours existants réussis, nouveau cas en échec avant Copilote à cause de notre attente du titre fusionné. Fixture corrigée/recompilée ; run [41124816042](https://github.com/paulhug/programme-sport/actions/runs/41124816042), deux tentatives sans runner ni étape, native ignoré. Pas de succès natif inventé. [Reçu indépendant, preuves et reprise](docs/evidence/minimax-final-reception-20261030/RECEPTION.md).
+
+MiniMax : responsabilité de lots importants bornés recommandée, avec réception croisée ; cette livraison ne démontre pas encore l'autonomie de seul garant d'un parcours Android de bout en bout. Audit des cinq documents sans réécriture historique, six empreintes de code reconnues exactes. Aucune fusion, APK utilisateur, Release ou changement sensible ; Galaxy/TalkBack physique non exécutés. PHANTOM-02 ouvert, SEC-O2 inchangée. Sections historiques conservées ci-dessous.
+
+---
+
 # Candidate croisée — Outdoor, MiniMax et GLM — 30 octobre 2026
 
 PR brouillon [#243](https://github.com/paulhug/programme-sport/pull/243), issue de la centrale `21e629fe`, source combinée figée `1d8d3c152cc48a761240db81b50279e9d75745b6`. Réception par deltas publiés Outdoor `1e074e34`, MiniMax `731429d8`, GLM `4dc973e8` ; aucune branche source modifiée ni historique fusionné. Aucune réception de modifications locales non publiées.

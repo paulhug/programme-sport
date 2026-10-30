@@ -1,0 +1,47 @@
+{
+  "unchanged_boundaries": [
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteAlternativeSearch.kt",
+      "sha256": "d89e5fc36e30af6fb5ee51e9ff0a32ecfd0e5be386f2267ef23a99c4e9cf5c96",
+      "identical_to_base": true
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+      "sha256": "6535774e8a6b5629ddeb69e9dd731ad25822f0d5f4db36df1dfc191c50196697",
+      "identical_to_base": true
+    },
+    {
+      "path": "connectors/src/test/kotlin/com/programmesport/RouteAlternativeIntegrationTest.kt",
+      "sha256": "35669f78dbfe764105e346a0a6a9621288bef1298fd314269eacda1808ff7d1c",
+      "identical_to_base": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+      "sha256": "252ca8338d521086a7acdbc11fbad00783c4f04b204413b160a5d6b0795965c2",
+      "identical_to_base": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/StableGuideReading2027.kt",
+      "sha256": "d38987b0d002e490302c7b9c7e294b424180799d7cda8486531508f294404ad3",
+      "identical_to_base": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt",
+      "sha256": "bb8f8b24042c583b9484f40412329f81e71b73891d18943f578f5bd54f590dde",
+      "identical_to_base": true
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt",
+      "sha256": "f8b7b58c1b8b66350311c6db9c4906bbcfe74e747876d054e7a7aa056c8fde0e",
+      "identical_to_base": true
+    }
+  ],
+  "existing_native_functional_test_methods_preserved": true,
+  "old_source_documents_preserved": true,
+  "new_ignore_annotations": 0,
+  "assertions_removed": 0,
+  "previous_qualification": "https://github.com/paulhug/programme-sport/actions/runs/41092197176",
+  "no_new_glm_commits_received": true,
+  "optional_futures_capture_restored": true,
+  "whitespace_in_raw_logs_preserved": true
+}
