@@ -686,7 +686,7 @@ class NativeFunctionalConvergenceTest {
             android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(value)).use {it.readBytes()}
         }
         fun configuration(font:Float,landscape:Boolean) {
-            waitFor("origin configuration") {
+            waitFor("waiting for origin-configuration") {
                 var ready=false
                 instrumentation.runOnMainSync {
                     ready=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
@@ -703,7 +703,7 @@ class NativeFunctionalConvergenceTest {
             val match=SemanticsMatcher("exercise Copilot entry") {
                 it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("ask-copilot-exercise-")==true
             }
-            waitFor("exercise Copilot action") {compose.onAllNodes(match).fetchSemanticsNodes().isNotEmpty()}
+            waitFor("waiting for origin-copilot-entry") {compose.onAllNodes(match).fetchSemanticsNodes().isNotEmpty()}
             val entry=compose.onAllNodes(match).onFirst()
             entry.performScrollTo().assertIsDisplayed().performClick()
             waitTag("assistant-input");waitTag("assistant-selected-context")
@@ -723,7 +723,7 @@ class NativeFunctionalConvergenceTest {
             val title=compose.onNodeWithTag("ask-title",useUnmergedTree=true).fetchSemanticsNode()
                 .config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text
             enterCopilot();tap("assistant-send")
-            waitFor("real deterministic reply") {vm.assistantPending.value==null && runBlocking {vm.repo.conversation(vm.assistantConversation.value,20)}.isNotEmpty()}
+            waitFor("waiting for origin-reply") {vm.assistantPending.value==null && runBlocking {vm.repo.conversation(vm.assistantConversation.value,20)}.isNotEmpty()}
             val thread=vm.assistantConversation.value
             val original=runBlocking {vm.repo.conversation(thread,20)}.single()
             assertEquals("exercise",original.selectedContext?.kind);assertEquals(exercise.id,original.selectedContext?.id)
@@ -747,8 +747,8 @@ class NativeFunctionalConvergenceTest {
                 configuration(mode.first,mode.second)
                 waitTag("assistant-input")
                 compose.onNodeWithTag("assistant-input").assertTextContains(draft)
-                if(index>0) {tap("assistant-input");waitFor("real origin keyboard") {ime()}}
-                else if(ime()) {instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitFor("portrait without keyboard") {!ime()}}
+                if(index>0) {tap("assistant-input");waitFor("waiting for origin-keyboard") {ime()}}
+                else if(ime()) {instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitFor("waiting for origin-keyboard-hidden") {!ime()}}
                 compose.onNodeWithTag("assistant-thread").performScrollToIndex(0)
                 compose.onAllNodesWithTag("assistant-origin-back").assertCountEquals(1)
                 compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("FIN-ORIGIN-14",substring=true))
@@ -769,12 +769,12 @@ class NativeFunctionalConvergenceTest {
                         assertTrue("$tag above real IME",top+with(compose.density){bounds.bottom.toPx()}<=keyboardTop+1)
                     }
                 }
-                waitFor("accessible origin return") {
+                waitFor("waiting for origin-accessibility") {
                     if(android.os.Build.VERSION.SDK_INT>=33)automation.clearCache()
                     accessibleReturn(automation.rootInActiveWindow) || automation.windows.any {accessibleReturn(it.root)}
                 }
                 assertEquals(thread,model().assistantConversation.value)
-                phase="origin actual pointer return mode $index"
+                phase="waiting for origin-return-$index"
                 back.performClick()
                 waitTag("ask-title")
                 compose.onNodeWithTag("ask-title",useUnmergedTree=true).assertTextEquals(title)
@@ -782,13 +782,13 @@ class NativeFunctionalConvergenceTest {
                 assertEquals(retained,runBlocking {model().repo.conversation(thread,100)})
                 val after=runBlocking {model().repo.sportSnapshot(model().pack)}.input
                 assertEquals(sport.activities,after.activities);assertEquals(sport.sessions,after.sessions)
-                if(ime()) {instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitFor("keyboard leaves source lens") {!ime()}}
+                if(ime()) {instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitFor("waiting for origin-lens-keyboard-hidden") {!ime()}}
             }
         } finally {
             automation.serviceInfo=originalInfo
             shell("settings put system font_scale 1.0")
             // Wait through recreation before querying ActivityScenario again.
-            waitFor("origin font restored") {
+            waitFor("waiting for origin-font-restored") {
                 var ready=false
                 instrumentation.runOnMainSync {ready=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
                     .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).filterIsInstance<MainActivity>()

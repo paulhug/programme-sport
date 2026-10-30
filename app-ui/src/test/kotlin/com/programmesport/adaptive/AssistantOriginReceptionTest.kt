@@ -27,6 +27,7 @@ import org.robolectric.annotation.Config
 class AssistantOriginReceptionTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     @Test fun portraitLongAnswerKeepsAnActualReturn()=receive(720,1f)
+    @Test fun portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn()=receive(360,2f)
     @Test fun shortLandscapeLongAnswerKeepsAnActualReturn()=receive(260,1f)
     @Test fun shortLandscapeAtTwoHundredPercentKeepsAnActualReturn()=receive(260,2f)
     @Test fun keyboardSizedViewportAtTwoHundredPercentKeeepsTheReturnWithoutStealingTranscriptSpace()=receive(116,2f)
@@ -53,12 +54,14 @@ class AssistantOriginReceptionTest {
                 Box(Modifier.requiredSize(360.dp,viewport.dp).testTag("origin-test-window")) {
                     val state by vm.state.collectAsState()
                     if(open) AssistantScreenConnected(vm,state,{},initialContext=AssistantContextSelection("exercise",exercise.id),
-                        onSessionSwitchAction={},origin=AssistantOrigin(exercise.fr,"exercice",null,{returned=exercise.id;open=false}))
+                        onSessionSwitchAction={},origin=AssistantOrigin(exercise.fr,"exercice",com.programmesport.experience.copilot.LiveCard.Unknown("Ce que le journal permet de lire sur cet exercice","SYNTHETIC sans mesure"),{returned=exercise.id;open=false}))
                     else ExerciseDetailScreen(exercise,"Retour au contexte",pack=vm.pack) {}
                 }
             }
         } }
         compose.awaitOrDump("longue réponse chargée") { compose.onAllNodesWithText("FIN-14",substring=true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("assistant-thread").performScrollToIndex(0)
+        compose.onAllNodesWithTag("assistant-origin-back").assertCountEquals(1)
         compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("FIN-14",substring=true))
         compose.onNodeWithTag("assistant-send").assertIsDisplayed()
         val bounds=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
