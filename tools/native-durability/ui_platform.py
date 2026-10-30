@@ -175,7 +175,7 @@ def functional_body_error(raw):
     try:data=json.loads(raw)
     except (ValueError,TypeError):return None
     if not isinstance(data,dict):return None
-    if data.get('test') not in {'healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog', 'journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity', 'programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol', 'studioModelCorrectionRecreationAndPerformedWorkRemainCanonical', 'aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate', 'sessionNavigationNotificationActivityRecreationAndActualFinish',
+    if data.get('test') not in {'originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme', 'healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog', 'journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity', 'programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol', 'studioModelCorrectionRecreationAndPerformedWorkRemainCanonical', 'aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate', 'sessionNavigationNotificationActivityRecreationAndActualFinish',
             'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation', 'widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData',
             'weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity', 'copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical', 'copilotContextRecreationAndBothBackStepsRestoreReviewedSection', 'recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn', 'assembledExperienceCapturesForClaude', 'assembledExperienceCriticalCorrectionsForClaude'}:return None
     if not isinstance(data.get('phase'),str):return None

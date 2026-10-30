@@ -21,7 +21,7 @@ import androidx.core.view.WindowCompat
 internal fun AssistantConversationLayout(
     modifier: Modifier = Modifier,
     keyboardInsets: WindowInsets = WindowInsets.ime,
-    navigation: @Composable () -> Unit,
+    navigation: @Composable (Boolean) -> Unit,
     conversation: @Composable (Modifier, Boolean) -> Unit,
     composer: @Composable (Dp, Boolean) -> Unit,
 ) {
@@ -55,7 +55,7 @@ internal fun AssistantConversationLayout(
         val lineHeight = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
         val maxInputHeight = maxOf(56.dp, lineHeight + 32.dp, maxHeight * .35f)
         Column(Modifier.fillMaxSize()) {
-            if (!scrollingNavigation) navigation()
+            if (!scrollingNavigation) navigation(false)
             conversation(Modifier.weight(1f), scrollingNavigation)
             composer(maxInputHeight, scrollingNavigation)
         }
