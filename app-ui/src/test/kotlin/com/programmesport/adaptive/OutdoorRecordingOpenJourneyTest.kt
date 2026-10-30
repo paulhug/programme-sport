@@ -32,7 +32,7 @@ class OutdoorRecordingOpenJourneyTest {
         compose.awaitOrDump("journal chargé") { vm.state.value.loaded }
         val id = requireNotNull(runtime.state.value.metadata).id
         var request by mutableLongStateOf(1L)
-        compose.activity.setContent { MaterialTheme { RoutePlannerScreen(vm, vm.state.value, null, "Retour", {},
+        compose.activity.setContent { val state by vm.state.collectAsState(); MaterialTheme { RoutePlannerScreen(vm, state, null, "Retour", {},
             openRecordingId = id, openRecordingRequest = request) } }
         compose.awaitOrDump("sortie réelle ouverte") { compose.onAllNodesWithTag("outdoor-recording-panel").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("recording-phase").performScrollTo().assertTextContains("Activité terminée", substring = true)
@@ -67,7 +67,7 @@ class OutdoorRecordingOpenJourneyTest {
             id
         }
         val active = requireNotNull(runtime.state.value.metadata).id
-        compose.activity.setContent { MaterialTheme { RoutePlannerScreen(vm, vm.state.value, null, "Retour", {}, openRecordingId = old) } }
+        compose.activity.setContent { val state by vm.state.collectAsState(); MaterialTheme { RoutePlannerScreen(vm, state, null, "Retour", {}, openRecordingId = old) } }
         compose.awaitOrDump("ancienne notification refusée explicitement") { compose.onAllNodesWithTag("recording-open-error").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("recording-open-error").performScrollTo().assertTextContains("Une autre sortie est ouverte", substring = true)
         assertEquals(active, runtime.state.value.metadata!!.id)
@@ -86,7 +86,7 @@ class OutdoorRecordingOpenJourneyTest {
             runtime.finish()
         }
         val retained = runtime.state.value
-        compose.activity.setContent { MaterialTheme { RoutePlannerScreen(vm, vm.state.value, null, "Retour", {}, openRecordingId = "SYNTHETIC absent") } }
+        compose.activity.setContent { val state by vm.state.collectAsState(); MaterialTheme { RoutePlannerScreen(vm, state, null, "Retour", {}, openRecordingId = "SYNTHETIC absent") } }
         compose.awaitOrDump("identifiant indisponible refusé") { compose.onAllNodesWithTag("recording-open-error").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("recording-open-error").performScrollTo().assertTextContains("Cette sortie n'a pas pu être ouverte", substring = true)
         assertEquals(retained, runtime.state.value)

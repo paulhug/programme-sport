@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.MapTileResponse
@@ -26,10 +28,12 @@ class MapFundDiagnosticsTest {
         MapLoadCenter.expect();MapLoadCenter.noteStatus(403)
         MapLoadCenter.observe(TileObservation(TileProvider.OSM,200,403,6987,56,12))
         var switched=false
-        compose.setContent { MaterialTheme {
+        compose.setContent {
+            val state by MapLoadCenter.state.collectAsState()
+            MaterialTheme {
             androidx.compose.foundation.layout.Column {
-                MapLoadStatus(true,false,true,MapLoadCenter.state.value,TileProvider.OSM,{switched=true}) {}
-                MapFundInformation("OpenStreetMap",true,MapLoadCenter.state.value)
+                MapLoadStatus(true,false,true,state,TileProvider.OSM,{switched=true}) {}
+                MapFundInformation("OpenStreetMap",true,state)
             }
         } }
         compose.onNodeWithText("Le fond OpenStreetMap est refusé. Vous pouvez essayer le plan IGN.").assertExists()
