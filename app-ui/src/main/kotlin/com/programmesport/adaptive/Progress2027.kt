@@ -50,7 +50,7 @@ internal fun Progress2027(
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline(scene.facts.rangeFr)
-            Text(if (scene.facts.empty) "Votre histoire commence ici." else scene.facts.activitiesFr,
+            Text(if (scene.facts.empty) "Ton histoire commence ici." else scene.facts.activitiesFr,
                 style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             // Deux mesures qui passent à la ligne plutôt que de couper « 7 h 44 min » en deux.
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -81,7 +81,7 @@ internal fun Progress2027(
                 group.lines.forEach { LineView(it, openLine) }
             }
         }
-        if (scene.groups.none { it.titleFr == "Objectifs" }) ListRow("", "Choisir ce qui compte", "Un objectif donne une cible à vos repères", icon = SportIcons.Goals, onClick = newGoal)
+        if (scene.groups.none { it.titleFr == "Objectifs" }) ListRow("", "Choisir ce qui compte", "Un objectif donne une cible à tes repères", icon = SportIcons.Goals, onClick = newGoal)
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) { rhythm() }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Analyses détaillées")

@@ -82,7 +82,8 @@ class DigitalBodyJourneyTest {
         }
         compose.awaitOrDump("journal", 20_000) { vm().state.value.loaded }
         compose.onNodeWithTag("nav-health").performClick(); compose.waitForIdle()
-        await("digital-body"); await("body-summary")
+        // La scène est calculée quand son résumé, ou sa phrase d'absence quand les deux disent la même chose, est affiché.
+        await("digital-body"); compose.awaitOrDump("scène du corps", 30_000) { has("body-summary") || has("body-empty") }
     }
 
     private fun journey(prefix: String) {

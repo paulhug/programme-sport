@@ -450,14 +450,12 @@ private fun TodayHeader(header: Header, openWeekTitle: () -> Unit) {
         header.weekTitle?.let { title ->
             val box = Modifier.clip(RoundedCornerShape(8.dp)).combinedClickable(onClickLabel = "Voir la fiche du titre", onClick = openWeekTitle)
                 .testTag("today-week-title").padding(vertical = 2.dp)
-            val label = @Composable { Text("titre de la semaine", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 3.dp)) }
-            // En grand texte, la mention passe sous le titre : côte à côte, le titre se coupait au milieu des mots.
-            if (largeText()) Column(box, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // Le titre de la semaine est une citation : sa source est dite dessous, sinon la phrase se lit comme adressée
+            // à la personne (revue des états vides, 30/10). Toujours sur deux lignes : côte à côte, le titre se coupait.
+            Column(box, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title.textFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
-                label()
-            } else Row(box, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(title.textFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif), modifier = Modifier.weight(1f, fill = false))
-                label()
+                Text(listOf("titre de la semaine", title.attributionFr).filter { it.isNotBlank() }.joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

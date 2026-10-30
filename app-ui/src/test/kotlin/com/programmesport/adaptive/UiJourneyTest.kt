@@ -106,7 +106,7 @@ class UiJourneyTest {
         compose.openProductDestination("progress")
         compose.onNodeWithText("Lire le chemin parcouru. Choisir la suite.").assertExists()
         compose.awaitOrDump("Progrès 2027 calculé depuis le journal vide") {
-            compose.onAllNodesWithText("Votre histoire commence ici.").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Ton histoire commence ici.").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("min renseignées").assertDoesNotExist()
         screenshot("02-progression")

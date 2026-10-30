@@ -127,7 +127,7 @@ class Progress2027JourneyTest {
 
     @Test fun withoutDataTheStoryStartsHereWithoutZeros() {
         show(emptyList())
-        assertTrue(shown("Votre histoire commence ici."))
+        assertTrue(shown("Ton histoire commence ici."))
         assertTrue(shown("Aucune valeur comparable pour l'instant"))
         assertFalse("Aucun graphe sans valeur", compose.onAllNodesWithTag("progress-chart").fetchSemanticsNodes().isNotEmpty())
     }

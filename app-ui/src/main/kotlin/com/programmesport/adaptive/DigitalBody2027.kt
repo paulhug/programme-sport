@@ -77,6 +77,9 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     var compare by rememberSaveable { mutableStateOf(false) }
     val layer = BodyLayer.valueOf(layerName); val span = BodySpan.valueOf(spanName)
     val first = remember(world) { DigitalBody.firstDay(world) }
+    // Journal vide : aucune période à parcourir, aucune comparaison possible. Les commandes de temps se taisent ;
+    // deux gestes réels les remplacent (revue des états vides, 30/10).
+    val emptyJournal = first == null
     // Le voyage dans le temps : des périodes civiles réelles ; il ne choisit qu'une fenêtre pour le même moteur.
     var voyageUnitName by rememberSaveable { mutableStateOf<String?>(null) }
     var voyageKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -148,14 +151,25 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         }
                     } else CircularProgressIndicator(color = Amber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
                 }
+                if (emptyJournal) {
+                    Text("Ton corps s'allumera avec ta première séance enregistrée. Avant, rien n'est estimé.",
+                        style = MaterialTheme.typography.bodyMedium, color = Color.White, modifier = Modifier.testTag("body-first-time"))
+                    // Les deux gestes passent à la ligne : en défilement horizontal, le second était coupé à l'écran.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        OutlinedButton({ act(AskAction.OpenTests) }, Modifier.heightIn(min = 48.dp).testTag("body-first-test")) {
+                            Text("Faire un test de repère", color = Color.White) }
+                        TextButton({ act(AskAction.NotePain(null)) }, Modifier.heightIn(min = 48.dp).testTag("body-first-pain")) {
+                            Text("Signaler une douleur", color = Color.White) }
+                    }
+                }
                 // Le temps : la durée, puis on glisse vers le passé ; « maintenant » ramène au présent.
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (!emptyJournal) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     BodySpan.entries.forEach { s ->
                         FilterChip(s == span, { spanName = s.name; untilDay = null }, { Text(s.labelFr) }, Modifier.testTag("body-span-${s.name}"),
                             colors = FilterChipDefaults.filterChipColors(labelColor = Color.White.copy(alpha = .8f), selectedContainerColor = Color.White.copy(alpha = .18f), selectedLabelColor = Color.White))
                     }
                 }
-                if (voyage == null) {
+                if (voyage == null && !emptyJournal) {
                     val prev = window.previous(); val next = window.next(world.today)
                     val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
                     val before: @Composable () -> Unit = { TextButton({ prev?.let { untilDay = it.until.toString() } }, enabled = prev != null, modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-previous")) {
@@ -172,10 +186,10 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         after()
                     }
                 }
-                BodyVoyageControls(periods, voyageUnit, voyage, motion,
+                if (!emptyJournal) BodyVoyageControls(periods, voyageUnit, voyage, motion,
                     chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = u?.let { BodyVoyage.periods(world, it).lastOrNull()?.key } },
                     select = { voyageKey = it.key })
-                if (voyage == null && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (voyage == null && !emptyJournal && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Switch(compare, { compare = it }, Modifier.testTag("body-compare"))
                     Text("Comparer à la période d'avant", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .86f))
                 }
@@ -187,10 +201,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         }
         val s = scene?.first?.takeIf { it.layer == layer && it.window == window }
         if (s != null) {
-            Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body-summary"))
+            // Le résumé et la phrase d'absence peuvent être identiques : on ne dit pas deux fois la même chose.
+            if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body-summary"))
             s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("body-empty")) }
             s.readings.take(12).forEach { r -> RegionRow(r, layer, r.id == region) { openRegion(r.id) } }
-            TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") }
+            if (!emptyJournal) TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") }
             val shareText = voyage?.let { BodyVoyage.shareFr(it, s) }
             if (shareText != null) OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).testTag("body-share")) { Text("Montrer cette période") }
             if (sharing && shareText != null && scene?.second != null) BodyShareSheet(shareText, scene!!.second!!, voyage!!.labelFr) { sharing = false }
