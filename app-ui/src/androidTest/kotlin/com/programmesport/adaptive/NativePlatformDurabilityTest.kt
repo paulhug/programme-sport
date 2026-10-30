@@ -29,7 +29,9 @@ import org.junit.runner.RunWith
 class NativePlatformDurabilityTest {
     private val composeClock=androidx.compose.ui.test.junit4.createEmptyComposeRule()
     @get:Rule val mapLaunchClock=org.junit.rules.TestRule { base,description ->
-        if(description.methodName=="nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss")
+        if(description.methodName in setOf("nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss",
+            "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+            "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle"))
             composeClock.apply(base,description) else base
     }
     private lateinit var app: SportApplication
@@ -120,7 +122,7 @@ class NativePlatformDurabilityTest {
                 MapTileResponse(200,png,etag="SYNTHETIC",cacheControl="max-age=3600")
             })
         })
-        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val scenario=NativeMapScene(composeClock)
         val map=java.util.concurrent.atomic.AtomicReference<org.maplibre.android.maps.MapLibreMap>()
         var center by mutableStateOf(GeoPoint(45.0,6.0))
         var cameraRequest by mutableLongStateOf(0L)
@@ -133,7 +135,7 @@ class NativePlatformDurabilityTest {
         }
         fun await(condition:()->Boolean) {
             val end=android.os.SystemClock.elapsedRealtime()+120_000
-            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_RASTER_TIMEOUT"};Thread.sleep(100)}
+            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_RASTER_TIMEOUT"};composeClock.mainClock.advanceTimeByFrame();Thread.sleep(100)}
         }
         try {
             scenario.onActivity {activity->activity.setContent {MaterialTheme {
@@ -274,7 +276,7 @@ class NativePlatformDurabilityTest {
                 })
             }
         }
-        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val scenario=NativeMapScene(composeClock)
         val point=GeoPoint(45.0,6.0)
         val route=RunningRoute("native-position-fixture","SYNTHETIC",point,listOf(point,point.copy(lat=45.001)),100.0,null,null,
             mode=RunMode.TRAIL,computedAt=1,closed=false,waypoints=listOf(RouteWaypoint("synthetic-stop","SYNTHETIC stop",point)))
@@ -288,7 +290,7 @@ class NativePlatformDurabilityTest {
         }
         fun await(condition:()->Boolean) {
             val end=android.os.SystemClock.elapsedRealtime()+120_000
-            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_POSITION_TIMEOUT"};Thread.sleep(100)}
+            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_POSITION_TIMEOUT"};composeClock.mainClock.advanceTimeByFrame();Thread.sleep(100)}
         }
         var previousMarkerPrecision:String?=null
         fun at(p:GeoPoint):Boolean {

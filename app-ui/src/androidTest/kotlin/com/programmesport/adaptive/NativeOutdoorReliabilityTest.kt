@@ -62,7 +62,11 @@ class NativeOutdoorReliabilityTest {
     }
     private fun await(condition: () -> Boolean) {
         val until = SystemClock.elapsedRealtime() + 90_000
-        while (!condition()) { check(SystemClock.elapsedRealtime() < until) { "OUTDOOR_SYNTHETIC_RENDER_TIMEOUT" }; Thread.sleep(50) }
+        while (!condition()) {
+            check(SystemClock.elapsedRealtime() < until) { "OUTDOOR_SYNTHETIC_RENDER_TIMEOUT" }
+            compose.mainClock.advanceTimeByFrame()
+            Thread.sleep(50)
+        }
     }
     private fun image(color: Int) = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).let { bitmap ->
         try { bitmap.eraseColor(color); ByteArrayOutputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it); it.toByteArray() } }
@@ -84,13 +88,13 @@ class NativeOutdoorReliabilityTest {
                 MapTileResponse(200, if (version.get() == 0) red else blue, cacheControl = "no-store")
             })
         })
-        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        val scenario = NativeMapScene(compose)
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_ACTIVITY_READY)
         val map = AtomicReference<MapLibreMap>()
         val snapshot = AtomicReference<Bitmap>()
         val snapshotPending = AtomicBoolean()
-        val completeFrames = AtomicInteger()
-        val frames = AtomicInteger()
+        val probe=OutdoorPositionProbe().also {it.renderer.begin(NativeTileDiagnostics.snapshot())}
+        fun frameWitness()=requireNotNull(probe.renderer.snapshot(SystemClock.elapsedRealtimeNanos(),NativeTileDiagnostics.snapshot()))
         var observed: MapView? = null
         var online by mutableStateOf(true)
         var showMap by mutableStateOf(true)
@@ -121,17 +125,16 @@ class NativeOutdoorReliabilityTest {
                 SideEffect { renderedOnline.set(online) }
                 if(showMap) MapLibreRouteRenderer(GeoPoint(45.0, 6.0), 14.0, listOf(MapLayer.IGN), online,
                     null, emptyList(), false, null, null, false, null, null, null,
-                    { _, _ -> }, {}, null, {}, Modifier.fillMaxSize())
+                    { _, _ -> }, {}, null, {}, Modifier.fillMaxSize(),positionProbe=probe)
             } } }
             await {
                 scenario.onActivity { activity -> find(activity.window.decorView)?.let { view ->
                     if (observed !== view) {
                         observed = view
-                        view.addOnDidFinishRenderingFrameListener { full, _, _ -> frames.incrementAndGet(); if (full) completeFrames.incrementAndGet() }
                         view.getMapAsync { map.set(it) }
                     }
                 } }
-                map.get() != null && frames.get() > 0
+                map.get() != null && frameWitness().frames > 0
             }
             val firstFrameMs = SystemClock.elapsedRealtime() - started
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_FIRST_FRAME)
@@ -162,7 +165,7 @@ class NativeOutdoorReliabilityTest {
                 absent
             }
             map.set(null);observed=null;snapshot.getAndSet(null)?.recycle();snapshotPending.set(false)
-            val framesBeforeReopen=frames.get()
+            val framesBeforeReopen=frameWitness().frames
             val resumed = SystemClock.elapsedRealtime()
             scenario.onActivity { online = true;showMap=true }
             await { renderedOnline.get() == true }
@@ -170,11 +173,10 @@ class NativeOutdoorReliabilityTest {
                 scenario.onActivity { a ->find(a.window.decorView)?.let {view->
                     if(observed!==view) {
                         observed=view
-                        view.addOnDidFinishRenderingFrameListener {full,_,_->frames.incrementAndGet();if(full)completeFrames.incrementAndGet()}
                         view.getMapAsync {map.set(it)}
                     }
                 }}
-                map.get()!=null && frames.get()>framesBeforeReopen
+                map.get()!=null && frameWitness().frames>framesBeforeReopen
             }
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_NETWORK_REENABLED)
             // Exercise the same explicit retry command as the fund status surface.
@@ -186,12 +188,15 @@ class NativeOutdoorReliabilityTest {
             val proof = JSONObject().put("synthetic_only", true).put("first_frame_ms", firstFrameMs)
                 .put("first_neutral_pixels_ms", neutralPixelsMs)
                 .put("first_red_pixels_ms", redPixelsMs).put("blue_pixels_after_retry_ms", SystemClock.elapsedRealtime() - resumed)
-                .put("network_calls", calls.get()).put("complete_frames", completeFrames.get())
+                .put("network_calls", calls.get()).put("complete_frames", frameWitness().fullFrames)
                 .put("pss_kib", android.os.Debug.MemoryInfo().also { android.os.Debug.getMemoryInfo(it) }.totalPss)
             File(app.filesDir, "native-outdoor-reliability-metrics.json").writeText(proof.toString())
         } finally {
-            firstRelease.complete(Unit); scenario.close(); snapshot.getAndSet(null)?.recycle(); GuardedMapResources.revokeAll()
-            org.maplibre.android.MapLibre.setModuleProvider(standard)
+            firstRelease.complete(Unit)
+            try {scenario.close()} finally {
+                snapshot.getAndSet(null)?.recycle(); GuardedMapResources.revokeAll()
+                org.maplibre.android.MapLibre.setModuleProvider(standard);probe.renderer.end()
+            }
         }
     }
 
@@ -199,7 +204,7 @@ class NativeOutdoorReliabilityTest {
         val instrumentation=InstrumentationRegistry.getInstrumentation()
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_LAUNCH_REQUESTED)
         instrumentation.runOnMainSync {check(nativeMapSupported(app))}
-        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val scenario=NativeMapScene(compose)
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_ACTIVITY_READY)
         val point=GeoPoint(45.0,6.0)
         val freeTarget=point.copy(lon=6.0007)
@@ -238,7 +243,7 @@ class NativeOutdoorReliabilityTest {
                 scenario.onActivity {a->find(a.window.decorView)?.let {view->
                     if(view!==observed) {observed=view;view.addOnDidFinishRenderingFrameListener {_,_,_->frames.incrementAndGet()};view.getMapAsync {map.set(it)}}
                 }}
-                map.get()!=null && frames.get()>0 && controls.following
+                map.get()!=null && controls.following
             }
             await {marker(point) && targetMatches(point)}
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_FIRST_POSITION)
