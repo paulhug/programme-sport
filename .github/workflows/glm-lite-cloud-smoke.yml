@@ -1,0 +1,68 @@
+name: GLM Coding Lite - verification cloud (lecture seule)
+
+on:
+  push:
+    branches:
+      - setup/glm-lite-cloud-smoke-20261030
+    paths:
+      - .github/workflows/glm-lite-cloud-smoke.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glm-lite-cloud-smoke-once
+  cancel-in-progress: false
+
+jobs:
+  verify-coding-plan:
+    if: github.repository == 'paulhug/programme-sport'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Check that the dedicated repository secret exists
+        shell: bash
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+        run: |
+          if [ -z "$ZHIPU_API_KEY" ]; then
+            echo 'Missing ZHIPU_API_KEY repository secret (value is not displayed).' >&2
+            exit 1
+          fi
+          echo 'Dedicated Coding Plan secret is present; value never printed.'
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install OpenCode CLI
+        run: npm install --global @opencode/cli
+
+      - name: Deny all agent shell and file changes in this probe
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/opencode"
+          cat > "$HOME/.config/opencode/opencode.jsonc" <<'JSON'
+          {
+            "$schema": "https://opencode.ai/config.json",
+            "permissions": [
+              {"action": "shell", "resource": "*", "effect": "deny"},
+              {"action": "edit", "resource": "*", "effect": "deny"},
+              {"action": "external_directory", "resource": "*", "effect": "deny"}
+            ]
+          }
+          JSON
+
+      - name: Read-only GLM-5.3 authentication probe (no repository checkout)
+        shell: bash
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          OPENCODE_DISABLE_FREE_MODELS: '1'
+        run: |
+          set -euo pipefail
+          opencode run --standalone --model zai-coding-plan/glm-5.3 \
+            'Test de connexion uniquement. Sans utiliser d outil ni lire de fichier, reponds exactement : GLM_CLOUD_OK' \
+            | tee "$RUNNER_TEMP/glm-coding-plan-probe.txt"
+          grep -Fq 'GLM_CLOUD_OK' "$RUNNER_TEMP/glm-coding-plan-probe.txt"
+          echo 'GLM Coding Lite cloud connection verified. No GitHub code was checked out or modified.'
