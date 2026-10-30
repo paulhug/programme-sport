@@ -341,4 +341,19 @@ class CandidateCapacityReaderTest {
             assertNull(state.value)
         }
     }
+
+    @Test fun recordBudgetIncludesNestedSeriesAndSourceRecords() {
+        val set = SetResult("s", "step", "pullup", Block.MAIN, 1, f.now - f.day, Load(LoadKind.BODYWEIGHT), reps = 8)
+        val journal = f.journal(activities = listOf(f.activity(sets = listOf(set, set.copy(id = "s2")))))
+        val report = f.read(journal, context = f.context().copy(window = f.context().window.copy(maxRecords = 2)))
+        assertTrue("RECORD_BOUND_EXCEEDED" in report.limits)
+        assertTrue(report.states.single().evidence.isEmpty())
+    }
+
+    @Test fun injectedZoneAlsoAppliesToReusedP8Restrictions() {
+        val pain = Pain("p", "hanche", "gauche", 3, f.now - f.day, "declared", emptySet())
+        val report = f.read(f.journal(pain = listOf(pain)), context = f.context().copy(zone = ZoneId.of("Pacific/Auckland")))
+        assertEquals("Pacific/Auckland", report.zoneId)
+        assertEquals("Pacific/Auckland", report.restrictions.single().zoneId)
+    }
 }

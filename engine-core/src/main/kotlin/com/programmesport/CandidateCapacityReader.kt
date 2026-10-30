@@ -24,11 +24,13 @@ object CandidateCapacityReader {
         val window = context.window
         val limits = mutableListOf("CANDIDATE_NOT_INTEGRATED", "C2_CLOSED", "C4_DEFERRED", "NO_PRESCRIPTION", "NO_FITNESS_SCORE")
         val count = journal.input.activities.size.toLong() + journal.tests.size + journal.observations.size +
-            journal.entries.size + journal.input.pain.size
+            journal.entries.size + journal.input.pain.size + journal.input.activities.sumOf {
+                it.sets.size.toLong() + it.sources.size + it.fieldSources.size
+            }
         val bounded = count <= window.maxRecords
         if (!bounded) limits += "RECORD_BOUND_EXCEEDED"
         fun admitted(at: Long) = at >= window.fromInclusive && at < window.untilExclusive && at <= now
-        val deleted = journal.entries.groupBy { it.entity }.values.mapNotNull { rows ->
+        val deleted = if (!bounded) emptySet() else journal.entries.groupBy { it.entity }.values.mapNotNull { rows ->
             rows.maxWithOrNull(compareBy<Entry>({ it.recorded }, { it.id }))?.takeIf { it.deleted }?.entity
         }.toSet()
         fun excluded(kind: String, id: String) = id in deleted || "$kind:$id" in deleted ||
@@ -49,6 +51,7 @@ object CandidateCapacityReader {
         }) { it.id }
         val filtered = journal.copy(
             input = journal.input.copy(activities = activities,
+                settings = journal.input.settings.copy(timeZoneId = context.zone.id),
                 pain = if (!bounded) emptyList() else journal.input.pain.filter { it.at <= now && !excluded("pain", it.id) }),
             tests = tests, observations = observations, engagements = emptyList(),
             entries = if (bounded) journal.entries else emptyList(),
