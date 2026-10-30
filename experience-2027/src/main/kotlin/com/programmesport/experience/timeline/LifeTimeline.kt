@@ -137,7 +137,11 @@ data class Bucket(
     fun contains(d: LocalDate) = !d.isBefore(start) && d.isBefore(end)
 }
 
-data class TimelineSummary(val sinceFr: String?, val factCount: Int, val lanes: List<Lane>, val yearsFr: String?, val headlineFr: String)
+data class TimelineSummary(val sinceFr: String?, val factCount: Int, val lanes: List<Lane>, val yearsFr: String?, val headlineFr: String,
+    /** D-10 : premier jour de santé connu, quand il précède le journal sportif ; null sinon. */
+    val healthSinceFr: String? = null,
+    /** D-10 : la phrase de légende « avant le …, seules tes mesures de santé sont connues » ; null sinon. */
+    val beforeSportFr: String? = null)
 
 data class LifeTimelineScene(
     val scale: TimeScale,
@@ -150,8 +154,16 @@ data class LifeTimelineScene(
     /** Plus grande hauteur (secondes) parmi les seaux, faits et intentions confondus ; ≥ 1. */
     val peakSeconds: Long,
     val projections: List<TimelineProjection>,
+    /** Premier fait sportif du journal ; null si le journal est vide. */
+    val sportSince: LocalDate? = null,
+    /** D-10 : origine Santé retenue (elle précède le journal sportif) ; null sinon. */
+    val healthOrigin: LocalDate? = null,
 ) {
     fun bucketOf(d: LocalDate): Int = buckets.indexOfFirst { it.contains(d) }
+
+    /** Un seau passé, entièrement avant le journal sportif, qui n'existe que par l'archive Santé. */
+    fun beforeSportJournal(b: Bucket): Boolean =
+        healthOrigin != null && b.temporal == Temporal.PAST && (sportSince == null || !b.end.isAfter(sportSince))
 }
 
 data class TimelineInput(
@@ -169,6 +181,11 @@ data class TimelineInput(
     val testNameFr: (String) -> String = { it },
     val projections: List<TimelineProjection> = emptyList(),
     val commitments: PlanningInput2027? = null,
+    /**
+     * D-10 : plus ancien jour d'une mesure de santé de l'archive locale, lu seulement avec l'accès Santé accordé ; null sinon.
+     * Il étend l'étendue navigable du Fil. Il ne crée aucun fait, aucune colonne, aucune activité.
+     */
+    val healthOrigin: LocalDate? = null,
 )
 
 /**
@@ -220,6 +237,7 @@ object LifeTimeline {
 
     const val FOG_FR = "Au-delà des propositions du planning, seuls tes engagements déclarés et tes échéances sont connus."
     const val EMPTY_FR = "Rien d'enregistré sur cette période."
+    const val BEFORE_SPORT_FR = "Aucune activité sportive enregistrée : seules tes mesures de santé couvrent cette période."
     const val UNKNOWN_DURATION_FR = "durée non renseignée"
     private val FR = Locale.FRENCH
     private val DAY_FR = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", FR)
@@ -311,7 +329,10 @@ object LifeTimeline {
         // Fenêtre : du premier fait (ou un court passé quand le journal est vide) jusqu'à l'horizon,
         // prolongée jusqu'à la dernière échéance (bornée à 3 ans pour ne pas dessiner un désert).
         val minPast = when (scale) { TimeScale.DAYS -> 13L; TimeScale.WEEKS -> 7L * 7; TimeScale.MONTHS -> 150L; TimeScale.YEARS -> 330L }
-        val from = minOf(firstFact ?: today, today.minusDays(minPast))
+        val firstSport = events.filter { it.nature == Nature.DONE }.minOfOrNull { it.day }
+        // D-10 : l'archive Santé n'étend le Fil que si elle précède le journal sportif, et jamais au-delà d'aujourd'hui.
+        val healthOrigin = input.healthOrigin?.takeIf { !it.isAfter(today) && (firstSport == null || it.isBefore(firstSport)) }
+        val from = listOfNotNull(firstFact, healthOrigin, today.minusDays(minPast), today).min()
         val minFuture = when (scale) { TimeScale.DAYS -> horizonDays + 6; TimeScale.WEEKS -> 6L * 7; TimeScale.MONTHS -> 120L; TimeScale.YEARS -> 330L }
         val to = maxOf(today.plusDays(minFuture), minOf(lastDeadline ?: today, today.plusYears(3)))
         val starts = generateSequence(floor(from, scale)) { next(it, scale) }.takeWhile { !it.isAfter(to) }.toList()
@@ -345,21 +366,28 @@ object LifeTimeline {
         val now = buckets.indexOfFirst { it.temporal == Temporal.NOW }
         val lanes = Lane.entries.filter { l -> buckets.any { l in it.doneCount || l in it.intendedSeconds } }
         val peak = buckets.maxOfOrNull { maxOf(it.doneTotalSeconds, it.intendedTotalSeconds) }?.coerceAtLeast(1) ?: 1
-        return LifeTimelineScene(scale, buckets, now, horizon, summary(events, today), lanes, peak, input.projections)
+        return LifeTimelineScene(scale, buckets, now, horizon, summary(events, today, healthOrigin), lanes, peak, input.projections, firstSport, healthOrigin)
     }
 
-    fun summary(events: List<TimelineEvent>, today: LocalDate): TimelineSummary {
+    fun summary(events: List<TimelineEvent>, today: LocalDate, healthOrigin: LocalDate? = null): TimelineSummary {
         val facts = events.filter { it.nature == Nature.DONE }
-        if (facts.isEmpty()) return TimelineSummary(null, 0, emptyList(), null,
+        val health = healthOrigin?.takeIf { h -> !h.isAfter(today) && facts.none { !it.day.isAfter(h) } }
+        val healthSince = health?.let(SINCE_FR::format)
+        if (facts.isEmpty()) return if (health == null) TimelineSummary(null, 0, emptyList(), null,
             "Ton fil commence aujourd'hui. Chaque séance enregistrée s'y posera, et ton planning dessine déjà la suite.")
+        else TimelineSummary(null, 0, emptyList(), null,
+            "Ton journal sportif commence aujourd'hui · ta santé remonte au $healthSince. Chaque séance enregistrée s'y posera.",
+            healthSince, "Avant aujourd'hui, seules tes mesures de santé sont connues : aucune activité n'en est déduite.")
         val first = facts.minOf { it.day }
         val lanes = facts.mapNotNull { it.lane }.distinct().sortedBy { it.ordinal }
         val years = ChronoUnit.YEARS.between(first, today)
         val yearsFr = if (years >= 1) "$years an" + (if (years > 1) "s" else "") + " de pratique" else null
         val n = facts.size
+        val origin = health?.let { "Ton fil commence en ${it.year} · ton journal sportif le " } ?: "Depuis le "
         return TimelineSummary(SINCE_FR.format(first), n, lanes, yearsFr,
-            "Depuis le ${SINCE_FR.format(first)} · $n activité" + (if (n > 1) "s" else "") + " · " +
-                lanes.size + " famille" + (if (lanes.size > 1) "s" else ""))
+            "$origin${SINCE_FR.format(first)} · $n activité" + (if (n > 1) "s" else "") + " · " +
+                lanes.size + " famille" + (if (lanes.size > 1) "s" else ""),
+            healthSince, health?.let { "Avant le ${SINCE_FR.format(first)}, seules tes mesures de santé sont connues : aucune activité n'en est déduite." })
     }
 
     /** Le résumé chiffré d'un seau, en mots. Les durées inconnues sont dites, jamais additionnées. */
@@ -380,6 +408,10 @@ object LifeTimeline {
         Temporal.NOW -> "Rien d'enregistré pour l'instant sur cette période."
         Temporal.PAST -> EMPTY_FR
     }
+
+    /** D-10 : un seau passé antérieur au journal sportif dit qu'il n'existe que par la Santé, jamais « rien d'enregistré ». */
+    fun emptyLensFr(b: Bucket, scene: LifeTimelineScene): String =
+        if (scene.beforeSportJournal(b)) BEFORE_SPORT_FR else emptyLensFr(b)
 
     /** La phrase TalkBack d'un seau : période, nature, chiffres. */
     fun describeFr(b: Bucket): String {

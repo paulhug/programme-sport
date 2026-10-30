@@ -115,7 +115,9 @@ internal fun LifeThread2027(
     var now by remember { mutableLongStateOf(nowMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
     val zoneId = state.settings.timeZoneId ?: ZoneId.systemDefault().id
-    val data = computed(state.entries, sport?.revision, now / 60_000, zoneId) {
+    // D-10 : avec l'accès Santé, l'archive seule étend le Fil (date d'index uniquement, aucune activité déduite).
+    val healthOrigin = rememberTimelineHealthOrigin(state.settings.assistantHealthAccess, ZoneId.of(zoneId))
+    val data = computed(state.entries, sport?.revision, now / 60_000, zoneId, healthOrigin) {
         if (sport == null || actionVisibleHeads(sport!!.entries) != actionVisibleHeads(state.entries)) return@computed null
         val zone = ZoneId.of(zoneId)
         val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(vm.pack, s, now, zoneId) }.getOrNull() }
@@ -123,7 +125,8 @@ internal fun LifeThread2027(
         val live = state.live
         val commitments=sport?.let { s -> runCatching { SportPlanningBinding.commitments(vm.pack,s,now,zoneId) }.getOrNull() }
         val input = TimelineInput(state.activities, state.tests, state.pain, state.goals, planning?.first,
-            live?.let { it.id to it.started }, live?.plan?.name, now, zone, { names[it] ?: it }, commitments=commitments)
+            live?.let { it.id to it.started }, live?.plan?.name, now, zone, { names[it] ?: it }, commitments=commitments,
+            healthOrigin = healthOrigin)
         val events = LifeTimeline.events(input)
         val plans = planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }.toMap()
         LifeThreadData(TimeScale.entries.associateWith { LifeTimeline.scene(input, it, events) }, plans, planning != null,
@@ -176,7 +179,7 @@ internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: 
         Lens(scene, scene.buckets[focusIndex], data.planningReadable, open, data.conditions)
         healthBand?.invoke(scene.buckets[focusIndex])
         Futures(scene, data.conditions, data.arms,simulationContent)
-        Legend()
+        Legend(scene.summary)
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -403,7 +406,7 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
                 }
             }
             if (b.doneSeconds.isNotEmpty()) LaneBar(scene, b)
-            if (b.isEmpty) Text(LifeTimeline.emptyLensFr(b), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-lens-empty"))
+            if (b.isEmpty) Text(LifeTimeline.emptyLensFr(b, scene), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-lens-empty"))
             if (!planningReadable && b.temporal != Temporal.PAST)
                 Text("Une partie du planning n'a pas pu être lue : aucun créneau inconnu n'est inventé, tes données sont intactes.", style = MaterialTheme.typography.bodySmall)
             val shown = b.events.sortedWith(compareBy<TimelineEvent> { !it.nature.isFact }.thenByDescending { it.at }).take(30)
@@ -530,8 +533,12 @@ private fun StateSwatch(filled: Boolean, dashed: Boolean) {
 }
 
 @Composable
-private fun Legend() {
+private fun Legend(summary: TimelineSummary? = null) {
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        summary?.beforeSportFr?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("timeline-legend-before-sport"))
+        }
         Text("Plein : un fait du journal. Contour plein : un engagement prévu. Contour pointillé : une séance proposée par le Coach. Perle blanche : une activité sans durée connue, jamais comptée zéro. Losange or : un test. Point braise : une douleur déclarée. Drapeau : une échéance.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("La bande Santé lit les mesures reçues sur la période visée, avec ton autorisation et leurs sources séparées. Un jour sans mesure reste inconnu.",

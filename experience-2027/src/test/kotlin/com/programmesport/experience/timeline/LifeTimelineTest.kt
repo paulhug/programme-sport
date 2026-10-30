@@ -36,6 +36,50 @@ class LifeTimelineTest {
         assertTrue(scene.buckets.all { it.doneTotalSeconds == 0L })
     }
 
+    // D-10 : une archive Santé seule étend le Fil, sans créer un seul fait sportif.
+    @Test fun aHealthArchiveAloneExtendsTheThreadWithoutInventingAnyActivity() {
+        val origin = LocalDate.of(2019, 3, 4)
+        val input = TimelineInput(emptyList(), planning = PlanningFixture.input, nowAt = now, zone = zone, healthOrigin = origin)
+        val scene = LifeTimeline.scene(input, TimeScale.MONTHS)
+        assertFalse(scene.buckets.first().start.isAfter(origin))
+        assertEquals(origin, scene.healthOrigin)
+        assertNull(scene.sportSince)
+        assertEquals(0, scene.summary.factCount)
+        assertNull(scene.summary.yearsFr)
+        assertTrue(scene.summary.headlineFr, scene.summary.headlineFr.startsWith("Ton journal sportif commence aujourd'hui · ta santé remonte au 4 mars 2019"))
+        assertNotNull(scene.summary.beforeSportFr)
+        assertTrue(scene.buckets.flatMap { it.events }.none { it.nature.isFact })
+        val old = scene.buckets.first { it.temporal == Temporal.PAST && it.isEmpty }
+        assertTrue(scene.beforeSportJournal(old))
+        assertEquals(LifeTimeline.BEFORE_SPORT_FR, LifeTimeline.emptyLensFr(old, scene))
+    }
+
+    @Test fun anOlderHealthArchiveGivesTheThreadTwoOriginsButYearsOfPracticeStaySporting() {
+        val first = at("2024-05-12T08:00")
+        val input = TimelineInput(listOf(act("a", "run", first), act("b", "run", at("2026-10-18T08:00"))),
+            nowAt = now, zone = zone, healthOrigin = LocalDate.of(2019, 1, 7))
+        val scene = LifeTimeline.scene(input, TimeScale.MONTHS)
+        assertTrue(scene.summary.headlineFr, scene.summary.headlineFr.startsWith("Ton fil commence en 2019 · ton journal sportif le 12 mai 2024"))
+        assertEquals("2 ans de pratique", scene.summary.yearsFr)
+        assertTrue(scene.summary.beforeSportFr!!.startsWith("Avant le 12 mai 2024"))
+        assertEquals(LocalDate.of(2024, 5, 12), scene.sportSince)
+        // Un mois vide après le premier fait sportif reste « rien d'enregistré », pas « seulement la santé ».
+        val after = scene.buckets.first { it.temporal == Temporal.PAST && it.isEmpty && it.start.isAfter(LocalDate.of(2024, 6, 1)) }
+        assertFalse(scene.beforeSportJournal(after))
+        assertEquals(LifeTimeline.EMPTY_FR, LifeTimeline.emptyLensFr(after, scene))
+    }
+
+    @Test fun aHealthArchiveThatDoesNotPrecedeTheSportJournalOrLiesInTheFutureChangesNothing() {
+        val activities = listOf(act("a", "run", at("2024-05-12T08:00")))
+        val plain = LifeTimeline.scene(TimelineInput(activities, nowAt = now, zone = zone), TimeScale.MONTHS)
+        listOf(LocalDate.of(2025, 2, 1), LocalDate.of(2024, 5, 12), LocalDate.of(2027, 1, 1)).forEach { origin ->
+            val scene = LifeTimeline.scene(TimelineInput(activities, nowAt = now, zone = zone, healthOrigin = origin), TimeScale.MONTHS)
+            assertNull(scene.healthOrigin)
+            assertEquals(plain.buckets.first().start, scene.buckets.first().start)
+            assertEquals(plain.summary, scene.summary)
+        }
+    }
+
     @Test fun beyondThePlanningHorizonOnlyDeadlinesRemainInTheFog() {
         val goal = Goal("g", "10 km en 50 min", null, "time", 3000.0, "s", 1.0, at("2027-04-12T09:00"), GoalStatus.ACTIVE, now, now)
         val input = TimelineInput(emptyList(), goals = listOf(goal), planning = PlanningFixture.input, nowAt = now, zone = zone)

@@ -90,6 +90,8 @@ Règles : **un seul Coach**, des données canoniques, une logique sportive déte
 
 ### D-10 — Le Fil et l'archive Santé
 
+*Implémenté par Claude le 30/10 (relais CW-UX27-016) ; retiré du périmètre de GLM.*
+
 **Oui : une archive Santé seule étend la navigation du Fil**, si l'accès Santé est accordé. Sans consentement, aucune extension.
 - L'étendue navigable commence au **premier fait connu, sportif ou de santé**.
 - **Avant le premier fait sportif**, la rivière reste **vide et calme** : une ligne de base, aucune colonne inventée. La **bande Santé** sous la rivière porte les données réellement reçues (jours couverts par famille, sommeil et fréquence cardiaque agrégés quand CW-UX27-005 les fournit).

@@ -63,6 +63,36 @@ internal suspend fun readTimelineHealth(data:HealthDataStore,through:LocalDate,z
     TimelineHealthRead(from,through,scenes,if(scenes.isEmpty()) "Aucune mesure reçue sur cette période." else if(unattributedIntervals) "Lecture locale · intervalles reçus sans valeur quotidienne déductible · sources séparées" else "Lecture locale · sources séparées")
 }
 
+/**
+ * D-10 : premier jour de mesure de l'archive Santé locale, pour étendre l'étendue du Fil. Lecture d'index seule
+ * ([HealthDataStore.bounds] : dates source, aucun contenu décodé), uniquement avec l'accès Santé accordé ; un consentement
+ * retiré efface immédiatement la valeur. Aucune donnée n'est déduite de cette date.
+ */
+@Composable
+internal fun rememberTimelineHealthOrigin(allowed:Boolean,zone:ZoneId):LocalDate? {
+    val context=LocalContext.current
+    val origin by produceState<LocalDate?>(null,allowed,zone.id) {
+        value=null
+        if(!allowed)return@produceState
+        try {
+            withContext(Dispatchers.IO) { HealthDataFiles.openExisting(context) }
+            HealthDataFiles.archives.collectLatest { data ->
+                value=null
+                if(data!=null) data.changes.collectLatest { generation ->
+                    val first=withContext(Dispatchers.IO) { data.bounds() }?.first?.atZone(zone)?.toLocalDate()
+                    ensureActive()
+                    if(data.changes.value==generation)value=first
+                }
+            }
+        } catch(c:CancellationException) { throw c }
+        catch(t:Throwable) {
+            if(com.programmesport.ScreenFailures.fatal(t))throw t
+            value=null
+        }
+    }
+    return origin.takeIf { allowed }
+}
+
 @Composable
 internal fun TimelineHealthBand(allowed:Boolean,through:LocalDate,zone:ZoneId,revision:Any?,now:Instant,from:LocalDate=through.minusDays(6)) {
     val context=LocalContext.current
