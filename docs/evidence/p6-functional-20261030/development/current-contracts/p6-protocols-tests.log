@@ -1,0 +1,117 @@
+test_cli_exit_zero (__main__.Cli.test_cli_exit_zero) ... ok
+test_a1_e_unquoted_number (__main__.DefautsABC.test_a1_e_unquoted_number) ... ok
+test_a2_e_quantity_source_mismatch (__main__.DefautsABC.test_a2_e_quantity_source_mismatch) ... ok
+test_a2b_e_anchor_source (__main__.DefautsABC.test_a2b_e_anchor_source) ... ok
+test_a3_e_anchor_other_quantity (__main__.DefautsABC.test_a3_e_anchor_other_quantity) ... ok
+test_a3b_e_quantity_other_family (__main__.DefautsABC.test_a3b_e_quantity_other_family) ... ok
+test_a4_e_unquoted_number (__main__.DefautsABC.test_a4_e_unquoted_number) ... ok
+test_a5_positif (__main__.DefautsABC.test_a5_positif) ... ok
+test_b1_e_gap_promotion_without_proof_e_gap_resolved_needs_arbitration (__main__.DefautsABC.test_b1_e_gap_promotion_without_proof_e_gap_resolved_needs_arbitration) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B1-a8visvab/doc/GAP-MATRIX.md' mode='r' encoding='utf-8'>
+  md = open(p, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B1-a8visvab/doc/GAP-MATRIX.md' mode='w' encoding='utf-8'>
+  open(p, 'w', encoding='utf-8').write(md)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b2_e_gap_promotion_without_proof_e_gap_baseline_altered (__main__.DefautsABC.test_b2_e_gap_promotion_without_proof_e_gap_baseline_altered) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B2-hkplakf1/doc/GAP-MATRIX.md' mode='r' encoding='utf-8'>
+  md = open(p, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B2-hkplakf1/doc/GAP-MATRIX.md' mode='w' encoding='utf-8'>
+  open(p, 'w', encoding='utf-8').write(md)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b3_e_gap_promotion_without_proof (__main__.DefautsABC.test_b3_e_gap_promotion_without_proof) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B3-o3m7eh9b/doc/GAP-MATRIX.md' mode='r' encoding='utf-8'>
+  md = open(p, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B3-o3m7eh9b/doc/GAP-MATRIX.md' mode='w' encoding='utf-8'>
+  open(p, 'w', encoding='utf-8').write(md)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b4_e_gap_proof_not_new (__main__.DefautsABC.test_b4_e_gap_proof_not_new) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B4-a6yxipb7/doc/GAP-MATRIX.md' mode='r' encoding='utf-8'>
+  md = open(p, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B4-a6yxipb7/doc/GAP-MATRIX.md' mode='w' encoding='utf-8'>
+  open(p, 'w', encoding='utf-8').write(md)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b5_e_gap_proof_off_question (__main__.DefautsABC.test_b5_e_gap_proof_off_question) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B5-mrm21dak/doc/GAP-MATRIX.md' mode='r' encoding='utf-8'>
+  md = open(p, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B5-mrm21dak/doc/GAP-MATRIX.md' mode='w' encoding='utf-8'>
+  open(p, 'w', encoding='utf-8').write(md)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b6_e_gap_question_mismatch (__main__.DefautsABC.test_b6_e_gap_question_mismatch) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:75: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B6-cti09a4t/ev/abstracts/99999999.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(ev, 'abstracts/99999999.txt'), 'w', encoding='utf-8').write(SYNTH_TEXT)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B6-cti09a4t/doc/GAP-MATRIX.md' mode='r' encoding='utf-8'>
+  md = open(p, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B6-cti09a4t/doc/GAP-MATRIX.md' mode='w' encoding='utf-8'>
+  open(p, 'w', encoding='utf-8').write(md)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b7_e_gap_resolved_needs_arbitration (__main__.DefautsABC.test_b7_e_gap_resolved_needs_arbitration) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:75: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B7-xye6p0wm/ev/abstracts/99999999.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(ev, 'abstracts/99999999.txt'), 'w', encoding='utf-8').write(SYNTH_TEXT)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B7-xye6p0wm/doc/GAP-MATRIX.md' mode='r' encoding='utf-8'>
+  md = open(p, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B7-xye6p0wm/doc/GAP-MATRIX.md' mode='w' encoding='utf-8'>
+  open(p, 'w', encoding='utf-8').write(md)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_b8_positif (__main__.DefautsABC.test_b8_positif) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:75: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B8-p9ebknhj/ev/abstracts/99999999.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(ev, 'abstracts/99999999.txt'), 'w', encoding='utf-8').write(SYNTH_TEXT)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:43: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B8-p9ebknhj/doc/GAP-MATRIX.md' mode='r' encoding='utf-8'>
+  md = open(p, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-B8-p9ebknhj/doc/GAP-MATRIX.md' mode='w' encoding='utf-8'>
+  open(p, 'w', encoding='utf-8').write(md)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_e_sha_mismatch (__main__.DefautsABC.test_c1_e_sha_mismatch) ... ok
+test_c2_e_sha_listed_missing (__main__.DefautsABC.test_c2_e_sha_listed_missing) ... ok
+test_c3_e_sha_unlisted (__main__.DefautsABC.test_c3_e_sha_unlisted) ... /workspace/programme-sport/tools/assistant-bench/corpus/chemin-c5-protocoles/defauts.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/c5def-C3-ybdg0tzc/ev/abstracts/00000000.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(ev, 'abstracts/00000000.txt'), 'w').write('fichier non listé\n')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c4_e_repro_reliability_other_quantity (__main__.DefautsABC.test_c4_e_repro_reliability_other_quantity) ... ok
+test_c5_e_repro_reliability_other_quantity (__main__.DefautsABC.test_c5_e_repro_reliability_other_quantity) ... ok
+test_c6_e_repro_no_reliability_quote (__main__.DefautsABC.test_c6_e_repro_no_reliability_quote) ... ok
+test_c7_positif (__main__.DefautsABC.test_c7_positif) ... ok
+test_00_e_status (__main__.Mutations.test_00_e_status) ... ok
+test_01_e_no_source (__main__.Mutations.test_01_e_no_source) ... ok
+test_02_e_source_unknown (__main__.Mutations.test_02_e_source_unknown) ... ok
+test_03_e_date (__main__.Mutations.test_03_e_date) ... ok
+test_04_e_numeric_field (__main__.Mutations.test_04_e_numeric_field) ... ok
+test_05_e_forbidden_key (__main__.Mutations.test_05_e_forbidden_key) ... ok
+test_06_e_unquoted_number (__main__.Mutations.test_06_e_unquoted_number) ... ok
+test_07_e_quote_not_in_evidence (__main__.Mutations.test_07_e_quote_not_in_evidence) ... ok
+test_08_e_quote_locator (__main__.Mutations.test_08_e_quote_locator) ... ok
+test_09_e_medical_term (__main__.Mutations.test_09_e_medical_term) ... ok
+test_10_e_not_proposal (__main__.Mutations.test_10_e_not_proposal) ... ok
+test_11_e_wired_flag (__main__.Mutations.test_11_e_wired_flag) ... ok
+test_12_e_facet_not_in_c0 (__main__.Mutations.test_12_e_facet_not_in_c0) ... ok
+test_13_e_cl05_facet (__main__.Mutations.test_13_e_cl05_facet) ... ok
+test_14_e_repro_no_reliability_quote (__main__.Mutations.test_14_e_repro_no_reliability_quote) ... ok
+test_15_e_gap_resolved_pending (__main__.Mutations.test_15_e_gap_resolved_pending) ... ok
+test_16_e_concl_inflated (__main__.Mutations.test_16_e_concl_inflated) ... ok
+test_cli_reference (__main__.Preuves.test_cli_reference) ... ok
+test_comptes (__main__.Preuves.test_comptes) ... ok
+test_integrite_reelle (__main__.Preuves.test_integrite_reelle) ... ok
+test_lacunes_non_resolues (__main__.Preuves.test_lacunes_non_resolues) ... ok
+test_lsct_hrr60_conserve (__main__.Preuves.test_lsct_hrr60_conserve) ... ok
+test_rapport_a_jour (__main__.Preuves.test_rapport_a_jour) ... ok
+test_references_reelles (__main__.Preuves.test_references_reelles) ... ok
+test_unites_distinctes (__main__.Preuves.test_unites_distinctes) ... ok
+test_all_rows_covered (__main__.RealData.test_all_rows_covered) ... ok
+test_matrix_236_not_wired (__main__.RealData.test_matrix_236_not_wired) ... ok
+test_no_resolved_gap (__main__.RealData.test_no_resolved_gap) ... ok
+test_real_data_valid (__main__.RealData.test_real_data_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 52 tests in 10.017s
+
+OK

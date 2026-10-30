@@ -1,0 +1,51 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :engine-core:processTestResources UP-TO-DATE
+
+> Task :engine-core:compileTestKotlin
+e: file:///workspace/programme-sport/engine-core/src/test/kotlin/com/programmesport/TrajectoryAdoptionMoveFreshnessTest.kt:10:79 Unresolved reference 'MOVE'.
+
+> Task :engine-core:compileTestKotlin FAILED
+
+[Incubating] Problems report is available at: file:///workspace/programme-sport/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':engine-core:compileTestKotlin' (registered by plugin 'org.jetbrains.kotlin.jvm').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
+       Kotlin compiler error
+         Unresolved reference 'MOVE'.
+         Location: /workspace/programme-sport/engine-core/src/test/kotlin/com/programmesport/TrajectoryAdoptionMoveFreshnessTest.kt line 10
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 29s
+9 actionable tasks: 1 executed, 8 up-to-date

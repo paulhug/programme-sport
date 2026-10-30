@@ -1,0 +1,18 @@
+....F............................................................................
+======================================================================
+FAIL: test_stale_p5_production_is_refused (test_p5_reception.P5ReceptionTest.test_stale_p5_production_is_refused)
+----------------------------------------------------------------------
+report.InvalidProposal: P5 fingerprint mismatch: app-ui/src/main/kotlin/com/programmesport/adaptive/TimelineHealthBand.kt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_p5_reception.py", line 9, in test_stale_p5_production_is_refused
+    with self.assertRaisesRegex(report.InvalidProposal,'P6 fingerprint mismatch' if (report.ROOT/report.P6_CONTEXT).is_file() else 'P5 fingerprint mismatch'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "P6 fingerprint mismatch" does not match "P5 fingerprint mismatch: app-ui/src/main/kotlin/com/programmesport/adaptive/TimelineHealthBand.kt"
+
+----------------------------------------------------------------------
+Ran 81 tests in 9.708s
+
+FAILED (failures=1)

@@ -193,7 +193,58 @@ P5_FILES = {
     'tools/le_chemin_c0/report.py', 'tools/le_chemin_c0/test_p5_reception.py',
 }
 
-def p5_review(root):
+
+P6_CONTEXT = REPORT_DIR / 'P6-RECEPTION-CONTEXT.json'
+P6_BASELINE = '9ae7b0b984a6a0432fc5ff32d46d32361fac8cb7'
+P6_FILES = {
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/ConvergenceBindings.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/SimulationHypotheses.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/TrajectorySimulationController.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/TrajectorySimulationPanel.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/Timeline2027.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/Surfaces2027.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudget2027.kt',
+    'engine-core/src/main/kotlin/com/programmesport/TrajectoryAdoption.kt',
+    'engine-core/src/main/kotlin/com/programmesport/TrajectorySimulation.kt',
+    'engine-core/src/main/kotlin/com/programmesport/TrajectorySimulator.kt',
+    'experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt',
+    'experience-2027/src/main/kotlin/com/programmesport/experience/timeline/FutureComparison.kt',
+    'experience-2027/src/main/kotlin/com/programmesport/experience/timeline/SimulationFutureAdapter.kt',
+    'engine-core/src/test/kotlin/com/programmesport/TrajectoryAdoptionMoveFreshnessTest.kt',
+    'engine-core/src/test/kotlin/com/programmesport/TrajectoryP6PerformanceTest.kt',
+    'experience-2027/src/test/kotlin/com/programmesport/experience/timeline/P6ComparisonContinuityTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/SimulationP6JourneyTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/P6FunctionalJourneyTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/TrajectorySimulationControllerTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/P6SurfaceCaptureTest.kt',
+    'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt',
+    '.github/workflows/codex-convergence-candidate.yml',
+    'tools/native-durability/accelerated.py', 'tools/native-durability/ui_platform.py',
+    'tools/native-durability/p6_host_receipt.py', 'tools/native-durability/test_p6_plan.py',
+    'tools/le_chemin_c0/report.py',
+    'tools/le_chemin_c0/test_p6_reception.py',
+}
+
+def p6_review(root):
+    if not (root/P6_CONTEXT).is_file():return {},None
+    context=json.loads((root/P6_CONTEXT).read_text())
+    require(context['baseline_sha']==P6_BASELINE,'Unreviewed P6 baseline')
+    require(git(root,'merge-base',P6_BASELINE,'HEAD')==P6_BASELINE,'P6 baseline not preserved')
+    require(context['runtime_enabled'] is False and context['dispatch_enabled'] is False and context['C2']=='CLOSED','P6 cannot activate Le Chemin')
+    for old in (P5_CONTEXT,HEALTH_CONTEXT,FUNCTIONAL_CONTEXT,C5_CONTEXT,C1_CONTEXT,INTEGRATION_CONTEXT):
+        require((root/old).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',P6_BASELINE+':'+str(old)]),'Historical receipt changed during P6: '+str(old))
+    reviewed=context['reviewed_files_sha256']
+    require(set(reviewed)==P6_FILES,'Unreviewed P6 file inventory')
+    for path,sha in reviewed.items():require((root/path).is_file() and digest(root/path)==sha,'P6 fingerprint mismatch: '+path)
+    return reviewed,context
+
+def before_p6_digest(root,path,p6):
+    return hashlib.sha256(subprocess.check_output(['git','-C',str(root),'show',P6_BASELINE+':'+path])).hexdigest() if path in p6 else digest(root/path)
+
+def p5_review(root,p6=None):
+    if p6 is None:p6,_=p6_review(root)
     if not (root/P5_CONTEXT).is_file():return {},None
     context=json.loads((root/P5_CONTEXT).read_text())
     require(context['baseline_sha']==P5_BASELINE,'Unreviewed P5 baseline')
@@ -202,7 +253,7 @@ def p5_review(root):
     require((root/HEALTH_CONTEXT).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',P5_BASELINE+':'+str(HEALTH_CONTEXT)]),'Historical health receipt changed')
     reviewed=context['reviewed_files_sha256']
     require(set(reviewed)==P5_FILES,'Unreviewed P5 file inventory')
-    for path,sha in reviewed.items():require((root/path).is_file() and digest(root/path)==sha,'P5 fingerprint mismatch: '+path)
+    for path,sha in reviewed.items():require((root/path).is_file() and before_p6_digest(root,path,p6)==sha,'P5 fingerprint mismatch: '+path)
     return reviewed,context
 
 def health_runtime_protection(root, historical):
@@ -217,13 +268,14 @@ def health_runtime_protection(root, historical):
                 'Historical receipt changed: '+str(old))
     reviewed=context['reviewed_files_sha256']
     require(set(reviewed)==HEALTH_FILES,'Unreviewed health file inventory')
-    p5,p5_context=p5_review(root)
+    p6,p6_context=p6_review(root)
+    p5,p5_context=p5_review(root,p6)
     for p,h in reviewed.items():
-        actual=hashlib.sha256(subprocess.check_output(['git','-C',str(root),'show',P5_BASELINE+':'+p])).hexdigest() if p in p5 else digest(root/p)
+        actual=hashlib.sha256(subprocess.check_output(['git','-C',str(root),'show',P5_BASELINE+':'+p])).hexdigest() if p in p5 else before_p6_digest(root,p,p6)
         require((root/p).is_file() and actual==h,'Health fingerprint mismatch: '+p)
     prior=json.loads((root/FUNCTIONAL_CONTEXT).read_text())
     for p,h in prior['reviewed_files_sha256'].items():
-        if p not in reviewed:require(digest(root/p)==h,'Functional fingerprint mismatch: '+p)
+        if p not in reviewed:require(before_p6_digest(root,p,p6)==h,'Functional fingerprint mismatch: '+p)
         else:require(hashlib.sha256(subprocess.check_output(['git','-C',str(root),'show',HEALTH_BASELINE+':'+p])).hexdigest()==h,'Prior functional source changed')
     received=context['c5_protocol_files_sha256']
     require(context['c5_protocol_source_sha']==C5_PROTOCOL_SOURCE and context['c5_status']=='CANDIDATE_NON_QUALIFIEE','Unreviewed C5 protocol source/status')
@@ -232,21 +284,21 @@ def health_runtime_protection(root, historical):
     for p,h in received.items():
         source=subprocess.check_output(['git','-C',str(root),'show',C5_PROTOCOL_SOURCE+':'+p])
         require((root/p).read_bytes()==source and digest(root/p)==h,'C5 protocol fingerprint mismatch: '+p)
-    allowed=set(reviewed)|set(received)|set(p5)|({str(P5_CONTEXT)} if p5 else set())|{str(HEALTH_CONTEXT),'docs/le-chemin/c0/COVERAGE.json','tools/le_chemin_c0/report.py','HANDOFF.md'}
+    allowed=set(reviewed)|set(received)|set(p5)|set(p6)|({str(P6_CONTEXT)} if p6 else set())|({str(P5_CONTEXT)} if p5 else set())|{str(HEALTH_CONTEXT),'docs/le-chemin/c0/COVERAGE.json','tools/le_chemin_c0/report.py','HANDOFF.md'}
     # Retain the older C5 boundary as an independent check. The historical delta
     # is immutable; new exceptions are only the exact reviewed health/protocol files.
     historical_c5=set(git(root,'diff','--name-only',C5_BASELINE,HEALTH_BASELINE).splitlines())
     current_c5=set(git(root,'diff','--name-only',C5_BASELINE).splitlines())
-    extra_c5=current_c5-historical_c5-set(reviewed)-set(received)-set(p5)-({str(P5_CONTEXT)} if p5 else set())-{
+    extra_c5=current_c5-historical_c5-set(reviewed)-set(received)-set(p5)-set(p6)-({str(P6_CONTEXT)} if p6 else set())-({str(P5_CONTEXT)} if p5 else set())-{
         str(HEALTH_CONTEXT),'docs/le-chemin/c0/COVERAGE.json','docs/le-chemin/c0/COVERAGE.md',
         'tools/le_chemin_c0/report.py','HANDOFF.md'}
-    unexpected_c5=sorted(p for p in extra_c5 if not p.startswith(('docs/evidence/health-performance-c5-20261029/','docs/evidence/p5-continuity-20261029/')))
+    unexpected_c5=sorted(p for p in extra_c5 if not p.startswith(('docs/evidence/health-performance-c5-20261029/','docs/evidence/p5-continuity-20261029/','docs/evidence/p6-functional-20261030/')))
     require(not unexpected_c5,'Protected Android/runtime or existing C0/C1 file changed: '+', '.join(unexpected_c5))
     changed=set(git(root,'diff','--name-only',HEALTH_BASELINE).splitlines())|set(git(root,'ls-files','--others','--exclude-standard').splitlines())
-    unexpected=sorted(p for p in changed if p not in allowed and not p.startswith(('docs/evidence/health-performance-c5-20261029/','docs/evidence/p5-continuity-20261029/')))
+    unexpected=sorted(p for p in changed if p not in allowed and not p.startswith(('docs/evidence/health-performance-c5-20261029/','docs/evidence/p5-continuity-20261029/','docs/evidence/p6-functional-20261030/')))
     require(not unexpected,'Protected Android/runtime or existing file changed: '+', '.join(unexpected))
     return {'baseline_sha':HEALTH_BASELINE,'historical_baseline_sha':historical,'protected_changes':unexpected,
-            'health_performance':context,'p5_reception':p5_context,'policy':'Exact reviewed health/P5 deltas and 58 candidate C5 additions only; no C0/C1/C5 activation.'}
+            'health_performance':context,'p5_reception':p5_context,'p6_reception':p6_context,'policy':'Exact reviewed health/P5/P6 deltas and 58 candidate C5 additions only; no C0/C1/C5 activation.'}
 
 def runtime_protection(root, historical):
     if (root/HEALTH_CONTEXT).is_file():return health_runtime_protection(root,historical)
@@ -527,10 +579,12 @@ def validate(data, root=ROOT, protect=True):
     builders = {p.stem for p in (root/'engine-core/src/main/kotlin/com/programmesport').glob('*Programs.kt')
                 if re.search(r'\bfun\s+build\s*\(', p.read_text())}
     require(builders <= {s['owner']['symbol'] for s in owners.values()}, 'Existing specialized programme builder omitted')
+    # Documentary owner pins remain historical; reviewed P6 metadata is separately sealed, never a qualification transfer.
+    p6,_ = p6_review(root)
     for item in owners.values():
         owner = item['owner']; path = root / owner['path']
         require(re.fullmatch(r'engine-core/src/main/kotlin/com/programmesport/[A-Za-z0-9_/]+\.kt',owner['path']), 'Owner must reference existing core')
-        require(path.is_file() and digest(path) == owner['sha256'], 'Owner fingerprint mismatch: ' + item['id'])
+        require(path.is_file() and before_p6_digest(root,owner['path'],p6) == owner['sha256'], 'Owner fingerprint mismatch: ' + item['id'])
         text = path.read_text()
         require(re.search(r'\b(?:class|object)\s+' + re.escape(owner['symbol']) + r'\b', text), 'Unknown owner symbol')
         require(re.search(r'\bfun\s+' + re.escape(owner['entry_point']) + r'\s*\(', text), 'Unknown owner entry point')
@@ -582,6 +636,8 @@ def coverage(data, root=ROOT):
     if (root/C5_CONTEXT).is_file(): paths.add(str(C5_CONTEXT))
     if (root/FUNCTIONAL_CONTEXT).is_file(): paths.add(str(FUNCTIONAL_CONTEXT))
     if (root/HEALTH_CONTEXT).is_file(): paths.add(str(HEALTH_CONTEXT))
+    if (root/P5_CONTEXT).is_file():paths.add(str(P5_CONTEXT))
+    if (root/P6_CONTEXT).is_file():paths.add(str(P6_CONTEXT))
     paths.update(str(PROPOSAL/name) for name in sorted(p.name for p in (root/PROPOSAL).glob('*.json')))
     for solver in registry['solvers']:
         paths.add(solver['owner']['path']);paths.update(solver['qualification_test_paths'])

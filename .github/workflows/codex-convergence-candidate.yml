@@ -11,7 +11,7 @@ on:
       - 'app-ui/src/test/**'
       - 'app-ui/src/main/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[p5-continuity]') && 'p5-continuity' || contains(github.event.head_commit.message, '[health-performance]') && 'health-performance' || contains(github.event.head_commit.message, '[functional-health-followup]') && 'functional-health-followup' || contains(github.event.head_commit.message, '[functional-convergence]') && 'functional-convergence' || contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
+  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[p6-functional]') && 'p6-functional' || contains(github.event.head_commit.message, '[p5-continuity]') && 'p5-continuity' || contains(github.event.head_commit.message, '[health-performance]') && 'health-performance' || contains(github.event.head_commit.message, '[functional-health-followup]') && 'functional-health-followup' || contains(github.event.head_commit.message, '[functional-convergence]') && 'functional-convergence' || contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
 permissions:
   contents: read
 concurrency:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            p5-continuity|health-performance|functional-health-followup|functional-convergence|experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
+            p6-functional|p5-continuity|health-performance|functional-health-followup|functional-convergence|experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -123,6 +123,21 @@ jobs:
           (target/'validation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
           print('HEALTH_HOST_VALIDATION '+json.dumps(result,ensure_ascii=False))
           PYHEALTHHOST
+      - name: Qualifier les parcours P6 et leurs frontières sur hôte
+        if: env.CODEX_NATIVE_CAMPAIGN == 'p6-functional'
+        timeout-minutes: 35
+        env:
+          P6_TOUR: '1'
+        run: |
+          set -euo pipefail
+          export SPORT_TEST_JAVA_HOME="$JAVA_HOME_21_X64"
+          python3 tools/le_chemin_c0/report.py --check
+          python3 -m unittest discover -s tools/le_chemin_c0
+          python3 -m unittest discover -s tools/assistant-bench/corpus/chemin-c1/c0-alignment -p 'test_*.py'
+          python3 -m unittest discover -s tools/assistant-bench/corpus/chemin-c5-preuves -p 'test_*.py'
+          python3 tools/assistant-bench/corpus/chemin-c5-protocoles/test_validate_protocoles.py
+          ./gradlew :engine-core:test --tests '*TrajectorySimulatorTest' --tests '*TrajectorySimulatorV2Test' --tests '*TrajectorySimulatorV3Test' --tests '*TrajectoryAdoptionMoveFreshnessTest' --tests '*TrajectoryP6PerformanceTest' --tests '*SportPlannerCivilTimePolicyTest' --tests '*SportPlannerP5CommitmentsTest' :experience-2027:test --tests '*P6ComparisonContinuityTest' --tests '*SimulationFutureAdapterTest' --tests '*FutureArmCorrespondanceTest' --tests '*LifeTimelineTest' :app-ui:testDebugUnitTest --tests '*TrajectorySimulationControllerTest' --tests '*P6FunctionalJourneyTest' --tests '*P6SurfaceCaptureTest' --tests '*SimulationP6JourneyTest' --tests '*FunctionalConvergencePrivacyTest' --tests '*WeeklyActionsP4Test' --tests '*TimelineP5ContinuityTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
+          python3 tools/native-durability/p6_host_receipt.py
       - name: Qualifier les contrats P5 sur hôte
         if: env.CODEX_NATIVE_CAMPAIGN == 'p5-continuity'
         timeout-minutes: 35
@@ -279,6 +294,10 @@ jobs:
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
         timeout-minutes: 30
         run: python3 tools/native-durability/accelerated.py --campaign health-performance --output build/reports/codex-beta-native/optimized
+      - name: Qualifier uniquement le parcours P6 modifié sur Android API 34
+        if: env.CODEX_NATIVE_CAMPAIGN == 'p6-functional'
+        timeout-minutes: 20
+        run: python3 tools/native-durability/accelerated.py --campaign p6-functional --output build/reports/codex-beta-native/p6
       - name: Qualifier uniquement le parcours P5 modifié
         if: env.CODEX_NATIVE_CAMPAIGN == 'p5-continuity'
         run: python3 tools/native-durability/accelerated.py --campaign p5-continuity --output build/reports/codex-beta-native/p5
@@ -317,6 +336,7 @@ jobs:
           path: |
             build/reports/codex-beta-native/**/*.json
             build/reports/codex-beta-native/host/*.xml
+            build/reports/codex-beta-native/host/captures/*.png
             build/reports/codex-beta-native/experience-captures/captures/*.png
       - name: Effacer le SDK éphémère
         if: always()

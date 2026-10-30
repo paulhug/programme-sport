@@ -1,0 +1,278 @@
+..........F...FFEEF...F..........F....FFFF.....F..F.......FFF.....F......E.......
+======================================================================
+ERROR: test_cli_reproduces_identical_outputs_in_two_directories (test_report.ProposalTest.test_cli_reproduces_identical_outputs_in_two_directories)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 65, in test_cli_reproduces_identical_outputs_in_two_directories
+    subprocess.run([sys.executable,str(report.ROOT/'tools/le_chemin_c0/report.py'),'--write','--report-dir',str(path)],check=True,capture_output=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '/workspace/programme-sport/tools/le_chemin_c0/report.py', '--write', '--report-dir', '/tmp/tmpoudwhrue/a']' returned non-zero exit status 2.
+
+======================================================================
+ERROR: test_complete_inventory_and_schema_are_valid_without_runtime_changes (test_report.ProposalTest.test_complete_inventory_and_schema_are_valid_without_runtime_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 32, in test_complete_inventory_and_schema_are_valid_without_runtime_changes
+    proof = report.validate(self.data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 585, in validate
+    require(path.is_file() and digest(path) == owner['sha256'], 'Owner fingerprint mismatch: ' + item['id'])
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 64, in require
+    raise InvalidProposal(message)
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+======================================================================
+ERROR: test_versioned_sport_extension_needs_no_engine_change (test_report.ProposalTest.test_versioned_sport_extension_needs_no_engine_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 235, in test_versioned_sport_extension_needs_no_engine_change
+    report.validate(self.data)
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 585, in validate
+    require(path.is_file() and digest(path) == owner['sha256'], 'Owner fingerprint mismatch: ' + item['id'])
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 64, in require
+    raise InvalidProposal(message)
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+======================================================================
+FAIL: test_arbitrary_named_test_is_not_an_audited_proof (test_report.ProposalTest.test_arbitrary_named_test_is_not_an_audited_proof)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 292, in test_arbitrary_named_test_is_not_an_audited_proof
+    self.invalid('No audited named scope test')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "No audited named scope test" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_c1_swimming_cannot_map_to_running_scope (test_report.ProposalTest.test_c1_swimming_cannot_map_to_running_scope)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 344, in test_c1_swimming_cannot_map_to_running_scope
+    self.invalid('C1 modality mismatch|Unknown energetic modality')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "C1 modality mismatch|Unknown energetic modality" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_cli_check_rejects_an_edited_generated_report (test_report.ProposalTest.test_cli_check_rejects_an_edited_generated_report)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 73, in test_cli_check_rejects_an_edited_generated_report
+    with self.assertRaisesRegex(report.InvalidProposal,'Stale generated report'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Stale generated report" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_contains_cannot_implicitly_transfer_between_modalities (test_report.ProposalTest.test_contains_cannot_implicitly_transfer_between_modalities)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 271, in test_contains_cannot_implicitly_transfer_between_modalities
+    self.invalid('reflexive')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "reflexive" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_energy_modality_is_not_optional_on_the_capability (test_report.ProposalTest.test_energy_modality_is_not_optional_on_the_capability)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 250, in test_energy_modality_is_not_optional_on_the_capability
+    self.invalid('Energy modality missing')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Energy modality missing" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_matching_protocol_and_method_scopes_are_required (test_report.ProposalTest.test_matching_protocol_and_method_scopes_are_required)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 200, in test_matching_protocol_and_method_scopes_are_required
+    self.invalid('Unknown registered scope')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Unknown registered scope" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_named_test_body_cannot_be_stale (test_report.ProposalTest.test_named_test_body_cannot_be_stale)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 339, in test_named_test_body_cannot_be_stale
+    self.invalid('Named test body fingerprint mismatch')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Named test body fingerprint mismatch" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_named_test_must_exist_as_an_annotated_test (test_report.ProposalTest.test_named_test_must_exist_as_an_annotated_test)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 335, in test_named_test_must_exist_as_an_annotated_test
+    self.invalid('Named @Test does not exist')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Named @Test does not exist" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_named_test_wrong_protocol_is_rejected (test_report.ProposalTest.test_named_test_wrong_protocol_is_rejected)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 331, in test_named_test_wrong_protocol_is_rejected
+    self.invalid('Named test protocol mismatch')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Named test protocol mismatch" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_named_test_wrong_scope_cannot_prove_support (test_report.ProposalTest.test_named_test_wrong_scope_cannot_prove_support)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 327, in test_named_test_wrong_scope_cannot_prove_support
+    self.invalid('Named test scope/facet mismatch')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Named test scope/facet mismatch" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_protocol_cannot_claim_a_different_modality (test_report.ProposalTest.test_protocol_cannot_claim_a_different_modality)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 254, in test_protocol_cannot_claim_a_different_modality
+    self.invalid('Protocol scope capability/facet mismatch')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Protocol scope capability/facet mismatch" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_proxy_protocol_is_not_exported_as_qualified_for_c1 (test_report.ProposalTest.test_proxy_protocol_is_not_exported_as_qualified_for_c1)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 356, in test_proxy_protocol_is_not_exported_as_qualified_for_c1
+    self.invalid('unqualified protocol')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "unqualified protocol" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_scope_facet_must_match_conditions (test_report.ProposalTest.test_scope_facet_must_match_conditions)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 314, in test_scope_facet_must_match_conditions
+    self.invalid('Scope modality disagrees')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Scope modality disagrees" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_scope_protocol_must_link_back_to_the_same_scope (test_report.ProposalTest.test_scope_protocol_must_link_back_to_the_same_scope)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 296, in test_scope_protocol_must_link_back_to_the_same_scope
+    self.invalid('unrelated protocol|missing from scope|not associated')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "unrelated protocol|missing from scope|not associated" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_scope_typo_cannot_create_a_new_scope (test_report.ProposalTest.test_scope_typo_cannot_create_a_new_scope)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 262, in test_scope_typo_cannot_create_a_new_scope
+    self.invalid('Unknown registered scope')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Unknown registered scope" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+======================================================================
+FAIL: test_trail_is_not_mapped_to_flat_running_automatically (test_report.ProposalTest.test_trail_is_not_mapped_to_flat_running_automatically)
+----------------------------------------------------------------------
+report.InvalidProposal: Owner fingerprint mismatch: legacy.simulator
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 350, in test_trail_is_not_mapped_to_flat_running_automatically
+    self.invalid('Unknown energetic modality or distinct discipline')
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 25, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Unknown energetic modality or distinct discipline" does not match "Owner fingerprint mismatch: legacy.simulator"
+
+----------------------------------------------------------------------
+Ran 81 tests in 10.053s
+
+FAILED (failures=16, errors=3)

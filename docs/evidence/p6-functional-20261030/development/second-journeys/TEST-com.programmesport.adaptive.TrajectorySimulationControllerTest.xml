@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TrajectorySimulationControllerTest" tests="7" skipped="0" failures="1" errors="0" timestamp="2026-10-30T04:22:47.986Z" hostname="5fc793d85e98" time="15.79">
+  <properties/>
+  <testcase name="directEngineEqualitySharedSelectionAndCacheHaveNoAdditionalKernelCalls" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.203"/>
+  <testcase name="repeatedRequestsCoalesceAndDifferentRequestsSerializeInsteadOfRunningTwoKernels" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.041"/>
+  <testcase name="aLateFirstSnapshotStillInvalidatesAnAlreadyPublishedReading" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="15.03">
+    <failure message="kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 15000 ms" type="kotlinx.coroutines.TimeoutCancellationException">kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 15000 ms
+	at _COROUTINE._BOUNDARY._(CoroutineDebugging.kt:42)
+	at com.programmesport.adaptive.TrajectorySimulationControllerTest$await$2.invokeSuspend(TrajectorySimulationControllerTest.kt:33)
+	at com.programmesport.adaptive.TrajectorySimulationControllerTest$aLateFirstSnapshotStillInvalidatesAnAlreadyPublishedReading$1.invokeSuspend(TrajectorySimulationControllerTest.kt:113)
+	at com.programmesport.adaptive.TrajectorySimulationControllerTest$fixture$1.invokeSuspend(TrajectorySimulationControllerTest.kt:37)
+Caused by: kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 15000 ms
+	at kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:189)
+	at kotlinx.coroutines.TimeoutCoroutine.run(Timeout.kt:157)
+	at kotlinx.coroutines.EventLoopImplBase$DelayedRunnableTask.run(EventLoop.common.kt:505)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.DefaultExecutor.run(DefaultExecutor.kt:105)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="aNewJournalOrZoneDropsTheReportCachedArmsAndPersonalHypotheses" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.03"/>
+  <testcase name="anExpiredReadingIsHiddenEvenBeforeTheUiClockRefreshAndCanBeExplicitlyRefreshed" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.034"/>
+  <testcase name="anOversizedInputIsRefusedInFullBeforeCallingAnEngine" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.306"/>
+  <testcase name="aFactChangedDuringANonCooperativeCalculationCannotPublishItsOldResult" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.146"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

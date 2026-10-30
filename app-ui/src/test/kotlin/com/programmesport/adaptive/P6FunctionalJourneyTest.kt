@@ -101,7 +101,7 @@ class P6FunctionalJourneyTest {
         compose.awaitOrDump("Budget sous hypothèse") {vm.trajectoryState.value.reading!=null}
         assertEquals(180,vm.trajectoryState.value.reading!!.report.baseline.declaredMinutesSum)
         assertEquals(150,vm.trajectoryState.value.reading!!.report.arms.single().declaredMinutesSum)
-        compose.onNodeWithTag("futures-divergence-budget").assertExists()
+        compose.onAllNodesWithTag("futures-divergence-budget").assertCountEquals(2)
         assertEquals(before,compose.repositoryFixture {vm.repo.current()})
     }
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.TrajectorySimulatorV2Test" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-30T04:40:45.292Z" hostname="5fc793d85e98" time="0.878">
+  <properties/>
+  <testcase name="adoptionExigeUnRecalculSiLesFaitsChangentEtNEcritRien" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.022"/>
+  <testcase name="lesFaitsSuffisentARemplirFutureArmSansDateInventee" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.037"/>
+  <testcase name="moinsDeDisponibiliteGardeLesEngagementsEtDitLesExpositions" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.053"/>
+  <testcase name="changementDHeurePrintempsLeCoursResteA18h" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.015"/>
+  <testcase name="volumesVidesNombreuxEtIncompletsRestentDeterministes" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.572"/>
+  <testcase name="echeanceRapprocheeRecalculeLaPeriodeSansPromettreLaReussite" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.014"/>
+  <testcase name="horizonLongEngagementsRecurrentsSansSeanceImaginaire" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.059"/>
+  <testcase name="ajouterLaNatationOccupeDuTempsSansGainPhysiologique" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.028"/>
+  <testcase name="restrictionCourseRetireLesPropositionsEtLaisseDireCeQuiNeSeCalculePas" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.017"/>
+  <testcase name="unBudgetDeSeanceRetireDesPropositionsSansToucherAuxCours" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.01"/>
+  <testcase name="objectifsConcurrentsExposentLArbitrageSansCompatibiliteCertaine" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.015"/>
+  <testcase name="leFilNeDatePasLesPropositionsConditionnelles" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.011"/>
+  <testcase name="unCoursDeMinuitResteLeJourCivilDeclare" classname="com.programmesport.TrajectorySimulatorV2Test" time="0.019"/>
+  <system-out><![CDATA[P6v2 perf activités=400 hypothèses=3 ms=118 activités=2000 hypothèses=1 ms=184
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.P6FunctionalJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T04:45:17.049Z" hostname="5fc793d85e98" time="8.467">
+  <properties/>
+  <testcase name="threeTypedHypothesesShareTheRealComparisonAndReturnToTheCurrentJournal" classname="com.programmesport.adaptive.P6FunctionalJourneyTest" time="6.829"/>
+  <testcase name="declaredWeeklyMinutesUseTheExistingEditorButSaveOnlyAHypothesis" classname="com.programmesport.adaptive.P6FunctionalJourneyTest" time="0.579"/>
+  <testcase name="aJournalCorrectionWithdrawsTheOldComparisonInsteadOfLeavingItAsCurrent" classname="com.programmesport.adaptive.P6FunctionalJourneyTest" time="0.582"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

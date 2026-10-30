@@ -1,0 +1,21 @@
+{
+  "base_sha": "9ae7b0b984a6a0432fc5ff32d46d32361fac8cb7",
+  "production_files": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "88a084c33652e6db402ddbf4828725e61453356b1303959e573e777389d9e6c9",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ConvergenceBindings.kt": "69879c8c7fe2ed0a8a410657d5e947ad7f2911aaca3273f9f1e7adf681e56ef0",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SimulationHypotheses.kt": "9ac6c043997d6fe20638122f1bb4a0daa9f293d53dd0714738c38d1f5f08fab0",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt": "041e5c468873e2bf18b5b444c9f57d6fb04a95eddc77dfd21431d5764b59f495",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Surfaces2027.kt": "d17509bebbf9202fc6be7a0a0b35a26cb1baeabf32c38a816d3ea1bde56807ba",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Timeline2027.kt": "ebea1ff070ad8d61d4a8645d923e2e7a32a8e1d323826417b6fdf6e52d681178",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/TrajectorySimulationController.kt": "e9806b6cd06cdb12a4620ddfc41e4f8af6b3060f5d07fd10639514fdc7e6efc3",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/TrajectorySimulationPanel.kt": "4a076996a4cbbdfc87f8042a14da56f8afb3aa0671936a75e9b892983fa9a3ca",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudget2027.kt": "a2d191d30b16be66388dbd38671c10a0580a1ebeb79c7c8d297114ed4db819e5",
+    "engine-core/src/main/kotlin/com/programmesport/TrajectoryAdoption.kt": "5041d7ea5668d1e3fc4eebabbd3c0c943897f55174d295c67915e0039fe1cbed",
+    "engine-core/src/main/kotlin/com/programmesport/TrajectorySimulation.kt": "e3a9384b950a0b4e5a8d1b23d2f15758bdb2cda7213faaa35d8cdcbc68d0d9a7",
+    "engine-core/src/main/kotlin/com/programmesport/TrajectorySimulator.kt": "06940305dd86bb6e88c9369bc8fb7e918b09deac9c95a100b40230f7a8b2daaf",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/timeline/FutureComparison.kt": "b99682793927eb992d49900d58d71ca59eb442d78e4e73d9e512c8b831c13d77",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt": "e950186e8d92fe223da98cabcb18d932eee73dd2fba7b1734475453289ddd352",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/timeline/SimulationFutureAdapter.kt": "afd85bac0811b6637945afe932eafa757d4501fe2bd4c4e14850320ac54696a1"
+  },
+  "scope": "P6 existing-engine connection and read-only presentation metadata. No LocalStore, AssistantScreen, Health reader, archive, permission or signature change."
+}

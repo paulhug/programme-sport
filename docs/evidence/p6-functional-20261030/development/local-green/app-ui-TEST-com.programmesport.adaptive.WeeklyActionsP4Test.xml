@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyActionsP4Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T04:39:11.653Z" hostname="5fc793d85e98" time="7.157">
+  <properties/>
+  <testcase name="weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="5.413"/>
+  <testcase name="adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.386"/>
+  <testcase name="lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.193"/>
+  <testcase name="correctedPlannedActivityCannotBeStartedFromAnOldPreview" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.151"/>
+  <testcase name="secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.117"/>
+  <testcase name="anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.109"/>
+  <testcase name="budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.098"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

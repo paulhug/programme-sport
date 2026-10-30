@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TrajectorySimulationControllerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T04:14:34.744Z" hostname="5fc793d85e98" time="0.756">
+  <properties/>
+  <testcase name="directEngineEqualitySharedSelectionAndCacheHaveNoAdditionalKernelCalls" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.197"/>
+  <testcase name="repeatedRequestsCoalesceAndDifferentRequestsSerializeInsteadOfRunningTwoKernels" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.036"/>
+  <testcase name="aNewJournalOrZoneDropsTheReportCachedArmsAndPersonalHypotheses" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.034"/>
+  <testcase name="anExpiredReadingIsHiddenEvenBeforeTheUiClockRefreshAndCanBeExplicitlyRefreshed" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.032"/>
+  <testcase name="anOversizedInputIsRefusedInFullBeforeCallingAnEngine" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.307"/>
+  <testcase name="aFactChangedDuringANonCooperativeCalculationCannotPublishItsOldResult" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.149"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,136 @@
+FFF.F........F.FEE.......................................................E.......
+======================================================================
+ERROR: test_cli_reproduces_identical_outputs_in_two_directories (test_report.ProposalTest.test_cli_reproduces_identical_outputs_in_two_directories)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 65, in test_cli_reproduces_identical_outputs_in_two_directories
+    subprocess.run([sys.executable,str(report.ROOT/'tools/le_chemin_c0/report.py'),'--write','--report-dir',str(path)],check=True,capture_output=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '/workspace/programme-sport/tools/le_chemin_c0/report.py', '--write', '--report-dir', '/tmp/tmp2mi7uber/a']' returned non-zero exit status 2.
+
+======================================================================
+ERROR: test_complete_inventory_and_schema_are_valid_without_runtime_changes (test_report.ProposalTest.test_complete_inventory_and_schema_are_valid_without_runtime_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 32, in test_complete_inventory_and_schema_are_valid_without_runtime_changes
+    proof = report.validate(self.data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 596, in validate
+    protection = runtime_protection(root, base['source_sha']) if protect else None
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 302, in runtime_protection
+    if (root/HEALTH_CONTEXT).is_file():return health_runtime_protection(root,historical)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 270, in health_runtime_protection
+    p5,p5_context=p5_review(root,p6)
+                  ^^^^^^^^^^^^^^^^^^
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 253, in p5_review
+    require(set(reviewed)==P5_FILES,'Unreviewed P5 file inventory')
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 64, in require
+    raise InvalidProposal(message)
+report.InvalidProposal: Unreviewed P5 file inventory
+
+======================================================================
+ERROR: test_versioned_sport_extension_needs_no_engine_change (test_report.ProposalTest.test_versioned_sport_extension_needs_no_engine_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 235, in test_versioned_sport_extension_needs_no_engine_change
+    report.validate(self.data)
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 596, in validate
+    protection = runtime_protection(root, base['source_sha']) if protect else None
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 302, in runtime_protection
+    if (root/HEALTH_CONTEXT).is_file():return health_runtime_protection(root,historical)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 270, in health_runtime_protection
+    p5,p5_context=p5_review(root,p6)
+                  ^^^^^^^^^^^^^^^^^^
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 253, in p5_review
+    require(set(reviewed)==P5_FILES,'Unreviewed P5 file inventory')
+  File "/workspace/programme-sport/tools/le_chemin_c0/report.py", line 64, in require
+    raise InvalidProposal(message)
+report.InvalidProposal: Unreviewed P5 file inventory
+
+======================================================================
+FAIL: test_a_stale_production_fingerprint_is_refused (test_functional_reception.FunctionalReceiptTest.test_a_stale_production_fingerprint_is_refused)
+----------------------------------------------------------------------
+report.InvalidProposal: Unreviewed P5 file inventory
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_functional_reception.py", line 13, in test_a_stale_production_fingerprint_is_refused
+    with self.assertRaisesRegex(report.InvalidProposal, 'Functional fingerprint mismatch'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Functional fingerprint mismatch" does not match "Unreviewed P5 file inventory"
+
+======================================================================
+FAIL: test_stale_c5_protocol_fingerprint_is_refused (test_functional_reception.HealthReceiptTest.test_stale_c5_protocol_fingerprint_is_refused)
+----------------------------------------------------------------------
+report.InvalidProposal: Unreviewed P5 file inventory
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_functional_reception.py", line 30, in test_stale_c5_protocol_fingerprint_is_refused
+    with self.assertRaisesRegex(report.InvalidProposal,'C5 protocol fingerprint mismatch'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "C5 protocol fingerprint mismatch" does not match "Unreviewed P5 file inventory"
+
+======================================================================
+FAIL: test_stale_health_fingerprint_is_refused (test_functional_reception.HealthReceiptTest.test_stale_health_fingerprint_is_refused)
+----------------------------------------------------------------------
+report.InvalidProposal: Unreviewed P5 file inventory
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_functional_reception.py", line 23, in test_stale_health_fingerprint_is_refused
+    with self.assertRaisesRegex(report.InvalidProposal,'Health fingerprint mismatch'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Health fingerprint mismatch" does not match "Unreviewed P5 file inventory"
+
+======================================================================
+FAIL: test_stale_p5_production_is_refused (test_p5_reception.P5ReceptionTest.test_stale_p5_production_is_refused)
+----------------------------------------------------------------------
+report.InvalidProposal: Unreviewed P5 file inventory
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_p5_reception.py", line 9, in test_stale_p5_production_is_refused
+    with self.assertRaisesRegex(report.InvalidProposal,'P5 fingerprint mismatch'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "P5 fingerprint mismatch" does not match "Unreviewed P5 file inventory"
+
+======================================================================
+FAIL: test_c1_reception_still_rejects_untracked_application_code (test_report.ProposalTest.test_c1_reception_still_rejects_untracked_application_code)
+----------------------------------------------------------------------
+report.InvalidProposal: Unreviewed P5 file inventory
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 47, in test_c1_reception_still_rejects_untracked_application_code
+    with self.assertRaisesRegex(report.InvalidProposal,'Protected Android/runtime'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Protected Android/runtime" does not match "Unreviewed P5 file inventory"
+
+======================================================================
+FAIL: test_cli_check_rejects_an_edited_generated_report (test_report.ProposalTest.test_cli_check_rejects_an_edited_generated_report)
+----------------------------------------------------------------------
+report.InvalidProposal: Unreviewed P5 file inventory
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport/tools/le_chemin_c0/test_report.py", line 73, in test_cli_check_rejects_an_edited_generated_report
+    with self.assertRaisesRegex(report.InvalidProposal,'Stale generated report'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "Stale generated report" does not match "Unreviewed P5 file inventory"
+
+----------------------------------------------------------------------
+Ran 81 tests in 9.403s
+
+FAILED (failures=6, errors=3)

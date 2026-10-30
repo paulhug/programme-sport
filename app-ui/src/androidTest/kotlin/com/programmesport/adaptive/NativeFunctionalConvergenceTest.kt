@@ -1422,4 +1422,105 @@ class NativeFunctionalConvergenceTest {
         }
     }
 
+
+    /** P6 only: actual navigation and ART kernel, canonical synthetic journal, no adoption. */
+    @Test fun timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting() {
+        val vm=model();val zone=java.time.ZoneId.of("Europe/Paris")
+        val now=System.currentTimeMillis();val today=java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        runBlocking {
+            vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings.serializer(),Settings(
+                timeZoneId=zone.id,easyPace=390,coachMaxMinutes=60,assistantHealthAccess=false)))
+            val goal=RunningGoals.timedGoal(vm.pack,RunningGoalRequest(21000.0,null,now+90L*86400000),now,"SYNTHETIC-p6-goal")
+            vm.repo.put("goal",goal.id,Codec.json.encodeToString(Goal.serializer(),goal))
+            repeat(36) {i->
+                val at=today.minusDays((i*2+1).toLong()).atTime(8,0).atZone(zone).toInstant().toEpochMilli()
+                val a=Activity("SYNTHETIC-p6-$i",if(i%2==0)"run" else "strength",at,zone.id,1800,
+                    sources=listOf(Source(Origin.MANUAL,"SYNTHETIC",at=at)))
+                vm.repo.put("activity",a.id,Codec.json.encodeToString(Activity.serializer(),a))
+            }
+            vm.repo.saveSportEngagement(SportEngagement("SYNTHETIC-p6-club","SYNTHETIC club","swim",SportEngagement.Recurrence.RECURRENT,
+                dayIso=today.dayOfWeek.value,startMinute=23*60+59,minutes=30,zoneId=zone.id))
+        }
+        waitFor("P6 facts loaded") {model().state.value.activities.size==36}
+        val before=runBlocking {vm.repo.current()}
+        fun command(tag:String) {compose.onNodeWithTag(tag).performScrollTo().performClick()}
+        tap("nav-today");tap("space-tab-thread");waitTag("simulation-open")
+        command("simulation-open");command("simulation-kind-SESSION")
+        compose.onNodeWithTag("simulation-amount").performScrollTo().performClick()
+        waitFor("P6 actual IME") {
+            var visible=false
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                visible=android.view.inspector.WindowInspector.getGlobalWindowViews().any {
+                    it.hasWindowFocus() && it.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
+                }
+            }
+            visible
+        }
+        compose.onNodeWithTag("simulation-amount").performTextReplacement("30")
+        command("simulation-add")
+        command("simulation-open");command("simulation-kind-SUSPEND");command("simulation-target-SYNTHETIC-p6-club");command("simulation-add")
+        command("simulation-open");command("simulation-kind-DEADLINE");command("simulation-target-SYNTHETIC-p6-goal")
+        compose.onNodeWithTag("simulation-amount").performScrollTo().performTextReplacement("28");command("simulation-add")
+        command("simulation-horizon-2000")
+        val start=System.nanoTime();command("simulation-calculate")
+        waitFor("P6 report") {model().trajectoryState.value.reading?.report?.arms?.size==3}
+        val elapsed=(System.nanoTime()-start)/1_000_000
+        val reading=requireNotNull(model().trajectoryState.value.reading)
+        assertEquals(2000,reading.report.horizonDays)
+        assertTrue(reading.arms.first().unknown.isNotEmpty())
+        assertTrue(reading.arms.all {it.dated.size<=160})
+        compose.onNodeWithTag("futures-arm-choices").performScrollTo()
+        val selected="suspend-SYNTHETIC-p6-club"
+        compose.onNodeWithTag("futures-arm-$selected").performScrollTo().performClick()
+        waitFor("P6 selected") {model().trajectoryState.value.selectedId==selected}
+        compose.onNodeWithTag("simulation-read-only").performScrollTo().assertIsDisplayed()
+        assertEquals(before,runBlocking {model().repo.current()})
+        // Read-only comparison is shared by the two actual hosts, not copied by a test router.
+        compose.onNodeWithTag("timeline-river").performScrollTo()
+        val planned=SemanticsMatcher("declared event") {it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("timeline-event-plan-")==true}
+        if(compose.onAllNodes(planned).fetchSemanticsNodes().isEmpty()) {
+            val action=compose.onNodeWithTag("timeline-river").fetchSemanticsNode()
+                .config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first {it.label=="Période suivante"}
+            compose.runOnIdle {assertTrue(action.action())}
+        }
+        waitFor("P6 declared event") {compose.onAllNodes(planned).fetchSemanticsNodes().isNotEmpty()}
+        val tag=compose.onAllNodes(planned).fetchSemanticsNodes().first().config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]
+        compose.onNodeWithTag(tag).performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        waitTag("sport-planning-live")
+        assertSame(reading,model().trajectoryState.value.reading)
+        compose.onNodeWithTag("futures-arm-$selected").assertIsSelected()
+        click("Retour");waitTag("timeline-river")
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        fun shell(command:String) {android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use {it.readBytes()}}
+        try {
+            shell("settings put system font_scale 2.0")
+            waitFor("P6 text 200") {compose.activity.resources.configuration.fontScale>=1.99f}
+            waitTag("simulation-panel")
+            compose.onNodeWithTag("simulation-clear").performScrollTo().assertIsDisplayed()
+            assertEquals(selected,model().trajectoryState.value.selectedId)
+            compose.activityRule.scenario.onActivity {it.requestedOrientation=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE}
+            waitFor("P6 landscape") {compose.activity.resources.configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE}
+            waitTag("simulation-panel")
+            compose.activityRule.scenario.recreate();waitTag("simulation-panel")
+            assertEquals(selected,model().trajectoryState.value.selectedId)
+            assertSame(reading,model().trajectoryState.value.reading)
+            compose.onNodeWithTag("simulation-clear").performScrollTo().assertIsDisplayed()
+            assertEquals(before,runBlocking {model().repo.current()})
+            // An explicit canonical edit, outside the simulator, must withdraw the old reading.
+            runBlocking {
+                val goal=model().repo.sportSnapshot(model().pack).input.goals.single()
+                model().repo.put("goal",goal.id,Codec.json.encodeToString(Goal.serializer(),goal.copy(name="SYNTHETIC correction")))
+            }
+            waitFor("P6 source invalidated") {model().trajectoryState.value.reading==null && model().trajectoryController.hypotheses.value.isEmpty()}
+            assertTrue(compose.onAllNodesWithTag("futures-river-alt").fetchSemanticsNodes().isEmpty())
+            assertFalse(model().state.value.settings.assistantHealthAccess)
+            File(compose.activity.filesDir,"native-p6-metrics.json").writeText(org.json.JSONObject()
+                .put("activities",36).put("hypotheses",3).put("horizon_days",2000)
+                .put("compute_ms",reading.computeNanos/1_000_000).put("request_to_visible_ms",elapsed)
+                .put("font_scale",compose.activity.resources.configuration.fontScale.toDouble())
+                .put("screen_width_dp",compose.activity.resources.configuration.screenWidthDp)
+                .put("selection_preserved",true).put("journal_read_only",true).put("source_invalidated",true).toString())
+        } finally {shell("settings put system font_scale 1.0")}
+    }
+
 }

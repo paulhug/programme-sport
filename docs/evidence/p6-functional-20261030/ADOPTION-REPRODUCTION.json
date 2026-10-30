@@ -1,0 +1,10 @@
+{
+  "base": "9ae7b0b984a6a0432fc5ff32d46d32361fac8cb7",
+  "path": "engine-core/src/main/kotlin/com/programmesport/TrajectoryAdoption.kt",
+  "before_sha256": "7b95df302ca43384cf0f74230f3dd2f9be9976e13b6d668475eed2652fd05d8b",
+  "after_sha256": "5041d7ea5668d1e3fc4eebabbd3c0c943897f55174d295c67915e0039fe1cbed",
+  "before_tests": 1,
+  "before_failures": 1,
+  "trigger": "Same exception id/day/kind, changed movedDay or movedStartMinute",
+  "scope": "Read-only fact fingerprint, no cryptographic key/KDF/archive/schema or writer change"
+}

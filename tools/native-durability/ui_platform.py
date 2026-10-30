@@ -15,6 +15,18 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 PACKAGE='com.programmesport.adaptive.debug'
 RUNNER=PACKAGE+'.test/androidx.test.runner.AndroidJUnitRunner'
 
+def p6_metrics(raw):
+    """Strict numeric metadata from our synthetic case; never arbitrary app text."""
+    try:data=json.loads(raw)
+    except (ValueError,TypeError):return None
+    numbers={'activities','hypotheses','horizon_days','compute_ms','request_to_visible_ms','font_scale','screen_width_dp'}
+    flags={'selection_preserved','journal_read_only','source_invalidated'}
+    if not isinstance(data,dict) or set(data)!=numbers|flags:return None
+    if any(type(data[k]) not in (int,float) or not math.isfinite(data[k]) or not 0<=data[k]<=3600000 for k in numbers):return None
+    if any(type(data[k]) is not bool for k in flags):return None
+    if (data['activities'],data['hypotheses'],data['horizon_days'])!=(36,3,2000):return None
+    return data
+
 def termination_diagnostics(log):
     """Only fixed signals and code identities; discard every exception message."""
     return dict(process_crashed=bool(re.search(r'(?i)process (?:crashed|has died)',log)),
@@ -220,7 +232,7 @@ def main():
     # MainActivity requests this permission for an active session. This suite tests service
     # durability, not that interactive permission flow; never grants Health/location access.
     call('shell','pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
-    if a.classes.endswith('#assembledExperienceCriticalCorrectionsForClaude'):
+    if a.classes.endswith(('#assembledExperienceCriticalCorrectionsForClaude','#timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting')):
         # Owned disposable emulator only: exactly 360 x 800 dp for the final accessibility receipt.
         call('shell','wm','size','1080x2400')
         call('shell','wm','density','480')
@@ -231,7 +243,7 @@ def main():
         extra+=['-e','nativeHealthRetainFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json','files/native-health-read-profile.json','files/native-health-process-read.json')
-    call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json')
+    call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json','files/native-p6-metrics.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-thread-samples.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
     external_ui=ExternalUiMonitor(call,environment,PACKAGE)
@@ -281,6 +293,11 @@ def main():
                     (destination/(name+'.png')).write_bytes(png)
                     captures['png_sha256'][name]=hashlib.sha256(png).hexdigest()
                 (destination/'index.json').write_text(json.dumps(captures,ensure_ascii=False,indent=2)+'\n')
+        if a.classes.endswith('#timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting'):
+            metrics=p6_metrics(call('shell','run-as',PACKAGE,'cat','files/native-p6-metrics.json',check=False))
+            if metrics is not None:
+                metrics['source_sha']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+                (a.output/'p6-metrics.json').write_text(json.dumps(metrics,indent=2)+'\n')
         if 'NativeFunctionalConvergenceTest' in a.classes:
             body=functional_body_error(call('shell','run-as',PACKAGE,'cat','files/native-functional-body-error.json',check=False))
             if body is not None:
