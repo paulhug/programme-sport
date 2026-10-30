@@ -1,0 +1,936 @@
+[
+    {
+        "phrase": "Marathon de Paris en 3 h 15 l'an prochain",
+        "states": [
+            {
+                "capacity": "energy.aerobic_base",
+                "facets": {
+                    "modality": "run"
+                },
+                "scope": "unregistered:energy.aerobic_base__modality=run__disc=run",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour energy.aerobic_base : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "ACTIVITY_IS_NOT_A_CAPACITY_TEST",
+                    "Association documentaire C0 ; aucun transfert mesuré.",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": [
+                    {
+                        "id": "activity:a1:energy.aerobic_base",
+                        "nature": "DECLARATION",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "distance_m",
+                                "value": 5000.0,
+                                "unit": "m"
+                            },
+                            {
+                                "metric": "duration_s",
+                                "value": 1620.0,
+                                "unit": "s"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "a1",
+                                "kind": "activity",
+                                "at": 1793275200000
+                            },
+                            {
+                                "id": "a1",
+                                "kind": "source:synthetic",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Association documentaire C0 ; aucun transfert mesuré.",
+                            "ACTIVITY_IS_NOT_A_CAPACITY_TEST"
+                        ]
+                    },
+                    {
+                        "id": "test:t1:energy.aerobic_base",
+                        "nature": "MEASUREMENT",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "run_5k_seconds",
+                                "value": 1620.0,
+                                "unit": "secondes"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "t1",
+                                "kind": "test",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+                        ]
+                    }
+                ]
+            },
+            {
+                "capacity": "energy.cardiac_recovery",
+                "facets": {},
+                "scope": "unregistered:energy.cardiac_recovery__default__disc=run",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour energy.cardiac_recovery : FACET_UNSPECIFIED:modality, INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "energy.max_aerobic_power",
+                "facets": {
+                    "modality": "run"
+                },
+                "scope": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour energy.max_aerobic_power : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "ACTIVITY_IS_NOT_A_CAPACITY_TEST",
+                    "Association documentaire C0 ; aucun transfert mesuré.",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": [
+                    {
+                        "id": "activity:a1:energy.max_aerobic_power",
+                        "nature": "DECLARATION",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "distance_m",
+                                "value": 5000.0,
+                                "unit": "m"
+                            },
+                            {
+                                "metric": "duration_s",
+                                "value": 1620.0,
+                                "unit": "s"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "a1",
+                                "kind": "activity",
+                                "at": 1793275200000
+                            },
+                            {
+                                "id": "a1",
+                                "kind": "source:synthetic",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Association documentaire C0 ; aucun transfert mesuré.",
+                            "ACTIVITY_IS_NOT_A_CAPACITY_TEST"
+                        ]
+                    }
+                ]
+            },
+            {
+                "capacity": "energy.threshold",
+                "facets": {
+                    "modality": "run"
+                },
+                "scope": "unregistered:energy.threshold__modality=run__disc=run",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour energy.threshold : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "ACTIVITY_IS_NOT_A_CAPACITY_TEST",
+                    "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+                    "Association documentaire C0 ; aucun transfert mesuré.",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "PROXY_ONLY",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": [
+                    {
+                        "id": "activity:a1:energy.threshold",
+                        "nature": "DECLARATION",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "distance_m",
+                                "value": 5000.0,
+                                "unit": "m"
+                            },
+                            {
+                                "metric": "duration_s",
+                                "value": 1620.0,
+                                "unit": "s"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "a1",
+                                "kind": "activity",
+                                "at": 1793275200000
+                            },
+                            {
+                                "id": "a1",
+                                "kind": "source:synthetic",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Association documentaire C0 ; aucun transfert mesuré.",
+                            "ACTIVITY_IS_NOT_A_CAPACITY_TEST"
+                        ]
+                    },
+                    {
+                        "id": "test:t1:energy.threshold",
+                        "nature": "MEASUREMENT",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "run_5k_seconds",
+                                "value": 1620.0,
+                                "unit": "secondes"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "t1",
+                                "kind": "test",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+                            "PROXY_ONLY"
+                        ]
+                    }
+                ]
+            },
+            {
+                "capacity": "mechanics.impact_tolerance",
+                "facets": {},
+                "scope": "unregistered:mechanics.impact_tolerance__default__disc=run",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour mechanics.impact_tolerance : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            }
+        ],
+        "questions": [],
+        "deferred_questions": [
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage."
+        ],
+        "measurements": [],
+        "unresolved": "Claude: C1 unregistered scopes/facets, M4 approval, validity policy; C2 closed, C4 deferred. No programme or event numbers generated."
+    },
+    {
+        "phrase": "Réussir le grand écart facial",
+        "states": [
+            {
+                "capacity": "mechanics.hip_mobility",
+                "facets": {
+                    "axis": "abduction"
+                },
+                "scope": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour mechanics.hip_mobility : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "mechanics.hip_mobility",
+                "facets": {
+                    "axis": "flexion"
+                },
+                "scope": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour mechanics.hip_mobility : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "mechanics.joint_stability",
+                "facets": {},
+                "scope": "unregistered:mechanics.joint_stability__default__disc=mobility",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour mechanics.joint_stability : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "mechanics.thoracic_mobility",
+                "facets": {},
+                "scope": "unregistered:mechanics.thoracic_mobility__default__disc=mobility",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour mechanics.thoracic_mobility : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            }
+        ],
+        "questions": [],
+        "deferred_questions": [
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage."
+        ],
+        "measurements": [],
+        "unresolved": "Claude: C1 unregistered scopes/facets, M4 approval, validity policy; C2 closed, C4 deferred. No programme or event numbers generated."
+    },
+    {
+        "phrase": "Terminer la Diagonale des Fous dans deux ans",
+        "states": [
+            {
+                "capacity": "energy.aerobic_base",
+                "facets": {},
+                "scope": "unregistered:energy.aerobic_base__default__disc=trail",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour energy.aerobic_base : FACET_UNSPECIFIED:modality, INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "ACTIVITY_IS_NOT_A_CAPACITY_TEST",
+                    "Association documentaire C0 ; aucun transfert mesuré.",
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": [
+                    {
+                        "id": "activity:a1:energy.aerobic_base",
+                        "nature": "DECLARATION",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "distance_m",
+                                "value": 5000.0,
+                                "unit": "m"
+                            },
+                            {
+                                "metric": "duration_s",
+                                "value": 1620.0,
+                                "unit": "s"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "a1",
+                                "kind": "activity",
+                                "at": 1793275200000
+                            },
+                            {
+                                "id": "a1",
+                                "kind": "source:synthetic",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Association documentaire C0 ; aucun transfert mesuré.",
+                            "ACTIVITY_IS_NOT_A_CAPACITY_TEST"
+                        ]
+                    },
+                    {
+                        "id": "test:t1:energy.aerobic_base",
+                        "nature": "MEASUREMENT",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "run_5k_seconds",
+                                "value": 1620.0,
+                                "unit": "secondes"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "t1",
+                                "kind": "test",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+                        ]
+                    }
+                ]
+            },
+            {
+                "capacity": "energy.ultra_endurance",
+                "facets": {},
+                "scope": "unregistered:energy.ultra_endurance__default__disc=trail",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour energy.ultra_endurance : FACET_UNSPECIFIED:modality, INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "muscle.eccentric_tolerance",
+                "facets": {},
+                "scope": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour muscle.eccentric_tolerance : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "terrain.ascent",
+                "facets": {},
+                "scope": "unregistered:terrain.ascent__default__disc=trail",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour terrain.ascent : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "terrain.loaded_carry_endurance",
+                "facets": {},
+                "scope": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour terrain.loaded_carry_endurance : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "terrain.night",
+                "facets": {},
+                "scope": "unregistered:terrain.night__default__disc=trail",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour terrain.night : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "terrain.technical_descent",
+                "facets": {},
+                "scope": "unregistered:terrain.technical_descent__default__disc=trail",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour terrain.technical_descent : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            }
+        ],
+        "questions": [],
+        "deferred_questions": [
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage."
+        ],
+        "measurements": [],
+        "unresolved": "Claude: C1 unregistered scopes/facets, M4 approval, validity policy; C2 closed, C4 deferred. No programme or event numbers generated."
+    },
+    {
+        "phrase": "Tenir une minute en apnée",
+        "states": [
+            {
+                "capacity": "composition_respiration.breath_control",
+                "facets": {},
+                "scope": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour composition_respiration.breath_control : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "composition_respiration.static_dry_apnea",
+                "facets": {},
+                "scope": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour composition_respiration.static_dry_apnea : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "energy.cardiac_recovery",
+                "facets": {},
+                "scope": "unregistered:energy.cardiac_recovery__default__disc=unmapped:apnée",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour energy.cardiac_recovery : FACET_UNSPECIFIED:modality, INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            }
+        ],
+        "questions": [],
+        "deferred_questions": [
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage."
+        ],
+        "measurements": [],
+        "unresolved": "Claude: C1 unregistered scopes/facets, M4 approval, validity policy; C2 closed, C4 deferred. No programme or event numbers generated."
+    },
+    {
+        "phrase": "Me mettre au kitesurf cet été",
+        "states": [
+            {
+                "capacity": "energy.aerobic_base",
+                "facets": {},
+                "scope": "unregistered:energy.aerobic_base__default__disc=unmapped:kitesurf",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour energy.aerobic_base : FACET_UNSPECIFIED:modality, INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "ACTIVITY_IS_NOT_A_CAPACITY_TEST",
+                    "Association documentaire C0 ; aucun transfert mesuré.",
+                    "FACET_UNSPECIFIED:modality",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": [
+                    {
+                        "id": "activity:a1:energy.aerobic_base",
+                        "nature": "DECLARATION",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "distance_m",
+                                "value": 5000.0,
+                                "unit": "m"
+                            },
+                            {
+                                "metric": "duration_s",
+                                "value": 1620.0,
+                                "unit": "s"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "a1",
+                                "kind": "activity",
+                                "at": 1793275200000
+                            },
+                            {
+                                "id": "a1",
+                                "kind": "source:synthetic",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Association documentaire C0 ; aucun transfert mesuré.",
+                            "ACTIVITY_IS_NOT_A_CAPACITY_TEST"
+                        ]
+                    },
+                    {
+                        "id": "test:t1:energy.aerobic_base",
+                        "nature": "MEASUREMENT",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "run_5k_seconds",
+                                "value": 1620.0,
+                                "unit": "secondes"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "t1",
+                                "kind": "test",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+                        ]
+                    }
+                ]
+            },
+            {
+                "capacity": "mechanics.balance",
+                "facets": {},
+                "scope": "unregistered:mechanics.balance__default__disc=unmapped:kitesurf",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour mechanics.balance : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "muscle.core_stability",
+                "facets": {},
+                "scope": "unregistered:muscle.core_stability__default__disc=unmapped:kitesurf",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour muscle.core_stability : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            },
+            {
+                "capacity": "muscle.grip_strength",
+                "facets": {},
+                "scope": "unregistered:muscle.grip_strength__default__disc=unmapped:kitesurf",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour muscle.grip_strength : INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "PROXY_ONLY",
+                    "SCOPE_UNREGISTERED",
+                    "Secondes ≠ force en N ou kg.",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": [
+                    {
+                        "id": "test:hang:muscle.grip_strength",
+                        "nature": "MEASUREMENT",
+                        "comparison": "DIFFERENT",
+                        "freshness": "POLICY_UNDECIDED",
+                        "facts": [
+                            {
+                                "metric": "hang_max",
+                                "value": 40.0,
+                                "unit": "secondes"
+                            }
+                        ],
+                        "sources": [
+                            {
+                                "id": "hang",
+                                "kind": "test",
+                                "at": 1793275200000
+                            }
+                        ],
+                        "limits": [
+                            "Secondes ≠ force en N ou kg.",
+                            "PROXY_ONLY"
+                        ]
+                    }
+                ]
+            },
+            {
+                "capacity": "skill.unmapped:kitesurf",
+                "facets": {},
+                "scope": "unregistered:skill.unmapped:kitesurf__default__disc=unmapped:kitesurf",
+                "nature": "UNKNOWN",
+                "value": null,
+                "explanation_fr": "Données insuffisantes pour skill.unmapped:kitesurf : CAPACITY_UNREGISTERED, INSUFFICIENT_COMPARABLE_EVIDENCE, OBSERVABLE_UNSPECIFIED, SCOPE_UNREGISTERED, VALIDITY_POLICY_UNDECIDED. Les indicateurs conservés ne comblent pas cet inconnu.",
+                "absent_reasons": [
+                    "CAPACITY_UNREGISTERED",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "limits": [
+                    "CAPACITY_UNREGISTERED",
+                    "INSUFFICIENT_COMPARABLE_EVIDENCE",
+                    "NO_READINESS_OR_PATH_INFERENCE",
+                    "OBSERVABLE_UNSPECIFIED",
+                    "SCOPE_UNREGISTERED",
+                    "VALIDITY_POLICY_UNDECIDED"
+                ],
+                "evidence": []
+            }
+        ],
+        "questions": [],
+        "deferred_questions": [
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage.",
+            "Un champ vide ne suffit pas à justifier une question. C2/C4 et les décisions de périmètre/validité restent fermés ou ouverts à arbitrage."
+        ],
+        "measurements": [],
+        "unresolved": "Claude: C1 unregistered scopes/facets, M4 approval, validity policy; C2 closed, C4 deferred. No programme or event numbers generated."
+    }
+]

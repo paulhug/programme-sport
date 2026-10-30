@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.TrajectorySimulatorV3Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T10:42:20.283Z" hostname="49c8cabc60ae" time="2.814">
+  <properties/>
+  <testcase name="plusieursMoisDistinguentEngagementsOccurrencesEtZoneInconnue" classname="com.programmesport.TrajectorySimulatorV3Test" time="0.021"/>
+  <testcase name="contraintesCombineesNeSeffacentPasEtLesCausesRestentTypees" classname="com.programmesport.TrajectorySimulatorV3Test" time="0.016"/>
+  <testcase name="auDelaDe1096JoursLePrefixeResteCalculableEtLaSuiteInconnue" classname="com.programmesport.TrajectorySimulatorV3Test" time="0.045"/>
+  <testcase name="dixMilleActivitesSurPlusieursAnneesRestentDeterministes" classname="com.programmesport.TrajectorySimulatorV3Test" time="2.703"/>
+  <testcase name="adoptionDistingueUneSourceNonLueEtNautorisePasLAncienResultat" classname="com.programmesport.TrajectorySimulatorV3Test" time="0.012"/>
+  <testcase name="semainesCivilesChangementDHeureFinDeMoisFinDAnneeFuseauEtIndisponibilite" classname="com.programmesport.TrajectorySimulatorV3Test" time="0.017"/>
+  <system-out><![CDATA[P6v3 perf activites=10000 hypotheses=3 ms=1292 memoireDeltaOctets=135896
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

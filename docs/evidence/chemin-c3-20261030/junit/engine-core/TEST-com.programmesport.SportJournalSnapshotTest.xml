@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportJournalSnapshotTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T10:42:16.891Z" hostname="49c8cabc60ae" time="0.026">
+  <properties/>
+  <testcase name="revisedActivityContributesOnceAndAnIncompleteActivityDoesNotBecomeEvidence" classname="com.programmesport.SportJournalSnapshotTest" time="0.004"/>
+  <testcase name="danglingReferenceIsRejectedButAnExplicitTestTombstoneIsReadable" classname="com.programmesport.SportJournalSnapshotTest" time="0.004"/>
+  <testcase name="longDistanceCalibrationUsesActiveDurationAndHandlesAnOldArchive" classname="com.programmesport.SportJournalSnapshotTest" time="0.005"/>
+  <testcase name="existingSettingsRemainReadableAndClubPlanningNeverCreatesAnActivity" classname="com.programmesport.SportJournalSnapshotTest" time="0.005"/>
+  <testcase name="canonicalCorrectionChangesTheReviewWithoutDuplicatingTheMeasure" classname="com.programmesport.SportJournalSnapshotTest" time="0.004"/>
+  <testcase name="deletedCanonicalResultStaysMissingAndCompletedBatteryBecomesPartial" classname="com.programmesport.SportJournalSnapshotTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
