@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteReliefDurationRecipeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:51:22.894Z" hostname="49c8cabc60ae" time="0.007">
+  <properties/>
+  <testcase name="publicQueyrasFixtureDisclosesRoadsAndUnknownTechnicalDifficulty" classname="com.programmesport.RouteReliefDurationRecipeTest" time="0.003"/>
+  <testcase name="sourcedElevationsUseTheOpenIgnResourceAndKeepHoles" classname="com.programmesport.RouteReliefDurationRecipeTest" time="0.002"/>
+  <testcase name="elevationEnrichmentUpdatesWalkingDurationInsteadOfKeepingTheFlatEstimate" classname="com.programmesport.RouteReliefDurationRecipeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

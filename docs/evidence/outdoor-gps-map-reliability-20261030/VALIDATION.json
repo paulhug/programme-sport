@@ -1,0 +1,106 @@
+{
+  "initial_head": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "qualified_code_head": "6105d0f0d5a1ca38b61fa19f3a34309a3b616f0c",
+  "pr": "https://github.com/paulhug/programme-sport/pull/241",
+  "base_branch": "codex/integration-experience-190-20261027",
+  "draft": true,
+  "host": {
+    "distinct": 687,
+    "passed": 686,
+    "failed": 1,
+    "skipped": 0,
+    "modules": {
+      "domain-model": {
+        "PASS": 114,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "engine-core": {
+        "PASS": 56,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "connectors": {
+        "PASS": 197,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "app-ui": {
+        "PASS": 319,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    "levels": {
+      "JVM": {
+        "PASS": 428,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "Robolectric": {
+        "PASS": 258,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    "preexisting_failure": {
+      "classname": "com.programmesport.RouteOrderedServiceTest",
+      "method": "aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin",
+      "baseline_cases": 6,
+      "baseline_failed": 1
+    },
+    "coverage": {
+      "domain-model": {
+        "entire_test_source_set": true,
+        "classes": 11
+      },
+      "engine-core": {
+        "entire_test_source_set": false,
+        "classes": 5
+      },
+      "connectors": {
+        "entire_test_source_set": true,
+        "classes": 30
+      },
+      "app-ui": {
+        "entire_test_source_set": false,
+        "classes": 70
+      }
+    }
+  },
+  "harness": {
+    "python_passed": 113,
+    "native_execution": false
+  },
+  "ci_guards": {
+    "workflows": 19,
+    "findings": 0
+  },
+  "native": {
+    "source_sha": "6105d0f0d5a1ca38b61fa19f3a34309a3b616f0c",
+    "run_id": 41059532871,
+    "status": "PENDING",
+    "job_id": 124075495264,
+    "previous_runs": [
+      {
+        "id": 41051030653,
+        "status": "NOT_COMPLETED",
+        "instrumentations": 0,
+        "failure_phase": "KVM_CHECK"
+      },
+      {
+        "id": 41054029880,
+        "status": "FAILED_OR_INCOMPLETE",
+        "passed": 0,
+        "details": "native-second/reports.json"
+      }
+    ]
+  },
+  "physical_galaxy": {
+    "status": "NOT_EXECUTED",
+    "historical_200m_is_current_measurement": false
+  },
+  "phantom_02": "OPEN",
+  "sec_o2": "UNCHANGED",
+  "production_final_head": "175632e585542e5865b8ce546e92ec6de70429b0"
+}

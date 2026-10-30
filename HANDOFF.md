@@ -1,3 +1,15 @@
+# Outdoor — fiabilité GPS, caméra et raster — 30 octobre 2026
+
+PR brouillon [#241](https://github.com/paulhug/programme-sport/pull/241), cible centrale #209, base `21e629feeecd71e37036f60b94690ab37b106e4e`. Production finale `175632e585542e5865b8ce546e92ec6de70429b0`, pilote/banc `6105d0f0d5a1ca38b61fa19f3a34309a3b616f0c` ; commit documentaire portant le reçu = HEAD final, sans modification des sources qualifiées. Dix fichiers main modifiés/ajoutés, 1 366 identiques ; branche indépendante, C3/PR239 non importée et inchangée.
+
+Causes reproduites réparées : fraîcheur/directives et validateurs du cache raster, prolongation indéfinie par hits, invalidation après conditionnel no-store, résultat annulé attribué au nouvel essai, 304 compté comme image, 408 perdu, choix explicite du mode libre oublié à reconnexion/restauration. Diagnostic volontaire existant enrichi, mesures consultation/service non confondues ; préparation de trace GeoJSON hors Main, publication gardée par identité du style. Aucun offset ou géométrie inventée, pas de changement de sélection GPS, densité/zoom, fournisseur, consentement ou algorithme de route.
+
+22 nouveaux cas hôte. Réception hôte : **686/687 cas distincts réussis** (428 JVM réussis/un échec, 258 Robolectric réussis), zéro ignoré. Échec connectors de route partielle reproduit à l'identique sur la centrale isolée, conservé hors périmètre. 113 tests Python du banc et trois gardes CI passent. Les preuves Android natives et mesures sont séparées dans le [reçu](docs/evidence/outdoor-gps-map-reliability-20261030/RECEPTION.md), avec [validation](docs/evidence/outdoor-gps-map-reliability-20261030/VALIDATION.json), contre-épreuves rouges, inventaire et limites.
+
+**Galaxy physique NON TESTÉ.** L'écart historique ~200 m/rayon ~4 m n'est pas remesuré ; acquisition lente et attente de recentrage ne sont pas attribuées artificiellement au cache ou à la caméra. [Sept scénarios Galaxy observables](docs/evidence/outdoor-gps-map-reliability-20261030/RECETTE-GALAXY.md), sans export de localisation privée. Aucune APK utilisateur, Release, clé, signature, permission nouvelle ni fusion. C0/C3, P6, entraînements MiniMax, moteurs Grok et stockage sensible inchangés. PHANTOM-02 ouvert ; SEC-O2 inchangée.
+
+---
+
 # P6 — « Et si… » raccordé et qualifié — 30 octobre 2026
 
 **Code qualifié f5d7c0064d4000f8b63b00ae37b44ef4a30821c3**, base reçue 9ae7b0b984a6a0432fc5ff32d46d32361fac8cb7. Complément de test d9bf39ae77243e61dcab6a5ad4b3e249b26b839a : production et AndroidTest identiques ; le HEAD de réception est le commit documentaire portant ce texte. Quinze fichiers main, dont trois nouveaux, 1 360 identiques à la base. LocalStore.kt, AssistantScreen.kt, lecteurs Santé, schémas, archives, chiffrement, permissions et signature inchangés.

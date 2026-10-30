@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteVariantTransportTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:51:22.902Z" hostname="49c8cabc60ae" time="0.026">
+  <properties/>
+  <testcase name="refusalStopsImmediatelyAndRetainsAnAlreadyReceivedGeometry" classname="com.programmesport.RouteVariantTransportTest" time="0.003"/>
+  <testcase name="aClosedLoopUsesTheExistingHikingProfileWhenIgnItineraryIsAbsent" classname="com.programmesport.RouteVariantTransportTest" time="0.006"/>
+  <testcase name="cancellationDoesNotSendTheNextProbeOrPublishAnInventedRoute" classname="com.programmesport.RouteVariantTransportTest" time="0.002"/>
+  <testcase name="aTrailLoopDoesNotPublishACarriagewayAndOtherLoopsStillDo" classname="com.programmesport.RouteVariantTransportTest" time="0.006"/>
+  <testcase name="existingServicePublishesBothReceivedVariantsWithoutInventingRelief" classname="com.programmesport.RouteVariantTransportTest" time="0.005"/>
+  <testcase name="twoIdenticalRepliesKeepOneRealGeometryAndNeverAThirdProbe" classname="com.programmesport.RouteVariantTransportTest" time="0.002"/>
+  <testcase name="manyLegsUseOnlyOneProbeAndAnInvalidPlanSendsNothing" classname="com.programmesport.RouteVariantTransportTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

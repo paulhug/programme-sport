@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapFundDiagnosticsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T12:12:33.037Z" hostname="49c8cabc60ae" time="4.135">
+  <properties/>
+  <testcase name="refusalExplainsTheNeutralGroundAndOffersIgnOnlyByExplicitGesture" classname="com.programmesport.adaptive.MapFundDiagnosticsTest" time="3.193"/>
+  <testcase name="diagnosticIsBoundedAndAResponseFromBeforeRetryCannotPolluteTheNewAttempt" classname="com.programmesport.adaptive.MapFundDiagnosticsTest" time="0.045"/>
+  <testcase name="nativeOsmQueueIsBoundedAndItsWaitingTimeIsMeasuredSeparately" classname="com.programmesport.adaptive.MapFundDiagnosticsTest" time="0.38"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

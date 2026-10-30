@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorStagesReceptionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:56:33.660Z" hostname="49c8cabc60ae" time="0.017">
+  <properties/>
+  <testcase name="undoRestoresOnlyTheExpectedDeclaredBookAndRejectsANewerChange" classname="com.programmesport.adaptive.OutdoorStagesReceptionTest" time="0.008"/>
+  <testcase name="preparationDoesNotStartTheGuidanceOrCreateAResumeSnapshot" classname="com.programmesport.adaptive.OutdoorStagesReceptionTest" time="0.006"/>
+  <testcase name="unknownLegDurationNeverProducesAnArrivalTime" classname="com.programmesport.adaptive.OutdoorStagesReceptionTest" time="0.002"/>
+  <testcase name="anOffTracePointIsRefusedWithoutAnInventedConnector" classname="com.programmesport.adaptive.OutdoorStagesReceptionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

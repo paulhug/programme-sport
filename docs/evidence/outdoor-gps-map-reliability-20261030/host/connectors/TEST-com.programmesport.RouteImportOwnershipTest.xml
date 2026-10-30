@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteImportOwnershipTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:51:22.603Z" hostname="49c8cabc60ae" time="0.149">
+  <properties/>
+  <testcase name="cancellationDiscardsFileAndDoesNotPublishCompletion" classname="com.programmesport.RouteImportOwnershipTest" time="0.066"/>
+  <testcase name="callbackInvalidationCannotBeOverwrittenByItsOwnResult" classname="com.programmesport.RouteImportOwnershipTest" time="0.013"/>
+  <testcase name="newerFileWinsEvenWhenTheOldReaderIgnoresCancellation" classname="com.programmesport.RouteImportOwnershipTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

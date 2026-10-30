@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorTraceBackupTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:56:35.264Z" hostname="49c8cabc60ae" time="4.534">
+  <properties/>
+  <testcase name="authenticatedButInvalidStructureAndOversizeFilesAreRefusedBeforePublication" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="1.723"/>
+  <testcase name="existingDifferentIdentityIsNeverOverwrittenAndNoPendingFileBecomesAnActivity" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.561"/>
+  <testcase name="tooManyFramesRefuseWholeExportWithoutCreatingPartialArchive" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.011"/>
+  <testcase name="explicitPortableEncryptedTraceRestoresWithAnotherDeviceKeyAndPreservesSegments" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.861"/>
+  <testcase name="wrongPasswordTamperingAndTruncationLeaveDestinationUntouched" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.826"/>
+  <testcase name="interruptedProcessFinishedImmediatelyRemainsUnqualifiedAfterPrivateAndPortableRestore" classname="com.programmesport.adaptive.OutdoorTraceBackupTest" time="0.548"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

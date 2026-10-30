@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorActivitySheetBindingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:55:13.914Z" hostname="49c8cabc60ae" time="0.043">
+  <properties/>
+  <testcase name="conflictingOutdoorIdentitiesNeverSelectAnArbitraryTrace" classname="com.programmesport.adaptive.OutdoorActivitySheetBindingTest" time="0.006"/>
+  <testcase name="sourcesAreIdentifiedByTheirIdentityAndNeverByTheirDisplayName" classname="com.programmesport.adaptive.OutdoorActivitySheetBindingTest" time="0.034"/>
+  <testcase name="absenceOfTraceNeverClaimsDeletionAndUnqualifiedDoesNotBecomeAConflict" classname="com.programmesport.adaptive.OutdoorActivitySheetBindingTest" time="0.001"/>
+  <testcase name="aRealConflictHasPriorityAndOldDurationsRemainUndocumented" classname="com.programmesport.adaptive.OutdoorActivitySheetBindingTest" time="0.001"/>
+  <testcase name="manualCorrectionKeepsItsOwnProvenanceAndNeverBecomesAMeasuredDistance" classname="com.programmesport.adaptive.OutdoorActivitySheetBindingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

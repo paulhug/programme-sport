@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorPositionHonesty2027Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:56:13.711Z" hostname="49c8cabc60ae" time="5.142">
+  <properties/>
+  <testcase name="firstFixShowsLocationWithoutClaimingAnAlreadyRecordedDistance" classname="com.programmesport.adaptive.OutdoorPositionHonesty2027Test" time="4.5"/>
+  <testcase name="disconnectedRemainderIsUnknownInTheRealOutingComponent" classname="com.programmesport.adaptive.OutdoorPositionHonesty2027Test" time="0.113"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

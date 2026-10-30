@@ -1,0 +1,71 @@
+{
+    "source_sha": "21ad111c29f2e2842d3b06b06b703e2fc438c901",
+    "java": "21.0.12.1+9-LTS",
+    "os": "Linux",
+    "processors": 4,
+    "max_heap_bytes": 3221225472,
+    "jvm_arguments": "-Duser.home=/workspace/sport-android-user -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=8080 -Djava.awt.headless=true -Djava.library.path=/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib:/workspace/programme-sport/app-ui/src/testDebug/jniLibs:/workspace/programme-sport/app-ui/src/test/jniLibs -Dorg.gradle.internal.worker.tmpdir=/workspace/programme-sport/app-ui/build/tmp/testDebugUnitTest/work -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.security=ALL-UNNAMED --add-opens=java.base/java.text=ALL-UNNAMED --add-opens=java.base/jdk.internal.access=ALL-UNNAMED --add-opens=java.desktop/java.awt.font=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -Xmx3g -Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Duser.country -Duser.language=en -Duser.variant -ea",
+    "scope": "Synthetic trace encoder only, three samples per size; fixture generation and parsing excluded. Retained heap is noisy, not peak RSS. Production moved this work from Main to Default; these durations are not frame times or a Galaxy comparison.",
+    "rows": [
+        {
+            "points": 0,
+            "segments": 0,
+            "encoded_bytes": 42,
+            "samples_ms": [
+                0.354995,
+                0.309417,
+                0.006019
+            ],
+            "median_ms": 0.309417,
+            "retained_heap_delta_after_gc_bytes": 3160
+        },
+        {
+            "points": 100,
+            "segments": 1,
+            "encoded_bytes": 1828,
+            "samples_ms": [
+                1.185536,
+                0.304529,
+                0.287633
+            ],
+            "median_ms": 0.304529,
+            "retained_heap_delta_after_gc_bytes": 28560
+        },
+        {
+            "points": 1000,
+            "segments": 1,
+            "encoded_bytes": 17029,
+            "samples_ms": [
+                1.864319,
+                0.92949,
+                0.898234
+            ],
+            "median_ms": 0.92949,
+            "retained_heap_delta_after_gc_bytes": 266744
+        },
+        {
+            "points": 10000,
+            "segments": 10,
+            "encoded_bytes": 196921,
+            "samples_ms": [
+                11.659329,
+                6.413053,
+                5.816093
+            ],
+            "median_ms": 6.413053,
+            "retained_heap_delta_after_gc_bytes": 2772848
+        },
+        {
+            "points": 20000,
+            "segments": 20,
+            "encoded_bytes": 395801,
+            "samples_ms": [
+                10.110165,
+                8.412096,
+                5.107425
+            ],
+            "median_ms": 8.412096,
+            "retained_heap_delta_after_gc_bytes": 5554352
+        }
+    ]
+}

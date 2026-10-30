@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorMap2027JourneyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:55:54.517Z" hostname="49c8cabc60ae" time="3.422">
+  <properties/>
+  <testcase name="aMapPointingNorthShowsNoCompass" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="0.257"/>
+  <testcase name="searchOpensAboveTheMapAndClosesWithoutAPanel" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="0.337"/>
+  <testcase name="aPoorFixIsSaidPlainlyAndAStaleOneToo" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="0.111"/>
+  <testcase name="aTurnedMapShowsTheCompassWhichResetsNorth" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="0.122"/>
+  <testcase name="aFullPanelWithdrawsTheFloatingCommandsButKeepsTheRow" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="0.153"/>
+  <testcase name="thePanelAppearsOnlyWhenAskedAndLeavesTheMapCommandsUncovered" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="0.118"/>
+  <testcase name="noCommandEverCoversAnotherAcrossSizesTextAndStates" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="2.2"/>
+  <testcase name="theArrivalIsTheMapWithOneRowAndOneActionAndNoPanel" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="0.066"/>
+  <testcase name="zoomThatNoLongerFitsStaysAvailableToTalkBackOnTheMap" classname="com.programmesport.adaptive.OutdoorMap2027JourneyTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

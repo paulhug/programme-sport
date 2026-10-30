@@ -1,0 +1,88 @@
+{
+  "run_id": 41054029880,
+  "job_id": 124056910400,
+  "source_sha": "175632e585542e5865b8ce546e92ec6de70429b0",
+  "status": "FAILED_OR_INCOMPLETE",
+  "native_passed": 0,
+  "first_case": {
+    "name": "noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+    "status": "FAILED",
+    "duration_ms": 128470.275196,
+    "failure_line": 131,
+    "observed_before_failure": [
+      "first_frame",
+      "neutral_pixels",
+      "red_pixels",
+      "stopped_activity"
+    ],
+    "failure": "No new transport call after resume; fixture had not acknowledged the off composition and invoked no explicit retry."
+  },
+  "other_cases": {
+    "camera": "instrumentation timeout 360 seconds",
+    "raster_cancellation": "instrumentation timeout 360 seconds",
+    "injected_location": "incomplete at action timeout 20 minutes"
+  },
+  "artifact": {
+    "id": 12977147407,
+    "sha256": "63d0619386a523dee3b404b071eedab6d14243ad2e9b3bd4bef3ef0c6be5db79"
+  },
+  "reports": [
+    {
+      "source_sha": "175632e585542e5865b8ce546e92ec6de70429b0",
+      "acceleration": "KVM required, no software CPU fallback",
+      "api": 34,
+      "samsungOfficialSdk": false,
+      "realGemmaWeights": false,
+      "Galaxy_physique": "NON TESTÉ",
+      "gpu": "software emulator, no Galaxy GPU claim",
+      "gpuMode": "software",
+      "preflightOnly": true,
+      "campaign": "full",
+      "diagnosticOnly": false,
+      "status": "ENVIRONMENT_READY, NO INSTRUMENTATION",
+      "phase": "BOOT_COMPLETED",
+      "emulatorVersion": "37.2.13",
+      "storage": {
+        "freeBeforeAvdBytes": 13948084224,
+        "requiredFreeBytes": 8589934592,
+        "disposablePartitionMb": 2048,
+        "previousDataPartitionBytes": 838860800,
+        "configuredDataPartitionBytes": 2147483648,
+        "explicitOwnedDataPath": true,
+        "initialUserdataImageBytes": 1048576,
+        "ownedBeforeCleanup": {
+          "allocatedBytes": 818892800,
+          "logicalBytes": 882809517,
+          "files": 34
+        },
+        "ownedDirectoryRemoved": true,
+        "freeAfterCleanupBytes": 13946679296
+      },
+      "bootSeconds": 47.7,
+      "launchDiagnostics": {
+        "exitCode": null,
+        "signals": []
+      }
+    },
+    {
+      "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+      "fixtures": [
+        {
+          "role": "library",
+          "octets": 24639873,
+          "sha256": "0a924d398772f975f0e1f2054038174c452aa716afbbba64632cb7e86538ce99"
+        },
+        {
+          "role": "application",
+          "octets": 184405049,
+          "sha256": "dd5a7b2c6ebee9f9ba4c0988b73bb82f126f251258c8428182bacf93545453b5"
+        },
+        {
+          "role": "application_tests",
+          "octets": 3466121,
+          "sha256": "5440292fb967ee7f4217c66a5fccae9a8f930686075055bb6ab699671a727d0e"
+        }
+      ]
+    }
+  ]
+}

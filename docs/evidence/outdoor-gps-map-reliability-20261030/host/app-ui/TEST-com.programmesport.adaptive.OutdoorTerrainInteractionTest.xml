@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorTerrainInteractionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:56:34.176Z" hostname="49c8cabc60ae" time="1.079">
+  <properties/>
+  <testcase name="aLargeRouteKeepsTheMeshWhenTheCameraOrTheSelectionChanges" classname="com.programmesport.adaptive.OutdoorTerrainInteractionTest" time="0.587"/>
+  <testcase name="buttonsMoveTheViewAndKeepTheRouteAndTheSelectionAcrossModes" classname="com.programmesport.adaptive.OutdoorTerrainInteractionTest" time="0.49"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

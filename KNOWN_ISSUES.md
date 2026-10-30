@@ -1,3 +1,11 @@
+# Outdoor — corrections de pipeline, réserves physiques conservées (30/10)
+
+Code `175632e585542e5865b8ce546e92ec6de70429b0`, [PR brouillon #241](https://github.com/paulhug/programme-sport/pull/241) vers la centrale. Fraîcheur HTTP du cache raster, callbacks annulés, preuve 304/408 et maintien du mode libre corrigés avec rouges/verts. Diagnostic local enrichi ; source d'enregistrement séparée ; préparation GeoJSON hors Main. [Réception et résultats Android](docs/evidence/outdoor-gps-map-reliability-20261030/RECEPTION.md).
+
+Hôte : 686 réussites/687 cas, un échec connectors de route partielle également présent sur la base centrale isolée ; aucune règle de route modifiée pour le faire passer. Les causes physiques de l'acquisition lente, de l'écart historique ~200 m et de l'absence de recentrage après 20–30 s restent ouvertes. Aucune mesure Galaxy nouvelle, aucun verdict « corrigé sur Galaxy ». [Recette en sept scénarios](docs/evidence/outdoor-gps-map-reliability-20261030/RECETTE-GALAXY.md). C3/PR239 et sa réserve C0 restent séparées ; PHANTOM-02 ouvert, SEC-O2 inchangée.
+
+## État antérieur conservé
+
 # Copilote — longue réponse et clavier : corrigé et reçu sur API 34/KVM (28/10)
 
 Le composeur pouvait sortir de l’écran avec une longue réponse et le clavier ouvert (reçu D : IME vrai, saisie/envoi faux). La conversation réserve maintenant l’espace IME avant de mesurer le fil et la saisie ; bandeaux et navigation en faible hauteur restent défilants. La réponse et le brouillon ne sont pas raccourcis. Le défilement automatique attend aussi le placement de la liste, évitant sa mesure encore détachée.

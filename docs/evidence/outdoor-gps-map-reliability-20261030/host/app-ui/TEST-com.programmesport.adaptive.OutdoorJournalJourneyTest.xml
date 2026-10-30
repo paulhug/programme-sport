@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorJournalJourneyTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:55:34.728Z" hostname="49c8cabc60ae" time="4.527">
+  <properties/>
+  <testcase name="failedThirdWriteRollsBackRawActivityAndAssociationTogether" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.113"/>
+  <testcase name="healthArrivalAfterOutdoorUsesExistingPossibleDuplicateReview" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.129"/>
+  <testcase name="finishedActualMeasurementFlowsToJournalProgressAndHostInputWithoutPlannedDistance" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.137"/>
+  <testcase name="voluntaryLongPauseIsReadableButNeverInflatesTheCoachTrainingDose" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.08"/>
+  <testcase name="laterHealthRevisionPreservesLinkedGpsAndAnExplicitlyClearedManualDuration" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.142"/>
+  <testcase name="changedFingerprintDoesNotRewriteAnExistingAssociation" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.109"/>
+  <testcase name="partialAndAbsentMeasurementsRemainReadableWithoutRecordsOrTrainingReferences" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.139"/>
+  <testcase name="deletionClearsCanonicalProjectionsWithoutDeletingOrResurrectingTheTrace" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.058"/>
+  <testcase name="restoringAnUnlinkedTracePreservesAnOpenRecordingAndCreatesNoJournalEntry" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.706"/>
+  <testcase name="repeatedConfirmationAndRepositoryReopenHaveOneStableAssociation" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.083"/>
+  <testcase name="plausibleHealthObservationRequiresExplicitChoiceAndRetainsBothProvenances" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.086"/>
+  <testcase name="conflictingMeasurementsCannotBeSilentlyLinkedAndSeparateChoiceIsExplicit" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.095"/>
+  <testcase name="portableRestoreChecksAnExistingCentralFingerprintEvenAfterThePrivateTraceWasDeleted" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="2.542"/>
+  <testcase name="manualCorrectionKeepsRawSourceAndTraceImmutableAndWinsLaterFusion" classname="com.programmesport.adaptive.OutdoorJournalJourneyTest" time="0.105"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
