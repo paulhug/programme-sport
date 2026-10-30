@@ -145,7 +145,7 @@ internal fun TrainingHome2027(
             aquatic?.let { Place("Natation", "Préparer avant, bilan après", OutdoorIcons2027.Wave, Modifier.weight(1f), Universe.HEALTH, it) }
             Place("Historique des séances", "Bilans, corrections, reprises", SportIcons.Archive, Modifier.weight(1f), Universe.TODAY, history)
             Place("Activité libre", "Garder aussi les séances partielles", SportIcons.Today, Modifier.weight(1f), Universe.OUTDOOR, activity)
-            Place("Matériel et charges", "Vos équipements disponibles", SportIcons.Settings, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.EQUIPMENT) }
+            Place("Matériel et charges", "Tes équipements disponibles", SportIcons.Settings, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.EQUIPMENT) }
             Place("Douleurs et restrictions", "Carte corporelle et adaptations", SportIcons.Body, Modifier.weight(1f), Universe.TRAINING) { navigate(TrainingPlaces.BODY) }
         }
         }

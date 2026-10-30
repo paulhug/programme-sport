@@ -207,7 +207,7 @@ private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -
             Text(p.reasonFr, style = MaterialTheme.typography.bodyLarge)
             OutlinedButton(onBack, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("switch-none-back")) { Text("Modifier mes choix") }
         }
-        SwitchProposal.Preparing, null -> Reading2027("Le moteur compose une séance avec vos choix…", tag = "switch-preparing")
+        SwitchProposal.Preparing, null -> Reading2027("Le moteur compose une séance avec tes choix…", tag = "switch-preparing")
     }
 }
 
@@ -232,7 +232,7 @@ private fun ConfirmPane(c: SwitchConfirmScene, onConfirm: (Boolean) -> Unit, onC
         }
         c.requiredFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-confirm-required")) }
-        Text("Pour cette séance seulement : votre profil ne change pas.", style = MaterialTheme.typography.bodySmall,
+        Text("Pour cette séance seulement : ton profil ne change pas.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(onContinue, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("switch-continue"), enabled = c.continueEnabled) { Text("Continuer") }
         c.elsewhereFr?.let { TextButton(onElsewhere, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("switch-elsewhere")) { Text(it) } }

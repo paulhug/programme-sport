@@ -92,13 +92,13 @@ object DecisionExplainer {
         }
         DecisionCause.RESTORE -> "Reprise terminée : retour à la dose de référence."
         DecisionCause.DELOAD -> "Semaine allégée prévue."
-        DecisionCause.READINESS_LOW -> "Allégée selon votre forme du jour (ce n'est pas un diagnostic)."
+        DecisionCause.READINESS_LOW -> "Allégée selon ta forme du jour (ce n'est pas un diagnostic)."
         DecisionCause.PAIN_PROTECTION -> "Zone douloureuse déclarée : elle est protégée."
         DecisionCause.EQUIPMENT -> "Adaptée au matériel disponible."
         DecisionCause.TIME_AVAILABLE -> "Adaptée au temps disponible."
         DecisionCause.GOAL_PRIORITY -> "Pour l'objectif prioritaire."
         DecisionCause.TEST_DUE -> "Un test est prévu."
-        DecisionCause.CALIBRATION -> "Première exposition : dose d'étalonnage, à ajuster sur votre ressenti."
+        DecisionCause.CALIBRATION -> "Première exposition : dose d'étalonnage, à ajuster sur ton ressenti."
         DecisionCause.SUBSTITUTION -> "Remplace « ${d.replaces?.let(name) ?: "un exercice"} »."
         DecisionCause.UNKNOWN -> "Raison non fournie par le moteur."
     }
@@ -158,7 +158,7 @@ object DecisionExplainer {
             null -> "Confiance non fournie par le moteur."
             ConfidenceLevel.HIGH -> "Confiance élevée."
             ConfidenceLevel.MEDIUM -> "Confiance moyenne" + limited(d) + "."
-            ConfidenceLevel.LOW -> "Confiance faible" + limited(d) + " : écoutez vos sensations d'abord."
+            ConfidenceLevel.LOW -> "Confiance faible" + limited(d) + " : écoute tes sensations d'abord."
         }
         val would = d.wouldChange.map { t ->
             val ex = t.stepId?.let { byStep[it] }?.let { " (${name(it.exerciseId)})" } ?: ""
@@ -181,7 +181,7 @@ object DecisionExplainer {
             } + if (f.required) " — nécessaire pour la suite." else "."
         }
         val stale = if (currentDigest != null && d.inputsDigest != null && currentDigest != d.inputsDigest)
-            "Décidée avant vos dernières données : elle sera recalculée." else null
+            "Décidée avant tes dernières données : elle sera recalculée." else null
         val unknown = listOfNotNull(
             "Le moteur ne dit pas sur quelles données il a décidé.".takeIf { d.inputsDigest == null },
             lines.count { it.unknownCause }.takeIf { it > 0 }?.let { n -> "$n exercice${if (n > 1) "s" else ""} sans raison fournie." },

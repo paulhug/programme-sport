@@ -263,7 +263,7 @@ class LiveEditJourneyTest {
             !vm.busy.value &&
                 compose
                     .onAllNodesWithText(
-                        "Les champs reprennent ce point de départ et restent modifiables. La vérification utilise vos valeurs finales."
+                        "Les champs reprennent ce point de départ et restent modifiables. La vérification utilise tes valeurs finales."
                     )
                     .fetchSemanticsNodes()
                     .isNotEmpty()

@@ -82,12 +82,12 @@ object TrainingHome {
         val hero: TrainingHero
         val items: List<TrajectoryItem>
         when (val t = input.trajectory) {
-            Trajectory.Computing -> { hero = TrainingHero.Computing("Calcul de votre prochaine séance…"); items = emptyList() }
+            Trajectory.Computing -> { hero = TrainingHero.Computing("Calcul de ta prochaine séance…"); items = emptyList() }
             is Trajectory.Failed -> { hero = TrainingHero.Failed(t.messageFr); items = emptyList() }
             is Trajectory.Ready -> {
                 val first = t.sessions.firstOrNull()
                 hero = first?.let { next(it, input.exercises) }
-                    ?: TrainingHero.Empty("Choisissez un objectif ou prenez des repères : vos premières séances en découlent.", "Choisir mes objectifs")
+                    ?: TrainingHero.Empty("Choisis un objectif ou prends des repères : tes premières séances en découlent.", "Choisir mes objectifs")
                 items = t.sessions.drop(1).take(4).mapIndexed { i, p -> TrajectoryItem(i + 2, p.plan.id, p.plan.name, meta(p) + stabilityFr(p)) }
             }
         }

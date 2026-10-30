@@ -288,7 +288,7 @@ internal fun TrainingRecap2027(
     }
     if (confirmingDelete && onDelete != null) Confirm(
         "Supprimer cet entraînement ?",
-        "Il quitte les calculs et l'historique affiché. Le journal garde la trace de la suppression. Vos objectifs et vos autres séances restent.",
+        "Il quitte les calculs et l'historique affiché. Le journal garde la trace de la suppression. Tes objectifs et tes autres séances restent.",
         "Supprimer",
         { confirmingDelete = false },
     ) { confirmingDelete = false; onDelete() }

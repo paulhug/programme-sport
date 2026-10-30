@@ -122,30 +122,30 @@ class OnDemandWordsTest {
         assertTrue("la phrase du moteur est rendue, pas répétée", prudent.engineFr.isEmpty())
         val last = OnDemandWords.lines(OnDemandReport2027(req(OnDemandKind2027.WALK, minutes = 60), 60, 60,
             VolumeBasis2027("walk", 3000, 2400, at(10, 12)), notices = walkNotices + walkNotices), zone, now)
-        assertEquals(listOf("50 min : un quart de plus que votre dernière marche (40 min, le 12 oct.)."), last.linesFr)
+        assertEquals(listOf("50 min : un quart de plus que ta dernière marche (40 min, le 12 oct.)."), last.linesFr)
         assertTrue("identifiants, facteur, budget, détail du fractionné : diagnostic seulement", last.engineFr.isEmpty())
         // Le budget raccourcit l'effort : c'est la durée choisie qui décide.
         val capped = OnDemandWords.volumeFr(VolumeBasis2027("walk", 33 * 60, 2400, at(10, 12)), 45, zone, now)
-        assertEquals("33 min : ce que laissent vos 45 min, échauffement et retour au calme compris.", capped)
+        assertEquals("33 min : ce que laissent tes 45 min, échauffement et retour au calme compris.", capped)
         assertEquals("vélo et natation s'accordent", "30 min : une durée prudente pour commencer, sans séance de vélo enregistrée.",
             OnDemandWords.volumeFr(VolumeBasis2027("bike", 1800), 45, zone, now))
-        assertEquals("sortie longue", "56 min : un quart de plus que votre dernière course sans arrêt (45 min, le 1er oct.).",
+        assertEquals("sortie longue", "56 min : un quart de plus que ta dernière course sans arrêt (45 min, le 1er oct.).",
             OnDemandWords.volumeFr(VolumeBasis2027("run", 56 * 60 + 15, 45 * 60, at(10, 1), continuous = true), 75, zone, now))
-        assertEquals("autre année", "50 min : un quart de plus que votre dernière marche chargée (40 min, le 3 mars 2025).",
+        assertEquals("autre année", "50 min : un quart de plus que ta dernière marche chargée (40 min, le 3 mars 2025).",
             OnDemandWords.volumeFr(VolumeBasis2027("ruck", 3000, 2400, at(3, 3, 2025)), 60, zone, now))
-        assertEquals("date inconnue : rien d'inventé", "50 min : un quart de plus que votre dernière marche (40 min).",
+        assertEquals("date inconnue : rien d'inventé", "50 min : un quart de plus que ta dernière marche (40 min).",
             OnDemandWords.volumeFr(VolumeBasis2027("walk", 3000, 2400), 60, zone, now))
         listOf(prudent, last).flatMap { it.linesFr }.forEach { assertFalse(it, "démontré" in it || "walk" in it || "1.25" in it) }
     }
 
     @Test fun theGapWithTheChosenDurationOnlyWhenItExists() {
-        assertEquals("Plus courte que vos 45 min : la séance s'arrête à ce que votre historique justifie.", OnDemandWords.gapFr(45, 38))
-        assertEquals("Vous aviez 45 min : environ 3 min de plus.", OnDemandWords.gapFr(45, 48))
+        assertEquals("Plus courte que tes 45 min : la séance s'arrête à ce que ton historique justifie.", OnDemandWords.gapFr(45, 38))
+        assertEquals("Tu avais 45 min : environ 3 min de plus.", OnDemandWords.gapFr(45, 48))
         assertNull(OnDemandWords.gapFr(45, 45))
         assertNull("aucune durée choisie", OnDemandWords.gapFr(null, 38))
         val shorter = "Durée estimée 38 min pour un budget de 45 min : les prescriptions sûres du catalogue et vos restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allongez les repos au ressenti ou demandez une seconde discipline aujourd'hui."
         val l = OnDemandWords.lines(OnDemandReport2027(req(OnDemandKind2027.STRENGTH, minutes = 45), 38, 45, notices = listOf(shorter)), zone, now)
-        assertEquals(listOf("Plus courte que vos 45 min : la séance s'arrête à ce que votre historique justifie."), l.linesFr)
+        assertEquals(listOf("Plus courte que tes 45 min : la séance s'arrête à ce que ton historique justifie."), l.linesFr)
         assertTrue(l.engineFr.isEmpty())
         val noChoice = OnDemandWords.lines(OnDemandReport2027(req(OnDemandKind2027.STRENGTH, minutes = null), 38, 45, notices = listOf(shorter)), zone, now)
         assertEquals("sans durée choisie, la phrase reste celle du moteur", listOf(OnDemandWords.engineSaysFr(shorter)), noChoice.engineFr)
@@ -162,17 +162,17 @@ class OnDemandWordsTest {
             )), zone, now)
         assertEquals(listOf(
             "20 min : une durée prudente pour commencer, sans séance de natation enregistrée.",
-            "Piscine surveillée confirmée pour cette séance seulement ; votre matériel enregistré ne change pas.",
+            "Piscine surveillée confirmée pour cette séance seulement ; ton matériel enregistré ne change pas.",
             "« Haut du corps » reste prévue : rien à rattraper.",
         ), swim.linesFr)
         assertTrue("« pool », « (règle du pack) » ne s'affichent plus", swim.engineFr.isEmpty())
-        assertEquals("Vélo d'intérieur confirmé pour cette séance seulement ; votre matériel enregistré ne change pas.",
+        assertEquals("Vélo d'intérieur confirmé pour cette séance seulement ; ton matériel enregistré ne change pas.",
             OnDemandWords.scopeFr(setOf(OnDemandConfirmation2027.INDOOR_BIKE), emptyList()))
-        assertEquals("Matériel confirmé pour cette séance seulement : haltères, barre de traction, TRX ; votre matériel enregistré ne change pas.",
+        assertEquals("Matériel confirmé pour cette séance seulement : haltères, barre de traction, TRX ; ton matériel enregistré ne change pas.",
             OnDemandWords.scopeFr(emptySet(), listOf("Haltères", "Barre de traction", "TRX")))
-        assertEquals("Poids du sac inconnu : commencez léger, au plus 20 % de votre poids, et notez le poids réel à la fin.", OnDemandWords.carriedFr(CarriedLoad2027(null)))
-        assertEquals("Sac : 8 kg, comme votre dernière marche chargée. Notez le poids réel à la fin.", OnDemandWords.carriedFr(CarriedLoad2027(8.0)))
-        assertEquals("Sac : 7,5 kg, comme votre dernière marche chargée. Notez le poids réel à la fin.", OnDemandWords.carriedFr(CarriedLoad2027(7.5)))
+        assertEquals("Poids du sac inconnu : commence léger, au plus 20 % de ton poids, et note le poids réel à la fin.", OnDemandWords.carriedFr(CarriedLoad2027(null)))
+        assertEquals("Sac : 8 kg, comme ta dernière marche chargée. Note le poids réel à la fin.", OnDemandWords.carriedFr(CarriedLoad2027(8.0)))
+        assertEquals("Sac : 7,5 kg, comme ta dernière marche chargée. Note le poids réel à la fin.", OnDemandWords.carriedFr(CarriedLoad2027(7.5)))
         // Trois lignes au plus : la base et le sac restent ; l'écart puis le rappel de la séance prévue s'effacent.
         val ruck = OnDemandWords.lines(OnDemandReport2027(req(OnDemandKind2027.RUCK, minutes = 45), 48, 45, VolumeBasis2027("ruck", 1800),
             carried = CarriedLoad2027(null), replacedPlannedFr = "Haut du corps",
@@ -180,8 +180,8 @@ class OnDemandWordsTest {
                 "Charge portée inconnue : méthode de choix prudente donnée, saisie réelle exigée — jamais 0 kg ni une charge inventée.")), zone, now)
         assertEquals(listOf(
             "30 min : une durée prudente pour commencer, sans marche chargée enregistrée.",
-            "Vous aviez 45 min : environ 3 min de plus.",
-            "Poids du sac inconnu : commencez léger, au plus 20 % de votre poids, et notez le poids réel à la fin.",
+            "Tu avais 45 min : environ 3 min de plus.",
+            "Poids du sac inconnu : commence léger, au plus 20 % de ton poids, et note le poids réel à la fin.",
         ), ruck.linesFr)
         assertTrue(ruck.engineFr.isEmpty())
         assertEquals(OnDemandNotice2027.CARRIED_KNOWN,
@@ -220,7 +220,7 @@ class OnDemandWordsTest {
         // Les allures d'un type de course : la base est le test.
         val zones = "Zones issues du test Luc Léger (Luc Léger : dernier palier entièrement réussi 9 (12.5 km/h))."
         val tempo = OnDemandWords.lines(OnDemandReport2027(req(OnDemandKind2027.RUN, OnDemandRunKind2027.TEMPO), 45, 45, paceTestAt = at(10, 3), notices = listOf(zones)), zone, now)
-        assertEquals(listOf("Allures tirées de votre test Luc Léger du 3 oct."), tempo.linesFr)
+        assertEquals(listOf("Allures tirées de ton test Luc Léger du 3 oct."), tempo.linesFr)
         assertTrue(tempo.engineFr.isEmpty())
     }
 
@@ -230,7 +230,7 @@ class OnDemandWordsTest {
     @Test fun aKnownRefusalLeadsToAnAction() {
         val climb = scene("Escalade : le catalogue ne définit aucune fiche technique d'escalade permettant une prescription structurée sûre (aucune compétence d'escalade supposée). La pratique libre d'escalade reste enregistrable dans le journal ; une prescription structurée exigerait des fiches techniques réelles au catalogue.")
         assertEquals("Pas de séance guidée pour l'instant", climb.titleFr)
-        assertEquals(listOf("L'application n'a pas encore de séances guidées d'escalade. Vous pouvez noter votre séance après l'avoir faite."), climb.linesFr)
+        assertEquals(listOf("L'application n'a pas encore de séances guidées d'escalade. Tu peux noter ta séance après l'avoir faite."), climb.linesFr)
         assertEquals(listOf(RefusalAction2027(OnDemandAction2027.LOG_CLIMB, "Noter une séance d'escalade")), climb.actions)
         assertTrue("dès la puce", climb.predictable)
         assertTrue(climb.engineFr.isEmpty())
@@ -241,11 +241,11 @@ class OnDemandWordsTest {
         assertTrue(swim.actions.isEmpty())
 
         val goal = scene("Définissez un objectif actif de qualité hybride (course + force alternées).")
-        assertEquals(listOf("Les séances HYROX suivent votre objectif HYROX."), goal.linesFr)
+        assertEquals(listOf("Les séances HYROX suivent ton objectif HYROX."), goal.linesFr)
         assertEquals(listOf("Créer un objectif HYROX"), goal.actions.map { it.labelFr })
         assertEquals(OnDemandRefusal2027.HYROX_NO_GOAL, OnDemandPhrases.refusal("Le format hybride requiert un objectif hyrox actif : créez-le pour obtenir les stations réelles ; aucune séance fictive n'est inventée.").cause)
         val pace = scene("Renseignez une allure facile actuelle dans Profil → Préférences : l’alternance course-force part de l’endurance.")
-        assertEquals(listOf("Il manque votre allure facile actuelle."), pace.linesFr)
+        assertEquals(listOf("Il manque ton allure facile actuelle."), pace.linesFr)
         assertEquals(listOf(RefusalAction2027(OnDemandAction2027.SET_EASY_PACE, "Renseigner mon allure")), pace.actions)
 
         // Tempo sans test : trois phrases du moteur qui disent la même chose, une seule ligne et deux actions.
@@ -259,12 +259,12 @@ class OnDemandWordsTest {
         assertEquals(listOf("Faire le test Luc Léger", "Voir une course facile"), tempo.actions.map { it.labelFr })
         assertTrue(tempo.engineFr.isEmpty())
         assertTrue(tempo.predictable)
-        assertEquals(listOf("Ces séances se calculent avec un test Luc Léger de moins de 28 jours. Votre test Cooper reste dans votre historique, mais il ne sert pas encore à calculer des allures."),
+        assertEquals(listOf("Ces séances se calculent avec un test Luc Léger de moins de 28 jours. Ton test Cooper reste dans ton historique, mais il ne sert pas encore à calculer des allures."),
             scene(*noTest, context = RefusalContext2027(cooperInHistory = true)).linesFr)
 
         val long = scene("Sortie longue : votre dernière sortie continue démontrée est de 32 min. Une sortie longue demande une base d'endurance d'au moins 40 min déjà réalisées ; allongez d'abord la course facile — aucune longue distance n'est inventée.",
             "La course facile reste disponible : elle est toujours proposable prudemment, sans référence.", context = RefusalContext2027(longestConfirmedRunMinutes = 32))
-        assertEquals(listOf("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours. Votre plus longue course confirmée : 32 min."), long.linesFr)
+        assertEquals(listOf("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours. Ta plus longue course confirmée : 32 min."), long.linesFr)
         assertEquals(listOf(OnDemandAction2027.SEE_EASY_RUN), long.actions.map { it.action })
         assertEquals("sans course confirmée, rien d'inventé", listOf("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours."),
             scene("Sortie longue : aucun effort continu récent de course confirmé dans votre historique (la durée totale d’une activité ne suffit pas). Une sortie longue se construit — commencez par une course facile d'environ 40 minutes, puis allongez progressivement ; aucune longue distance n'est inventée.").linesFr)
@@ -277,13 +277,13 @@ class OnDemandWordsTest {
 
         val open = scene("Une séance est en direct ou refusée dans ce contexte : la demande à la demande est suspendue pour ne pas écrire deux fois le même jour.",
             "Terminez ou interrompez explicitement la séance en cours avant d'en préparer une autre.")
-        assertEquals(listOf("Une séance est déjà en cours. Terminez-la ou arrêtez-la avant d'en commencer une autre."), open.linesFr)
+        assertEquals(listOf("Une séance est déjà en cours. Termine-la ou arrête-la avant d'en commencer une autre."), open.linesFr)
         assertEquals(listOf(RefusalAction2027(OnDemandAction2027.RESUME_SESSION, "Reprendre la séance")), open.actions)
         assertEquals("sans séance ouverte, « refusée » n'est pas « en cours »", OnDemandRefusal2027.UNKNOWN,
             OnDemandPhrases.refusal("Une séance est en direct ou refusée dans ce contexte : la demande à la demande est suspendue pour ne pas écrire deux fois le même jour.", sessionOpen = false).cause)
 
         val paused = scene("La marche est en pause ou indisponible dans vos préférences.")
-        assertEquals(listOf("Ce sport est en pause dans vos préférences."), paused.linesFr)
+        assertEquals(listOf("Ce sport est en pause dans tes préférences."), paused.linesFr)
         assertEquals(listOf("Ouvrir les préférences"), paused.actions.map { it.labelFr })
     }
 

@@ -272,7 +272,7 @@ internal fun Today2027(
                         editorial = editorial?.copy(store = updated)
                         favorites = updated.favoriteIds
                     } catch (c: CancellationException) { throw c }
-                    catch (e: Exception) { vm.message.value = "Favori non enregistré ; réessayez." }
+                    catch (e: Exception) { vm.message.value = "Favori non enregistré ; réessaie." }
                 }
             }
             is TodayEffect.OpenActivity -> navigate("progress")

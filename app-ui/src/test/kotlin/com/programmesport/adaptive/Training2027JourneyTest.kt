@@ -203,7 +203,7 @@ class Training2027JourneyTest {
         bottom("training-finish-confirm")
         assertEquals(Stage.ABORTED, store.session.stage)
         compose.onNodeWithTag("training-recap-outcome").assertTextEquals(
-            "Séance partiellement réalisée : vos 2 séries faites comptent, la séance ne compte pas comme réalisée")
+            "Séance partiellement réalisée : tes 2 séries faites comptent, la séance ne compte pas comme réalisée")
         assertUnder("training-recap-line-b", "Partiel · 1 sur 3")
         assertUnder("training-recap-line-b", "−2 rép. par rapport à la cible")
         assertUnder("training-recap-line-r", "Non fait")
@@ -223,7 +223,7 @@ class Training2027JourneyTest {
         compose.onNodeWithTag("training-finish").assertTextEquals("Arrêter la séance")
         tap("training-finish")
         compose.onNodeWithTag("training-finish-body").assertTextEquals(
-            "Rien ne sera compté comme réalisé : ni performance, ni fatigue. La séance restera dans l'historique comme « abandonnée » ; vous pourrez l'y supprimer.")
+            "Rien ne sera compté comme réalisé : ni performance, ni fatigue. La séance restera dans l'historique comme « abandonnée » ; tu pourras l'y supprimer.")
         compose.onNodeWithTag("training-finish-confirm").assertTextEquals("Arrêter sans rien compter")
         bottom("training-finish-confirm")
         assertEquals(Stage.ABORTED, store.session.stage)

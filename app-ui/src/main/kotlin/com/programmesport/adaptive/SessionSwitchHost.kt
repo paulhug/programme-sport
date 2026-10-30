@@ -139,7 +139,7 @@ internal fun SessionSwitchSheetContent(
                 if (controller.displayed === result.first) { typed = result.second; capturedFacts = facts }
                 onEquipmentChoice(d.bodyweightOnly)
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-            catch (_: Exception) { controller.receive(token, d, Result.failure(IllegalStateException("Le calcul n'a pas abouti. Réessayez."))) }
+            catch (_: Exception) { controller.receive(token, d, Result.failure(IllegalStateException("Le calcul n'a pas abouti. Réessaie."))) }
         }
     }
     DisposableEffect(retention) { onDispose { if (retention == null) controller.invalidate() } }

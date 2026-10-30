@@ -176,7 +176,7 @@ class TrainingEngineTest {
         d.act(stop.kind)
         assertEquals(Focus.Closed(complete = false), d.scene().focus)
         val report = TrainingReports.of(d.session, exercises, DurationView.Elapsed(26 * 60_000L), zone)
-        assertEquals("Séance partiellement réalisée : vos 4 séries faites comptent, la séance ne compte pas comme réalisée", report.outcomeFr)
+        assertEquals("Séance partiellement réalisée : tes 4 séries faites comptent, la séance ne compte pas comme réalisée", report.outcomeFr)
         assertEquals("26 min du début à la fin, pauses comprises", report.durationFr)
         val bench = report.lines.first { it.stepId == "m1" }
         assertEquals(LineStatus.PARTIAL, bench.status)
@@ -254,7 +254,7 @@ class TrainingEngineTest {
         assertNotEquals(0.0, entered.load.kg)
         // Une saisie incomplète dit ce qui manque et ne fabrique rien.
         val draft = SetDraft.seed(upper.steps[2].copy(load = Load(LoadKind.BAR_TOTAL, null, "bar20", 20.0)), 1, null)
-        assertEquals("Indiquez la charge réellement utilisée.", draft.blockerFr)
+        assertEquals("Indique la charge réellement utilisée.", draft.blockerFr)
         assertNull(draft.build("x", 0))
         assertNotNull(draft.withLoad(50.0).build("x", 0))
     }

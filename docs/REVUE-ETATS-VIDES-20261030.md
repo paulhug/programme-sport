@@ -38,3 +38,9 @@ L'application **tutoie**. C'est un instrument personnel ; les surfaces récentes
 - **Pas de conversion massive** en un seul lot : elle toucherait tous les domaines à la fois et créerait des conflits avec les travaux en cours.
 - **Exceptions** : les citations éditoriales restent dans leur langue d'origine ; les textes juridiques ou de consentement système restent tels que la plateforme les impose.
 - Avant la bêta : les écrans du parcours de référence (Jour, aperçu, arène, bilan) et les états vides doivent être au tutoiement.
+
+## Suite — parcours de référence au tutoiement (30/10, relais CW-UX27-019)
+
+**Fait** : 112 textes convertis sur Jour, l'aperçu, l'arène, l'adaptation en direct, le changement de séance, les corrections et le bilan (`app-ui` : Today2027, Training2027, Training2027Host, TrainingHome2027, TrainingPages2027, LiveSessionEditor, SessionChange, SessionChangeSheet, SessionCorrections, SessionSwitch2027, SessionSwitchHost ; `experience-2027` : TodayComposer, DecisionExplainer, TrajectoryExplainer, SessionGuide, OnDemandWords, PlanPreview, SessionSwitch, SetDraft, TrainingCues, TrainingHome, TrainingPrescription, TrainingReport, TrainingSession). Les formules genrées ont été évitées (« Reprends quand tu veux », pas « quand tu es prêt »).
+
+**Volontairement laissé** : les détecteurs qui reconnaissent une phrase du moteur (`OnDemandPhrases`, `TrajectoryExplainer.blocker`) et **les phrases produites par `engine-core`** (raisons du Coach, notices de volume, refus : environ 130). Elles apparaissent encore au vouvoiement dans l'aperçu. Elles doivent être converties **en même temps que leurs détecteurs**, dans un lot dédié, par le porteur du moteur sportif.

@@ -51,7 +51,7 @@ object SessionGuides {
         return GuideSection("develops", "Ce que la séance développe", listOfNotNull(
             "Surtout : ${main.joinToString(", ")}.",
             also.takeIf { it.isNotEmpty() }?.let { "Aussi : ${it.joinToString(", ")}." },
-            "D'après les qualités que le catalogue attribue aux exercices prévus, pas une mesure de vos progrès.",
+            "D'après les qualités que le catalogue attribue aux exercices prévus, pas une mesure de tes progrès.",
         ))
     }
 
@@ -81,32 +81,32 @@ object SessionGuides {
         fun d(s: Int) = HumanDuration.seconds(s.toLong(), HumanDuration.Precision.SPORT_REST)
         val lo = rests.min(); val hi = rests.max()
         val kind = when {
-            hi >= 120 -> "Des repos longs : la qualité de chaque série compte plus que le rythme ; reprenez quand le temps est écoulé."
+            hi >= 120 -> "Des repos longs : la qualité de chaque série compte plus que le rythme ; reprends quand le temps est écoulé."
             hi < 45 -> "Des repos courts : l'enchaînement fait partie du travail."
             else -> "Des repos modérés : de quoi reprendre son souffle sans refroidir."
         }
         return GuideSection("recovery", "Récupérer entre les séries", listOf(
             if (lo == hi) "Repos prescrit : ${d(lo)} entre les séries." else "Repos prescrits : de ${d(lo)} à ${d(hi)} entre les séries.",
             kind,
-            "Le repos se compte de la fin d'une série au début de la suivante. S'il vous faut plus de temps, prenez-le : une série propre passe avant le chrono.",
+            "Le repos se compte de la fin d'une série au début de la suivante. S'il te faut plus de temps, prends-le : une série propre passe avant le chrono.",
         ))
     }
 
     private fun effort(plan: Plan, exercises: Map<String, Exercise>): GuideSection {
         val lines = ArrayList<String>()
-        if (plan.calibration) lines += "Prise de repères : les quantités sont volontairement sous-maximales ; gardez de la marge."
+        if (plan.calibration) lines += "Prise de repères : les quantités sont volontairement sous-maximales ; garde de la marge."
         plan.steps.mapNotNull { it.rir }.distinct().sorted().forEach { r ->
             lines += if (r == 0) "RIR 0 : aller jusqu'à ne plus pouvoir faire une répétition propre, jamais au prix de la technique."
             else "RIR $r : arrêter la série quand il resterait $r répétition${if (r > 1) "s" else ""} propre${if (r > 1) "s" else ""}."
         }
-        if (plan.steps.any { it.rir != null }) lines += "À chaque série, vous pouvez noter la marge réellement gardée (facultatif) ; elle est enregistrée avec la série."
+        if (plan.steps.any { it.rir != null }) lines += "À chaque série, tu peux noter la marge réellement gardée (facultatif) ; elle est enregistrée avec la série."
         plan.steps.mapNotNull { s -> Prescriptions.of(s, exercises[s.exercise]).tempo }.distinctBy { it.raw }.forEach { lines += it.textFr }
         plan.steps.filter { exercises[it.exercise]?.type == "run" }.forEach { s ->
             val p = Prescriptions.of(s, exercises[s.exercise])
-            lines += p.paceFr?.let { "${exercises[s.exercise]?.fr ?: s.exercise} (${LiveSessions.blockFr(s.block).lowercase()}) : allure $it. Restez dans la plage ; si la conversation devient difficile, ralentissez : la plage est une cible, pas une obligation au prix d'un effort inhabituel." }
+            lines += p.paceFr?.let { "${exercises[s.exercise]?.fr ?: s.exercise} (${LiveSessions.blockFr(s.block).lowercase()}) : allure $it. Reste dans la plage ; si la conversation devient difficile, ralentis : la plage est une cible, pas une obligation au prix d'un effort inhabituel." }
                 ?: p.issues.joinToString(" ") { it.messageFr }
         }
-        if (lines.isEmpty()) lines += "Gardez une exécution propre : une série s'arrête quand la technique se dégrade."
+        if (lines.isEmpty()) lines += "Garde une exécution propre : une série s'arrête quand la technique se dégrade."
         return GuideSection("effort", "Régler l'effort", lines.distinct())
     }
 
@@ -114,7 +114,7 @@ object SessionGuides {
         val steps = plan.steps.filter { it.block in CALM }
         return GuideSection("cooldown", "Revenir au calme", if (steps.isEmpty()) listOf("Cette séance ne prévoit pas de retour au calme.") else listOf(
             "Dans l'ordre : ${steps.joinToString(" ; ") { line(it) }}.",
-            "Laissez l'effort redescendre et la respiration retrouver son rythme ; en mobilité ou en étirement, une tension douce, jamais une douleur.",
+            "Laisse l'effort redescendre et la respiration retrouver son rythme ; en mobilité ou en étirement, une tension douce, jamais une douleur.",
         ))
     }
 }

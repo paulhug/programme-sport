@@ -288,7 +288,7 @@ internal fun SessionChangeSheetContent(
             modifier = Modifier.testTag("session-change-gear-local"),
         )
         if (sessionGear) {
-            Text("Cochez uniquement les équipements disponibles pour cette séance. Le profil reste inchangé ; les charges seront saisies après réalisation.")
+            Text("Coche uniquement les équipements disponibles pour cette séance. Le profil reste inchangé ; les charges seront saisies après réalisation.")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pack.equipment.filter { otherGear || it.id in selectedGear ||
                     it.id in setOf("lat_machine", "cable", "chest_press_machine", "leg_press_machine", "leg_curl_machine", "dumbbells", "bench", "pullbar", "bike", "pool")

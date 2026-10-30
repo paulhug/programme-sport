@@ -59,7 +59,7 @@ class TrajectoryExplainerTest {
         assertEquals(t.notices, s.engineNotesFr)
         assertEquals(t.excluded.size, d.excludedCount)
         // Une donnée plus récente que la trajectoire : dit.
-        assertEquals("Proposées avant vos dernières données : elles seront recalculées.", TrajectoryExplainer.of(d, { it }, ::goalName, zone, "journal-b").staleFr)
+        assertEquals("Proposées avant tes dernières données : elles seront recalculées.", TrajectoryExplainer.of(d, { it }, ::goalName, zone, "journal-b").staleFr)
     }
 
     @Test fun aGoalWaitingForAReferenceIsAStepToTakeNeverAnError() {
@@ -69,7 +69,7 @@ class TrajectoryExplainerTest {
         assertEquals(listOf(BlockerKind.PACE_MISSING), p.blockers.map { it.kind })
         val said = TrajectoryExplainer.pending(p, ::goalName)
         assertEquals("5 km : en attente", said.titleFr)
-        assertEquals(listOf("Il manque votre allure facile actuelle pour proposer une course."), said.stepsFr)
+        assertEquals(listOf("Il manque ton allure facile actuelle pour proposer une course."), said.stepsFr)
         assertEquals(PendingAction.SET_EASY_PACE, said.action); assertEquals("Renseigner mon allure", said.actionFr)
         // Repos choisi : rien à rattraper, aucune action poussée.
         val rest = TrajectoryExplainer.pending(requireNotNull(CoachDecisions.pending(

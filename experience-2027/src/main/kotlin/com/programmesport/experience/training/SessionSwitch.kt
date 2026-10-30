@@ -182,7 +182,7 @@ data class SwitchScene(
 )
 
 object SessionSwitch {
-    const val PROMISE_FR = "Rien n'est enregistré avant « Commencer ». Votre programme et vos objectifs ne changent pas."
+    const val PROMISE_FR = "Rien n'est enregistré avant « Commencer ». Ton programme et tes objectifs ne changent pas."
     const val CLOSE_FR = "Fermer sans commencer"
     const val OTHER_DURATION_ID = "other"
     const val OTHER_DURATION_FR = "Autre durée"
@@ -190,7 +190,7 @@ object SessionSwitch {
     const val SAVED_EQUIPMENT_ID = "saved"
     const val ON_SITE_ID = "onsite"
     const val NO_SAVED_EQUIPMENT_FR = "Aucun matériel enregistré"
-    const val ON_SITE_INTRO_FR = "Cochez ce que vous avez sous la main pour cette séance. Votre matériel enregistré ne change pas."
+    const val ON_SITE_INTRO_FR = "Coche ce que tu as sous la main pour cette séance. Ton matériel enregistré ne change pas."
     const val SEE_FULL_FR = "Voir la séance complète"
     const val START_FR = "Commencer"
 
@@ -397,16 +397,16 @@ object SessionSwitch {
         // Le sport est dans le fil juste au-dessus ; pas de minuscule forcée (« HYROX », « Pilates »).
         SwitchStep.TYPE -> "Quel type de séance ?"
         SwitchStep.CONFIRM -> when (s?.confirmation?.kind) {
-            OnDemandConfirmation2027.SUPERVISED_POOL -> "Où nagez-vous aujourd'hui ?"
-            else -> "Avez-vous un vélo sous la main ?"
+            OnDemandConfirmation2027.SUPERVISED_POOL -> "Où nages-tu aujourd'hui ?"
+            else -> "As-tu un vélo sous la main ?"
         }
-        SwitchStep.DURATION -> "Combien de temps avez-vous ?"
+        SwitchStep.DURATION -> "Combien de temps as-tu ?"
         SwitchStep.EQUIPMENT -> "Avec quel matériel ?"
         SwitchStep.REFUSED -> OnDemandWords.REFUSAL_TITLE_FR
         SwitchStep.PROPOSAL -> when (proposal ?: SwitchProposal.Preparing) {
             is SwitchProposal.Ready -> "Proposition prête"
             is SwitchProposal.None, is SwitchProposal.Refused -> "Rien ne tient dans ces choix"
-            SwitchProposal.Preparing -> "Préparation de votre séance…"
+            SwitchProposal.Preparing -> "Préparation de ta séance…"
         }
     }
 

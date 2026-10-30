@@ -412,10 +412,10 @@ object OnDemandWords {
         val ref = v.referenceSeconds ?: return "$main : une durée prudente pour commencer, sans ${nounFr(v.sport)} enregistrée."
         // Le budget a raccourci l'effort : la durée choisie décide, pas l'historique.
         if (v.mainSeconds + 59 < (ref * v.factor).toLong())
-            return "$main : ce que laissent ${budgetMinutes?.let { "vos " + minutesFr(it) } ?: "la durée choisie"}, échauffement et retour au calme compris."
+            return "$main : ce que laissent ${budgetMinutes?.let { "tes " + minutesFr(it) } ?: "la durée choisie"}, échauffement et retour au calme compris."
         val noun = nounFr(v.sport) + if (v.continuous) " sans arrêt" else ""
         val facts = listOfNotNull(minutes(ref), v.referenceAt?.let { dayFr(it, zone, now) }).joinToString(", ")
-        return "$main : ${moreFr(v.factor)} votre dernière $noun ($facts)."
+        return "$main : ${moreFr(v.factor)} ta dernière $noun ($facts)."
     }
 
     /** Ligne 2 : l'écart avec la durée choisie, seulement s'il existe. */
@@ -423,15 +423,15 @@ object OnDemandWords {
         val asked = requestedMinutes ?: return null
         val est = estimatedMinutes ?: return null
         return when {
-            est < asked -> "Plus courte que vos ${minutesFr(asked)} : la séance s'arrête à ce que votre historique justifie."
-            est > asked -> "Vous aviez ${minutesFr(asked)} : environ ${minutesFr(est - asked)} de plus."
+            est < asked -> "Plus courte que tes ${minutesFr(asked)} : la séance s'arrête à ce que ton historique justifie."
+            est > asked -> "Tu avais ${minutesFr(asked)} : environ ${minutesFr(est - asked)} de plus."
             else -> null
         }
     }
 
     /** Ligne 3 : la portée d'une confirmation, qui ne vaut que pour cette séance. */
     fun scopeFr(confirmations: Set<OnDemandConfirmation2027>, equipmentFr: List<String>): String? {
-        val keep = "votre matériel enregistré ne change pas."
+        val keep = "ton matériel enregistré ne change pas."
         return when {
             OnDemandConfirmation2027.SUPERVISED_POOL in confirmations -> "Piscine surveillée confirmée pour cette séance seulement ; $keep"
             OnDemandConfirmation2027.INDOOR_BIKE in confirmations -> "$INDOOR_BIKE_FR confirmé pour cette séance seulement ; $keep"
@@ -447,14 +447,14 @@ object OnDemandWords {
     }
 
     fun carriedFr(c: CarriedLoad2027): String = c.kg?.takeIf { it > 0 }
-        ?.let { "Sac : ${number(it)} kg, comme votre dernière marche chargée. Notez le poids réel à la fin." }
-        ?: "Poids du sac inconnu : commencez léger, au plus 20 % de votre poids, et notez le poids réel à la fin."
+        ?.let { "Sac : ${number(it)} kg, comme ta dernière marche chargée. Note le poids réel à la fin." }
+        ?: "Poids du sac inconnu : commence léger, au plus 20 % de ton poids, et note le poids réel à la fin."
 
     fun replacedFr(plannedFr: String): String = "« ${plannedFr.trim()} » reste prévue : rien à rattraper."
 
     /** « Allures tirées de votre test Luc Léger du 3 oct. » : un seul point, même après « oct. ». */
     fun paceTestFr(at: Long, zone: ZoneId, now: Long): String =
-        dayFr(at, zone, now).removePrefix("le ").let { "Allures tirées de votre test Luc Léger du $it" + if (it.endsWith(".")) "" else "." }
+        dayFr(at, zone, now).removePrefix("le ").let { "Allures tirées de ton test Luc Léger du $it" + if (it.endsWith(".")) "" else "." }
 
     fun engineSaysFr(text: String): String = "Le moteur indique : « ${text.trim()} »"
 
@@ -505,26 +505,26 @@ object OnDemandWords {
     /** La phrase et les actions d'un refus connu ; null : rien à dire de plus (rappel joint, ou cause inconnue). */
     private fun said(r: Refusal2027, c: RefusalContext2027): Pair<String, List<RefusalAction2027>>? = when (r.cause) {
         OnDemandRefusal2027.CLIMB_NOT_GUIDED ->
-            "L'application n'a pas encore de séances guidées d'escalade. Vous pouvez noter votre séance après l'avoir faite." to
+            "L'application n'a pas encore de séances guidées d'escalade. Tu peux noter ta séance après l'avoir faite." to
                 listOf(action(OnDemandAction2027.LOG_CLIMB))
         OnDemandRefusal2027.SWIM_INTERVALS -> SWIM_INTERVALS_FR to emptyList<RefusalAction2027>()
-        OnDemandRefusal2027.HYROX_NO_GOAL -> "Les séances HYROX suivent votre objectif HYROX." to listOf(action(OnDemandAction2027.CREATE_HYROX_GOAL))
-        OnDemandRefusal2027.HYROX_NO_EASY_PACE -> "Il manque votre allure facile actuelle." to listOf(action(OnDemandAction2027.SET_EASY_PACE))
+        OnDemandRefusal2027.HYROX_NO_GOAL -> "Les séances HYROX suivent ton objectif HYROX." to listOf(action(OnDemandAction2027.CREATE_HYROX_GOAL))
+        OnDemandRefusal2027.HYROX_NO_EASY_PACE -> "Il manque ton allure facile actuelle." to listOf(action(OnDemandAction2027.SET_EASY_PACE))
         OnDemandRefusal2027.RUN_TEST_MISSING ->
             ("Ces séances se calculent avec un test Luc Léger de moins de 28 jours." +
-                if (c.cooperInHistory) " Votre test Cooper reste dans votre historique, mais il ne sert pas encore à calculer des allures." else "") to
+                if (c.cooperInHistory) " Ton test Cooper reste dans ton historique, mais il ne sert pas encore à calculer des allures." else "") to
                 listOf(action(OnDemandAction2027.TAKE_LUC_LEGER), action(OnDemandAction2027.SEE_EASY_RUN))
         OnDemandRefusal2027.LONG_RUN_BASE_MISSING ->
             ("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours." +
-                (c.longestConfirmedRunMinutes?.let { " Votre plus longue course confirmée : $it min." } ?: "")) to
+                (c.longestConfirmedRunMinutes?.let { " Ta plus longue course confirmée : $it min." } ?: "")) to
                 listOf(action(OnDemandAction2027.SEE_EASY_RUN))
         OnDemandRefusal2027.DURATION_TOO_SHORT -> r.neededMinutes?.let { m ->
             "Cette séance demande au moins ${minutesFr(m)}." to listOf(action(OnDemandAction2027.SEE_WITH_MINUTES, m))
         }
         OnDemandRefusal2027.SESSION_OPEN ->
-            "Une séance est déjà en cours. Terminez-la ou arrêtez-la avant d'en commencer une autre." to listOf(action(OnDemandAction2027.RESUME_SESSION))
+            "Une séance est déjà en cours. Termine-la ou arrête-la avant d'en commencer une autre." to listOf(action(OnDemandAction2027.RESUME_SESSION))
         OnDemandRefusal2027.RED_FLAG -> "Un signal d'alerte est actif : aucune proposition d'effort." to emptyList<RefusalAction2027>()
-        OnDemandRefusal2027.SPORT_PAUSED -> "Ce sport est en pause dans vos préférences." to listOf(action(OnDemandAction2027.OPEN_PREFERENCES))
+        OnDemandRefusal2027.SPORT_PAUSED -> "Ce sport est en pause dans tes préférences." to listOf(action(OnDemandAction2027.OPEN_PREFERENCES))
         OnDemandRefusal2027.EASY_RUN_STILL_OFFERED, OnDemandRefusal2027.UNKNOWN -> null
     }
 

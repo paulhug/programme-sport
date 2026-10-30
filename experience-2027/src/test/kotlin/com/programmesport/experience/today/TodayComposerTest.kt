@@ -247,7 +247,7 @@ class TodayComposerTest {
         val withPedagogy = TodayComposer(null, GestureSource { facts[it] })
         val g = withPedagogy.compose(input()).gesture!!
         assertTrue(g.exerciseId in facts.keys)
-        assertTrue(g.whyFr.startsWith("Au programme de votre prochaine séance : "))
+        assertTrue(g.whyFr.startsWith("Au programme de ta prochaine séance : "))
         val other = withPedagogy.compose(input().copy(now = now.plusDays(1))).gesture!!
         assertTrue("Le geste change d'un jour à l'autre", other.exerciseId != g.exerciseId)
         // Pas de séance proposée (repos choisi) ou pas de fiche : pas de geste inventé.

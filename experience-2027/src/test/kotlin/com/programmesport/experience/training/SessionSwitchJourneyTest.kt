@@ -62,8 +62,8 @@ class SessionSwitchJourneyTest {
             listOf("Course · VMA · 8 × 1 min · 4:10 /km"), know = know), null)
         assertEquals(SwitchStep.PROPOSAL, s.step)
         assertTrue(s.canStart)
-        assertEquals("Allures tirées de votre test Luc Léger du 3 oct.", know.linesFr.first())
-        assertEquals("l'écart avec la durée choisie suit, une seule fois", "Plus courte que vos 45 min : la séance s'arrête à ce que votre historique justifie.", know.linesFr[1])
+        assertEquals("Allures tirées de ton test Luc Léger du 3 oct.", know.linesFr.first())
+        assertEquals("l'écart avec la durée choisie suit, une seule fois", "Plus courte que tes 45 min : la séance s'arrête à ce que ton historique justifie.", know.linesFr[1])
         assertEquals("Course · VMA · 45 min", s.crumbFr)
     }
 
@@ -148,7 +148,7 @@ class SessionSwitchJourneyTest {
         val sports = catalogue(hasLucLeger = true, hyroxGoal = false)
         val s = SessionSwitch.scene(sports, go(sports, SwitchIntent.Tile("hyrox")), null, null)
         assertEquals(SwitchStep.REFUSED, s.step)
-        assertEquals(listOf("Les séances HYROX suivent votre objectif HYROX."), s.refusal!!.linesFr)
+        assertEquals(listOf("Les séances HYROX suivent ton objectif HYROX."), s.refusal!!.linesFr)
         assertEquals(OnDemandAction2027.CREATE_HYROX_GOAL, s.refusal!!.actions.single().action)
         assertEquals(SwitchStep.SPORT, SessionSwitch.step(sports, SessionSwitch.on(sports, go(sports, SwitchIntent.Tile("hyrox")), SwitchIntent.Back)!!))
     }
@@ -158,7 +158,7 @@ class SessionSwitchJourneyTest {
         val s = SessionSwitch.scene(sports, go(sports, SwitchIntent.Tile("run"), SwitchIntent.Tile("long")), null, null)
         val line = s.refusal!!.linesFr.single()
         assertTrue(line.startsWith("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt"))
-        assertTrue(line.endsWith("Votre plus longue course confirmée : 32 min."))
+        assertTrue(line.endsWith("Ta plus longue course confirmée : 32 min."))
         assertEquals(OnDemandAction2027.SEE_EASY_RUN, s.refusal!!.actions.single().action)
         // Sous la puce, la condition est dite avant même de la toucher.
         assertEquals(OnDemandWords.LONG_RUN_CHIP_FR, SessionSwitch.scene(sports, go(sports, SwitchIntent.Tile("run")), null, null).tiles.single { it.id == "long" }.detailFr)
@@ -166,7 +166,7 @@ class SessionSwitchJourneyTest {
 
     @Test fun aLoadNothingDeterminesIsToBeChosenOnSiteNeverInvented() {
         assertEquals("Charge à choisir sur place (Paire d'haltères) · par main, un seul haltère", Prescriptions.loadFr(Load(LoadKind.PAIR), "Paire d'haltères"))
-        assertEquals("À choisir" to "sur place · affichés sur la machine · notez la charge utilisée", Prescriptions.loadParts(Load(LoadKind.MACHINE), "Tirage vertical"))
+        assertEquals("À choisir" to "sur place · affichés sur la machine · note la charge utilisée", Prescriptions.loadParts(Load(LoadKind.MACHINE), "Tirage vertical"))
         assertEquals("Charge à choisir sur place", Prescriptions.loadFr(Load(LoadKind.OBJECT), null))
         assertEquals("une charge connue reste dite", "2 × 12 kg (12 kg par main)", Prescriptions.loadFr(Load(LoadKind.PAIR, 12.0), "Paire d'haltères"))
         assertEquals("Poids du corps", Prescriptions.loadFr(Load(LoadKind.BODYWEIGHT), null))

@@ -164,13 +164,13 @@ fun LiveSessionEditor(
     fun verify() {
         try {
             require(original.actions.sorted().joinToString("|") == baseActions) {
-                "La séance a changé ; fermez puis rouvrez l’adaptation."
+                "La séance a changé ; ferme puis rouvre l’adaptation."
             }
             var step =
                 if (kind in setOf(PlanEditKind.ADD, PlanEditKind.REPLACE)) {
                     val e =
                         requireNotNull(vm.pack.exercises.find { it.id == selected }) {
-                            "Choisissez un mouvement"
+                            "Choisis un mouvement"
                         }
                     val n = sets.toIntOrNull()
                     val r = reps.takeIf { it.isNotBlank() }?.toInt()
@@ -184,25 +184,25 @@ fun LiveSessionEditor(
                                 it.isFinite() && it > 0
                             }
                     ) {
-                        "Saisissez 1 à 20 séries et au moins une dose positive : répétitions, durée ou distance. Chaque valeur renseignée doit être positive."
+                        "Saisis 1 à 20 séries et au moins une dose positive : répétitions, durée ou distance. Chaque valeur renseignée doit être positive."
                     }
                     require(distance.isBlank() || d != null)
                     val pause = rest.toIntOrNull()
                     require(pause != null && pause in 0..86400) {
-                        "Renseignez le repos en secondes"
+                        "Indique le repos en secondes"
                     }
                     val margin =
                         rir.takeIf { it.isNotBlank() }
                             ?.let { value ->
                                 requireNotNull(value.toIntOrNull()) {
-                                    "RIR cible : saisissez un seul entier de 0 à 10, par exemple 3."
+                                    "RIR cible : saisis un seul entier de 0 à 10, par exemple 3."
                                 }
                             }
                     require(margin == null || margin in 0..10) {
                         "RIR cible : un entier de 0 à 10, ou vide si inconnu."
                     }
                     require(TempoInput.valid(tempo)) {
-                        "Complétez les durées du tempo ou saisissez une consigne de rythme."
+                        "Complète les durées du tempo ou saisis une consigne de rythme."
                     }
                     val inv =
                         snapshot.input(vm.pack).equipment.find {
@@ -211,7 +211,7 @@ fun LiveSessionEditor(
                     val load =
                         if (loadId == "body") Load(LoadKind.BODYWEIGHT)
                         else {
-                            requireNotNull(inv) { "Choisissez le matériel confirmé" }
+                            requireNotNull(inv) { "Choisis le matériel confirmé" }
                             Load(
                                     inv.kind,
                                     if (inv.kind == LoadKind.BAND) null
@@ -225,7 +225,7 @@ fun LiveSessionEditor(
                     val perKm =
                         if (e.type == "run")
                             requireNotNull(PaceInput.parseMinutes(pace)) {
-                                "Renseignez l’allure en minutes/km"
+                                "Indique l’allure en minutes/km"
                             }
                         else null
                     val slowPace =
@@ -233,7 +233,7 @@ fun LiveSessionEditor(
                             if (paceHigh.isBlank()) perKm
                             else
                                 requireNotNull(PaceInput.parseMinutes(paceHigh)) {
-                                    "Vérifiez la limite lente en minutes/km"
+                                    "Vérifie la limite lente en minutes/km"
                                 }
                         } else null
                     require(perKm == null || slowPace != null && slowPace >= perKm) {
@@ -283,7 +283,7 @@ fun LiveSessionEditor(
                             main.load.copy(
                                 kg =
                                     requireNotNull(decimal(warmKg)) {
-                                        "Renseignez la charge d’échauffement choisie."
+                                        "Indique la charge d’échauffement choisie."
                                     }
                             )
                     SpecificWarmup.create(
@@ -316,7 +316,7 @@ fun LiveSessionEditor(
             }
         } catch (e: Exception) {
             operation = null
-            error = e.message ?: "Vérifiez les champs de l’adaptation"
+            error = e.message ?: "Vérifie les champs de l’adaptation"
         }
     }
     val close = {
@@ -339,14 +339,14 @@ fun LiveSessionEditor(
             TextButton({ if (!busy) { review = null; error = null } }, enabled = !busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Revenir aux choix") }
         } else {
-            Text("Vérifiez le travail à venir avant de l’appliquer.", style = MaterialTheme.typography.bodySmall)
+            Text("Vérifie le travail à venir avant de l’appliquer.", style = MaterialTheme.typography.bodySmall)
             WideButton("Vérifier l’adaptation", !busy) { verify() }
         }
     }) {
         val checked = review
         if (checked != null) {
             SignatureSurface(SignatureTone.WARM, Modifier.testTag("live-edit-review-v2")) {
-                Overline("Votre confirmation")
+                Overline("Ta confirmation")
                 Text(liveEditTitle(checked.edit.kind), style = MaterialTheme.typography.headlineLarge)
                 Text("${original.actual.size} résultats déjà enregistrés", style = MaterialTheme.typography.titleLarge)
                 Text("La confirmation adapte le travail à venir et inscrit une seule action dans le journal. Aucune série supplémentaire n’est validée.")
@@ -367,7 +367,7 @@ fun LiveSessionEditor(
             if (checked.edit.kind == PlanEditKind.REMOVE) SignatureSurface(SignatureTone.CALM) {
                 Overline("Après")
                 Text("La suite de cet exercice sera retirée", style = MaterialTheme.typography.titleLarge)
-                Text("Les séries déjà enregistrées restent dans votre séance. Les séries abandonnées ne deviennent pas des résultats.")
+                Text("Les séries déjà enregistrées restent dans ta séance. Les séries abandonnées ne deviennent pas des résultats.")
             }
             if (checked.edit.kind == PlanEditKind.REORDER) {
                 SectionHeader("Avant · ordre prévu")
@@ -384,7 +384,7 @@ fun LiveSessionEditor(
             SignatureSurface(SignatureTone.CALM) {
                 Overline("Vérifications et effets")
                 checked.summary.forEach { Text(it) }
-                Text("Les saisies non validées de l’exercice courant seront à ressaisir si vous changez d’étape. L’adaptation peut être annulée avant une autre action de séance.",
+                Text("Les saisies non validées de l’exercice courant seront à ressaisir si tu changes d’étape. L’adaptation peut être annulée avant une autre action de séance.",
                     style = MaterialTheme.typography.bodySmall)
             }
         } else {
@@ -393,9 +393,9 @@ fun LiveSessionEditor(
                 Text("Adapter la suite.", style = MaterialTheme.typography.headlineLarge)
                 Text("${original.actual.size} résultats enregistrés · ${targets.size} étapes de travail modifiables",
                     style = MaterialTheme.typography.titleMedium)
-                Text("Choisissez l’adaptation utile aujourd’hui. Vos résultats restent conservés ; seuls les efforts réellement effectués seront comptés.")
+                Text("Choisis l’adaptation utile aujourd’hui. Tes résultats restent conservés ; seuls les efforts réellement effectués seront comptés.")
             }
-            SectionHeader("1 · Votre intention")
+            SectionHeader("1 · Ton intention")
             Choose("Modification", mode, linkedMapOf(
                 PlanEditKind.REPLACE.name to "Modifier ou remplacer un exercice",
                 PlanEditKind.ADD.name to "Ajouter un exercice",
@@ -418,13 +418,13 @@ fun LiveSessionEditor(
                     LiveEditStepCard("Actuellement prévu", step, vm.pack, original.plan.steps,
                         original.actual.count { it.step == step.id }) { detailsId = step.exercise }
                 } ?: EmptyState(SportIcons.Today, "Aucune étape de travail à adapter",
-                    "Le travail déjà réalisé ou retiré reste conservé. Vous pouvez choisir une autre intention.")
+                    "Le travail déjà réalisé ou retiré reste conservé. Tu peux choisir une autre intention.")
             }
             if (kind == PlanEditKind.REORDER) {
                 val fixed = original.done + original.skipped + original.actual.map { it.step }
                 SignatureSurface(SignatureTone.CALM) {
-                    Text("Un ordre qui vous convient", style = MaterialTheme.typography.titleLarge)
-                    Text("Déplacez les étapes à venir. Les étapes déjà réalisées ou retirées restent à leur place. La vérification contrôle aussi les prérequis et les préparations.")
+                    Text("Un ordre qui te convient", style = MaterialTheme.typography.titleLarge)
+                    Text("Déplace les étapes à venir. Les étapes déjà réalisées ou retirées restent à leur place. La vérification contrôle aussi les prérequis et les préparations.")
                 }
                 order.forEachIndexed { index, id ->
                     val step = original.plan.steps.first { it.id == id }
@@ -485,10 +485,10 @@ fun LiveSessionEditor(
                             Text("Proposition du ${date(it.at)}", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        if (explanation.isEmpty()) Empty("Les valeurs se préparent à partir de cette séance, de vos repères et des protocoles disponibles pour ce mouvement.")
+                        if (explanation.isEmpty()) Empty("Les valeurs se préparent à partir de cette séance, de tes repères et des protocoles disponibles pour ce mouvement.")
                         explanation.forEach { Text(it) }
                         missing.forEach { Empty("À renseigner : $it") }
-                        if (trace != null) Text("Les champs reprennent ce point de départ et restent modifiables. La vérification utilise vos valeurs finales.",
+                        if (trace != null) Text("Les champs reprennent ce point de départ et restent modifiables. La vérification utilise tes valeurs finales.",
                             style = MaterialTheme.typography.bodySmall)
                         WideButton("Proposer des valeurs", !busy) { draftChanged = true; requestProposal() }
                         Text("Une nouvelle proposition remplace les champs lorsqu’une dose peut être établie. La charge d’un autre exercice n’est jamais transférée automatiquement.",
@@ -515,7 +515,7 @@ fun LiveSessionEditor(
                         }
                     }
                     SectionHeader("3 · La dose à vérifier")
-                    Text("Renseignez au moins une dose. Vous pouvez combiner répétitions, durée et distance si votre prescription l’exige ; toutes les valeurs renseignées seront vérifiées.",
+                    Text("Indique au moins une dose. Tu peux combiner répétitions, durée et distance si ta prescription l’exige ; toutes les valeurs renseignées seront vérifiées.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Field("Séries à effectuer", sets, { manualChange(); sets = it }, keyboardType = KeyboardType.Number)
                     Field("Répétitions" + if (e.unilateral) " par côté" else "", reps, { manualChange(); reps = it }, keyboardType = KeyboardType.Number)
@@ -554,14 +554,14 @@ fun LiveSessionEditor(
                             if (includeWarmup && inventory != null) EquipmentLoadField("Charge d’échauffement choisie", warmKg, inventory, decimal(kg)) {
                                 manualChange(); warmKg = it
                             }
-                            if (includeWarmup) Text("En l’ajoutant, vous confirmez pouvoir réaliser facilement ces 4 répétitions à la difficulté choisie. Sinon, choisissez une variante plus accessible.",
+                            if (includeWarmup) Text("En l’ajoutant, tu confirmes pouvoir réaliser facilement ces 4 répétitions à la difficulté choisie. Sinon, choisis une variante plus accessible.",
                                 style = MaterialTheme.typography.bodySmall)
                         } else Text("Le protocole court concerne 22 mouvements contrôlés : 4 à 10 répétitions et RIR cible au moins 4. Les efforts lourds, explosifs ou complexes nécessitent une préparation dédiée.",
                             style = MaterialTheme.typography.bodySmall)
                     }
                     if (loaded && equipment.isEmpty()) EmptyState(SportIcons.Edit, "Matériel à confirmer",
-                        "Confirmez d’abord le matériel et ses charges dans Exercices → Matériel. La vérification vous indiquera ce qui manque.")
-                } else EmptyState(SportIcons.Search, "Choisissez votre mouvement", "Sélectionnez un exercice pour consulter son geste, ses repères et une proposition de dose.")
+                        "Confirme d’abord le matériel et ses charges dans Exercices → Matériel. La vérification t’indiquera ce qui manque.")
+                } else EmptyState(SportIcons.Search, "Choisis ton mouvement", "Sélectionne un exercice pour consulter son geste, ses repères et une proposition de dose.")
             }
         }
     }

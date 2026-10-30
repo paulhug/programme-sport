@@ -42,7 +42,7 @@ class DecisionExplainerTest {
         assertEquals(listOf("Les répétitions en réserve à chaque série (développé couché) — nécessaire pour la suite.", "Une douleur éventuelle, et où."), s.afterSessionFr)
         assertNull(s.staleFr); assertTrue(s.unknownFr.isEmpty())
         // Des données plus récentes que la décision : l'écran le dit.
-        assertEquals("Décidée avant vos dernières données : elle sera recalculée.", DecisionExplainer.of(d, ::name, zone, "journal-2026-10-12").staleFr)
+        assertEquals("Décidée avant tes dernières données : elle sera recalculée.", DecisionExplainer.of(d, ::name, zone, "journal-2026-10-12").staleFr)
         // Le contrat fait l'aller-retour JSON sans perte.
         assertEquals(d, SessionDecision.parse(SessionDecision.write(d)))
     }

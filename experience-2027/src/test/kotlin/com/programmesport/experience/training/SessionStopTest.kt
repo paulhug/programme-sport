@@ -20,7 +20,7 @@ class SessionStopTest {
         assertEquals(ActionKind.ABORT, stop.kind)
         assertEquals("Arrêter la séance", stop.entryFr())
         assertEquals("Arrêter sans aucune série ?", stop.titleFr)
-        assertEquals("Rien ne sera compté comme réalisé : ni performance, ni fatigue. La séance restera dans l'historique comme « abandonnée » ; vous pourrez l'y supprimer.", stop.bodyFr)
+        assertEquals("Rien ne sera compté comme réalisé : ni performance, ni fatigue. La séance restera dans l'historique comme « abandonnée » ; tu pourras l'y supprimer.", stop.bodyFr)
         assertEquals("Arrêter sans rien compter", stop.actionFr)
         (listOf(stop.entryFr(), stop.titleFr, stop.bodyFr, stop.actionFr)).forEach {
             assertFalse(it, "annuler" in it.lowercase() || "sans enregistrer" in it.lowercase())

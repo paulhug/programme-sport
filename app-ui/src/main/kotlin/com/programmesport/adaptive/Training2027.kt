@@ -664,7 +664,7 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                 Stepper("Charge${convention?.let { " · $it" } ?: ""}", amount, "training-load",
                     minus = down?.let { { change(d.withLoad(it)) } }, plus = up?.let { { change(d.withLoad(it)) } },
                     hint = when {
-                        d.load.kg == null -> "inconnue : indiquez la charge utilisée, jamais 0 kg à la place"
+                        d.load.kg == null -> "inconnue : indique la charge utilisée, jamais 0 kg à la place"
                         d.loadFromPrevious -> "charge de la série précédente"
                         d.load.kg != d.targetLoad.kg -> d.targetLoad.kg?.let { "cible ${Prescriptions.kg(it)}" }
                         else -> null
@@ -691,7 +691,7 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                     }
                     OutlinedButton({ preview?.let(change); phrase = ""; quick = false }, enabled = preview != null,
                         modifier = Modifier.testTag("training-phrase-apply")) { Text("Reporter dans la série") }
-                    Text("Vérifiez les valeurs, puis validez la série réalisée.", style = MaterialTheme.typography.bodySmall)
+                    Text("Vérifie les valeurs, puis valide la série réalisée.", style = MaterialTheme.typography.bodySmall)
                 }
             }
             MoreDetails(d, change)
@@ -765,7 +765,7 @@ private fun MoreDetails(d: SetDraft, change: (SetDraft) -> Unit) {
                     distance = raw
                     change(d.copy(distanceM = raw.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 } ?: 0.0))
                 }, keyboardType = KeyboardType.Decimal)
-                Text("Saisissez seulement une distance connue : longueurs terminées × longueur réelle du bassin. Le chronomètre ne la mesure pas.")
+                Text("Saisis seulement une distance connue : longueurs terminées × longueur réelle du bassin. Le chronomètre ne la mesure pas.")
                 TextButton({ change(d.copy(distanceM = null)) }) { Text("Ne pas noter de distance") }
             }
         }
@@ -893,8 +893,8 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
             if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy) { Text("Remettre au départ") }
         }
         Text(when {
-            remaining == null -> "Temps inconnu : l'origine du minuteur a changé. Remettez-le au départ si besoin."
-            remaining == 0L -> "Temps prévu écoulé. Indiquez ce que vous avez fait, puis validez."
+            remaining == null -> "Temps inconnu : l'origine du minuteur a changé. Remets-le au départ si besoin."
+            remaining == 0L -> "Temps prévu écoulé. Indique ce que tu as fait, puis valide."
             else -> "Le minuteur ne remplit ni ne valide la série."
         }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -917,10 +917,10 @@ private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy
             label = { Text(if (breathe) "Respiration guidée · 4 s / 6 s" else "Respirer avec le repos") },
             modifier = Modifier.testTag("training-rest-breathe"))
         Text(when {
-            f.timer == null -> "Repos libre : reprenez quand vous êtes prêt."
+            f.timer == null -> "Repos libre : reprends quand tu veux."
             remaining == null -> "Temps inconnu : l'origine du minuteur a changé."
-            remaining == 0L -> "Repos prévu terminé. Reprenez quand vous êtes prêt."
-            else -> "Rien n'avance tout seul : la suite attend votre signal."
+            remaining == 0L -> "Repos prévu terminé. Reprends quand tu veux."
+            else -> "Rien n'avance tout seul : la suite attend ton signal."
         }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("training-rest-state"))
         if (scene.actions.extend) OutlinedButton({ send(TrainingCommand.Act(ActionKind.EXTEND)) }, enabled = !busy,
             modifier = Modifier.testTag("training-extend")) { Text("+30 s") }
@@ -960,7 +960,7 @@ private fun NextCard(next: NextUp, openExercise: (String) -> Unit) {
 private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().testTag("training-transition"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Overline("Transition")
-        Text("Installez-vous. Rien n'est validé tant que vous ne le dites pas.", style = MaterialTheme.typography.bodyLarge)
+        Text("Installe-toi. Rien n'est validé tant que tu ne le dis pas.", style = MaterialTheme.typography.bodyLarge)
         LastSetRow(scene, busy, send)
         f.next?.let { next ->
             NextCard(next, openExercise)
@@ -973,7 +973,7 @@ private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean
 private fun PausedFocus(f: Focus.Paused, elapsedFr: String?) {
     Column(Modifier.fillMaxWidth().testTag("training-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Séance en pause", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        Text("Pause ${f.wasFr}. Les minuteurs sont arrêtés ; vos séries sont enregistrées.", style = MaterialTheme.typography.bodyMedium,
+        Text("Pause ${f.wasFr}. Les minuteurs sont arrêtés ; tes séries sont enregistrées.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

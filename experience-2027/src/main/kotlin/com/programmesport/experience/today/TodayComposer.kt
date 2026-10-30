@@ -33,7 +33,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
         val past = (input.pastDays downTo 1).map { k -> pastPage(input, today.minusDays(k.toLong()), k) }
         val next = (input.trajectory as? Trajectory.Ready)?.sessions?.drop(1)?.take(4)?.mapIndexed { i, s -> teaser(s, i + 2) }
             ?.takeIf { it.isNotEmpty() && !input.declined }
-            ?.let { DayPage.Next("Ensuite", it, "Ordre indicatif, sans date : il évolue avec ce que vous réalisez et votre récupération.") }
+            ?.let { DayPage.Next("Ensuite", it, "Ordre indicatif, sans date : il évolue avec ce que tu réalises et ta récupération.") }
         val pages = past + todayPage + listOfNotNull(next)
         val rhythm = if ("week" in input.sections) rhythm(input.activities, today, "recent" in input.sections) else null
         val signals = signals(input)
@@ -52,12 +52,12 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
             when {
                 input.declined -> Hero.Rest(
                     "Repos choisi",
-                    "La proposition du jour reste disponible : revenez-y quand vous voulez. Une activité libre peut toujours être enregistrée.",
+                    "La proposition du jour reste disponible : reviens-y quand tu veux. Une activité libre peut toujours être enregistrée.",
                     first?.let { teaser(it, 1) },
                 )
                 first != null -> session(first, t.engineMessageFr, input)
                 input.activities.isEmpty() -> Hero.Start(
-                    "Votre historique est vide",
+                    "Ton historique est vide",
                     "La prise de repères construit des références actuelles. Les charges des anciens programmes ne sont jamais utilisées comme performances.",
                     "Faire un test guidé",
                 )
@@ -226,13 +226,13 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
         val error = facts.errors.takeIf { it.isNotEmpty() }?.let { it[(day / candidates.size) % it.size] }
         return GestureFocus(step.exercise, input.exerciseNames[step.exercise] ?: step.exercise,
             facts.keyPointsFr[(day / candidates.size) % facts.keyPointsFr.size], error?.first, error?.second, facts.tierFr,
-            "Au programme de votre prochaine séance : ${step.label()}")
+            "Au programme de ta prochaine séance : ${step.label()}")
     }
 
     private fun cap(input: TodayInputs, today: LocalDate): Cap? {
         if ("trajectory" !in input.sections) return null
         val goals = input.goals.ifEmpty { input.activeGoalsFr.mapIndexed { i, n -> TodayGoal("goal-$i", n) } }
-        if (goals.isEmpty()) return Cap(emptyList(), "Aucun objectif suivi : construisez une trajectoire adaptée à votre point de départ.", null)
+        if (goals.isEmpty()) return Cap(emptyList(), "Aucun objectif suivi : construis une trajectoire adaptée à ton point de départ.", null)
         val sorted = goals.sortedWith(compareBy<TodayGoal> { it.deadline == null }.thenBy { it.deadline })
         val lines = sorted.take(3).map { g ->
             val days = g.deadline?.let { java.time.temporal.ChronoUnit.DAYS.between(today, it) }

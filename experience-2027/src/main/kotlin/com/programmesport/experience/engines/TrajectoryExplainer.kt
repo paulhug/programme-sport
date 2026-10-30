@@ -105,8 +105,8 @@ object TrajectoryExplainer {
         BlockerKind.DEADLINE_PASSED -> "L'échéance est passée : la déplacer, la retirer ou archiver l'objectif." to PendingAction.EDIT_GOAL
         BlockerKind.REST_CHOSEN -> "Repos choisi aujourd'hui. Rien à rattraper." to null
         BlockerKind.SESSION_LIVE -> "Une séance est en cours : la terminer ou l'interrompre d'abord." to PendingAction.OPEN_SESSION
-        BlockerKind.SPORT_PAUSED -> "Ce sport est en pause dans vos préférences." to PendingAction.OPEN_PREFERENCES
-        BlockerKind.PACE_MISSING -> "Il manque votre allure facile actuelle pour proposer une course." to PendingAction.SET_EASY_PACE
+        BlockerKind.SPORT_PAUSED -> "Ce sport est en pause dans tes préférences." to PendingAction.OPEN_PREFERENCES
+        BlockerKind.PACE_MISSING -> "Il manque ton allure facile actuelle pour proposer une course." to PendingAction.SET_EASY_PACE
         BlockerKind.RED_FLAG -> "Un signal d'alerte est actif : aucune proposition d'effort." to null
         BlockerKind.RESTRICTION -> "Une restriction active concerne ce sport." to null
         BlockerKind.TEST_TOO_OLD -> "Le dernier test a 28 jours ou plus : le refaire donnera un repère à jour." to PendingAction.PLAN_TEST
@@ -133,7 +133,7 @@ object TrajectoryExplainer {
 
     fun of(t: TrajectoryDecision, exerciseName: (String) -> String, goalName: (String) -> String, zone: ZoneId, currentDigest: String? = null): TrajectoryScene {
         val stale = if (currentDigest != null && t.inputsDigest != null && currentDigest != t.inputsDigest)
-            "Proposées avant vos dernières données : elles seront recalculées." else null
+            "Proposées avant tes dernières données : elles seront recalculées." else null
         val cards = t.sessions.map { s -> SessionCard(s.planId, header(s, goalName), DecisionExplainer.of(s, exerciseName, zone, currentDigest)) }
         val pending = t.pending.map { pending(it, goalName) }
         return TrajectoryScene(cards, pending, t.recovery.mapNotNull { recoveryFr(it, goalName) }, t.engineNotes, stale,

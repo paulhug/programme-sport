@@ -219,7 +219,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
                     SignatureSurface(SignatureTone.CALM) {
                         Text("${reading.repetitions} répétitions réellement validées", modifier = Modifier.testTag("first-pullup-repetitions"))
-                        if (reading.retained) Text("Repère retenu : vous pouvez préparer le test de tractions jusqu'au ${date(reading.until!!)}. Les autres conditions de sécurité restent à vérifier.", modifier = Modifier.testTag("first-pullup-retained"))
+                        if (reading.retained) Text("Repère retenu : tu peux préparer le test de tractions jusqu'au ${date(reading.until!!)}. Les autres conditions de sécurité restent à vérifier.", modifier = Modifier.testTag("first-pullup-retained"))
                         else {
                             Text("Repère non retenu", modifier = Modifier.testTag("first-pullup-rejected"))
                             reading.reasons.forEach { Text(it) }

@@ -149,7 +149,7 @@ object TrainingReports {
         val outcome = if (!closed) "En cours" else when (TrainingHome.outcome(s)) {
             com.programmesport.experience.journal.ActivityOutcome.COMPLETED -> "Séance réalisée"
             com.programmesport.experience.journal.ActivityOutcome.PARTIAL -> s.actual.size.let { n ->
-                "Séance partiellement réalisée : ${if (n > 1) "vos $n séries faites comptent" else "votre série faite compte"}, la séance ne compte pas comme réalisée" }
+                "Séance partiellement réalisée : ${if (n > 1) "tes $n séries faites comptent" else "ta série faite compte"}, la séance ne compte pas comme réalisée" }
             else -> "Séance abandonnée : aucune série faite, rien n'est compté ni à rattraper"
         }
         return SessionReport(s.id, s.plan.name,

@@ -256,7 +256,7 @@ internal class SessionChangeController {
             onSuccess = {
                 if (!it.matchesDemand(forDemand)) {
                     displayed = null
-                    error = "La proposition reçue ne correspond pas à la demande. Consultez à nouveau."
+                    error = "La proposition reçue ne correspond pas à la demande. Relance la consultation."
                 } else {
                     displayed = it
                     error = null
@@ -411,7 +411,7 @@ internal fun SessionChange.startRefusal(
     session: Session,
     bodyweightOnly: Boolean,
 ): String? {
-    if (!view.confirmationAllowed()) return "Confirmez les conditions ponctuelles de cette séance. Rien n’est écrit."
+    if (!view.confirmationAllowed()) return "Confirme les conditions ponctuelles de cette séance. Rien n’est écrit."
     if (!onDemandStartAllowed(session)) {
         return "Cette proposition n'est pas un départ de séance à la demande encore vierge."
     }
@@ -419,12 +419,12 @@ internal fun SessionChange.startRefusal(
         return "Une séance ou un repère est déjà en cours. Le départ est refusé, rien n'est écrit."
     }
     if (view.consultation.proposal.request.bodyweightOnly != bodyweightOnly) {
-        return "Le réglage sans matériel a changé depuis la consultation. Consultez à nouveau. Rien n'est écrit."
+        return "Le réglage sans matériel a changé depuis la consultation. Relance la consultation. Rien n'est écrit."
     }
     val request = view.consultation.proposal.request
     if (view.kind == SessionKind.HYROX && com.programmesport.HyroxPrograms.eligibility(pack,
             SessionOnDemandBridge.input(pack, facts.copy(sessionEquipmentIds = view.sessionEquipmentIds))).goalId != view.hyroxGoalId) {
-        return "L’objectif de cette séance a changé. Consultez la nouvelle proposition ; rien n’est écrit."
+        return "L’objectif de cette séance a changé. Consulte la nouvelle proposition ; rien n’est écrit."
     }
     // L'instant du départ, pas l'heure de la consultation : une restriction échue
     // ou un fait daté après la consultation doit être visible pour le moteur.
@@ -435,7 +435,7 @@ internal fun SessionChange.startRefusal(
     }
     val proposed = OnDemandWords.namedPlan(fresh.proposal.plan!!.plan, view.editorialRequest(), view.hyroxGoalFr, fresh.intents)
     if (!samePrescription(proposed, session.plan)) {
-        return "Le contexte a changé depuis la consultation (douleur, matériel ou restrictions). La proposition n'est plus celle qui est affichée. Consultez à nouveau. Rien n'est écrit."
+        return "Le contexte a changé depuis la consultation (douleur, matériel ou restrictions). La proposition n'est plus celle qui est affichée. Relance la consultation. Rien n'est écrit."
     }
     return null
 }

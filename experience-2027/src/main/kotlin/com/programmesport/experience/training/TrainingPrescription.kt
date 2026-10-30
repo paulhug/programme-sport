@@ -63,9 +63,9 @@ data class TempoPhase(val labelFr: String, val seconds: Double?, val explosive: 
 
 enum class PrescriptionIssue(val messageFr: String) {
     LOAD_MISSING("Charge non prescrite : elle sera choisie et notée à la série, sans valeur inventée."),
-    PACE_MISSING("Allure non prescrite : renseignez votre allure facile pour obtenir une plage chiffrée."),
+    PACE_MISSING("Allure non prescrite : indique ton allure facile pour obtenir une plage chiffrée."),
     DOSE_MISSING("Quantité non prescrite (répétitions, durée ou distance)."),
-    INSTRUCTION_MISSING("Consigne d'exécution absente : ouvrez la fiche de l'exercice."),
+    INSTRUCTION_MISSING("Consigne d'exécution absente : ouvre la fiche de l'exercice."),
 }
 
 object Prescriptions {
@@ -121,7 +121,7 @@ object Prescriptions {
     /** Complément L-CL-26 : le matériel est un nom du catalogue ; aucune charge n'est inventée. */
     fun loadParts(load: Load, equipmentFr: String?): Pair<String, String?> =
         if (load.kg == null && load.kind !in setOf(LoadKind.BODYWEIGHT,LoadKind.BAND,LoadKind.EQUIPMENT_UNKNOWN))
-            "À choisir" to listOfNotNull("sur place",loadParts(load).second,"notez la charge utilisée").joinToString(" · ")
+            "À choisir" to listOfNotNull("sur place",loadParts(load).second,"note la charge utilisée").joinToString(" · ")
         else loadParts(load)
 
     fun loadFr(load: Load, equipmentFr: String?): String {

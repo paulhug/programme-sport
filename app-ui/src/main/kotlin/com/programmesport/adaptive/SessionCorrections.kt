@@ -21,8 +21,8 @@ fun ResetStepButton(vm: AppModel, session: Session, step: Step) {
                 "Réinitialiser ${vm.pack.exercises.find { it.id == step.exercise }?.fr ?: step.exercise} ?",
                 "$count résultat(s) seront retirés de cet exercice uniquement. " +
                     (if (session.finished == null)
-                        "Vous pourrez le reprendre ; les autres résultats sont conservés."
-                    else "La séance restera terminée et vos progrès seront recalculés.") +
+                        "Tu pourras le reprendre ; les autres résultats sont conservés."
+                    else "La séance restera terminée et tes progrès seront recalculés.") +
                     " La correction reste dans le journal.",
                 "Réinitialiser l’exercice",
                 { confirm = false },
@@ -41,7 +41,7 @@ fun SessionCorrections(vm: AppModel, session: Session, closed: Boolean = false) 
     var resultsShown by rememberSaveable(session.id) { mutableIntStateOf(20) }
     var confirm by remember { mutableStateOf<ActionKind?>(null) }
     if (closed && session.finished == null) {
-        Text("Séance remise au départ. Retrouvez-la dans Aujourd’hui, en pause.")
+        Text("Séance remise au départ. Retrouve-la dans Aujourd’hui, en pause.")
         return
     }
     TextButton({ expanded = !expanded }) {
@@ -50,12 +50,12 @@ fun SessionCorrections(vm: AppModel, session: Session, closed: Boolean = false) 
     if (expanded)
         Column(Modifier.fillMaxWidth().testTag("session-corrections"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SignatureSurface(SignatureTone.CALM) {
-                Overline("Votre réalisé")
+                Overline("Ton réalisé")
                 Text("Corriger la séance", style = MaterialTheme.typography.headlineLarge)
                 Text(session.plan.name, style = MaterialTheme.typography.titleMedium)
                 Text("${session.actual.size} résultats enregistrés · ${session.corrections.size} corrections conservées",
                     style = MaterialTheme.typography.bodyMedium)
-                Text("Choisissez la série à corriger. Son instant et votre position dans la séance restent conservés.",
+                Text("Choisis la série à corriger. Son instant et ta position dans la séance restent conservés.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (session.actual.isNotEmpty()) {
@@ -111,7 +111,7 @@ fun SessionCorrections(vm: AppModel, session: Session, closed: Boolean = false) 
                     }
             } else
                 Empty(
-                    "Pour reprendre un autre exercice, ouvrez « Toute la séance » puis « Réinitialiser cet exercice »."
+                    "Pour reprendre un autre exercice, ouvre « Toute la séance » puis « Réinitialiser cet exercice »."
                 )
             HorizontalDivider()
             Text("Recommencer depuis le départ", style = MaterialTheme.typography.titleMedium)
@@ -160,7 +160,7 @@ fun SessionCorrections(vm: AppModel, session: Session, closed: Boolean = false) 
             if (reset)
                 "Les ${session.actual.size} résultats de cette séance seront retirés des calculs. La séance reviendra au départ, en pause, dans Aujourd’hui. Le journal conservera la correction et les autres séances resteront intactes."
             else
-                "Seule la dernière série ou étape validée sera retirée. Vous pourrez saisir son réalisé à nouveau ; les autres résultats seront conservés.",
+                "Seule la dernière série ou étape validée sera retirée. Tu pourras saisir son réalisé à nouveau ; les autres résultats seront conservés.",
             if (reset) "Remettre la séance au départ" else "Annuler cette validation",
             { confirm = null },
         ) {

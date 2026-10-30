@@ -62,7 +62,7 @@ object TrainingCues {
      */
     fun timerEnded(rest: Boolean, wasVisibleBeforeEnd: Boolean): Cue? =
         if (!wasVisibleBeforeEnd) null
-        else Cue(Haptic.ATTENTION, if (rest) "Repos prévu terminé. Reprenez quand vous êtes prêt." else "Temps prévu écoulé.")
+        else Cue(Haptic.ATTENTION, if (rest) "Repos prévu terminé. Reprends quand tu veux." else "Temps prévu écoulé.")
 
     /** Identité stable d'un minuteur, pour ne jamais signaler deux fois la même échéance. */
     fun timerKey(t: Timer): String = "${t.boot}:${t.mono}:${t.wall}:${t.seconds}"
