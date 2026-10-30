@@ -1,0 +1,125 @@
+name: GLM Coding Lite - atelier cloud (tache pilote isolee)
+
+on:
+  push:
+    branches:
+      - setup/glm-lite-cloud-smoke-20261030
+    paths:
+      - missions/glm/current.md
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glm-lite-isolated-workshop
+  cancel-in-progress: false
+
+jobs:
+  develop:
+    if: github.repository == 'paulhug/programme-sport'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Read the mission without GitHub write credentials
+        uses: actions/checkout@v4
+        with:
+          ref: setup/glm-lite-cloud-smoke-20261030
+          path: control
+          persist-credentials: false
+
+      - name: Do not run while no mission has been approved
+        id: mission
+        shell: bash
+        run: |
+          if grep -Fxq 'État : ACTIVE' control/missions/glm/current.md; then
+            echo 'active=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'active=false' >> "$GITHUB_OUTPUT"
+            echo 'Mission INACTIVE: no model call or code modification.'
+          fi
+
+      - name: Fetch current convergence (not historical main)
+        if: steps.mission.outputs.active == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: codex/integration-experience-190-20261027
+          path: work
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record exact source SHA and prepare private evidence
+        if: steps.mission.outputs.active == 'true'
+        working-directory: work
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/glm-proof"
+          git rev-parse HEAD > "$RUNNER_TEMP/glm-proof/source-sha.txt"
+          cp ../control/missions/glm/current.md .glm-control-task.md
+
+      - name: Install OpenCode runner
+        if: steps.mission.outputs.active == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install OpenCode CLI
+        if: steps.mission.outputs.active == 'true'
+        run: npm install --global @opencode/cli
+
+      - name: Set isolated agent permissions
+        if: steps.mission.outputs.active == 'true'
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/opencode"
+          cat > "$HOME/.config/opencode/opencode.jsonc" <<'JSON'
+          {
+            "$schema": "https://opencode.ai/config.json",
+            "permissions": [
+              {"action": "shell", "resource": "*", "effect": "deny"},
+              {"action": "edit", "resource": "*", "effect": "allow"},
+              {"action": "external_directory", "resource": "*", "effect": "deny"}
+            ]
+          }
+          JSON
+
+      - name: GLM develops locally in isolated runner (no GitHub write permission)
+        if: steps.mission.outputs.active == 'true'
+        working-directory: work
+        shell: bash
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          OPENCODE_DISABLE_FREE_MODELS: '1'
+        run: |
+          set -euo pipefail
+          if [ -z "$ZHIPU_API_KEY" ]; then
+            echo 'Missing ZHIPU_API_KEY (secret value never printed).' >&2
+            exit 1
+          fi
+          opencode run --standalone --auto --model zai-coding-plan/glm-5.3 \
+            --file .glm-control-task.md \
+            'Exécute la mission du fichier joint. Lis le code actuel, apporte des modifications locales testables si justifiées. Aucune commande Shell via tes outils, aucune écriture distante, aucun secret, aucune décision de Claude inventée. Travaille exclusivement dans cette copie.' \
+            > "$RUNNER_TEMP/glm-proof/agent-response.txt"
+
+      - name: Collect the local patch without sending it to GitHub branches
+        if: always() && steps.mission.outputs.active == 'true'
+        working-directory: work
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f .glm-control-task.md
+          git add -N . || true
+          git diff --binary > "$RUNNER_TEMP/glm-proof/proposed.patch"
+          git diff --name-only > "$RUNNER_TEMP/glm-proof/changed-paths.txt"
+          if grep -E '^(\.github/|data-local/src/main/|proposals/le-chemin/|app-ui/src/main/AndroidManifest.xml)' "$RUNNER_TEMP/glm-proof/changed-paths.txt"; then
+            echo 'Protected files changed in proposal: do not apply without separate review.' >> "$RUNNER_TEMP/glm-proof/REVIEW-REQUIRED.txt"
+          fi
+          echo 'Patch produced only as a private workflow artifact; no push, PR or main modifications.'
+
+      - name: Upload private review artifact
+        if: always() && steps.mission.outputs.active == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: glm-coding-lite-proposed-changes
+          path: ${{ runner.temp }}/glm-proof/
+          retention-days: 7
+          if-no-files-found: warn
