@@ -151,7 +151,7 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
         return@withContext HealthMetricAggregationRead(emptyList(), true, retryRequired = true)
     if (retained == null) return@withContext HealthMetricAggregationRead(emptyList(), true)
     // Only day statistics are retained; decoded source pages were released above.
-    if (retained.size <= 256 && retained.values.sumOf {it.days.size} <= 16_384 &&
+    if ((recordTypes==null || retained.values.any {it.sources.isNotEmpty() || it.days.isNotEmpty() || it.exclusions.series.isNotEmpty()}) && retained.size <= 256 && retained.values.sumOf {it.days.size} <= 16_384 &&
         retained.values.sumOf {it.exclusions.series.size} <= 256)
         HealthReadCache.put(data,cacheKey,retained)
     onSources?.invoke(retained)

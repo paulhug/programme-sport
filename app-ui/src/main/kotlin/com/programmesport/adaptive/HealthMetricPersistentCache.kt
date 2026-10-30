@@ -187,7 +187,7 @@ internal object HealthMetricPersistentCache {
             val excluded=counts.filterKeys {it.sourceKey==source}.map {(series,c)->HealthSeriesExclusions(series,c.first,c.second)}
             HealthMetricAggregationRead(days.sortedBy {it.day},false,HealthExclusionCounts(excluded,true),names)
         }
-        if(changed)profile.measure(HealthReadProfile.Phase.CACHE_SAVE) {write(data,Saved(rule=expectedRule,metric=metric,unit=unit,zone=zone.id,months=frames))}
+        if(changed && (typeScope==null || result.values.any {it.sources.isNotEmpty() || it.days.isNotEmpty() || it.exclusions.series.isNotEmpty()}))profile.measure(HealthReadProfile.Phase.CACHE_SAVE) {write(data,Saved(rule=expectedRule,metric=metric,unit=unit,zone=zone.id,months=frames))}
         return result
     }
 

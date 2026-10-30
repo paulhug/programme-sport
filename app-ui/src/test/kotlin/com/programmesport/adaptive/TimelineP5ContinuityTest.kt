@@ -182,4 +182,23 @@ class TimelineP5ContinuityTest {
         }
     }
 
+    @Test fun absenceFromTheDiscoverySampleDoesNotHideAnExistingCanonicalHrvReference()=runBlocking {
+        HealthFactDatabase().use {db ->
+            val a=first.atStartOfDay(zone).toInstant()
+            val raw=HealthFactFixture.record("late-hrv",a,a.plusSeconds(60),type="HeartRateVariabilityRmssdRecord",fields=buildJsonObject {
+                put("samples",buildJsonArray {for(i in 0..16)add(buildJsonObject {
+                    put("time",a.plusSeconds(i.toLong()).toString())
+                    put(if(i==16)"heartRateVariabilityMillis" else "beatsPerMinute",buildJsonObject {
+                        put("value",if(i==16)47 else 60);put("unit",if(i==16)"ms" else "bpm")
+                    })
+                })})
+            })
+            assertTrue(HealthMetricExplorer.catalog(raw).none {(it as JsonObject)["metric"]?.jsonPrimitive?.content=="hrv_rmssd"})
+            HealthFactFixture.put(db.data,listOf(raw))
+            val scene=readTimelineHealth(db.data,first,zone,now,from=first).scenes.single()
+            assertEquals("hrv_rmssd",scene.key.metric)
+            assertEquals("47",scene.slots.filterIsInstance<DaySlot.Present>().single().value.stripTrailingZeros().toPlainString())
+        }
+    }
+
 }

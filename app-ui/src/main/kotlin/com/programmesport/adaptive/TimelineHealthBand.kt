@@ -30,9 +30,15 @@ internal suspend fun readTimelineHealth(data:HealthDataStore,through:LocalDate,z
     val summary=readHealthSummary(data,range,zone,HealthSummaryResolution.YEAR)
     if(summary.limited || summary.retryRequired)return@withContext empty("Lecture incomplète : aucune valeur présentée.")
     val wanted=setOf("sleep_duration","resting_heart_rate","steps","hrv_rmssd")
+    // Catalog entries are positive discovery samples, never an absence proof.
+    // Probe the record kinds already read by the canonical daily engines too.
+    val canonicalTypes=mapOf("sleep_duration" to setOf("SleepType","SleepSessionRecord"),
+        "resting_heart_rate" to setOf("RestingHeartRateRecord"),"steps" to setOf("StepsRecord"),
+        "hrv_rmssd" to setOf("HeartRateVariabilityRmssdRecord"))
+    val probes=listOf(SeriesKey("resting_heart_rate","bpm",""),SeriesKey("hrv_rmssd","ms",""))
     val keys=(summary.descriptors.map {SeriesKey(it.metric,it.unit,it.sourceKey)} +
         summary.buckets.map {SeriesKey(it.series.metric,it.series.unit,it.series.sourceKey)} +
-        summary.intervalSeries.keys.map {SeriesKey(it.metric,it.unit,it.sourceKey)})
+        summary.intervalSeries.keys.map {SeriesKey(it.metric,it.unit,it.sourceKey)} + probes)
         .filter {it.metric in wanted}.distinct()
     val scenes=mutableListOf<DailyScene>()
     var unattributedIntervals=false
@@ -40,7 +46,7 @@ internal suspend fun readTimelineHealth(data:HealthDataStore,through:LocalDate,z
         ensureActive()
         val key=group.first()
         var sources=emptyMap<String,HealthMetricAggregationRead>()
-        val read=readHealthMetricAggregation(data,key.metric,key.unit,key.sourceKey,range,zone,onSources={sources=it},recordTypes=summary.metricTypes[key.metric]?.takeIf {it.isNotEmpty()} ?: return@withContext empty("Lecture incomplète : aucune valeur présentée."))
+        val read=readHealthMetricAggregation(data,key.metric,key.unit,key.sourceKey,range,zone,onSources={sources=it},recordTypes=summary.metricTypes[key.metric].orEmpty()+canonicalTypes.getValue(key.metric))
         if(read.limited || read.retryRequired)return@withContext empty("Lecture incomplète : aucune valeur présentée.")
         for((source,result) in sources) {
             if(result.limited || result.retryRequired)return@withContext empty("Lecture incomplète : aucune valeur présentée.")
