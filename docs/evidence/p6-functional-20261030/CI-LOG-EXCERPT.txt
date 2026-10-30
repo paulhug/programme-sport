@@ -1,0 +1,13 @@
+# Extraits du journal terminal GitHub Actions
+Run 41004870441 ; job 123897378633 ; SHA f5d7c0064d4000f8b63b00ae37b44ef4a30821c3
+Extraits de comptage et résultat, pas le journal complet.
+
+2026-10-30T04:48:09.2033333Z Ran 110 tests in 0.477s
+2026-10-30T04:50:31.7625790Z Ran 82 tests in 6.997s
+2026-10-30T04:50:32.1915752Z Ran 20 tests in 0.358s
+2026-10-30T04:50:33.8286080Z Ran 26 tests in 1.539s
+2026-10-30T04:50:41.7445530Z Ran 52 tests in 7.856s
+2026-10-30T05:04:44.9104440Z VALIDÉ INSTRUMENTATION — real SportApplication, Activity, Keystore and service
+2026-10-30T05:04:46.1406830Z {"source_sha": "f5d7c0064d4000f8b63b00ae37b44ef4a30821c3", "acceleration": "KVM required, no software CPU fallback", "api": 34, "samsungOfficialSdk": false, "realGemmaWeights": false, "Galaxy_physique": "NON TESTÉ", "gpu": "software emulator, no Galaxy GPU claim", "gpuMode": "software", "preflightOnly": false, "campaign": "p6-functional", "diagnosticOnly": false, "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY", "phase": "INSTRUMENTATION", "emulatorVersion": "37.2.13", "storage": {"freeBeforeAvdBytes": 13297012736, "requiredFreeBytes": 8589934592, "disposablePartitionMb": 2048, "previousDataPartitionBytes": 838860800, "configuredDataPartitionBytes": 2147483648, "explicitOwnedDataPath": true, "initialUserdataImageBytes": 1048576, "ownedBeforeCleanup": {"allocatedBytes": 1371209728, "logicalBytes": 1435127146, "files": 32}, "ownedDirectoryRemoved": true, "freeAfterCleanupBytes": 13296979968}, "bootSeconds": 40.492, "launchDiagnostics": {"exitCode": null, "signals": []}, "suites": [{"suite": "native-p6-functional", "timeoutSeconds": 900, "status": "VALIDÉ INSTRUMENTATION"}], "failures": []}
+2026-10-30T05:04:46.1748503Z NATIVE_RESULT p6/native-p6-functional/results.json {"level": "Android instrumentation", "api": 34, "abi": "x86_64", "process_pid": 3968, "device_model": "sdk_gphone64_x86_64", "hardware": "ranchu", "complete": true, "run_count": 1, "failure_count": 0, "ignored_count": 0, "tests": [{"class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest", "test": "timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting", "status": "passed", "duration_ms": 88364.390697}], "application_apk_sha256": "20a0915353f7538d9014e4ce3023accf2b465ca6d580f86976c0f5cc1115f695", "test_apk_sha256": "d4a872ac8a31dc39ce747482baecf44e980f153bad4e78a250ff8cee1ea26298"}
+

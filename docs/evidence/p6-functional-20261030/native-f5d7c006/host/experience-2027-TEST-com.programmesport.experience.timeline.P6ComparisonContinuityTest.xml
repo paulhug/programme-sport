@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.timeline.P6ComparisonContinuityTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T04:54:53.561Z" hostname="runnervm48cm3" time="0.21">
+  <properties/>
+  <testcase name="aLongHorizonKeepsThePrefixAndUnknownBandWithoutDatingConditionalProposals" classname="com.programmesport.experience.timeline.P6ComparisonContinuityTest" time="0.067"/>
+  <testcase name="budgetAndDeadlineChangesRemainVisibleEvenWithoutABarDifference" classname="com.programmesport.experience.timeline.P6ComparisonContinuityTest" time="0.055"/>
+  <testcase name="movingTheSameDeclaredMinutesToOtherDaysIsNotReportedAsIdentical" classname="com.programmesport.experience.timeline.P6ComparisonContinuityTest" time="0.034"/>
+  <testcase name="weeksWithoutADatedEventAreKeptInTheTimeAxisRatherThanCompressedAway" classname="com.programmesport.experience.timeline.P6ComparisonContinuityTest" time="0.033"/>
+  <testcase name="eachArmUsesItsOwnDeclaredDisplayZoneWithoutMovingTheEngagementInstant" classname="com.programmesport.experience.timeline.P6ComparisonContinuityTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SimulationP6JourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-30T04:58:23.182Z" hostname="runnervm48cm3" time="7.053">
+  <properties/>
+  <testcase name="planningGestureRunsCoachOnCopyAndShowsSeparateComparison" classname="com.programmesport.adaptive.SimulationP6JourneyTest" time="6.482"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

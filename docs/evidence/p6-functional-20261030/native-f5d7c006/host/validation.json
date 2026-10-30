@@ -1,0 +1,301 @@
+{
+  "source_sha": "f5d7c0064d4000f8b63b00ae37b44ef4a30821c3",
+  "phases": [
+    {
+      "module": "engine-core",
+      "tests": 46,
+      "suites": [
+        {
+          "name": "com.programmesport.SportPlannerCivilTimePolicyTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "nonexistent class is unresolved with no candidate and no invented start",
+            "cancelled ambiguous class is reported but occupies nothing",
+            "ambiguous class is listed unresolved with both real candidates and blocks its uncertainty",
+            "move toward a nonexistent hour is unresolved and keeps the exact origin",
+            "move from an ambiguous origin to an exact hour exposes the exact target only",
+            "civil instant resolves exact ambiguous and nonexistent hours without choosing",
+            "free slot startAt is the real instant of the displayed hour and feeds the proposal",
+            "every placed time equals its declared local hour across both transitions"
+          ],
+          "junit_sha256": "8fa74fc45a5d40a0cb5d9cd0db7020b736253553f65fa1227c1547331388b54d"
+        },
+        {
+          "name": "com.programmesport.SportPlannerP5CommitmentsTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "holidaysCancelledAndMovedOccurrencesKeepTheirDeclaredIdentity",
+            "aMoveFromBeforeTheWindowIsStillKnownAndBoundIsEnforced",
+            "nonexistentAndAmbiguousCivilTimesStayUnresolved",
+            "aYearOfWeeklyCommitmentsIsReadOnlyFiniteAndNeverCallsTheCoach"
+          ],
+          "junit_sha256": "15684350dee95f2605901917e13b77f6046b809690c166cd51a092513b2ff228"
+        },
+        {
+          "name": "com.programmesport.TrajectoryAdoptionMoveFreshnessTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "changingOnlyTheTargetOfAMoveInvalidatesTheAdoptionCard"
+          ],
+          "junit_sha256": "1b5d02e2c1c8e96b92c5d1cb7db0b5659bd5b75b947a19d7ff9a2729a1639409"
+        },
+        {
+          "name": "com.programmesport.TrajectoryP6PerformanceTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "emptyTwelveWeeksFiveYearsAndTenThousandActivitiesRemainDeterministicAndReadOnly"
+          ],
+          "junit_sha256": "0600c2ade2559305fe00944468b814d161ec2caf8c79d929d9fbae6aae545f0e"
+        },
+        {
+          "name": "com.programmesport.TrajectorySimulatorTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "discipline prioritaire et remplacement par la natation restent des lectures du moteur",
+            "aucune mutation des faits ni ecriture de persistance",
+            "blessure de deux semaines bloque la course et dit la reprise sans progression",
+            "semaine de voyage annule les cours et ne place aucune seance complementaire",
+            "trois hypotheses se comparent entre elles et avec la trajectoire actuelle",
+            "cinq heures declarees deviennent trois heures sans changer les cours engages",
+            "determinisme serialisation et horloge injectee",
+            "retrait d une proposition conditionnelle ne date rien et garde les candidats",
+            "course reportee de quatre semaines passe de specifique a developpement",
+            "cas limites donnees absentes hypotheses contradictoires et horizon long",
+            "changement d heure de Paris reste a 18 h et le signal d alerte vide les seances",
+            "hypothese vide identique a Coach build et au planning",
+            "marathon une seance de moins retire l occurrence du dimanche"
+          ],
+          "junit_sha256": "5c5337206cc20a2e683dd0c17277d7f24fc51989e1b3c67941a97b9f44499957"
+        },
+        {
+          "name": "com.programmesport.TrajectorySimulatorV2Test",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "adoptionExigeUnRecalculSiLesFaitsChangentEtNEcritRien",
+            "lesFaitsSuffisentARemplirFutureArmSansDateInventee",
+            "moinsDeDisponibiliteGardeLesEngagementsEtDitLesExpositions",
+            "changementDHeurePrintempsLeCoursResteA18h",
+            "volumesVidesNombreuxEtIncompletsRestentDeterministes",
+            "echeanceRapprocheeRecalculeLaPeriodeSansPromettreLaReussite",
+            "horizonLongEngagementsRecurrentsSansSeanceImaginaire",
+            "ajouterLaNatationOccupeDuTempsSansGainPhysiologique",
+            "restrictionCourseRetireLesPropositionsEtLaisseDireCeQuiNeSeCalculePas",
+            "unBudgetDeSeanceRetireDesPropositionsSansToucherAuxCours",
+            "objectifsConcurrentsExposentLArbitrageSansCompatibiliteCertaine",
+            "leFilNeDatePasLesPropositionsConditionnelles",
+            "unCoursDeMinuitResteLeJourCivilDeclare"
+          ],
+          "junit_sha256": "6ae449ca79ce81237e348483a1e91788341b5326ebcffd5d4079f77fa0c31415"
+        },
+        {
+          "name": "com.programmesport.TrajectorySimulatorV3Test",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "plusieursMoisDistinguentEngagementsOccurrencesEtZoneInconnue",
+            "contraintesCombineesNeSeffacentPasEtLesCausesRestentTypees",
+            "auDelaDe1096JoursLePrefixeResteCalculableEtLaSuiteInconnue",
+            "dixMilleActivitesSurPlusieursAnneesRestentDeterministes",
+            "adoptionDistingueUneSourceNonLueEtNautorisePasLAncienResultat",
+            "semainesCivilesChangementDHeureFinDeMoisFinDAnneeFuseauEtIndisponibilite"
+          ],
+          "junit_sha256": "ebdf32f582a364658a08de0c89666ed238dc5faad066d85f61b59c0cbde5745c"
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "tests": 16,
+      "suites": [
+        {
+          "name": "com.programmesport.experience.timeline.FutureArmCorrespondanceTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "chaqueChampDeFutureArmSeRemplitDepuisLeRapport"
+          ],
+          "junit_sha256": "0d34b7388c510f50c095f23d930b5d8aee004d115a930cc020c648146584d4a3"
+        },
+        {
+          "name": "com.programmesport.experience.timeline.LifeTimelineTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "severalYearsOfHistoryAggregateByLaneWithoutEverCountingAnUnknownDuration",
+            "movedBeyondTheShortHorizonIsNeverCountedOnItsOriginalDay",
+            "extendedCommitmentsDoNotExtendCoachProposalsOrFillUnknownPeriods",
+            "beyondThePlanningHorizonOnlyDeadlinesRemainInTheFog",
+            "testsPainsAndTheLiveSessionAreMarkersNotVolume",
+            "fiveYearJournalKeepsAllTwoThousandFactsAtEveryScale",
+            "eachFactKeepsItsProvenanceAndItsCaveat",
+            "anEmptyJournalStillDrawsTodayAndThePlannedFutureWithAnHonestHeadline",
+            "lensFiguresSayWhatIsKnownAndNameWhatIsNot"
+          ],
+          "junit_sha256": "15523258b9036b2740db4f2b434b39e69acc17c8f15ed0f3fc3d1ae52b6b9289"
+        },
+        {
+          "name": "com.programmesport.experience.timeline.P6ComparisonContinuityTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "aLongHorizonKeepsThePrefixAndUnknownBandWithoutDatingConditionalProposals",
+            "budgetAndDeadlineChangesRemainVisibleEvenWithoutABarDifference",
+            "movingTheSameDeclaredMinutesToOtherDaysIsNotReportedAsIdentical",
+            "weeksWithoutADatedEventAreKeptInTheTimeAxisRatherThanCompressedAway",
+            "eachArmUsesItsOwnDeclaredDisplayZoneWithoutMovingTheEngagementInstant"
+          ],
+          "junit_sha256": "9b9723a1790d9375ed9586972e61d41cbf9add6bc43b1743f627f4e9c70b012c"
+        },
+        {
+          "name": "com.programmesport.experience.timeline.SimulationFutureAdapterTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "chaqueChampDeFutureArmSeRemplitDepuisLeRapport"
+          ],
+          "junit_sha256": "14fe390621b95cf73346772c97ba39889212b9944a308078c06ca7970b898438"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "tests": 31,
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.FunctionalConvergencePrivacyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "theSameJournalConsentControlsNewHealthReadsAfterCorrectionAndRevocation"
+          ],
+          "junit_sha256": "7f39d750fd26c118cf5ad4ac3b08defb4f107e6ea21409c44989bdc1c2067ac6"
+        },
+        {
+          "name": "com.programmesport.adaptive.P6FunctionalJourneyTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "threeTypedHypothesesShareTheRealComparisonAndReturnToTheCurrentJournal",
+            "declaredWeeklyMinutesUseTheExistingEditorButSaveOnlyAHypothesis",
+            "aJournalCorrectionWithdrawsTheOldComparisonInsteadOfLeavingItAsCurrent"
+          ],
+          "junit_sha256": "322ef8f8794eb89639faf9e9bb22ba87ff8ecc7b9f38d53d6f32b5b399c9933e"
+        },
+        {
+          "name": "com.programmesport.adaptive.P6SurfaceCaptureTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "text200",
+            "dark",
+            "light"
+          ],
+          "junit_sha256": "02e10cfd806c435f4b4a229fd387f527b7b61594144105ad480463d70eabcf77"
+        },
+        {
+          "name": "com.programmesport.adaptive.SimulationP6JourneyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "planningGestureRunsCoachOnCopyAndShowsSeparateComparison"
+          ],
+          "junit_sha256": "fe970f04982f82e3a3087c66bc0e33611a01f0f5c496974c090a0aae510d54ac"
+        },
+        {
+          "name": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "committedDeletionInvalidatesAndDeniedWindowDoesNoSql",
+            "duplicateIntervalsStayUnverifiedAcrossTheEncryptedProjectionCache",
+            "absenceFromTheDiscoverySampleDoesNotHideAnExistingCanonicalHrvReference",
+            "selectedWindowReadsHrvRestingAndSleepWithoutInventingMissingMetrics",
+            "dailyRestingReferenceKeepsTheLatestDeclaredValueInsteadOfInventingAMean",
+            "anIntervalStartingBeforeTheWindowKeepsItsSourceButNeverInventsDailyTotals",
+            "fiveYearsTwoSourcesKeepCivilDaysZeroHolesAndWarmReopen",
+            "structuredHrvReferencesAreDiscoveredWithoutAssumingTheRecordType",
+            "sourceExclusionInvalidatesTheWarmProofAndRejectedWritesDoNotNotify"
+          ],
+          "junit_sha256": "824454a3cd5944f7ae131e261ebb5a28a1501d3bb800c83c58e0074300bfe08e"
+        },
+        {
+          "name": "com.programmesport.adaptive.TrajectorySimulationControllerTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "directEngineEqualitySharedSelectionAndCacheHaveNoAdditionalKernelCalls",
+            "repeatedRequestsCoalesceAndDifferentRequestsSerializeInsteadOfRunningTwoKernels",
+            "aLateFirstSnapshotStillInvalidatesAnAlreadyPublishedReading",
+            "aNewJournalOrZoneDropsTheReportCachedArmsAndPersonalHypotheses",
+            "anExpiredReadingIsHiddenEvenBeforeTheUiClockRefreshAndCanBeExplicitlyRefreshed",
+            "anOversizedInputIsRefusedInFullBeforeCallingAnEngine",
+            "aFactChangedDuringANonCooperativeCalculationCannotPublishItsOldResult"
+          ],
+          "junit_sha256": "a9b7bd1b21e3caae078accd9e33e8629e1aeb5c7ad39f5e9c5a7ae4a5670daa8"
+        },
+        {
+          "name": "com.programmesport.adaptive.WeeklyActionsP4Test",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts",
+            "adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap",
+            "lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite",
+            "correctedPlannedActivityCannotBeStartedFromAnOldPreview",
+            "secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit",
+            "anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba",
+            "budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo"
+          ],
+          "junit_sha256": "1f49d9fc38776708acad32ee6418894fc2ae6e85307cfed9f530dd86409c0867"
+        }
+      ]
+    }
+  ],
+  "tests": 93,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "proof": "JVM and Robolectric only; native instrumentation reported separately, not physical Galaxy"
+}

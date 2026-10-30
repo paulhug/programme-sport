@@ -1,0 +1,13 @@
+{
+  "activities": 36,
+  "hypotheses": 3,
+  "horizon_days": 2000,
+  "compute_ms": 1598,
+  "request_to_visible_ms": 2939,
+  "font_scale": 2,
+  "screen_width_dp": 800,
+  "selection_preserved": true,
+  "journal_read_only": true,
+  "source_invalidated": true,
+  "source_sha": "f5d7c0064d4000f8b63b00ae37b44ef4a30821c3"
+}

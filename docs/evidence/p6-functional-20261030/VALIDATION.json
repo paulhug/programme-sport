@@ -1,0 +1,163 @@
+{
+  "base_sha": "9ae7b0b984a6a0432fc5ff32d46d32361fac8cb7",
+  "qualified_source_sha": "f5d7c0064d4000f8b63b00ae37b44ef4a30821c3",
+  "complement_host_source_sha": "d9bf39ae77243e61dcab6a5ad4b3e249b26b839a",
+  "ci_run": 41004870441,
+  "ci_job": 123897378633,
+  "ci_conclusion": "success",
+  "evidence_zip_sha256": "6df0185d4a92a3f630d11ba9c9edd47d38c96d41083e0d5ded2bdd8417e0ca66",
+  "evidence_zip_bytes": 1291577,
+  "ci_host": {
+    "app-ui": 31,
+    "engine-core": 46,
+    "experience-2027": 16
+  },
+  "unique_host_tests": 94,
+  "jvm_tests": 69,
+  "robolectric_tests": 25,
+  "host_failures": 0,
+  "host_errors": 0,
+  "host_skipped": 0,
+  "native_executed": 1,
+  "native_failures": 0,
+  "native_ignored": 0,
+  "native": {
+    "level": "Android instrumentation",
+    "api": 34,
+    "abi": "x86_64",
+    "process_pid": 3968,
+    "device_model": "sdk_gphone64_x86_64",
+    "hardware": "ranchu",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 0,
+    "ignored_count": 0,
+    "tests": [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting",
+        "status": "passed",
+        "duration_ms": 88364.390697
+      }
+    ],
+    "application_apk_sha256": "20a0915353f7538d9014e4ce3023accf2b465ca6d580f86976c0f5cc1115f695",
+    "test_apk_sha256": "d4a872ac8a31dc39ce747482baecf44e980f153bad4e78a250ff8cee1ea26298"
+  },
+  "metrics": {
+    "activities": 36,
+    "hypotheses": 3,
+    "horizon_days": 2000,
+    "compute_ms": 1598,
+    "request_to_visible_ms": 2939,
+    "font_scale": 2,
+    "screen_width_dp": 800,
+    "selection_preserved": true,
+    "journal_read_only": true,
+    "source_invalidated": true,
+    "source_sha": "f5d7c0064d4000f8b63b00ae37b44ef4a30821c3"
+  },
+  "python_tests": {
+    "C0": 82,
+    "C1": 20,
+    "C5_preuves": 26,
+    "C5_protocoles": 52,
+    "harness": 110
+  },
+  "python_failures": 0,
+  "captures": {
+    "count": 12,
+    "kind": "Robolectric NATIVE graphics, actual MainActivity with synthetic journal; not native screenshots",
+    "width_dp": 360,
+    "font_scales": [
+      1,
+      2
+    ],
+    "night": [
+      false,
+      true
+    ]
+  },
+  "performance": {
+    "source_sha": "f5d7c0064d4000f8b63b00ae37b44ef4a30821c3",
+    "runtime": "17.0.21+9",
+    "rows": [
+      {
+        "activities": 0,
+        "hypotheses": 1,
+        "nanos": 27789167,
+        "retained_heap_delta_bytes": -275064,
+        "dated_occurrences": 0,
+        "conditional": 5
+      },
+      {
+        "activities": 0,
+        "hypotheses": 3,
+        "nanos": 40173863,
+        "retained_heap_delta_bytes": 94280,
+        "dated_occurrences": 0,
+        "conditional": 5
+      },
+      {
+        "activities": 36,
+        "hypotheses": 1,
+        "nanos": 60177158,
+        "retained_heap_delta_bytes": 100992,
+        "dated_occurrences": 58,
+        "conditional": 5
+      },
+      {
+        "activities": 36,
+        "hypotheses": 3,
+        "nanos": 76061981,
+        "retained_heap_delta_bytes": 169720,
+        "dated_occurrences": 58,
+        "conditional": 5
+      },
+      {
+        "activities": 2000,
+        "hypotheses": 1,
+        "nanos": 196229728,
+        "retained_heap_delta_bytes": 62376,
+        "dated_occurrences": 58,
+        "conditional": 5
+      },
+      {
+        "activities": 2000,
+        "hypotheses": 3,
+        "nanos": 189667475,
+        "retained_heap_delta_bytes": 159856,
+        "dated_occurrences": 58,
+        "conditional": 5
+      },
+      {
+        "activities": 10000,
+        "hypotheses": 1,
+        "nanos": 397058235,
+        "retained_heap_delta_bytes": 59208,
+        "dated_occurrences": 58,
+        "conditional": 5
+      },
+      {
+        "activities": 10000,
+        "hypotheses": 3,
+        "nanos": 551813847,
+        "retained_heap_delta_bytes": 157848,
+        "dated_occurrences": 58,
+        "conditional": 5
+      }
+    ],
+    "method": "Single elapsed kernel call; second call equality; retained heap delta after GC is noisy and is not peak RAM. No timing threshold assertion."
+  },
+  "limits": [
+    "No physical Galaxy/TalkBack/vendor consent revocation/FPS/peak RAM qualification",
+    "No process-kill instrumentation",
+    "Other AndroidTest classes only compiled",
+    "Library AndroidTest APK built, not instrumented by P6 campaign",
+    "Synchronous kernel cancellation discards stale publication but cannot preempt its inner CPU work"
+  ],
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "C2": "CLOSED",
+  "C4": "NOT_OPENED",
+  "new_user_apk": false
+}

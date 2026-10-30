@@ -1,0 +1,10 @@
+{
+  "executed_source_sha": "d9bf39ae77243e61dcab6a5ad4b3e249b26b839a",
+  "native_candidate_source_sha": "f5d7c0064d4000f8b63b00ae37b44ef4a30821c3",
+  "delta": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/P6FunctionalJourneyTest.kt",
+    "docs/le-chemin/c0/COVERAGE.json",
+    "docs/le-chemin/c0/P6-RECEPTION-CONTEXT.json"
+  ],
+  "production_and_androidtest_identical": true
+}

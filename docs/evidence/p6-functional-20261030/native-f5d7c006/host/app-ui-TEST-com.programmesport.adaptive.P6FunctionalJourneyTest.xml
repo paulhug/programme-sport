@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.P6FunctionalJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T04:58:00.493Z" hostname="runnervm48cm3" time="9.607">
+  <properties/>
+  <testcase name="threeTypedHypothesesShareTheRealComparisonAndReturnToTheCurrentJournal" classname="com.programmesport.adaptive.P6FunctionalJourneyTest" time="7.478"/>
+  <testcase name="declaredWeeklyMinutesUseTheExistingEditorButSaveOnlyAHypothesis" classname="com.programmesport.adaptive.P6FunctionalJourneyTest" time="0.762"/>
+  <testcase name="aJournalCorrectionWithdrawsTheOldComparisonInsteadOfLeavingItAsCurrent" classname="com.programmesport.adaptive.P6FunctionalJourneyTest" time="0.742"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
