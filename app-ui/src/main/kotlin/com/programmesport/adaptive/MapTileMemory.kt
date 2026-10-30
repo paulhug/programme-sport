@@ -15,6 +15,9 @@ internal class MapTileMemory(private val nowNanos: () -> Long = System::nanoTime
         return entry.response.copy(downloadedBytes = 0, ageSeconds = (entry.response.ageSeconds ?: 0L) + age / 1_000_000_000L)
     }
     @Synchronized fun keep(url: String, response: MapTileResponse) {
+        // Re-delivery is not a new download: resetting retainedAt on every hit could
+        // extend a one-second representation forever under repeated style reloads.
+        if (response.status == 200 && response.downloadedBytes == 0) return
         bodies.remove(url)
         if (response.status != 200 || response.body.size !in 1..400_000) return
         val directives = response.cacheControl.split(',').map { it.trim().lowercase(java.util.Locale.ROOT) }

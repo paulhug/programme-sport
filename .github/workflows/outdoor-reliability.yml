@@ -64,6 +64,12 @@ jobs:
         run: |
           set -euo pipefail
           sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/outdoor-native/runner-space-post-build.json
+          # Le périphérique peut être recréé depuis le prévol (même garde que work-native-2027).
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
           python3 tools/native-durability/accelerated.py --campaign outdoor-reliability --output build/reports/outdoor-native/campaign
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

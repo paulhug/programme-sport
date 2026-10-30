@@ -53,6 +53,9 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
     var rendering by remember {mutableStateOf<NativeRenderSnapshot?>(null)}
     var acquisition by remember {mutableStateOf<OutdoorAcquisitionSnapshot?>(null)}
     DisposableEffect(probe,acquisitionProbe) {
+        // A recording can replace the consultation source while this local dialog is open.
+        // An old observation is not a timing witness for the new provider session.
+        measured=null;rendering=null;acquisition=null;attempted=false
         probe.renderer.begin(NativeTileDiagnostics.snapshot())
         acquisitionProbe?.begin()
         onDispose {probe.renderer.end();acquisitionProbe?.end()}
@@ -108,6 +111,7 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
                 Text("Cet aller-retour contrôle la projection numérique, pas l’alignement du fond avec le terrain ni le placement visuel du symbole sur le GPU.")
             }
             if(measured==null && attempted)Text("Pas de position Android récente utilisable. Aucune mesure inventée.")
+            if(acquisitionProbe==null)Text("Délais d’acquisition indisponibles pour cette source de position. Aucun temps n’est inféré du fix affiché.")
             acquisition?.let {a->
                 Text("Observation volontaire : ${a.observedMs} ms · fournisseurs enregistrés ${a.providers.joinToString().ifBlank { "aucun" }} · permission ${a.permission}.")
                 Text("Depuis l’ouverture : ${a.accepted} mesures retenues, ${a.rejected} callbacks non retenus, ${a.emptyCurrent} réponses ponctuelles sans mesure.")

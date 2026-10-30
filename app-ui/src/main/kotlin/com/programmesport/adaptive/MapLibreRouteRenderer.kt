@@ -209,8 +209,11 @@ internal class GuardedTileRequest(
                             MapLoadCenter.unreadableTile(attempt)
                             throw IllegalArgumentException("Tuile illisible")
                         }
-                        if (etag.isEmpty() && modified.isEmpty()) SeenTiles.keep(url, response)
                     }
+                    // Conditional 200/304 and refusals can change the server policy too.
+                    // Never leave an older secondary copy alive after no-store/revalidation.
+                    // Memory hits retain their original deadline instead of refreshing it.
+                    if (observation?.memory != true) SeenTiles.keep(url, response)
                     if (response.status == 304 && etag.isEmpty() && modified.isEmpty()) throw IllegalArgumentException("Tuile en cache absente")
                     MapLoadCenter.noteStatus(response.status, attempt)
                     require(response.status == 200 || response.status == 304 || response.status in 400..599)

@@ -37,4 +37,13 @@ class MapTileMemoryTest {
         now = 1L
         assertNull(memory.read("synthetic"))
     }
+    @Test fun repeatedMemoryDeliveryNeverExtendsTheOriginalFreshnessDeadline() {
+        var now=0L
+        val memory=MapTileMemory {now}
+        memory.keep("synthetic",MapTileResponse(200,byteArrayOf(1),cacheControl="max-age=1"))
+        now=500_000_000L
+        memory.keep("synthetic",memory.read("synthetic")!!)
+        now=1_000_000_000L
+        assertNull(memory.read("synthetic"))
+    }
 }

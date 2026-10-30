@@ -109,7 +109,8 @@ internal fun RoutePlannerScreen(
               recordingOpenError = "Cette sortie n'a pas pu être ouverte. Aucune trace n'a été remplacée ; ouvrez l'historique pour la retrouver."
           }
     }
-    val visiblePosition=if(recordingState.phase==OutdoorRecordingPhase.RECORDING) recordingPosition else location.state
+    val recordingOwnsPosition=recordingState.phase==OutdoorRecordingPhase.RECORDING
+    val visiblePosition=if(recordingOwnsPosition) recordingPosition else location.state
     val mapControls = remember { OutdoorMapControls() }
     var plannerOpen by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
@@ -475,7 +476,9 @@ internal fun RoutePlannerScreen(
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
                     location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
-                    acquisitionProbe=location.acquisitionProbe,regionalMaps=vm.regionalMaps,
+                    // The foreground recording owns this fix; the stopped consultation
+                    // controller cannot supply acquisition timings for another provider session.
+                    acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
                     onAllowLiveTiles=if (privateViewport && !liveTilesConsent) {
                         { liveTilesConsent = true; online = true }
                     } else null,

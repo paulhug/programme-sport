@@ -33,7 +33,8 @@ class OutdoorRasterReliabilityTest {
     }
     @Before fun setup() { MapLoadCenter.resetForTest(); owner = GuardedMapResources.openView(); owner.setOnline(true) }
     @After fun cleanup() { requests.forEach { it.cancelRequest() }; owner.close(); MapLoadCenter.resetForTest() }
-    private fun request(x: Int, fetch: suspend (String, String, String) -> MapTileResponse): MapTileResponse? {
+    private fun request(x: Int, fetch: suspend (String, String, String) -> MapTileResponse): MapTileResponse? = request(x,"",fetch)
+    private fun request(x: Int, etag: String, fetch: suspend (String, String, String) -> MapTileResponse): MapTileResponse? {
         val done = CountDownLatch(1)
         var delivered: MapTileResponse? = null
         val request = GuardedTileRequest(fetch = fetch).also { requests += it }
@@ -42,7 +43,7 @@ class OutdoorRasterReliabilityTest {
                 delivered = MapTileResponse(c, body, e, m, cache, expires, retry, limit); done.countDown()
             }
             override fun handleFailure(type: Int, message: String) { assertFalse(message.contains("https://")); done.countDown() }
-        }, 0, owner.tileUrl(MapLayer.IGN.url(x, 7100, 14)), "", "", "", false)
+        }, 0, owner.tileUrl(MapLayer.IGN.url(x, 7100, 14)), "", etag, "", false)
         assertTrue(done.await(10, TimeUnit.SECONDS))
         return delivered
     }
@@ -99,5 +100,27 @@ class OutdoorRasterReliabilityTest {
                 MapTileResponse(status, ByteArray(0), retryAfter = "120")
             }?.status)
         }
+    }
+    @Test fun aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy() {
+        val calls=AtomicInteger();val image=png()
+        val fetch:suspend (String,String,String)->MapTileResponse={_,_,_->
+            val n=calls.incrementAndGet();MapTileResponse(200,image,etag="SYNTHETIC-$n",cacheControl=if(n==1)"max-age=60" else "no-store")
+        }
+        request(12040,fetch)
+        request(12040,"SYNTHETIC-1",fetch)
+        request(12040,fetch)
+        assertEquals("Conditional policy must retire the secondary copy",3,calls.get())
+    }
+    @Test fun a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh() {
+        val calls=AtomicInteger();val image=png()
+        val fetch:suspend (String,String,String)->MapTileResponse={_,etag,_->
+            calls.incrementAndGet()
+            if(etag.isEmpty())MapTileResponse(200,image,etag="SYNTHETIC",cacheControl="max-age=60")
+            else MapTileResponse(304,ByteArray(0),cacheControl="no-store")
+        }
+        request(12041,fetch)
+        assertEquals(304,request(12041,"SYNTHETIC",fetch)!!.status)
+        request(12041,fetch)
+        assertEquals(3,calls.get())
     }
 }
