@@ -16,7 +16,7 @@
     "app-ui/src/main/kotlin/com/programmesport/adaptive/TrajectorySimulationController.kt": "e9806b6cd06cdb12a4620ddfc41e4f8af6b3060f5d07fd10639514fdc7e6efc3",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/TrajectorySimulationPanel.kt": "4a076996a4cbbdfc87f8042a14da56f8afb3aa0671936a75e9b892983fa9a3ca",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudget2027.kt": "a2d191d30b16be66388dbd38671c10a0580a1ebeb79c7c8d297114ed4db819e5",
-    "app-ui/src/test/kotlin/com/programmesport/adaptive/P6FunctionalJourneyTest.kt": "230fd2c59c309943c91b2399cad9f32cb8dac411033091e3acf0ac898c9fc740",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/P6FunctionalJourneyTest.kt": "590538e75e4a9545b3e289cd763e55e0956ccd91a7e599f711cb58c97142485a",
     "app-ui/src/test/kotlin/com/programmesport/adaptive/P6SurfaceCaptureTest.kt": "7ff49e16d81ad758ecc46b30ca5711782f759f804ae74ba16116557258af984c",
     "app-ui/src/test/kotlin/com/programmesport/adaptive/SimulationP6JourneyTest.kt": "57906f0c35a3ee7ca8ef527ee2cb3c0272e5bdb760142324b6b69ab006f04ee9",
     "app-ui/src/test/kotlin/com/programmesport/adaptive/TrajectorySimulationControllerTest.kt": "065a04e83f7d8e9f9bac731f088eb0cc3999925c72588fa34acbb2b5738d77bb",

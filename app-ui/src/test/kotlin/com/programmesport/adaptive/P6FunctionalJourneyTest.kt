@@ -31,7 +31,7 @@ class P6FunctionalJourneyTest {
         amount?.let {compose.onNodeWithTag("simulation-amount").performScrollTo().performTextReplacement(it)}
         compose.onNodeWithTag("simulation-add").performScrollTo().performClick()
     }
-    private fun fixture(run:(AppModel,Long)->Unit) {
+    private fun fixture(activityCount:Int=36,run:(AppModel,Long)->Unit) {
         val models=ViewModelStore();val vm=AppModel(ApplicationProvider.getApplicationContext<Application>());models.put("p6-real",vm)
         val now=System.currentTimeMillis();val today=Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         try {
@@ -43,7 +43,9 @@ class P6FunctionalJourneyTest {
                 vm.repo.put("goal",goal.id,Codec.json.encodeToString(goal))
                 vm.repo.saveSportEngagement(SportEngagement("p6-club","SYNTHETIC P6 club","swim",SportEngagement.Recurrence.RECURRENT,
                     dayIso=today.dayOfWeek.value,startMinute=23*60+30,minutes=20,zoneId=zone.id))
-                repeat(36) {i->val at=today.minusDays((i*2+1).toLong()).atTime(8,0).atZone(zone).toInstant().toEpochMilli()
+                repeat(activityCount) {i->
+                    val day=if(activityCount==36)today.minusDays((i*2+1).toLong()) else today.minusYears(5).plusDays(i.toLong()*java.time.temporal.ChronoUnit.DAYS.between(today.minusYears(5),today)/activityCount)
+                    val at=day.atTime(8,0).atZone(zone).toInstant().toEpochMilli()
                     val a=Activity("p6-activity-$i",if(i%2==0)"run" else "strength",at,zone.id,1800,
                         sources=listOf(Source(Origin.MANUAL,"SYNTHETIC P6",at=at)))
                     vm.repo.put("activity",a.id,Codec.json.encodeToString(a))}
@@ -104,4 +106,36 @@ class P6FunctionalJourneyTest {
         compose.onAllNodesWithTag("futures-divergence-budget").assertCountEquals(2)
         assertEquals(before,compose.repositoryFixture {vm.repo.current()})
     }
+
+    @Test fun fiveYearThreadChangesAllFourScalesWithoutRecomputingTheActiveSimulation()=fixture(2000) {vm,_ ->
+        val before=compose.repositoryFixture {vm.repo.current()}
+        add("SESSION","30");add("SUSPEND",target="p6-club");add("DEADLINE","28","p6-goal")
+        compose.onNodeWithTag("simulation-calculate").performScrollTo().performClick()
+        compose.awaitOrDump("Comparaison de cinq ans",60_000) {vm.trajectoryState.value.reading?.report?.arms?.size==3}
+        val reading=requireNotNull(vm.trajectoryState.value.reading)
+        val rows=mutableListOf<kotlinx.serialization.json.JsonObject>()
+        repeat(2) {pass->
+            for(scale in com.programmesport.experience.timeline.TimeScale.entries) {
+                val start=System.nanoTime()
+                compose.onNodeWithTag("timeline-scale-${scale.name}").performSemanticsAction(SemanticsActions.OnClick)
+                compose.onNodeWithTag("timeline-scale-${scale.name}").assertIsSelected()
+                compose.waitForIdle()
+                assertSame(reading,vm.trajectoryState.value.reading)
+                assertFalse(vm.trajectoryState.value.loading)
+                rows+=kotlinx.serialization.json.buildJsonObject {
+                    put("pass",kotlinx.serialization.json.JsonPrimitive(pass));put("scale",kotlinx.serialization.json.JsonPrimitive(scale.name))
+                    put("elapsed_ns",kotlinx.serialization.json.JsonPrimitive(System.nanoTime()-start))
+                }
+            }
+        }
+        assertEquals(before,compose.repositoryFixture {vm.repo.current()})
+        val out=java.io.File("build/reports/p6-functional/five-year-navigation.json");out.parentFile.mkdirs()
+        out.writeText(kotlinx.serialization.json.buildJsonObject {
+            put("source_sha",kotlinx.serialization.json.JsonPrimitive(System.getenv("GITHUB_SHA") ?: "uncommitted-development"))
+            put("activities",kotlinx.serialization.json.JsonPrimitive(2000));put("hypotheses",kotlinx.serialization.json.JsonPrimitive(3))
+            put("classification",kotlinx.serialization.json.JsonPrimitive("Robolectric 360dp, actual Fil; elapsed includes test/idle synchronization, not frames/s or a Galaxy scene benchmark"))
+            put("rows",kotlinx.serialization.json.JsonArray(rows))
+        }.toString())
+    }
+
 }
