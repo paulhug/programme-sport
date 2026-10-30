@@ -1,0 +1,2291 @@
+{
+  "base": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "qualified_code_sha": "f877cb830292fcc21f33b062e0a4f5a4a0b89e1c",
+  "branch": "codex/chemin-c3-capacity-state-20261030",
+  "host": {
+    "domain-model": {
+      "totals": {
+        "tests": 114,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "results": [
+        {
+          "class": "com.programmesport.HumanDurationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.199Z",
+          "sha256": "6a8aec752f07b6667b65b9426bb8f4c9c22dfb2eaee8e067c022285bef0f18fe"
+        },
+        {
+          "class": "com.programmesport.healtharchive.EventIdentityTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.242Z",
+          "sha256": "77107f2fce3e07b3e70c92805a96520d55282c549f5c1ce8adc1d08167a4d3dc"
+        },
+        {
+          "class": "com.programmesport.healtharchive.EventReconstructionTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.388Z",
+          "sha256": "bbaacc0a5fad8322c71ea6f24db8a4f59e737dfb3fbcf6b579703c164be91e31"
+        },
+        {
+          "class": "com.programmesport.healtharchive.HealthCorrectionsTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.522Z",
+          "sha256": "628160c6bc5fe89d29da112ba4b7bae96d124ecc7eff0af0c828503336e5d3e0"
+        },
+        {
+          "class": "com.programmesport.healtharchive.HealthCoverageTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.581Z",
+          "sha256": "524ffe9bb381b9ad2e3823ca58ec87c64f95cda7c302fcc90c8ed58d150a1f67"
+        },
+        {
+          "class": "com.programmesport.healtharchive.HealthEpisodesTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.601Z",
+          "sha256": "fa7683bf3d90bb5cae540e9a254f8e8741a2195f6736a8d565e7691c1a461f4d"
+        },
+        {
+          "class": "com.programmesport.healtharchive.HealthImportIdentityTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.759Z",
+          "sha256": "920e5072a772165354a328cfdab75b770938a5f6d085f91630810f38040d30be"
+        },
+        {
+          "class": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.770Z",
+          "sha256": "6bef58b74a538725d600284d65cd341508f0299de351f015510bba2d6dcd9683"
+        },
+        {
+          "class": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.774Z",
+          "sha256": "6af5b97e02f1d04cb8125b46b37a9c2a422d9f93e4fe9f6ea4f55116c8961ac1"
+        },
+        {
+          "class": "com.programmesport.healtharchive.HealthReasoningTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.827Z",
+          "sha256": "f5ae1dcebcf985534711e72c275f375a18135bc6d9d5bc9123cd8265808ad2ff"
+        },
+        {
+          "class": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:28.841Z",
+          "sha256": "e5d1d9dcf15a3793a32eb1a64bfe209bee540ca664aff0d35031b377d31b23f0"
+        }
+      ],
+      "execution": "53e87850; unchanged module, task UP-TO-DATE on f877cb83"
+    },
+    "content": {
+      "totals": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "results": [
+        {
+          "class": "com.programmesport.ContentEvidenceTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:27.380Z",
+          "sha256": "da9f5eddd3e69b134eeaeb9ea6577e94b0d543c20c45f1721a5a4160afdeb9f3"
+        },
+        {
+          "class": "com.programmesport.KnowledgePacksTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:36:27.646Z",
+          "sha256": "42b5f389c231c0216df4c65be08be257c80286eea1d0997fbfcb629bd88198b8"
+        }
+      ],
+      "execution": "53e87850; unchanged module, task UP-TO-DATE on f877cb83"
+    },
+    "engine-core": {
+      "totals": {
+        "tests": 1993,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "results": [
+        {
+          "class": "com.programmesport.ActiveConsumersTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:02.991Z",
+          "sha256": "2af759f201b667f8c594a913ad3a9fe22c06b9b4a8bafb3b842dc6cdf8bc96fa"
+        },
+        {
+          "class": "com.programmesport.ActiveDurationIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.065Z",
+          "sha256": "615560cb62d46cf9485eae4707dc0cbf966abe636631cdda003739ae04b3ad24"
+        },
+        {
+          "class": "com.programmesport.ActiveDurationTest",
+          "tests": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.094Z",
+          "sha256": "73ee3e0ef7e842a03b96238e9104dcc03d1e42d434ec2b22f207786d81c3240a"
+        },
+        {
+          "class": "com.programmesport.ActivityCivilTimeTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.241Z",
+          "sha256": "e7ff694cf019c03fff222bab1544182bd0480bbf9d30e83d62fa9b7750a87dd0"
+        },
+        {
+          "class": "com.programmesport.ActivityFormCorrectionTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.244Z",
+          "sha256": "12ac071fe40d79691c611a690d587189eead9cca05637cd14c471cea1ada88b8"
+        },
+        {
+          "class": "com.programmesport.ActivityFusionTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.246Z",
+          "sha256": "01054f46602e4dec4f29df2345f69ce6ea8b180e7de7441fd4ea08d3c1e7ed34"
+        },
+        {
+          "class": "com.programmesport.AdaptiveRoadmapEngineTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.250Z",
+          "sha256": "069b65a81cffec39141f96f4edcedaab85a865b2774676e3c5c1a307fd78d901"
+        },
+        {
+          "class": "com.programmesport.AppDestinationsTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.316Z",
+          "sha256": "50deaba2cd483ec6c8b694e62c96b0ac593315f52d72fc9ed6e8f54a0fe7fe26"
+        },
+        {
+          "class": "com.programmesport.AquaticLearningTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.324Z",
+          "sha256": "191bb131b15afaacd79392b82fc81622c2e6105247d264ad3e3e8b4b093afa19"
+        },
+        {
+          "class": "com.programmesport.AssessmentBatteryTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.330Z",
+          "sha256": "52a2b7372e4cb4bf81374cb42be6e33f78d22191e272bfaae71dbdc46d782b18"
+        },
+        {
+          "class": "com.programmesport.AssessmentBatteryTypedCausesTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.419Z",
+          "sha256": "ad4c69e0344753654884aa419a69b669abfe37c05cec91344a28eb0abceaa4b8"
+        },
+        {
+          "class": "com.programmesport.AssistantAppInventoryTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.524Z",
+          "sha256": "890316ff310275a037ff41c2be25fd7ee0ebed657444bc955c48a8db47f15d0f"
+        },
+        {
+          "class": "com.programmesport.AssistantConversationPromptTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.582Z",
+          "sha256": "caebd86e6d7124824a7f2c584bf2535a34b15c9b65c8394ced3c3df4a8efb247"
+        },
+        {
+          "class": "com.programmesport.AssistantEngineDiagnosisTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.640Z",
+          "sha256": "3e1ff94287af735a8dd4a50d0b447b8caab5acbb4b4d3c3a66a629fbf5a9455c"
+        },
+        {
+          "class": "com.programmesport.AssistantGatewayTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.645Z",
+          "sha256": "c8de849c636d76f0641c23309f64325f9abe7251eb02bd6aa247d13167c275c4"
+        },
+        {
+          "class": "com.programmesport.AssistantGreetingAndSafetyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.653Z",
+          "sha256": "5c31c1af3b6b0e7ab26b860a69265b91a8e44c5a6cf07a132446fbe595eabc75"
+        },
+        {
+          "class": "com.programmesport.AssistantHealthBrief152Test",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.668Z",
+          "sha256": "f4fdfe5339a50ff1e1f0a1e36a2220d149d37e215b488e3a712a72156f025579"
+        },
+        {
+          "class": "com.programmesport.AssistantHealthMetricContextTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.679Z",
+          "sha256": "937336783fd10f953b7bf61216781c0ce320e21efa4f43ae24e3aba616b7a1fa"
+        },
+        {
+          "class": "com.programmesport.AssistantHealthTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.694Z",
+          "sha256": "1412d17c92df30c006ae498a69989e9ef8a1dde45c80a5ce42bbec2b35d7681f"
+        },
+        {
+          "class": "com.programmesport.AssistantIntakeTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.749Z",
+          "sha256": "c185760f9a033242b05dd0521c9ebeac819c2981044f5fe68e408be74344f898"
+        },
+        {
+          "class": "com.programmesport.AssistantIntelligenceTest",
+          "tests": 30,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:03.769Z",
+          "sha256": "2404b066c73e6b11858f0d26499bed61b0f726af4c1fbcc8b3a990297c48f75d"
+        },
+        {
+          "class": "com.programmesport.AssistantModelPrivacyTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.092Z",
+          "sha256": "21441b3b8ffc336dcd39e31f387aafa20ef060d873eda0dac63399aeeb2767e2"
+        },
+        {
+          "class": "com.programmesport.AssistantMultisport49Test",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.101Z",
+          "sha256": "693d3c5180dc42b6fe967e1720382ac5429bf0b10278999768b5c49f6ee7e03c"
+        },
+        {
+          "class": "com.programmesport.AssistantOnDemandIntegrationTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.120Z",
+          "sha256": "20c863547f8e633ac0d706339ac9bdb42aac652f480354631060a227aea72ef5"
+        },
+        {
+          "class": "com.programmesport.AssistantOrchestratorTest",
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.174Z",
+          "sha256": "2edaf63164923b3d0a0d000ee0e7c8468efe3309ed9a0a5d723ee9f2d66e351a"
+        },
+        {
+          "class": "com.programmesport.AssistantPlanEnvelopeTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.200Z",
+          "sha256": "360c586df7d8c57001455c94ef862ead76db59279a647ccc93646b6b6bc03b53"
+        },
+        {
+          "class": "com.programmesport.AssistantPrivacyPolicyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.202Z",
+          "sha256": "6ff32b17d910618536513679c96644630010ba2b8ba7c2d5d71ebe10c31923a4"
+        },
+        {
+          "class": "com.programmesport.AssistantPromptBudgetTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.203Z",
+          "sha256": "49c9adae269c6728b54d43acdebe7550d0a503c4901d7c6d84c3abf1bf07f5c1"
+        },
+        {
+          "class": "com.programmesport.AssistantPromptRoutingTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.208Z",
+          "sha256": "52fda88d7ae1c36a81f914fd8682fbbda2d77355084454d41793a7077b3aee61"
+        },
+        {
+          "class": "com.programmesport.AssistantQuestionRegressionTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.211Z",
+          "sha256": "a58696fba9734a6aa0e542b75edd6ebe4cb4009a74f407321bf5f5684d4230cb"
+        },
+        {
+          "class": "com.programmesport.AssistantReplyComposerTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.353Z",
+          "sha256": "21c88a3b636e4927d3cd727af306385a5593d5cac72611eb1aa05cba6cc8e47b"
+        },
+        {
+          "class": "com.programmesport.AssistantReplyGuardTest",
+          "tests": 24,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.356Z",
+          "sha256": "1160f3e27881d3bd9e52ffd86d42e975e6d98fcb830bce9f8f26e8e138cfe171"
+        },
+        {
+          "class": "com.programmesport.AssistantSelectedContextTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.373Z",
+          "sha256": "096aac09d34da025649fa7e009dc3bb1955e9408ab3a357dca6d616c89fe6722"
+        },
+        {
+          "class": "com.programmesport.AssistantSignalsTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.473Z",
+          "sha256": "84c03c97f19be965c6933ef69da905d8507966150dff2f940ddeacceb1311b22"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnPlannerTest",
+          "tests": 24,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.481Z",
+          "sha256": "cb7407669615bff9388b690cfe8653f1d37c80b8b914e4ffecb120b1dbd08890"
+        },
+        {
+          "class": "com.programmesport.AssistantTurnRunnerTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.551Z",
+          "sha256": "cc2a9fc7d400d4435d67bd2b351b9c5e9075e684e51241c743418dceda4db053"
+        },
+        {
+          "class": "com.programmesport.AssistantViewportPolicyTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.592Z",
+          "sha256": "ccd025954fd662eeb8ae1e3d5dbc5cbd7bf0cfbf26de4e5845a2445338e08a3c"
+        },
+        {
+          "class": "com.programmesport.AssistantWithoutModelTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.594Z",
+          "sha256": "80f35987f0e14df51b11adf1301170831d9bc862c618c31e97cb7bf4015dfa04"
+        },
+        {
+          "class": "com.programmesport.AthleteContextInRequestTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.595Z",
+          "sha256": "5b853bbfe3ed923fcae68d48597d772c52f1a4d3e978ba62b06949a875c52e41"
+        },
+        {
+          "class": "com.programmesport.AthleteContextTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.598Z",
+          "sha256": "7d330ba6aefd3df5a1a114253a86db2bb60a2e27166dda8417b254b3b6608717"
+        },
+        {
+          "class": "com.programmesport.AtlasChoiceTest",
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.608Z",
+          "sha256": "12ea0ebc18a123cd128ba8095a8ba85a9b440a4fd0c5477190147d5e81b41b12"
+        },
+        {
+          "class": "com.programmesport.AtlasLongTraceTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:04.673Z",
+          "sha256": "3aa3d833bc2a1815952c2f3759ca37017f3a6d81c1c09ddcf9b71b60c3b4db99"
+        },
+        {
+          "class": "com.programmesport.AtlasProvenanceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:07.349Z",
+          "sha256": "c112069030e2fb563a105b3e6bffdd875269aa24400ad05bc3b7a88c44a2f707"
+        },
+        {
+          "class": "com.programmesport.AtlasRibbonFeedTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:07.355Z",
+          "sha256": "d0cf60c1049e6ddb3ceeb967c9b5ec809506a622b35eeb91d9a372b10d29630e"
+        },
+        {
+          "class": "com.programmesport.AtlasRunTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:08.007Z",
+          "sha256": "9f1256c239112d08f62d80fb9cbc8aeaafc15a701ce641d8494087e81a225c68"
+        },
+        {
+          "class": "com.programmesport.AtlasSegmentEffortTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:08.041Z",
+          "sha256": "347af568b7fcf5b574d47e8e18c00c9cf17e1a93795dd77b61f532c5f42d60c6"
+        },
+        {
+          "class": "com.programmesport.AtlasTerrainTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:08.044Z",
+          "sha256": "ca70dfd5f0c52fd8f4459aac9877290fd03622429cd4b1cde015bee30203d4e2"
+        },
+        {
+          "class": "com.programmesport.AuditRegressionTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:08.068Z",
+          "sha256": "acf29e390dd9b27ca74ef1e7fe6d2bf08ca728d5cc5ffd461fc472b9b5fbea99"
+        },
+        {
+          "class": "com.programmesport.BenchmarkTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:08.146Z",
+          "sha256": "2e9fdd9f6933e7e296927677ccf1fff10ef8e40afedd366754802e54b3c5f6ae"
+        },
+        {
+          "class": "com.programmesport.CalibrationPlanningTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:08.233Z",
+          "sha256": "0457a558cf83e9c61692ef598b83308f51af15be8706ffe0a514a57169e5737e"
+        },
+        {
+          "class": "com.programmesport.CandidateCapacityBenchTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:08.311Z",
+          "sha256": "6eeac835dcb866eb149ff15f7b6af399d57d08710fa317190c89cc6444695eb3"
+        },
+        {
+          "class": "com.programmesport.CandidateCapacityReaderTest",
+          "tests": 40,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:02.160Z",
+          "sha256": "644bf79e2b8e9f421f96d9b8b809d1833f3589e6a9f86434cef2d13455b17dc6"
+        },
+        {
+          "class": "com.programmesport.CapabilityCatalogTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:09.558Z",
+          "sha256": "dd2c5087429bbc87ab9daaa82db932a29e4e3e075e0e8450453caa7c67b7d730"
+        },
+        {
+          "class": "com.programmesport.ChartSamplingTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:09.604Z",
+          "sha256": "535cc66d7ba4f1135b78eeb8113d6deb5c283b3fd82d559744de315cfb977b3b"
+        },
+        {
+          "class": "com.programmesport.CheminC1CorpusReplayTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:09.632Z",
+          "sha256": "f6efaff1416003b71882d70b754270ec20cc5e765e0d472b4ac02958546f379f"
+        },
+        {
+          "class": "com.programmesport.CloudBudgetLedgerTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:09.670Z",
+          "sha256": "3807b84a79115eec68f17531568d902655b3d77f1bea6a21ca5cd01d4600ed02"
+        },
+        {
+          "class": "com.programmesport.CoachCycle029Test",
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:09.673Z",
+          "sha256": "9cb928390ff5497d0e8366c63c12ed64f1e0e22226686e30b764af6b001c2fc4"
+        },
+        {
+          "class": "com.programmesport.CoachExtensionTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:09.805Z",
+          "sha256": "760c2316199f9aed444de489543092bfc29869cba12b22702b3dd08a168f66d3"
+        },
+        {
+          "class": "com.programmesport.CoachPlannerCoherenceTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:09.901Z",
+          "sha256": "41e2de4cb5664e6f32ee2e554791dec2e65698d5cf13e3b2a49e1c5792f42205"
+        },
+        {
+          "class": "com.programmesport.CombatTrainingTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.236Z",
+          "sha256": "13f9bda2595b81e4e89346d6a59995dc09d9d97725070993aefc5bcb716114fb"
+        },
+        {
+          "class": "com.programmesport.ConnectorRegistryTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.247Z",
+          "sha256": "97d8a05b2e33585109dcdc5d57bd4bf3f93a1937df309ba7ec87dc9df080bf6b"
+        },
+        {
+          "class": "com.programmesport.ContentSearchTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.249Z",
+          "sha256": "d0405cf06a174b49e010633d31a93776460a52b38e9d9689420540d4d75288c8"
+        },
+        {
+          "class": "com.programmesport.ContributionCoherenceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.251Z",
+          "sha256": "162990585d300d1bfd37e615f712dca70c5931502a7c493eea751bf2dd9bf308"
+        },
+        {
+          "class": "com.programmesport.ConvergedSettingsTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.300Z",
+          "sha256": "a84b74cda352fa7fa6dfceb8c5c8393dea75559779bb6caed38869f868dd3d6e"
+        },
+        {
+          "class": "com.programmesport.ConversationToRoadmapTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.301Z",
+          "sha256": "36db91de1942602787ccc37bdd75c787150c24b1d0202177840c3ea506b1e4dc"
+        },
+        {
+          "class": "com.programmesport.ConversationUnderstandingTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.307Z",
+          "sha256": "279a726662476555b9d1bb6c87f24a48b633a696090113a2f348306f9fd18e4e"
+        },
+        {
+          "class": "com.programmesport.CorrectionTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.392Z",
+          "sha256": "0eb7ebf43d4a2b1ee50d2f60d251dbc674f457057c1ae1fcb5e3b2b24c4c156e"
+        },
+        {
+          "class": "com.programmesport.CwEngines002BodyweightOnlyWarmupTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.428Z",
+          "sha256": "4731fd06ad0b53fb5c0d5316a57feb14e4daecd6c9205d8391a6b60a9f6091bd"
+        },
+        {
+          "class": "com.programmesport.CwEngines002ContractsTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.438Z",
+          "sha256": "895fe78d6f93af0d8078c570f79ecd0234b45e057ba3aaef7335e93c1a4c3a32"
+        },
+        {
+          "class": "com.programmesport.CwEngines002GoldenTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:10.838Z",
+          "sha256": "7795ad4b6c6ae1fc9f92b775877521a1897f25802bfbf5ff8073128dc90c8f20"
+        },
+        {
+          "class": "com.programmesport.CwEngines002HybridPainSafetyTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:11.466Z",
+          "sha256": "5a2efd17e513f3479a9ad6b6a385a087b378971039ac2321bf23982d9e263f17"
+        },
+        {
+          "class": "com.programmesport.CwEngines002RareCodesTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:11.472Z",
+          "sha256": "659edcb83903a5bca0551f69307678fd7541f0b69742c40c0d9c462b65c74955"
+        },
+        {
+          "class": "com.programmesport.CwEngines002TypedTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:11.790Z",
+          "sha256": "a838418779f311ec579f48bfe4610013492ada5b2fb9751208c0c00740ee92f2"
+        },
+        {
+          "class": "com.programmesport.CwEngines002VmaUnitsDefectTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:13.734Z",
+          "sha256": "f66bab4086d9a6a463cd453d40270d05c7f6c3e794eead54d235061da3c7a11a"
+        },
+        {
+          "class": "com.programmesport.DataInventoryTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:13.778Z",
+          "sha256": "e41a5a7af2df90d094002e31f00a6d8b2bd5e8ca44e0a2ac9091e0a6be24e311"
+        },
+        {
+          "class": "com.programmesport.DetailedBodyLocationTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:13.780Z",
+          "sha256": "4b492f9094e97c1f0ff247f2e4b8698e136b7ecc0398ae7a74a1798bc4304f99"
+        },
+        {
+          "class": "com.programmesport.DigestCollisionsTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:13.802Z",
+          "sha256": "b30b17e82479edbbf5c714b0613e215beef05350e7774c84a1d43a4a355feb1f"
+        },
+        {
+          "class": "com.programmesport.EditorialUserDataTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:13.824Z",
+          "sha256": "e0a20b53b9d3b31f4f702d8653bbb7ff190799e2cacea93744424cb5e0829817"
+        },
+        {
+          "class": "com.programmesport.EffortScaleTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:13.828Z",
+          "sha256": "b500cce3a4afb10c46fca818cfa8c4e42453ac00b59f99d28cb676abe4363996"
+        },
+        {
+          "class": "com.programmesport.EncryptedBackupTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:13.829Z",
+          "sha256": "e44708246a65c13497f553aa3d593811546ea2ed29e74f8b08171f03504e4ebd"
+        },
+        {
+          "class": "com.programmesport.EnduranceProgressTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:15.852Z",
+          "sha256": "0a4b9a02743b5f72df65d85445afcfc5388fdbd32bf07bcf1c68966b56aed181"
+        },
+        {
+          "class": "com.programmesport.EngineTest",
+          "tests": 37,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:15.856Z",
+          "sha256": "a0d9635b8c9178f14e2a319f08fb4d49242429a50a9eb17423c4f589e577889c"
+        },
+        {
+          "class": "com.programmesport.EquipmentRangeTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.089Z",
+          "sha256": "03070adc00420e2c1461f8341ca2bec1069f0a68834876be92df79b0a25915fb"
+        },
+        {
+          "class": "com.programmesport.ExerciseProgressTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.096Z",
+          "sha256": "eb9fc113d59cb5ef44458d910dc1e23c7764e9bc2156fecd9f61a19e691c8a14"
+        },
+        {
+          "class": "com.programmesport.ExtendedRunningTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.100Z",
+          "sha256": "6fbdcdb104d8101eaca872f29671689ccf67c908883c947d963cf80f33b3a7cf"
+        },
+        {
+          "class": "com.programmesport.FinalisationScenariosTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.202Z",
+          "sha256": "49bd48b5b5b7bba01259f45b78e6e38518c813e63001208336eaf610bd424f92"
+        },
+        {
+          "class": "com.programmesport.FirstTrainingTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.847Z",
+          "sha256": "f3ffac5ad09308aad6e9100a8ca0ad7cd9cb09bba4142161fa710b9762ea42bc"
+        },
+        {
+          "class": "com.programmesport.FollowUpQueriesTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.888Z",
+          "sha256": "18e3bdf4c2f8f634f9cefa9bdb72d4a85ff306537f5605484789efe7243652cc"
+        },
+        {
+          "class": "com.programmesport.FreeRunGoalProgressTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.918Z",
+          "sha256": "c2b1c58d561fd92d5946b3858e702ae0bc0ca2a9aa2ee0d7b7f512c15aa71ddf"
+        },
+        {
+          "class": "com.programmesport.GeoFidelityTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.982Z",
+          "sha256": "d4f4eb31b8d276d6f33e0eadfe8bc99643af9f4050876ead750295d8a162b6be"
+        },
+        {
+          "class": "com.programmesport.GoalLifecycleCleanupTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.984Z",
+          "sha256": "caba1a51ac6f8dc6432d097634fb00366c3ca464f1c91174d57c9d9ee11726a3"
+        },
+        {
+          "class": "com.programmesport.GoalLifecycleTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:16.986Z",
+          "sha256": "b369514aad089abac690d8cf711686602a65dcdbf765571799bab788c9ee3f2d"
+        },
+        {
+          "class": "com.programmesport.GoalProgramsTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.002Z",
+          "sha256": "51abf07e69d4856095229c2fe79be41bfd20c2efb82dde75e882e5cf621f6161"
+        },
+        {
+          "class": "com.programmesport.GpxExportTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.004Z",
+          "sha256": "a85f359488ef74e3aaaffed4d74bed67cbd0f97436397575532c8e618b8523f7"
+        },
+        {
+          "class": "com.programmesport.GpxImportTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.033Z",
+          "sha256": "72ff12afa2af41ba31337867ca5e1984b1800f350a7767ac6af40cfd0089a0fe"
+        },
+        {
+          "class": "com.programmesport.HealthAutoScheduleTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.054Z",
+          "sha256": "15a8ac310fe0cac4f3b8223b8f087543b5939647b7aa5672082fcc392f4db651"
+        },
+        {
+          "class": "com.programmesport.HealthBrowseWindowTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.056Z",
+          "sha256": "6aaf3737769f866ebdfc6248822947adf0d031ac07f73a36f8a1fa9e0ac818f5"
+        },
+        {
+          "class": "com.programmesport.HealthDashboardTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.059Z",
+          "sha256": "03f4fa1e1a79f755188239c8098155bdef697680a732a704889b779adeb8878a"
+        },
+        {
+          "class": "com.programmesport.HealthImportTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.074Z",
+          "sha256": "1876f9549429638cc12690a285985eb1d44479efd2c1cc562e9502989cc8096c"
+        },
+        {
+          "class": "com.programmesport.HealthMetricAggregatesTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.083Z",
+          "sha256": "7cb17b4d076a82568e656b2efb18a6695c8cab7e28770cc0af08203b6bf026b9"
+        },
+        {
+          "class": "com.programmesport.HealthMetricExplorerTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.087Z",
+          "sha256": "241cff20ab7269bbf5d77d9a3ff3c12282f0a000623b5a62f947173713b49839"
+        },
+        {
+          "class": "com.programmesport.HealthPlatformFactsTest",
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.107Z",
+          "sha256": "801f45e5e4709359b239d6a25aff5cdd4fefb43bea6700b4a41ab9b0c0029ebd"
+        },
+        {
+          "class": "com.programmesport.HealthSourcePriorityTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.208Z",
+          "sha256": "dc5c6cec9e556c4e31d796bedbcb6399ad1d670ca7989f5f14c0a7f04721f31f"
+        },
+        {
+          "class": "com.programmesport.HealthTechnicalPreviewTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.216Z",
+          "sha256": "d0d7f8078d46c8dfef1f441c20192194d828540f95e8e75113d7a9fced047d16"
+        },
+        {
+          "class": "com.programmesport.HyroxProgramsTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.228Z",
+          "sha256": "f33329606af520463c413607aa4cac1808811e11de304c29374ec136bcc4d092"
+        },
+        {
+          "class": "com.programmesport.IgnFootPreferenceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.320Z",
+          "sha256": "bf223287cb042487ea56c4cf8bd402956a5929f2942e7c331ebc9410f27a2476"
+        },
+        {
+          "class": "com.programmesport.InferenceDiagnosisTest",
+          "tests": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.344Z",
+          "sha256": "88ad27fa6e89b040a79b39142ef6117d8d29270639aa48df36b52e442972e45a"
+        },
+        {
+          "class": "com.programmesport.InferenceMemoryPolicyTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.348Z",
+          "sha256": "948942bdaea0dace8364c9997c25820630cac4f8675c8f5d77a82615748d09be"
+        },
+        {
+          "class": "com.programmesport.InputSecurityTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.350Z",
+          "sha256": "920dfea64336227377de79d9f0eda326d6329211aa2b1be113525201051aab23"
+        },
+        {
+          "class": "com.programmesport.IntelligenceClosureTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.358Z",
+          "sha256": "1e624d25de579b5d9b6c88ce483950700787931d539f14fa419bd2879b3cd97d"
+        },
+        {
+          "class": "com.programmesport.LiveSessionEditingTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.402Z",
+          "sha256": "ef70d7585f3b7c1c5e76afd81c3dac6e8f42085836662115f56ffc9564f0aaf8"
+        },
+        {
+          "class": "com.programmesport.LiveSuggestionsTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.445Z",
+          "sha256": "adfb824fe79b9e1901d7de017874c1760f0dfc6ee332813763f13d076e853fbf"
+        },
+        {
+          "class": "com.programmesport.LocalBrain167RegressionTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.503Z",
+          "sha256": "0e593640bd756f0d2d661a711fdb8ad2d1797b812b7fce3bfaa8e86ee4dabbce"
+        },
+        {
+          "class": "com.programmesport.LocalBrain167ReplayTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.518Z",
+          "sha256": "61d1f71ea944a49812340d86f8e6a7ee941e750be013873a05dc621eaffda897"
+        },
+        {
+          "class": "com.programmesport.LocalModelBenchmarkTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.605Z",
+          "sha256": "1beabfc77a57edade224174f5a77d81a0993c9728708c1000ed495560878bff9"
+        },
+        {
+          "class": "com.programmesport.LocalModelWindowTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.609Z",
+          "sha256": "81e807dca282e412ba139bbdf9c7ae5b5845d3c99ff56e0f5ab18138bd51efbc"
+        },
+        {
+          "class": "com.programmesport.LocalModelsTest",
+          "tests": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.612Z",
+          "sha256": "a9df610fc375389379326625c105d5a9b126e9da2f85ce0561c4f524e6a78f0e"
+        },
+        {
+          "class": "com.programmesport.LocalSpeechArbiterTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.614Z",
+          "sha256": "36913545802bb3bca4ccecccc5e25dd49b03074d27ce0455715d8562c5890c10"
+        },
+        {
+          "class": "com.programmesport.LongGpxReceptionSafetyTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:17.615Z",
+          "sha256": "a5350e127005e1c30d45df0329fedc099af21259da5a4cb5ceb189c5b8eb0247"
+        },
+        {
+          "class": "com.programmesport.LongGpxTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:18.059Z",
+          "sha256": "30e5d41f603ce0e3e60d640143a838492649e21aba8bcf4aac3ba128558d0fa8"
+        },
+        {
+          "class": "com.programmesport.M6ExistingSolversEvidenceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:18.864Z",
+          "sha256": "0e8c8e258ffd46a5b00b59abe045e8e4a1a80e18298dea068bd519716be73463"
+        },
+        {
+          "class": "com.programmesport.MeasuredTraceGeometryTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:18.879Z",
+          "sha256": "ea6d25cf21bf214572930b3928f70159069d3782c7be9489eaa873f3b357d1db"
+        },
+        {
+          "class": "com.programmesport.MeasuredTraceTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:18.882Z",
+          "sha256": "7b39a380fd4ea11467dc2ee2fad8b51566e1c965bd236dc7c05cded8f1be671a"
+        },
+        {
+          "class": "com.programmesport.MeasurementIntakeTest",
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:18.887Z",
+          "sha256": "64787f79bfe8200ee19f045ad0c69871f8afce5ae836f7a57ce6ff71de20bcf2"
+        },
+        {
+          "class": "com.programmesport.MobilityAdmissibleBudgetTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:18.890Z",
+          "sha256": "54295f6ad38a6f7efd8a8e5b6790a8e4e791ceec0dc4f5cab8575c27d88600a2"
+        },
+        {
+          "class": "com.programmesport.MountainRouteLimitTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:18.910Z",
+          "sha256": "b774e8f8e0de20a6d669efcadeaf5f003fc4693a14d34e92e261a8f9e79dcebb"
+        },
+        {
+          "class": "com.programmesport.MultisportOnDemandTest",
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:18.970Z",
+          "sha256": "c98b24673376241fdab8615355d9443a61163a60dfcbbd5b385858e2238c5763"
+        },
+        {
+          "class": "com.programmesport.MultisportSessionTypeTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.075Z",
+          "sha256": "babf8e163a8bbc364dd1146106097f374df420fd1fcc4733c312fd58e0d5672b"
+        },
+        {
+          "class": "com.programmesport.ObjectSearchTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.141Z",
+          "sha256": "888117cddd9ee61a70efb87da06e582154375e1f454b0439fa75ec28162707ee"
+        },
+        {
+          "class": "com.programmesport.ObservationAnalyticsTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.298Z",
+          "sha256": "886054c539311b4225fc7deea7056896a43d366e5efe4d2b83de00493b9abeb0"
+        },
+        {
+          "class": "com.programmesport.ObservationComparisonTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.300Z",
+          "sha256": "c5d2d6365446d5a02ad1517eb902d4a4f13ee144570ac55e24d191dc8d898359"
+        },
+        {
+          "class": "com.programmesport.OfflineAntimeridianTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.308Z",
+          "sha256": "d449f1b5e4a43ec920dd06b14943d0306b82b1c19671fc273273d45875ff720b"
+        },
+        {
+          "class": "com.programmesport.OfflineCorridorTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.339Z",
+          "sha256": "8de492b57d0c1bc7ac8404050533d6ef6564c0b3ff9510fba8a97d7ae12a2151"
+        },
+        {
+          "class": "com.programmesport.OpenDataReplayTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.344Z",
+          "sha256": "a79b0556fbdf7171ef175f330e9169f2572d4c022ea49fde41c5e2fe316ba1e6"
+        },
+        {
+          "class": "com.programmesport.OutdoorCapacityBoundaryTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.529Z",
+          "sha256": "0b7b0aac8c381c52df36703b58b00b65dd0db6d61b4812a63ee87c6663c85ee2"
+        },
+        {
+          "class": "com.programmesport.OutdoorJournalContractTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.772Z",
+          "sha256": "003a777426eaf05badf8aebb19bd097333f4fc5fe5553a0961740577e8525902"
+        },
+        {
+          "class": "com.programmesport.OutdoorProgressTest",
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.775Z",
+          "sha256": "9e0f8f46938a62c02f5c1e25f6f8cab4fa47fc58723237b147fd7ec34cb35791"
+        },
+        {
+          "class": "com.programmesport.OutdoorRecordingJournalTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.778Z",
+          "sha256": "3ae70589bdd5b0c72880b79e4f0be1031a17382b8068260a3c4389362aaca4ea"
+        },
+        {
+          "class": "com.programmesport.OutdoorTimezoneTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:19.781Z",
+          "sha256": "0524356ead04beba7224c0088062fbf216a8e7fec227773ae4d08d38f800fa49"
+        },
+        {
+          "class": "com.programmesport.OutdoorUse49ReadTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.397Z",
+          "sha256": "733c83beed6d706de0ab586936f217e32af3d63b07a7853c3a76a60439aace3e"
+        },
+        {
+          "class": "com.programmesport.OutingFiguresTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.398Z",
+          "sha256": "9792421f7eda32a8d7f9bb15056b02940bae061f7d5a2f71e62e0d273b4b31be"
+        },
+        {
+          "class": "com.programmesport.OutingNotificationTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.401Z",
+          "sha256": "179d4681b757859752b4bfce3241f0aa4c209e35ed18a5f320354dbcf7b2b8ca"
+        },
+        {
+          "class": "com.programmesport.PaceInputTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.463Z",
+          "sha256": "fe032abfec44f270f9b13f37b4f3bbc75069bc0c1ac2c098943cb3e636b7ec06"
+        },
+        {
+          "class": "com.programmesport.PaceQuestionsTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.483Z",
+          "sha256": "7757228f008981afd3935a3c3046e8c058d81ae066116bd145a20ec29039eff1"
+        },
+        {
+          "class": "com.programmesport.PainFollowupTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.485Z",
+          "sha256": "7c888708eececa04af9a867a413247232b749720a10ef53c427815dd5e6141a2"
+        },
+        {
+          "class": "com.programmesport.PainPhrasesTest",
+          "tests": 16,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.494Z",
+          "sha256": "6cf151a861260b0e7f2f1945fb0166011092661f940de4db3f0745dee21421ea"
+        },
+        {
+          "class": "com.programmesport.PerformanceReviewTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.496Z",
+          "sha256": "0b83feca616e066330902ffdde7a2cf85f6e2cd751db52e3d7e3ebc93c5e6125"
+        },
+        {
+          "class": "com.programmesport.PortableHealthBackupTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:20.501Z",
+          "sha256": "2753e9f5128bbf82880f4c2866bd6d5a592141f5ad7f9d16675eea750bff3c00"
+        },
+        {
+          "class": "com.programmesport.PrescriptionPlanningTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.200Z",
+          "sha256": "54c68aade2f22dd506fb88b03ad7e4502ab0612dabea9c908a0da8c7854ae46f"
+        },
+        {
+          "class": "com.programmesport.PromptWindowDiagnosisTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.277Z",
+          "sha256": "1d374737929cfbe85beb302dbd6eb2fa19ff63a4c7e2829f28d7f08d78b6726a"
+        },
+        {
+          "class": "com.programmesport.ProposalFreshnessTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.278Z",
+          "sha256": "994d243891a8b65d67fbd4233610e73d75015064513bb67af08bab1fd776cc1d"
+        },
+        {
+          "class": "com.programmesport.QualityReviewTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.293Z",
+          "sha256": "efe909ccd07c90baef08dede305e92ff02bc5c4d03ef42a6a394cbab71ae807f"
+        },
+        {
+          "class": "com.programmesport.RawInferenceMetricsTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.308Z",
+          "sha256": "076c1b7513cc1caa0ba9e21da35c94a56a922c987720ab4ee0fdf1fd7cd19b8b"
+        },
+        {
+          "class": "com.programmesport.RecetteAssistantBatteryTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.309Z",
+          "sha256": "2c1f26cf58c9fd8dcfbf03edb888741d948244c5fec3480254a0c38344cae44e"
+        },
+        {
+          "class": "com.programmesport.RecipeDurationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.492Z",
+          "sha256": "20aceaa700b7cb335df63e883ad852b39cf48426b7233c28fae7428b69607439"
+        },
+        {
+          "class": "com.programmesport.RecordedAssistantContractTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.497Z",
+          "sha256": "4102ac524624f98f69972f7e8a1e6f7f0fc26cf35f54b06efe07c2224e4e5af5"
+        },
+        {
+          "class": "com.programmesport.RecordedTraceExportTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:26.504Z",
+          "sha256": "d62c494f775dd289ab215b819aa6616d7527dc420e36ae90afe99dccab16e4be"
+        },
+        {
+          "class": "com.programmesport.RemoteModelListingTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.503Z",
+          "sha256": "814d5338d1f4c6726864ed55163ad16423c4b91228038ca117d825469ab584d8"
+        },
+        {
+          "class": "com.programmesport.RouteAlternativeSearchTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.506Z",
+          "sha256": "51e1a715eabb99cf111610ab4f928d3856cc3dfce501a5139ffa894a305aaa21"
+        },
+        {
+          "class": "com.programmesport.RouteDurationTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.818Z",
+          "sha256": "0aff77846c834a72de94d2a88639295b40d507f57f9b945468a4568b8e4bb2e1"
+        },
+        {
+          "class": "com.programmesport.RouteFreshnessTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.819Z",
+          "sha256": "49af0445f7ee6161687cc3bf5d9a01eae5de5b4b44013fb6c1c4706b50c8ddee"
+        },
+        {
+          "class": "com.programmesport.RouteItineraryTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.823Z",
+          "sha256": "7319d17f6fe4053baee8c9016aba30a99c1f7caf9767c156af160d57ad4bb32f"
+        },
+        {
+          "class": "com.programmesport.RouteMathTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.833Z",
+          "sha256": "00b8c03c8654ed3a3902518a08f2eae1d7791fdaa6f32b5975a3c54e8c88c60b"
+        },
+        {
+          "class": "com.programmesport.RouteNetworkRankTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.847Z",
+          "sha256": "e2108557fa7bb8ba907f43763dc575e06edc54b94f5aa586d37f44a57d8801d5"
+        },
+        {
+          "class": "com.programmesport.RouteTerrainTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.855Z",
+          "sha256": "909a478549c69f04b5839208ff5fec0049f2d7b22fe381baa90060374a6ed55b"
+        },
+        {
+          "class": "com.programmesport.RouteTerrainUnknownRecipeTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.862Z",
+          "sha256": "efeb11947a766dfea9874bc1cf944dbb81a144804a93d7f7ae1768f6e7c04cdd"
+        },
+        {
+          "class": "com.programmesport.RouteVariantSearchTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.866Z",
+          "sha256": "f3332dc5ef000ef2ab0e47e442c29fcf20f9f37e1c4a11c1b9eb63da96a07477"
+        },
+        {
+          "class": "com.programmesport.RouteWaypointEditsTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.871Z",
+          "sha256": "3e6bc73abf1fdef237278ee38c00218bb7199b228f9a9faa2dc3487b08450fdc"
+        },
+        {
+          "class": "com.programmesport.RunSessionsOnDemandTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.874Z",
+          "sha256": "3ccb23ce01b20d14d8492f76ed31964416d7266ad123a08791f9e36b525e1d44"
+        },
+        {
+          "class": "com.programmesport.RunTrainingZonesLabelTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.947Z",
+          "sha256": "c82ff903a4e0637e0938033ce7277dd2d5851762a793b6cb5dd27930b6d521e2"
+        },
+        {
+          "class": "com.programmesport.RunZoneUnitsIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.948Z",
+          "sha256": "d2c3ded7209b258904a678e8d41392fb2e6bcb6f54a35df72a8ab664b9b5a1f7"
+        },
+        {
+          "class": "com.programmesport.RunningBenchmarkTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:29.949Z",
+          "sha256": "2447ef2cf1ba3c787fced474c55fbc16a1cafa48622ac978ce4acceb15e3b650"
+        },
+        {
+          "class": "com.programmesport.RunningGoalFromConversationTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.007Z",
+          "sha256": "32ee3c2171ba5c252b5e5f5915540ec83537de37d2b277c972e5b7ebff894321"
+        },
+        {
+          "class": "com.programmesport.RunningGoalToolTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.056Z",
+          "sha256": "909c522be50023fd77857703c89a130ca6ccd87eeb5360b674cddf78fced1fa3"
+        },
+        {
+          "class": "com.programmesport.RunningGoalsTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.077Z",
+          "sha256": "ee8d43ee1f9518c81631186bf7da4d9f4554f1cefb8349c282fb310bd63abf13"
+        },
+        {
+          "class": "com.programmesport.RunningOpponentTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.101Z",
+          "sha256": "9c68f0bea706d5f4a15149fe4dc8348d61a68857cd1c68f5a6fbc06972f94168"
+        },
+        {
+          "class": "com.programmesport.RunningProgramsTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.110Z",
+          "sha256": "3083852450fdae261b51ab0ccb82664eae13d5bfcd198890d6af00302fc27907"
+        },
+        {
+          "class": "com.programmesport.SamsungHealthMatrixTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.137Z",
+          "sha256": "41b10320a5d0c423069ea5ee2a1bdcf659b0fa2e68531736d5c1231e6c5e127f"
+        },
+        {
+          "class": "com.programmesport.ScreenFailuresTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.139Z",
+          "sha256": "52ef1478b714b0b8503505a1967f2101c170baa4a1c21cb57359c621ad4b3239"
+        },
+        {
+          "class": "com.programmesport.SecurityAudit027Test",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.141Z",
+          "sha256": "cf073045fef7fbd8661db0988cedcff8bbda005c05cfee2bb23d4162e253c46e"
+        },
+        {
+          "class": "com.programmesport.SelfModelBTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:30.171Z",
+          "sha256": "054e342d173dddcc4065dff6439ec4747161ae2c9953b8a0d481c41099be50bf"
+        },
+        {
+          "class": "com.programmesport.SelfModelCTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:41:35.965Z",
+          "sha256": "98d0509b8e5fb2b37900c88e352cdeb9e352c0dd8e5678a24bbc9b77296049ff"
+        },
+        {
+          "class": "com.programmesport.SelfModelDTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:10.841Z",
+          "sha256": "04210728e2af44185c1c654a056600d768d3e15760a4531b86a12e776373d6a3"
+        },
+        {
+          "class": "com.programmesport.SelfModelERestrictionsTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:15.338Z",
+          "sha256": "5ff33395d4248d815a17e4d8ca47f1c524d2f3fb3b8845252df15d631e85281e"
+        },
+        {
+          "class": "com.programmesport.SelfModelETest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:15.388Z",
+          "sha256": "712696987e3130cb39b89edb58ae6f68be768b972fd1e12282495f2ebbf74e18"
+        },
+        {
+          "class": "com.programmesport.SelfModelTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:15.510Z",
+          "sha256": "3b32aba9aa1fdc261c30b88d9177caed37b58acb7daebe64a68703123af3db7a"
+        },
+        {
+          "class": "com.programmesport.SessionEquipmentSelectionTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:15.875Z",
+          "sha256": "ab54f275db3b9d7efd63b97d2f3c830f7b3d4356b8d85f19b1856f723430a62e"
+        },
+        {
+          "class": "com.programmesport.SessionFocusTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:15.934Z",
+          "sha256": "db349531bddbd93ad08e2cd1932a2e8787441cc86a48c3ad417e5eb80c7a0023"
+        },
+        {
+          "class": "com.programmesport.SessionOnDemandBridgeTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.017Z",
+          "sha256": "5b7e2b116c9c22bcfc2d46e0d94317c207b40b8b4f42b94c9a2a3d6bced153a5"
+        },
+        {
+          "class": "com.programmesport.SessionOnDemandConversationTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.031Z",
+          "sha256": "e27ef8204d9c2441ce5a35158141655b6fcaa9b1cfe4ed6f0fd8d1e95fc11b8f"
+        },
+        {
+          "class": "com.programmesport.SessionOnDemandQualificationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.135Z",
+          "sha256": "0a620531183f54c7c61208974374e43a80ba1631494038f4123f59a7ecce664b"
+        },
+        {
+          "class": "com.programmesport.SessionOnDemandTest",
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.152Z",
+          "sha256": "5749a883aafec038077e387a38515c502820643cb44ace539e114d66313d17fe"
+        },
+        {
+          "class": "com.programmesport.SessionOnDemandVolumeTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.348Z",
+          "sha256": "a8e8df95e1bceb4f4747a076960c0b9b274c2ddb456d331a37dfc75ade20669d"
+        },
+        {
+          "class": "com.programmesport.SessionTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.419Z",
+          "sha256": "02e462e0e4665a0a35ebdb73e5b73b3908793a0050c781902ad00ed012c63f77"
+        },
+        {
+          "class": "com.programmesport.SessionTimeTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.470Z",
+          "sha256": "a46fc7ee201dd967406e708840e0ee64aae1ba024c9499c9618043cbb9775043"
+        },
+        {
+          "class": "com.programmesport.SessionVoicePolicyTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.523Z",
+          "sha256": "7dbd00533fc5c908efe888797cd72bbdb7f326c97ed952bd1371bfd6cfdef3b0"
+        },
+        {
+          "class": "com.programmesport.SpecificWarmupTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.528Z",
+          "sha256": "c70eb5d21e1789bc9173f9759cb474ff559a2d99d4d7a11f321cb904aca1a1ce"
+        },
+        {
+          "class": "com.programmesport.SpokenProposalIssuesTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.551Z",
+          "sha256": "99e240d53c085ba9b1987047fa6942874cfd21f0f452b4150f850ba4e7033cf0"
+        },
+        {
+          "class": "com.programmesport.SportConsolidationTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.553Z",
+          "sha256": "2a1e10c527c76eb47baaf42b4458dc096dd3f8631cbab756056298d68f7093a0"
+        },
+        {
+          "class": "com.programmesport.SportIntegrationReadinessTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.853Z",
+          "sha256": "53dcf36b93c1e6f4faa76ff2a7ff4329ee004c19547eb185fdc19cf525924ea0"
+        },
+        {
+          "class": "com.programmesport.SportJournalSnapshotTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.891Z",
+          "sha256": "62087bcfbdebd6199fa081e424e380a7d96512a89b932888cc24d5d851423d40"
+        },
+        {
+          "class": "com.programmesport.SportLab46IntegrationTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.918Z",
+          "sha256": "fc6d4405c8ccc0c1547bce1f1abae5f4d4ceb370d4f0b48ecc9a12800a8e9d75"
+        },
+        {
+          "class": "com.programmesport.SportPlannerAndroidReceptionTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.943Z",
+          "sha256": "96b3792a62e41ab8c8d13f7efd904329f3494371ba291bc48ef841dfe6254a0f"
+        },
+        {
+          "class": "com.programmesport.SportPlannerCivilTimePolicyTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:16.977Z",
+          "sha256": "290c235e4f898029492c86a471b1d277242dbef8c8cde8165870c41250f2725b"
+        },
+        {
+          "class": "com.programmesport.SportPlannerContradictionsStructureTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.026Z",
+          "sha256": "5ab10943b30ea7bb8f344b28a0bc2dbd66adae5486efee6bb8c4e6a683722aad"
+        },
+        {
+          "class": "com.programmesport.SportPlannerContradictoryExceptionsTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.042Z",
+          "sha256": "ed725e7ccfe3b4a549c09b6157ecdde1670e29ff6fd9422f7b662f79c2cb71bb"
+        },
+        {
+          "class": "com.programmesport.SportPlannerDstTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.085Z",
+          "sha256": "b452c413f7023c859001c84bab17b6def8fb04006a8b967345926856053f46a0"
+        },
+        {
+          "class": "com.programmesport.SportPlannerGoalAttributionTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.163Z",
+          "sha256": "4d238e8be86b0a3e91903f0907460d3b9abc55e3a2edf22ccc1f70ac5e31b5d3"
+        },
+        {
+          "class": "com.programmesport.SportPlannerHorizonPastSlotsTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.199Z",
+          "sha256": "df6c6896d576979b5cc66360ce7adbe616aa0abcf1b35fa3548922e1cb432ace"
+        },
+        {
+          "class": "com.programmesport.SportPlannerP5CommitmentsTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.265Z",
+          "sha256": "65a24a6232f6bd1a8928ce0a39011104a7679be2d750ed6975b0af9456e5b46d"
+        },
+        {
+          "class": "com.programmesport.SportPlannerPreferredDaysEvidenceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.288Z",
+          "sha256": "2c46df8ecc5be14ccb536b63faf55d36e78ba7a77717d57d2a52641887e58f2a"
+        },
+        {
+          "class": "com.programmesport.SportPlannerPreferredDaysTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.339Z",
+          "sha256": "d324c84a694a416e22f1cfd8a726be915a19a1d49be9c0d9215ca1b075d987d4"
+        },
+        {
+          "class": "com.programmesport.SportPlannerTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.425Z",
+          "sha256": "e36ad5c43094589c844ea9d91edd1d37c07e3d3699837dd4a3cde85732968f2b"
+        },
+        {
+          "class": "com.programmesport.SportPlannerWeeklyBudgetsTest",
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.481Z",
+          "sha256": "f51cef5070a2795efb5d4cd2141f8aa66a9f1187c80273fe26a82889cc4450af"
+        },
+        {
+          "class": "com.programmesport.SportReceptionLoopTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.541Z",
+          "sha256": "094a68d947aa1d8107251d7e1f9b966724d2e0743ee19e0b0ef835049c76814a"
+        },
+        {
+          "class": "com.programmesport.StructuredAvailabilityTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.588Z",
+          "sha256": "b5b0d83cfc42fefaf34e5079e7348825a558e67fa0ded82b8fabddee797a6050"
+        },
+        {
+          "class": "com.programmesport.StructuredAvailabilityZoneTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.609Z",
+          "sha256": "6d4f52eb420b6dc8cadbb4cc6ff91a07a006401a4a32e85116b0a4e59a954048"
+        },
+        {
+          "class": "com.programmesport.SwimSchoolTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.610Z",
+          "sha256": "7098b0ba6a38aa2e9b8f5d8737b8760f07e24fc835373acc1d5386e6fc5fc000"
+        },
+        {
+          "class": "com.programmesport.SyncCoreTest",
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.624Z",
+          "sha256": "5d34ab7eda6b9bd4c96bc4b74dc1067a6f631073163e97b98562032ae605274f"
+        },
+        {
+          "class": "com.programmesport.SyncRunsTest",
+          "tests": 27,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.628Z",
+          "sha256": "2902577c856e259e83bf9b441b48c543992eb12f1c7e8a6e0f1ea0c08b9ab8b3"
+        },
+        {
+          "class": "com.programmesport.TeachingTimerTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.633Z",
+          "sha256": "eb1d6821d3d2c7242554712fd5d0acbee3b76a69ccd26af85077fae1395bf334"
+        },
+        {
+          "class": "com.programmesport.TrainingProgramsTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.668Z",
+          "sha256": "16559947daae6927db809b5b0718b69a811628080a012b92f95bb7a933231787"
+        },
+        {
+          "class": "com.programmesport.TrajectoryAdoptionMoveFreshnessTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.671Z",
+          "sha256": "65c2bc5c4d143cd15e865418d0d551e281cdeda46c6986bf7953604502ed196f"
+        },
+        {
+          "class": "com.programmesport.TrajectoryP6PerformanceTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:17.688Z",
+          "sha256": "5e242f5c2288cc01f0747d1c4bd725093ee8653326280086e7cd73d593753621"
+        },
+        {
+          "class": "com.programmesport.TrajectorySimulatorTest",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:19.579Z",
+          "sha256": "6e1ba2b6124d1643d2d6fc2f2d6ee6d0ad60c5f168f95cbe818618e85253858c"
+        },
+        {
+          "class": "com.programmesport.TrajectorySimulatorV2Test",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:19.720Z",
+          "sha256": "89a79f600c997838da978697e29518b65abf34fa57d9d5fd38058e7097a17935"
+        },
+        {
+          "class": "com.programmesport.TrajectorySimulatorV3Test",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:20.283Z",
+          "sha256": "8383f7c61decd4e2049468c81a80cd2da9cc9eb64a2d247b33336736b12da88d"
+        },
+        {
+          "class": "com.programmesport.TravelModeTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:23.099Z",
+          "sha256": "925217a5f82419aa31a05752b4e1609ea9cdad762b380d4cb97a5a2fa23f7ecd"
+        },
+        {
+          "class": "com.programmesport.WeeklyBudgetsHostTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:23.186Z",
+          "sha256": "86dc40fecca34eeca020203a5249dfd43046a3749ff8d450135a47d17b57a392"
+        },
+        {
+          "class": "com.programmesport.WeeklyCapabilityTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:23.229Z",
+          "sha256": "17ded812e29cf6e1db7fd656fb19c37458a8e4c50410fe4b9495004e14301b85"
+        },
+        {
+          "class": "com.programmesport.WorkoutStudioBlocksTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:23.284Z",
+          "sha256": "094f5faf83bc77576f51beb0f7484469c0e05a09ab28fadb358c794bd5212816"
+        },
+        {
+          "class": "com.programmesport.experience.search.SearchMaterialTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:23.291Z",
+          "sha256": "6cdf175829d4fe7effaef537c20a1817b2e967fdadbf4674b2527d648a4ad7de"
+        },
+        {
+          "class": "com.programmesport.regional.RegionalMapTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "timestamp": "2026-10-30T10:42:23.298Z",
+          "sha256": "7791e6752cf1e32f40c80932567b85e062ba29521127572358d77badbe6df008"
+        }
+      ],
+      "execution": "f877cb83"
+    }
+  },
+  "distinct_green_jvm_cases": 2110,
+  "c3_cases": 42,
+  "python": {
+    "c0_candidate": {
+      "tests": 82,
+      "failures": 1,
+      "errors": 3,
+      "skipped": 0,
+      "reason": "Historical runtime protection rejects unreceipted C3 delta; assertions unchanged."
+    },
+    "c0_receiving_base": {
+      "tests": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "c1_alignment": {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "c1_corpus": {
+      "ambitions": 200,
+      "adverses": 40,
+      "errors": 0,
+      "evaluatesC2": false
+    }
+  },
+  "android_native": "NOT_RUN_NO_UI_CHANGE",
+  "galaxy": "NOT_MEASURED",
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "c2": "CLOSED",
+  "c4": "DEFERRED",
+  "phantom_02": "OPEN",
+  "sec_o2": "UNCHANGED"
+}

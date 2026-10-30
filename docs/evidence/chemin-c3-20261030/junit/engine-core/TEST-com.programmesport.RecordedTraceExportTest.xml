@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RecordedTraceExportTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T10:41:26.504Z" hostname="49c8cabc60ae" time="2.998">
+  <properties/>
+  <testcase name="twentyThousandPointsKeepTheSameCutsAndTheLiveRereadIsTheCost" classname="com.programmesport.RecordedTraceExportTest" time="2.995"/>
+  <testcase name="emptySingleAndIsolatedPointsAreRefusedButRemainReadable" classname="com.programmesport.RecordedTraceExportTest" time="0.001"/>
+  <testcase name="twoPointsPauseRejectionAndInterruptionKeepTheCuts" classname="com.programmesport.RecordedTraceExportTest" time="0.001"/>
+  <testcase name="namesAreUtcUnlessAZoneIsKnownAndStayDistinct" classname="com.programmesport.RecordedTraceExportTest" time="0.0"/>
+  <testcase name="timedMarksAndBackwardsClocksMatchThePreviousCuts" classname="com.programmesport.RecordedTraceExportTest" time="0.001"/>
+  <system-out><![CDATA[EXPORT_COST points=20000 marks=400 naive_ms=320.544857 indexed_ms=1.509207 memory_pass_ms=4.464318 one_journal_read_ms=35.128351 five_journal_reads_ms=144.822947
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

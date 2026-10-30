@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.FinalisationScenariosTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-30T10:41:16.202Z" hostname="49c8cabc60ae" time="0.643">
+  <properties/>
+  <testcase name="b3NatationCombatEtMixte" classname="com.programmesport.FinalisationScenariosTest" time="0.032"/>
+  <testcase name="a3a4AccumulationSerieIsoleeEtDouleur" classname="com.programmesport.FinalisationScenariosTest" time="0.02"/>
+  <testcase name="a1ForceEnduranceClubEtSemaineImpossible" classname="com.programmesport.FinalisationScenariosTest" time="0.041"/>
+  <testcase name="a1VitesseMobiliteTest" classname="com.programmesport.FinalisationScenariosTest" time="0.013"/>
+  <testcase name="b2CoursesUnitesEtInsuffisance" classname="com.programmesport.FinalisationScenariosTest" time="0.015"/>
+  <testcase name="cNeufScenariosEtPredicat" classname="com.programmesport.FinalisationScenariosTest" time="0.033"/>
+  <testcase name="d2HuitRevisionsRecalculees" classname="com.programmesport.FinalisationScenariosTest" time="0.111"/>
+  <testcase name="d3ComparaisonP6ExposeEcartsEtIncertitudes" classname="com.programmesport.FinalisationScenariosTest" time="0.069"/>
+  <testcase name="d4CorrectionSuppressionAjoutHeureEtFuseau" classname="com.programmesport.FinalisationScenariosTest" time="0.073"/>
+  <testcase name="eRevocationSanteSuppressionEtChargeUnique" classname="com.programmesport.FinalisationScenariosTest" time="0.04"/>
+  <testcase name="fCinqAnsEtSecondMoteurDocumente" classname="com.programmesport.FinalisationScenariosTest" time="0.171"/>
+  <testcase name="b1ChaqueFormeDeCharge" classname="com.programmesport.FinalisationScenariosTest" time="0.004"/>
+  <testcase name="a1CompositionDeclareeOuPas" classname="com.programmesport.FinalisationScenariosTest" time="0.021"/>
+  <system-out><![CDATA[P8final coachMs=29 chapterMs=68 cachedMs=3 correctionMs=48 compareMs=0 activities=520 sets=260
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

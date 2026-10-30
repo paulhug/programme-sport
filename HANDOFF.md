@@ -1,3 +1,13 @@
+# C3 « Situer » candidat — 30 octobre 2026
+
+Branche dédiée `codex/chemin-c3-capacity-state-20261030`, base centrale réellement vérifiée `21e629feeecd71e37036f60b94690ab37b106e4e`. **Code qualifié `f877cb830292fcc21f33b062e0a4f5a4a0b89e1c`** : lecteur typé sur les faits P8, provenance/conditions/fraîcheur prudentes, questions utiles limitées à trois et protocoles documentaires fermés. Aucune UI ou activation C2/C4 ; aucune prescription. Sept fichiers de production concernés, 1 373 existants identiques et 157 fichiers C0/C1/C5 conservés exactement.
+
+**1 993 tests moteur verts sur le code final, dont 42 C3 ; 117 tests amont verts de modules identiques réutilisés, soit 2 110 cas JVM distincts.** C1 : 20 tests verts et corpus 200+40 valide. C0 : 78/82 sur le candidat, quatre refus du verrou historique hors reçu ; témoin central 82/82, aucune assertion ou allowlist diminuée. Deux défauts du premier candidat (borne des séries imbriquées et fuseau des restrictions P8) reproduits rouges puis corrigés. Cinq démonstrations honnêtes sans programme ; leurs périmètres C1 non enregistrés restent visibles. JVM hôte, 10 000/20 000 activités : médianes 122,86/182,69 ms, mémoire et conditions détaillées ; aucune qualification Galaxy/native.
+
+[Reçu C3, fichiers, preuves, réserves et arbitrages Claude](docs/evidence/chemin-c3-20261030/RECEPTION.md). Aucun merge ou APK utilisateur. M4 PROPOSED, cinq M6 PROXY, runtime/dispatch=false, C2 fermé, C4 différé, adaptateurs non autorisés NOT_IMPLEMENTED. PHANTOM-02 ouvert, SEC-O2 inchangée. Le commit portant ce reçu ne modifie pas le code qualifié.
+
+---
+
 # P6 — « Et si… » raccordé et qualifié — 30 octobre 2026
 
 **Code qualifié f5d7c0064d4000f8b63b00ae37b44ef4a30821c3**, base reçue 9ae7b0b984a6a0432fc5ff32d46d32361fac8cb7. Complément de test d9bf39ae77243e61dcab6a5ad4b3e249b26b839a : production et AndroidTest identiques ; le HEAD de réception est le commit documentaire portant ce texte. Quinze fichiers main, dont trois nouveaux, 1 360 identiques à la base. LocalStore.kt, AssistantScreen.kt, lecteurs Santé, schémas, archives, chiffrement, permissions et signature inchangés.
