@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,6 +31,7 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.After
 import org.junit.Test
+import org.junit.Rule
 import org.junit.runner.RunWith
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
@@ -38,6 +40,7 @@ import org.json.JSONObject
 /** Actual renderer/JNI and lifecycle, synthetic raster only. Never a satellite/Galaxy claim. */
 @RunWith(AndroidJUnit4::class)
 class NativeOutdoorReliabilityTest {
+    @get:Rule val compose = createEmptyComposeRule()
     private lateinit var app: SportApplication
     @Before fun setup() = runBlocking {
         val args = InstrumentationRegistry.getArguments()

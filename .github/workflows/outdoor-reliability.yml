@@ -13,10 +13,35 @@ permissions:
   contents: read
 concurrency:
   group: outdoor-reliability-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
-  native:
+  scope:
     if: github.head_ref == 'codex/outdoor-gps-map-reliability-20261030'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      native: ${{ steps.selection.outputs.native }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Vérifier les protections et la portée du nouveau push
+        id: selection
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIOUS_SHA: ${{ github.event.before }}
+          PR_ACTION: ${{ github.event.action }}
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/native-durability/outdoor_ci_scope.py
+  native:
+    needs: scope
+    if: github.head_ref == 'codex/outdoor-gps-map-reliability-20261030' && needs.scope.outputs.native == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
