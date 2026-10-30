@@ -189,6 +189,7 @@ class IntelligenceJourneyTest {
         // qui n'calcule aucun avenir automatiquement. Le texte « pas encore relie » a disparu.
         compose.onNodeWithTag("simulation-panel").assertExists()
         compose.onNodeWithTag("simulation-idle").assertExists()
+        capture("clair-fil-avenirs")
         click("timeline-lens-ask"); await("ask-intent-period-summary")
         compose.onNodeWithText("Aucune activité enregistrée sur cette période.").assertExists()
     }
