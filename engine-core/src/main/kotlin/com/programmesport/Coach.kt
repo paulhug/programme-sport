@@ -178,9 +178,9 @@ object Coach {
         if (maxMinutes != null) notices += "Budget indicatif : $maxMinutes min hors transitions. Les séances complètes trop longues sont écartées ; aucun bloc n’est supprimé pour les faire entrer."
         val preference = CoachPreferences.active(input, now)
         val preferred = pool.filter { it.id == input.settings.coachPreferredPlan || input.settings.coachPreferredQuality in mainQualities(pack,it) }
-        if (preference) notices += if (preferred.isEmpty()) "Votre préférence reste enregistrée, mais aucune proposition compatible ne permet de la suivre maintenant." else "Votre préférence est prise en compte pour la prochaine séance compatible ; elle expire après une nouvelle activité ou après 24 h."
+        if (preference) notices += if (preferred.isEmpty()) "Ta préférence reste enregistrée, mais aucune proposition compatible ne permet de la suivre maintenant." else "Ta préférence est prise en compte pour la prochaine séance compatible ; elle expire après une nouvelle activité ou après 24 h."
         goals.filter { g -> pool.none { serves(pack,it,g) } }.forEach { g ->
-            notices += "${g.name} : aucune séance spécifique compatible pour l’instant. Vérifiez les repères, le matériel et les restrictions ; l’objectif reste conservé."
+            notices += "${g.name} : aucune séance spécifique compatible pour l’instant. Vérifie les repères, le matériel et les restrictions ; l’objectif reste conservé."
         }
         val planned = mutableMapOf<String,Int>()
         val used = mutableMapOf<String,Int>()

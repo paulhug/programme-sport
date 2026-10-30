@@ -700,7 +700,7 @@ object TrajectorySimulator {
         val clash = paused.intersect(preferred)
         if (clash.isNotEmpty()) return "Discipline à la fois en pause et préférée : ${clash.sorted().joinToString()}."
         if (parts.filterIsInstance<TravelWeekHypothesis>().size > 1) return "Plusieurs périodes de voyage dans la même hypothèse."
-        if (parts.filterIsInstance<TemporaryRestrictionHypothesis>().size > 1) return "Plusieurs restrictions dans la même hypothèse. Comparez-les comme des hypothèses séparées."
+        if (parts.filterIsInstance<TemporaryRestrictionHypothesis>().size > 1) return "Plusieurs restrictions dans la même hypothèse. Compare-les comme des hypothèses séparées."
         if (parts.filterIsInstance<FewerConditionalProposalsHypothesis>().size > 1) return "Plusieurs retraits de propositions conditionnelles."
         if (parts.filterIsInstance<WithoutEquipmentHypothesis>().size > 1) return "Le contexte sans matériel est répété."
         if (parts.filterIsInstance<ComplementaryDisciplineHypothesis>().groupBy { it.goalId }.any { it.value.size > 1 }) {

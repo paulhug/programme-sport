@@ -48,14 +48,14 @@ class CalibrationPlanning(private val pack: Pack) {
         acknowledged: Boolean,
     ): Plan {
         require(acknowledged) {
-            "Confirmez avoir choisi une difficulté facile à contrôler aujourd’hui."
+            "Confirme avoir choisi une difficulté facile à contrôler aujourd’hui."
         }
         val e = pack.exercises.single { it.id == exerciseId }
         require(e.id in exerciseIds && !e.unilateral) {
             "Ce mouvement n’a pas encore de parcours de repères dédié."
         }
-        require(reps in 4..10) { "Choisissez de 4 à 10 répétitions, sans recherche de maximum." }
-        require(rest in 60..300) { "Choisissez un repos de 60 à 300 secondes." }
+        require(reps in 4..10) { "Choisis de 4 à 10 répétitions, sans recherche de maximum." }
+        require(rest in 60..300) { "Choisis un repos de 60 à 300 secondes." }
         val needed =
             e.equipment.map { key ->
                 inventory.find { it.id == key && it.confirmed }
@@ -67,7 +67,7 @@ class CalibrationPlanning(private val pack: Pack) {
                 needed.any { it.kind != LoadKind.BODYWEIGHT && it.allows(load) } &&
                     needed.any { it.kind != LoadKind.BODYWEIGHT && it.allows(warmupLoad) }
             ) {
-                "Choisissez deux charges disponibles et confirmées sur le matériel de cet exercice."
+                "Choisis deux charges disponibles et confirmées sur le matériel de cet exercice."
             }
             require(load.kind !in setOf(LoadKind.ADDED_UNKNOWN_TARE, LoadKind.BAND)) {
                 "Cette convention nécessite un parcours de repères spécifique."

@@ -136,7 +136,7 @@ object Progression {
             return stay("Matériel ou charge à confirmer dans Exercices → Matériel.")
         if (inventory.hasRange)
             return stay(
-                "Charge conservée : les bornes du matériel ne précisent pas ses paliers. Vous pouvez choisir une autre charge exacte dans cet intervalle pour la prochaine séance."
+                "Charge conservée : les bornes du matériel ne précisent pas ses paliers. Tu peux choisir une autre charge exacte dans cet intervalle pour la prochaine séance."
             )
         if (
             target.block != Block.MAIN ||

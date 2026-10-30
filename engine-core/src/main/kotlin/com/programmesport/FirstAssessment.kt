@@ -101,24 +101,24 @@ object FirstAssessment {
             return Report(null, blockers, emptyList())
         }
         if (input.equipment.none { it.id == "pullbar" && it.confirmed })
-            blockers += "Confirmez une barre de traction dans le matériel : la prise de repères en exige une."
-        if (input.live) blockers += "Terminez ou interrompez la séance en cours avant une prise de repères."
+            blockers += "Confirme une barre de traction dans le matériel : la prise de repères en exige une."
+        if (input.live) blockers += "Termine ou interromps la séance en cours avant une prise de repères."
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag })
-            blockers += "Signal d'alerte actif : aucune prise de repères n'est proposée. Consultez un professionnel de santé."
+            blockers += "Signal d'alerte actif : aucune prise de repères n'est proposée. Consulte un professionnel de santé."
         if (activePain.any { p -> "zone" in p.rules && BodyLocation.affects(p.zone, exercise.zones) })
             blockers += "Une douleur active couvre les épaules, coudes ou poignets : la prise de repères est reportée, pas contournée."
         if (input.settings.availability["strength"]?.let { it != "active" } == true)
-            blockers += "La musculation est en pause dans vos préférences."
+            blockers += "La musculation est en pause dans tes préférences."
         if (blockers.isNotEmpty()) return Report(null, blockers.distinct(), emptyList())
 
         val id = "first-markers-pullup"
         val gripText = "Prise : ${grip.described()}."
         val techniqueText = "Technique prévue : ${technique.described()}."
-        val hardNote = "Ce n'est pas un test maximal : arrêtez chaque série dès que la technique change, " +
+        val hardNote = "Ce n'est pas un test maximal : arrête chaque série dès que la technique change, " +
             "aucun échec n'est recherché, et le résultat ne sera jamais converti en score de test."
         val loadUnknown = "Charge : poids du corps — aucune charge additionnelle présumée. " +
-            "Si vous ajoutez un lest, saisissez la charge réellement utilisée ; elle reste inconnue tant que rien n'est réalisé."
+            "Si tu ajoutes un lest, saisis la charge réellement utilisée ; elle reste inconnue tant que rien n'est réalisé."
 
         val warmup = listOf(
             Step("$id-walk", "walk", Block.WARMUP, 1, seconds = 180, rest = 0,
@@ -138,7 +138,7 @@ object FirstAssessment {
             "$id-pullup", "pullup", Block.MAIN, 2, reps = 2, rest = 120,
             load = Load(LoadKind.BODYWEIGHT),
             rir = 3,
-            instruction = "Traction $gripText $techniqueText Départ bras tendus, épaules contrôlées ; monter le menton au-dessus de la barre puis redescendre sous contrôle. Pour une répétition stricte : sans élan ni balancement. Ne validez pas une répétition incomplète. $hardNote $loadUnknown",
+            instruction = "Traction $gripText $techniqueText Départ bras tendus, épaules contrôlées ; monter le menton au-dessus de la barre puis redescendre sous contrôle. Pour une répétition stricte : sans élan ni balancement. Ne valide pas une répétition incomplète. $hardNote $loadUnknown",
             purpose = "Première prise de repères sous-maximale : construire une référence réelle, pas mesurer un maximum.",
         )
         val cooldown = listOf(
@@ -202,7 +202,7 @@ object FirstAssessment {
             protocolId: String = "pullup_max",
         ): Gate {
             val protocol = pack.tests.firstOrNull { it.id == protocolId }
-                ?: return Gate(false, listOf("Protocole standardisé absent du catalogue."), "Vérifiez le catalogue.")
+                ?: return Gate(false, listOf("Protocole standardisé absent du catalogue."), "Vérifie le catalogue.")
             val hasRecentSubmaxReference = input.activities.any { a ->
                 a.at <= now && now - a.at < REFERENCE_WINDOW_DAYS * DAY &&
                     a.sets.any { r ->
@@ -215,7 +215,7 @@ object FirstAssessment {
             else Gate(
                 false,
                 emptyList(),
-                "Aucun repère sous-maximal de moins de $REFERENCE_WINDOW_DAYS jours sur ce mouvement : commencez par la première prise de repères — " +
+                "Aucun repère sous-maximal de moins de $REFERENCE_WINDOW_DAYS jours sur ce mouvement : commence par la première prise de repères — " +
                     "elle est toujours proposable sans historique et construit la référence exigée. Le test n'est pas contourné, il est précédé.",
             )
         }

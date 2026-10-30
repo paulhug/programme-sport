@@ -144,21 +144,21 @@ object HyroxPrograms {
         val goal = selectGoal(pack, input, goalId)
         val blockers = SportReasons.Trace()
         if (sport == null || goal == null) {
-            blockers.add(reason(Code.HYROX_GOAL_REQUIRED, "Définissez un objectif actif de qualité hybride (course + force alternées).",
+            blockers.add(reason(Code.HYROX_GOAL_REQUIRED, "Définis un objectif actif de qualité hybride (course + force alternées).",
                 Facts(sport = "hyrox", goalIds = listOfNotNull(goalId)), Alternative(Action.CREATE_HYROX_GOAL)))
             return done(goal, null, blockers.reasons.toList(), emptyList())
         }
         val gf = listOf(goal.id)
         if (input.settings.availability["hyrox"]?.let { it != "active" } == true)
-            blockers.add(reason(Code.DISCIPLINE_PAUSED, "Le cross-training hybride est en pause ou indisponible dans vos préférences.",
+            blockers.add(reason(Code.DISCIPLINE_PAUSED, "Le cross-training hybride est en pause ou indisponible dans tes préférences.",
                 Facts(sport = "hyrox", goalIds = gf), Alternative(Action.REACTIVATE_DISCIPLINE, sport = "hyrox")))
         if (input.settings.availability["run"]?.let { it != "active" } == true)
             blockers.add(reason(Code.DISCIPLINE_PAUSED, "La course est en pause ou indisponible : le format hybride alterne course et force.",
                 Facts(sport = "run", goalIds = gf), Alternative(Action.REACTIVATE_DISCIPLINE, sport = "run")))
-        if (input.live) blockers.add(reason(Code.SESSION_ALREADY_ACTIVE, "Terminez ou interrompez explicitement la s\u00e9ance en cours avant d\u2019en pr\u00e9parer une autre.",
+        if (input.live) blockers.add(reason(Code.SESSION_ALREADY_ACTIVE, "Termine ou interromps explicitement la s\u00e9ance en cours avant d\u2019en pr\u00e9parer une autre.",
             alt = Alternative(Action.RESUME_OR_STOP_SESSION)))
         val easy = input.settings.easyPace
-        if (easy == null) blockers.add(reason(Code.EASY_PACE_MISSING, "Renseignez une allure facile actuelle dans Profil \u2192 Pr\u00e9f\u00e9rences : l\u2019alternance course-force part de l\u2019endurance.",
+        if (easy == null) blockers.add(reason(Code.EASY_PACE_MISSING, "Renseigne une allure facile actuelle dans Paramètres → Préférences et disponibilités : l\u2019alternance course-force part de l\u2019endurance.",
             Facts(sport = "hyrox", goalIds = gf), Alternative(Action.SET_EASY_PACE)))
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag }) blockers.add(reason(Code.RED_FLAG_PAIN, "Un signal d\u2019alerte actif interdit toute proposition d\u2019effort.",
@@ -317,7 +317,7 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
         }
 
         if (stations.isEmpty()) {
-            blockers.add(reason(Code.NO_STATION_COMPATIBLE, "Aucune station de force compatible avec vos restrictions et votre mat\u00e9riel ; complétez le mat\u00e9riel confirmé ou choisissez des exercices au poids du corps.",
+            blockers.add(reason(Code.NO_STATION_COMPATIBLE, "Aucune station de force compatible avec tes restrictions et ton mat\u00e9riel ; complète le mat\u00e9riel confirmé ou choisis des exercices au poids du corps.",
                 Facts(sport = "hyrox", goalIds = gf), Alternative(Action.WIDEN_EQUIPMENT)))
             return done(goal, null, blockers.distinct(), notes.reasons.toList())
         }

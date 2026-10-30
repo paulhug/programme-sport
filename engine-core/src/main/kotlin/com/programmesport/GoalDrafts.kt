@@ -21,7 +21,7 @@ object GoalDrafts {
                 val due = Regex("\\s+avant(?: le)? (\\d{2}/\\d{2}/\\d{4})$").find(body)
                 val deadline = due?.let { GoalDates.parse(it.groupValues[1]) }
                 if(due!=null) body=body.removeRange(due.range).trim()
-                require(!body.contains("avant")) {"Indiquez une échéance complète JJ/MM/AAAA, ou retirez-la."}
+                require(!body.contains("avant")) {"Indique une échéance complète JJ/MM/AAAA, ou retire-la."}
                 val id=UUID.nameUUIDFromBytes("$now:$index:$original".toByteArray()).toString()
                 fun make(name:String,quality:String,metric:String,target:Double?,unit:String,spec:ExerciseGoalSpec?=null,lower:Boolean?=null)=
                     Goal(id,name,quality,metric,target,unit,1.0,deadline,GoalStatus.ACTIVE,now,now,exerciseTarget=spec,lowerIsBetter=lower)
@@ -34,7 +34,7 @@ object GoalDrafts {
                         val p=RunningGoals.protocols(pack).find { it.guided?.mode==BenchmarkMode.RUN_TIME && it.guided?.distanceM==distance } ?: RunningGoals.customProtocol(pack,distance)
                         val value=run?.groupValues?.get(2) ?: inverse!!.groupValues[1]
                         val unit=run?.groupValues?.get(3) ?: inverse!!.groupValues[2]
-                        val target=if(value.isBlank()) null else if(unit in setOf("min","minutes") && !value.contains(':')) value.toDouble()*60 else if(unit.isBlank() && ':' !in value) throw IllegalArgumentException("Indiquez les minutes, les secondes, ou un temps mm:ss.") else RunningGoals.target(p,value)
+                        val target=if(value.isBlank()) null else if(unit in setOf("min","minutes") && !value.contains(':')) value.toDouble()*60 else if(unit.isBlank() && ':' !in value) throw IllegalArgumentException("Indique les minutes, les secondes, ou un temps mm:ss.") else RunningGoals.target(p,value)
                         require(RunningGoals.validTarget(p,target)) {"Temps cible hors limites."}
                         make("Course · ${number(distance/1000)} km","run",p.metric,target,"s",lower=true)
                     }
@@ -53,7 +53,7 @@ object GoalDrafts {
                     else -> {
                         val label=body.removePrefix("ameliorer ").removePrefix("mon ").removePrefix("ma ").removePrefix("l'").trim()
                         val quality=mapOf("grip" to "grip","endurance" to "aerobic","mobilite" to "mobility","tronc" to "core")[label]
-                        requireNotNull(quality) {"Formulation non reconnue. Utilisez le formulaire pour conserver toutes vos précisions."}
+                        requireNotNull(quality) {"Formulation non reconnue. Utilise le formulaire pour conserver toutes tes précisions."}
                         make("Améliorer ${pack.qualities.first {it.id==quality}.name}",quality,"general_$quality",null,"qualité")
                     }
                 }

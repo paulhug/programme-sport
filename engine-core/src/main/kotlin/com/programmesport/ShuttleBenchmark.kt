@@ -39,7 +39,7 @@ object ShuttleBenchmark {
     fun result(stage: Int, shuttle: Int): ShuttleScore {
         if (stage == 0 && shuttle == 0) return ShuttleScore(0, 0, 0)
         require(stage in 1..STAGES && shuttle in 1..count(stage)) {
-            "Indiquez le palier et la dernière navette entièrement réussie à temps. 0 et 0 = aucune."
+            "Indique le palier et la dernière navette entièrement réussie à temps. 0 et 0 = aucune."
         }
         return legs
             .first { it.stage == stage && it.shuttle == shuttle }
@@ -66,7 +66,7 @@ object ShuttleBenchmark {
             )
 
     fun score(run: BenchmarkRun, a: BenchmarkAction): TestResult {
-        val value = requireNotNull(a.value) { "Renseignez les navettes réellement réussies." }
+        val value = requireNotNull(a.value) { "Renseigne les navettes réellement réussies." }
         require(value.isFinite() && value % 1.0 == 0.0 && value in 0.0..legs.size.toDouble())
         val s = result(value.toInt())
         require(a.reps60 == null)

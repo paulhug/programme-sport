@@ -193,7 +193,7 @@ object GoalProgress {
         val achieved=goal.target?.let { t -> latest?.let { if(lower) it.value<=t else it.value>=t } }==true
         val forecast=if(fresh && effortKnown && !achieved) goal.target?.let { Analytics.forecast(points,it,pack.policy) } else null
         val projection=when {
-            achieved -> "Cible atteinte dans le dernier relevé comparable ; le statut reste à votre choix."
+            achieved -> "Cible atteinte dans le dernier relevé comparable ; le statut reste à ton choix."
             forecast==null -> "Données insuffisantes pour une projection fiable."
             goal.deadline==null -> "Projection conditionnelle disponible ; aucune date de réussite promise."
             else -> {

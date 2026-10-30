@@ -32,8 +32,8 @@ enum class ProgramFamily(val title: String, val explanation: String) {
      */
     ADAPTIVE_PLAN(
         "Plan adaptatif",
-        "Construit à partir de votre niveau, de votre historique, de votre récupération, de vos " +
-            "contraintes et de vos disponibilités. Aucune échéance n'est nécessaire.",
+        "Construit à partir de ton niveau, de ton historique, de ta récupération, de tes " +
+            "contraintes et de tes disponibilités. Aucune échéance n'est nécessaire.",
     ),
 
     /** Tied to a precise result: 5 km en 18 min, palier 13 au Luc Léger, une sélection, une date. */
@@ -46,7 +46,7 @@ enum class ProgramFamily(val title: String, val explanation: String) {
     /** A session the person wants now, outside any plan. */
     FREE_SESSION(
         "Séance libre",
-        "Une séance que vous composez ou demandez ponctuellement, en dehors de tout plan.",
+        "Une séance que tu composes ou demandes ponctuellement, en dehors de tout plan.",
     ),
 }
 
@@ -93,8 +93,8 @@ object TrainingPrograms {
             id = "adaptive",
             title = "Ma progression générale",
             subtitle = if (activitiesRecorded == 0)
-                "Se construira dès vos premières séances ou vos premiers repères."
-            else "Séances proposées au jour le jour selon votre forme et vos contraintes.",
+                "Se construira dès tes premières séances ou tes premiers repères."
+            else "Séances proposées au jour le jour selon ta forme et tes contraintes.",
             destination = "coach",
         )
 
@@ -107,7 +107,7 @@ object TrainingPrograms {
                 family = ProgramFamily.ADAPTIVE_PLAN,
                 id = "running",
                 title = "Prochaines séances de course",
-                subtitle = "Endurance, spécifique, appuis et mobilité, dérivés de votre objectif de course.",
+                subtitle = "Endurance, spécifique, appuis et mobilité, dérivés de ton objectif de course.",
                 destination = "running-program",
             )
         }
@@ -127,7 +127,7 @@ object TrainingPrograms {
 
         if(programs.any { it.status!=GoalProgramStatus.ACTIVE })entries+=ProgramEntry(
             ProgramFamily.GOAL_PLAN,"saved-programs","Programmes en pause ou archivés",
-            "Tous vos programmes enregistrés restent consultables.","goal-projects")
+            "Tous tes programmes enregistrés restent consultables.","goal-projects")
 
         // A goal already carried by a programme is shown once, through that programme: listing
         // it twice is exactly the duplication the recette asked to remove.
@@ -159,14 +159,14 @@ object TrainingPrograms {
             family = ProgramFamily.FREE_SESSION,
             id = "builder",
             title = "Composer une séance",
-            subtitle = "Choisir les exercices, les séries et les charges vous-même.",
+            subtitle = "Choisir les exercices, les séries et les charges toi-même.",
             destination = "builder",
         )
         entries += ProgramEntry(
             family = ProgramFamily.FREE_SESSION,
             id = "ask",
             title = "Demander une séance",
-            subtitle = "Décrire ce que vous voulez faire aujourd'hui, ou ce qui vous en empêche.",
+            subtitle = "Décrire ce que tu veux faire aujourd'hui, ou ce qui t’en empêche.",
             destination = "assistant",
         )
 

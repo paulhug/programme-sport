@@ -253,19 +253,19 @@ object AdaptiveRoadmapEngine {
 
         if (target == null || latest == null) {
             return TrajectoryAppreciation.DONNEES_INSUFFISANTES to
-                "Les données actuelles ne permettent pas d’établir une prévision objective. Complétez vos repères."
+                "Les données actuelles ne permettent pas d’établir une prévision objective. Complète tes repères."
         }
 
         val lower = goal.lowerIsBetter ?: false
         val achieved = if (lower) latest.value <= target else latest.value >= target
         if (achieved) {
             return TrajectoryAppreciation.EN_AVANCE to
-                "Cible atteinte lors du dernier relevé comparable (${latest.value} ${goal.unit}). Vous pouvez valider ou rehausser le jalon."
+                "Cible atteinte lors du dernier relevé comparable (${latest.value} ${goal.unit}). Tu peux valider ou rehausser le jalon."
         }
 
         if (missingData.size >= 2) {
             return TrajectoryAppreciation.DONNEES_INSUFFISANTES to
-                "Les données actuelles ne permettent pas d’établir une prévision objective. Complétez vos repères."
+                "Les données actuelles ne permettent pas d’établir une prévision objective. Complète tes repères."
         }
 
         val deadline = goal.deadline

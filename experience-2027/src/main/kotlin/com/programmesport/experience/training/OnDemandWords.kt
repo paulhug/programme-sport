@@ -559,10 +559,10 @@ object OnDemandWords {
  */
 object OnDemandPhrases {
     private val NEEDED = Regex("demande (\\d+) minutes")
-    private val EXERCISE_DETAIL = Regex("^[a-z0-9_]+ : (charge INCONNUE|aucune exposition réalisée comparable|charge reprise de votre dernière exposition)")
+    private val EXERCISE_DETAIL = Regex("^[a-z0-9_]+ : (charge INCONNUE|aucune exposition réalisée comparable|charge reprise de (?:votre|ta) dernière exposition)")
     private val CALCULATION = listOf(
         "Budget demandé (", "Aucune durée demandée : le budget indicatif", "Discipline(s) explicitement écartée(s)",
-        "Volume fondé sur vos capacités démontrées", "Couverture complète :", "Fractionné en marche :", "Fractionné vélo :",
+        "Volume fondé sur vos capacités démontrées", "Volume fondé sur tes capacités démontrées", "Couverture complète :", "Fractionné en marche :", "Fractionné vélo :",
         "Fractionné borné par les durées et la perception", "Endurance à intensité conversation uniquement",
         "Randonnée vallonnée : le relief réel est inconnu", "Endurance fondamentale à l'allure facile déclarée",
         "Matériel déclaré inconnu du catalogue",
@@ -575,12 +575,14 @@ object OnDemandPhrases {
         return when {
             t.startsWith("Aucune sortie ") && "démontrée : volume prudent" in t -> OnDemandNotice2027.VOLUME_PRUDENT
             t.startsWith("Aucune séance de natation démontrée") -> OnDemandNotice2027.VOLUME_PRUDENT
-            t.startsWith("Volume borné par votre derni") || t.startsWith("Durée bornée par votre dernière séance démontrée") ||
-                t.startsWith("Sortie longue bornée par votre niveau démontré") -> OnDemandNotice2027.VOLUME_FROM_LAST
+            // D-16 : le moteur tutoie ; les phrases enregistrées avant restent reconnues sous leur ancienne forme.
+            t.startsWith("Volume borné par votre derni") || t.startsWith("Volume borné par ton derni") || t.startsWith("Volume borné par ta derni") ||
+                t.startsWith("Durée bornée par votre dernière séance démontrée") || t.startsWith("Durée bornée par ta dernière séance démontrée") ||
+                t.startsWith("Sortie longue bornée par votre niveau démontré") || t.startsWith("Sortie longue bornée par ton niveau démontré") -> OnDemandNotice2027.VOLUME_FROM_LAST
             t.startsWith("Durée estimée ") && "pour un budget de" in t -> OnDemandNotice2027.DURATION_SHORTER
             t.startsWith("Matériel de la séance :") || t.startsWith("Matériel utilisé sans confirmation permanente") -> OnDemandNotice2027.SESSION_EQUIPMENT
             t.startsWith("Piscine surveillée obligatoire") -> OnDemandNotice2027.POOL_RULE
-            t.startsWith("Charge portée reprise de votre dernier ruck") -> OnDemandNotice2027.CARRIED_KNOWN
+            t.startsWith("Charge portée reprise de votre dernier ruck") || t.startsWith("Charge portée reprise de ton dernier ruck") -> OnDemandNotice2027.CARRIED_KNOWN
             t.startsWith("Charge portée inconnue") -> OnDemandNotice2027.CARRIED_UNKNOWN
             t.startsWith("Zones issues du test Luc Léger") -> OnDemandNotice2027.PACE_ZONES
             CALCULATION.any(t::startsWith) || EXERCISE_DETAIL.containsMatchIn(t) -> OnDemandNotice2027.CALCULATION
@@ -597,13 +599,15 @@ object OnDemandPhrases {
         val cause = when {
             t.startsWith("Escalade : le catalogue ne définit aucune fiche") -> OnDemandRefusal2027.CLIMB_NOT_GUIDED
             t.startsWith("Fractionné en natation :") || t.startsWith("Voie réellement disponible : des fiches techniques de natation") -> OnDemandRefusal2027.SWIM_INTERVALS
-            t.startsWith("Définissez un objectif actif de qualité hybride") || t.startsWith("Le format hybride requiert un objectif hyrox actif") -> OnDemandRefusal2027.HYROX_NO_GOAL
-            t.startsWith("Renseignez une allure facile actuelle") -> OnDemandRefusal2027.HYROX_NO_EASY_PACE
+            t.startsWith("Définissez un objectif actif de qualité hybride") || t.startsWith("Définis un objectif actif de qualité hybride") ||
+                t.startsWith("Le format hybride requiert un objectif hyrox actif") -> OnDemandRefusal2027.HYROX_NO_GOAL
+            t.startsWith("Renseignez une allure facile actuelle") || t.startsWith("Renseigne une allure facile actuelle") -> OnDemandRefusal2027.HYROX_NO_EASY_PACE
             t.startsWith("Aucun test de course valide") || t.startsWith("Aucune référence de vitesse maximale valide") ||
-                t.startsWith("Voie réellement disponible : passez un test Luc Léger") -> OnDemandRefusal2027.RUN_TEST_MISSING
-            t.startsWith("Sortie longue : aucun effort continu récent") || t.startsWith("Sortie longue : votre dernière sortie continue") -> OnDemandRefusal2027.LONG_RUN_BASE_MISSING
+                t.startsWith("Voie réellement disponible : passez un test Luc Léger") || t.startsWith("Voie réellement disponible : passe un test Luc Léger") -> OnDemandRefusal2027.RUN_TEST_MISSING
+            t.startsWith("Sortie longue : aucun effort continu récent") || t.startsWith("Sortie longue : votre dernière sortie continue") ||
+                t.startsWith("Sortie longue : ta dernière sortie continue") -> OnDemandRefusal2027.LONG_RUN_BASE_MISSING
             t.startsWith("Budget de ") && "insuffisant" in t && NEEDED.containsMatchIn(t) -> OnDemandRefusal2027.DURATION_TOO_SHORT
-            t.startsWith("Terminez ou interrompez explicitement la séance en cours") -> OnDemandRefusal2027.SESSION_OPEN
+            t.startsWith("Terminez ou interrompez explicitement la séance en cours") || t.startsWith("Termine ou interromps explicitement la séance en cours") -> OnDemandRefusal2027.SESSION_OPEN
             t.startsWith("Une séance est en direct ou refusée") -> if (sessionOpen) OnDemandRefusal2027.SESSION_OPEN else OnDemandRefusal2027.UNKNOWN
             t.startsWith("La course facile reste disponible") -> OnDemandRefusal2027.EASY_RUN_STILL_OFFERED
             t.startsWith("Douleur signalée avec signe d'alerte") || t.startsWith("Un signal d'alerte actif") || t.startsWith("Signal d'alerte actif") -> OnDemandRefusal2027.RED_FLAG

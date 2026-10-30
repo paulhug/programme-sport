@@ -115,7 +115,7 @@ object LiveSessionEditing {
                             (it.id in s.done || s.actual.any { r -> r.step == it.id })
                     }
                 ) {
-                    "Le retour au calme a déjà commencé ; terminez cette séance avant d’en préparer une autre."
+                    "Le retour au calme a déjà commencé ; termine cette séance avant d’en préparer une autre."
                 }
                 if (edit.kind == PlanEditKind.REPLACE) {
                     require(
@@ -123,7 +123,7 @@ object LiveSessionEditing {
                             target.block in editableBlocks &&
                             target.id !in s.done + s.skipped
                     ) {
-                        "Choisissez une étape encore à effectuer"
+                        "Choisis une étape encore à effectuer"
                     }
                     val retained = SpecificWarmup.remainingPrerequisites(s, target)
                     require(
@@ -160,7 +160,7 @@ object LiveSessionEditing {
                         target != null &&
                         target.id !in s.done + s.skipped
                 ) {
-                    "Choisissez une étape encore à effectuer"
+                    "Choisis une étape encore à effectuer"
                 }
                 require(target.block in editableBlocks) {
                     "Échauffement et retour au calme restent disponibles"
@@ -204,7 +204,7 @@ object LiveSessionEditing {
                 steps.take(index).map { it.id }.containsAll(steps[index].dependsOn)
             }
         ) {
-            "Respectez l’ordre des prérequis"
+            "Respecte l’ordre des prérequis"
         }
         val unfinished = steps.filter {
             it.id !in s.done + skipped + pending && s.done.containsAll(it.dependsOn)
@@ -279,7 +279,7 @@ object LiveSessionEditing {
 
     fun undo(s: Session, a: Action): Session {
         require(canUndo(s) && validUndo(s)) {
-            "Une autre action a suivi : adaptez à nouveau la suite sans effacer le réalisé."
+            "Une autre action a suivi : adapte à nouveau la suite sans effacer le réalisé."
         }
         val previous = requireNotNull(s.planUndo)
         return s.copy(
@@ -313,7 +313,7 @@ object LiveSessionEditing {
         edit.step?.let { step ->
             val errors = Validator(pack).stepErrors(step, input.equipment).toMutableList()
             val e = requireNotNull(pack.exercises.find { it.id == step.exercise })
-            if (step.perSide != e.unilateral) errors += "Vérifiez la dose par côté"
+            if (step.perSide != e.unilateral) errors += "Vérifie la dose par côté"
             if (
                 e.equipment.any { id ->
                     pack.equipment.any { it.id == id && it.kind != LoadKind.BODYWEIGHT }
@@ -325,7 +325,7 @@ object LiveSessionEditing {
             if (e.type == "strength" && step.reps != null && step.tempo.isNullOrBlank())
                 errors += "Tempo requis pour ce mouvement de force"
             if (!TempoInput.valid(step.tempo))
-                errors += "Vérifiez les secondes de chaque phase du tempo"
+                errors += "Vérifie les secondes de chaque phase du tempo"
             if (demanding(e, step.rir, step.paceLow, input.settings.easyPace) && !step.hard)
                 errors += "Effort exigeant : contraintes à vérifier"
             val candidate =
@@ -363,7 +363,7 @@ object LiveSessionEditing {
                         warm.id,
                         input.equipment,
                     )
-                require(warm == expected) { "Vérifiez le protocole de préparation spécifique." }
+                require(warm == expected) { "Vérifie le protocole de préparation spécifique." }
                 errors +=
                     engine.stepSafetyErrors(
                         warm,

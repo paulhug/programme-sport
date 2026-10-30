@@ -165,7 +165,7 @@ class ExtendedRunningJourneyTest {
         field("Durée du protocole réalisée · secondes", "170")
         click("Confirmer le résultat")
         compose
-            .onNode(hasText("Indiquez le palier", substring = true))
+            .onNode(hasText("Indique le palier", substring = true))
             .performScrollTo()
             .assertIsDisplayed()
         field("Dernière navette réussie dans ce palier", "8")

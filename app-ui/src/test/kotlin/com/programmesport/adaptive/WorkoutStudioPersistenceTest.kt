@@ -87,7 +87,7 @@ class WorkoutStudioPersistenceTest {
             assertEquals("cardio", exercise.type)
             assertFalse(WorkoutStudio.editable(exercise))
             val aquaticOrBike = model.copy(steps = model.steps.map { it.copy(exercise = id, reps = null, seconds = 60) })
-            assertEquals("Utilisez la préparation guidée pour cette discipline.",
+            assertEquals("Utilise la préparation guidée pour cette discipline.",
                 runCatching { WorkoutStudio.prepare(aquaticOrBike, pack, base, now) }.exceptionOrNull()?.message)
         }
     }
@@ -149,7 +149,7 @@ class WorkoutStudioPersistenceTest {
             val part=run.copy(sport=sport)
             val t=model.copy(steps=listOf(WorkoutStudio.anchor(part)),guided=listOf(part))
             val message=runCatching { WorkoutStudio.prepare(t,pack,input,now) }.exceptionOrNull()!!.message!!
-            assertTrue(message.contains("Confirmez"))
+            assertTrue(message.contains("Confirme"))
             // Per-session consent does not invent unavailable equipment.
             assertTrue(runCatching { WorkoutStudio.prepare(t,pack,input,now,
                 confirmation=WorkoutStudio.Confirmation(supervisedPool=true,indoorBike=true)) }.isFailure)
