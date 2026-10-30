@@ -440,15 +440,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val health = (app as SportApplication).healthImporter()
     val healthAuto = (app as SportApplication).healthAuto
     val message = MutableStateFlow<String?>(null)
-    val trajectorySimulation = MutableStateFlow<Pair<String,SimulationReport>?>(null)
-    fun simulateTrajectory(horizonDays:Int=14) = run {
-        val snapshot=repo.sportSnapshot(pack)
-        val report=withContext(Dispatchers.Default) {
-            TrajectoryBinding.simulate(pack,snapshot,System.currentTimeMillis(),
-                listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)),horizonDays)
-        }
-        trajectorySimulation.value=snapshot.revision.toString() to report
-    }
+    internal val trajectoryController by lazy { TrajectorySimulationController(viewModelScope,pack,
+        snapshot={repo.sportSnapshot(pack)},updates=sportState.filterNotNull()) }
+    val trajectorySimulation get()=trajectoryController.result
+    internal val trajectoryState get()=trajectoryController.state
+    fun simulateTrajectory(horizonDays:Int=14) = trajectoryController.submit(
+        listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)),horizonDays)
+    fun simulateTrajectory(hypotheses:List<TrajectoryHypothesis>,horizonDays:Int)=trajectoryController.submit(hypotheses,horizonDays)
 
     val actionView = MutableStateFlow<ActionView?>(null)
     val actionDraft = MutableStateFlow<ActionDraft?>(null)

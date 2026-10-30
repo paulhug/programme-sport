@@ -35,7 +35,6 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
 ) {
     val snapshot by vm.sportState.collectAsState()
     val busy by vm.busy.collectAsState()
-    val simulation by vm.trajectorySimulation.collectAsState()
     var now by remember { mutableLongStateOf(nowMillis()) }
     var recalculation by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
@@ -132,29 +131,10 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             form = false; rowKey = null; move = null; unresolvedMove = null; temporalError = null
         }
     }
-    var simulationHorizon by rememberSaveable { mutableIntStateOf(400) }
     BackHandler(onBack = back)
     Page(scene.titleFr, scene.subtitleFr) {
         Secondary("Retour", back)
-        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            listOf(14,90,400,2000).forEach { days ->
-                FilterChip(simulationHorizon==days,{simulationHorizon=days},{Text("$days jours")},Modifier.testTag("simulation-horizon-$days"))
-            }
-        }
-        Secondary("Et si : une proposition conditionnelle de moins") {vm.simulateTrajectory(simulationHorizon)}
-        simulation?.takeIf { it.first==snapshot?.revision.toString() }?.second?.let { report ->
-            Panel("Comparaison sur copie — aucune écriture") {
-                report.arms.forEach { arm ->
-                    Text(arm.label)
-                    if(!arm.accepted) Text(arm.refusal ?: "Hypothèse refusée") else {
-                        Text("Propositions conditionnelles : ${report.baseline.conditionalSessionCount} → ${arm.conditionalSessionCount} ; ${report.baseline.conditionalMinutes} → ${arm.conditionalMinutes} min")
-                        Text("Engagements datés : ${report.baseline.horizonCommittedSessions} → ${arm.horizonCommittedSessions} ; ${report.baseline.horizonCommittedMinutes} → ${arm.horizonCommittedMinutes} min")
-                        Text("Source : ${arm.provenance.coach} ; ${arm.provenance.planner}. ${arm.calendarReason}")
-                    }
-                }
-                Text("Les propositions sans date ne sont pas placées sur le Fil du temps. Aucun résultat sportif futur n’est prédit.")
-            }
-        }
+        TrajectorySimulationPanel(vm,current,now)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         ready.second.unresolved.forEach { issue ->
             SignatureSurface(SignatureTone.CALM) {

@@ -72,12 +72,12 @@ private val DraftSaver = listSaver<BudgetDraft, Int>(
  * [WeeklyBudgetIntent.Save] ; « Annuler » ferme sans rien émettre.
  */
 @Composable
-internal fun WeeklyBudgetSheet2027(saved: WeeklyBudget2027, onSave: (WeeklyBudgetIntent.Save) -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, errorText: String? = null) {
+internal fun WeeklyBudgetSheet2027(saved: WeeklyBudget2027, onSave: (WeeklyBudgetIntent.Save) -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, errorText: String? = null, simulation:Boolean=false) {
     var draft by rememberSaveable(saved, stateSaver = DraftSaver) { mutableStateOf(BudgetDraft(saved)) }
     var openDay by rememberSaveable { mutableStateOf<Int?>(null) }
     var asking by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("budget-sheet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(WeeklyBudgets.TITLE_FR, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(if(simulation)"Hypothèse de temps disponible — rien n’est enregistré" else WeeklyBudgets.TITLE_FR, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(WeeklyBudgets.EXPLAIN_FR, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         WeeklyBudgets.rows(draft).forEach { r ->
             BudgetDayLine(r, Modifier.testTag("budget-edit-day-${r.dayIso}")) { openDay = if (openDay == r.dayIso) null else r.dayIso }
@@ -88,13 +88,13 @@ internal fun WeeklyBudgetSheet2027(saved: WeeklyBudget2027, onSave: (WeeklyBudge
         Text(WeeklyBudgets.SCOPE_FR, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         errorText?.let { Text(it, Modifier.testTag("budget-error").semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
         if (!draft.dirty) Text(WeeklyBudgets.NOTHING_CHANGED_FR, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("budget-unchanged"))
-        Button({ asking = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("budget-save"), enabled = draft.dirty && !busy) { Text(WeeklyBudgets.SAVE_FR) }
+        Button({ asking = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("budget-save"), enabled = draft.dirty && !busy) { Text(if(simulation)"Ajouter cette hypothèse" else WeeklyBudgets.SAVE_FR) }
         OutlinedButton(onCancel, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("budget-cancel"), enabled = !busy) { Text(WeeklyBudgets.CANCEL_FR) }
     }
     if (asking) WeeklyBudgets.confirm(draft)?.let { q ->
-        AlertDialog(onDismissRequest = { asking = false }, title = { Text(q.titleFr) },
+        AlertDialog(onDismissRequest = { asking = false }, title = { Text(if(simulation)"Ajouter à la comparaison sur copie ?" else q.titleFr) },
             text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) { q.changesFr.forEach { Text(it, Modifier.testTag("budget-change")) } } },
-            confirmButton = { TextButton({ asking = false; WeeklyBudgets.save(draft)?.let(onSave) }, Modifier.testTag("budget-confirm"), enabled = !busy) { Text(q.confirmFr) } },
+            confirmButton = { TextButton({ asking = false; WeeklyBudgets.save(draft)?.let(onSave) }, Modifier.testTag("budget-confirm"), enabled = !busy) { Text(if(simulation)"Ajouter à la comparaison" else q.confirmFr) } },
             dismissButton = { TextButton({ asking = false }, Modifier.testTag("budget-confirm-cancel")) { Text(q.cancelFr) } })
     }
 }

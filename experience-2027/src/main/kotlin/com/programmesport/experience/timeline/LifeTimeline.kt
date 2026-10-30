@@ -183,6 +183,8 @@ data class ConditionalLine(val titleFr: String, val whyFr: String, val reasonsFr
  * L'adaptateur de Codex le remplit depuis `SimulationReport` (bras, comparaisons, `CalendarReading`, `GoalOutlook`) ;
  * l'écran le compare à la trajectoire actuelle sans jamais le mêler aux faits. Aucune valeur n'est fabriquée ici.
  */
+data class FutureDeadline(val id:String,val name:String,val day:LocalDate,val insideCalculable:Boolean)
+
 data class FutureUnknownBand(val from:LocalDate,val until:LocalDate,val reasonFr:String)
 
 data class FutureArm(
@@ -202,6 +204,10 @@ data class FutureArm(
     /** Partial calendar gap; does not refuse the known commitments. */
     val calendarGapFr: String? = null,
     val unknown:List<FutureUnknownBand> = emptyList(),
+    val declaredWeeklyMinutes:Int?=null,
+    val declaredMinutesByDay:Map<Int,Int>?=null,
+    val deadlines:List<FutureDeadline> = emptyList(),
+    val zoneId:String?=null,
 )
 
 object LifeTimeline {

@@ -37,14 +37,17 @@ class SimulationP6JourneyTest {
                 if(thread.value) LifeThread2027(vm,Snapshot(before,true),{}, {}, {}, {})
                 else SportPlanningScreen(vm,{}, {})
             }}
-            compose.awaitOrDump("simulation disponible") {compose.onAllNodesWithText("Et si : une proposition conditionnelle de moins").fetchSemanticsNodes().isNotEmpty()}
-            compose.onNodeWithText("Et si : une proposition conditionnelle de moins").performScrollTo().performClick()
+            compose.awaitOrDump("simulation disponible") {compose.onAllNodesWithTag("simulation-open").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("simulation-open").performScrollTo().performClick()
+            compose.onNodeWithTag("simulation-kind-FEWER").performScrollTo().performClick()
+            compose.onNodeWithTag("simulation-add").performScrollTo().performClick()
+            compose.onNodeWithTag("simulation-calculate").performScrollTo().performClick()
             compose.awaitOrDump("comparaison moteur") {vm.trajectorySimulation.value!=null && !vm.busy.value}
             compose.onNodeWithText("Comparaison sur copie — aucune écriture").assertExists()
             val report=vm.trajectorySimulation.value!!.second
             val snapshot=compose.repositoryFixture {vm.repo.sportSnapshot(vm.pack)}
             val direct=TrajectorySimulator.simulate(vm.pack,SimulationRequest(UserTrajectoryFacts(snapshot.input,snapshot.tests,snapshot.engagements),
-                listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)),report.now,400))
+                listOf(FewerConditionalProposalsHypothesis("fewer-1","Une proposition conditionnelle de moins",1)),report.now,400))
             assertEquals(direct,report)
             compose.runOnIdle {thread.value=true}
             compose.awaitOrDump("futur dans le Fil") {compose.onAllNodesWithTag("futures-compare").fetchSemanticsNodes().isNotEmpty()}

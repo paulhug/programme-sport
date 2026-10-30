@@ -310,6 +310,8 @@ data class SimulationArm(
     val provenance: SimulationProvenance = SimulationProvenance(),
     /** Engagements, occurrences, indisponibilités, propositions sans date, zones inconnues, échéances. */
     val horizonReading: LongHorizonReading = LongHorizonReading.empty,
+    /** Exact declared day distribution already validated by WeeklyBudgets, never observed training. */
+    val declaredMinutesByDay: Map<Int, Int>? = null,
 ) {
     /**
      * Phrase à recopier dans `FutureArm.calendarFr`.

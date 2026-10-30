@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -169,38 +170,47 @@ private val WEEK = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
  * hachurée « non calculable » la remplace. Sous les rivières, les causes de chaque écart, tirées des lectures.
  */
 @Composable
-internal fun FuturesCompare2027(arms: List<FutureArm>, modifier: Modifier = Modifier) {
+internal fun FuturesCompare2027(arms: List<FutureArm>, modifier: Modifier = Modifier, chosenId:String?=null,onChoose:((String)->Unit)?=null,comparisons:Map<String,com.programmesport.experience.timeline.FutureComparisonScene>?=null) {
     val base = arms.firstOrNull() ?: return
     val alternatives = arms.drop(1)
-    var chosen by remember(arms) { mutableStateOf(alternatives.firstOrNull()?.id) }
+    var localChosen by rememberSaveable(arms.map {it.id}) { mutableStateOf(alternatives.firstOrNull()?.id) }
+    val chosen=if(onChoose!=null)chosenId else localChosen
     val alt = alternatives.firstOrNull { it.id == chosen }
-    val scene = remember(base, alt) { alt?.let { FutureComparison.compare(base, it) } }
+    val scene = remember(base, alt,comparisons) { alt?.let { if(comparisons!=null)comparisons[it.id] else FutureComparison.compare(base,it) } }
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().testTag("futures-compare"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (alternatives.isEmpty()) {
             Text("Aucune hypothèse à comparer.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             return@Column
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            alternatives.forEach { a -> FilterChip(a.id == chosen, { chosen = a.id }, { Text(a.labelFr) }, Modifier.testTag("futures-arm-${a.id}")) }
+        Row(Modifier.horizontalScroll(rememberScrollState()).testTag("futures-arm-choices"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            alternatives.forEach { a -> FilterChip(a.id == chosen, { if(onChoose!=null)onChoose(a.id) else localChosen=a.id }, { Text(a.labelFr) }, Modifier.heightIn(min=48.dp).testTag("futures-arm-${a.id}")) }
         }
         val s = scene ?: return@Column
         StateLegend()
         val weeks = s.weeks
         val top = (s.base.weeks + s.alt.weeks).maxOfOrNull { it.totalSeconds }?.coerceAtLeast(1) ?: 1
         ArmRiver("Tel qu'il est", s.base, weeks, top, ghost = false)
-        ArmRiver(s.alt.arm.labelFr, s.alt, weeks, top, ghost = true)
+        ArmRiver("Sous hypothèse · ${s.alt.arm.labelFr}", s.alt, weeks, top, ghost = true)
         Text("POURQUOI ELLES DIVERGENT", style = SportType.overline, color = colors.onSurfaceVariant)
         if (s.identical) Text("Aucun écart : l'hypothèse ne change rien à ce qui est prévu ni proposé.", style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.testTag("futures-identical"))
-        s.divergences.take(8).forEach { d ->
+        var page by rememberSaveable(base.id,alt?.id,s.divergences.size) {mutableIntStateOf(0)}
+        val start=(page*8).coerceAtMost((s.divergences.size-1).coerceAtLeast(0)/8*8)
+        s.divergences.drop(start).take(8).forEach { d ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("futures-divergence-${d.kind.name.lowercase()}")) {
                 Text(when (d.kind) { DivergenceKind.REMOVED -> "−"; DivergenceKind.ADDED -> "+"; DivergenceKind.REFUSED -> "×"; else -> "≠" },
                     style = MaterialTheme.typography.titleMedium, color = if (d.kind == DivergenceKind.REFUSED) colors.error else ScanA)
                 Text(d.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
         }
-        if (s.divergences.size > 8) Text("Et ${s.divergences.size - 8} autres écarts.", style = MaterialTheme.typography.bodySmall)
+        if(s.divergences.size>8) {
+            Text("Écarts ${start+1} à ${minOf(start+8,s.divergences.size)} sur ${s.divergences.size}",style=MaterialTheme.typography.bodySmall)
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                TextButton({page=(page-1).coerceAtLeast(0)},enabled=start>0) {Text("Écarts précédents")}
+                TextButton({page++},enabled=start+8<s.divergences.size) {Text("Écarts suivants")}
+            }
+        }
         Text("Provenance : ${s.alt.arm.provenanceFr}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         Text("Une hypothèse n'est ni un fait ni un engagement : l'adopter passera par une action préparée et validée.",
             style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
@@ -239,12 +249,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.hatch(c: Color) {
 private fun ArmRiver(title: String, r: ArmReading, weeks: List<java.time.LocalDate>, top: Long, ghost: Boolean) {
     val colors = MaterialTheme.colorScheme
     val desc = if (!r.computable) "$title : non calculable. ${r.arm.refusedFr ?: r.arm.calendarFr}"
-        else "$title : " + r.weeks.joinToString(", ") { "semaine du ${WEEK.format(it.start)}, ${LifeTimeline.durationFr(it.totalSeconds)}" }
+        else "$title : " + r.weeks.joinToString(", ") { "semaine du ${WEEK.format(it.start)}, ${LifeTimeline.durationFr(it.totalSeconds)}" } + ". Les semaines sans événement daté connu ne prouvent pas une semaine vide."
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = desc }
         .testTag(if (ghost) "futures-river-alt" else "futures-river-base")) {
         // Le nom de l'avenir a toute la largeur ; sa lecture de calendrier dessous (jamais côte à côte en grand texte).
         Text(title, style = MaterialTheme.typography.titleSmall.readable(), modifier = Modifier.fillMaxWidth())
         Text(r.arm.calendarFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        r.arm.zoneId?.let {Text("Fuseau de lecture : $it",style=MaterialTheme.typography.bodySmall)}
         r.arm.calendarGapFr?.let {Text(it,style=MaterialTheme.typography.bodySmall)}
         r.arm.unknown.forEach { gap ->
             Column(Modifier.testTag("futures-unknown-${gap.from}")) {
@@ -253,11 +264,15 @@ private fun ArmRiver(title: String, r: ArmReading, weeks: List<java.time.LocalDa
             }
         }
         r.arm.conditional.forEach { (name,minutes) -> Text("Sous conditions, sans date · $name · $minutes min",style=MaterialTheme.typography.bodySmall) }
-        Canvas(Modifier.fillMaxWidth().height(64.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(64.dp).testTag(if(ghost) "futures-canvas-alt" else "futures-canvas-base")) {
             if (!r.computable || weeks.isEmpty()) { hatch(Color.Gray); return@Canvas }
             val w = size.width / weeks.size; val gap = w * .18f
             weeks.forEachIndexed { i, start ->
-                val wk = r.weeks.firstOrNull { it.start == start } ?: return@forEachIndexed
+                val wk = r.weeks.firstOrNull { it.start == start }
+                if(wk==null) {
+                    clipRect(left=i*w,right=(i+1)*w) {hatch(Color.Gray)}
+                    return@forEachIndexed
+                }
                 val x = i * w + gap / 2; val bw = w - gap
                 fun h(s: Long) = size.height * .9f * s / top
                 val c = if (ghost) ScanA else AmberA

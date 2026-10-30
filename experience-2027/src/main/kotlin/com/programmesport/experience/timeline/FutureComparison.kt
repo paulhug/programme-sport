@@ -29,7 +29,7 @@ data class ArmReading(
     val conditionalMinutes: Int,
 )
 
-enum class DivergenceKind { REMOVED, ADDED, MODIFIED, GOAL, CALENDAR, CONDITIONAL, REFUSED }
+enum class DivergenceKind { REMOVED, ADDED, MODIFIED, GOAL, CALENDAR, CONDITIONAL, REFUSED, BUDGET, DEADLINE }
 
 data class Divergence(val kind: DivergenceKind, val textFr: String, val day: LocalDate? = null)
 
@@ -71,6 +71,21 @@ object FutureComparison {
                     "Dose prévue · ${after.titleFr} : ${before.seconds?.let(LifeTimeline::durationFr) ?: "inconnue"} → ${after.seconds?.let(LifeTimeline::durationFr) ?: "inconnue"}",after.day)
             }
             if(base.calendarGapFr!=alt.calendarGapFr) alt.calendarGapFr?.let {out+=Divergence(DivergenceKind.CALENDAR,it)}
+            if(base.declaredWeeklyMinutes!=alt.declaredWeeklyMinutes)out+=Divergence(DivergenceKind.BUDGET,
+                "Minutes hebdomadaires déclarées : ${base.declaredWeeklyMinutes?.toString() ?: "non renseignées"} → ${alt.declaredWeeklyMinutes?.toString() ?: "non renseignées"}. Source : WeeklyBudgets ; pas un volume réalisé.")
+            if(base.declaredMinutesByDay!=alt.declaredMinutesByDay) {
+                fun days(value:Map<Int,Int>?):String=value?.toSortedMap()?.entries?.joinToString { (day,minutes)->
+                    "${DayOfWeek.of(day).getDisplayName(java.time.format.TextStyle.FULL,Locale.FRENCH)} $minutes min"
+                } ?: "non renseignée"
+                out+=Divergence(DivergenceKind.BUDGET,
+                    "Répartition hebdomadaire déclarée : ${days(base.declaredMinutesByDay)} → ${days(alt.declaredMinutesByDay)}. Les jours absents restent inconnus. Source : WeeklyBudgets.")
+            }
+            val beforeDeadlines=base.deadlines.associateBy {it.id}
+            alt.deadlines.forEach {d->
+                val old=beforeDeadlines[d.id]
+                if(old!=null && old.day!=d.day)out+=Divergence(DivergenceKind.DEADLINE,
+                    "${d.name} : échéance déclarée ${old.day} → ${d.day}. Aucune réussite garantie. Source : TrajectoryLongHorizon.")
+            }
             val goalsBase = base.goalsFr.toMap()
             alt.goalsFr.forEach { (goal, status) ->
                 val before = goalsBase[goal]
@@ -82,7 +97,9 @@ object FutureComparison {
             else if(base.conditional.groupingBy {it}.eachCount()!=alt.conditional.groupingBy {it}.eachCount()) out+=Divergence(DivergenceKind.CONDITIONAL,
                 "Propositions sans date modifiées : ${base.conditional.joinToString { "${it.first} (${it.second} min)" }} → ${alt.conditional.joinToString { "${it.first} (${it.second} min)" }}")
         }
-        val weeks = (b.weeks.map { it.start } + a.weeks.map { it.start }).distinct().sorted()
+        val occupied=(b.weeks.map {it.start}+a.weeks.map {it.start}).distinct().sorted()
+        val weeks=if(occupied.isEmpty())emptyList() else generateSequence(occupied.first()) {it.plusWeeks(1)}
+            .takeWhile {it<=occupied.last()}.toList()
         return FutureComparisonScene(b, a, weeks, out)
     }
 }

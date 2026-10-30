@@ -26,13 +26,13 @@ object TrajectoryAdoption {
                     "|avail=${settings.availability.toSortedMap().entries.joinToString(",") { "${it.key}:${it.value}" }}",
             ),
             source(FactSource.GOALS, true, facts.input.goals.sortedBy { it.id }.joinToString("\n") { goal ->
-                "g|${goal.id}|${goal.quality}|${goal.metric}|${goal.target}|${goal.priority}|${goal.deadline}|${goal.status}|${goal.exerciseTarget?.exercise}"
+                "g|${goal.id}|${goal.name}|${goal.quality}|${goal.metric}|${goal.target}|${goal.priority}|${goal.deadline}|${goal.status}|${goal.exerciseTarget?.exercise}"
             }),
             source(FactSource.PAIN, true, facts.input.pain.sortedBy { it.id }.joinToString("\n") { pain ->
                 "p|${pain.id}|${pain.zone}|${pain.side}|${pain.rules.sorted().joinToString(",")}|${pain.until}|${pain.redFlag}|${pain.status}"
             }),
             source(FactSource.ENGAGEMENTS, true, facts.engagements.sortedBy { it.id }.joinToString("\n") { engagement ->
-                "e|${engagement.id}|${engagement.sport}|${engagement.recurrence}|${engagement.dayIso}|${engagement.dayAt}|${engagement.startMinute}|${engagement.minutes}|${engagement.zoneId}|${engagement.status}|${engagement.fromAt}|${engagement.untilAt}|${engagement.exceptions.sortedBy { it.id }.joinToString(",") { "${it.id}:${it.kind}:${it.day}" }}"
+                "e|${engagement.id}|${engagement.label}|${engagement.sport}|${engagement.recurrence}|${engagement.dayIso}|${engagement.dayAt}|${engagement.startMinute}|${engagement.minutes}|${engagement.zoneId}|${engagement.status}|${engagement.fromAt}|${engagement.untilAt}|${engagement.exceptions.sortedBy { it.id }.joinToString(",") { "${it.id}:${it.kind}:${it.day}:${it.movedDay}:${it.movedStartMinute}" }}"
             }),
             source(FactSource.ACTIVITIES, true, facts.input.activities.sortedWith(compareBy({ it.id }, { it.at })).joinToString("\n") { activity ->
                 "a|${activity.id}|${activity.sport}|${activity.at}|${activity.zone}|${activity.state}|${activity.duration}|${activity.activeDuration}|${activity.distanceM}|${activity.sources.joinToString(",") { "${it.origin}:${it.name}" }}"

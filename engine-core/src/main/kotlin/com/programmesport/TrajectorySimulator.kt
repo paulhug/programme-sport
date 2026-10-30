@@ -173,6 +173,7 @@ object TrajectorySimulator {
             cancelledTrainingSessions = counts.cancelled,
             unavailabilityBlocks = counts.blocks,
             declaredMinutesSum = availability?.minutesByDay?.values?.sum(),
+            declaredMinutesByDay = availability?.minutesByDay?.toMap(),
             goals = goalViews,
             constraints = constraintViews,
             afterRestriction = after,

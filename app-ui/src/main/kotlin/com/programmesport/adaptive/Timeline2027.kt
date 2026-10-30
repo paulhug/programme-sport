@@ -100,7 +100,7 @@ internal fun LifeThread2027(
     consumeFocus: () -> Unit = {},
 ) {
     val sport by vm.sportState.collectAsState()
-    val simulation by vm.trajectorySimulation.collectAsState()
+    val simulation by vm.trajectoryState.collectAsState()
     var planningOpen by rememberSaveable { mutableStateOf(false) }
     // Échelle et période lue vivent au-dessus du calcul : un recalcul (minute qui passe, écriture) ne les perd pas.
     var scaleName by rememberSaveable { mutableStateOf(TimeScale.WEEKS.name) }
@@ -115,7 +115,7 @@ internal fun LifeThread2027(
     var now by remember { mutableLongStateOf(nowMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
     val zoneId = state.settings.timeZoneId ?: ZoneId.systemDefault().id
-    val data = computed(state.entries, sport?.revision, now / 60_000, zoneId, simulation) {
+    val data = computed(state.entries, sport?.revision, now / 60_000, zoneId) {
         if (sport == null || actionVisibleHeads(sport!!.entries) != actionVisibleHeads(state.entries)) return@computed null
         val zone = ZoneId.of(zoneId)
         val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(vm.pack, s, now, zoneId) }.getOrNull() }
@@ -124,16 +124,13 @@ internal fun LifeThread2027(
         val commitments=sport?.let { s -> runCatching { SportPlanningBinding.commitments(vm.pack,s,now,zoneId) }.getOrNull() }
         val input = TimelineInput(state.activities, state.tests, state.pain, state.goals, planning?.first,
             live?.let { it.id to it.started }, live?.plan?.name, now, zone, { names[it] ?: it }, commitments=commitments)
-        val arms = simulation?.takeIf { it.first == sport?.revision.toString() }?.second?.let { report ->
-            sport?.let { snapshot -> SimulationFutureAdapter.read(report, UserTrajectoryFacts(snapshot.input, snapshot.tests, snapshot.engagements), now) }
-        }.orEmpty()
         val events = LifeTimeline.events(input)
         val plans = planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }.toMap()
         LifeThreadData(TimeScale.entries.associateWith { LifeTimeline.scene(input, it, events) }, plans, planning != null,
-            runCatching { LifeTimeline.conditions(planning?.first) }.getOrDefault(emptyList()), arms)
+            runCatching { LifeTimeline.conditions(planning?.first) }.getOrDefault(emptyList()))
     }
     // Never retain proposed events from a previous journal revision during recomputation.
-    val ready = data.value?.let { if(simulation?.first != sport?.revision.toString()) it.copy(arms=emptyList()) else it }
+    val ready = data.value?.copy(arms=simulation.reading?.takeIf {reading->sport?.let {vm.trajectoryController.current(it,now)}===reading}?.arms.orEmpty())
     if (ready == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(data.error ?: "Le fil se tisse…", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("timeline-loading"))
@@ -144,6 +141,10 @@ internal fun LifeThread2027(
         val zone = ZoneId.of(zoneId)
         val day = bucket.end.minusDays(1)
         TimelineHealthBand(state.settings.assistantHealthAccess,day,zone,state.entries,java.time.Instant.ofEpochMilli(now),from=bucket.start)
+    },simulationContent={
+        val currentSport=sport?.takeIf {actionVisibleHeads(it.entries)==actionVisibleHeads(state.entries)}
+        if(currentSport!=null) TrajectorySimulationPanel(vm,currentSport,now,ready.arms)
+        else Text("Lecture du journal pour la simulation…")
     }) { ref ->
         when (ref) {
             is TimelineRef.ActivityRef -> openActivity(ref.id)
@@ -158,7 +159,7 @@ internal fun LifeThread2027(
 
 @Composable
 internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: String?, setScale: (TimeScale) -> Unit,
-    setFocus: (String) -> Unit, healthBand: (@Composable (Bucket) -> Unit)? = null, open: (TimelineRef) -> Unit) {
+    setFocus: (String) -> Unit, healthBand: (@Composable (Bucket) -> Unit)? = null, simulationContent:(@Composable ()->Unit)?=null, open: (TimelineRef) -> Unit) {
     val scene = data.scenes.getValue(scale)
     // La période lue garde sa date au changement d'échelle.
     val focusIndex = (focusDay?.let { scene.bucketOf(java.time.LocalDate.parse(it)) } ?: -1).takeIf { it >= 0 } ?: scene.nowIndex.coerceAtLeast(0)
@@ -174,7 +175,7 @@ internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: 
         River(scene, focusIndex, motion, { i -> setFocus(scene.buckets[i].start.toString()) }, setScale)
         Lens(scene, scene.buckets[focusIndex], data.planningReadable, open, data.conditions)
         healthBand?.invoke(scene.buckets[focusIndex])
-        Futures(scene, data.conditions, data.arms)
+        Futures(scene, data.conditions, data.arms,simulationContent)
         Legend()
         Spacer(Modifier.height(24.dp))
     }
@@ -475,10 +476,10 @@ private fun EventCard(e: TimelineEvent, open: (TimelineRef) -> Unit) {
  * la place de l'hypothèse. Sans simulateur relié, la colonne « Et si » le dit, sans tracer aucune courbe.
  */
 @Composable
-private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>, arms: List<FutureArm> = emptyList()) {
+private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>, arms: List<FutureArm> = emptyList(),simulationContent:(@Composable ()->Unit)?=null) {
     val colors = MaterialTheme.colorScheme
     val ahead = scene.buckets.filter { it.temporal == Temporal.NOW || it.temporal == Temporal.KNOWN_FUTURE }.flatMap { it.events }
-        .filter { !it.nature.isFact && it.nature != Nature.DEADLINE }
+        .filter { !it.nature.isFact && it.nature != Nature.DEADLINE && !it.day.isAfter(scene.horizon) }
     val planned = ahead.filter { it.nature == Nature.PLANNED }; val proposed = ahead.filter { it.nature == Nature.PROPOSED }
     fun minutes(l: List<TimelineEvent>) = l.mapNotNull { it.seconds }.sum()
     Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().testTag("timeline-futures")) {
@@ -499,7 +500,8 @@ private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>,
             }
             HorizontalDivider()
             Text("Et si…", style = MaterialTheme.typography.titleMedium)
-            if (arms.size >= 2) FuturesCompare2027(arms)
+            if(simulationContent!=null) simulationContent()
+            else if (arms.size >= 2) FuturesCompare2027(arms)
             else if (scene.projections.isEmpty()) Text(LifeTimeline.P6_PENDING_FR, style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant, modifier = Modifier.testTag("timeline-futures-pending"))
             Text("Une hypothèse se lira à côté de la trajectoire actuelle, en fantôme, avec ses écarts expliqués (suspendre un cours, décaler une échéance, restriction temporaire, semaine de voyage, autre budget hebdomadaire). L'adopter passera par une validation.",

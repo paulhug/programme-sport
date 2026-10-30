@@ -5,8 +5,12 @@ import com.programmesport.experience.timeline.*
 
 /** The engine report is kept intact; SimulationFutureAdapter owns the official timeline projection. */
 internal object TrajectoryBinding {
+    fun facts(snapshot:SportJournalSnapshot):UserTrajectoryFacts = UserTrajectoryFacts(
+        snapshot.input.copy(settings=snapshot.input.settings.copy(timeZoneId=snapshot.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)),
+        snapshot.tests,snapshot.engagements)
+
     fun simulate(pack:Pack,snapshot:SportJournalSnapshot,now:Long,hypotheses:List<TrajectoryHypothesis>,horizonDays:Int=14):SimulationReport =
-        TrajectorySimulator.simulate(pack,SimulationRequest(UserTrajectoryFacts(snapshot.input,snapshot.tests,snapshot.engagements),hypotheses,now,horizonDays))
+        TrajectorySimulator.simulate(pack,SimulationRequest(facts(snapshot),hypotheses,now,horizonDays))
 
 
 }

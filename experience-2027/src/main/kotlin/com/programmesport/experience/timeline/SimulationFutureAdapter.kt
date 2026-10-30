@@ -9,7 +9,7 @@ import java.time.ZoneId
 object SimulationFutureAdapter {
     fun read(report: SimulationReport, facts: UserTrajectoryFacts, displayedAt: Long = report.now): List<FutureArm> =
         (listOf(report.baseline) + report.arms).map { arm ->
-            read(arm, TrajectoryTimeline.read(arm, facts, ZoneId.of(report.zoneId), report.horizonDays), displayedAt)
+            read(arm, TrajectoryTimeline.read(arm, facts, ZoneId.of(if(arm.accepted) arm.horizonReading.planningZoneId else report.zoneId), report.horizonDays), displayedAt)
         }
 
     fun read(arm: SimulationArm, timeline: SimulationTimeline, now: Long): FutureArm {
@@ -44,6 +44,10 @@ object SimulationFutureAdapter {
             refusedFr = refused,
             provenanceFr = arm.provenance.lineFr,
             calendarGapFr = arm.calendarGapFr,
+            declaredWeeklyMinutes=if(refused==null)arm.declaredMinutesSum else null,
+            declaredMinutesByDay=if(refused==null)arm.declaredMinutesByDay?.toMap() else null,
+            deadlines=if(refused!=null)emptyList() else arm.horizonReading.deadlines.map {FutureDeadline(it.goalId,it.name,LocalDate.parse(it.day),it.insideCalculable)},
+            zoneId=timeline.zoneId,
             unknown=if(refused!=null)emptyList() else arm.horizonReading.unknown.map {
                 FutureUnknownBand(LocalDate.parse(it.fromDay),LocalDate.parse(it.untilDay),it.textFr)
             },
