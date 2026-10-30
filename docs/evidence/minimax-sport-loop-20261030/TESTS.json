@@ -1,0 +1,84 @@
+{
+  "mission": "MINIMAX — GRAND CHANTIER AUTONOME : BOUCLE SPORTIVE COMPLÈTE",
+  "date": "2026-10-30",
+  "base": {
+    "branch": "codex/integration-experience-190-20261027",
+    "sha": "21e629feeecd71e37036f60b94690ab37b106e4e",
+    "local_tree": "8fbc41b0c1362dde72fb99bb6b2af431745b37cb",
+    "blobs_verified": 8612,
+    "sha1_mismatches": 0,
+    "extra_files": 0
+  },
+  "branch": "minimax/sport-loop-autonomous-20261030",
+  "runs": [
+    {
+      "label": "baseline (convergence pure, avant correctif)",
+      "command": "jvm-test.sh :experience-2027:test",
+      "log": "/workspace/tools/base-tests.log",
+      "summary": {
+        "tests_completed": 466,
+        "failed": 1,
+        "failed_tests": [
+          "HealthUniverseTest.aHugeHistoryNeverDrawsMoreThanTheBudgetAndKeepsExtremes"
+        ]
+      },
+      "note": "echec unique : HealthUniverseTest (perimetre Sante / GLM, non touche)"
+    },
+    {
+      "label": "apres correctif",
+      "command": "jvm-test.sh :experience-2027:test",
+      "log": "/workspace/tools/patch-tests.log",
+      "summary": {
+        "tests_completed": 467,
+        "failed": 0,
+        "failed_tests": [],
+        "source": "rapport XML Gradle (79 classes, 0 echec) ; Gradle n'imprime le resume que s'il y a des echecs"
+      },
+      "xml": {
+        "classes": 79,
+        "tests": 467,
+        "failures": 0,
+        "errors": 0,
+        "failed_tests": []
+      }
+    }
+  ],
+  "not_runnable_here": [
+    {
+      "target": ":app-ui:compileDebugUnitTestKotlin",
+      "reason": "OutOfMemoryError du back-end Kotlin (Compose) sur RoutePlannerScreen, ou demon Gradle tue par le cgroup 3 Go",
+      "attempts": 4,
+      "memory_profiles": [
+        "demon unique -Xmx1500m / metaspace 700m",
+        "demon allege -Xmx1100m / metaspace 420m",
+        "demon Kotlin separe -Xmx1100m + demon Gradle 560m",
+        "demon unique apres nettoyage d'un demon residuel de 1 Go"
+      ],
+      "oom_kills": 8,
+      "delegated_to": null,
+      "delegation_blocked_by": "l'installation GitHub de l'agent n'a pas le droit actions:write : deux dispatches de build-preview.yml (workflow_dispatch, source_ref=branche du lot, validation_only=true) refuses immediatement ; et aucun workflow du depot ne se declenche sur pull_request",
+      "consequence": "aucune modification d'ecran n'est publiee dans ce lot"
+    },
+    {
+      "target": "androidTest (instrumented)",
+      "reason": "/dev/kvm absent : aucun emulateur possible dans ce sandbox"
+    },
+    {
+      "target": "python3 tools/check_repository.py",
+      "reason": "execute : 8612 paires chemin/blob, 0 constat"
+    }
+  ],
+  "published": {
+    "branch": "minimax/sport-loop-autonomous-20261030-r2",
+    "pull_request": "https://github.com/paulhug/programme-sport/pull/248 (brouillon)",
+    "pull_request_target": "codex/integration-experience-190-20261027",
+    "base_sha": "0b01dc94e22ce6914af280374ea2c5a3a0f40dcf",
+    "files": [
+      "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt",
+      "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt",
+      "docs/evidence/minimax-sport-loop-20261030/RECEPTION.md",
+      "docs/evidence/minimax-sport-loop-20261030/TESTS.json"
+    ],
+    "note": "Aucune modification d'ecran publiee : app-ui non compilable dans ce banc (voir not_runnable_here)."
+  }
+}

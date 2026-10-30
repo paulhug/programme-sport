@@ -34,7 +34,13 @@ fun DurationView.textFr(): String = when (this) {
     is DurationView.Unknown -> "Durée inconnue : ${SessionClockWording.humanize(reasonFr)}"
 }
 
-enum class LineStatus { COMPLETE, PARTIAL, NOT_DONE, PENDING, RETIRED, LIVE, UPCOMING }
+enum class LineStatus { COMPLETE, PARTIAL, NOT_DONE, PENDING, RETIRED, LIVE, UPCOMING,
+    /** Ignorée par l'utilisateur : décidée, pas subie. */
+    SKIPPED,
+    /** Reportée (matériel occupé) puis la séance s'est terminée sans elle. */
+    DEFERRED,
+    /** Jamais atteinte : la séance s'est arrêtée avant cette étape. */
+    INTERRUPTED }
 
 data class SetCompare(val resultId: String, val ordinal: Int, val actualFr: String, val deltaFr: String?, val corrected: Boolean)
 
@@ -88,21 +94,31 @@ object TrainingReports {
         val corrected = s.corrections.mapNotNull { c -> c.target.takeIf { c.kind == ActionKind.EDIT_RESULT.name } }.toSet()
         fun name(step: Step) = OnDemandWords.savedStepTitleFr(step, exercises[step.exercise]?.fr)
         val closed = s.finished != null
+        // Une séance arrêtée avant sa fin n'a pas atteint les étapes suivantes : elles sont
+        // interrompues, pas écartées par l'utilisateur.
+        val stopped = closed && s.stage != Stage.COMPLETE
         val lines = s.plan.steps.map { step ->
             val results = s.actual.filter { it.step == step.id }.sortedBy { it.ordinal }
             val status = when {
                 step.id in s.retired -> LineStatus.RETIRED
                 step.id in s.done -> LineStatus.COMPLETE
-                step.id in s.skipped -> if (results.isEmpty()) LineStatus.NOT_DONE else LineStatus.PARTIAL
-                step.id in s.pending -> if (closed) LineStatus.NOT_DONE else LineStatus.PENDING
+                step.id in s.skipped -> if (results.isEmpty()) LineStatus.SKIPPED else LineStatus.PARTIAL
+                step.id in s.pending -> if (closed) LineStatus.DEFERRED else LineStatus.PENDING
                 results.isNotEmpty() -> if (closed) LineStatus.PARTIAL else LineStatus.LIVE
                 step.id == s.current && !closed -> LineStatus.LIVE
-                else -> if (closed) LineStatus.NOT_DONE else LineStatus.UPCOMING
+                else -> when {
+                    !closed -> LineStatus.UPCOMING
+                    stopped -> LineStatus.INTERRUPTED
+                    else -> LineStatus.NOT_DONE
+                }
             }
             val statusFr = when (status) {
                 LineStatus.COMPLETE -> "Fait · ${results.size} sur ${step.sets}"
                 LineStatus.PARTIAL -> "Partiel · ${results.size} sur ${step.sets}"
                 LineStatus.NOT_DONE -> "Non fait"
+                LineStatus.SKIPPED -> "Ignoré · aucune série faite"
+                LineStatus.DEFERRED -> "Remis à plus tard, non fait"
+                LineStatus.INTERRUPTED -> "Interrompu · la séance s'est arrêtée avant cette étape"
                 LineStatus.PENDING -> "Remis à plus tard"
                 LineStatus.RETIRED -> if (results.isEmpty()) "Retiré pendant la séance" else "Remplacé · ${results.size} série${if (results.size > 1) "s" else ""} conservée${if (results.size > 1) "s" else ""}"
                 LineStatus.LIVE -> "En cours · ${results.size} sur ${step.sets}"
