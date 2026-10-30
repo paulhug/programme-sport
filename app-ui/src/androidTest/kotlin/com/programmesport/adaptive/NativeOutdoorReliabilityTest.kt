@@ -211,6 +211,8 @@ class NativeOutdoorReliabilityTest {
         val moved=point.copy(lat=45.0001)
         val map=AtomicReference<MapLibreMap>()
         val frames=AtomicInteger()
+        val firstSnapshot=AtomicBoolean()
+        val snapshotRequested=AtomicBoolean()
         var observed:MapView?=null
         val controls=OutdoorMapControls()
         var enabled by mutableStateOf(true)
@@ -221,6 +223,8 @@ class NativeOutdoorReliabilityTest {
             var matches=false
             scenario.onActivity {
                 val m=map.get() ?: return@onActivity
+                val style=m.style ?: return@onActivity
+                if(style.getLayer("live-position-dot")==null || style.getSource("live-position")==null)return@onActivity
                 val pixel=m.projection.toScreenLocation(org.maplibre.android.geometry.LatLng(p.lat,p.lon))
                 matches=m.queryRenderedFeatures(pixel,"live-position-dot").any { feature ->
                     val geometry=feature.geometry() as? org.maplibre.geojson.Point
@@ -244,6 +248,16 @@ class NativeOutdoorReliabilityTest {
                     if(view!==observed) {observed=view;view.addOnDidFinishRenderingFrameListener {_,_,_->frames.incrementAndGet()};view.getMapAsync {map.set(it)}}
                 }}
                 map.get()!=null && controls.following
+            }
+            // Map readiness precedes native rendering. Require an actual completed
+            // snapshot before querying FeatureIndex, including on a cold SDK start.
+            await {
+                scenario.onActivity {
+                    val current=map.get() ?: return@onActivity
+                    if(current.style?.getLayer("live-position-dot")!=null && snapshotRequested.compareAndSet(false,true))
+                        current.snapshot { bitmap ->bitmap.recycle();firstSnapshot.set(true) }
+                }
+                firstSnapshot.get()
             }
             await {marker(point) && targetMatches(point)}
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_FIRST_POSITION)

@@ -282,7 +282,9 @@ def main():
             pid=json.loads(progress.read_text()).get('process_pid')
             if type(pid) is int and pid>0:
                 diagnostic_log+='\n'+call('logcat','-d','-b','crash','--pid',str(pid),check=False,timeout=15)
-        (a.output/'termination.json').write_text(json.dumps(termination_diagnostics(diagnostic_log),indent=2)+'\n')
+        termination=termination_diagnostics(diagnostic_log)
+        (a.output/'termination.json').write_text(json.dumps(termination,indent=2)+'\n')
+        if 'outdoor' in str(a.output).lower():print('NATIVE_OUTDOOR_TERMINATION '+json.dumps(termination),flush=True)
         samples=thread_samples(call('shell','run-as',PACKAGE,'cat','files/native-platform-thread-samples.json',check=False))
         if samples is not None:
             (a.output/'thread-samples.json').write_text(json.dumps(samples,indent=2)+'\n')
