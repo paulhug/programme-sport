@@ -74,7 +74,7 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
         val running = p.mode.isRun
         if (input.live) causes += BatteryCause(
             BatteryCauseCode.SESSION_OPEN,
-            "Terminez la séance ou le test en cours.",
+            "Termine la séance ou le test en cours.",
             BatteryCauseFacts(protocolId = protocol.id, openSessionIds = input.sessions.filter { it.finished == null }.map { it.id }),
         )
         val discipline = if (running) "run" else "strength"
@@ -82,7 +82,7 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
         if (availability?.let { it != "active" } == true)
             causes += BatteryCause(
                 BatteryCauseCode.DISCIPLINE_PAUSED,
-                "La discipline est indisponible dans vos réglages.",
+                "La discipline est indisponible dans tes réglages.",
                 BatteryCauseFacts(protocolId = protocol.id, disciplineId = discipline, availability = availability),
             )
         if (running) {
@@ -105,14 +105,14 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
             if (input.settings.easyPace == null)
                 causes += BatteryCause(
                     BatteryCauseCode.EASY_PACE_MISSING,
-                    "Renseignez une allure facile actuelle dans vos préférences de course.",
+                    "Renseigne une allure facile actuelle dans tes préférences de course.",
                     BatteryCauseFacts(protocolId = protocol.id),
                 )
         } else if (reference(protocol, input) == null) {
             val reading = referenceIssues(protocol, input)
             causes += BatteryCause(
                 BatteryCauseCode.EASY_MARKER_MISSING,
-                "Un repère facile complet de moins de 7 jours est nécessaire sur ce mouvement exact, avec technique et marge connues. Commencez par une prise de repères ou une séance facile.",
+                "Un repère facile complet de moins de 7 jours est nécessaire sur ce mouvement exact, avec technique et marge connues. Commence par une prise de repères ou une séance facile.",
                 BatteryCauseFacts(
                     protocolId = protocol.id,
                     markerGap = reading.gap,
@@ -236,7 +236,7 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
             if (runReference != null) 1 else requireNotNull(suggestedDose(protocol, input))
         if (runReference != null) {
             require(course != null && RunningBenchmark.valid(course)) {
-                "Vérifiez les conditions de course."
+                "Vérifie les conditions de course."
             }
             require(course.targetPace in runReference.pace..(runReference.pace + 60)) {
                 "L’allure repère doit provenir de la course récente, ou être ralentie de 60 s/km au maximum."
@@ -385,7 +385,7 @@ object BenchmarkReducer {
                     val step = run.warmup[run.warmupFacts.size]
                     val fact = requireNotNull(action.warmup)
                     require(fact.step == step.id && validFact(step, fact)) {
-                        "Renseignez le réalisé, en répétitions, secondes ou mètres selon l’étape."
+                        "Renseigne le réalisé, en répétitions, secondes ou mètres selon l’étape."
                     }
                     val facts = run.warmupFacts + fact
                     run.copy(
@@ -398,7 +398,7 @@ object BenchmarkReducer {
                 BenchmarkActionKind.BEGIN -> {
                     require(run.stage == BenchmarkStage.READY)
                     require(run.warmupFacts.all { it.easy }) {
-                        "La préparation n’était pas facile : reportez le test maximal."
+                        "La préparation n’était pas facile : reporte le test maximal."
                     }
                     val duration = elapsed(run.warmupClock, now)
                     run.copy(
@@ -436,7 +436,7 @@ object BenchmarkReducer {
                             !action.correctionReason.isNullOrBlank() &&
                                 action.correctionReason!!.length <= 500
                         ) {
-                            "Précisez la correction de saisie."
+                            "Précise la correction de saisie."
                         }
                     val result = score(run, action)
                     run.copy(
@@ -461,7 +461,7 @@ object BenchmarkReducer {
 
     private fun score(run: BenchmarkRun, a: BenchmarkAction): TestResult {
         require(run.effortClock != null) {
-            "L’effort n’a pas commencé. Conservez uniquement la préparation réalisée."
+            "L’effort n’a pas commencé. Conserve uniquement la préparation réalisée."
         }
         val p = requireNotNull(run.protocol.guided)
         if (p.mode == BenchmarkMode.SHUTTLE) return ShuttleBenchmark.score(run, a)
@@ -473,14 +473,14 @@ object BenchmarkReducer {
                 value >= 0 &&
                 value <= if (p.mode == BenchmarkMode.HOLD) 86400.0 else 10000.0
         ) {
-            "Résultat hors limites : utilisez une valeur positive ou nulle réellement relevée."
+            "Résultat hors limites : utilise une valeur positive ou nulle réellement relevée."
         }
         require(p.mode == BenchmarkMode.HOLD || value % 1.0 == 0.0) {
             "Le nombre de répétitions doit être entier."
         }
         val seconds = if (p.mode == BenchmarkMode.HOLD) value else a.seconds
         require(seconds == null || seconds.isFinite() && seconds in 0.0..86400.0) {
-            "Durée invalide : indiquez des secondes, entre 0 et 86 400."
+            "Durée invalide : indique des secondes, entre 0 et 86 400."
         }
         require(a.rpe == null || a.rpe!!.isFinite() && a.rpe!! in 0.0..10.0) {
             "Le RPE doit être compris entre 0 et 10, ou rester vide."
@@ -492,7 +492,7 @@ object BenchmarkReducer {
             "Le comptage à 60 secondes doit être positif ou nul et ne peut pas dépasser le total final."
         }
         require((a.note?.length ?: 0) <= 500) {
-            "Limitez la description de l’écart à 500 caractères."
+            "Limite la description de l’écart à 500 caractères."
         }
         val deviations = mutableListOf<String>()
         val warmDone =

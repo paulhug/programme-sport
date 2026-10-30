@@ -183,7 +183,7 @@ object RunSessionsOnDemand {
         fun done(plan: Plan?, b: List<SportReasons.Reason>, n: List<SportReasons.Reason>, intents: Map<String, StepPrescriptions.Intent> = emptyMap()) =
             Explained(Report(plan, b.map { it.legacyText }, n.map { it.legacyText }), b, n, if (plan == null) emptyMap() else intents)
 
-        if (input.live) blockers.add(reason(SportReasons.Code.SESSION_ALREADY_ACTIVE, "Terminez ou interrompez explicitement la séance en cours avant d'en préparer une autre.",
+        if (input.live) blockers.add(reason(SportReasons.Code.SESSION_ALREADY_ACTIVE, "Termine ou interromps explicitement la séance en cours avant d'en préparer une autre.",
             alt = SportReasons.Alternative(SportReasons.Action.RESUME_OR_STOP_SESSION)))
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag }) blockers.add(reason(SportReasons.Code.RED_FLAG_PAIN, "Un signal d'alerte actif interdit toute proposition d'effort.",
@@ -192,7 +192,7 @@ object RunSessionsOnDemand {
             blockers.add(reason(SportReasons.Code.RESTRICTION_NO_RUN_OR_IMPACT, "Une restriction active concerne la course ou les impacts : aucune séance de course n'est proposée.",
                 SportReasons.Facts(sport = "run", painIds = activePain.filter { "no_run" in it.rules || "no_impact" in it.rules }.map { it.id })))
         if (input.settings.availability["run"]?.let { it != "active" } == true)
-            blockers.add(reason(SportReasons.Code.DISCIPLINE_PAUSED, "La course est en pause ou indisponible dans vos préférences.",
+            blockers.add(reason(SportReasons.Code.DISCIPLINE_PAUSED, "La course est en pause ou indisponible dans tes préférences.",
                 SportReasons.Facts(sport = "run"), SportReasons.Alternative(SportReasons.Action.REACTIVATE_DISCIPLINE, sport = "run")))
         if (blockers.isNotEmpty()) return done(null, blockers.distinct(), emptyList())
 
@@ -217,7 +217,7 @@ object RunSessionsOnDemand {
                 val testAlt = SportReasons.Alternative(SportReasons.Action.TAKE_RUN_TEST)
                 blockers.add(reason(SportReasons.Code.RUN_REFERENCE_MISSING, why ?: "Aucune référence de vitesse maximale valide : aucune allure spécifique ne peut être prescrite sans invention.",
                     SportReasons.Facts(runKind = kind, maxAgeDays = RunTrainingZones.WINDOW_DAYS, reference = related), testAlt))
-                blockers.add(reason(SportReasons.Code.GUIDANCE_TAKE_RUN_TEST, "Voie réellement disponible : passez un test Luc Léger complet depuis la section Tests ; la conversion Cooper en zones n’est pas qualifiée — c'est la seule façon d'obtenir des allures tempo/seuil/VMA chiffrées et comparables.",
+                blockers.add(reason(SportReasons.Code.GUIDANCE_TAKE_RUN_TEST, "Voie réellement disponible : passe un test Luc Léger complet depuis la section Tests ; la conversion Cooper en zones n’est pas qualifiée — c'est la seule façon d'obtenir des allures tempo/seuil/VMA chiffrées et comparables.",
                     SportReasons.Facts(runKind = kind, reference = related), testAlt))
                 return done(null, blockers.distinct(), emptyList())
             }
@@ -354,7 +354,7 @@ object RunSessionsOnDemand {
             "on-demand-run-main", "run", Block.MAIN, 1, seconds = mainSeconds, rest = 0,
             load = Load(LoadKind.BODYWEIGHT), paceLow = easyPace, paceHigh = easyPace + 20,
             instruction = "Rester à l’allure facile ; ralentir si la conversation devient difficile.",
-            purpose = "Volume courant à allure confortable, fondé sur votre budget du jour.",
+            purpose = "Volume courant à allure confortable, fondé sur ton budget du jour.",
         )
     }
 
@@ -388,11 +388,11 @@ object RunSessionsOnDemand {
         if (demonstratedSeconds == null || demonstratedSeconds < LONG_RUN_MIN_DEMONSTRATED_SECONDS) {
             blockers.add(if (demonstratedSeconds == null)
                 SportReasons.Reason(engineId, SportReasons.Code.LONG_RUN_NO_BASE,
-                    "Sortie longue : aucun effort continu récent de course confirmé dans votre historique (la durée totale d’une activité ne suffit pas). Une sortie longue se construit — commencez par une course facile d'environ 40 minutes, puis allongez progressivement ; aucune longue distance n'est inventée.",
+                    "Sortie longue : aucun effort continu récent de course confirmé dans ton historique (la durée totale d’une activité ne suffit pas). Une sortie longue se construit — commence par une course facile d'environ 40 minutes, puis allonge progressivement ; aucune longue distance n'est inventée.",
                     SportReasons.Facts(runKind = Kind.LONG_RUN, requiredSeconds = gate.requiredSeconds), alt)
             else
                 SportReasons.Reason(engineId, SportReasons.Code.LONG_RUN_BASE_TOO_SHORT,
-                    "Sortie longue : votre dernière sortie continue démontrée est de ${demonstratedSeconds / 60} min. Une sortie longue demande une base d'endurance d'au moins ${LONG_RUN_MIN_DEMONSTRATED_SECONDS / 60} min déjà réalisées ; allongez d'abord la course facile — aucune longue distance n'est inventée.",
+                    "Sortie longue : ta dernière sortie continue démontrée est de ${demonstratedSeconds / 60} min. Une sortie longue demande une base d'endurance d'au moins ${LONG_RUN_MIN_DEMONSTRATED_SECONDS / 60} min déjà réalisées ; allonge d'abord la course facile — aucune longue distance n'est inventée.",
                     SportReasons.Facts(runKind = Kind.LONG_RUN, referenceSeconds = demonstratedSeconds, requiredSeconds = gate.requiredSeconds, reference = gate.reference), alt))
             return null
         }
@@ -405,7 +405,7 @@ object RunSessionsOnDemand {
         val paceLow = easyPace + 10
         val paceHigh = easyPace + 50
         notices.add(SportReasons.Reason(engineId, SportReasons.Code.LONG_RUN_CAPPED,
-            "Sortie longue bornée par votre niveau démontré : dernière sortie continue ${demonstratedSeconds / 60} min × $LONG_RUN_DEMONSTRATED_FACTOR → plafond ${capped / 60} min, dans votre budget ($budget min).",
+            "Sortie longue bornée par ton niveau démontré : dernière sortie continue ${demonstratedSeconds / 60} min × $LONG_RUN_DEMONSTRATED_FACTOR → plafond ${capped / 60} min, dans ton budget ($budget min).",
             SportReasons.Facts(runKind = Kind.LONG_RUN, referenceSeconds = demonstratedSeconds, factor = LONG_RUN_DEMONSTRATED_FACTOR,
                 capSeconds = capped, plannedSeconds = mainSeconds.toLong(), budgetMinutes = budget, reference = gate.reference)))
         notices.add(SportReasons.Reason(engineId, SportReasons.Code.LONG_RUN_EASY_PACE_BASIS,

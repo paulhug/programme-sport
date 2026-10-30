@@ -8,9 +8,9 @@ object SwimSchool {
     fun prepare(plan: Plan, part: WorkoutGuidedPart, pack: Pack, autonomous: Boolean): Plan {
         if (part.swimFocus == "ENDURANCE") return plan
         require(autonomous) {
-            "Cette progression s’adresse aux personnes sachant déjà nager en autonomie. Pour apprendre à flotter ou à nager, demandez un enseignement encadré ; aucun exercice aquatique autonome n’est lancé."
+            "Cette progression s’adresse aux personnes sachant déjà nager en autonomie. Pour apprendre à flotter ou à nager, demande un enseignement encadré ; aucun exercice aquatique autonome n’est lancé."
         }
-        val length = requireNotNull(part.poolLengthM) { "Renseignez la longueur réelle du bassin." }
+        val length = requireNotNull(part.poolLengthM) { "Renseigne la longueur réelle du bassin." }
         require(length.isFinite() && length in 5.0..100.0)
         val technique = pack.exercises.single { it.id == "swim_freestyle" }.technique
         val focus = when (part.swimFocus) {
@@ -28,8 +28,8 @@ object SwimSchool {
                     (1..3).map { n -> step.copy(id = "${step.id}-school-$n", sets = 1, seconds = each,
                         rest = if (n < 3) 60 else 0, distanceM = null,
                         presentation = StepPresentation(step.exercise, step.block, "Crawl · ${focuses.getValue(part.swimFocus)} · passage $n sur 3"),
-                        instruction = "$focus Nage facile pendant $each secondes au plus ; arrêtez-vous au bord si la respiration ou le geste se dégrade. " +
-                            "Le repos se prend au bord, jamais en apnée. Bassin déclaré : ${number(length)} m. Comptez uniquement les longueurs réellement terminées ; aucune distance automatique.",
+                        instruction = "$focus Nage facile pendant $each secondes au plus ; arrête-toi au bord si la respiration ou le geste se dégrade. " +
+                            "Le repos se prend au bord, jamais en apnée. Bassin déclaré : ${number(length)} m. Compte uniquement les longueurs réellement terminées ; aucune distance automatique.",
                         purpose = "$PREFIX${part.swimFocus}. Travail technique déclaré, sans certification de niveau.") }
                 }
             })

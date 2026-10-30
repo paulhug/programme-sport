@@ -113,7 +113,7 @@ class RecetteGalaxyRegressionTest {
     }
 
     /** Point 3 du retour de recette 0.34 : un véritable espace Paramètres, atteignable depuis
-     *  "Plus" en un tap, plutôt qu'à trois niveaux (Plus → Profil → Préférences). */
+     *  "Plus" en un tap, plutôt qu'à trois niveaux (Plus → Paramètres → Préférences et disponibilités). */
     @Test fun `settings is reachable from Plus and its toggles persist`() {
         val vm = ready()
         compose.openProductDestination("settings")

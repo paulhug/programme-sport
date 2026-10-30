@@ -73,7 +73,7 @@ class SportPlannerPreferredDaysEvidenceTest {
     fun `no history means no preference data and no history wording`() {
         val p = proposal(input(emptyList()))
         assertNull(p.dayPreference)
-        assertTrue(p.reason, p.reason.endsWith("créneau libre en dehors de vos engagements."))
+        assertTrue(p.reason, p.reason.endsWith("créneau libre en dehors de tes engagements."))
     }
 
     @Test

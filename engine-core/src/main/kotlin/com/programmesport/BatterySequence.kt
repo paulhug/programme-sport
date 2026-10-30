@@ -17,7 +17,7 @@ object BatterySequence {
             .associateBy { it.itemId }
         val missing = previous.filter { it.id !in done }
         if (missing.isNotEmpty()) return Check(listOf(
-            "Terminez ou corrigez d’abord l’épreuve ${missing.minOf { it.order }}. Un résultat manquant ou invalidé ne vaut pas zéro."))
+            "Termine ou corrige d’abord l’épreuve ${missing.minOf { it.order }}. Un résultat manquant ou invalidé ne vaut pas zéro."))
         val last = previous.mapNotNull { done[it.id] }.maxOfOrNull { completedAt(it, runs) }
         val until = last?.let { it + item.restMinutesBefore * 60_000L }
         return Check(if (until != null && now < until) listOf(

@@ -37,7 +37,7 @@ object Planning2027Demo {
     private fun occ(e: Engagement2027, month: Int, d: Int, cancelled: Boolean = false) =
         Occurrence2027(e.id, e.label, e.sport, day(month, d) + e.startMinute * 60_000L, e.minutes, cancelled)
 
-    const val REASON = "Séance complémentaire pour l'objectif 10 km en 50 min, placée le 2026-10-21 à 17:00 : créneau libre en dehors de vos engagements."
+    const val REASON = "Séance complémentaire pour l'objectif 10 km en 50 min, placée le 2026-10-21 à 17:00 : créneau libre en dehors de tes engagements."
     const val UNSERVED = "Objectif Endurance générale : aucune discipline de séance à la demande ne le sert directement — aucune proposition inventée."
 
     val input = PlanningInput2027(
@@ -71,7 +71,7 @@ object Planning2027Demo {
             input.proposals.single().let { it.copy(proposal = it.proposal.copy(goalsServed = listOf("demo-10k"))) },
             ProposedSession2027(fixtureSlot(day(10, 26), 17 * 60, 60),
                 SessionProposal2027("Force haut du corps", 45, "Musculation", "strength", "demo-force", goalsServed = listOf("demo-pull")),
-                "Séance complémentaire pour l'objectif Tractions : 10 répétitions, placée le 2026-10-26 à 17:00 : créneau libre en dehors de vos engagements."),
+                "Séance complémentaire pour l'objectif Tractions : 10 répétitions, placée le 2026-10-26 à 17:00 : créneau libre en dehors de tes engagements."),
         ),
         goals = goals,
         programs = listOf(program),

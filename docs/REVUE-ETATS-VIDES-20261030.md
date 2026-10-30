@@ -54,3 +54,15 @@ L'application **tutoie**. C'est un instrument personnel ; les surfaces récentes
 **Noté pour plus tard, sans urgence** : quand une séance existe, la carte récapitulative reste lourde et porte une action destructive (« Supprimer ce modèle enregistré ») qui appartiendrait plutôt à l'onglet Modèles.
 
 Outil : `EmptyStatesTourCaptureTest.tourOfTheSessionStudio`. Robolectric ne capture pas une fenêtre de dialogue par `captureToImage` ; les captures fiables du Studio restent celles de `StudioCaptureTest` (`build/screenshots/studio/`).
+
+## Phrases du moteur sportif au tutoiement (31/10, relais CW-UX27-023)
+
+**Fait** : 214 textes dans 43 fichiers d'`engine-core` (séances à la demande, planificateur, programmes course / HYROX / préhension / enchaînements / natation, tests et batteries, Studio, adaptation en direct, objectifs, échauffements, sécurités). Les messages qui renvoyaient à « Profil → Préférences » (écran supprimé par D-15) renvoient à « Paramètres → Préférences et disponibilités ». Coquille corrigée au passage : « comfortable » → « confortable ».
+
+**Détecteurs bilingues** : chaque détecteur qui reconnaît une phrase du moteur (`OnDemandPhrases`, `TrajectoryExplainer.blocker`, `SessionOnDemandConversation`) accepte l'ancienne **et** la nouvelle forme : les plans enregistrés avant le tutoiement restent reconnus.
+
+**Références** : les fichiers « golden » (`cw-engines-002`, `sportplanner-decisions`) n'ont pas été réenregistrés : seuls les mêmes remplacements de texte y ont été appliqués, ce qui garde au test sa valeur de contrôle du comportement.
+
+**Hors de ce lot** : les textes de l'Assistant (≈120, `Assistant*`, `Conversation*`, `Capability*` : domaine de GLM), d'Outdoor (`Route*`, `Atlas*` : Codex/Grok) et **les consignes d'exercice du pack de contenu** (`content/.../base-fr.json` : « Pliez les genoux… », « Repoussez le sol… »), qui demandent une revue éditoriale à part.
+
+Tests : `engine-core` 1 950/1 951 (le seul échec, `ObjectSearchTest.healthAndLegacyImports…`, est préexistant : ni ce code ni ce test ne sont touchés par mes commits) ; `experience-2027` 491/491 ; `app-ui` 248/248 sur 54 classes (séances à la demande, planning, Studio, tests, course, HYROX, recette Galaxy…) ; tests Android natifs compilés.

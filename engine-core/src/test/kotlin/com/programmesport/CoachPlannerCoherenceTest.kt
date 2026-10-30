@@ -516,10 +516,10 @@ class CoachPlannerCoherenceTest {
         val pausedView = run(paused)
         assertTrue(pausedView.trajectory.sessions.none { it.plan.sport == "run" })
         assertTrue(pausedView.planning!!.proposals.none { it.proposal.request.kind == SessionKind.RUN })
-        assertTrue(pausedView.trajectory.notices.any { it.contains("La course est en pause ou indisponible dans vos préférences.") })
+        assertTrue(pausedView.trajectory.notices.any { it.contains("La course est en pause ou indisponible dans tes préférences.") })
         val pauseRefusal = pausedView.planning!!.refusals.single { it.goalId == "course" && it.code == SportPlanner.PlanningRefusal.Code.SESSION_ON_DEMAND_REFUSED }
         assertEquals(true, pauseRefusal.terminal)
-        assertTrue(pauseRefusal.facts.sessionOnDemandBlockers.orEmpty().any { it == "La course est en pause ou indisponible dans vos préférences." })
+        assertTrue(pauseRefusal.facts.sessionOnDemandBlockers.orEmpty().any { it == "La course est en pause ou indisponible dans tes préférences." })
 
         val today = Instant.ofEpochMilli(now).atZone(paris).dayOfWeek.value
         val before = pausedView.trajectory.sessions

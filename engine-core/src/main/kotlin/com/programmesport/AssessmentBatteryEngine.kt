@@ -130,7 +130,7 @@ object AssessmentBatteryEngine {
             if (protocol == null) {
                 refusals += BatteryCause(
                     BatteryCauseCode.UNKNOWN_PROTOCOL,
-                    "Épreuve ${item.id} : le protocole « ${item.protocolId} » n'existe pas dans le pack — aucune épreuve inventée ; retirez-la de la batterie.",
+                    "Épreuve ${item.id} : le protocole « ${item.protocolId} » n'existe pas dans le pack — aucune épreuve inventée ; retire-la de la batterie.",
                     BatteryCauseFacts(itemId = item.id, protocolId = item.protocolId, timeZoneId = zone),
                 )
                 return@mapNotNull null
@@ -290,9 +290,9 @@ object AssessmentBatteryEngine {
             BenchmarkMode.SHUTTLE, BenchmarkMode.RUN_DISTANCE, BenchmarkMode.RUN_TIME -> {
                 val easy = input.settings.easyPace
                 steps += if (easy != null)
-                    "Échauffement couru à l'allure facile déclarée : ${RunTrainingZones.kmh(easy + 45)} à ${RunTrainingZones.kmh(easy + 65)} km/h (${easy + 45} à ${easy + 65} s/km) — allure JUSTIFIÉE par vos réglages, aucune vitesse inventée."
+                    "Échauffement couru à l'allure facile déclarée : ${RunTrainingZones.kmh(easy + 45)} à ${RunTrainingZones.kmh(easy + 65)} km/h (${easy + 45} à ${easy + 65} s/km) — allure JUSTIFIÉE par tes réglages, aucune vitesse inventée."
                 else
-                    "Échauffement couru à un rythme de conversation (aucune allure déclarée : aucune allure chiffrée fabriquée — renseignez votre allure facile pour une valeur chiffrée)."
+                    "Échauffement couru à un rythme de conversation (aucune allure déclarée : aucune allure chiffrée fabriquée — renseigne ton allure facile pour une valeur chiffrée)."
             }
             BenchmarkMode.HOLD, BenchmarkMode.MAX_REPS, BenchmarkMode.FIXED_REPS -> {
                 steps += "Préparation générale : marche et mobilité des zones sollicitées ; ces épreuves se font au POIDS DU CORPS — aucune charge additionnelle présumée."
@@ -371,7 +371,7 @@ object AssessmentBatteryEngine {
         val names = earlier.map { it.second.name }
         return BatteryCause(
             BatteryCauseCode.MAXIMALS_TOO_CLOSE,
-            "Effort maximal (${protocol.name}) après ${names.joinToString()} : prévoyez au moins 4 h de récupération après l'effort maximal précédent ou séparez les épreuves sur plusieurs jours — la récupération déclarée est une consigne, elle ne prouve pas le repos effectué ; aucun forçage.",
+            "Effort maximal (${protocol.name}) après ${names.joinToString()} : prévois au moins 4 h de récupération après l'effort maximal précédent ou sépare les épreuves sur plusieurs jours — la récupération déclarée est une consigne, elle ne prouve pas le repos effectué ; aucun forçage.",
             BatteryCauseFacts(
                 protocolId = protocol.id,
                 previousItemId = last.first.id,

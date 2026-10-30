@@ -86,15 +86,15 @@ object EffortScale {
      * que demande le point 7 de la recette.
      */
     val rpeExplanation: List<String> = listOf(
-        "L'effort ressenti (RPE) note de 1 à 10 la difficulté de ce que vous venez de faire, " +
-            "telle que vous l'avez vécue. 10 est un effort maximal : impossible d'en faire plus.",
+        "L'effort ressenti (RPE) note de 1 à 10 la difficulté de ce que tu viens de faire, " +
+            "telle que tu l'as vécue. 10 est un effort maximal : impossible d'en faire plus.",
         "Sur une série de musculation, il se lit à partir des répétitions restantes : " +
             "RPE 10 = aucune répétition en réserve, RPE 9 ≈ 1 en réserve, RPE 8 ≈ 2, RPE 7 ≈ 3. " +
             "En dessous, la série n'était pas menée près de l'échec.",
         "En course, en cardio ou en circuit, le RIR n'a pas de sens — il n'y a pas de " +
             "répétitions à laisser en réserve — et seul l'effort ressenti se renseigne.",
-        "C'est une estimation personnelle, pas une mesure. Elle sert à comparer vos séances " +
-            "entre elles, jamais à vous comparer à quelqu'un d'autre.",
+        "C'est une estimation personnelle, pas une mesure. Elle sert à comparer tes séances " +
+            "entre elles, jamais à te comparer à quelqu'un d'autre.",
     )
 
     /** Correspondance montrée dans l'aide contextuelle, RPE décroissant. */

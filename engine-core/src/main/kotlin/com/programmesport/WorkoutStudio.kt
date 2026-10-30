@@ -77,7 +77,7 @@ object WorkoutStudio {
         steps.sumOf { s -> if (blocks.any { it.mode == WorkoutBlockMode.SUPERSET && s.id in it.steps }) s.sets else 1 }
 
     fun expand(steps: List<Step>, blocks: List<WorkoutBlock>, names: (String) -> String = { it }): List<Step> {
-        require(blocksValid(steps, blocks)) { "Vérifiez l’ordre des blocs, les séries identiques du superset et la limite de 190 étapes." }
+        require(blocksValid(steps, blocks)) { "Vérifie l’ordre des blocs, les séries identiques du superset et la limite de 190 étapes." }
         val byId = steps.associateBy { it.id }
         return steps.flatMap { step ->
             val block = blocks.firstOrNull { step.id in it.steps }
@@ -121,7 +121,7 @@ object WorkoutStudio {
 
     fun template(d: WorkoutDraft, id: String): WorkoutTemplate =
         WorkoutTemplate(id, d.name.trim(), d.calibration, d.steps, blocks = d.blocks, guided = d.guided).also {
-            require(valid(it)) { "Nommez la séance et ajoutez au moins un exercice valide." }
+            require(valid(it)) { "Nomme la séance et ajoute au moins un exercice valide." }
         }
 
     /** Reuses ordinary prescription planning, warm-up, recovery and safety rules. */
@@ -129,24 +129,24 @@ object WorkoutStudio {
         tests: List<TestResult> = emptyList(), confirmation: Confirmation = Confirmation()): Plan {
         require(valid(t)) { "Ce modèle doit être corrigé avant utilisation." }
         require(t.steps.all { it.exercise == GUIDED_ANCHOR || pack.exercises.any { e -> e.id == it.exercise } }) {
-            "Un mouvement est absent du catalogue. Remplacez-le par une fiche connue ; aucune technique ni prescription n’est inventée."
+            "Un mouvement est absent du catalogue. Remplace-le par une fiche connue ; aucune technique ni prescription n’est inventée."
         }
         // Swimming/cycling require their separate, per-session confirmations. Do not bypass them.
         require(t.steps.all { step ->
             step.exercise == GUIDED_ANCHOR || pack.exercises.any { it.id == step.exercise && editable(it) }
-        }) { "Utilisez la préparation guidée pour cette discipline." }
+        }) { "Utilise la préparation guidée pour cette discipline." }
         require(t.guided.none { it.sport == WorkoutGuidedSport.SWIM } || confirmation.supervisedPool) {
-            "Confirmez la piscine surveillée pour cette séance uniquement."
+            "Confirme la piscine surveillée pour cette séance uniquement."
         }
         require(t.guided.none { it.sport == WorkoutGuidedSport.BIKE } || confirmation.indoorBike) {
-            "Confirmez le vélo d’intérieur pour cette séance uniquement."
+            "Confirme le vélo d’intérieur pour cette séance uniquement."
         }
         require(t.guided.none { it.sport == WorkoutGuidedSport.RUN } || input.settings.easyPace != null) {
-            "Renseignez une allure facile personnelle admissible avant de préparer la course ; aucune allure par défaut n’est imposée."
+            "Renseigne une allure facile personnelle admissible avant de préparer la course ; aucune allure par défaut n’est imposée."
         }
         CombatTraining.check(t.steps, confirmation.nonContactCombat)
         require(t.guided.size <= 1 || t.guided.filter { it.sport == WorkoutGuidedSport.RUN }.all { it.runKind == "EASY" }) {
-            "Dans un enchaînement, la course reste facile. Préparez les allures spécifiques dans une séance de course seule."
+            "Dans un enchaînement, la course reste facile. Prépare les allures spécifiques dans une séance de course seule."
         }
         fun generated(part: WorkoutGuidedPart, minutes: Int = part.minutes): Plan {
             val kind = SessionKind.entries.first { it.sport == part.sport.sport }
@@ -163,7 +163,7 @@ object WorkoutStudio {
             val cap = generated(parts.first(), parts.sumOf { it.minutes })
             fun work(plan: Plan) = plan.steps.filter { it.block == Block.MAIN }.sumOf { (it.seconds ?: 0).toLong() * it.sets }
             require(parts.sumOf { work(generatedPlans.getValue(it.stepId)) } <= work(cap)) {
-                "Les phases répétées dépassent le volume actuellement admissible en ${parts.first().sport.label}. Réduisez leur durée."
+                "Les phases répétées dépassent le volume actuellement admissible en ${parts.first().sport.label}. Réduis leur durée."
             }
         }
         val expanded = expand(t.steps, t.blocks) { id -> pack.exercises.firstOrNull { it.id == id }?.fr ?: id }.flatMap { step ->
@@ -186,7 +186,7 @@ object WorkoutStudio {
         val sport = if (disciplines.size == 1) disciplines.single().takeIf { it in MultisportContract.DISCIPLINES } ?: "strength" else "multisport"
         val full = before + expanded + after
         CombatTraining.check(full, confirmation.nonContactCombat)
-        require(full.size <= 200) { "La séance préparée dépasse 200 étapes. Réduisez les passages ou séparez les séances." }
+        require(full.size <= 200) { "La séance préparée dépasse 200 étapes. Réduis les passages ou sépare les séances." }
         val plan = Plan("custom-studio-${t.id}", t.name, sport, full,
             calibration = t.calibration)
         val rec = Engine(pack.copy(templates = listOf(plan)), Clock.fixed(java.time.Instant.ofEpochMilli(now), java.time.ZoneOffset.UTC))
