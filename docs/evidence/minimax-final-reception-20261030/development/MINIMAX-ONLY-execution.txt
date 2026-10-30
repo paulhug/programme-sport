@@ -1,0 +1,61 @@
+Production: 7c1aba3f4625e6969c64acd8f1c0374363354273
+Fixture: see BASELINE-RECIPE.json; geometry assertion moved ahead of scroll; no production change
+onentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app-ui:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app-ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets UP-TO-DATE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+
+> Task :app-ui:testDebugUnitTest
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+
+AssistantOriginReceptionTest > portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn STARTED
+
+AssistantOriginReceptionTest > portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn FAILED
+    java.lang.AssertionError: conversation retains at least 24dp
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.programmesport.adaptive.AssistantOriginReceptionTest.receive(AssistantOriginReceptionTest.kt:66)
+        at com.programmesport.adaptive.AssistantOriginReceptionTest.portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn(AssistantOriginReceptionTest.kt:30)
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+
+1 test completed, 1 failed
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///workspace/scratch/mm-reference-243/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///workspace/scratch/mm-reference-243/app-ui/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 15s
+92 actionable tasks: 2 executed, 90 up-to-date

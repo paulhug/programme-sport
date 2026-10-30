@@ -1,3 +1,13 @@
+# Candidate MiniMax finale #245 — réserves de réception — 30 octobre 2026
+
+Production `2d4b7b00`, fixture native `d68aad66`, complément de capture unitaire `50fa8099`, empilés sur #243 inchangée. Les contre-épreuves hôtes de retour après longue conversation et de hauteur à 200 % sont levées : 116 cas ciblés réussis, zéro échec/ignoré ; Lint zéro erreur. Le routage MiniMax déjà reçu reste inchangé et repasse ses tests.
+
+**Visa natif du nouveau retour encore requis.** Deux parcours Copilote existants réussissent sur API34/KVM (41120946455). Le nouveau cas échouait sur notre attente de titre avant Copilote ; cette fixture corrigée compile, mais GitHub n'a attribué aucun runner aux deux tentatives 41124816042. Aucune étape ni instrumentation sur ce SHA final. La cause détaillée du refus d'attribution n'est pas accessible, donc aucun diagnostic de facturation/quota affirmé. [Preuves et procédure de reprise](docs/evidence/minimax-final-reception-20261030/RECEPTION.md).
+
+Le résiduel `exercise-sheet-tier` déclaré par MiniMax n'a pas été reproduit sur quatre exécutions dans des conditions distinctes ; cause/gravité produit non établies, pas de garantie d'absence d'intermittence. Les chiffres d'auteur et l'ignoré sans identité restent déclarés, non indépendamment vérifiables. Galaxy physique, TalkBack réel et fournisseurs propriétaires restent hors qualification. Aucune autorisation de fusion ; PHANTOM-02 ouvert, SEC-O2 inchangée. Les réserves historiques suivantes restent attachées à leurs propres sources.
+
+---
+
 # Candidate croisée #243 — réserves actuelles — 30 octobre 2026
 
 Source combinée `1d8d3c152cc48a761240db81b50279e9d75745b6` : **l'ancien rouge connectors de route partielle est levé sur cette candidate** (MiniMax reçu à l'identique). 3 129 cas hôte réussis, zéro échec/ignoré. Divergence GLM de changement de mois reproduite puis corrigée par repli historique sur jours non ordonnés ; oracle et tests existants conservés. Trois alertes préexistantes d'import caractérisées comme faux positifs, garde ciblé et compilation Kotlin reçus.

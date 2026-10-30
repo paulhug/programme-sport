@@ -1,0 +1,38 @@
+{
+  "published_code_hashes": [
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteAlternativeSearch.kt",
+      "sha256_matches": true,
+      "bytes_match": true
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+      "sha256_matches": true,
+      "bytes_match": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "sha256_matches": true,
+      "bytes_match": true
+    },
+    {
+      "path": "connectors/src/test/kotlin/com/programmesport/RouteAlternativeIntegrationTest.kt",
+      "sha256_matches": true,
+      "bytes_match": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ConvergenceBindingsTest.kt",
+      "sha256_matches": true,
+      "bytes_match": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/IntelligenceJourneyTest.kt",
+      "sha256_matches": true,
+      "bytes_match": true
+    }
+  ],
+  "author_github_actions_runs_observed": 0,
+  "author_head": "05d982a60559ff77b53b3252310e14d265328fe3",
+  "author_raw_case_xml_in_published_delta": false,
+  "source_documents_unmodified": true
+}

@@ -320,7 +320,7 @@ private fun AssistantScreenWithSwitch(
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
         state.activities.count { it.state == ActivityState.PLANNED }
 
-    val navigation: @Composable () -> Unit = {
+    val navigation: @Composable (Boolean) -> Unit = { compact ->
         AssistantTopBar(
             subtitle = readiness.chipFr,
             onSubtitle = { readinessOpen = true },
@@ -335,6 +335,7 @@ private fun AssistantScreenWithSwitch(
         )
         // Returning to the source is navigation, not conversation content. Keep the
         // existing action available when a long answer disposes the lazy header.
+        origin?.let { AssistantOriginBanner(it, showReturn = !compact) }
         if (initialContext?.healthMetric != null) TextButton(dismiss, Modifier.testTag("assistant-return-health")) {
             Text("Retour à la mesure et à sa source")
         }
@@ -359,9 +360,8 @@ private fun AssistantScreenWithSwitch(
             onSuggestion = { send(it) },
             modifier = threadModifier,
             header = {
-                if (scrollingNavigation) navigation()
+                if (scrollingNavigation) navigation(true)
                 WeekReviewEntry()
-                origin?.let { AssistantOriginBanner(it) }
                 if (readiness.banner) ReadinessBanner(readiness, { navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = true }
                 activeResumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->
                     Text(listOfNotNull(plan.dayMarkerFr, plan.gapFr).joinToString(" · "),
@@ -390,6 +390,13 @@ private fun AssistantScreenWithSwitch(
         Composer(
             maxInputHeight = maxInputHeight,
             compact = compact,
+            // The short viewport scrolls its header. Keep the source action in the
+            // existing composer row, using width rather than another line of height.
+            leadingAction = if (compact && origin != null) ({
+                IconButton(origin.back, Modifier.testTag("assistant-origin-back")) {
+                    Icon(SportIcons.Back, contentDescription = "Revenir à ${origin.titleFr}")
+                }
+            }) else null,
             text = text,
             onTextChange = { text = it.take(4000) },
             generating = generating,
@@ -892,7 +899,8 @@ private fun ErrorBubble(onRetry: () -> Unit) {
 /** IME is consumed by AssistantConversationLayout; the field scrolls its complete draft. */
 @Composable
 internal fun Composer(text: String, onTextChange: (String) -> Unit, generating: Boolean, onSend: () -> Unit, onStop: () -> Unit,
-    maxInputHeight: androidx.compose.ui.unit.Dp = 168.dp, compact: Boolean = false) {
+    maxInputHeight: androidx.compose.ui.unit.Dp = 168.dp, compact: Boolean = false,
+    leadingAction: (@Composable () -> Unit)? = null) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(
             Modifier.fillMaxWidth()
@@ -901,6 +909,7 @@ internal fun Composer(text: String, onTextChange: (String) -> Unit, generating: 
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            leadingAction?.invoke()
             OutlinedTextField(
                 value = text,
                 onValueChange = onTextChange,

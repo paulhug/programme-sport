@@ -1,0 +1,521 @@
+{
+  "base": "1134cb7c384ecc0cc231907c0c4220a808fb49fe",
+  "candidate_source": "50fa8099ce5a6351b07ba6ef07cddc2daac6934f",
+  "host_consolidated_source": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+  "native_fixture_source": "d68aad668ee292e98e2350f0c1e0bfcb429b614f",
+  "self_excluded": true,
+  "final_documentary_commit": "HEAD of PR245 after publication; only documents/proofs after candidate_source",
+  "files": [
+    {
+      "path": ".github/workflows/minimax-final-reception.yml",
+      "bytes": 5216,
+      "sha256": "ff5d94642646cc50d4e78f60c0d6c1a6ce89debde1b35f955e95c8cad5169754",
+      "kind": "workflow"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 39592,
+      "sha256": "8d969d776967dcc240c42d672b81f49d3974d3a23890bd08c8f2a3a0c7035078",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "KNOWN_ISSUES.md",
+      "bytes": 66047,
+      "sha256": "ec99896ae801b2c5a0fc8685bbe507f04e86b741c5175350fbeee45c22277659",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+      "bytes": 111513,
+      "sha256": "5cf7cce1bc81df6f8cab6a2e950a997c15dadb0fdd1469bd9594ea926fdedf15",
+      "kind": "android_test"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt",
+      "bytes": 27223,
+      "sha256": "2c83454077682e6a19fda30bf5777337ce812036115c3239ce233b9d1ad6996d",
+      "kind": "production"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantConversationLayout.kt",
+      "bytes": 3510,
+      "sha256": "0dc62c8d11f83ab8a83e752020c0b16e0e9da035f46757d760dc96449205c734",
+      "kind": "production"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "bytes": 66262,
+      "sha256": "4882d06aec33f862cf5bd9ce38bd2b194bf126a9ee85b08e89efa17cb339896e",
+      "kind": "production"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantOriginReceptionTest.kt",
+      "bytes": 4525,
+      "sha256": "4c1ce702a4cb822648833652c6e6fe319c1b6ab4d7382f6fc94277447af1b1cb",
+      "kind": "host_test"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ConvergenceBindingsTest.kt",
+      "bytes": 4695,
+      "sha256": "57551a692893c843cc0b6b92bd4f91fbad9f20351388de368bbf06f6b3754a5b",
+      "kind": "host_test"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/IntelligenceJourneyTest.kt",
+      "bytes": 16831,
+      "sha256": "4d2acefb10652486ae8874bec01e5cfe055985a33d8af2fd58c790de3d6b40bc",
+      "kind": "host_test"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TrajectoryZoneReceptionTest.kt",
+      "bytes": 3412,
+      "sha256": "c6ca9929932dfe1bff988e68d2ef479344577cfebb6f92945a00743659f22b7a",
+      "kind": "host_test"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/AUDIT-PREUVES-MINIMAX.md",
+      "bytes": 5588,
+      "sha256": "c7b90ec27e4bbbbc67df90a6897daffaefffc718630b47cca12df86cfb16c27b",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/BASELINE-RECIPE.json",
+      "bytes": 906,
+      "sha256": "72978e619fe5f70961ea8498598ad34825863a2d17cb3c83fef0fde175698f91",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/CODE-FINGERPRINT.json",
+      "bytes": 484125,
+      "sha256": "ce6e162610e20d92f4e8d29b7c16914229d54ae752fe87b5f52376f827761d23",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/EVALUATION-MINIMAX.md",
+      "bytes": 5890,
+      "sha256": "07873293d9d76a4b3adac7f59c4c06f26410910e52cab3a1a4eaa1b6193880cc",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/F4-OBSERVATIONS.md",
+      "bytes": 3895,
+      "sha256": "f43b61b563e09baa7266726ed821403aa77a3893d37d6cb2da3598937b3e3233",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/NATIVE-FIXTURE-FOLLOWUP.json",
+      "bytes": 786,
+      "sha256": "58a8e14e5b500d00b009eb728b65ef398d0cd2e9ad6c38c953cb11f470a9b597",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/RECEPTION.md",
+      "bytes": 11993,
+      "sha256": "66501b6b87accfa6ceac2944e84fcf21f4a2509faf7a9f80198dd11c068003aa",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/REMOTE-HEADS-FINAL.json",
+      "bytes": 819,
+      "sha256": "9822f4ce09e4f98bbcb4c4cb292d2a8b39c6e97a9ded86ebf28a07d97fbeaa98",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/REPRODUCTION.md",
+      "bytes": 7088,
+      "sha256": "83bad59ebd0cf2491ab7837b298a2418bfde1a7e59dfb00752aa50a3f31ada14",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/REUSE-AND-PRESERVATION.json",
+      "bytes": 1974,
+      "sha256": "d4bd2b13805c03ceb7301fae80f4955c117d149d9c3e8f80cfea87d7d068a793",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/SOURCE-AUDIT.json",
+      "bytes": 1189,
+      "sha256": "5bff8492a942ffd25fa011f49e977ddc9a12128c5520949c93e1b46e7dc00c4d",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/SOURCES.json",
+      "bytes": 1368,
+      "sha256": "c318f29e246fd3bae193c45c495c2eb7b0d10bd0b82f637568641b6ffbb39776",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/UNIT-CAPTURE-FOLLOWUP.json",
+      "bytes": 1019,
+      "sha256": "edf5fcd9b62cbd42fbe103cdcb477841e3fde1ce9cafb8160fb294a296c62a6e",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/VALIDATION.json",
+      "bytes": 2314,
+      "sha256": "f00b5d31a35baf154d9328594b16153c86dfac037d7afbd1fc84ade60bf486bb",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/EXERCISE-initial.xml",
+      "bytes": 1468,
+      "sha256": "e359d3376492c53f14d246697ac70bb2ee60e7e888d38f986d5c8f6e2be5c824",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/F2-independent.xml",
+      "bytes": 824,
+      "sha256": "62516066d536f971fe59bc827233a4d8d23160736aa17bcf0d0533ebf5d2af50",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/MINIMAX-ONLY-execution.txt",
+      "bytes": 3651,
+      "sha256": "0fc3340d7b1c566cf67c08f0f07c1c2d6e6883fbe79ac6e934021b6484830790",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/MINIMAX-ONLY-interrupted-pilot.txt",
+      "bytes": 3667,
+      "sha256": "39388617ca1e23547a25d79b50ac8a70c4e2d96819dc5ce9b3ec54970e5ee24c",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/MINIMAX-ONLY-origin-portrait.xml",
+      "bytes": 6428,
+      "sha256": "182c9b4d2be6c19ba4677474f1b81e5fb38a950e81738a91b9f1173e132adcc1",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/RED-origin-compact.xml",
+      "bytes": 19367,
+      "sha256": "8e7a78a411ebedca389b12ad943aedaefb944f7bf07b4e6530016adfd85985fc",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/RED-origin-portrait-font-card.xml",
+      "bytes": 6428,
+      "sha256": "9caa423048560543139ab3ec56ef56ef4babfcdffbffd98f96dd2729502ddde3",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/REFERENCE-origin-portrait.xml",
+      "bytes": 6652,
+      "sha256": "76cd393e90288f7a1492991501ffe06faf637ae41c28d78601fe63caeef8f81a",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/pilot/TEST-com.programmesport.adaptive.AssistantOriginReceptionTest.xml",
+      "bytes": 24884,
+      "sha256": "7a405bdf8a55b7daecdd428098b4c596867cd72ecfa6f992a6f71648ccbc32d2",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/pilot/TEST-com.programmesport.adaptive.TrajectoryZoneReceptionTest.xml",
+      "bytes": 13904,
+      "sha256": "93c2192e6f8c246a6815831e27a4e2ab22100e2b3734a2c9f55150df3e25de53",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/development/pilot/origin-short-confirmed-portrait-clipped.xml",
+      "bytes": 25373,
+      "sha256": "b9e480aac5bf6cbddf7a1e22093c6830ea010e744f8f184bbc4b00ab44c41b1c",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/app-ui-classes.json",
+      "bytes": 932,
+      "sha256": "caca7c7a8d26e1f516e9fbf48af65c0099b0be3e014a4bc34bf691459a119020",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/capture-followup/TEST-com.programmesport.adaptive.IntelligenceJourneyTest.xml",
+      "bytes": 498,
+      "sha256": "01565df5ede82291c59c2146e4f3b06f2fbbf57b04046b3adeac2e500cc0b910",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/capture-followup/execution.txt",
+      "bytes": 224130,
+      "sha256": "591d7d922c54c8c854e365ad6e8863fb67cdd1671664d9bce850b69d8a97d417",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/cases.json",
+      "bytes": 31214,
+      "sha256": "3c7b7799d47741ea9e9a034c18da9934c9edbacaa9dd89baeb534bf37423f112",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated-execution.txt",
+      "bytes": 28630,
+      "sha256": "f49b5eab14068b22fde25710d4a8d6c19e0c76accfed626b41a2ee6582d445af",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantBoundaryConvergenceTest.xml",
+      "bytes": 2170,
+      "sha256": "f4a1669e4244503ddbad168b421179d9d6c2e578c20c5cdd7af2598608867cd2",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantContextRestoreTest.xml",
+      "bytes": 646,
+      "sha256": "1befecba0312187f6cc4204c12e5660eb253ccef17e1d66ad8186b6ce3116a7a",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantContextV2JourneyTest.xml",
+      "bytes": 1111,
+      "sha256": "8a6e804014c783e7eff955b1a4d6196be0b410c0ac65a15bd94a16eb22fad064",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantConversationLayoutTest.xml",
+      "bytes": 1499,
+      "sha256": "3b8f29527cbae5b33de975a4daf8bdbc658f82b63ec12da6d72f633730f0a3da",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantLifecyclePlatformTest.xml",
+      "bytes": 1198,
+      "sha256": "808858ff8d8b5f10ead49802281d941d339dcabfc4f90612c0f5200fc34eb11a",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantOriginReceptionTest.xml",
+      "bytes": 1288,
+      "sha256": "d61d227ca7558f1c87988a4379768313c41bcfa00a854eeeefd5be2d2e83eadb",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantSessionPrefillTest.xml",
+      "bytes": 690,
+      "sha256": "f863f269f2933f960e095cd70327b8f5b3a5230844bbf2dca8ff25ffca22f599",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantThreadPlatformTest.xml",
+      "bytes": 807,
+      "sha256": "27df92c54f71858c536fc3ab9ef38b70ab5e59c175e55042bf6c69b3399eb96f",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.AssistantViewportStoreTest.xml",
+      "bytes": 964,
+      "sha256": "f696d6e1c63cfbeff9ae445de11938ed8ac9bc6ca020d5be68c3f42e770c2d79",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.ConvergenceBindingsTest.xml",
+      "bytes": 987,
+      "sha256": "393dca09bebd5a845ff88ef2590fc6b6a85ee66afa8bc736ce2f597f5d159a6a",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.xml",
+      "bytes": 2599,
+      "sha256": "42b5b102f0a363b6c4a257d8638a60d1bb2caa713d059cf2f7f37858ab5d1a47",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.ExerciseSheet2027JourneyTest.xml",
+      "bytes": 1469,
+      "sha256": "a9340d1264d2005e49fba6cbe53f9e9aeae4e4d57bc5fb24d8b91c6871663102",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.IntelligenceJourneyTest.xml",
+      "bytes": 2184,
+      "sha256": "f2046479829ccd4109b38ead5cd3ae9e6ee4209796cf729b22f73a82a4d7e9f3",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.StableGuideReading2027Test.xml",
+      "bytes": 511,
+      "sha256": "871904bac7ec52dd7c33fc372b4175e1b79adde196076bddcbab5066d4d84d51",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/app-ui/TEST-com.programmesport.adaptive.TrajectoryZoneReceptionTest.xml",
+      "bytes": 824,
+      "sha256": "4d99cd0a8ac024f63bee21f74acf9b410eb806d4eeb2aeaf3bceb13fe610d878",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/connectors/TEST-com.programmesport.RouteAlternativeIntegrationTest.xml",
+      "bytes": 2000,
+      "sha256": "1f7626446d3dd6196bce5981fd6a8f3ecf23cb361b64a903199b609f14a4b1a3",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/connectors/TEST-com.programmesport.RouteOrderedServiceTest.xml",
+      "bytes": 1239,
+      "sha256": "bf585d246a9abb94c64c221a493f643f92d0be159509be008bc2f24f57fcd11d",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/engine-core/TEST-com.programmesport.RouteAlternativeSearchTest.xml",
+      "bytes": 1507,
+      "sha256": "1715f4026e7acd1b7a77bc807d0f573d96773f73fe93797c6145d3f18f08434a",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/consolidated/engine-core/TEST-com.programmesport.TrajectorySimulatorV2Test.xml",
+      "bytes": 2297,
+      "sha256": "b1d56c8d80649ff2ca4c5e76be8d3fc149cd6302dcc0201cbc8fd1cd36cedfa0",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/font-green/TEST-com.programmesport.adaptive.AssistantConversationLayoutTest.xml",
+      "bytes": 1497,
+      "sha256": "a013ccfd06e9bbda146a82f055d868ca804dc4dc13b579685e33f87a9f68850c",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/font-green/TEST-com.programmesport.adaptive.AssistantOriginReceptionTest.xml",
+      "bytes": 1241,
+      "sha256": "7df3e08bc825da5c00b88dc9122952964be11951745d03d1f0571bc31f926730",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/initial-green/TEST-com.programmesport.adaptive.AssistantConversationLayoutTest.xml",
+      "bytes": 1547,
+      "sha256": "5a71e13ba68c51fc27953032db33c90d9579f6ff615edb9623cd2357fe99bc25",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/initial-green/TEST-com.programmesport.adaptive.AssistantOriginReceptionTest.xml",
+      "bytes": 1071,
+      "sha256": "da2b9a280aef69b2b350bed8fb0d22f5a6b569530471a84cbe38e31a1c291fc7",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/initial-green/TEST-com.programmesport.adaptive.TrajectoryZoneReceptionTest.xml",
+      "bytes": 823,
+      "sha256": "f57e7e48d19e6535df4935cd16095b088fa7af2bb0c06a068f214483d121d2ba",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/lint-results-debug.xml",
+      "bytes": 85716,
+      "sha256": "444ef809e1d5b246bb8d6bf9565afb5d89d29d67f70058a459d4189782bf7ac9",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/memory-profile.gradle",
+      "bytes": 498,
+      "sha256": "ca57475fc57eb995e703abb261a4e740ed74ed9c3abd6b13d255cf74b6a032e7",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/native-fixture-compile-execution.txt",
+      "bytes": 14732,
+      "sha256": "aa3f7309b22b33bc4c2f82ad14766b6de48be87951885b58dd23d434cb667df0",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/pre-card-matrix/TEST-com.programmesport.adaptive.AssistantOriginReceptionTest.xml",
+      "bytes": 1196,
+      "sha256": "6dc3bcc87250290a022347d3ed7fc33d72b964e08f0984968b505b6f7b46d60f",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/pre-card-matrix/TEST-com.programmesport.adaptive.ConvergenceBindingsTest.xml",
+      "bytes": 987,
+      "sha256": "7986efdba2522a29453e45a541e1913cd975c65ca946f405320e28517923f6db",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/pre-card-matrix/TEST-com.programmesport.adaptive.ExerciseSheet2027JourneyTest.xml",
+      "bytes": 1469,
+      "sha256": "be439856ec3b61732373e8c8d07984e90e885d47ec0053b831d12d82355a075f",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/pre-card-matrix/TEST-com.programmesport.adaptive.IntelligenceJourneyTest.xml",
+      "bytes": 2314,
+      "sha256": "fcd72e96b857d2565df7db727bce8f186ba74293ff4b31c559a1c8ed83fe6303",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/reference-243/TEST-com.programmesport.adaptive.ExerciseSheet2027JourneyTest.xml",
+      "bytes": 1470,
+      "sha256": "72ed943d840bbc6c9d4be2b7dacd4d8c852ddba5b6c563090eb46c66edb820cb",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/host/reference-execution.txt",
+      "bytes": 7420,
+      "sha256": "eeae8c682613105af498719913e35523503e6a4576faaec406828cef7f126fbf",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/native/first-run.json",
+      "bytes": 16355,
+      "sha256": "f3bea7b10d023de6913cfb48f88392e19f87fdf58c750bb9702d235c4006a1d9",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/native/runner-block.json",
+      "bytes": 1883,
+      "sha256": "c02931de98e7a11a37a03af1eeaaa13b7e24ea9f0937a96fc1ea003e40c2cfc5",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/source-minimax-05d982a6/PERFORMANCE.md",
+      "bytes": 8369,
+      "sha256": "f2b214b294bca46bc34904583bb70fb34b5138a764e0df9225a34fad402ded1b",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/source-minimax-05d982a6/RECEPTION.md",
+      "bytes": 17649,
+      "sha256": "4afcb6a7c8b7d05534cff97223bf972144af0b5feb8f6a2c39dd542a657e9334",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/source-minimax-05d982a6/REPRODUCTION.md",
+      "bytes": 3961,
+      "sha256": "9d6f4474b4f4a17538838a510be52969b143b390a440d4e89c29f5008c83eb02",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/source-minimax-05d982a6/SHAS.json",
+      "bytes": 6168,
+      "sha256": "cc96e5e022d77a102ecd91203c63543fea58a242158e6e2b25ecb7a7ef2274be",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "docs/evidence/minimax-final-reception-20261030/source-minimax-05d982a6/TESTS.json",
+      "bytes": 8593,
+      "sha256": "080ea953fad4ee689bbf530ea714e65cea0d2bcc858b55072f3feee6f8baeab7",
+      "kind": "proof_or_documentation"
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "bytes": 32570,
+      "sha256": "c3ebda7e9f150e4b767c72463e5b3a8302be58bcb48aba2cbc07d7d9a044ba8a",
+      "kind": "native_harness"
+    },
+    {
+      "path": "tools/native-durability/minimax_final_ci_scope.py",
+      "bytes": 310,
+      "sha256": "51816168f0e3a5bdab64a06033aa48ae593b44e024967e1f330df87d586704b7",
+      "kind": "native_harness"
+    },
+    {
+      "path": "tools/native-durability/test_minimax_final_plan.py",
+      "bytes": 564,
+      "sha256": "d6979ed8052c59b0301ba859641cee7dff14b7ff98131f87b77f9983e6b04a1b",
+      "kind": "native_harness"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "bytes": 27356,
+      "sha256": "4e5f6fe30b2d6631d24c8f5227885c2f6426cfb5276afae6f59c10fa77e6ee23",
+      "kind": "native_harness"
+    }
+  ],
+  "raw_proof_formatting": "Generated logs/XML retain original whitespace; code and authored Markdown whitespace checks clean."
+}

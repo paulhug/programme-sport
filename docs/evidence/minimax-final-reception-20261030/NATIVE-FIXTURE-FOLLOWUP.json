@@ -1,0 +1,15 @@
+{
+  "source_sha": "d68aad668ee292e98e2350f0c1e0bfcb429b614f",
+  "previous_source": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+  "changed_paths": [
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt"
+  ],
+  "production_identical": true,
+  "host_test_sources_identical": true,
+  "workflow_and_harness_identical": true,
+  "local_compile_and_lint": "PASSED, 52s",
+  "first_native_run": 41120946455,
+  "first_run_result": "2 passed, new origin case failed before Copilot entry",
+  "cause": "AskContent heading mergeDescendants=true; waitTag searches merged tree while title assertion already used unmerged tree",
+  "fix": "Wait for unmerged title; preserve phase through successful cleanup. No assertion, action or timeout removed/relaxed."
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseSheet2027JourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T20:12:13.824Z" hostname="49c8cabc60ae" time="1.107">
+  <properties/>
+  <testcase name="anEssentialSheetTeachesAndSaysWhereItComesFrom" classname="com.programmesport.adaptive.ExerciseSheet2027JourneyTest" time="0.068"/>
+  <testcase name="aTechnicalLiftSaysToLearnItWithSomeoneFirst" classname="com.programmesport.adaptive.ExerciseSheet2027JourneyTest" time="0.062"/>
+  <testcase name="coachingAndSectionsRemainReadableAtFontScaleTwo" classname="com.programmesport.adaptive.ExerciseSheet2027JourneyTest" time="0.073"/>
+  <testcase name="aCatalogueSheetKeepsTheStructureWithoutInventingCorrections" classname="com.programmesport.adaptive.ExerciseSheet2027JourneyTest" time="0.051"/>
+  <testcase name="theRealExerciseDetailLoadsRepresentativeFamiliesAndKeepsItsReturn" classname="com.programmesport.adaptive.ExerciseSheet2027JourneyTest" time="0.848"/>
+  <system-out><![CDATA[EXERCISE_SHEET_REAL_DETAIL id=bench
+EXERCISE_SHEET_REAL_DETAIL id=db_bench
+EXERCISE_SHEET_REAL_DETAIL id=leg_press
+EXERCISE_SHEET_REAL_DETAIL id=dips
+EXERCISE_SHEET_REAL_DETAIL id=ankle
+EXERCISE_SHEET_REAL_DETAIL id=bike_easy
+EXERCISE_SHEET_REAL_DETAIL id=run
+EXERCISE_SHEET_REAL_DETAIL id=power_snatch
+EXERCISE_SHEET_REAL_DETAIL id=front_plank
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

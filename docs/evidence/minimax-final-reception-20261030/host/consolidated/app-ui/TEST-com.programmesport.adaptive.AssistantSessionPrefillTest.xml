@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantSessionPrefillTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-30T20:11:14.227Z" hostname="49c8cabc60ae" time="6.138">
+  <properties/>
+  <testcase name="aCompleteConversationOpensItsProposalAndDurationChangeInvalidatesIt" classname="com.programmesport.adaptive.AssistantSessionPrefillTest" time="5.377"/>
+  <testcase name="assistantFocusAndExplicitDumbbellsReachTheRealStartWithoutWritingTheProfile" classname="com.programmesport.adaptive.AssistantSessionPrefillTest" time="0.27"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

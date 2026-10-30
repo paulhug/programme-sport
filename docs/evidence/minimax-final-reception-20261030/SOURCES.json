@@ -1,0 +1,35 @@
+{
+  "base": "1134cb7c384ecc0cc231907c0c4220a808fb49fe",
+  "minimax_parent": "731429d8e79f55eac143d3d54f2e24387fe48232",
+  "minimax_final": "05d982a60559ff77b53b3252310e14d265328fe3",
+  "central": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "glm_observed_not_received": "7f72d20abfd0fc436202ab8a0bf6b0af9cbaf0ab",
+  "source_documents": [
+    {
+      "file": "RECEPTION.md",
+      "sha256": "4afcb6a7c8b7d05534cff97223bf972144af0b5feb8f6a2c39dd542a657e9334"
+    },
+    {
+      "file": "REPRODUCTION.md",
+      "sha256": "9d6f4474b4f4a17538838a510be52969b143b390a440d4e89c29f5008c83eb02"
+    },
+    {
+      "file": "PERFORMANCE.md",
+      "sha256": "f2b214b294bca46bc34904583bb70fb34b5138a764e0df9225a34fad402ded1b"
+    },
+    {
+      "file": "SHAS.json",
+      "sha256": "cc96e5e022d77a102ecd91203c63543fea58a242158e6e2b25ecb7a7ef2274be"
+    },
+    {
+      "file": "TESTS.json",
+      "sha256": "080ea953fad4ee689bbf530ea714e65cea0d2bcc858b55072f3feee6f8baeab7"
+    }
+  ],
+  "pr": "https://github.com/paulhug/programme-sport/pull/245",
+  "observed_at": "2026-10-30T21:14:02.206157+01:00",
+  "host_source": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+  "native_fixture_followup": "d68aad668ee292e98e2350f0c1e0bfcb429b614f",
+  "frozen_candidate_source": "50fa8099ce5a6351b07ba6ef07cddc2daac6934f",
+  "unit_capture_followup": "50fa8099ce5a6351b07ba6ef07cddc2daac6934f"
+}

@@ -1,0 +1,11 @@
+{
+  "reference_production": "1134cb7c384ecc0cc231907c0c4220a808fb49fe",
+  "minimax_only_production": "7c1aba3f4625e6969c64acd8f1c0374363354273",
+  "fixture_from_commit": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+  "fixture_path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantOriginReceptionTest.kt",
+  "fixture_sha256": "4c1ce702a4cb822648833652c6e6fe319c1b6ab4d7382f6fc94277447af1b1cb",
+  "production_branch_untouched": true,
+  "minimax_only_fixture_adjustment": "Same fixture and assertions, geometry assertion before scroll to avoid expensive failure rendering with a zero-height list. No production change.",
+  "minimax_only_fixture_sha256": "91887e4d3105a7d17a86ca2234c99664cf8bd556c18627ca9df35e07cfc9db08",
+  "aborted_pilot": "Original assertion order stopped after thread dump showed semantics error rendering inside performScrollToNode; no verdict inferred from interruption."
+}

@@ -1,0 +1,26 @@
+{
+  "source_sha": "50fa8099ce5a6351b07ba6ef07cddc2daac6934f",
+  "production_unchanged_since": "2d4b7b0002e24286c2bc59c4329a21006a1b4d4d",
+  "androidtest_unchanged_since": "d68aad668ee292e98e2350f0c1e0bfcb429b614f",
+  "change": "Restore optional capture call removed in MiniMax delta; P6 assertions unchanged",
+  "test": "IntelligenceJourneyTest.anEmptyJournalKeepsTheBriefQuietAndTheOrbCalmWithoutAnyModel",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "already_in_consolidated_116": true,
+  "producer": "Robolectric API34 NATIVE graphics, synthetic empty journal, not native instrumentation",
+  "captures": [
+    {
+      "path": "host/capture-followup/01-clair-brief-vide.png",
+      "sha256": "ba830432d8065366123f8f02f10b1feaa3864c4f173505edf13eb85a3113fa75",
+      "width": 360,
+      "height": 800
+    },
+    {
+      "path": "host/capture-followup/02-clair-fil-avenirs.png",
+      "sha256": "b49c4a0993264f0fbe97c2a8eb13ac270d7862e4059db4b7b9b314149d0b6adf",
+      "width": 360,
+      "height": 800
+    }
+  ]
+}
