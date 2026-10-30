@@ -82,6 +82,8 @@ Le Chemin reste l'ambition qui rendra l'application différente. Mais une ambiti
 6. **Journal** : la séance est enregistrée une fois, avec sa provenance.
 7. **Retour à Jour** : la prochaine proposition a changé si les faits le justifient, et dit **pourquoi** en une phrase. Le Fil et le Corps ont pris la séance en compte.
 
+Les étapes 5 à 7 sont précisées par [BOUCLE-BILAN-ET-SUITE](BOUCLE-BILAN-ET-SUITE.md) (D-14).
+
 Règles : **un seul Coach**, des données canoniques, une logique sportive déterministe ; aucune dette de séances ; aucune prescription inventée ; l'Assistant n'est pas une source de prescription. **Aucun écran nouveau** : on termine les composants existants (arène, bilan, brief, aperçu, carte d'action). Un manque de composant passe par mon visa.
 
 ## 6. Décisions d'expérience
