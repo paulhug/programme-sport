@@ -1,0 +1,637 @@
+{
+  "samples": [
+    {
+      "test": "timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+      "last_phase": null,
+      "elapsed_ms": 30184,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "java.util.ArrayList$Itr.next",
+              "line": 990
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveLimits.batch",
+              "line": 129
+            },
+            {
+              "method": "com.programmesport.healtharchive.ArchiveCodec.decode",
+              "line": 42
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.pageBytes",
+              "line": 367
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.pageBytes$default",
+              "line": 358
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.page",
+              "line": 356
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.page$default",
+              "line": 350
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.apply$lambda$0",
+              "line": 456
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore$$ExternalSyntheticLambda37.invoke",
+              "line": 0
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.tx",
+              "line": 130
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.apply",
+              "line": 438
+            },
+            {
+              "method": "com.programmesport.healtharchive.HealthDataStore.confirm",
+              "line": 436
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+              "line": 1340
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "org.junit.rules.TestWatcher$1.evaluate",
+              "line": 61
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate",
+              "line": 426
+            },
+            {
+              "method": "org.junit.rules.ExternalResource$1.evaluate",
+              "line": 54
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend",
+              "line": 448
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend",
+              "line": 689
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 2
+            },
+            {
+              "method": "androidx.compose.ui.test.EspressoLink.withStrategy",
+              "line": 69
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend",
+              "line": 686
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend",
+              "line": 317
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test",
+              "line": 24
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test",
+              "line": 99
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend",
+              "line": 326
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+              "line": 263
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.os.MessageQueue.nativePollOnce",
+              "line": -2
+            },
+            {
+              "method": "android.os.MessageQueue.next",
+              "line": 335
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 162
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test": "timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+      "last_phase": null,
+      "elapsed_ms": 90307,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "TIMED_WAITING",
+          "frames": [
+            {
+              "method": "jdk.internal.misc.Unsafe.park",
+              "line": -2
+            },
+            {
+              "method": "java.util.concurrent.locks.LockSupport.parkNanos",
+              "line": 252
+            },
+            {
+              "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+              "line": 97
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+              "line": 70
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+              "line": 1
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+              "line": 48
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+              "line": 1
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+              "line": 1342
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "org.junit.rules.TestWatcher$1.evaluate",
+              "line": 61
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate",
+              "line": 426
+            },
+            {
+              "method": "org.junit.rules.ExternalResource$1.evaluate",
+              "line": 54
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend",
+              "line": 448
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend",
+              "line": 689
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 2
+            },
+            {
+              "method": "androidx.compose.ui.test.EspressoLink.withStrategy",
+              "line": 69
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend",
+              "line": 686
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend",
+              "line": 317
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test",
+              "line": 24
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test",
+              "line": 99
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend",
+              "line": 326
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+              "line": 263
+            },
+            {
+              "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+              "line": 94
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+              "line": 70
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+              "line": 1
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+              "line": 48
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.os.MessageQueue.nativePollOnce",
+              "line": -2
+            },
+            {
+              "method": "android.os.MessageQueue.next",
+              "line": 335
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 162
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test": "timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+      "last_phase": null,
+      "elapsed_ms": 180375,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "TIMED_WAITING",
+          "frames": [
+            {
+              "method": "jdk.internal.misc.Unsafe.park",
+              "line": -2
+            },
+            {
+              "method": "java.util.concurrent.locks.LockSupport.parkNanos",
+              "line": 252
+            },
+            {
+              "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+              "line": 97
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+              "line": 70
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+              "line": 1
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+              "line": 48
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+              "line": 1
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+              "line": 1342
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "org.junit.rules.TestWatcher$1.evaluate",
+              "line": 61
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate",
+              "line": 426
+            },
+            {
+              "method": "org.junit.rules.ExternalResource$1.evaluate",
+              "line": 54
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend",
+              "line": 448
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend",
+              "line": 689
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 2
+            },
+            {
+              "method": "androidx.compose.ui.test.EspressoLink.withStrategy",
+              "line": 69
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend",
+              "line": 686
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend",
+              "line": 317
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test",
+              "line": 24
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test",
+              "line": 99
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend",
+              "line": 326
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+              "line": 263
+            },
+            {
+              "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+              "line": 94
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+              "line": 70
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+              "line": 1
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+              "line": 48
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.os.MessageQueue.nativePollOnce",
+              "line": -2
+            },
+            {
+              "method": "android.os.MessageQueue.next",
+              "line": 335
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 162
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

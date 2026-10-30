@@ -244,6 +244,8 @@ object HealthAxes {
     fun valueAxis(min: BigDecimal, max: BigDecimal, unit: String, spec: MetricSpec): ValueAxis {
         var lo = min.toDouble(); var hi = max.toDouble()
         if (hi - lo < 1e-9) { val pad = maxOf(kotlin.math.abs(hi) * 0.05, if (unit == "s") 1800.0 else 1.0); lo -= pad; hi += pad }
+        // Padding is display-only; a duration axis cannot create negative elapsed time.
+        if (unit == "s") lo = maxOf(0.0, lo)
         val step = if (unit == "s") niceDurationStep((hi - lo) / 4) else niceStep((hi - lo) / 4)
         val low = kotlin.math.floor(lo / step) * step
         val high = kotlin.math.ceil(hi / step) * step

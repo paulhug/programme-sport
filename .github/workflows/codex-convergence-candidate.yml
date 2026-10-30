@@ -131,7 +131,7 @@ jobs:
           export SPORT_TEST_JAVA_HOME="$JAVA_HOME_21_X64"
           python3 tools/le_chemin_c0/report.py --check
           python3 -m unittest discover -s tools/le_chemin_c0
-          ./gradlew :engine-core:test --tests '*SportPlannerP5CommitmentsTest' --tests '*SportPlannerHorizonPastSlotsTest' --tests '*SportPlannerCivilTimePolicyTest' :experience-2027:test --tests '*LifeTimelineTest' :app-ui:testDebugUnitTest --tests '*TimelineHealthBandTest' --tests '*TimelineP5ContinuityTest' --tests '*HealthProjectionReliabilityTest' --tests '*HealthFineSessionPerformanceTest' --tests '*HealthDenseConvergenceBenchmarkTest' --tests '*LifeThreadJourneyTest' --tests '*HealthPortableRecoveryTest' --tests '*HealthRestoreCleanupTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
+          ./gradlew :engine-core:test --tests '*SportPlannerP5CommitmentsTest' --tests '*SportPlannerHorizonPastSlotsTest' --tests '*SportPlannerCivilTimePolicyTest' :experience-2027:test --tests '*LifeTimelineTest' --tests '*HealthAxesDurationTest' :app-ui:testDebugUnitTest --tests '*TimelineHealthBandTest' --tests '*TimelineP5ContinuityTest' --tests '*HealthProjectionReliabilityTest' --tests '*HealthFineSessionPerformanceTest' --tests '*HealthDenseConvergenceBenchmarkTest' --tests '*LifeThreadJourneyTest' --tests '*HealthPortableRecoveryTest' --tests '*HealthRestoreCleanupTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
           python3 tools/native-durability/p5_host_receipt.py
       - name: Construire les fixtures debug internes, sans Preview ni Release
         timeout-minutes: 21

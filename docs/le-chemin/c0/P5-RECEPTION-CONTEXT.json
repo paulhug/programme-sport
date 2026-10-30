@@ -5,7 +5,7 @@
   "C2": "CLOSED",
   "scope": "P5 CW-UX27-005 existing daily health and declared commitments only; no conceptual admission",
   "reviewed_files_sha256": {
-    ".github/workflows/codex-convergence-candidate.yml": "f23972f287bb3768381cadde4136cd66d2e5b1eec4790355d4f5099fdf98a64c",
+    ".github/workflows/codex-convergence-candidate.yml": "1b195bad6c7c18d244b60b797303dff9fe4a45e0d1f5ab496debd9323d6f20a9",
     "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "56ddebac443276c67f64adac710a5ffab2e71b52e5e9eab1fd3578d66655fa8e",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt": "f660593251ad4745cce9ae4acb57b5fa79cd8bcd2d36f1e7b946db7d9daa751a",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt": "f66d61c1f14ee139be08a2fa70fdc4197dafddfa21facf63d86c6e2eab828065",
@@ -18,12 +18,14 @@
     "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt": "47e82674fb7a1306d3181c5da46325cd8bd68521617c606aaaf21d7f69124627",
     "engine-core/src/test/kotlin/com/programmesport/SportPlannerP5CommitmentsTest.kt": "8d23084ce5755c7221f6fa4154285a25227404b51daaae572ba366e296e6b55e",
     "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthDaily.kt": "99044901a6a52ec172e18fc84c54cc7f275ae0b0d87172df00061fb8d149a810",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSeries.kt": "e7c57ca36e1e1edb5dd9b02bee6ef8a453162a87afb510ff61f0faa9305ca78b",
     "experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt": "fcb03e9ba9f73e58aca53c1541d9a578983b9f6e45841fcd3737c10f6df0f267",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthAxesDurationTest.kt": "02b4e9928e15e7dd2dec8a738e360d7ecf69f3798858f8f8f46ece8b5b0768ed",
     "experience-2027/src/test/kotlin/com/programmesport/experience/timeline/LifeTimelineTest.kt": "a6895c7cf0ad98c4c8ec1baff1ab59873c56b806e3299c0d25ab850f97cf9ef7",
-    "tools/le_chemin_c0/report.py": "625768826e552ea8e0c4b9baa01c773c18b1691d2db279fbbf0d925e7aac4513",
+    "tools/le_chemin_c0/report.py": "fed5c2d51fe46ba83fc32ad2257b1d63625c8f7731d70ab2c451bc8f541418aa",
     "tools/le_chemin_c0/test_p5_reception.py": "62c16bc7e875e7e31cbb7df773a292f79930f9744b82106ac4e44812efe29d19",
     "tools/native-durability/accelerated.py": "f185d27daeedec7c51a891845d861fa072e7c8ade4b8fba1cc2e070a52915f4c",
-    "tools/native-durability/p5_host_receipt.py": "dd5c21c8eba1aa97136a133bec2103ebb96d4c8081a87f627620b68aeb17dd7b",
+    "tools/native-durability/p5_host_receipt.py": "a8d68239eb3c91b5d1f365a0025ea65354b73239b0b70948baca44d85fd60860",
     "tools/native-durability/test_p5_plan.py": "ed7d58c422a62f789cf793a035b78d262d52bd9506eafa754b716930ef2507f0"
   }
 }

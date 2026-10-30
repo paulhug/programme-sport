@@ -170,6 +170,8 @@ HEALTH_FILES = {
 P5_CONTEXT = REPORT_DIR / 'P5-RECEPTION-CONTEXT.json'
 P5_BASELINE = '1c5c8d429a2cf3338a528d8d8c6e7c2735119e45'
 P5_FILES = {
+    'experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSeries.kt',
+    'experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthAxesDurationTest.kt',
     'experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthDaily.kt',
     'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt',
     'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt',

@@ -1,0 +1,13 @@
+{
+  "source_sha": "14e07073d58ecd32557bede419a39bc1075a3d9c",
+  "run": 40976422420,
+  "job": 123805461932,
+  "artifact_id": 12943319738,
+  "artifact_zip_bytes": 30842,
+  "artifact_zip_sha256": "8d4094fd8ebdbd3f380c07a0884ea8d713b8324bffb58c0b0d6f3984abbe7f10",
+  "status": "FAILED",
+  "host_tests": 65,
+  "native_tests": 1,
+  "native_failures": 1,
+  "cause": "Negative padded sleep duration axis passed to HumanDuration; production failure, not an infrastructure failure"
+}

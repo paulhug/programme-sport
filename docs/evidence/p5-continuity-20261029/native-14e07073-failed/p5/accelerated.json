@@ -1,0 +1,52 @@
+{
+  "source_sha": "14e07073d58ecd32557bede419a39bc1075a3d9c",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "p5-continuity",
+  "diagnosticOnly": false,
+  "status": "NOT_COMPLETED",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.13",
+  "storage": {
+    "freeBeforeAvdBytes": 13091024896,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1567580160,
+      "logicalBytes": 1631493519,
+      "files": 35
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 13090979840
+  },
+  "bootSeconds": 56.946,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "native-p5-continuity",
+      "timeoutSeconds": 900,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failures": [
+    {
+      "suite": "native-p5-continuity",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failureCategory": "RuntimeError"
+}

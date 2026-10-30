@@ -1,0 +1,18 @@
+{
+  "native_failed_source": "14e07073d58ecd32557bede419a39bc1075a3d9c",
+  "controlled_before_source": "35efa764d3fd81ab7286f6f78b75981b188eda0c",
+  "file": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSeries.kt",
+  "before_sha256": "aee00ff5ba224757ea577d0566a89c17a901409c317dbfc0cae88d49fba8da66",
+  "after_sha256": "e7c57ca36e1e1edb5dd9b02bee6ef8a453162a87afb510ff61f0faa9305ca78b",
+  "before": {
+    "tests": 2,
+    "failures": 1,
+    "error": "IllegalArgumentException in HumanDuration.seconds from HealthAxes negative padding"
+  },
+  "after": {
+    "tests": 11,
+    "failures": 0,
+    "includes": "HealthAxesDurationTest 2 + LifeTimelineTest 9"
+  },
+  "correction": "Clamp display duration-axis padding at zero only, preserve original quantities and signed measurement axes"
+}

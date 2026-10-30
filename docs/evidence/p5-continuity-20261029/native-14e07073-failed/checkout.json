@@ -1,0 +1,1166 @@
+{
+  "object_graph_complete": true,
+  "history_scan_passed": false,
+  "scope": "all locally fetched refs; repository scan is a separate mandatory step",
+  "source_sha": "14e07073d58ecd32557bede419a39bc1075a3d9c",
+  "source_tree": "074c960559c8070103a21775fc6f89593d103a88",
+  "workflow_sha": "14e07073d58ecd32557bede419a39bc1075a3d9c",
+  "event_sha": "14e07073d58ecd32557bede419a39bc1075a3d9c",
+  "run_id": "40976422420",
+  "run_attempt": "1",
+  "commits": 1900,
+  "refs": [
+    {
+      "ref": "refs/heads/codex/integration-experience-190-20261027",
+      "sha": "14e07073d58ecd32557bede419a39bc1075a3d9c"
+    },
+    {
+      "ref": "refs/remotes/origin/beta/v0.40.0-source",
+      "sha": "dc30f0b679acf1b7a686b7afb6f9da246baa35f1"
+    },
+    {
+      "ref": "refs/remotes/origin/beta/v0.41.0-source",
+      "sha": "e4769ec65086afe6efc9563ee00c338e9b5beb73"
+    },
+    {
+      "ref": "refs/remotes/origin/ccr-2063f853-zxv9rl",
+      "sha": "ab208a6a96abd25227a1131aac3fb052b511f230"
+    },
+    {
+      "ref": "refs/remotes/origin/chatgpt/samsung-health-android-043",
+      "sha": "ac7ff70f8324823bb68102bea11d1cde6ddaf027"
+    },
+    {
+      "ref": "refs/remotes/origin/chatgpt/samsung-health-direct",
+      "sha": "e486b50976b70a54e5cbdc3b847139ba93a69a3b"
+    },
+    {
+      "ref": "refs/remotes/origin/chatgpt/samsung-health-integration-043",
+      "sha": "95f46eedd0b77e8ac21fa9a69456e6236a2b0a10"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/assistant-figures-20261025",
+      "sha": "1b3df148c9964f2503f91b30bf17ac7717bf5fc2"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/bold-bardeen-dq1fup",
+      "sha": "d90aa42db77d3e93c40a30ff0f74140e7b735ace"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/dreamy-ride-lzuhsy",
+      "sha": "1d3aa88e6368e0edb909d3e94b4e4da26441785f"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/moteur-3d-guides-20261026",
+      "sha": "8ab2d65dc925ee12193a83190a238038a84af58f"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/moteur-figures-20261025",
+      "sha": "3afb1a907a7d1bfe43c570e436696621cd2c89bf"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/programme-sport-handoff-jjr9go",
+      "sha": "ea6f0028eb18de3d89ec02586fe5c7b92f05df38"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/sante-sources-2027",
+      "sha": "0736fbd20774a40a13973fe5179a99efbfb7865c"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/ux-entrainement-20261026",
+      "sha": "9e118f188d91b67e30a3d5c1f2bf785ef6e720ca"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/ux-refonte-20261025",
+      "sha": "ad66e482037a17223ef6211185eb006355047f1a"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/v2-specialized-systems",
+      "sha": "023b59080614570f4e13e55ec57191ec62b5cd80"
+    },
+    {
+      "ref": "refs/remotes/origin/claude/youthful-faraday-jfif52",
+      "sha": "dabe4ec655cea975d9e5e496c67b638244375ab7"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/android-shared-lab-20261025",
+      "sha": "f12e630833b79637bb68baa67a533bf48809973c"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/android-shared-lab-phase2-nav-20261026",
+      "sha": "fb6838de6c399e1987434075fda4e66636117cc0"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/beta-convergence-20261019",
+      "sha": "3011d900face23e233b144ac6d8334563cd377b4"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/capability-catalog-168-20261027",
+      "sha": "acc0e77dac7325ed4309bcff521386ba6f41b9b6"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/checkpoints-20261014",
+      "sha": "e2ab92375e7a302f05c3fa169db4241a99f6593b"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/convergence-155-20261026",
+      "sha": "9931436a228ea563d656fda62bbfb0ae9535a34e"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/convergence-android-sport54-experience-20261018",
+      "sha": "82461af4a587ba1b3bebe72b944c81dd36d7b124"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/copilot-functional-convergence-20261027",
+      "sha": "b940c1b9286a8ce3b9667a289b9efb0685ab4c86"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/editorial-export-fixture-20261013",
+      "sha": "3168b93a87a96bb9b381e710107032a38b05496c"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/experience-convergence-p4-20261027",
+      "sha": "5222326e7d5bf122b5d9561108fb23996b7fed22"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/first-pullup-assessment-20261018",
+      "sha": "8eab4968ee14b1dfc4b4ce64618a8166c06fe003"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/health-assistant-journey-20261026",
+      "sha": "854ccc59a18182de2e897ae3013d6b64a8c65ed3"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/health-backfill-v2-20261019",
+      "sha": "3e701cc75116fc841e4e5fb6abc93ec0b74e0bf7"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/health-multisource-ui-thread-20261013",
+      "sha": "4102e0cc4d0bfcfd35027173b2bf06eba9ef95fb"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integration-experience-190-20261027",
+      "sha": "14e07073d58ecd32557bede419a39bc1075a3d9c"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integration-sport51-g51-lcl24-20261018",
+      "sha": "22b3f3ab9fe45b0ef941572e1017f4748850c5ef"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/le-chemin-c0-ontology-v1-20261028",
+      "sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/local-brain-167-20261027",
+      "sha": "14cabcfea85537a0cd87aa416fadbc83f1629fac"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/outdoor-timezone-20261019",
+      "sha": "5924b2541b691af942d1c4eb76c04df6a5c5c48c"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/preparation-convergence-sport54-20261018",
+      "sha": "634aefba22ca525ad333294e571a499588cf3ac7"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/sport52-54-journal-20261018",
+      "sha": "f10768ff7a8e52c1b23619de09662fc773fc1910"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/studio-coach-20261020",
+      "sha": "83767b1fe2e3f47e62f16727a091dc9f553513f6"
+    },
+    {
+      "ref": "refs/remotes/origin/coordination/2027-direction-multiagents",
+      "sha": "abf58904ffe1f724d1e4891c9ab07b8ae953a57a"
+    },
+    {
+      "ref": "refs/remotes/origin/coordination/finalisation-2027-20261023",
+      "sha": "1035eee23999e6413ed3cdb09f8588ea0ae04ac2"
+    },
+    {
+      "ref": "refs/remotes/origin/coordination/inventaire-experience-2027",
+      "sha": "433c5dbd6563495739628779f2509d6db6914648"
+    },
+    {
+      "ref": "refs/remotes/origin/copilot/c15-c17-widget-notification-partage",
+      "sha": "b6378821c38a7fd97c49d499293a3472a4711a67"
+    },
+    {
+      "ref": "refs/remotes/origin/copilot/claude-ux-entrainement-20261026",
+      "sha": "87c76a19e9793825f15a9fe97aeed52c2f65d0c7"
+    },
+    {
+      "ref": "refs/remotes/origin/copilot/claude-ux-entrainement-20261026-again",
+      "sha": "aecec9a3750f54fddc30b53797fddae6d712d83a"
+    },
+    {
+      "ref": "refs/remotes/origin/copilot/claudeux-entrainement-20261026",
+      "sha": "3de621ee5ac8171fd765c02c86a8ad5929c5c6b7"
+    },
+    {
+      "ref": "refs/remotes/origin/copilot/cw-ux27-002-correct-pause-restart",
+      "sha": "546bbed0b3be2f06a14a6db994732791f9e817b5"
+    },
+    {
+      "ref": "refs/remotes/origin/copilot/experience-finition-20261028",
+      "sha": "ca9995f213b15dc08044f21da713a66105b7d65d"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/admission-pr61-pr62-bf5f",
+      "sha": "802f418132c798df0c358688d1fc136e9e803097"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/admit-ux-76-77-bf5f",
+      "sha": "cb42826feff17578a5e6b09bf296025abe14ecc4"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/android-convergence-2027",
+      "sha": "55967cf349d8283b86fc050d94615a1dbe27b5a2"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/android-convergence-bf5f",
+      "sha": "db30753da6d82567301aea5432688b591fdbfe44"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/battery-typed-causes-05dc",
+      "sha": "c900046385585701c738ed88bd3c4390a2e45989"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/explorer-error-card-bf5f",
+      "sha": "bc24cc671cfbac4cbdc20920bb4a7fb3ad6b1978"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/gpx-import-stall-bf5f",
+      "sha": "2999ef7bcb55cc2cf87c6e1de9aa64d24e2c9f09"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/health-backfill-bf5f",
+      "sha": "7578a941235cfac5e328ff0ca63bf1e015caad7e"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/health-freshness-oct5-bf5f",
+      "sha": "4ea29a54d0c8e1d97bb1565d6cbb7b9a6e5c328f"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/health-home-h1-h11-bf5f",
+      "sha": "2f4f15670836db39d8ae508fd7409c3358a04e98"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/health-home-restore-bf5f",
+      "sha": "5e253f9e17ae9efb39cb0357cc339c1ed629cf9a"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/health-multisource-compose-v2-bf5f",
+      "sha": "4102e0cc4d0bfcfd35027173b2bf06eba9ef95fb"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/health-multiyear-history-bf5f",
+      "sha": "cffebf6a859476a933fb467cec27a17a8799fa22"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/health-sync-dates-bf5f",
+      "sha": "940679b3835239ef923bbae7f59f1d90e2275f75"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/journal-confirmation-state-bf5f",
+      "sha": "8ea55f035e3aa24d188e99b62f61f68bc4f4de77"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/outdoor-departure-map-bf5f",
+      "sha": "e51c1abdb7b02d072f2e46a1480a1251825ddc00"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/preview-047-bf5f",
+      "sha": "3325f4a00e2f2b4999858c8922b7a3f2b45a3821"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/preview-047-static-bf5f",
+      "sha": "4629c68d51876d5e21d7f6c1f1239b01b1d55630"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/route-outage-diagnostic-bf5f",
+      "sha": "0c86c887a2700c66b44e0c84cbf51d1376a0fd53"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/search-route-back-bf5f",
+      "sha": "a54f85745a0cc31a20a7e96987516532bdfcf8ed"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/session-change-bf5f",
+      "sha": "2aab24c8d97e6ef6d046e3bfff6079130a221dd9"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/session-change-guards-bf5f",
+      "sha": "5c76b8f791a6fb055a5fb9a564b4521cd65b6ea4"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/session-on-demand-bf5f",
+      "sha": "ec57eea695ca401d1ee2154b6876fb75e4898c5a"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/session-recheck-clock-bf5f",
+      "sha": "725b2d28d14b267a2bb4282f652e09535cef070d"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/shuttle-audio-close-bf5f",
+      "sha": "cb63d4b05153f33f6b017e22a223189224142f19"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/usability-data-control-bf5f",
+      "sha": "8225d4e9195f3064028627f1408835dedcc930c0"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/ux-beta-046-cl19-bf5f",
+      "sha": "a5a76cb7aa08a742210f523f4a6c67ee5b288213"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/ux-crosscheck-73007779-bf5f",
+      "sha": "68198cb98e3176f726e8003eb9cb440bb2ac9813"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/ux-illustrations-cl17-bf5f",
+      "sha": "b18a3c694b1b43ed028b1bf3b87a976013b79942"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/ux-outdoor-shell-bf5f",
+      "sha": "4bc6892fe4fdd94bc5baca95ba0ef0552ef5649a"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/ux-session-switch-contract-bf5f",
+      "sha": "73007779a08bd36fc58f6dc3dc600aba6ace5150"
+    },
+    {
+      "ref": "refs/remotes/origin/cycle/mega-beta-90",
+      "sha": "1af71449ebe0387761946e32e1d806067b5829fb"
+    },
+    {
+      "ref": "refs/remotes/origin/cycle/programmes-assistant-canonique",
+      "sha": "0c5a388fd22113d2074e2e369bdccb60b0997033"
+    },
+    {
+      "ref": "refs/remotes/origin/fix-backup-restore-199-10026275157261364474",
+      "sha": "bf2871f673b342b3b08ad85674ed665df4021d49"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/android-instrumented-20261018",
+      "sha": "a29b368f26eca08bb6d9c4fe4e1ba6ed02b1ec96"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/assistant-fiabilisation-20261023",
+      "sha": "0d9e514d9fa3dbc50b56050c35a58485588b844f"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/atlas-outdoor-20261027",
+      "sha": "7a293130d7948b5ab0d9715c2e904042acbf794c"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/atlas-p9-bout-en-bout-20261027",
+      "sha": "46063160cc0f7c47b788d7c01921cd41164efd87"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/atlas-p9-choix-20261027",
+      "sha": "6aab3d4362b608445e23df1d504fd13fecf92b7b"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/atlas-p9-effort-20261027",
+      "sha": "680fceef9c0d4738bd481ea93143125c0461df35"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/atlas-p9-longue-trace-20261027",
+      "sha": "4e69dc489a2450284bd81a652e1a76b41f2c298e"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/atlas-p9-produit-20261027",
+      "sha": "8cf6f7070ba972da09eeb1cc257e69c4a34c775e"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/atlas-p9-provenance-20261027",
+      "sha": "818afd184b1f10fa95d1af81c688c8476d538ebb"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/atlas-p9-terrain-20261027",
+      "sha": "7e2f8c8fbc5ebd260dd2314ffb203271f3c7c755"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/carte-moteur-20261025",
+      "sha": "b5ed95d8d9a05a67408e579964505fe36ba718a1"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/diag-codex-pr106-82461af4-planning-state",
+      "sha": "63d91d3320461c0d34b9bd340028a5ef417dc6fc"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/diag-codex-pr106-85aca20f-substring",
+      "sha": "c4916961baba10f66731d066de0d6261b8cf33d4"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/diag-codex-pr107-8eab4968-gk10703",
+      "sha": "16ba79f59ba9f3da1e7de357c3c089e8ed39611e"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/fix-codex-pr106-82461af4-planning",
+      "sha": "9f43bf42c1a8feaa30fcc9ee997fec22ed09709e"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/fix-codex-pr107-8eab4968-pullup",
+      "sha": "614da4bd83ee3f585572ab5fb8cce1cfedfb7250"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/fix-codex-pr112-64ea8d08-progression",
+      "sha": "24f471a683729f266200845ad124c74df8d835f1"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/fix-codex-pr112-64ea8d08-tests",
+      "sha": "6932b26a7d5ac4b1fb8892687e1447f30178b043"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/offline-regional-maps-20261023",
+      "sha": "64e7ec3c4c3a6c4b1e2836395944096fc258ede4"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/outdoor-android-2027",
+      "sha": "7552d2ec61b8ba851105f6d80755614846ae4bc5"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/outdoor-reception-pr23-25-26",
+      "sha": "0c9f3170a61dabf28e32acd0b4ee11b92f274cda"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/outdoor-terrain-p0-20261024",
+      "sha": "4e9ee4c65949398d7cab8e363baa13fa1129dc33"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr105-d3e3ef11",
+      "sha": "9822f432bcb51a5da09ab8d36a7bffb91750c134"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr105-f10768ff",
+      "sha": "56d88a26635aee095e290d38a6fb5172971815ea"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr105-f10768ff-convergence-cd425a95",
+      "sha": "5a83923a72f556fa021221ed1de25b8b18d7a73a"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr105-f10768ff-diagnostic",
+      "sha": "679d313f75aec5d398ad39446f8255d5422dc2e2"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr106-82461af4",
+      "sha": "31c27653da56b80f292b2a057e68be5d89887924"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr106-85aca20f",
+      "sha": "399d99ab1de0fd9c74b41d260208a69a50cc6a4c"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr106-b8855496",
+      "sha": "b7e84c9f437e1b13681c2fef25db056cb164a10f"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr106-cc56fc68",
+      "sha": "fb7bc8f80fb23c33651afad77dbfede11badb276"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr107-47dc6e61",
+      "sha": "405763f5fc824d97f5219ba4aee4362c198953e3"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr107-47dc6e61-diagnostic-empreinte",
+      "sha": "b109c5c8044204074266c4fd6c36eb0cf269095f"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr107-5675596b",
+      "sha": "dcd1815a3de153ba6f9e8ad7d9850d1cc360cf9b"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr107-8eab4968",
+      "sha": "e5e207edeabe5e3481e6d6ae961748ab86ed1387"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr112-57461b2c",
+      "sha": "d048e2ae9c98aa978756cfef9b56fb9df64538d2"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr112-64ea8d08",
+      "sha": "e71f1c6b98c46d7e49a219ca19857b3a299abd97"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr99-20261018",
+      "sha": "52cde1e6c45dfedf55d4383a2f766a75a3275f9e"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/qualif-codex-pr99-22b3f3ab",
+      "sha": "ec3874e8ca1f0604510d9bf2ae1d41c6ee25a203"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/regional-map-android-20261023",
+      "sha": "b411cd175efbbb7fec222492dd3d2d056d79a0f0"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/search-navigation-20261023",
+      "sha": "0492ff8f6ebb48b5ec2b6d188e3df4d0dab07f78"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/ui-2027-outdoor",
+      "sha": "49b50bb7a7258ff9f72186c6b06199694d116bf3"
+    },
+    {
+      "ref": "refs/remotes/origin/grok/ui-2027-outdoor-cursor",
+      "sha": "5720ba9bb1d18e797b0c277a9ee7f1fec4cc4244"
+    },
+    {
+      "ref": "refs/remotes/origin/grok1/measured-outdoor-trace-20261019",
+      "sha": "d39430b734a3a3f92f8eeca42c00b92168e95116"
+    },
+    {
+      "ref": "refs/remotes/origin/grok1/mountain-route-20261019",
+      "sha": "39babc1021d86324fe36d4c8f63b440ecf25ebd9"
+    },
+    {
+      "ref": "refs/remotes/origin/grok1/outdoor-notification-20261019",
+      "sha": "64de7b1833dcfa1c403f711ebaf53c2289578bd4"
+    },
+    {
+      "ref": "refs/remotes/origin/grok1/position-fidelity-20261019",
+      "sha": "ee6badec1564503ad2dfdcf548e19f44bea5acfb"
+    },
+    {
+      "ref": "refs/remotes/origin/grok1/recorded-gpx-export-20261019",
+      "sha": "c3a245261f7af460a54f21d942cd8b146f5482cf"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/android-integration-pilot-2027",
+      "sha": "198a8e72c04aa8435fb106e0d55f45552ca96356"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/backup-restore-reliability-199",
+      "sha": "67224b923c3e3e201b5ca3788a56418936c993a4"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/biblio-guides-pedago-20261028",
+      "sha": "623edb367f540f5af24eca850d2b3815d2d8cf0d"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/chemin-c1-c0-semantic-convergence-20261029",
+      "sha": "02a564a877c1bf650bccaf195a3b42562f21d14b"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/chemin-c1-corpus-20261028",
+      "sha": "e917de9b16e2d56d6c8bacb8cc1b5991f5c06984"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/chemin-c5-archetypes-20261028",
+      "sha": "f15076f22c700d32da5782c390b7e544d49e4bab"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/chemin-c5-archetypes-corrections-20261029",
+      "sha": "e2c318a620a2d53f94dda195d1e9818cfa9a996f"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/chemin-c5-preuves-20261029",
+      "sha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/chemin-c5-protocoles-20261029",
+      "sha": "2bfdcee8a0522ccd9ccb3bf8516f326178372eaa"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/chemin-c5-recherches-20261028",
+      "sha": "858c50b799e23fa30b7050e6c123ef83965a5b28"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/croquis-20261025",
+      "sha": "6057f7230a1c61ef1b508a6d90691af83867877b"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/croquis-none-15-20261025",
+      "sha": "40a5626741d603434a286a01e3fb11decb956d91"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/l-cl-48-visual-guides-missing",
+      "sha": "b9771a1becdb1991d57513029cc38077c5db8aaf"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/l-cl-49-active-guides-reliability",
+      "sha": "393f5b20c986a292d7fc5a47466a77efe6eb48b0"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl37-guides-motions-20261025",
+      "sha": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl38-moteur-integre-20261026",
+      "sha": "d6ef82ac70c7bf0e06d92108290a7ef4a035eaf9"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl38-postures-face-20261025",
+      "sha": "553b2c37f7e3d964bcd9c6d2c10fba5dafa5bcf2"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl40-quatre-corrections-20261026",
+      "sha": "aa51ea8e204950f43b743843e9e077960ad63392"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl41-machines-guides-20261027",
+      "sha": "c04e908ce8b96e7e21a6fd8c3888c7b4dd1499a0"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl42-quatre-guides-20261027",
+      "sha": "2d1fe01a34fe41d55dd6c5df8788b75d64c65b71"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl43-biomecanique-3d-20261027",
+      "sha": "61e9d4e4b945a6f6ec4a3b284d6bc5e5fd33b84f"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl44-dynamiques-complexes-20261027",
+      "sha": "a0681ccdcba48e9e64ba7543c87827cd5bb5ce38"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl45-sled-fideles-20261027",
+      "sha": "f9532df4611afbc7fca1e24284a4ece8e6cdb352"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl46-finition-reception-20261027",
+      "sha": "77c807ebc93892436630da0e12f5ca1b607220ab"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/lcl47-guides-integrables-20261027",
+      "sha": "98d6530d8eabad2ed638a73a1f6509d42195bf4e"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/outdoor-n5-n6-n9-2027",
+      "sha": "770bc03b1a3a936e3271c2e7b5ab6171d984361f"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p0-cerveau-local-2027",
+      "sha": "956dc1752ad1bb128141ff1bed50b8d5c5345beb"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p6-simulateur-trajectoires-2027",
+      "sha": "a84cc90ad56a406cb4e8da8d51aa8b442debed37"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p6-v2-fil-du-temps-2027",
+      "sha": "012605f18ed1aa6cb362c187d7fc714f9d511928"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p6-v3-trajectoires-longues-2027",
+      "sha": "479bc5042b79637159bddc50868237cf91234e27"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p8-finalisation-intelligence-2027",
+      "sha": "90840a73288be66e479edff9393eaa912ac2b6a6"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p8a-modele-de-soi-2027",
+      "sha": "25f38a8afda69eef29ae86511e02f032d11901d8"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p8b-modele-de-soi-2027",
+      "sha": "fcf8003a0efd86a8792fb25013beb5062674fb05"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p8c-memoire-fiable-2027",
+      "sha": "5d09d5fe8c838c70c98d30e494b806b9a7d80ae6"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p8d-intelligence-exploitable-2027",
+      "sha": "d5fb952aa19da17fbc1d179e96da3fa236060732"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/p8e-revue-dimanche-2027",
+      "sha": "a73436d50a3015db41226683ae40fd27dfd034bf"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/receive-231-on-209-backup-restore",
+      "sha": "b84738e372ca1f64a667f64a17612f98c031dd11"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot/tgu-kettlebell-20261027",
+      "sha": "1dae2aa35a3ef796ee20a66e8c2d06f5c6cebf52"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot2/android-port-sportplanner-29-31-33",
+      "sha": "0e74edc70e6fc5215122efa921f520ec0e3ae97c"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot3/free-run-goals-ui",
+      "sha": "f43107c08aa05a62fd381c8a5f8f7dae62cc3e05"
+    },
+    {
+      "ref": "refs/remotes/origin/grokbot3/sport-canonical-port",
+      "sha": "f74c57624b0dff13816985e65a51851cdcc2a7a8"
+    },
+    {
+      "ref": "refs/remotes/origin/grokmistral1/swim-freestyle-anatomy-20261019",
+      "sha": "4fd8b1c02f4af98c139fc242263b897f916be006"
+    },
+    {
+      "ref": "refs/remotes/origin/grokmistral1/typed-bridge-proofs-20261019",
+      "sha": "488ea1e183e8c6d4e2d986a2f26b02f3c245fab2"
+    },
+    {
+      "ref": "refs/remotes/origin/grokmistral1/typed-experience-bridge-20261019",
+      "sha": "7b7f4ba71a46f69b58daa25efbeda62d18d4c840"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle10-verdicts",
+      "sha": "4ba4d9aa2209894e2bacca68009d4387047f6495"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle11-verdicts",
+      "sha": "2d83ad638e847d58114382b3f01b9e79927c9400"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle12-verdicts",
+      "sha": "be08555ecc6c97c951f55079076c411e87a43823"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle13-verdicts",
+      "sha": "a180bd648c101949cf7e445ea8815bb5b3493d6b"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle14-verdicts",
+      "sha": "d9dd83d1ac043d7ec40e3de45cf93b6233e2b1d9"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle15-verdicts",
+      "sha": "54769444ab8f4257a878b820b173b96a5ff19f32"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle16-verdicts",
+      "sha": "0774103c2e9c4e08519e791a717e952bed048172"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle17-verdicts",
+      "sha": "fc279f8c936ec78241a1bffe013cff36b92e10c9"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle18-verdicts",
+      "sha": "1b9be5849776cbdae0540d652515b67246f55406"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle19-verdicts",
+      "sha": "42ac007e77758a97e7e8ccd46a759719a271deb7"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle20-verdicts",
+      "sha": "639a5ebd99563808447bfc778cd3c48edd856032"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle6-verdicts",
+      "sha": "174b6d291bc6bfc23974f5f7373d7091a864fbf3"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle8-verdicts",
+      "sha": "bbb15861118ffec49a9a822de248f8a15507e0d6"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-cycle9-verdicts",
+      "sha": "fbe9f8e303a2ba5c33c6a7a8bae5b3e7f38879e2"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/audit-verdicts-20261013",
+      "sha": "db565d412c255bf9854b31a2ecd150a090d79789"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-inventaire-20261012",
+      "sha": "57f3c01bba1af8da50e94fa2124d4e20a5f519e9"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-09",
+      "sha": "11c05b282bb7b70c7b22e78a5d536f6f5ebdc0cb"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-10",
+      "sha": "6bf99c9ef2305213a6fd5bba632cd4fd8b14e9ca"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-11",
+      "sha": "5079a25cf1912383c2df57b4a1d56460ec6a1d2c"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-12",
+      "sha": "8fb586a0a91744267c06750adc62748832c0740e"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-13",
+      "sha": "7efcf9728ba092d01253356ffdf3b643848fc604"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-14",
+      "sha": "5237f4e5311e74249ea85bb8f741df29868e7b8f"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-15",
+      "sha": "926588188b00ffa3d31d390a44ab10e2f148f80e"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-16",
+      "sha": "14c924ebbab8db55b81f6b29e3ad6d225eb9360c"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-17",
+      "sha": "b207d3daf8613abfef6d5e2914b1f56c45750fae"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-18",
+      "sha": "60075b5d46b99b0f4f45e89f9d9f1f51abdbf73e"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-19",
+      "sha": "6bc9a8f5070aeb0c59e6187e76d6ff9f0e6df723"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-20",
+      "sha": "b13a93b94c6e5c6414a9c58823cb489662df4b77"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-21",
+      "sha": "4f4af23decc6ea9bfc36d84273fdb25a9368f590"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-22",
+      "sha": "6e9a81a03e627a0f6403494091c9c4ad5765ac7b"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-23",
+      "sha": "3556c89d3478cf34bd3d17f26045a9a0a86bd167"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-24",
+      "sha": "f4ca2203ecdfe6af6dc8f0cfd173db198df9e704"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-l-cl-25",
+      "sha": "25819787939f99ee454e76f6df65e5625b2a3154"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/claude-revue-r10-r12",
+      "sha": "bc724f819f1a829dcf1299394f5718cd0564ce06"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/experience-2027",
+      "sha": "4e3eed1cb3259cd6f820ba199a02054f48b40900"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-antimeridien-20261012",
+      "sha": "6f7b91e4595d48862e958b7e49a657aea6836038"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-duree-20261017",
+      "sha": "c23d1d8a766928299cf5972781a27a391919f4af"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-g46-preuves-20261012",
+      "sha": "d4b4aafbc608b77af3c4fe046e868ea2a6c7a919"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-geo-s-01",
+      "sha": "8fa11be9563474d9384820f904795d2fea854f66"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-importance6-20261012",
+      "sha": "8c79cb88c6ec595ddcb133af2ea16e1ecdae055a"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-inventaire-20261012",
+      "sha": "10c46d537e32d3182c8dc13a45a36a444ee6fce4"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-localisation-20261012",
+      "sha": "c189f2b2b444ecff0b3de9c2babfe8da72b78a76"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-non-livre",
+      "sha": "84bd0f0b94f46d9de7a6953c2035f13852140c13"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-recherche-20261012",
+      "sha": "fe1c6c578ca558cd9c6785d67315f7a4f62aaf4b"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-rv13",
+      "sha": "a36b1eafdb36d14215ab410738aa3822bb1f88e3"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/grok-suivi-20261012",
+      "sha": "d20a7decf96969c3bfeefc33319ab0476d9aaba2"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/mistral-lab-l06",
+      "sha": "2d5f41c4b2c07825e1577eb5d0294de0756286c0"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/mistral-lab-l07",
+      "sha": "67fc3f574f97c3fa5f9d7840b3a3ad9cbb120fef"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/mistral-lab-l08-l09",
+      "sha": "18bfdb2e401b003d577aa1e223b31446e60c6180"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/mistral-lab-livraisons",
+      "sha": "842653a28459408d30bb16a66390d0145a4c290e"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/mistral-lab-ma08",
+      "sha": "5a456f8361b9d21ab2f85da150e5228f567ddcee"
+    },
+    {
+      "ref": "refs/remotes/origin/handoff/mistral-lab-secu06",
+      "sha": "56f06358fe0a15fa0bb638f0cca6a72030edbafa"
+    },
+    {
+      "ref": "refs/remotes/origin/integration/experience-2027",
+      "sha": "b940c1b9286a8ce3b9667a289b9efb0685ab4c86"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/beta-0.30-gate",
+      "sha": "f8ea82512eec35fec7e3da06a3fcb146c91ab267"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/beta-0.30-gate2",
+      "sha": "15f56bcc1f1ebaca7939e268a83c7b0d383eedd7"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/beta-0.30-gate3",
+      "sha": "e1d6896c3297277be3ad05dee2babda9b015a6c7"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/beta-0.30-gate4",
+      "sha": "b1bdf9faeb89fc7a886f6f6a738547bf270352ea"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/coach-cycle-validation-fix",
+      "sha": "41468ea74a51675768fb8ffad948210b893098a9"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/coach-multi-objectifs-periodisation",
+      "sha": "b25fcf05e2653f6ce35e1c887707b5cb01b107ff"
+    },
+    {
+      "ref": "refs/remotes/origin/lot/run52-physical-feedback-gate",
+      "sha": "f39fe9816adc3c9f684603ed2b0433a818129420"
+    },
+    {
+      "ref": "refs/remotes/origin/main",
+      "sha": "6ee2667334388ebfe9e76425cd7f994ee133f715"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-batterie-attente-carte",
+      "sha": "1baacb50f62140d1857e3e08ec12ce6fe35c691a"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-batterie-erreur-nom-non-fusionnee",
+      "sha": "a2d7b59c0436cbe79a06e0d4369596f947aaa7b6"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-batterie-erreur-nom-visible",
+      "sha": "ccb76248952fb52ac08b5434177ea1ac533fa81b"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-batterie-lien-sans-tombe",
+      "sha": "3b55725e97d8dcf94169582ac8d2e81ac3e74e7e"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-compilation-6309bdf7",
+      "sha": "5d2e6b94bd674e4ad77b896b527d9a37589eb831"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-empreinte-escalade-2a9cf7a8",
+      "sha": "f47796b6c0ff23b90800954042ca7b2287cd45e8"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-long-gpx-troncon-court",
+      "sha": "5ab53fbe8e38ed242f650f4fbc1d1cfae735f667"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-outdoor-notif-attente",
+      "sha": "bd2a69c51d60537b0313fe75abcf418133ffc117"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-planning-undo-cle-fuseau",
+      "sha": "867b1e10be2fe3de991b435952a95007544c5671"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/fix-tests-perimes-20261019",
+      "sha": "a3f6690700556fd3b59c853aca9b01ee0447b0bb"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/qualif-3a9860ad",
+      "sha": "686c9d9a4c293c6cabf2c1209e3a32ede4052403"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/qualif-budgets-3ce4791d",
+      "sha": "266469bc145766929fa2ff97a88b0d4a9b4d683a"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/qualif-croisee-20261019",
+      "sha": "8bcaf24fa839eafbb80902b316f79b6da9f4fa70"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/qualif-da826ee6",
+      "sha": "c45737363fc9d90c38d7dd6b0eae7ab605ec0d38"
+    },
+    {
+      "ref": "refs/remotes/origin/oki1/qualification-beta-20261019",
+      "sha": "2d012531aab057a517c25d86bcadb22c61cc85c2"
+    },
+    {
+      "ref": "refs/remotes/origin/paulhug-probable-memory",
+      "sha": "ca9995f213b15dc08044f21da713a66105b7d65d"
+    },
+    {
+      "ref": "refs/remotes/origin/paulhug-refactored-broccoli",
+      "sha": "5437a7030842714591a006452ca46c408ef7c45a"
+    },
+    {
+      "ref": "refs/remotes/origin/paulhug-stunning-eureka",
+      "sha": "b6378821c38a7fd97c49d499293a3472a4711a67"
+    },
+    {
+      "ref": "refs/remotes/origin/planning1/coach-planner-coherence-20261019",
+      "sha": "94f68897f385e5f9846bc1db0a780a41554f99f5"
+    },
+    {
+      "ref": "refs/remotes/origin/planning1/goal-attribution-20261019",
+      "sha": "27febf1faba5454888b9d0b338831c7635e6bc4e"
+    },
+    {
+      "ref": "refs/remotes/origin/planning1/weekly-budgets-host-20261019",
+      "sha": "d22c283a104a4799ccd3563b0298bf189bec04c3"
+    },
+    {
+      "ref": "refs/remotes/origin/vibe/android-convergence-pilot-2027",
+      "sha": "7a9dad84f7cea405292a1656284f17823e6d2218"
+    },
+    {
+      "ref": "refs/remotes/origin/work/convergence-preview-20261017",
+      "sha": "7880572d5ee62d88dc7c6a0e5de60ad6a7c7b17d"
+    },
+    {
+      "ref": "refs/remotes/origin/work/fix-samsung-lint-indentation-20261013",
+      "sha": "e6a0d5954985bf57945e81b3eb02022e9ec85c00"
+    },
+    {
+      "ref": "refs/remotes/origin/work/functional-qualification-20261017",
+      "sha": "588948631c7e9b530903dfabce0227f88d920150"
+    },
+    {
+      "ref": "refs/remotes/origin/work/preview048-compose-owner-thread-20261017",
+      "sha": "2bb4a061bf978bc3c4147fb4af988677cd7ba2b1"
+    },
+    {
+      "ref": "refs/remotes/origin/work/preview048-native-owner-barrier-20261017",
+      "sha": "37fa01361cc6aa6bbc5c1e418dceca735d6132d4"
+    },
+    {
+      "ref": "refs/remotes/origin/work/qualification-sport-lab43-20261014",
+      "sha": "4183eae839620459b9bc09ad509ab0ccaa1a16e4"
+    },
+    {
+      "ref": "refs/remotes/origin/work/samsung-diagnostic-sweep-20261013",
+      "sha": "8e5b7ea10c7013c22de1b306f46d815b0005aef6"
+    },
+    {
+      "ref": "refs/remotes/origin/work/samsung-diagnostic-sweep-candidate-20261013",
+      "sha": "cde48cade618bd83a97ebff5469e718daaf4f3ea"
+    },
+    {
+      "ref": "refs/remotes/origin/work/samsung-preview-prevalidation-20261013",
+      "sha": "27f2f75987b0a314828776c4ca8e33012d1c99b0"
+    },
+    {
+      "ref": "refs/remotes/origin/work/sport-lab46-integration-20261017",
+      "sha": "917d44a376060361adb01f34a6813e85342ee49b"
+    },
+    {
+      "ref": "refs/remotes/origin/work/substantial-convergence-20261017",
+      "sha": "f7602b1ae0a0705beafe95e2b8e7e75894ad93c7"
+    },
+    {
+      "ref": "refs/tags/checkpoint-git-2026-09-18",
+      "sha": "86c0c6d5cc1eea39c147ef27306444f75d377efd"
+    },
+    {
+      "ref": "refs/tags/checkpoint-github-2026-09-18",
+      "sha": "f839194ec9b28a56f78fbbead951181b742cbb96"
+    },
+    {
+      "ref": "refs/tags/checkpoint-v0.29.1-code39",
+      "sha": "df0325658c96bc7ad2bbbe140fb2920630169550"
+    },
+    {
+      "ref": "refs/tags/import-git-2026-09-18",
+      "sha": "e7fb48791a05bb591e8774a6879ea1efba8df002"
+    },
+    {
+      "ref": "refs/tags/v0.28.0-beta",
+      "sha": "6fafc20cd967659e2ded2ded92ed60247aaf0bd7"
+    },
+    {
+      "ref": "refs/tags/v0.29.0-beta",
+      "sha": "13eef47cc710fe5c88a737d04214ba80a6ff712e"
+    },
+    {
+      "ref": "refs/tags/v0.30.0-beta",
+      "sha": "7506e594d7f27fdba5637b8cc2c7021d1fc2b6b9"
+    },
+    {
+      "ref": "refs/tags/v0.31.0-beta",
+      "sha": "eac0c6a66e3a52cb638b9255065208be51e7eefd"
+    },
+    {
+      "ref": "refs/tags/v0.32.0-beta",
+      "sha": "22a3353a27cb9c0f21ea20a8f490351e3c7e4f5f"
+    },
+    {
+      "ref": "refs/tags/v0.33.0-beta",
+      "sha": "fb00746a8665eea88ad22e9826d070defad68128"
+    },
+    {
+      "ref": "refs/tags/v0.34.0-beta",
+      "sha": "16560b56d223c8695751bf51259c22fbae268773"
+    },
+    {
+      "ref": "refs/tags/v0.35.0-beta",
+      "sha": "14c7da6fc038bebbc2e45e19a4e8949b4c644c22"
+    },
+    {
+      "ref": "refs/tags/v0.36.0-beta",
+      "sha": "ad93875b1e42a9127d0397128a7725ce8cedbcbb"
+    },
+    {
+      "ref": "refs/tags/v0.37.0-beta",
+      "sha": "424e191cbf45114b5a09f6ea5863e148dfd4b765"
+    },
+    {
+      "ref": "refs/tags/v0.38.0-beta",
+      "sha": "792c6adbce859b7cfba2cffd55717ba672d79f4d"
+    },
+    {
+      "ref": "refs/tags/v0.39.0-beta",
+      "sha": "dbac9bff137dbf4e73ddbf0145a61f569c426b28"
+    },
+    {
+      "ref": "refs/tags/v0.40.0-beta",
+      "sha": "dc30f0b679acf1b7a686b7afb6f9da246baa35f1"
+    },
+    {
+      "ref": "refs/tags/v0.41.0-beta",
+      "sha": "e4769ec65086afe6efc9563ee00c338e9b5beb73"
+    },
+    {
+      "ref": "refs/tags/v0.42.0-beta",
+      "sha": "ec0ef2994d27a6bed1fb88ae619a27ac798aae41"
+    },
+    {
+      "ref": "refs/tags/v0.43.0-beta",
+      "sha": "3a3b7384c037ac2ccb8e20d8afe34d92e327bedb"
+    }
+  ]
+}

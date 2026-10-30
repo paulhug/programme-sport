@@ -1,0 +1,213 @@
+{
+  "source_sha": "14e07073d58ecd32557bede419a39bc1075a3d9c",
+  "phases": [
+    {
+      "module": "engine-core",
+      "tests": 26,
+      "suites": [
+        {
+          "name": "com.programmesport.SportPlannerCivilTimePolicyTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "nonexistent class is unresolved with no candidate and no invented start",
+            "cancelled ambiguous class is reported but occupies nothing",
+            "ambiguous class is listed unresolved with both real candidates and blocks its uncertainty",
+            "move toward a nonexistent hour is unresolved and keeps the exact origin",
+            "move from an ambiguous origin to an exact hour exposes the exact target only",
+            "civil instant resolves exact ambiguous and nonexistent hours without choosing",
+            "free slot startAt is the real instant of the displayed hour and feeds the proposal",
+            "every placed time equals its declared local hour across both transitions"
+          ],
+          "junit_sha256": "ccf862fb929ccb9c59befcb01e2d7cfabf9ee373a309afe9a47f36333c6fbe05"
+        },
+        {
+          "name": "com.programmesport.SportPlannerHorizonPastSlotsTest",
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "duplicate moved exceptions for one origin produce a single occurrence",
+            "moved-in occurrence conflicting with another class is reported never hidden",
+            "moved-in target earlier today stays in the agenda even before now",
+            "no free slot starting before now is proposed while past classes stay in the agenda",
+            "moved-in occurrence of a New York club respects its zone and the US transition",
+            "horizon edge - target inside is shown, target just outside is not",
+            "occurrence moved from the previous week into the horizon is shown with its past origin",
+            "exact move target of an ambiguous origin occupies its slot",
+            "occurrence of the following week moved into the 14-day horizon appears at its moved date with its origin",
+            "moved-in toward an ambiguous hour stays unresolved with its exact origin and no invented time",
+            "moved-in occurrence onto the autumn transition day is at the declared hour",
+            "past filter on a transition day uses real instants",
+            "suspended engagement or origin beyond validity never brings a moved-in occurrence",
+            "day change - late evening has no future slot so the proposal moves to the next day"
+          ],
+          "junit_sha256": "fd1036d256e1244aaa8dfbf7bbb6a3b9291bf2e179733cf8887c0e740e7bda29"
+        },
+        {
+          "name": "com.programmesport.SportPlannerP5CommitmentsTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "holidaysCancelledAndMovedOccurrencesKeepTheirDeclaredIdentity",
+            "aMoveFromBeforeTheWindowIsStillKnownAndBoundIsEnforced",
+            "nonexistentAndAmbiguousCivilTimesStayUnresolved",
+            "aYearOfWeeklyCommitmentsIsReadOnlyFiniteAndNeverCallsTheCoach"
+          ],
+          "junit_sha256": "ea327bb56d599b7b3853588491c858391860702c1797cdc3ff3dc3a1705180be"
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "tests": 9,
+      "suites": [
+        {
+          "name": "com.programmesport.experience.timeline.LifeTimelineTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "severalYearsOfHistoryAggregateByLaneWithoutEverCountingAnUnknownDuration",
+            "movedBeyondTheShortHorizonIsNeverCountedOnItsOriginalDay",
+            "extendedCommitmentsDoNotExtendCoachProposalsOrFillUnknownPeriods",
+            "beyondThePlanningHorizonOnlyDeadlinesRemainInTheFog",
+            "testsPainsAndTheLiveSessionAreMarkersNotVolume",
+            "fiveYearJournalKeepsAllTwoThousandFactsAtEveryScale",
+            "eachFactKeepsItsProvenanceAndItsCaveat",
+            "anEmptyJournalStillDrawsTodayAndThePlannedFutureWithAnHonestHeadline",
+            "lensFiguresSayWhatIsKnownAndNameWhatIsNot"
+          ],
+          "junit_sha256": "3a1671e3acfb6d88f807dc90d0615c901d7c85ee0d1260d096b36fb4cff77517"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "tests": 30,
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.HealthDenseConvergenceBenchmarkTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "denseInitialReopenPeriodAndInvalidationKeepEveryOriginalPoint"
+          ],
+          "junit_sha256": "b206ffb44f4cf6bf796f52ae62019ed8e4ad9285d4703f070b15f61b53e6bf31"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "repeatedFineWindowsKeepExactRecordsAndReducePageReadsWithoutAnIndexMigration",
+            "twoPageLimitEvictsOldestAndChangedManifestCannotUseCachedContent",
+            "sessionCannotLeakAcrossStoresRevisionsClearOrClose"
+          ],
+          "junit_sha256": "c8783bcc81275aeeceac425e131bd5fb65199603221349ce64b4ef1a84a7b65f"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+            "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen"
+          ],
+          "junit_sha256": "add74ee2a82f6d5e32c653e4154ea5b9bae187b902bfa4c0102889ee7374ba66"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthProjectionReliabilityTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "aLateCorrectionRefusesTheWholeReadAndNextReadUsesTheCorrection",
+            "twoSourcesDstUnknownDaysAndOriginalPrecisionSurviveColdAndWarmProjection",
+            "closureDuringAReadCannotReturnSuccessAndReopenKeepsOriginals",
+            "cancellationNeverPublishesAPartialResultOrPoisonsTheNextRead",
+            "aConcurrentImportRefusesMixedProjectionAndReopenUsesAllCommittedPoints"
+          ],
+          "junit_sha256": "8e04d61ffc14f4f6a477e47db421936cd0bbaf6311cc8c6fb67154d2ef5a725a"
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthRestoreCleanupTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "cancellationStaysPrimaryWhenCleanupAlsoFails",
+            "cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess"
+          ],
+          "junit_sha256": "f054af7a4ace9b7c9b82ad6c4b37a636946cd587bc7fee50cbe8f0dc63507c06"
+        },
+        {
+          "name": "com.programmesport.adaptive.LifeThreadJourneyTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "dark",
+            "anEmptyJournalStartsTheThreadToday",
+            "threeYearsOfFactsAreTraversedAndEachOpensAtItsSource",
+            "large",
+            "largeEmpty"
+          ],
+          "junit_sha256": "e6c4121e47428fbdd06c0f47a674e89280606e9963f8d56a5f5a1cc99dacad7a"
+        },
+        {
+          "name": "com.programmesport.adaptive.TimelineHealthBandTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "emptyWindowNeverInventsDailyZeros",
+            "boundedDailyReadKeepsSourcesHolesIntervalsAndCanonicalRevisions",
+            "deniedReadNeverOpensArchiveQueries",
+            "passiveReaderDoesNotCreateAnArchiveOrKey"
+          ],
+          "junit_sha256": "c830a67e193595fb918eebb27137181c5468d2e5b45682c8cb6deebc2f7d9901"
+        },
+        {
+          "name": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "cases": [
+            "committedDeletionInvalidatesAndDeniedWindowDoesNoSql",
+            "duplicateIntervalsStayUnverifiedAcrossTheEncryptedProjectionCache",
+            "selectedWindowReadsHrvRestingAndSleepWithoutInventingMissingMetrics",
+            "dailyRestingReferenceKeepsTheLatestDeclaredValueInsteadOfInventingAMean",
+            "anIntervalStartingBeforeTheWindowKeepsItsSourceButNeverInventsDailyTotals",
+            "fiveYearsTwoSourcesKeepCivilDaysZeroHolesAndWarmReopen",
+            "structuredHrvReferencesAreDiscoveredWithoutAssumingTheRecordType",
+            "sourceExclusionInvalidatesTheWarmProofAndRejectedWritesDoNotNotify"
+          ],
+          "junit_sha256": "ff83b75827984145f1d9527c941cb78a26dbe33eb181407e1756fc7471381678"
+        }
+      ]
+    }
+  ],
+  "tests": 65,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "native": "Separate actual instrumentation receipt; no physical Galaxy"
+}

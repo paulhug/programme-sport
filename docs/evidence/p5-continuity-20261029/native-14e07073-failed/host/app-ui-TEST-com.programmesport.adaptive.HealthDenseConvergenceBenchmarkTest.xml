@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthDenseConvergenceBenchmarkTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-30T00:09:55.864Z" hostname="runnervm48cm3" time="24.386">
+  <properties/>
+  <testcase name="denseInitialReopenPeriodAndInvalidationKeepEveryOriginalPoint" classname="com.programmesport.adaptive.HealthDenseConvergenceBenchmarkTest" time="19.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
