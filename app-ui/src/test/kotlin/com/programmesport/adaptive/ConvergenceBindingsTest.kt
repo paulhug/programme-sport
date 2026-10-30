@@ -21,10 +21,12 @@ class ConvergenceBindingsTest {
             val now=1793610000000L
             val hypotheses=listOf(UnchangedHypothesis(),FewerConditionalProposalsHypothesis("less","Une de moins",1))
             val before=repo.current()
-            val direct=TrajectorySimulator.simulate(pack,SimulationRequest(UserTrajectoryFacts(snapshot.input,snapshot.tests,snapshot.engagements),hypotheses,now,14))
+            // L'adaptateur resout le fuseau de l'ecran ; le moteur est relu avec ces memes faits.
+            val facts=TrajectoryBinding.facts(snapshot)
+            val direct=TrajectorySimulator.simulate(pack,SimulationRequest(facts,hypotheses,now,14))
             val bound=TrajectoryBinding.simulate(pack,snapshot,now,hypotheses)
             assertEquals(direct,bound);assertEquals(before,repo.current())
-            val futures=com.programmesport.experience.timeline.SimulationFutureAdapter.read(bound,UserTrajectoryFacts(snapshot.input,snapshot.tests,snapshot.engagements))
+            val futures=com.programmesport.experience.timeline.SimulationFutureAdapter.read(bound,facts)
             assertEquals(listOf(bound.baseline.hypothesisId)+bound.arms.map {it.hypothesisId},futures.map {it.id})
             futures.zip(listOf(bound.baseline)+bound.arms).forEach { (future,arm) ->
                 assertEquals(arm.conditionalPairs(),future.conditional)

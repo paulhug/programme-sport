@@ -1,0 +1,8 @@
+{
+  "production": "Selected #248 delta on #246, before the closed pending-with-results fix; patch reconstitutes exact production file from candidate",
+  "training_report_sha256": "a058f201b3c172327f72bd27d9a389fcd72d796a662880e857c181544e3399dd",
+  "test_file_sha256": "0d272ebf862bc83a08bad04442e709f7fe9a2b8abc861d599551dca2ff5dcabc",
+  "case": "aPerformedSetThenDeferredExerciseRemainsPartialAfterStopping",
+  "expected": "PARTIAL",
+  "observed": "DEFERRED"
+}

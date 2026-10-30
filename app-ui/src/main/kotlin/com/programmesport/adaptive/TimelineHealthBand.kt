@@ -93,11 +93,15 @@ internal fun rememberTimelineHealthOrigin(allowed:Boolean,zone:ZoneId):LocalDate
     return origin.takeIf { allowed }
 }
 
+/** Daily engines use the civil day only; archive generations and access still invalidate immediately. */
+internal fun timelineHealthBandKey(allowed: Boolean, from: LocalDate, through: LocalDate, zone: ZoneId, revision: Any?, now: Instant): List<Any?> =
+    listOf(allowed, from, through, zone.id, revision, now.atZone(zone).toLocalDate())
+
 @Composable
 internal fun TimelineHealthBand(allowed:Boolean,through:LocalDate,zone:ZoneId,revision:Any?,now:Instant,from:LocalDate=through.minusDays(6)) {
     val context=LocalContext.current
     // No retained last-value cache: a changed consent/window immediately hides the preceding read.
-    val key=listOf(allowed,from,through,zone.id,revision,now.epochSecond / 60)
+    val key=timelineHealthBandKey(allowed,from,through,zone,revision,now)
     val read by produceState<Pair<List<Any?>,TimelineHealthRead>?>(null,key) {
         value=null
         if(allowed) try {

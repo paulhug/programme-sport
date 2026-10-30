@@ -1,0 +1,13 @@
+{
+  "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/9.4.0-15978811/aapt2-9.4.0-15978811-windows.jar",
+  "bytes": 2165877,
+  "sha256": "5fe3c8ee5c6b3f47efd1fced1d6418084037f54f13290816c5db717e6b5c92aa",
+  "sha512": "f6c36b7b46a11113ae318a6884ca87204d52cb23ffe63a6bc016d824820a902b504f59790989768564de7688e63b9195e5fa71a5b5fc28b8b17fba96cb1c0eb6",
+  "jar_entries": [
+    "META-INF/",
+    "META-INF/MANIFEST.MF",
+    "aapt2.exe",
+    "NOTICE"
+  ],
+  "executed_on_windows": false
+}

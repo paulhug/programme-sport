@@ -674,6 +674,189 @@ class NativeFunctionalConvergenceTest {
     }
 
     /** Reuse the previously qualified orb action; receive only the changed IME and decision boundaries. */
+    @Test fun originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val automation=instrumentation.uiAutomation
+        val originalInfo=automation.serviceInfo
+        automation.serviceInfo=android.accessibilityservice.AccessibilityServiceInfo().also {
+            it.eventTypes=originalInfo.eventTypes;it.feedbackType=originalInfo.feedbackType
+            it.flags=originalInfo.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
+        fun shell(value:String) {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(value)).use {it.readBytes()}
+        }
+        fun configuration(font:Float,landscape:Boolean) {
+            waitFor("waiting for origin-configuration") {
+                var ready=false
+                instrumentation.runOnMainSync {
+                    ready=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).filterIsInstance<MainActivity>()
+                        .any { !it.isChangingConfigurations && !it.isDestroyed && kotlin.math.abs(it.resources.configuration.fontScale-font)<.01f &&
+                            it.resources.configuration.orientation==if(landscape)android.content.res.Configuration.ORIENTATION_LANDSCAPE else android.content.res.Configuration.ORIENTATION_PORTRAIT }
+                }
+                ready
+            }
+        }
+        fun ime()=compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
+        fun waitOriginTitle() {
+            // AskContent merges its heading for accessibility; inspect its actual title child.
+            waitFor("waiting for origin-title") {
+                compose.onAllNodesWithTag("ask-title",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        fun enterCopilot() {
+            waitTag("ask-sheet")
+            val match=SemanticsMatcher("exercise Copilot entry") {
+                it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("ask-copilot-exercise-")==true
+            }
+            waitFor("waiting for origin-copilot-entry") {compose.onAllNodes(match).fetchSemanticsNodes().isNotEmpty()}
+            val entry=compose.onAllNodes(match).onFirst()
+            entry.performScrollTo().assertIsDisplayed().performClick()
+            waitTag("assistant-input");waitTag("assistant-selected-context")
+        }
+        fun accessibleReturn(node:android.view.accessibility.AccessibilityNodeInfo?):Boolean {
+            node?:return false
+            val label=node.contentDescription?.toString() ?: node.text?.toString().orEmpty()
+            if(label.startsWith("Revenir") && node.isVisibleToUser && node.isClickable)return true
+            return (0 until node.childCount).any {accessibleReturn(node.getChild(it))}
+        }
+        try {
+            waitTag("today-2027")
+            val vm=model();val exercise=vm.pack.exercises.single {it.id=="bench"}
+            tap("find-feature");field("Que cherchez-vous ?",exercise.fr)
+            tap("global-search-hit-exercise-${exercise.id}");waitTag("exercise-sheet")
+            tap("exercise-ask");waitOriginTitle()
+            val title=compose.onNodeWithTag("ask-title",useUnmergedTree=true).fetchSemanticsNode()
+                .config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text
+            enterCopilot();tap("assistant-send")
+            waitFor("waiting for origin-reply") {vm.assistantPending.value==null && runBlocking {vm.repo.conversation(vm.assistantConversation.value,20)}.isNotEmpty()}
+            val thread=vm.assistantConversation.value
+            val original=runBlocking {vm.repo.conversation(thread,20)}.single()
+            assertEquals("exercise",original.selectedContext?.kind);assertEquals(exercise.id,original.selectedContext?.id)
+            runBlocking {repeat(15) {i->
+                val turn=AssistantTurn("SYNTHETIC-native-origin-$i",thread,original.at+i+1,"SYNTHETIC question $i",
+                    "SYNTHETIC longue réponse conservée. ".repeat(120)+" FIN-ORIGIN-$i","fixture",selectedContext=original.selectedContext)
+                vm.repo.put("assistant_turn",turn.id,Codec.json.encodeToString(AssistantTurn.serializer(),turn),turn.at)
+            }}
+            compose.runOnIdle {vm.assistantTurns.value++}
+            val retained=runBlocking {vm.repo.conversation(thread,100)}
+            val sport=runBlocking {vm.repo.sportSnapshot(vm.pack)}.input
+            val modes=listOf(1f to false,1f to true,2f to true,2f to false)
+            for((index,mode) in modes.withIndex()) {
+                if(index>0)enterCopilot()
+                val draft="SYNTHETIC brouillon $index\n".repeat(8)
+                compose.onNodeWithTag("assistant-input").performTextReplacement(draft)
+                shell("settings put system font_scale ${mode.first}")
+                configuration(mode.first,index>0 && modes[index-1].second)
+                compose.activityRule.scenario.onActivity {it.requestedOrientation=if(mode.second)
+                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT}
+                configuration(mode.first,mode.second)
+                waitTag("assistant-input")
+                compose.onNodeWithTag("assistant-input").assertTextContains(draft)
+                if(index>0) {tap("assistant-input");waitFor("waiting for origin-keyboard") {ime()}}
+                else if(ime()) {instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitFor("waiting for origin-keyboard-hidden") {!ime()}}
+                compose.onNodeWithTag("assistant-thread").performScrollToIndex(0)
+                compose.onAllNodesWithTag("assistant-origin-back").assertCountEquals(1)
+                compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("FIN-ORIGIN-14",substring=true))
+                compose.onAllNodesWithTag("assistant-origin-back").assertCountEquals(1)
+                val back=compose.onNodeWithTag("assistant-origin-back")
+                back.assertHasClickAction().assertIsDisplayed()
+                compose.onNodeWithTag("assistant-input").assertIsDisplayed()
+                compose.onNodeWithTag("assistant-send").assertIsDisplayed()
+                val transcript=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
+                assertTrue(transcript.bottom.value-transcript.top.value>=24f)
+                if(index>0) {
+                    var root=back.fetchSemanticsNode();while(root.parent!=null)root=requireNotNull(root.parent)
+                    val top=root.boundsInWindow.top
+                    val keyboardTop=compose.activity.window.decorView.height-requireNotNull(compose.activity.window.decorView.rootWindowInsets)
+                        .getInsets(android.view.WindowInsets.Type.ime()).bottom
+                    for(tag in listOf("assistant-origin-back","assistant-input","assistant-send")) {
+                        val bounds=compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+                        assertTrue("$tag above real IME",top+with(compose.density){bounds.bottom.toPx()}<=keyboardTop+1)
+                    }
+                }
+                waitFor("waiting for origin-accessibility") {
+                    if(android.os.Build.VERSION.SDK_INT>=33)automation.clearCache()
+                    accessibleReturn(automation.rootInActiveWindow) || automation.windows.any {accessibleReturn(it.root)}
+                }
+                assertEquals(thread,model().assistantConversation.value)
+                phase="waiting for origin-return-$index"
+                back.performClick()
+                waitOriginTitle()
+                compose.onNodeWithTag("ask-title",useUnmergedTree=true).assertTextEquals(title)
+                assertEquals(thread,model().assistantConversation.value)
+                assertEquals(retained,runBlocking {model().repo.conversation(thread,100)})
+                val after=runBlocking {model().repo.sportSnapshot(model().pack)}.input
+                assertEquals(sport.activities,after.activities);assertEquals(sport.sessions,after.sessions)
+                if(ime()) {instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitFor("waiting for origin-lens-keyboard-hidden") {!ime()}}
+            }
+        } finally {
+            val phaseBeforeCleanup=phase
+            automation.serviceInfo=originalInfo
+            shell("settings put system font_scale 1.0")
+            // Wait through recreation before querying ActivityScenario again.
+            waitFor("waiting for origin-font-restored") {
+                var ready=false
+                instrumentation.runOnMainSync {ready=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).filterIsInstance<MainActivity>()
+                    .any {it.resources.configuration.fontScale<=1.01f && !it.isChangingConfigurations}}
+                ready
+            }
+            compose.activityRule.scenario.onActivity {it.requestedOrientation=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT}
+            configuration(1f,false)
+            phase=phaseBeforeCleanup
+        }
+    }
+
+    /** D-10 and civil-day invalidation together, with no sports facts to extend the history. */
+    @Test fun healthOnlyTimelineKeepsItsOriginFreshAndDropsItWhenConsentIsRevoked() {
+        waitTag("today-2027")
+        val vm=model()
+        val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val zone=java.time.ZoneId.of("Europe/Paris")
+        val now=java.time.Instant.now();val today=now.atZone(zone).toLocalDate()
+        val data=com.programmesport.healtharchive.HealthDataFiles.open(app)
+        check(data.bounds()==null) {"EXISTING_HEALTH_ARCHIVE_REFUSED"}
+        val spec=kotlinx.serialization.json.buildJsonObject {put("legacyArchive",kotlinx.serialization.json.JsonPrimitive("SYNTHETIC-D10"))}
+        fun seed() {
+            val records=listOf(today.minusYears(2),today).map { day ->
+                com.programmesport.healtharchive.RawHealthRecord(
+                    com.programmesport.healtharchive.RecordKey("health_connect","StepsRecord","SYNTHETIC-D10-$day"),
+                    com.programmesport.healtharchive.MeasureTime(day.atStartOfDay(zone).toInstant().toString(),day.plusDays(1).atStartOfDay(zone).toInstant().toString()),
+                    com.programmesport.healtharchive.Provenance("synthetic.d10",sdkVersion="SYNTHETIC"),now.toString(),
+                    kotlinx.serialization.json.buildJsonObject {put("count",kotlinx.serialization.json.buildJsonObject {
+                        put("value",kotlinx.serialization.json.JsonPrimitive(123));put("unit",kotlinx.serialization.json.JsonPrimitive("count"))
+                    })})
+            }
+            val run=data.begin(spec,listOf(com.programmesport.healtharchive.HealthImportTask("d10",spec)),source=com.programmesport.healtharchive.HealthImportSource.UNKNOWN)
+            val cursor=com.programmesport.healtharchive.ArchiveCursor("d10",run.id,null)
+            data.append(run.id,"d10",com.programmesport.healtharchive.ArchiveBatch(cursor,cursor.copy(page=1,complete=true),records,requestContext=spec))
+            data.confirm(run.id,true)
+        }
+        fun has(text:String)=compose.onAllNodesWithText(text,substring=true).fetchSemanticsNodes().isNotEmpty()
+        fun noSports() {
+            val sport=runBlocking {model().repo.sportSnapshot(model().pack)}.input
+            assertTrue(sport.activities.isEmpty());assertTrue(sport.sessions.isEmpty())
+        }
+        val settings=Settings(timeZoneId=zone.id,assistantHealthAccess=true)
+        try {
+            seed()
+            runBlocking {vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings.serializer(),settings))}
+            waitFor("waiting for d10-consent") {model().state.value.settings.assistantHealthAccess}
+            tap("nav-today");tap("space-tab-thread");waitTag("timeline-river")
+            waitFor("waiting for d10-origin") {has("ta santé remonte au") && has("Lecture locale · sources séparées")}
+            noSports()
+            data.clear(true)
+            waitFor("waiting for d10-deletion") {!has("ta santé remonte au") && has("Aucune mesure reçue sur cette période.")}
+            seed()
+            waitFor("waiting for d10-new-revision") {has("ta santé remonte au") && has("Lecture locale · sources séparées")}
+            runBlocking {model().repo.put("settings","preferences",Codec.json.encodeToString(Settings.serializer(),settings.copy(assistantHealthAccess=false)))}
+            waitFor("waiting for d10-revoked") {!has("ta santé remonte au") && has("Lecture Santé désactivée dans les réglages Assistant.")}
+            assertNotNull(data.bounds())
+            noSports()
+        } finally {data.clear(true)}
+    }
+
     @Test fun copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical() = receiveWeeklyCopilot(qualifyOrb = false, imeOnly = true)
 
     @Test fun copilotContextRecreationAndBothBackStepsRestoreReviewedSection() = receiveWeeklyCopilot(qualifyOrb = false, contextOnly = true)

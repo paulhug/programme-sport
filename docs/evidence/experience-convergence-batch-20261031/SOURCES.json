@@ -1,0 +1,39 @@
+{
+  "base": {
+    "pr": 246,
+    "branch": "integration/claude-experience-batch-20261030",
+    "sha": "e549c3b604a9f64fa66170f1d204bbd4ac350eaa"
+  },
+  "received": [
+    {
+      "pr": 245,
+      "sha": "f18753165aa0314f4cb5ba3186c0a6755186e5d3",
+      "scope": "3 production files, relevant host tests and origin AndroidTest; source receipts referenced, not copied"
+    },
+    {
+      "pr": 244,
+      "sha": "d83c5da19dc815e282d3b0db2a80c25877ed479b",
+      "scope": "MapDiskCache, daily health invalidation plus tests, checked Windows aapt2 checksums; Chapters and RouteService deliberately not copied"
+    },
+    {
+      "pr": 248,
+      "sha": "fe9526ece8650408aad55f8673df2ff18fadcb3c",
+      "scope": "TrainingReport status classification and TrainingEngineTest, preserving base tutoiement; partial-deferred bug fixed separately"
+    }
+  ],
+  "branch": "codex/experience-convergence-batch-20261031",
+  "unpublished_work_received": false,
+  "remote_heads_at_start": {
+    "claude/ux-entrainement-20261026": "9e118f188d91b67e30a3d5c1f2bf785ef6e720ca",
+    "codex/cross-integration-reception-20261030": "d86b26dec2de91f8a7fee1c17724d431b1e1e5d0",
+    "codex/integration-experience-190-20261027": "0b01dc94e22ce6914af280374ea2c5a3a0f40dcf",
+    "codex/minimax-final-reception-20261030": "f18753165aa0314f4cb5ba3186c0a6755186e5d3",
+    "glm/opencode-20261030": "d83c5da19dc815e282d3b0db2a80c25877ed479b",
+    "integration/claude-experience-batch-20261030": "e549c3b604a9f64fa66170f1d204bbd4ac350eaa",
+    "main": "6ee2667334388ebfe9e76425cd7f994ee133f715",
+    "minimax/sport-loop-autonomous-20261030": "53284cb4a59a6e948dc1d8940b0b160de3ca522d",
+    "minimax/sport-loop-autonomous-20261030-r2": "fe9526ece8650408aad55f8673df2ff18fadcb3c",
+    "minimax/sport-loop-vertical-20261031": "e549c3b604a9f64fa66170f1d204bbd4ac350eaa",
+    "minimax/training-continuity-20261030": "05d982a60559ff77b53b3252310e14d265328fe3"
+  }
+}

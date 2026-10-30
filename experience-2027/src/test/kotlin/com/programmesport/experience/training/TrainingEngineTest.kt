@@ -183,7 +183,10 @@ class TrainingEngineTest {
         assertEquals("Partiel · 2 sur 3", bench.statusFr)
         assertEquals("−2 rép. par rapport à la cible", bench.sets[0].deltaFr)
         assertNull(bench.sets[1].deltaFr)
-        assertEquals(LineStatus.NOT_DONE, report.lines.first { it.stepId == "m3" }.status)
+        // Étape jamais atteinte parce que la séance s'est arrêtée : interrompue, pas « non faite » par l'utilisateur.
+        assertEquals(LineStatus.INTERRUPTED, report.lines.first { it.stepId == "m3" }.status)
+        assertEquals("Interrompu · la séance s'est arrêtée avant cette étape",
+            report.lines.first { it.stepId == "m3" }.statusFr)
         // Volume calculé : séries de travail chargées seulement (60×6 + 60×8) ; l'échauffement spécifique n'y entre pas.
         assertEquals(360.0 + 480.0, report.totals.loadVolumeKg!!, 1e-9)
         assertEquals(4, report.totals.setsDone)
@@ -192,6 +195,60 @@ class TrainingEngineTest {
         // Durée inconnue : dite, jamais estimée.
         assertEquals("Durée inconnue : origine de l'horloge perdue",
             TrainingReports.of(d.session, exercises, DurationView.Unknown("origine de l'horloge perdue"), zone).durationFr)
+    }
+
+    @Test fun theReportDistinguishesSkippedDeferredAndInterruptedSteps() {
+        // 1. L'étape ignorée par l'utilisateur : décidée, pas subie.
+        val skipped = Driver(upper)
+        skipped.act(ActionKind.SKIP)
+        val skippedId = skipped.session.skipped.first()
+        skipped.act(ActionKind.ABORT)
+        val skippedReport = TrainingReports.of(skipped.session, exercises, DurationView.Elapsed(60_000L), zone)
+        assertEquals(LineStatus.SKIPPED, skippedReport.lines.first { it.stepId == skippedId }.status)
+        assertEquals("Ignoré · aucune série faite",
+            skippedReport.lines.first { it.stepId == skippedId }.statusFr)
+
+        // 2. Une étape jamais atteinte parce que la séance s'est arrêtée : interrompue.
+        val interrupted = skippedReport.lines.first { it.status == LineStatus.INTERRUPTED }
+        assertEquals("Interrompu · la séance s'est arrêtée avant cette étape", interrupted.statusFr)
+
+        // 3. L'étape reportée (matériel occupé) : elle n'a pas été faite, et le bilan le dit.
+        val deferred = Driver(upper)
+        deferred.act(ActionKind.OCCUPIED)
+        val deferredId = deferred.session.pending.first()
+        deferred.act(ActionKind.ABORT)
+        val deferredReport = TrainingReports.of(deferred.session, exercises, DurationView.Elapsed(60_000L), zone)
+        assertEquals(LineStatus.DEFERRED, deferredReport.lines.first { it.stepId == deferredId }.status)
+        assertEquals("Remis à plus tard, non fait", deferredReport.lines.first { it.stepId == deferredId }.statusFr)
+
+        // 4. Une séance menée à son terme garde « Non fait » pour ce qui n'a pas été fait.
+        val finished = Driver(upper)
+        finished.act(ActionKind.SKIP)
+        finished.act(ActionKind.FINISH)
+        val finishedReport = TrainingReports.of(finished.session, exercises, DurationView.Elapsed(60_000L), zone)
+        assertTrue(finishedReport.lines.any { it.status == LineStatus.NOT_DONE })
+        assertEquals("Non fait", finishedReport.lines.first { it.status == LineStatus.NOT_DONE }.statusFr)
+    }
+
+    @Test fun aPerformedSetThenDeferredExerciseRemainsPartialAfterStopping() {
+        val d = Driver(upper)
+        repeat(2) { d.validate(); d.act(ActionKind.READY) }
+        d.validate()
+        d.act(ActionKind.READY)
+        val performed = d.session.actual.toList()
+        val benchSets = performed.filter { it.step == "m1" }
+        assertEquals(1, benchSets.size)
+        d.act(ActionKind.OCCUPIED)
+        assertTrue("m1" in d.session.pending)
+        d.act(ActionKind.ABORT)
+        assertEquals(performed, d.session.actual)
+        val report = TrainingReports.of(d.session, exercises, DurationView.Elapsed(60_000L), zone)
+        val bench = report.lines.single { it.stepId == "m1" }
+        assertEquals(LineStatus.PARTIAL, bench.status)
+        assertEquals("Partiel · 1 sur 3", bench.statusFr)
+        assertEquals(benchSets.map { it.id }, bench.sets.map { it.resultId })
+        assertEquals(performed.size, report.totals.setsDone)
+        assertTrue(report.lines.any { it.status == LineStatus.INTERRUPTED })
     }
 
     @Test fun aLiveReplacementIsReportedAndItsResultsAreKept() {

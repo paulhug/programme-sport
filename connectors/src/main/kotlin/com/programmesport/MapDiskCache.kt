@@ -53,7 +53,7 @@ class MapDiskCache(
             if (!fits()) return false
             temporary = File.createTempFile("cache-", ".tmp", directory)
             temporary.writeBytes(bytes)
-            if (!temporary.renameTo(file)) throw IOException("Cache replacement failed")
+            moveIntoPlace(temporary, file)
             true
         } catch (_: IOException) {
             false
@@ -61,6 +61,24 @@ class MapDiskCache(
             false
         } finally {
             temporary?.delete()
+        }
+    }
+
+    /** File.renameTo never replaces an existing destination on Windows: an entry replacement
+     * would fail outside Linux. The explicit NIO move replaces atomically where the platform
+     * supports it (POSIX, Android) and falls back to a plain replacing move elsewhere. */
+    private fun moveIntoPlace(from: File, to: File) {
+        try {
+            java.nio.file.Files.move(
+                from.toPath(), to.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            )
+        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+            java.nio.file.Files.move(
+                from.toPath(), to.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+            )
         }
     }
 }

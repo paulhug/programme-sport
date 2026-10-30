@@ -181,6 +181,23 @@ class Training2027JourneyTest {
         assertEquals("b", store.session.current)
     }
 
+    @Test fun stoppingAfterASetAndAnEquipmentDeferralKeepsThePerformedSetInTheReport() {
+        val store = Store(); show(store)
+        throughWarmup(store)
+        bottom("training-validate")
+        bottom("training-ready")
+        val result = store.session.actual.single { it.step == "b" }
+        tap("training-occupied")
+        assertTrue("b" in store.session.pending)
+        tap("training-finish")
+        bottom("training-finish-confirm")
+        assertEquals(result, store.session.actual.single { it.step == "b" })
+        assertUnder("training-recap-line-b", "Partiel · 1 sur 3")
+        compose.onNodeWithTag("training-recap-set-${result.id}").assertExists()
+        assertUnder("training-recap-line-r", "Interrompu")
+        compose.onNodeWithText("Fermer").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun pauseLeavesOnlyResume() {
         val store = Store(); show(store)
         throughWarmup(store)
@@ -208,7 +225,7 @@ class Training2027JourneyTest {
             "Séance partiellement réalisée : tes 2 séries faites comptent, la séance ne compte pas comme réalisée")
         assertUnder("training-recap-line-b", "Partiel · 1 sur 3")
         assertUnder("training-recap-line-b", "−2 rép. par rapport à la cible")
-        assertUnder("training-recap-line-r", "Non fait")
+        assertUnder("training-recap-line-r", "Interrompu · la séance s'est arrêtée avant cette étape")
         // Correction après coup : seule la valeur change, l'identité et l'instant restent.
         val original = store.session.actual.first { it.step == "b" }
         tap("training-correct-${original.id}")

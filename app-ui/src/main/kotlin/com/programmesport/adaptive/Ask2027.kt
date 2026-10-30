@@ -377,7 +377,7 @@ private fun ProfileView(card: LiveCard.Profile) {
 internal data class AssistantOrigin(val titleFr: String, val natureFr: String, val card: LiveCard?, val back: () -> Unit)
 
 @Composable
-internal fun AssistantOriginBanner(origin: AssistantOrigin) {
+internal fun AssistantOriginBanner(origin: AssistantOrigin, showReturn: Boolean = true) {
     var expanded by remember(origin.titleFr) { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceContainerLow,
@@ -386,7 +386,7 @@ internal fun AssistantOriginBanner(origin: AssistantOrigin) {
             // Le nom de l'objet a sa propre ligne : à 200 %, « Gastrocnémien » ne se coupe plus en deux à côté du bouton.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("À PROPOS DE · ${origin.natureFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
-                TextButton(origin.back, modifier = Modifier.testTag("assistant-origin-back")) { Text("Revenir") }
+                if (showReturn) TextButton(origin.back, modifier = Modifier.testTag("assistant-origin-back")) { Text("Revenir") }
             }
             Text(origin.titleFr, style = MaterialTheme.typography.titleMedium.readable(), modifier = Modifier.fillMaxWidth().testTag("assistant-origin-title"))
             origin.card?.let { card ->

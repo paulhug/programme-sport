@@ -32,6 +32,23 @@ class DataManagementJourneyTest {
         return vm
     }
 
+    @Test fun legacyProfileSearchOpensUnifiedSettingsWithItsOriginalCapabilities() {
+        ready()
+        compose.onNodeWithTag("find-feature").performClick()
+        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("profil")
+        compose.awaitOrDump("ancienne destination profil") {
+            compose.onAllNodesWithTag("global-search-hit-feature-profile").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("global-search-hit-feature-profile").performScrollTo().performClick()
+        compose.awaitOrDump("Paramètres unifiés après profil") {
+            compose.onAllNodesWithTag("settings-hero").fetchSemanticsNodes().isNotEmpty()
+        }
+        for (tag in listOf("settings-new-pain", "settings-import-tcx", "settings-knowledge", "profile-restore-trace")) {
+            compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().assertHasClickAction()
+        }
+        compose.onNodeWithText("Ouvrir la gestion des données").performScrollTo().assertIsDisplayed()
+    }
+
     private fun openDataManagement() {
         compose.openProductDestination("settings")
         // Le marqueur est le sous-titre, pas le titre : « Paramètres » est aussi le libellé de
