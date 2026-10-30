@@ -238,7 +238,8 @@ internal fun TrainingRecap2027(
                         }) {
                             Text(line.statusFr, style = MaterialTheme.typography.labelLarge, color = when (line.status) {
                                 LineStatus.COMPLETE -> MaterialTheme.colorScheme.primary
-                                LineStatus.NOT_DONE, LineStatus.RETIRED -> MaterialTheme.colorScheme.onSurfaceVariant
+                                LineStatus.NOT_DONE, LineStatus.RETIRED, LineStatus.SKIPPED,
+                                LineStatus.DEFERRED, LineStatus.INTERRUPTED -> MaterialTheme.colorScheme.onSurfaceVariant
                                 else -> MaterialTheme.colorScheme.tertiary
                             })
                         }

@@ -1,0 +1,59 @@
+{
+  "mission": "MINIMAX — GRAND CHANTIER AUTONOME : BOUCLE SPORTIVE COMPLÈTE",
+  "date": "2026-10-30",
+  "base": {
+    "branch": "codex/integration-experience-190-20261027",
+    "sha": "21e629feeecd71e37036f60b94690ab37b106e4e",
+    "local_tree": "8fbc41b0c1362dde72fb99bb6b2af431745b37cb",
+    "blobs_verified": 8612,
+    "sha1_mismatches": 0,
+    "extra_files": 0
+  },
+  "branch": "minimax/sport-loop-autonomous-20261030",
+  "runs": [
+    {
+      "label": "baseline (convergence pure, avant correctif)",
+      "command": "jvm-test.sh :experience-2027:test",
+      "log": "/workspace/tools/base-tests.log",
+      "summary": {
+        "tests_completed": 466,
+        "failed": 1,
+        "failed_tests": [
+          "HealthUniverseTest.aHugeHistoryNeverDrawsMoreThanTheBudgetAndKeepsExtremes"
+        ]
+      },
+      "note": "echec unique : HealthUniverseTest (perimetre Sante / GLM, non touche)"
+    },
+    {
+      "label": "apres correctif",
+      "command": "jvm-test.sh :experience-2027:test",
+      "log": "/workspace/tools/patch-tests.log",
+      "summary": {
+        "tests_completed": 467,
+        "failed": 0,
+        "failed_tests": [],
+        "source": "rapport XML Gradle (79 classes, 0 echec) ; Gradle n'imprime le resume que s'il y a des echecs"
+      },
+      "xml": {
+        "classes": 79,
+        "tests": 467,
+        "failures": 0,
+        "errors": 0,
+        "failed_tests": []
+      }
+    }
+  ],
+  "not_runnable_here": [
+    {
+      "target": ":app-ui:compileDebugUnitTestKotlin",
+      "reason": "OutOfMemoryError du back-end Kotlin (Compose) sur RoutePlannerScreen, ou daemon Gradle tue par le cgroup 3 Go",
+      "attempts": 3,
+      "oom_kills": 8,
+      "delegated_to": "runner GitHub Actions de la PR brouillon"
+    },
+    {
+      "target": "androidTest (instrumented)",
+      "reason": "/dev/kvm absent : pas d'emulateur dans le sandbox"
+    }
+  ]
+}
