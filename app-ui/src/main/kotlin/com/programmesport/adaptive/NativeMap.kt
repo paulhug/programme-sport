@@ -268,13 +268,16 @@ internal fun NativeRouteMap(
     var winter by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable {mutableStateOf(false)}
     var following by remember { mutableStateOf(false) }
+    // Only the person's follow choice is restorable. Neither the fix, camera coordinates
+    // nor permission/activation consent is saved with it.
+    var followChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var northReset by remember { mutableIntStateOf(0) }
     var firstCenter by remember { mutableStateOf(false) }
     var confirmExternalMap by remember { mutableStateOf(false) }
     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
         location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
     fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-    fun freeCamera() { following=false;firstCenter=false;cameraTarget.freeCamera() }
+    fun freeCamera() { following=false;followChoice=false;firstCenter=false;cameraTarget.freeCamera() }
     fun recenter() {
         liveFix?.let { fix ->
             cameraTarget.recenter(fix.point)
@@ -283,7 +286,15 @@ internal fun NativeRouteMap(
             feedback()
         }
     }
-    LaunchedEffect(locationEnabled) { following=locationEnabled;firstCenter=locationEnabled }
+    fun toggleFollowing() {
+        following=!following
+        followChoice=following
+        if(following)recenter() else freeCamera()
+    }
+    LaunchedEffect(locationEnabled) {
+        following=locationEnabled && followChoice!=false
+        firstCenter=following
+    }
     LaunchedEffect(liveFix,following) {
         if(following && liveFix!=null) {
             lat=liveFix.point.lat;lon=liveFix.point.lon
@@ -431,8 +442,7 @@ internal fun NativeRouteMap(
             // A newly retained departure must stay on screen. Follow would keep the
             // camera on the fix and the chosen point would look unsaved.
             seenOrigin = key
-            following = false
-            firstCenter = false
+            freeCamera()
             frameDeparture = true
         }
         pendingFit = true
@@ -450,7 +460,7 @@ internal fun NativeRouteMap(
     val measuredStart = measured.firstOrNull()?.firstOrNull() ?: measuredAnchors.firstOrNull()
     LaunchedEffect(frameMeasured, measuredStart?.lat, measuredStart?.lon, measured, measuredAnchors) {
         if (frameMeasured && measuredStart != null) {
-            following = false
+            freeCamera()
             pendingFit = true
         }
     }
@@ -583,7 +593,7 @@ internal fun NativeRouteMap(
             Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick={recenter()},enabled=liveFix!=null,modifier=Modifier.weight(1f).testTag("outdoor-recenter")) {Text("Recentrer sur moi")}
-                FilterChip(selected=following,onClick={following=!following;if(following)recenter();feedback()},enabled=liveFix!=null,
+                FilterChip(selected=following,onClick={toggleFollowing();feedback()},enabled=liveFix!=null,
                     label={Text("Suivre ma position")},modifier=Modifier.weight(1f).testTag("outdoor-camera-follow"))
             }
             Text("Point bleu : position Android. Le disque indique la précision fournie, pas une zone garantie.",style=MaterialTheme.typography.bodySmall)
@@ -707,7 +717,7 @@ internal fun NativeRouteMap(
                 else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else "")
             c.zoomIn = { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) }
             c.zoomOut = { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) }
-            c.locate = { following=!following; if(following)recenter() }
+            c.locate = { toggleFollowing() }
             c.resetNorth = { northReset++ }
         }
     }

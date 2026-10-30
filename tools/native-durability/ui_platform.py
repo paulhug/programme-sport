@@ -15,6 +15,17 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 PACKAGE='com.programmesport.adaptive.debug'
 RUNNER=PACKAGE+'.test/androidx.test.runner.AndroidJUnitRunner'
 
+def outdoor_metrics(raw, camera=False):
+    """Only bounded numeric observations from the synthetic raster fixture, no coordinates."""
+    try:data=json.loads(raw)
+    except (ValueError,TypeError):return None
+    numbers=({'state_to_queried_marker_ms','resume_to_queried_marker_ms','frames'} if camera else
+             {'first_frame_ms','first_neutral_pixels_ms','first_red_pixels_ms','blue_pixels_after_retry_ms','network_calls','complete_frames','pss_kib'})
+    flags={'synthetic_only','camera_stayed_free'} if camera else {'synthetic_only'}
+    if not isinstance(data,dict) or set(data)!=numbers|flags or any(data[k] is not True for k in flags):return None
+    if any(type(data[k]) is not int or not 0<=data[k]<=10_000_000 for k in numbers):return None
+    return data
+
 def p6_metrics(raw):
     """Strict numeric metadata from our synthetic case; never arbitrary app text."""
     try:data=json.loads(raw)
@@ -196,7 +207,7 @@ def main():
     p.add_argument('--retain-health-fixture',action='store_true')
     p.add_argument('--classes',default='com.programmesport.adaptive.NativePlatformDurabilityTest',help='Targeted platform suite or #method')
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
-    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.(?:NativePlatformDurabilityTest|NativeFunctionalConvergenceTest|NativeOutsideAppTest)(#\w+)?',x) for x in a.classes.split(',')):
+    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.(?:NativePlatformDurabilityTest|NativeFunctionalConvergenceTest|NativeOutsideAppTest|NativeOutdoorReliabilityTest)(#\w+)?',x) for x in a.classes.split(',')):
         raise ValueError('Only the disposable platform suite may run')
     adb=[a.adb,'-P',str(a.server_port),'-s',a.serial]
     def call(*args,check=True,timeout=90):
@@ -244,6 +255,8 @@ def main():
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json','files/native-health-read-profile.json','files/native-health-process-read.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json','files/native-p6-metrics.json')
+    if 'NativeOutdoorReliabilityTest' in a.classes:
+        call('shell','run-as',PACKAGE,'rm','-f','files/native-outdoor-reliability-metrics.json','files/native-outdoor-camera-metrics.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-thread-samples.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
     external_ui=ExternalUiMonitor(call,environment,PACKAGE)
@@ -276,6 +289,13 @@ def main():
         collect_fine_history(call,a.output)
         collect_read_profile(call,a.output)
         collect_process_read(call,a.output)
+        if 'NativeOutdoorReliabilityTest' in a.classes:
+            camera=a.classes.endswith('#aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates')
+            path='files/native-outdoor-camera-metrics.json' if camera else 'files/native-outdoor-reliability-metrics.json'
+            metrics=outdoor_metrics(call('shell','run-as',PACKAGE,'cat',path,check=False),camera=camera)
+            if metrics is not None:
+                metrics['source_sha']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+                (a.output/'outdoor-metrics.json').write_text(json.dumps(metrics,indent=2)+'\n')
         if set(a.classes.split(',')) & {'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude', 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude'}:
             raw=call('shell','run-as',PACKAGE,'cat','files/experience-captures/index.json',check=False)
             if raw.strip().startswith('{'):
@@ -312,6 +332,8 @@ def main():
     if external_ui.metadata['target_error_seen'] or external_ui.metadata['other_error_seen']:
         raise RuntimeError('An unhandled application error dialog invalidates the native receipt')
     module.classify(result)
+    if 'NativeOutdoorReliabilityTest' in a.classes and not (a.output/'outdoor-metrics.json').is_file():
+        raise ValueError('Synthetic Outdoor metrics missing or invalid')
     module.validate_selection(result,a.classes.split(','))
     if a.force_stop:
         module.force_stop(adb,call,a.output,a.timeout,package=PACKAGE,runner=RUNNER,

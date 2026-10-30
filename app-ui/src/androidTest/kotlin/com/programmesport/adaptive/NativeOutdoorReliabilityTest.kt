@@ -1,0 +1,218 @@
+package com.programmesport.adaptive
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.os.SystemClock
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.programmesport.GeoPoint
+import com.programmesport.MapTileResponse
+import com.programmesport.OutdoorLocationFix
+import com.programmesport.OutdoorLocationState
+import com.programmesport.OutdoorLocationStatus
+import com.programmesport.OutdoorLocationPermission
+import com.programmesport.RouteMath
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.json.JSONObject
+
+/** Actual renderer/JNI and lifecycle, synthetic raster only. Never a satellite/Galaxy claim. */
+@RunWith(AndroidJUnit4::class)
+class NativeOutdoorReliabilityTest {
+    private lateinit var app: SportApplication
+    @Before fun setup() {
+        val args = InstrumentationRegistry.getArguments()
+        check(args.getString("nativePlatformFixture") == "true")
+        app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SportApplication
+        check(app.packageName == "com.programmesport.adaptive.debug")
+        check(android.os.Build.HARDWARE in setOf("ranchu", "goldfish"))
+        val marker = File(app.noBackupFilesDir, "native-durability-disposable")
+        check(marker.exists() || !app.getDatabasePath(com.programmesport.EncryptedDatabase.NAME).exists())
+        marker.writeText("fixture-only")
+    }
+    private fun find(view: android.view.View): MapView? {
+        if (view is MapView) return view
+        if (view is android.view.ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i))?.let { return it }
+        return null
+    }
+    private fun await(condition: () -> Boolean) {
+        val until = SystemClock.elapsedRealtime() + 90_000
+        while (!condition()) { check(SystemClock.elapsedRealtime() < until) { "OUTDOOR_SYNTHETIC_RENDER_TIMEOUT" }; Thread.sleep(50) }
+    }
+    private fun image(color: Int) = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).let { bitmap ->
+        try { bitmap.eraseColor(color); ByteArrayOutputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it); it.toByteArray() } }
+        finally { bitmap.recycle() }
+    }
+    @Test fun noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry() = runBlocking {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync { check(nativeMapSupported(app)) }
+        val standard = org.maplibre.android.MapLibre.getModuleProvider()
+        val red = image(Color.RED); val blue = image(Color.BLUE)
+        val calls = AtomicInteger(); val version = AtomicInteger()
+        val firstRelease = CompletableDeferred<Unit>()
+        org.maplibre.android.MapLibre.setModuleProvider(object : org.maplibre.android.ModuleProvider by standard {
+            override fun createHttpRequest(): org.maplibre.android.http.HttpRequest = GuardedTileRequest(fetch = { _, _, _ ->
+                calls.incrementAndGet()
+                if (version.get() == 0) firstRelease.await()
+                MapTileResponse(200, if (version.get() == 0) red else blue, cacheControl = "no-store")
+            })
+        })
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        val map = AtomicReference<MapLibreMap>()
+        val snapshot = AtomicReference<Bitmap>()
+        val completeFrames = AtomicInteger()
+        val frames = AtomicInteger()
+        var observed: MapView? = null
+        var online by mutableStateOf(true)
+        val started = SystemClock.elapsedRealtime()
+        fun visible(wanted: Int): Boolean {
+            var seen = false
+            snapshot.getAndSet(null)?.let { bitmap ->
+                try {
+                    for (y in 0 until bitmap.height step 16) for (x in 0 until bitmap.width step 16) {
+                        val pixel = bitmap.getPixel(x, y)
+                        if (wanted == Color.RED && Color.red(pixel) > 180 && Color.blue(pixel) < 100 ||
+                            wanted == Color.BLUE && Color.blue(pixel) > 180 && Color.red(pixel) < 100 ||
+                            wanted == Color.rgb(240,238,229) && kotlin.math.abs(Color.red(pixel)-240)<=5 &&
+                                kotlin.math.abs(Color.green(pixel)-238)<=5 && kotlin.math.abs(Color.blue(pixel)-229)<=5) seen = true
+                    }
+                } finally { bitmap.recycle() }
+            }
+            if (!seen) scenario.onActivity { map.get()?.snapshot { snapshot.set(it) } }
+            return seen
+        }
+        try {
+            scenario.onActivity { activity -> activity.setContent { MaterialTheme {
+                MapLibreRouteRenderer(GeoPoint(45.0, 6.0), 14.0, listOf(MapLayer.IGN), online,
+                    null, emptyList(), false, null, null, false, null, null, null,
+                    { _, _ -> }, {}, null, {}, Modifier.fillMaxSize())
+            } } }
+            await {
+                scenario.onActivity { activity -> find(activity.window.decorView)?.let { view ->
+                    if (observed !== view) {
+                        observed = view
+                        view.addOnDidFinishRenderingFrameListener { full, _, _ -> frames.incrementAndGet(); if (full) completeFrames.incrementAndGet() }
+                        view.getMapAsync { map.set(it) }
+                    }
+                } }
+                map.get() != null && frames.get() > 0
+            }
+            val firstFrameMs = SystemClock.elapsedRealtime() - started
+            await { visible(Color.rgb(240,238,229)) }
+            val neutralPixelsMs = SystemClock.elapsedRealtime() - started
+            firstRelease.complete(Unit)
+            await { visible(Color.RED) }
+            val redPixelsMs = SystemClock.elapsedRealtime() - started
+            scenario.moveToState(Lifecycle.State.CREATED)
+            await { GuardedMapResources.activeRequests == 0 && !GuardedMapResources.online.get() }
+            val before = calls.get()
+            version.set(1)
+            scenario.onActivity { online = false }
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            val resumed = SystemClock.elapsedRealtime()
+            scenario.onActivity { online = true }
+            await { calls.get() > before }
+            await { visible(Color.BLUE) }
+            val proof = JSONObject().put("synthetic_only", true).put("first_frame_ms", firstFrameMs)
+                .put("first_neutral_pixels_ms", neutralPixelsMs)
+                .put("first_red_pixels_ms", redPixelsMs).put("blue_pixels_after_retry_ms", SystemClock.elapsedRealtime() - resumed)
+                .put("network_calls", calls.get()).put("complete_frames", completeFrames.get())
+                .put("pss_kib", android.os.Debug.MemoryInfo().also { android.os.Debug.getMemoryInfo(it) }.totalPss)
+            File(app.filesDir, "native-outdoor-reliability-metrics.json").writeText(proof.toString())
+        } finally {
+            firstRelease.complete(Unit); scenario.close(); snapshot.getAndSet(null)?.recycle(); GuardedMapResources.revokeAll()
+            org.maplibre.android.MapLibre.setModuleProvider(standard)
+        }
+    }
+
+    @Test fun aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {check(nativeMapSupported(app))}
+        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val point=GeoPoint(45.0,6.0)
+        val freeTarget=point.copy(lon=6.0007)
+        val moved=point.copy(lat=45.0001)
+        val map=AtomicReference<MapLibreMap>()
+        val frames=AtomicInteger()
+        var observed:MapView?=null
+        val controls=OutdoorMapControls()
+        var enabled by mutableStateOf(true)
+        fun fix(p:GeoPoint)=OutdoorLocationState(OutdoorLocationStatus.ACTIVE,OutdoorLocationPermission.PRECISE,
+            OutdoorLocationFix(p,4.0,SystemClock.elapsedRealtimeNanos(),"SYNTHETIC_STATE"))
+        var position by mutableStateOf(fix(point))
+        fun marker(p:GeoPoint):Boolean {
+            var matches=false
+            scenario.onActivity {
+                val m=map.get() ?: return@onActivity
+                val pixel=m.projection.toScreenLocation(org.maplibre.android.geometry.LatLng(p.lat,p.lon))
+                matches=m.queryRenderedFeatures(pixel,"live-position-dot").any { feature ->
+                    val geometry=feature.geometry() as? org.maplibre.geojson.Point
+                    geometry!=null && RouteMath.distance(p,GeoPoint(geometry.latitude(),geometry.longitude()))<=.25
+                }
+            }
+            return matches
+        }
+        fun targetMatches(p:GeoPoint):Boolean {
+            var matches=false
+            scenario.onActivity {map.get()?.cameraPosition?.target?.let {matches=RouteMath.distance(p,GeoPoint(it.latitude,it.longitude))<1}}
+            return matches
+        }
+        try {
+            scenario.onActivity {activity->activity.setContent {MaterialTheme {
+                NativeRouteMap(point,null,null,false,location=position,locationEnabled=enabled,
+                    modifier=Modifier.fillMaxSize(),compact=true,bare=true,controls=controls)
+            }}}
+            await {
+                scenario.onActivity {a->find(a.window.decorView)?.let {view->
+                    if(view!==observed) {observed=view;view.addOnDidFinishRenderingFrameListener {_,_,_->frames.incrementAndGet()};view.getMapAsync {map.set(it)}}
+                }}
+                map.get()!=null && frames.get()>0 && controls.following
+            }
+            await {marker(point) && targetMatches(point)}
+            scenario.onActivity {controls.locate()}
+            await {!controls.following}
+            scenario.onActivity {map.get().moveCamera(org.maplibre.android.camera.CameraUpdateFactory.newLatLng(
+                org.maplibre.android.geometry.LatLng(freeTarget.lat,freeTarget.lon)))}
+            await {targetMatches(freeTarget)}
+            val submitted=SystemClock.elapsedRealtime()
+            scenario.onActivity {position=fix(moved)}
+            await {marker(moved)}
+            val markerMs=SystemClock.elapsedRealtime()-submitted
+            assertTrue(targetMatches(freeTarget))
+            scenario.onActivity {enabled=false}
+            await {!controls.following && !marker(moved)}
+            scenario.onActivity {enabled=true}
+            await {marker(moved)}
+            assertFalse("Reactivation must not restore disabled following",controls.following)
+            assertTrue(targetMatches(freeTarget))
+            val before=frames.get()
+            scenario.moveToState(Lifecycle.State.CREATED)
+            val resumeAt=SystemClock.elapsedRealtime()
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            await {frames.get()>before && marker(moved)}
+            assertFalse(controls.following)
+            assertTrue(targetMatches(freeTarget))
+            File(app.filesDir,"native-outdoor-camera-metrics.json").writeText(JSONObject()
+                .put("synthetic_only",true).put("state_to_queried_marker_ms",markerMs)
+                .put("resume_to_queried_marker_ms",SystemClock.elapsedRealtime()-resumeAt)
+                .put("frames",frames.get()).put("camera_stayed_free",true).toString())
+        } finally {scenario.close()}
+    }
+}

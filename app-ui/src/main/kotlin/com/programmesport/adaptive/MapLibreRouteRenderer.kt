@@ -135,16 +135,11 @@ internal object SeenTiles {
     const val OSM_CONCURRENCY = 2
     private val osm = Semaphore(OSM_CONCURRENCY)
     private val other = Semaphore(6)
-    private val lock = Any()
-    private val bodies = object : java.util.LinkedHashMap<String, ByteArray>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ByteArray>?) = size > 96
-    }
+    private val bodies = MapTileMemory()
     fun gate(url: String) = if (url.contains("://tile.openstreetmap.org/")) osm else other
-    fun read(url: String): ByteArray? = synchronized(lock) { bodies[url] }
-    fun keep(url: String, body: ByteArray) {
-        if (body.size !in 1..400_000) return
-        synchronized(lock) { bodies[url] = body }
-    }
+    fun read(url: String): MapTileResponse? = bodies.read(url)
+    fun keep(url: String, response: MapTileResponse) = bodies.keep(url, response)
+    fun clear() = bodies.clear()
 }
 
 internal class GuardedTileRequest(
@@ -190,17 +185,20 @@ internal class GuardedTileRequest(
                         MapLoadCenter.noteRequest(attempt)
                         started = System.nanoTime()
                         val result = if (load != null) MapTileResponse(200, requireNotNull(load.invoke(url))) else fetch(url, etag, modified)
+                        // A transport can finish after cancellation. No stale body, failure or
+                        // diagnostic is allowed to mutate the replacement attempt or session cache.
+                        currentCoroutineContext().ensureActive()
                         observation = TileObservation(provider, result.httpStatus, result.status, result.downloadedBytes,
                             (System.nanoTime() - started) / 1_000_000, queueMs)
                         return result
                     }
                     val remembered = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
                     val response = when {
-                        remembered != null -> MapTileResponse(200, remembered)
+                        remembered != null -> remembered
                         load != null -> network()
                         else -> SeenTiles.gate(url).withPermit {
                             val again = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
-                            if (again != null) MapTileResponse(200, again) else network()
+                            if (again != null) again else network()
                         }
                     }
                     if (observation == null) observation = TileObservation(provider, null, response.status, response.body.size, 0,
@@ -208,14 +206,14 @@ internal class GuardedTileRequest(
                     MapLoadCenter.observe(observation!!, attempt)
                     if (response.status == 200) {
                         if (!SafeTileImages.acceptable(response.body)) {
-                            MapLoadCenter.unreadableTile()
+                            MapLoadCenter.unreadableTile(attempt)
                             throw IllegalArgumentException("Tuile illisible")
                         }
-                        if (etag.isEmpty() && modified.isEmpty()) SeenTiles.keep(url, response.body)
+                        if (etag.isEmpty() && modified.isEmpty()) SeenTiles.keep(url, response)
                     }
                     if (response.status == 304 && etag.isEmpty() && modified.isEmpty()) throw IllegalArgumentException("Tuile en cache absente")
                     MapLoadCenter.noteStatus(response.status, attempt)
-                    require(response.status in setOf(200,304,429,503))
+                    require(response.status == 200 || response.status == 304 || response.status in 400..599)
                     require(response.status!=304 || etag.isNotEmpty() || modified.isNotEmpty()) {"Tuile en cache absente"}
                     NativeTileDiagnostics.response(response.status,response.body.size)
                     if(response.status>=400)GuardedMapResources.failures.update {it+1}
@@ -223,7 +221,7 @@ internal class GuardedTileRequest(
                     synchronized(gate) {
                         if (isActive && GuardedMapResources.permitted(admitted) && completion === responder) {
                             completion = null
-                            responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControl,
+                            responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControlForDelivery(),
                                 response.expires,response.retryAfter,response.rateLimitReset,response.body)
                         }
                     }
@@ -234,7 +232,7 @@ internal class GuardedTileRequest(
                 } catch (e: Exception) {
                     if (started != 0L && observation == null) MapLoadCenter.observe(TileObservation(provider, null, null, 0,
                         (System.nanoTime() - started) / 1_000_000, queueMs), attempt)
-                    if (GuardedMapResources.permitted(admitted) && e is java.io.IOException) MapLoadCenter.network()
+                    if (GuardedMapResources.permitted(admitted) && e is java.io.IOException) MapLoadCenter.network(attempt)
                     if(GuardedMapResources.permitted(admitted)) {GuardedMapResources.failures.update {it+1};NativeTileDiagnostics.failure()}
                     synchronized(gate) {
                         if (isActive && completion === responder) {
@@ -537,11 +535,18 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     // Même géométrie que le canevas de secours : MeasuredTrace.geoJson / anchorJson. Aucune soudure.
     LaunchedEffect(map, loaded, measured, measuredAnchors) {
-        if (loaded) map?.style?.let { style ->
+        val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
+        val prepared = withContext(Dispatchers.Default) {
+            com.programmesport.outing.MeasuredTrace.geoJson(measured) to
+                com.programmesport.outing.MeasuredTrace.anchorJson(measuredAnchors)
+        }
+        withContext(Dispatchers.Main.immediate) {
+            ensureActive()
+            if (!lifetime.alive || map?.style !== style) return@withContext
             style.getSourceAs<GeoJsonSource>(com.programmesport.outing.MeasuredTrace.MAP_SOURCE)
-                ?.setGeoJson(com.programmesport.outing.MeasuredTrace.geoJson(measured))
+                ?.setGeoJson(prepared.first)
             style.getSourceAs<GeoJsonSource>(com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE)
-                ?.setGeoJson(com.programmesport.outing.MeasuredTrace.anchorJson(measuredAnchors))
+                ?.setGeoJson(prepared.second)
         }
     }
     // Android fixes stay in inline GeoJSON. No MapLibre location engine, network endpoint,

@@ -112,6 +112,9 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
                 Text("Observation volontaire : ${a.observedMs} ms · fournisseurs enregistrés ${a.providers.joinToString().ifBlank { "aucun" }} · permission ${a.permission}.")
                 Text("Depuis l’ouverture : ${a.accepted} mesures retenues, ${a.rejected} callbacks non retenus, ${a.emptyCurrent} réponses ponctuelles sans mesure.")
                 Text("Première mesure retenue observée : ${a.firstAcceptedMs?.let { "après $it ms" } ?: "non observée"}. La session Android avait ${a.requestAgeAtOpenMs?.let { "$it ms" } ?: "un âge non mesuré"} à l’ouverture.")
+                Text("Premier callback observé : ${a.firstCallbackMs?.let { "$it ms" } ?: "non observé"} ; dernier callback : ${a.lastCallbackAgeMs?.let { "il y a $it ms" } ?: "non observé"}.")
+                Text("Âge de la mesure à sa réception : ${a.measurementAgeAtReceiptMs?.let { "$it ms" } ?: "non mesurable"} ; callback → publication de l’état : ${a.publicationDelayMs?.let { "$it ms" } ?: "non observée"}.")
+                if (a.selectionReasons.isNotEmpty()) Text("Décisions depuis l’ouverture : ${a.selectionReasons.entries.sortedBy { it.key.name }.joinToString { "${it.key.name}=${it.value}" }}")
                 Text("Ces durées ne reconstituent pas le premier fix avant l’ouverture et ne mesurent pas le rendu des tuiles.")
             }
             rendering?.let {r->

@@ -48,6 +48,14 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "outdoor-reliability":
+        base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
+        return [
+            ("outdoor-raster-policy", base + ["com.programmesport.adaptive.NativeOutdoorReliabilityTest#noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry"], 360, False),
+            ("outdoor-free-camera", base + ["com.programmesport.adaptive.NativeOutdoorReliabilityTest#aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates"], 360, False),
+            ("outdoor-raster-lifecycle", base + ["com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation"], 360, False),
+            ("outdoor-injected-position", base + ["com.programmesport.adaptive.NativePlatformDurabilityTest#nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle"], 360, False),
+        ]
     if campaign == "p6-functional":
         return [("native-p6-functional", [sys.executable,"tools/native-durability/ui_platform.py","--disposable-install","--classes",
             "com.programmesport.adaptive.NativeFunctionalConvergenceTest#timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting"],900,False)]
@@ -351,7 +359,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("p6-functional", "p5-continuity", "health-performance", "health-performance-baseline", "functional-health-followup", "functional-convergence", "experience-week-review", "experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
+    parser.add_argument("--campaign", choices=("outdoor-reliability", "p6-functional", "p5-continuity", "health-performance", "health-performance-baseline", "functional-health-followup", "functional-convergence", "experience-week-review", "experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()

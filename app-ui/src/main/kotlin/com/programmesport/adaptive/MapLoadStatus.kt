@@ -44,7 +44,8 @@ import androidx.compose.ui.unit.dp
             else if (snapshot.received > 0) "Des tuiles géographiques ont été reçues."
             else "Aucune tuile géographique reçue. Le fond neutre n’est pas une carte chargée.")
         if (detailed) {
-            Text("${snapshot.expected} tuiles demandées · ${snapshot.received} reçues · ${(snapshot.expected - snapshot.completed).coerceAtLeast(0)} en attente")
+            Text("${snapshot.expected} tuiles demandées · ${snapshot.received} reçues · ${snapshot.revalidated} revalidations · ${(snapshot.expected - snapshot.completed).coerceAtLeast(0)} en attente")
+            if (snapshot.revalidated > 0) Text("Une réponse 304 confirme une revalidation ; elle ne contient pas d'image et ne prouve pas son affichage.")
             Text("Compteurs depuis le dernier essai, y compris les réceptions en mémoire ; pas un pourcentage de couverture.", style = MaterialTheme.typography.bodySmall)
             if (snapshot.observations.isEmpty()) Text("Aucune réponse observée pour cet essai.")
             snapshot.observations.asReversed().forEach { row ->

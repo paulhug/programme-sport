@@ -35,6 +35,7 @@ internal data class MapLoadSnapshot(
     val observations: List<TileObservation> = emptyList(),
     val requested: Int = 0,
     val received: Int = 0,
+    val revalidated: Int = 0,
     val refused: Int = 0,
     val block: MapTileBlock = MapTileBlock.AUCUN,
     val reason: String? = null,
@@ -100,7 +101,8 @@ internal object MapLoadCenter {
     fun noteStatus(status: Int, attempt: Int = retryFlow.value) = mutable.update {
         if (it.retries != attempt) return@update it
         when (status) {
-            200, 304 -> {
+            304 -> it.copy(revalidated = it.revalidated + 1)
+            200 -> {
                 val reachable = it.block != MapTileBlock.CONSENTEMENT_ABSENT
                 it.copy(
                     received = it.received + 1,
@@ -124,11 +126,13 @@ internal object MapLoadCenter {
         else it.copy(block = MapTileBlock.AUCUN, reason = null)
     }
 
-    fun network() = mutable.update {
+    fun network(attempt: Int = retryFlow.value) = mutable.update {
+        if (it.retries != attempt) return@update it
         it.copy(refused = it.refused + 1, block = MapTileBlock.RESEAU, reason = "réseau")
     }
 
-    fun unreadableTile() = mutable.update {
+    fun unreadableTile(attempt: Int = retryFlow.value) = mutable.update {
+        if (it.retries != attempt) return@update it
         it.copy(refused = it.refused + 1, block = MapTileBlock.REFUS_CLIENT, reason = "tuile illisible")
     }
 
