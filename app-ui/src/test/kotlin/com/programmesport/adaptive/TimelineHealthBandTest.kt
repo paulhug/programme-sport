@@ -59,4 +59,40 @@ class TimelineHealthBandTest {
             assertTrue(result.scenes.isEmpty());assertTrue(result.status.contains("Aucune mesure"))
         }
     }
+
+    /** La bande ne relit pas l'archive à chaque minute : la clé change au jour civil seulement. */
+    @Test fun bandKeyFollowsTheCivilDayNotTheMinute() {
+        val revision=Any()
+        val morning=day.atTime(9,0).atZone(zone).toInstant()
+        val later=day.atTime(23,58).atZone(zone).toInstant()
+        assertEquals(timelineHealthBandKey(true,day,day,zone,revision,morning),
+            timelineHealthBandKey(true,day,day,zone,revision,later))
+        assertNotEquals("le jour suivant est un autre livre (cases à venir décalées)",
+            timelineHealthBandKey(true,day,day,zone,revision,morning),
+            timelineHealthBandKey(true,day,day,zone,revision,later.plusSeconds(180)))
+        // Fuseau respecté : minuit civil de Paris passe avant minuit UTC.
+        val parisNewDay=day.plusDays(1).atStartOfDay(zone).toInstant()
+        val stillSameUtcDay=parisNewDay.atZone(ZoneId.of("UTC")).toLocalDate()
+        assertEquals(day,stillSameUtcDay)
+        assertNotEquals(timelineHealthBandKey(true,day,day,zone,revision,parisNewDay.minusSeconds(1)),
+            timelineHealthBandKey(true,day,day,zone,revision,parisNewDay))
+        // Le consentement et la fenêtre restent des invalidations immédiates.
+        assertNotEquals(timelineHealthBandKey(true,day,day,zone,revision,morning),
+            timelineHealthBandKey(false,day,day,zone,revision,morning))
+        assertNotEquals(timelineHealthBandKey(true,day,day,zone,revision,morning),
+            timelineHealthBandKey(true,day.minusDays(1),day,zone,revision,morning))
+    }
+
+    /** Deux instants du même jour civil produisent le même livre : la clé au jour ne cache aucune différence. */
+    @Test fun readsWithinTheSameCivilDayAreIdentical()=runBlocking {
+        HealthFactDatabase().use { db ->
+            val from=day.atStartOfDay(zone).toInstant();val until=day.plusDays(1).atStartOfDay(zone).toInstant()
+            HealthFactFixture.put(db.data,listOf(
+                HealthFactFixture.record("a",from.plusSeconds(3600),until.minusSeconds(3600),101,producer="SYNTHETIC.A")))
+            val morning=day.atTime(8,12).atZone(zone).toInstant()
+            val evening=day.atTime(22,41).atZone(zone).toInstant()
+            assertEquals(readTimelineHealth(db.data,day,zone,morning),
+                readTimelineHealth(db.data,day,zone,evening))
+        }
+    }
 }
