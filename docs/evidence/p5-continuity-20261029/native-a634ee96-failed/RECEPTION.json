@@ -1,0 +1,13 @@
+{
+  "source_sha": "a634ee963d6f84d293d0ada534fb481c4516fcd6",
+  "run": 40980330061,
+  "job": 123826410569,
+  "artifact_id": 12947136121,
+  "artifact_zip_bytes": 32208,
+  "artifact_zip_sha256": "1f5eda823ca6337d3ffad529b4542ba39e791a984d8871b852f0e9f44b9c22c9",
+  "status": "FAILED",
+  "host_tests": 68,
+  "native_tests": 1,
+  "native_failures": 1,
+  "cause": "Test driver fetches Compose semantics inside runOnIdle on the main thread; IllegalStateException at TestOwner.getAllSemanticsNodes; the duration axis exception is no longer present"
+}

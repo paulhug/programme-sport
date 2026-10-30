@@ -6,7 +6,7 @@
   "scope": "P5 CW-UX27-005 existing daily health and declared commitments only; no conceptual admission",
   "reviewed_files_sha256": {
     ".github/workflows/codex-convergence-candidate.yml": "1b195bad6c7c18d244b60b797303dff9fe4a45e0d1f5ab496debd9323d6f20a9",
-    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "56ddebac443276c67f64adac710a5ffab2e71b52e5e9eab1fd3578d66655fa8e",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "9b5c6d47af959ebfb5b3ed522deb83ad36798a62c09e36e4ad8644cac8fef3fe",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt": "f660593251ad4745cce9ae4acb57b5fa79cd8bcd2d36f1e7b946db7d9daa751a",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt": "f66d61c1f14ee139be08a2fa70fdc4197dafddfa21facf63d86c6e2eab828065",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt": "9ee59ca354f53f7962d634052fbea852ad06f088cc8a4ec9d8c73cd626f3b74f",

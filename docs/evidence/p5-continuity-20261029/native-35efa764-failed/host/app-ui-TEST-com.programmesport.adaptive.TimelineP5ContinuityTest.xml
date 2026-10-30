@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TimelineP5ContinuityTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T00:39:58.551Z" hostname="runnervm48cm3" time="9.298">
+  <properties/>
+  <testcase name="committedDeletionInvalidatesAndDeniedWindowDoesNoSql" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="0.148"/>
+  <testcase name="duplicateIntervalsStayUnverifiedAcrossTheEncryptedProjectionCache" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="0.237"/>
+  <testcase name="absenceFromTheDiscoverySampleDoesNotHideAnExistingCanonicalHrvReference" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="0.137"/>
+  <testcase name="selectedWindowReadsHrvRestingAndSleepWithoutInventingMissingMetrics" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="0.195"/>
+  <testcase name="dailyRestingReferenceKeepsTheLatestDeclaredValueInsteadOfInventingAMean" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="0.118"/>
+  <testcase name="anIntervalStartingBeforeTheWindowKeepsItsSourceButNeverInventsDailyTotals" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="0.156"/>
+  <testcase name="fiveYearsTwoSourcesKeepCivilDaysZeroHolesAndWarmReopen" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="8.022"/>
+  <testcase name="structuredHrvReferencesAreDiscoveredWithoutAssumingTheRecordType" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="0.116"/>
+  <testcase name="sourceExclusionInvalidatesTheWarmProofAndRejectedWritesDoNotNotify" classname="com.programmesport.adaptive.TimelineP5ContinuityTest" time="0.157"/>
+  <system-out><![CDATA[P5_SYNTHETIC_FIVE_YEAR coldMs=3191 warmMs=431 reopenMs=1374 days=1827 sources=2; FrameworkSQLite, not ART
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -14,5 +14,22 @@
     "failures": 0,
     "includes": "HealthAxesDurationTest 2 + LifeTimelineTest 9"
   },
-  "correction": "Clamp display duration-axis padding at zero only, preserve original quantities and signed measurement axes"
+  "correction": "Clamp display duration-axis padding at zero only, preserve original quantities and signed measurement axes",
+  "unchanged_native_fixture": {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+    "sha256": "56ddebac443276c67f64adac710a5ffab2e71b52e5e9eab1fd3578d66655fa8e",
+    "sources": [
+      "14e07073d58ecd32557bede419a39bc1075a3d9c",
+      "35efa764d3fd81ab7286f6f78b75981b188eda0c",
+      "a634ee963d6f84d293d0ada534fb481c4516fcd6"
+    ]
+  },
+  "second_native_before": {
+    "source": "35efa764d3fd81ab7286f6f78b75981b188eda0c",
+    "run": 40978325066,
+    "executed": 1,
+    "failures": 1,
+    "category": "IllegalArgumentException",
+    "frame": "HumanDuration.seconds -> HealthAxes.valueAxis"
+  }
 }

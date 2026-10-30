@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerP5CommitmentsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-30T01:04:50.160Z" hostname="runnervm48cm3" time="0.113">
+  <properties/>
+  <testcase name="holidaysCancelledAndMovedOccurrencesKeepTheirDeclaredIdentity" classname="com.programmesport.SportPlannerP5CommitmentsTest" time="0.03"/>
+  <testcase name="aMoveFromBeforeTheWindowIsStillKnownAndBoundIsEnforced" classname="com.programmesport.SportPlannerP5CommitmentsTest" time="0.022"/>
+  <testcase name="nonexistentAndAmbiguousCivilTimesStayUnresolved" classname="com.programmesport.SportPlannerP5CommitmentsTest" time="0.024"/>
+  <testcase name="aYearOfWeeklyCommitmentsIsReadOnlyFiniteAndNeverCallsTheCoach" classname="com.programmesport.SportPlannerP5CommitmentsTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

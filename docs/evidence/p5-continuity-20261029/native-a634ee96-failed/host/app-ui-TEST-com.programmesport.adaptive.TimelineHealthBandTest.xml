@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TimelineHealthBandTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-30T01:11:23.744Z" hostname="runnervm48cm3" time="6.203">
+  <properties/>
+  <testcase name="emptyWindowNeverInventsDailyZeros" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="4.523"/>
+  <testcase name="boundedDailyReadKeepsSourcesHolesIntervalsAndCanonicalRevisions" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.532"/>
+  <testcase name="deniedReadNeverOpensArchiveQueries" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.042"/>
+  <testcase name="passiveReaderDoesNotCreateAnArchiveOrKey" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

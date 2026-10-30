@@ -1,0 +1,162 @@
+{
+  "process_crashed": false,
+  "runner_failed": false,
+  "fatal_exception": false,
+  "native_signal": [],
+  "exception_classes": [
+    "java.lang.IllegalStateException",
+    "java.util.concurrent.ExecutionException"
+  ],
+  "source_frames": [
+    {
+      "method": "androidx.compose.ui.test.EspressoLink.runUntilIdle",
+      "file": "EspressoLink.android.kt",
+      "line": 76
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment.waitForIdle",
+      "file": "ComposeUiTest.android.kt",
+      "line": 716
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$waitForIdle",
+      "file": "ComposeUiTest.android.kt",
+      "line": 481
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidTestOwner.getRoots",
+      "file": "ComposeUiTest.android.kt",
+      "line": 988
+    },
+    {
+      "method": "androidx.compose.ui.test.TestOwnerKt.getAllSemanticsNodes",
+      "file": "TestOwner.kt",
+      "line": 116
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNodes$ui_test",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 64
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 157
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 150
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 84
+    },
+    {
+      "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode$default",
+      "file": "SemanticsNodeInteraction.kt",
+      "line": 83
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$periodAction$lambda$7",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 1371
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidSynchronization_androidKt.runOnUiThread$lambda$0",
+      "file": "AndroidSynchronization.android.kt",
+      "line": 39
+    },
+    {
+      "method": "java.util.concurrent.FutureTask.run",
+      "file": "FutureTask.java",
+      "line": 264
+    },
+    {
+      "method": "java.util.concurrent.Executors$RunnableAdapter.call",
+      "file": "Executors.java",
+      "line": 487
+    },
+    {
+      "method": "java.util.concurrent.FutureTask.run",
+      "file": "FutureTask.java",
+      "line": 264
+    },
+    {
+      "method": "android.app.Instrumentation$SyncRunnable.run",
+      "file": "Instrumentation.java",
+      "line": 2420
+    },
+    {
+      "method": "android.os.Handler.handleCallback",
+      "file": "Handler.java",
+      "line": 958
+    },
+    {
+      "method": "android.os.Handler.dispatchMessage",
+      "file": "Handler.java",
+      "line": 99
+    },
+    {
+      "method": "android.os.Looper.loopOnce",
+      "file": "Looper.java",
+      "line": 205
+    },
+    {
+      "method": "android.os.Looper.loop",
+      "file": "Looper.java",
+      "line": 294
+    },
+    {
+      "method": "android.app.ActivityThread.main",
+      "file": "ActivityThread.java",
+      "line": 8177
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidSynchronization_androidKt.runOnUiThread",
+      "file": "AndroidSynchronization.android.kt",
+      "line": 50
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.runOnUiThread",
+      "file": "ComposeUiTest.android.kt",
+      "line": 844
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.runOnIdle",
+      "file": "ComposeUiTest.android.kt",
+      "line": 851
+    },
+    {
+      "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule.runOnIdle",
+      "file": "AndroidComposeTestRule.android.kt",
+      "line": 489
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$periodAction",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 1370
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 1374
+    },
+    {
+      "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate",
+      "file": "AndroidComposeTestRule.android.kt",
+      "line": 426
+    },
+    {
+      "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend",
+      "file": "AndroidComposeTestRule.android.kt",
+      "line": 448
+    },
+    {
+      "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend",
+      "file": "ComposeUiTest.android.kt",
+      "line": 689
+    }
+  ]
+}

@@ -1367,9 +1367,11 @@ class NativeFunctionalConvergenceTest {
                 compose.onNodeWithTag("timeline-scale-${scale.name}").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
                 waitFor("P5 scale ${scale.name}") {compose.onAllNodesWithTag("timeline-scale-${scale.name}").fetchSemanticsNodes().singleOrNull()?.config?.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Selected)==true}
             }
-            fun periodAction(label:String)=compose.runOnIdle {
-                val node=compose.onNodeWithTag("timeline-river").fetchSemanticsNode()
-                assertTrue(node.config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first {it.label==label}.action())
+            fun periodAction(label:String) {
+                // Fetch synchronizes with Compose and must run on the test thread.
+                val action=compose.onNodeWithTag("timeline-river").fetchSemanticsNode()
+                    .config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first {it.label==label}
+                compose.runOnIdle { assertTrue(action.action()) }
             }
             repeat(2) {periodAction("Période suivante");compose.waitForIdle()}
             waitFor("P5 declared future beyond 14 days") {

@@ -1,0 +1,19 @@
+{
+  "failed_source": "a634ee963d6f84d293d0ada534fb481c4516fcd6",
+  "run": 40980330061,
+  "host_tests": 68,
+  "native_failures": 1,
+  "frame": "TestOwner.getAllSemanticsNodes on main thread through periodAction at NativeFunctionalConvergenceTest.kt:1371",
+  "file": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+  "before_sha256": "56ddebac443276c67f64adac710a5ffab2e71b52e5e9eab1fd3578d66655fa8e",
+  "after_sha256": "9b5c6d47af959ebfb5b3ed522deb83ad36798a62c09e36e4ad8644cac8fef3fe",
+  "correction": "Fetch semantics on instrumentation test thread, execute only the custom action on main via runOnIdle",
+  "assertions": "Unchanged: every scale, both forward steps, return now, action return value, journal equality, configuration/recreation and health lifecycle assertions retained",
+  "production": "All main files byte-identical to a634ee963d6f84d293d0ada534fb481c4516fcd6",
+  "after_compile": ":app-ui:compileDebugAndroidTestKotlin successful; compilation only, native rerun pending",
+  "after_contracts": {
+    "C0": 78,
+    "native_harness_simulated": 108,
+    "failures": 0
+  }
+}

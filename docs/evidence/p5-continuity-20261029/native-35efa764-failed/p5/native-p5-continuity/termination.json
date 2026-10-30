@@ -1,0 +1,161 @@
+{
+  "process_crashed": false,
+  "runner_failed": false,
+  "fatal_exception": false,
+  "native_signal": [],
+  "exception_classes": [
+    "java.lang.IllegalArgumentException"
+  ],
+  "source_frames": [
+    {
+      "method": "com.programmesport.HumanDuration.seconds",
+      "file": "HumanDuration.kt",
+      "line": 20
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthCatalog.format",
+      "file": "HealthCatalog.kt",
+      "line": 124
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthCatalog.format$default",
+      "file": "HealthCatalog.kt",
+      "line": 123
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthAxes.valueAxis$lambda$2",
+      "file": "HealthSeries.kt",
+      "line": 253
+    },
+    {
+      "method": "kotlin.sequences.TransformingSequence$iterator$1.next",
+      "file": "Sequences.kt",
+      "line": 243
+    },
+    {
+      "method": "kotlin.sequences.SequencesKt___SequencesKt.toList",
+      "file": "_Sequences.kt",
+      "line": 999
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthAxes.valueAxis",
+      "file": "HealthSeries.kt",
+      "line": 254
+    },
+    {
+      "method": "com.programmesport.experience.health.DailyComposer.build",
+      "file": "HealthDaily.kt",
+      "line": 157
+    },
+    {
+      "method": "com.programmesport.experience.health.DailyComposer.fromAggregates",
+      "file": "HealthDaily.kt",
+      "line": 134
+    },
+    {
+      "method": "com.programmesport.experience.health.DailyComposer.fromAggregates$default",
+      "file": "HealthDaily.kt",
+      "line": 118
+    },
+    {
+      "method": "com.programmesport.adaptive.TimelineHealthBandKt$readTimelineHealth$2.invokeSuspend",
+      "file": "TimelineHealthBand.kt",
+      "line": 58
+    },
+    {
+      "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+      "file": "ContinuationImpl.kt",
+      "line": 34
+    },
+    {
+      "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+      "file": "ContinuationImpl.kt",
+      "line": 47
+    },
+    {
+      "method": "com.programmesport.HumanDuration.seconds",
+      "file": "HumanDuration.kt",
+      "line": 20
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthCatalog.format",
+      "file": "HealthCatalog.kt",
+      "line": 124
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthCatalog.format$default",
+      "file": "HealthCatalog.kt",
+      "line": 123
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthAxes.valueAxis$lambda$2",
+      "file": "HealthSeries.kt",
+      "line": 253
+    },
+    {
+      "method": "kotlin.sequences.TransformingSequence$iterator$1.next",
+      "file": "Sequences.kt",
+      "line": 243
+    },
+    {
+      "method": "kotlin.sequences.SequencesKt___SequencesKt.toList",
+      "file": "_Sequences.kt",
+      "line": 999
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthAxes.valueAxis",
+      "file": "HealthSeries.kt",
+      "line": 254
+    },
+    {
+      "method": "com.programmesport.experience.health.DailyComposer.build",
+      "file": "HealthDaily.kt",
+      "line": 157
+    },
+    {
+      "method": "com.programmesport.experience.health.DailyComposer.fromAggregates",
+      "file": "HealthDaily.kt",
+      "line": 134
+    },
+    {
+      "method": "com.programmesport.experience.health.DailyComposer.fromAggregates$default",
+      "file": "HealthDaily.kt",
+      "line": 118
+    },
+    {
+      "method": "com.programmesport.adaptive.TimelineHealthBandKt$readTimelineHealth$2.invokeSuspend",
+      "file": "TimelineHealthBand.kt",
+      "line": 58
+    },
+    {
+      "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+      "file": "ContinuationImpl.kt",
+      "line": 34
+    },
+    {
+      "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+      "file": "ContinuationImpl.kt",
+      "line": 47
+    },
+    {
+      "method": "com.programmesport.HumanDuration.seconds",
+      "file": "HumanDuration.kt",
+      "line": 20
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthCatalog.format",
+      "file": "HealthCatalog.kt",
+      "line": 124
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthCatalog.format$default",
+      "file": "HealthCatalog.kt",
+      "line": 123
+    },
+    {
+      "method": "com.programmesport.experience.health.HealthAxes.valueAxis$lambda$2",
+      "file": "HealthSeries.kt",
+      "line": 253
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "class": null,
+    "test": null,
+    "status": "failed",
+    "failure_category": null,
+    "last_phase": null,
+    "duration_ms": null
+  },
+  {
+    "failed_test_source_locations": []
+  },
+  {
+    "native_failure_frames": [
+      {
+        "method": "com.programmesport.HumanDuration.seconds",
+        "file": "HumanDuration.kt",
+        "line": 20
+      },
+      {
+        "method": "com.programmesport.experience.health.HealthCatalog.format",
+        "file": "HealthCatalog.kt",
+        "line": 124
+      },
+      {
+        "method": "com.programmesport.experience.health.HealthCatalog.format$default",
+        "file": "HealthCatalog.kt",
+        "line": 123
+      },
+      {
+        "method": "com.programmesport.experience.health.HealthAxes.valueAxis$lambda$2",
+        "file": "HealthSeries.kt",
+        "line": 253
+      },
+      {
+        "method": "com.programmesport.experience.health.HealthAxes.valueAxis",
+        "file": "HealthSeries.kt",
+        "line": 254
+      },
+      {
+        "method": "com.programmesport.experience.health.DailyComposer.build",
+        "file": "HealthDaily.kt",
+        "line": 157
+      },
+      {
+        "method": "com.programmesport.experience.health.DailyComposer.fromAggregates",
+        "file": "HealthDaily.kt",
+        "line": 134
+      },
+      {
+        "method": "com.programmesport.experience.health.DailyComposer.fromAggregates$default",
+        "file": "HealthDaily.kt",
+        "line": 118
+      },
+      {
+        "method": "com.programmesport.adaptive.TimelineHealthBandKt$readTimelineHealth$2.invokeSuspend",
+        "file": "TimelineHealthBand.kt",
+        "line": 58
+      }
+    ]
+  }
+]

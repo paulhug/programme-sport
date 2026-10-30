@@ -1,0 +1,78 @@
+[
+  {
+    "class": null,
+    "test": null,
+    "status": "failed",
+    "failure_category": null,
+    "last_phase": null,
+    "duration_ms": null
+  },
+  {
+    "failed_test_source_locations": [
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$periodAction$lambda$7",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 1371
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$periodAction",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 1370
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 1374
+      }
+    ]
+  },
+  {
+    "native_failure_frames": [
+      {
+        "method": "androidx.compose.ui.test.TestOwnerKt.getAllSemanticsNodes",
+        "file": "TestOwner.kt",
+        "line": 116
+      },
+      {
+        "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNodes$ui_test",
+        "file": "SemanticsNodeInteraction.kt",
+        "line": 64
+      },
+      {
+        "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow",
+        "file": "SemanticsNodeInteraction.kt",
+        "line": 157
+      },
+      {
+        "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default",
+        "file": "SemanticsNodeInteraction.kt",
+        "line": 150
+      },
+      {
+        "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode",
+        "file": "SemanticsNodeInteraction.kt",
+        "line": 84
+      },
+      {
+        "method": "androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode$default",
+        "file": "SemanticsNodeInteraction.kt",
+        "line": 83
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$periodAction$lambda$7",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 1371
+      },
+      {
+        "method": "android.app.Instrumentation$SyncRunnable.run",
+        "file": "Instrumentation.java",
+        "line": 2420
+      },
+      {
+        "method": "android.app.ActivityThread.main",
+        "file": "ActivityThread.java",
+        "line": 8177
+      }
+    ]
+  }
+]
