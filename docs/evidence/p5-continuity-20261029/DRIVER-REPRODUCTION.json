@@ -15,5 +15,14 @@
     "C0": 78,
     "native_harness_simulated": 108,
     "failures": 0
-  }
+  },
+  "qualified_after": {
+    "source": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+    "run": 40986502802,
+    "native_cases": 1,
+    "native_failures": 0,
+    "host_tests": 68,
+    "note": "Final driver differs only by thread-correct semantics lookup; all assertions retained. Native test after hash recorded by DRIVER-REPRODUCTION.json."
+  },
+  "raw_artifact_note": "One trailing space in native-35efa764-failed/host/app-ui-TEST-com.programmesport.adaptive.LifeThreadJourneyTest.xml system-err is preserved; changing it would invalidate the original JUnit SHA-256."
 }

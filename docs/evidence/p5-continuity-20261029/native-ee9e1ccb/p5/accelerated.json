@@ -1,0 +1,45 @@
+{
+  "source_sha": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "p5-continuity",
+  "diagnosticOnly": false,
+  "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.13",
+  "storage": {
+    "freeBeforeAvdBytes": 13090316288,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1544179712,
+      "logicalBytes": 1608094739,
+      "files": 33
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 8462245888
+  },
+  "bootSeconds": 61.304,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "native-p5-continuity",
+      "timeoutSeconds": 900,
+      "status": "VALIDÉ INSTRUMENTATION"
+    }
+  ],
+  "failures": []
+}

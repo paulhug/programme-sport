@@ -31,5 +31,13 @@
     "failures": 1,
     "category": "IllegalArgumentException",
     "frame": "HumanDuration.seconds -> HealthAxes.valueAxis"
+  },
+  "qualified_after": {
+    "source": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+    "run": 40986502802,
+    "native_cases": 1,
+    "native_failures": 0,
+    "host_tests": 68,
+    "note": "Final driver differs only by thread-correct semantics lookup; all assertions retained. Native test after hash recorded by DRIVER-REPRODUCTION.json."
   }
 }

@@ -1,0 +1,11 @@
+{
+  "policy": "Preserve original CI JUnit bytes and their SHA-256, including whitespace in captured stderr",
+  "diff_check_exception": {
+    "path": "docs/evidence/p5-continuity-20261029/native-ee9e1ccb/host/app-ui-TEST-com.programmesport.adaptive.LifeThreadJourneyTest.xml",
+    "line": 10,
+    "content": "System.logW: A resource failed to call close. [trailing space in original captured stderr]",
+    "meaning": "Robolectric resource warning, not a failed test; XML reports zero failures/errors/skipped",
+    "action": "Raw XML not edited. Run diff whitespace check with only this exact generated evidence path excluded."
+  },
+  "junit_integrity": "All received final host XML hashes verified against host/validation.json by receipt verifier"
+}

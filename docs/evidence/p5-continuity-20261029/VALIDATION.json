@@ -1,0 +1,382 @@
+{
+  "source_sha": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+  "baseline_sha": "1c5c8d429a2cf3338a528d8d8c6e7c2735119e45",
+  "run": 40986502802,
+  "job": 123838664682,
+  "artifact_id": 12948771070,
+  "zip_sha256": "35bb6973588cd7f23026646006281e4b64bd05eb03ad1c1f34e080cc2650f094",
+  "zip_bytes": 30986,
+  "host": {
+    "source_sha": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+    "phases": [
+      {
+        "module": "engine-core",
+        "tests": 26,
+        "suites": [
+          {
+            "name": "com.programmesport.SportPlannerCivilTimePolicyTest",
+            "tests": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "nonexistent class is unresolved with no candidate and no invented start",
+              "cancelled ambiguous class is reported but occupies nothing",
+              "ambiguous class is listed unresolved with both real candidates and blocks its uncertainty",
+              "move toward a nonexistent hour is unresolved and keeps the exact origin",
+              "move from an ambiguous origin to an exact hour exposes the exact target only",
+              "civil instant resolves exact ambiguous and nonexistent hours without choosing",
+              "free slot startAt is the real instant of the displayed hour and feeds the proposal",
+              "every placed time equals its declared local hour across both transitions"
+            ],
+            "junit_sha256": "594d031d68fbafa993da11a55706d81ce393d4931dd23fb6b136b32e8b12e139"
+          },
+          {
+            "name": "com.programmesport.SportPlannerHorizonPastSlotsTest",
+            "tests": 14,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "duplicate moved exceptions for one origin produce a single occurrence",
+              "moved-in occurrence conflicting with another class is reported never hidden",
+              "moved-in target earlier today stays in the agenda even before now",
+              "no free slot starting before now is proposed while past classes stay in the agenda",
+              "moved-in occurrence of a New York club respects its zone and the US transition",
+              "horizon edge - target inside is shown, target just outside is not",
+              "occurrence moved from the previous week into the horizon is shown with its past origin",
+              "exact move target of an ambiguous origin occupies its slot",
+              "occurrence of the following week moved into the 14-day horizon appears at its moved date with its origin",
+              "moved-in toward an ambiguous hour stays unresolved with its exact origin and no invented time",
+              "moved-in occurrence onto the autumn transition day is at the declared hour",
+              "past filter on a transition day uses real instants",
+              "suspended engagement or origin beyond validity never brings a moved-in occurrence",
+              "day change - late evening has no future slot so the proposal moves to the next day"
+            ],
+            "junit_sha256": "51b9e0c886673d315175bb95a4f8ec6c629e93844ea29b6d08fc395df26deb35"
+          },
+          {
+            "name": "com.programmesport.SportPlannerP5CommitmentsTest",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "holidaysCancelledAndMovedOccurrencesKeepTheirDeclaredIdentity",
+              "aMoveFromBeforeTheWindowIsStillKnownAndBoundIsEnforced",
+              "nonexistentAndAmbiguousCivilTimesStayUnresolved",
+              "aYearOfWeeklyCommitmentsIsReadOnlyFiniteAndNeverCallsTheCoach"
+            ],
+            "junit_sha256": "df718d5634a69a645bbbf19e4475094f5aef27a4c556078f1207efb91723f52e"
+          }
+        ]
+      },
+      {
+        "module": "experience-2027",
+        "tests": 11,
+        "suites": [
+          {
+            "name": "com.programmesport.experience.health.HealthAxesDurationTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "signedMeasurementsRetainTheirNegativeAxis",
+              "zeroAndShortSleepAxesNeverFormatANegativeDuration"
+            ],
+            "junit_sha256": "fc1ebfe1cc83e34ca0337e1d67d969f68351e6c90372b82f4e9a0a409e3f863d"
+          },
+          {
+            "name": "com.programmesport.experience.timeline.LifeTimelineTest",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "severalYearsOfHistoryAggregateByLaneWithoutEverCountingAnUnknownDuration",
+              "movedBeyondTheShortHorizonIsNeverCountedOnItsOriginalDay",
+              "extendedCommitmentsDoNotExtendCoachProposalsOrFillUnknownPeriods",
+              "beyondThePlanningHorizonOnlyDeadlinesRemainInTheFog",
+              "testsPainsAndTheLiveSessionAreMarkersNotVolume",
+              "fiveYearJournalKeepsAllTwoThousandFactsAtEveryScale",
+              "eachFactKeepsItsProvenanceAndItsCaveat",
+              "anEmptyJournalStillDrawsTodayAndThePlannedFutureWithAnHonestHeadline",
+              "lensFiguresSayWhatIsKnownAndNameWhatIsNot"
+            ],
+            "junit_sha256": "c5859e1d80099bc44b2ff6ab126bc1371d0608a8d367432be7b429efe84aa124"
+          }
+        ]
+      },
+      {
+        "module": "app-ui",
+        "tests": 31,
+        "suites": [
+          {
+            "name": "com.programmesport.adaptive.HealthDenseConvergenceBenchmarkTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "denseInitialReopenPeriodAndInvalidationKeepEveryOriginalPoint"
+            ],
+            "junit_sha256": "58194ae7f8c745fd5d52c6bb18e40c2ecd2ae67cae6c18fa412da68682f04159"
+          },
+          {
+            "name": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "repeatedFineWindowsKeepExactRecordsAndReducePageReadsWithoutAnIndexMigration",
+              "twoPageLimitEvictsOldestAndChangedManifestCannotUseCachedContent",
+              "sessionCannotLeakAcrossStoresRevisionsClearOrClose"
+            ],
+            "junit_sha256": "4e8b4aa9387c890bb0d29c81324b10d335b1e5a3cf3a3d29a708e9a2c9bd2048"
+          },
+          {
+            "name": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+              "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen"
+            ],
+            "junit_sha256": "6a0239953bb605b20068020a727f9e03cbaf87aeffd31ea67ec0a991b0faf59a"
+          },
+          {
+            "name": "com.programmesport.adaptive.HealthProjectionReliabilityTest",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "aLateCorrectionRefusesTheWholeReadAndNextReadUsesTheCorrection",
+              "twoSourcesDstUnknownDaysAndOriginalPrecisionSurviveColdAndWarmProjection",
+              "closureDuringAReadCannotReturnSuccessAndReopenKeepsOriginals",
+              "cancellationNeverPublishesAPartialResultOrPoisonsTheNextRead",
+              "aConcurrentImportRefusesMixedProjectionAndReopenUsesAllCommittedPoints"
+            ],
+            "junit_sha256": "04f440260d5171ea36dd472001fe8d4bf27694a5f09922b845f6263b97ee9d6b"
+          },
+          {
+            "name": "com.programmesport.adaptive.HealthRestoreCleanupTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "cancellationStaysPrimaryWhenCleanupAlsoFails",
+              "cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess"
+            ],
+            "junit_sha256": "5b53dd47d12e2c11191c37af4303460e24edada3644d59e3e1f0892448e886eb"
+          },
+          {
+            "name": "com.programmesport.adaptive.LifeThreadJourneyTest",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "dark",
+              "anEmptyJournalStartsTheThreadToday",
+              "threeYearsOfFactsAreTraversedAndEachOpensAtItsSource",
+              "large",
+              "largeEmpty"
+            ],
+            "junit_sha256": "24076c06d17623a69b22a387733eead75bc200a4312bdd510e206be8b99938d6"
+          },
+          {
+            "name": "com.programmesport.adaptive.TimelineHealthBandTest",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "emptyWindowNeverInventsDailyZeros",
+              "boundedDailyReadKeepsSourcesHolesIntervalsAndCanonicalRevisions",
+              "deniedReadNeverOpensArchiveQueries",
+              "passiveReaderDoesNotCreateAnArchiveOrKey"
+            ],
+            "junit_sha256": "d93e96b3e752531655f377442bccd05db7a3aecb5a20f7109ef7fc42b17e7072"
+          },
+          {
+            "name": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "cases": [
+              "committedDeletionInvalidatesAndDeniedWindowDoesNoSql",
+              "duplicateIntervalsStayUnverifiedAcrossTheEncryptedProjectionCache",
+              "absenceFromTheDiscoverySampleDoesNotHideAnExistingCanonicalHrvReference",
+              "selectedWindowReadsHrvRestingAndSleepWithoutInventingMissingMetrics",
+              "dailyRestingReferenceKeepsTheLatestDeclaredValueInsteadOfInventingAMean",
+              "anIntervalStartingBeforeTheWindowKeepsItsSourceButNeverInventsDailyTotals",
+              "fiveYearsTwoSourcesKeepCivilDaysZeroHolesAndWarmReopen",
+              "structuredHrvReferencesAreDiscoveredWithoutAssumingTheRecordType",
+              "sourceExclusionInvalidatesTheWarmProofAndRejectedWritesDoNotNotify"
+            ],
+            "junit_sha256": "dfc66d4079d0c395a986949930705ba0524b528001590fc8a43db7d17347f882"
+          }
+        ]
+      }
+    ],
+    "tests": 68,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "native": "Separate actual instrumentation receipt; no physical Galaxy"
+  },
+  "native_case": {
+    "level": "Android instrumentation",
+    "api": 34,
+    "abi": "x86_64",
+    "process_pid": 3948,
+    "device_model": "sdk_gphone64_x86_64",
+    "hardware": "ranchu",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 0,
+    "ignored_count": 0,
+    "tests": [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal",
+        "status": "passed",
+        "duration_ms": 472673.962522
+      }
+    ],
+    "application_apk_sha256": "33e1934afd6ab25c691ab7402e591481a4229513681d0decdb81e6a2141bad60",
+    "test_apk_sha256": "48133051051b517ac00831e84618769998b4998b6c3a159c60e7d1cd3139acf2"
+  },
+  "native_environment": {
+    "source_sha": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "p5-continuity",
+    "diagnosticOnly": false,
+    "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.13",
+    "storage": {
+      "freeBeforeAvdBytes": 13090316288,
+      "requiredFreeBytes": 8589934592,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1544179712,
+        "logicalBytes": 1608094739,
+        "files": 33
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 8462245888
+    },
+    "bootSeconds": 61.304,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "native-p5-continuity",
+        "timeoutSeconds": 900,
+        "status": "VALIDÉ INSTRUMENTATION"
+      }
+    ],
+    "failures": []
+  },
+  "base_main_files": 1372,
+  "current_main_files": 1372,
+  "unchanged_main_files": 1361,
+  "production_changes": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt",
+      "before_sha256": "e086a5ed2ae68be0119a0fbe2d2f0418c5e6a60e228c4b50580a115abeb06b7f",
+      "after_sha256": "f660593251ad4745cce9ae4acb57b5fa79cd8bcd2d36f1e7b946db7d9daa751a",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt",
+      "before_sha256": "be63347759de59d93f1f588867a2e159feeb8a8d9571d484eb7c4776f1e8e2d9",
+      "after_sha256": "f66d61c1f14ee139be08a2fa70fdc4197dafddfa21facf63d86c6e2eab828065",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt",
+      "before_sha256": "00da26cc9812fe360090932e52bd0819bc476be43b8b58b0dd9919a8cc0adff2",
+      "after_sha256": "9ee59ca354f53f7962d634052fbea852ad06f088cc8a4ec9d8c73cd626f3b74f",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt",
+      "before_sha256": "9dc904b0bf17888430ae92d4da78e7361698a9b33800dd7aa96e5c2a19c044f7",
+      "after_sha256": "ce2f7e6983f4c9d6025e0d0a0d50be2d8d6e0da021cca7da329b40420db0afec",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Timeline2027.kt",
+      "before_sha256": "3f01842ca980d2863440f2cdf51659d823e1aa1923069de2f5c66fffb3a228a2",
+      "after_sha256": "a2ffa9c6515a7fea4d85dda6cd49729498c94ad4d1224b1f7c825ae8024d3530",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TimelineHealthBand.kt",
+      "before_sha256": "693c1d5c0cf83034834420e9d756725f54f21bc0aea534519f10dc5f4acec123",
+      "after_sha256": "15215ab4ad69fc30291aef88dcedd7562f4f392845424476101ef6bfe7a395aa",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt",
+      "before_sha256": "712569773c29145739a02c2f672779fb929fb91a4bbde318d6598107b59c851c",
+      "after_sha256": "72802cb65b9ab52cf334b18594266af4132a8cad19d4c425f90e962d9e6c2e6a",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "before_sha256": "6d76c927e3f83ef9a5e422b979ca779b7a5de05a428f97050e759953c9973cff",
+      "after_sha256": "47e82674fb7a1306d3181c5da46325cd8bd68521617c606aaaf21d7f69124627",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthDaily.kt",
+      "before_sha256": "b83db0a363bd9632a57988a0a9056b8891e55386f1c823ab9243f4aeb490e454",
+      "after_sha256": "99044901a6a52ec172e18fc84c54cc7f275ae0b0d87172df00061fb8d149a810",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSeries.kt",
+      "before_sha256": "aee00ff5ba224757ea577d0566a89c17a901409c317dbfc0cae88d49fba8da66",
+      "after_sha256": "e7c57ca36e1e1edb5dd9b02bee6ef8a453162a87afb510ff61f0faa9305ca78b",
+      "status": "MODIFIED"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt",
+      "before_sha256": "5ba1e5262ecd98b341019ab874d1e086642053ce246ae560537114e5d720b83f",
+      "after_sha256": "fcb03e9ba9f73e58aca53c1541d9a578983b9f6e45841fcd3737c10f6df0f267",
+      "status": "MODIFIED"
+    }
+  ],
+  "compiled_not_executed": "Other AndroidTest classes and library APK",
+  "physical": "No Galaxy or actual TalkBack service qualification",
+  "C2": "CLOSED",
+  "authority_heads_verified": {
+    "integration": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+    "claude_branch": "ccr-2063f853-zxv9rl",
+    "claude_sha": "ab208a6a96abd25227a1131aac3fb052b511f230"
+  },
+  "production_byte_identical_to": "a634ee963d6f84d293d0ada534fb481c4516fcd6"
+}

@@ -1,0 +1,39 @@
+{
+  "classification": "Framework SQLite/Robolectric and HotSpot, not SQLCipher ART or Galaxy",
+  "source_sha": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+  "health": {
+    "coldMs": 3412,
+    "warmMs": 406,
+    "reopenMs": 1441,
+    "days": 1827,
+    "sources": 2
+  },
+  "timeline_event_build_nanos": 45373479,
+  "timeline_scales": [
+    {
+      "scale": "DAYS",
+      "nanos": 128880007,
+      "buckets": 1834,
+      "activities": 2000
+    },
+    {
+      "scale": "WEEKS",
+      "nanos": 46028080,
+      "buckets": 268,
+      "activities": 2000
+    },
+    {
+      "scale": "MONTHS",
+      "nanos": 33877552,
+      "buckets": 65,
+      "activities": 2000
+    },
+    {
+      "scale": "YEARS",
+      "nanos": 30946524,
+      "buckets": 72,
+      "activities": 2000
+    }
+  ],
+  "memory": "Bounded outputs/pages validated; no absolute RAM peak measured"
+}

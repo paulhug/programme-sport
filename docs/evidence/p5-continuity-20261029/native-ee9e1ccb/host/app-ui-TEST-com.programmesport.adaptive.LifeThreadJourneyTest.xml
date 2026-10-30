@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LifeThreadJourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T01:48:26.731Z" hostname="runnervm48cm3" time="23.922">
+  <properties/>
+  <testcase name="dark" classname="com.programmesport.adaptive.LifeThreadJourneyTest" time="15.926"/>
+  <testcase name="anEmptyJournalStartsTheThreadToday" classname="com.programmesport.adaptive.LifeThreadJourneyTest" time="1.112"/>
+  <testcase name="threeYearsOfFactsAreTraversedAndEachOpensAtItsSource" classname="com.programmesport.adaptive.LifeThreadJourneyTest" time="2.478"/>
+  <testcase name="large" classname="com.programmesport.adaptive.LifeThreadJourneyTest" time="2.378"/>
+  <testcase name="largeEmpty" classname="com.programmesport.adaptive.LifeThreadJourneyTest" time="0.81"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

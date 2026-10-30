@@ -1,0 +1,11 @@
+{
+  "source_sha": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+  "run": 40986502802,
+  "job": 123838664682,
+  "status": "PER_PHASE_TIMINGS_NOT_EXPORTED",
+  "native_case_total_ms": 472673.962522,
+  "classification": "Whole case includes synthetic archive and journal preparation, reads, UI/configuration and cleanup; not a health-read latency",
+  "cold_ms": null,
+  "warm_ms": null,
+  "reason": "P5_NATIVE_METRICS println is absent from the received job log and structured native exports; no value inferred from total duration."
+}

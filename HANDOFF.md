@@ -1,3 +1,21 @@
+# P5 — Santé et engagements raccordés — 30 octobre 2026
+
+**Code qualifié `ee9e1ccb0af04599081319e18e4fcdd3c7a2345c`**, base reçue `1c5c8d429a2cf3338a528d8d8c6e7c2735119e45`. Onze fichiers main modifiés, 1 361 identiques ; aucune modification de production depuis `a634ee96`. LocalStore.kt et AssistantScreen.kt inchangés. La bande Santé lit la période civile sélectionnée des quatre échelles, avec les moteurs et projections chiffrés existants ; sommeil, repos, pas et VFC interprétable, sources séparées, inconnus distincts de zéro. Invalidation sur mutations validées, exclusions, consentement local et cycle de vie de l’archive ; aucune ouverture passive sans autorisation locale.
+
+Lecture indépendante des engagements déclarés jusqu’à 1 096 jours, bornée à 32 actifs/1 024 exceptions ; refus entier au dépassement, aucune proposition Coach prolongée ni écriture du journal. Dates effectives des cours déplacés corrigées ; exceptions, échéances et DST restent au moteur. Une courte durée de sommeil exposait un axe négatif : correction de la marge graphique seulement, originaux et formateur préservés.
+
+**68 hôte réussis (37 JVM/31 Robolectric), 78 contrats C0, 108 simulations du banc et 1/1 parcours natif P5 API34/KVM réussi**, au SHA ci-dessus. Trois invocations natives rouges conservées : deux sur l’axe, une sur le pilote Compose corrigé sans retirer d’assertion. Les huit anciennes instrumentations ne sont pas rejouées. AndroidTest compilés, simulation et exécution native distingués ; aucune qualification Galaxy/TalkBack réel déduite.
+
+Santé hôte, 1 827 jours/deux sources : 3 412 ms initiale, 406 ms chaude, 1 441 ms nouvelle instance de lecteur, sans relecture de chunks sources. Préparation des 2 000 événements : 45,373 ms ; scènes jours/semaines/mois/années : 128,880/46,028/33,878/30,947 ms. Framework SQLite/HotSpot seulement, aucun pourcentage comparant sept jours à cinq ans ni reprise du benchmark million de points comme preuve actuelle. Les temps natifs de lecture par phase ne sont pas exportés ; le temps total du cas comprend sa préparation. Pic RAM et cibles S21+ non mesurés.
+
+**Limite conservée pour Claude :** l’étendue navigable reste liée aux faits sportifs et au passé minimal existant ; une archive Santé antérieure seule ne l’étend pas. La bande sait lire cinq ans et toutes les périodes sélectionnables, avec un journal sportif de cinq ans testé. La question d’une étendue Santé seule et de son expression avec le héros de journal vide est isolée, sans changer la définition des faits. Ce reçu ne clôt pas les autres capacités P6/performance physique du relais CW-UX27-005.
+
+C0/C1/C5 documentaires, M4 PROPOSED, cinq M6 PROXY, relation candidate, runtime/dispatch false, adaptateurs NOT_IMPLEMENTED, **C2 fermé**. Aucun programme préfabriqué, schéma, format d’archive, KDF, permission, paramètre de signature, Release, APK utilisateur ou fusion main. Archives indépendantes ; PHANTOM-02 ouvert et SEC-O2 inchangée. Branches sources préservées ; Claude `ab208a6a` revérifié.
+
+[Reçu, sources, empreintes, mesures et limites](docs/evidence/p5-continuity-20261029/RECEPTION.md) · [Recette physique P5 : lectures et écritures isolées](docs/evidence/p5-continuity-20261029/RECETTE-PHYSIQUE.md). Le commit portant ce reçu est le HEAD documentaire final, sans modification du code qualifié.
+
+---
+
 # Santé dense et C5 reçus — 29 octobre 2026
 
 **Code qualifié `22eb37a5082c2a02afc4240d0747f24bfcdbfa82`**, base reçue `7e16754f`. Parcours numérique sans preuves d’affichage par point, ordre de pages demandé, empreinte canonique en flux et suppression de lectures/conversions répétées. Douze chemins runtime changés (onze modifiés/un profil opt-in ajouté), 1 360 main identiques ; LocalStore.kt et AssistantScreen.kt inchangés. Originaux, deux sources, précision, consentements, corrections, curseurs et limites préservés ; aucun schéma/format/KDF/permission/paramètre de signature modifié.
