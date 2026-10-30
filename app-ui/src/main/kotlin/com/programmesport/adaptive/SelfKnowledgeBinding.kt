@@ -8,6 +8,15 @@ import java.time.ZoneId
 
 /** First sport-only P8 slice. Health observations and constraints are outside this presentation. */
 internal object SelfKnowledgeBinding {
+    /** D-14 : le débrief P8 d'une séance enregistrée, sur le même journal sportif que la page « Ce que je sais » (santé exclue). */
+    fun debrief(state:Snapshot,pack:Pack,now:Long,zone:ZoneId,activityId:String):SelfReview {
+        val authorized=AssistantModelPrivacy.world(assistantWorld(state,pack,now,zone))
+        val input=authorized.input.copy(pain=emptyList())
+        val ids=input.activities.map {it.id}.toSet()+input.goals.map {it.id}+input.sessions.map {it.id}+authorized.tests.map {it.id}
+        val entries=state.entries.filter {it.entity in ids}.map {it.copy(payload="")}
+        return SelfModel.debrief(pack,SelfJournal(input,tests=authorized.tests,entries=entries),now,activityId)
+    }
+
     fun read(state:Snapshot,pack:Pack,now:Long,zone:ZoneId):SelfKnowledgePresentation {
         val authorized=AssistantModelPrivacy.world(assistantWorld(state,pack,now,zone))
         val input=authorized.input.copy(pain=emptyList())

@@ -1420,7 +1420,8 @@ fun SportApp(
                 }, returnToPrograms = {
                     trainingRecapId = null; liveOpen = false; testsOpen = false; programsHubOpen = true
                 },
-                editActivity = state.activities.firstOrNull { it.id == id }?.let { saved -> { trainingRecapId = null; activity = saved; modal = "activity" } })
+                editActivity = state.activities.firstOrNull { it.id == id }?.let { saved -> { trainingRecapId = null; activity = saved; modal = "activity" } },
+                previewPlan = { p -> trainingRecapId = null; showPlan(p) })
         }
     }
     if (backupNeedsPassword)

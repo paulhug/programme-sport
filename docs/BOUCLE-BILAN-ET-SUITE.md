@@ -90,3 +90,16 @@ Le **record** reste où il est (héros), et **seulement s'il est réel**.
 2. Même parcours, séance **arrêtée** sur douleur → aucune célébration, phrase de suite qui cite la restriction.
 
 Captures : 360 dp, clair, sombre, 200 %. Ma relecture est asynchrone (D-08) ; elle ne bloque pas l'intégration.
+
+## 6. Livraison (Claude, 30/10) et amendements
+
+**Livré** sur `ccr-2063f853-zxv9rl` : scène pure `NextAfterSession` (`experience-2027/.../training/NextAfterSession.kt`), section « Et maintenant » sous le héros du bilan, hôte branché sur le planning réel recalculé (`rememberSelfHost`) et sur le débrief P8 (`SelfKnowledgeBinding.debrief`, santé exclue), ouverture de l'aperçu de la prochaine séance.
+
+**Règle de lien** : une dose de la prochaine séance n'est dite « découle de cette séance » que si son ajustement cite la séance (épisode ou preuve, l'activité enregistrée portant l'identifiant de la séance). Sinon : « Aucune dose de ta prochaine séance ne découle de celle-ci. » Un plan illisible n'est jamais commenté (`UNKNOWN`).
+
+**Amendements de direction :**
+1. **Pas de pliage du détail par bloc pour l'instant.** Une vingtaine de parcours corrigent une série depuis le bilan ; le pliage les casserait sans gain pour la bêta. Le détail reste déplié, sous un titre « Le détail ».
+2. **Le bouton reste « Fermer ».** Le bilan s'ouvre aussi depuis l'historique, le Fil et le Corps : « Retour à Jour » mentirait dans ces cas.
+3. **Reste à faire** : la même phrase sur la carte « Faite » de Jour (§3), à confier au porteur de la boucle quand il touche Jour.
+
+Tests : `NextAfterSessionTest` 4/4 (lien par épisode ou preuve, séance d'une autre semaine non attribuée, rien de prévu, recalcul, plan illisible, première séance, au plus deux constats établis) ; `Training2027JourneyTest` 11/11 dont le parcours « Et maintenant » ; 25 tests de parcours qui ouvrent un bilan dans l'application réelle, sans échec.

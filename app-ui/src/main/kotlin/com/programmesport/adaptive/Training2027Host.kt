@@ -199,9 +199,35 @@ internal fun TrainingPreviewHost(
 internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: Boolean, close: () -> Unit, exercise: (Exercise) -> Unit,
     editActivity: (() -> Unit)? = null,
     returnToTest: (() -> Unit)? = null,
-    returnToPrograms: (() -> Unit)? = null) {
+    returnToPrograms: (() -> Unit)? = null,
+    /** D-14 : ouvre l'aperçu de la prochaine séance depuis « Et maintenant ». */
+    previewPlan: ((Plan) -> Unit)? = null) {
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val zone = remember { ZoneId.systemDefault() }
+    // D-14 — « Et maintenant » : planning réel recalculé après l'écriture du journal (rememberSelfHost, hors du fil principal),
+    // débrief P8 de cette séance ; aucune ancienne proposition n'est servie pendant le recalcul.
+    val host = rememberSelfHost(vm, state)
+    val next by produceState<NextAfterSessionScene?>(null, host, s.id, s.finished) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching {
+                val now = System.currentTimeMillis()
+                val world = host.world
+                val upcoming = world?.future
+                    ?.filter { (it.nature == com.programmesport.experience.timeline.Nature.PLANNED || it.nature == com.programmesport.experience.timeline.Nature.PROPOSED) && it.at >= now }
+                    ?.minByOrNull { it.at }
+                    ?.let { e -> Upcoming(e.titleFr, e.at, when (val ref = e.ref) {
+                        is com.programmesport.experience.timeline.TimelineRef.ProposalRef -> ref.planId
+                        is com.programmesport.experience.timeline.TimelineRef.ActivityRef -> ref.id.takeIf { it in host.plans }
+                        else -> null
+                    }) }
+                val dates = state.activities.associate { it.id to it.at }
+                val first = state.activities.none { it.id != s.id && ActivityFacts.isObserved(it) && it.at < s.started }
+                val debrief = if (s.finished == null) null else runCatching { SelfKnowledgeBinding.debrief(state, vm.pack, now, zone, s.id) }.getOrNull()
+                NextAfterSession.of(s.id, first, world == null, upcoming, upcoming?.planId?.let(host.plans::get),
+                    { id -> exercises[id]?.fr ?: id }, zone, now, { dates[it] }, debrief)
+            }.getOrNull()
+        }
+    }
     // Durées actives et pauses mesurées par SessionTime ; une origine incertaine reste inconnue.
     val report = remember(s) {
         val time = SessionTime.reading(s, vm.activeSession.runtime.clock.now())
@@ -215,6 +241,8 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 send = { c -> if (c is TrainingCommand.Correct) vm.action(ActionKind.EDIT_RESULT, c.result, c.result.id, s.id) },
                 busy = busy, inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear }, editActivity = editActivity,
                 onDelete = { vm.deleteWorkout(s.id, close) },
+                next = next,
+                openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
                 assessment = if (s.plan.id != "first-markers-pullup") null else ({
                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
                     SignatureSurface(SignatureTone.CALM) {

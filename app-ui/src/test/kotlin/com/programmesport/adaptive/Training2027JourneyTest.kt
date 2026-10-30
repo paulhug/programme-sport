@@ -74,7 +74,8 @@ class Training2027JourneyTest {
         val timers = TimerReader { t -> t.frozen?.let { it * 1000L } ?: (t.seconds * 1000L - (mono - t.mono)).coerceAtLeast(0) }
     }
 
-    private fun show(store: Store, minimize: (() -> Unit)? = null, elapsedFr: String? = null, pain: (() -> Unit)? = null) = compose.setContent {
+    private fun show(store: Store, minimize: (() -> Unit)? = null, elapsedFr: String? = null, pain: (() -> Unit)? = null,
+        next: NextAfterSessionScene? = null, openNext: ((String) -> Unit)? = null) = compose.setContent {
         MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
             val s = store.session
             if (s.finished == null) TrainingLive2027(
@@ -84,7 +85,8 @@ class Training2027JourneyTest {
                 cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize)
             else TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), ZoneId.of("Europe/Paris")),
                 onClose = {}, openExercise = {}, send = store::send,
-                correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } })
+                correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } },
+                next = next, openNext = openNext)
         }
     }
 
@@ -215,6 +217,27 @@ class Training2027JourneyTest {
         val corrected = store.session.actual.first { it.step == "b" }
         assertEquals(original.id, corrected.id); assertEquals(original.at, corrected.at); assertEquals(7, corrected.reps)
         assertUnder("training-recap-line-b", "corrigée")
+    }
+
+    /** D-14 : le bilan se termine par « Et maintenant » ; la prochaine séance s'ouvre en aperçu, les constats gardent leur nature. */
+    @Test fun theReportEndsWithWhatComesNextAndOpensItsPreview() {
+        val opened = mutableListOf<String>()
+        val next = NextAfterSessionScene("Haut du corps", "demain à 18h30", "upper-b", NextChange.CHANGED,
+            "Découle de cette séance — Développé couché : +2,5 kg depuis le 30 octobre.",
+            listOf(LearnedLine("Ta charge au développé couché monte depuis trois séances.", "mesuré")), null)
+        val store = Store(); show(store, next = next, openNext = { opened += it })
+        throughWarmup(store)
+        bottom("training-validate")
+        tap("training-finish")
+        bottom("training-finish-confirm")
+        compose.onNodeWithTag("training-recap-next").performScrollTo().assertExists()
+        assertUnder("training-recap-next-session", "Prochaine séance : Haut du corps · demain à 18h30")
+        compose.onNodeWithTag("training-recap-change", useUnmergedTree = true)
+            .assertTextEquals("Découle de cette séance — Développé couché : +2,5 kg depuis le 30 octobre.")
+        assertUnder("training-recap-learned", "Ta charge au développé couché monte depuis trois séances.")
+        assertUnder("training-recap-learned", "mesuré")
+        tap("training-recap-next-session")
+        assertEquals(listOf("upper-b"), opened)
     }
 
     /** CV-SEANCE-6 : sans série, l'arrêt ne promet pas « sans enregistrer » ; la séance reste dans l'historique, abandonnée. */

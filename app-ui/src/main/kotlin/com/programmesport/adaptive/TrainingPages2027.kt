@@ -216,6 +216,9 @@ internal fun TrainingRecap2027(
     /** Retrait ciblé de cet entraînement. Les objectifs ne sont pas concernés. */
     onDelete: (() -> Unit)? = null,
     assessment: (@Composable () -> Unit)? = null,
+    /** D-14 : « Et maintenant », calculé par l'hôte ; null tant qu'il n'est pas lu (rien n'est inventé en attendant). */
+    next: com.programmesport.experience.training.NextAfterSessionScene? = null,
+    openNext: ((String) -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
@@ -223,8 +226,10 @@ internal fun TrainingRecap2027(
     Page("") {
         RecapHero(report, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Session(report.sessionId), "cette séance").testTag("training-recap"))
         // Une séance terminée ou arrêtée laisse sa signature ; une séance encore ouverte n'en a pas encore.
+        RecapNext(next, openNext)
         if (report.closed) SessionSignature2027(report)
         assessment?.invoke()
+        if (report.lines.isNotEmpty()) SectionHeader("Le détail")
         report.totals.volumeNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         report.lines.groupBy { it.blockFr }.forEach { (blockFr, lines) ->
             Text(blockFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
@@ -292,6 +297,41 @@ internal fun TrainingRecap2027(
         "Supprimer",
         { confirmingDelete = false },
     ) { confirmingDelete = false; onDelete() }
+}
+
+/**
+ * D-14 — « Et maintenant » : la prochaine séance, ce qui découle de celle-ci, ce que la séance apprend
+ * (docs/BOUCLE-BILAN-ET-SUITE.md). Trois lignes au plus ; tous les mots viennent de la scène, aucun du modèle.
+ */
+@Composable
+private fun RecapNext(next: com.programmesport.experience.training.NextAfterSessionScene?, openNext: ((String) -> Unit)?) {
+    Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
+        modifier = Modifier.fillMaxWidth().testTag("training-recap-next")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Overline("ET MAINTENANT")
+            if (next == null) {
+                Text("Calcul de la suite…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
+                return@Column
+            }
+            val title = next.nextTitleFr
+            if (title != null) {
+                val planId = next.nextPlanId
+                val label = listOfNotNull(title, next.nextWhenFr).joinToString(" · ")
+                if (planId != null && openNext != null) ListRow("", "Prochaine séance : $label", "Ouvrir son aperçu", icon = SportIcons.Today,
+                    modifier = Modifier.testTag("training-recap-next-session")) { openNext(planId) }
+                else Text("Prochaine séance : $label", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-next-session"))
+            }
+            Text(next.changeFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
+            Column(Modifier.testTag("training-recap-learned"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("CE QUE J'APPRENDS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                next.learned.forEach { l ->
+                    Text(l.textFr, style = MaterialTheme.typography.bodyMedium)
+                    Text(l.natureFr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                next.learnedEmptyFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
+    }
 }
 
 /**
