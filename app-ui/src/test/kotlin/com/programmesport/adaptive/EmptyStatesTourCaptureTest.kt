@@ -27,9 +27,14 @@ class EmptyStatesTourCaptureTest {
     private fun capture(name: String) {
         compose.waitForIdle()
         val dir = File("build/screenshots").apply { mkdirs() }
-        compose.onRoot().captureToImage().asAndroidBitmap()
-            .compress(Bitmap.CompressFormat.PNG, 100, File(dir, "empty-$name.png").outputStream())
-        File(dir, "empty-$name.txt").writeText(compose.onRoot(useUnmergedTree = true).printToString(maxDepth = 40))
+        // Une feuille ou un dialogue ajoute une racine : chacune est capturée (suffixe -r1, -r2 pour les fenêtres ajoutées).
+        val roots = compose.onAllNodes(isRoot())
+        val count = roots.fetchSemanticsNodes().size
+        for (i in 0 until count) {
+            val suffix = if (i == 0) "" else "-r$i"
+            roots[i].captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, File(dir, "empty-$name$suffix.png").outputStream())
+            File(dir, "empty-$name$suffix.txt").writeText(compose.onAllNodes(isRoot(), useUnmergedTree = true)[i].printToString(maxDepth = 40))
+        }
     }
 
     private fun tab(tag: String) {
@@ -57,5 +62,19 @@ class EmptyStatesTourCaptureTest {
         tab("space-tab-health"); capture("09-sante")
         tab("space-tab-progress"); capture("10-progres")
         tab("nav-assistant"); capture("11-assistant")
+    }
+
+    /** Revue du Studio de séance (Claude, 30/10) : ses trois onglets, journal vide. */
+    @Test fun tourOfTheSessionStudio() {
+        assumeTrue(System.getenv("EMPTY_TOUR") == "1")
+        val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.repositoryFixture { model.repo.reset() }
+        compose.waitUntil(20000) { model.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() }
+        tab("nav-training"); tab("space-tab-exercises")
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Composer une séance").fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText("Composer une séance").onFirst().performClick(); compose.waitForIdle(); Thread.sleep(500)
+        capture("20-studio-seance")
+        tab("studio-tab-COMPOSE"); capture("21-studio-ajouter")
+        tab("studio-tab-MODELS"); capture("22-studio-modeles")
     }
 }

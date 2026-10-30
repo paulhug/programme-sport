@@ -93,7 +93,7 @@ class StudioCaptureTest {
         compose.onNodeWithText("Ou durée en secondes").performScrollTo().performTextReplacement("30")
         compose.onAllNodesWithText("Ajouter cet exercice").onLast().performScrollTo().performClick()
         compose.waitForIdle()
-        compose.onAllNodesWithText("Renseignez une seule dose", substring = true).onFirst().performScrollTo()
+        compose.onAllNodesWithText("Indique une seule dose", substring = true).onFirst().performScrollTo()
         capture("erreur-01-dose")
         compose.onNodeWithTag("studio-tab-SESSION").performScrollTo().performClick()
         capture("partiel-02-seance")

@@ -100,16 +100,18 @@ internal fun StudioFrame(
 internal fun StudioSummaryCard(summary: StudioSummary2027, nameField: @Composable () -> Unit, intention: @Composable () -> Unit) {
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth().testTag("studio-summary")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("VOTRE SÉANCE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
+            Text("TA SÉANCE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
             nameField()
-            if (summary.empty) Text("Rien n’est encore composé. Ajoutez un mouvement du catalogue ou une phase guidée.",
+            if (summary.empty) Text("Rien n’est encore composé. Ajoute un mouvement du catalogue ou une phase guidée.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
             else Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.semantics(mergeDescendants = true) {}) {
                 summary.linesFr.forEach { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
                 if (summary.disciplinesFr.isNotEmpty()) Text(summary.disciplinesFr.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer)
             }
-            intention()
+            // Revue du 30/10 : tant que rien n'est composé, la carte se tait. Enregistrer un modèle vide ou choisir la nature d'une
+            // séance vide repoussait sous la ligne de flottaison le seul geste utile : ajouter un premier élément.
+            if (!summary.empty) intention()
         }
     }
 }

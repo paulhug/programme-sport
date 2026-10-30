@@ -558,7 +558,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                 vm.prepareWorkout(draft, WorkoutStudio.Confirmation(supervisedPool, indoorBike, autonomousSwimmer, nonContactCombat), { error = it }) { plan ->
                     persisted = draft
                     if (currentDraft() == draft) preview(plan)
-                    else error = "Vos choix ont changé pendant la vérification. Vérifiez à nouveau la séance."
+                    else error = "Tes choix ont changé pendant la vérification. Vérifie à nouveau la séance."
                 }
             }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("studio-verify"), enabled = canFinish) { Text("Vérifier la séance complète") }
         },
@@ -590,10 +590,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                     }) { removal = null }
                 }
                 if (steps.isEmpty()) {
-                    EmptyState(SportIcons.Programs, "Votre séance prend forme ici", "Ajoutez un mouvement du catalogue ou une phase guidée : course, vélo d’intérieur, piscine, marche.")
+                    EmptyState(SportIcons.Programs, "Ta séance prend forme ici", "Ajoute un mouvement du catalogue ou une phase guidée : course, vélo d’intérieur, piscine, marche.")
                     Button({ tab = StudioTab.COMPOSE }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Ajouter un premier élément") }
                 } else StudioSection("Ordre de la séance",
-                    "Dans l’ordre réel. L’aperçu ajoute la préparation et le retour au calme d’après vos références actuelles.") {
+                    "Dans l’ordre réel. L’aperçu ajoute la préparation et le retour au calme d’après tes références actuelles.") {
                     steps.forEachIndexed { i, s ->
                         val phase = guided.firstOrNull { it.stepId == s.id }
                         val group = studioBlocks.firstOrNull { s.id in it.steps }
@@ -647,7 +647,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                             val progress = SwimSchool.progress(state.activities)
                             Text("${progress.sessions} séance(s) pédagogique(s) réellement notée(s), dont ${progress.confirmed} avec tous les passages déclarés techniquement corrects. Ce bilan déclaratif ne certifie aucun niveau.",
                                 style = MaterialTheme.typography.bodyMedium)
-                            progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolidez un point à la fois avant d’en choisir un autre.", style = MaterialTheme.typography.bodySmall) }
+                            progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolide un point à la fois avant d’en choisir un autre.", style = MaterialTheme.typography.bodySmall) }
                             val suggestion = SwimSchool.suggestedFocus(state.activities)
                             Text("Étape proposée : ${SwimSchool.focuses.getValue(suggestion)}. Après trois séances où les passages sont déclarés corrects, l’école propose un autre point de travail sans augmenter les durées. Ce repère logiciel ne remplace pas l’avis d’un enseignant.",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -663,7 +663,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                     if (steps.any { it.exercise == CombatTraining.EXERCISE }) {
                         FilterChip(nonContactCombat, { nonContactCombat = !nonContactCombat },
                             label = { Text("Sans contact, gestes déjà appris, espace dégagé") })
-                        Text("Chaque série sera un round chronométré dans la séance habituelle. La voix annonce le round et la fin de durée ; validez uniquement le réalisé avec le grand bouton, vous-même ou avec un partenaire. Les cours de club restent organisés dans votre planning.",
+                        Text("Chaque série sera un round chronométré dans la séance habituelle. La voix annonce le round et la fin de durée ; valide uniquement le réalisé avec le grand bouton, toi-même ou avec un partenaire. Les cours de club restent organisés dans ton planning.",
                             style = MaterialTheme.typography.bodySmall)
                         Text("Ce parcours couvre la boxe sans contact et sa préparation physique. Il ne prescrit ni combat avec partenaire, ni projection, clé, chute ou technique inconnue. Les transferts sportifs et la fatigue de ces gestes ne sont pas chiffrés automatiquement.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -672,7 +672,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                         Secondary("Prévoir un créneau dans mon planning") { if (!busy) persist(after = open) }
                     }
                 }
-                Text("Le modèle reste un choix personnel. L’aperçu vérifie les références, la récupération et le matériel actuels. Seul ce que vous validez pendant la séance devient un résultat.",
+                Text("Le modèle reste un choix personnel. L’aperçu vérifie les références, la récupération et le matériel actuels. Seul ce que tu valides pendant la séance devient un résultat.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Secondary("Mon parcours aquatique · préparer et faire le bilan") { aquaticOpen = true }
             }
@@ -778,7 +778,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                             }
                             if (loaded && items.isEmpty())
                                 Empty(
-                                    "Confirmez le matériel et ses charges dans Exercices → Matériel avant de composer cet exercice chargé."
+                                    "Confirme le matériel et ses charges dans Exercices → Matériel avant de composer cet exercice chargé."
                                 )
                             if (equipment != null) EquipmentLoadField("Charge disponible", kg, equipment) { kg = it }
                         }
@@ -786,9 +786,9 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                         WideButton(if (editing == null) "Ajouter cet exercice" else "Enregistrer cet exercice", !busy) {
                             try {
                                 require(steps.size < 100 || editing != null) { "Limite de 100 exercices par modèle." }
-                                require(selectedVisible) { "Choisissez un exercice dans les résultats de votre recherche." }
+                                require(selectedVisible) { "Choisis un exercice dans les résultats de ta recherche." }
                                 require(TempoInput.valid(tempo)) {
-                                    "Complétez les durées du tempo ou utilisez une consigne de rythme."
+                                    "Complète les durées du tempo ou utilise une consigne de rythme."
                                 }
                                 val n = requireNotNull(sets.toIntOrNull())
                                 require(n in 1..20)
@@ -836,7 +836,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                 else addedFr = "« ${e.fr} » ajouté en position ${steps.size}."
                             } catch (_: Exception) {
                                 error =
-                                    "Renseignez une seule dose, un repos valide et du matériel confirmé. Pour un exercice chargé, choisissez une charge disponible."
+                                    "Indique une seule dose, un repos valide et du matériel confirmé. Pour un exercice chargé, choisis une charge disponible."
                             }
                         }
                         if (editing != null) Secondary("Annuler la modification") { editing = null; error = null; tab = StudioTab.SESSION }
@@ -846,7 +846,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                 Secondary("Mon parcours aquatique · préparer et faire le bilan") { aquaticOpen = true }
             }
             StudioTab.MODELS -> {
-                StudioSection("Mes modèles", "Un modèle garde vos choix, jamais une prescription validée : il est revérifié à chaque utilisation.") {
+                StudioSection("Mes modèles", "Un modèle garde tes choix, jamais une prescription validée : il est revérifié à chaque utilisation.") {
                     WorkoutStudioLibrary(vm, state, busy, templateId, { replacementDraft = it }) { id ->
                         if (templateId == id) {
                             templateId = null; templateRevision = null

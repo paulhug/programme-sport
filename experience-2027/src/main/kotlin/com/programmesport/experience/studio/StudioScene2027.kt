@@ -63,9 +63,9 @@ object StudioScene2027 {
 
     /** Pourquoi « Vérifier la séance complète » et l'enregistrement du modèle attendent ; null : rien ne les retient. */
     fun waitingFr(draft: WorkoutDraft, exerciseName: (String) -> String?): String? = when {
-        draft.steps.isEmpty() -> "Ajoutez un mouvement ou une phase guidée pour vérifier la séance."
-        draft.editing != null -> "Terminez la modification de « ${draft.steps.firstOrNull { it.id == draft.editing }?.let { exerciseName(it.exercise) } ?: "ce mouvement"} » : enregistrez-la ou annulez-la."
-        draft.guidedEditing != null -> "Terminez la modification de la phase guidée : enregistrez-la ou annulez-la."
+        draft.steps.isEmpty() -> "Ajoute un mouvement ou une phase guidée pour vérifier la séance."
+        draft.editing != null -> "Termine la modification de « ${draft.steps.firstOrNull { it.id == draft.editing }?.let { exerciseName(it.exercise) } ?: "ce mouvement"} » : enregistre-la ou annule-la."
+        draft.guidedEditing != null -> "Termine la modification de la phase guidée : enregistre-la ou annule-la."
         else -> null
     }
 

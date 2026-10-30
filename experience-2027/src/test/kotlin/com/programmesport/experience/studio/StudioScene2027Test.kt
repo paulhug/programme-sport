@@ -23,7 +23,7 @@ class StudioScene2027Test {
     @Test fun anEmptyDraftSaysSoAndWaitsForAFirstElement() {
         val s = StudioScene2027.summary(WorkoutDraft(name = "  "))
         assertTrue(s.empty); assertEquals(StudioScene2027.UNNAMED_FR, s.titleFr); assertTrue(s.linesFr.isEmpty())
-        assertEquals("Ajoutez un mouvement ou une phase guidée pour vérifier la séance.", StudioScene2027.waitingFr(WorkoutDraft()) { null })
+        assertEquals("Ajoute un mouvement ou une phase guidée pour vérifier la séance.", StudioScene2027.waitingFr(WorkoutDraft()) { null })
     }
 
     @Test fun countsComeFromTheDraftOnlyAndGuidedAnchorsAreNotMovements() {
@@ -37,8 +37,8 @@ class StudioScene2027Test {
 
     @Test fun anOpenEditBlocksVerificationAndNamesTheMovement() {
         val d = WorkoutDraft(steps = listOf(step("a")), editing = "a")
-        assertEquals("Terminez la modification de « Squat » : enregistrez-la ou annulez-la.", StudioScene2027.waitingFr(d) { if (it == "squat") "Squat" else null })
-        assertEquals("Terminez la modification de la phase guidée : enregistrez-la ou annulez-la.",
+        assertEquals("Termine la modification de « Squat » : enregistre-la ou annule-la.", StudioScene2027.waitingFr(d) { if (it == "squat") "Squat" else null })
+        assertEquals("Termine la modification de la phase guidée : enregistre-la ou annule-la.",
             StudioScene2027.waitingFr(WorkoutDraft(steps = listOf(WorkoutStudio.anchor(run)), guided = listOf(run), guidedEditing = "r")) { null })
     }
 

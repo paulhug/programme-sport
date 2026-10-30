@@ -44,3 +44,13 @@ L'application **tutoie**. C'est un instrument personnel ; les surfaces récentes
 **Fait** : 112 textes convertis sur Jour, l'aperçu, l'arène, l'adaptation en direct, le changement de séance, les corrections et le bilan (`app-ui` : Today2027, Training2027, Training2027Host, TrainingHome2027, TrainingPages2027, LiveSessionEditor, SessionChange, SessionChangeSheet, SessionCorrections, SessionSwitch2027, SessionSwitchHost ; `experience-2027` : TodayComposer, DecisionExplainer, TrajectoryExplainer, SessionGuide, OnDemandWords, PlanPreview, SessionSwitch, SetDraft, TrainingCues, TrainingHome, TrainingPrescription, TrainingReport, TrainingSession). Les formules genrées ont été évitées (« Reprends quand tu veux », pas « quand tu es prêt »).
 
 **Volontairement laissé** : les détecteurs qui reconnaissent une phrase du moteur (`OnDemandPhrases`, `TrajectoryExplainer.blocker`) et **les phrases produites par `engine-core`** (raisons du Coach, notices de volume, refus : environ 130). Elles apparaissent encore au vouvoiement dans l'aperçu. Elles doivent être converties **en même temps que leurs détecteurs**, dans un lot dédié, par le porteur du moteur sportif.
+
+## Studio de séance (30/10, relais CW-UX27-021)
+
+**Constat** : le Studio avait déjà reçu sa refonte 2027 (coque à onglets `Studio2027`, textes honnêtes). Une réécriture complète aurait coûté cher, avec un risque réel et presque aucun gain pour la bêta. Deux défauts réels, corrigés :
+- **Hiérarchie de l'état vide** : la carte récapitulative occupait la moitié de l'écran (bouton d'enregistrement désactivé, option de prise de repères et son explication) avant tout contenu. Elle se réduit désormais au nom et à une phrase tant que rien n'est composé ; à 360 dp, « Choisir un mouvement » et la recherche sont visibles sans défiler.
+- **Tutoiement** du Studio (`Studio2027`, `StudioScene2027`, textes du composeur dans `Screens.kt`).
+
+**Noté pour plus tard, sans urgence** : quand une séance existe, la carte récapitulative reste lourde et porte une action destructive (« Supprimer ce modèle enregistré ») qui appartiendrait plutôt à l'onglet Modèles.
+
+Outil : `EmptyStatesTourCaptureTest.tourOfTheSessionStudio`. Robolectric ne capture pas une fenêtre de dialogue par `captureToImage` ; les captures fiables du Studio restent celles de `StudioCaptureTest` (`build/screenshots/studio/`).
