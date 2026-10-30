@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.planning.PlanningRefusalsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:13.245Z" hostname="49c8cabc60ae" time="0.029">
+  <properties/>
+  <testcase name="anUnplacedGoalIsExplainedByItsTypedRefusalNotByThePhrase" classname="com.programmesport.experience.planning.PlanningRefusalsTest" time="0.002"/>
+  <testcase name="aSessionSaysWhichGoalItWasPlacedForAndWhichItAlsoServes" classname="com.programmesport.experience.planning.PlanningRefusalsTest" time="0.023"/>
+  <testcase name="withoutAnyCauseNothingIsInventedAndWithoutTypedRefusalsTheOldLineStays" classname="com.programmesport.experience.planning.PlanningRefusalsTest" time="0.001"/>
+  <testcase name="eachCodeHasWordsFromItsFactsAndANullFactIsNeverZero" classname="com.programmesport.experience.planning.PlanningRefusalsTest" time="0.001"/>
+  <testcase name="aGlobalFindingExplainsAGoalWithoutItsOwnRefusalAndIsNeverCopiedOntoIt" classname="com.programmesport.experience.planning.PlanningRefusalsTest" time="0.0"/>
+  <testcase name="aDaySkippedForTheDeclaredBudgetIsSaidEvenWhenAnotherDayWasFound" classname="com.programmesport.experience.planning.PlanningRefusalsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

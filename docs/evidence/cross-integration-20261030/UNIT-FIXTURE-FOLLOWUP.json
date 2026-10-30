@@ -1,0 +1,11 @@
+{
+  "source_sha": "8459bcb9f8fdcfd6acdc8672f88c22d12dc8c190",
+  "changed_paths": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapFundDiagnosticsTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingOpenJourneyTest.kt"
+  ],
+  "production_native_harness_workflows_unchanged": true,
+  "assertions_changed": false,
+  "native_rerun_required": false,
+  "verification": "Reversing only the collectAsState binding edits reconstructs both original files exactly; every assertion and test method is unchanged."
+}

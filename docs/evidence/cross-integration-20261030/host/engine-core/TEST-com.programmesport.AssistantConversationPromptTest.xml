@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantConversationPromptTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:37.050Z" hostname="49c8cabc60ae" time="0.088">
+  <properties/>
+  <testcase name="une preface changee change la cle de conversation" classname="com.programmesport.AssistantConversationPromptTest" time="0.003"/>
+  <testcase name="un tour sans calcul n envoie que le message" classname="com.programmesport.AssistantConversationPromptTest" time="0.021"/>
+  <testcase name="la preface ne fige pas les faits personnels et change au jour local" classname="com.programmesport.AssistantConversationPromptTest" time="0.001"/>
+  <testcase name="la note se place en tete des notes du message" classname="com.programmesport.AssistantConversationPromptTest" time="0.0"/>
+  <testcase name="le modele sait quels boutons suivront et ce qu un oui ouvrira" classname="com.programmesport.AssistantConversationPromptTest" time="0.01"/>
+  <testcase name="une reponse raccourcie est signalee au tour suivant, sans reconstruire la conversation" classname="com.programmesport.AssistantConversationPromptTest" time="0.004"/>
+  <testcase name="un tour avec calcul joint le bloc du moteur" classname="com.programmesport.AssistantConversationPromptTest" time="0.004"/>
+  <testcase name="le chiffre du moteur d un tour precedent reste citable" classname="com.programmesport.AssistantConversationPromptTest" time="0.024"/>
+  <testcase name="la reprise rejoue les derniers echanges avec leurs calculs" classname="com.programmesport.AssistantConversationPromptTest" time="0.001"/>
+  <testcase name="le contexte personnel est frais et reserve au sujet sportif" classname="com.programmesport.AssistantConversationPromptTest" time="0.02"/>
+  <testcase name="les instructions restent courtes, parce qu elles sont preremplies a chaque ouverture" classname="com.programmesport.AssistantConversationPromptTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

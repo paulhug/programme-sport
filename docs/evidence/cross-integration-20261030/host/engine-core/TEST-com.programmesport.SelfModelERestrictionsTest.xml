@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SelfModelERestrictionsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:51.966Z" hostname="49c8cabc60ae" time="0.037">
+  <properties/>
+  <testcase name="predicatsIdentiquesAuMoteurPlusLeSquatProfond" classname="com.programmesport.SelfModelERestrictionsTest" time="0.004"/>
+  <testcase name="apercuCiteChaqueRestrictionEtGardeLaChargePlanifiee" classname="com.programmesport.SelfModelERestrictionsTest" time="0.004"/>
+  <testcase name="zoneEtSignalDAlerteSurLaProposition" classname="com.programmesport.SelfModelERestrictionsTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

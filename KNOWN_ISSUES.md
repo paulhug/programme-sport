@@ -1,3 +1,11 @@
+# Candidate croisée #243 — réserves actuelles — 30 octobre 2026
+
+Source combinée `1d8d3c152cc48a761240db81b50279e9d75745b6` : **l'ancien rouge connectors de route partielle est levé sur cette candidate** (MiniMax reçu à l'identique). 3 129 cas hôte réussis, zéro échec/ignoré. Divergence GLM de changement de mois reproduite puis corrigée par repli historique sur jours non ordonnés ; oracle et tests existants conservés. Trois alertes préexistantes d'import caractérisées comme faux positifs, garde ciblé et compilation Kotlin reçus.
+
+Cinq parcours natifs API34/KVM reçus sur `1d8d3c15` ; Lint sans erreur après correction des deux fixtures uniquement unitaires (`8459bcb9`), sans suppression ni changement d’assertion. [Réception native, verdict et limites de la PR brouillon #243](docs/evidence/cross-integration-20261030/RECEPTION.md). Les anciennes réserves ci-dessous restent l'historique de leurs sources, pas des échecs attribués à nouveau à la candidate. Acquisition/écart/recentrage physiques Galaxy toujours non qualifiés. Aucune autorisation de fusion ; PHANTOM-02 ouvert, SEC-O2 inchangée.
+
+---
+
 # Outdoor — corrections de pipeline, réserves physiques conservées (30/10)
 
 Code `175632e585542e5865b8ce546e92ec6de70429b0`, [PR brouillon #241](https://github.com/paulhug/programme-sport/pull/241) vers la centrale. Fraîcheur HTTP du cache raster, callbacks annulés, preuve 304/408 et maintien du mode libre corrigés avec rouges/verts. Diagnostic local enrichi ; source d'enregistrement séparée ; préparation GeoJSON hors Main. [Réception et résultats Android](docs/evidence/outdoor-gps-map-reliability-20261030/RECEPTION.md). Quatre parcours natifs API34/KVM réussis sur `2b344aca`, zéro échec/incomplet/ignoré ; aucune qualification physique Galaxy.

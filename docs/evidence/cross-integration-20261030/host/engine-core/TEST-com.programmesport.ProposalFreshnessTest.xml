@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ProposalFreshnessTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:06.720Z" hostname="49c8cabc60ae" time="0.009">
+  <properties/>
+  <testcase name="aDifferentExerciseLoadExpiresTheProposal" classname="com.programmesport.ProposalFreshnessTest" time="0.005"/>
+  <testcase name="sameJournalAtTheDecisionInstantStaysCurrent" classname="com.programmesport.ProposalFreshnessTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

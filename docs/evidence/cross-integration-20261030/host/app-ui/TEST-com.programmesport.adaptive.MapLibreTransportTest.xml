@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreTransportTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:42:52.673Z" hostname="49c8cabc60ae" time="0.003">
+  <properties/>
+  <testcase name="consentDoesNotAllowARemoteStyleOrAnotherHost" classname="com.programmesport.adaptive.MapLibreTransportTest" time="0.001"/>
+  <testcase name="missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls" classname="com.programmesport.adaptive.MapLibreTransportTest" time="0.001"/>
+  <testcase name="theInstalledTransportCountsBeforeConsentAndDoesNotKeepTheUrl" classname="com.programmesport.adaptive.MapLibreTransportTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

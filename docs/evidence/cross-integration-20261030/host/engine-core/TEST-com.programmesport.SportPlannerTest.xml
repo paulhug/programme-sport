@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:54.219Z" hostname="49c8cabc60ae" time="0.054">
+  <properties/>
+  <testcase name="complementary session is proposed in a free slot with a complete reason" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="empty engagements produce zero occurrences and normal proposals" classname="com.programmesport.SportPlannerTest" time="0.003"/>
+  <testcase name="free slot duration is capped at the window end even when the next engagement starts later" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="cancelling one date frees the slot and triggers a sliding recalculation without debt" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="club engagements produce occurrences without creating any realized activity" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="recalculation is deterministic and keeps engagement information" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="moving one date relocates the occurrence and keeps other weeks intact" classname="com.programmesport.SportPlannerTest" time="0.003"/>
+  <testcase name="suspended or ended engagement produces no occurrence" classname="com.programmesport.SportPlannerTest" time="0.007"/>
+  <testcase name="forty five minute session never overlaps an adjacent engagement" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="planned engagement never feeds engine states as realized work" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="overlapping engagements are reported never silently resolved" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="fully booked horizon discards the proposal with an explicit reason" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <testcase name="one-off engagement occurs exactly once on its date" classname="com.programmesport.SportPlannerTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.OnDemandTypedAdapterTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:14.177Z" hostname="49c8cabc60ae" time="0.143">
+  <properties/>
+  <testcase name="hyroxTransitionsStayUnknownAndTheChainDoesNotAddSteps" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.024"/>
+  <testcase name="planAndEffortStayTheEngineDecision" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.02"/>
+  <testcase name="aSafetyBanNeverOffersTheForbiddenEffort" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.013"/>
+  <testcase name="decisionsFollowCodesFactsAndAlternativesNotThePhrase" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.035"/>
+  <testcase name="longRunKeepsTheDemonstratedReferenceAndRefusesAShortBase" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.007"/>
+  <testcase name="unknownLoadEquipmentAndCarriedNeverBecomeZero" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.016"/>
+  <testcase name="phrasesStayAFallbackAndAreNotDuplicated" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.007"/>
+  <testcase name="confirmationsComeOnlyFromAHostProof" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.011"/>
+  <testcase name="legerReferenceIsTransmittedAndCooperPrescribesNoZone" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

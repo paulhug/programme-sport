@@ -1,0 +1,20 @@
+{
+  "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+  "fixtures": [
+    {
+      "role": "library",
+      "octets": 24639873,
+      "sha256": "6ed5a0a2ec5877d6286ff994feb643d301b5f4a3df8e2a3434db8ab6a5220926"
+    },
+    {
+      "role": "application",
+      "octets": 184421433,
+      "sha256": "56bcdf148826fb1f5c9778d896674ae0e067155617f47f1f6fa65d3db44c94c0"
+    },
+    {
+      "role": "application_tests",
+      "octets": 3491369,
+      "sha256": "a102154e2fc20a7c689967cb1d5903b06ee6b443086ff7990994914743a9f56f"
+    }
+  ]
+}

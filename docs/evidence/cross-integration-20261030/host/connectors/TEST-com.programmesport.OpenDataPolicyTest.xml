@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OpenDataPolicyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:36:50.078Z" hostname="49c8cabc60ae" time="0.02">
+  <properties/>
+  <testcase name="anOverpassFailureIsStoredAsAFailureAndNotAsAnEmptyPlaceList" classname="com.programmesport.OpenDataPolicyTest" time="0.007"/>
+  <testcase name="reliefAndPlacesHostsAreNamedAndOsmTilesStayOnTheirOwnChannel" classname="com.programmesport.OpenDataPolicyTest" time="0.008"/>
+  <testcase name="worldReliefAsksIgnOnlyInsideFranceAndKeepsAHoleWhenTilesAreAbsent" classname="com.programmesport.OpenDataPolicyTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

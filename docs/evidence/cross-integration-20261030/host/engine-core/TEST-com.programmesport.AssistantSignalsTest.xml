@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantSignalsTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:38.499Z" hostname="49c8cabc60ae" time="0.006">
+  <properties/>
+  <testcase name="demander une adaptation sous des formes variees" classname="com.programmesport.AssistantSignalsTest" time="0.001"/>
+  <testcase name="demain n est pas aujourd hui" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <testcase name="demander un plan sous des formes variees" classname="com.programmesport.AssistantSignalsTest" time="0.001"/>
+  <testcase name="ce qui n est pas une demande de plan" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <testcase name="demander la seance du jour sous des formes variees" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <testcase name="accepter brievement une proposition" classname="com.programmesport.AssistantSignalsTest" time="0.001"/>
+  <testcase name="temps disponible" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <testcase name="ce qui n est pas une demande de seance du jour" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <testcase name="fatigue declaree" classname="com.programmesport.AssistantSignalsTest" time="0.002"/>
+  <testcase name="ce qui n est pas une demande d adaptation" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <testcase name="un remerciement bref" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <testcase name="question sur l acces aux donnees est reconnue sans devenir une demande de plan" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <testcase name="refuser brievement une proposition" classname="com.programmesport.AssistantSignalsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

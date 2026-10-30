@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AtlasRunTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:43.189Z" hostname="49c8cabc60ae" time="0.044">
+  <properties/>
+  <testcase name="unknownElevationIsNotCountedAsMetAndAFileNeverBecomesASource" classname="com.programmesport.AtlasRunTest" time="0.002"/>
+  <testcase name="partialResultsStayUnfinishedUntilTheSameRequestCloses" classname="com.programmesport.AtlasRunTest" time="0.001"/>
+  <testcase name="identicalTracesAreNotTwoChoices" classname="com.programmesport.AtlasRunTest" time="0.002"/>
+  <testcase name="oneReceivedLoopCanBeChosen" classname="com.programmesport.AtlasRunTest" time="0.001"/>
+  <testcase name="blockedIntentionNeverCallsTheSearch" classname="com.programmesport.AtlasRunTest" time="0.001"/>
+  <testcase name="recordedFixtureKeepsTheParsedGeometryAndTheSameDecision" classname="com.programmesport.AtlasRunTest" time="0.004"/>
+  <testcase name="providerFailureAndUndecodableBodyDoNotInventGeometry" classname="com.programmesport.AtlasRunTest" time="0.0"/>
+  <testcase name="cancelRejectsTheLateSuccess" classname="com.programmesport.AtlasRunTest" time="0.004"/>
+  <testcase name="anOlderReplyDoesNotReplaceTheNewerSearch" classname="com.programmesport.AtlasRunTest" time="0.008"/>
+  <testcase name="differentEndsAreNotCompared" classname="com.programmesport.AtlasRunTest" time="0.002"/>
+  <testcase name="openLoopIsNotClosed" classname="com.programmesport.AtlasRunTest" time="0.001"/>
+  <testcase name="profilesAreReusedUntilTheReliefPhraseChanges" classname="com.programmesport.AtlasRunTest" time="0.005"/>
+  <testcase name="aGapBetweenLegsIsNotBridged" classname="com.programmesport.AtlasRunTest" time="0.001"/>
+  <testcase name="thePathIsKeptOverTheShorterRoad" classname="com.programmesport.AtlasRunTest" time="0.003"/>
+  <testcase name="variantSearchStopsAtTheExistingProbeCap" classname="com.programmesport.AtlasRunTest" time="0.003"/>
+  <testcase name="copilotQuotesHistoryWithoutInventingACapacity" classname="com.programmesport.AtlasRunTest" time="0.002"/>
+  <testcase name="severalFittingLoopsStayUnscored" classname="com.programmesport.AtlasRunTest" time="0.003"/>
+  <testcase name="restrictedAccessIsNotPresentedAsAvailable" classname="com.programmesport.AtlasRunTest" time="0.001"/>
+  <system-out><![CDATA[P9 BOUT-EN-BOUT hôte (pas S21+) géométrie=0 ms relief=0 ms historique=0 ms sélection=0 ms reprises=1 tas=42551296
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

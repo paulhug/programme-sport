@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.TcxActivityImportTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:36:53.673Z" hostname="49c8cabc60ae" time="0.077">
+  <properties/>
+  <testcase name="declaredSportIsNeverSilentlyTruncated" classname="com.programmesport.TcxActivityImportTest" time="0.049"/>
+  <testcase name="extensionElementsCannotInjectActivityOrLapTotals" classname="com.programmesport.TcxActivityImportTest" time="0.015"/>
+  <testcase name="invalidReceptionTimestampCannotOverflowFutureDateGuard" classname="com.programmesport.TcxActivityImportTest" time="0.001"/>
+  <testcase name="lap totals are used once and trackpoint distances are not added" classname="com.programmesport.TcxActivityImportTest" time="0.003"/>
+  <testcase name="external entities and future timestamps are rejected" classname="com.programmesport.TcxActivityImportTest" time="0.004"/>
+  <testcase name="duplicateLapMetricsCannotMakeAnIncompleteTotalAppearComplete" classname="com.programmesport.TcxActivityImportTest" time="0.004"/>
+  <testcase name="missing lap metrics remain unknown rather than reporting a partial total" classname="com.programmesport.TcxActivityImportTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

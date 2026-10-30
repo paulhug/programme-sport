@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorUniverseCaptureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:43:56.603Z" hostname="49c8cabc60ae" time="1.623">
+  <properties/>
+  <testcase name="writeError" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.282"/>
+  <testcase name="lightTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.386"/>
+  <testcase name="journalAndAdventure" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.164"/>
+  <testcase name="emptyUniverse" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.083"/>
+  <testcase name="darkTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.335"/>
+  <testcase name="largeTextTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.37"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.HealthMeasureNatureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:08.188Z" hostname="49c8cabc60ae" time="0.001">
+  <properties/>
+  <testcase name="aQuantityLineNamesAnIntervalNotADayTotal" classname="com.programmesport.experience.health.HealthMeasureNatureTest" time="0.001"/>
+  <testcase name="aPartialDayIsNeverPresentedAsObserved" classname="com.programmesport.experience.health.HealthMeasureNatureTest" time="0.0"/>
+  <testcase name="coverageSaysAbsenceWithoutZero" classname="com.programmesport.experience.health.HealthMeasureNatureTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorReceptionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:09.694Z" hostname="49c8cabc60ae" time="0.011">
+  <properties/>
+  <testcase name="aJustifiedWalkKeepsTheDepartureDeadlineAndAnUnreadMapQuestion" classname="com.programmesport.experience.outdoor.OutdoorReceptionTest" time="0.007"/>
+  <testcase name="aBikeEstimateIsNotAGuaranteedArrivalAndATraceIsNotAMap" classname="com.programmesport.experience.outdoor.OutdoorReceptionTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

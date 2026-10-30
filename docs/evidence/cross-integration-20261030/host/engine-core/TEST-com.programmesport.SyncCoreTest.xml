@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SyncCoreTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:54.437Z" hostname="49c8cabc60ae" time="0.003">
+  <properties/>
+  <testcase name="arbitration must keep one of the two versions actually in conflict" classname="com.programmesport.SyncCoreTest" time="0.001"/>
+  <testcase name="a failing record is abandoned but never removed" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="the delay is capped rather than growing without bound" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="enqueuing the same record twice does not duplicate it" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="a failure schedules an exponentially later attempt" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="the idempotency key is stable across connector, kind and source" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="pruning forgets settled history but never a conflict or an abandonment" classname="com.programmesport.SyncCoreTest" time="0.001"/>
+  <testcase name="due can be narrowed to one connector" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="a summary only counts its own connector" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="a source offering an abandoned record again makes it eligible once more" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="only a conflict can be arbitrated" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="the summary leads with what needs a person, not with counters" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="a backlog drains oldest first" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="only operations whose retry time has passed are due" classname="com.programmesport.SyncCoreTest" time="0.001"/>
+  <testcase name="changed content under an applied identity is a conflict, not an overwrite" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="changed content on a still-pending record is simply the newer content" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <testcase name="an empty queue says so plainly" classname="com.programmesport.SyncCoreTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

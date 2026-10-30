@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SamsungHealthMatrixTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:11.033Z" hostname="49c8cabc60ae" time="0.002">
+  <properties/>
+  <testcase name="a line that names a category names one that exists" classname="com.programmesport.SamsungHealthMatrixTest" time="0.001"/>
+  <testcase name="nothing is claimed as verified on a device yet" classname="com.programmesport.SamsungHealthMatrixTest" time="0.0"/>
+  <testcase name="every line is distinct and named" classname="com.programmesport.SamsungHealthMatrixTest" time="0.0"/>
+  <testcase name="the Samsung package is the one the priority rules already use" classname="com.programmesport.SamsungHealthMatrixTest" time="0.0"/>
+  <testcase name="the verdict counts what the lines actually say" classname="com.programmesport.SamsungHealthMatrixTest" time="0.001"/>
+  <testcase name="only lines Health Connect does not carry justify a direct integration" classname="com.programmesport.SamsungHealthMatrixTest" time="0.0"/>
+  <testcase name="every category the application reads appears in the matrix" classname="com.programmesport.SamsungHealthMatrixTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

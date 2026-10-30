@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssessmentBatteryTypedCausesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:36.823Z" hostname="49c8cabc60ae" time="0.126">
+  <properties/>
+  <testcase name="backupRestoreKeepsTheCorrectedResultThenTheDeletion" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.061"/>
+  <testcase name="effortClockOfTheGuidedAttemptWinsOverTheScoreInstant" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.008"/>
+  <testcase name="explanationLinksBatteryTrialResultDirectionLoadAndSourcedPace" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.012"/>
+  <testcase name="eligibleInstantChangesCivilDateWhenTheZoneChanges" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.006"/>
+  <testcase name="unknownProtocolRefusalIsReturnedWithTheHistoricalSentence" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.004"/>
+  <testcase name="deletedMeasureStaysDeletedAndAnInvalidScoreIsNotZero" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.005"/>
+  <testcase name="closeMaximalAttemptsStayBlockedWhenDeclaredRestAlreadyLooksSufficient" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.005"/>
+  <testcase name="recordedAttemptFeedsFamilySpacingAndTheExistingRecoveryControl" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.008"/>
+  <testcase name="staleRunAndStaleMarkerExposeAgeWithoutInventingAReference" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.009"/>
+  <testcase name="correctedGuidedResultKeepsOneValueAndThePersonsReason" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

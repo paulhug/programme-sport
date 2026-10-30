@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionVoicePolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:53.310Z" hostname="49c8cabc60ae" time="0.004">
+  <properties/>
+  <testcase name="deadlineUsesMonotonicOriginIsAnnouncedOnceAndLateOrUnknownDeadlinesAreSilent" classname="com.programmesport.SessionVoicePolicyTest" time="0.001"/>
+  <testcase name="automaticSpeechIsShortWhileExplicitReplayIncludesTechniqueTempoAndReserve" classname="com.programmesport.SessionVoicePolicyTest" time="0.003"/>
+  <testcase name="explicitReplayDuringPauseSaysTheSessionIsPausedAndDoesNotReadTheExercise" classname="com.programmesport.SessionVoicePolicyTest" time="0.0"/>
+  <testcase name="pauseAndCorrectionInvalidateWithoutReplayingAndResumeReadsCurrentState" classname="com.programmesport.SessionVoicePolicyTest" time="0.0"/>
+  <testcase name="transitionNamesTheNextEligibleExerciseAndNeverRepeatsACompletedPrescription" classname="com.programmesport.SessionVoicePolicyTest" time="0.0"/>
+  <testcase name="recreationIsSilentWhileExplicitReadingUsesTheCurrentPrescription" classname="com.programmesport.SessionVoicePolicyTest" time="0.0"/>
+  <testcase name="spokenPaceAndLoadNeverConfusePerHandTotalAndMachineConventions" classname="com.programmesport.SessionVoicePolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

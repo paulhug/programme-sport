@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CalibrationPlanningTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:43.522Z" hostname="49c8cabc60ae" time="0.094">
+  <properties/>
+  <testcase name="unconfirmedDifficultyDoseAndUnavailableLoadsAreRejected" classname="com.programmesport.CalibrationPlanningTest" time="0.006"/>
+  <testcase name="explicitFreshReferenceDoesNotRecoverAnOldRecordOrCountAnUnperformedSession" classname="com.programmesport.CalibrationPlanningTest" time="0.006"/>
+  <testcase name="fullReferenceSeedsAnOrdinarySessionAtTheSameDoseOnly" classname="com.programmesport.CalibrationPlanningTest" time="0.007"/>
+  <testcase name="twoLaterUsualSuccessesAreStillNeededForTheNextCharge" classname="com.programmesport.CalibrationPlanningTest" time="0.006"/>
+  <testcase name="everyDedicatedMovementHasACompleteSessionWithoutUsingHistoricalLoads" classname="com.programmesport.CalibrationPlanningTest" time="0.028"/>
+  <testcase name="correctedMissingMarginRevokesTheReferenceWithoutRewritingTheOriginalPlan" classname="com.programmesport.CalibrationPlanningTest" time="0.009"/>
+  <testcase name="incompleteUnknownOrAdverseActualsNeverValidateAReference" classname="com.programmesport.CalibrationPlanningTest" time="0.017"/>
+  <testcase name="warmupOnlyAndDuplicatedSeriesNeverValidateTheWork" classname="com.programmesport.CalibrationPlanningTest" time="0.005"/>
+  <testcase name="anOldReferenceStillNeedsAProgressiveReturnBeforeNormalDose" classname="com.programmesport.CalibrationPlanningTest" time="0.005"/>
+  <testcase name="historicalAndFutureRecordsDoNotBecomeCurrentReferences" classname="com.programmesport.CalibrationPlanningTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

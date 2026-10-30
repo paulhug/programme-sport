@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.EncryptedBackupTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:50.600Z" hostname="49c8cabc60ae" time="2.688">
+  <properties/>
+  <testcase name="refusesWeakOrUnboundedPasswordAndOversizedPayload" classname="com.programmesport.EncryptedBackupTest" time="0.007"/>
+  <testcase name="roundTripIsRandomAndDoesNotExposePlaintext" classname="com.programmesport.EncryptedBackupTest" time="1.519"/>
+  <testcase name="rejectsTruncationTrailingDataAndUnsupportedFormat" classname="com.programmesport.EncryptedBackupTest" time="0.155"/>
+  <testcase name="wrongPasswordAndCorruptedCiphertextReleaseNoPlaintext" classname="com.programmesport.EncryptedBackupTest" time="0.868"/>
+  <testcase name="hostileLengthsAndWorkFactorsRejectedBeforeDerivation" classname="com.programmesport.EncryptedBackupTest" time="0.002"/>
+  <testcase name="interoperatesWithPythonUtf8Pbkdf2AndAesGcm" classname="com.programmesport.EncryptedBackupTest" time="0.137"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

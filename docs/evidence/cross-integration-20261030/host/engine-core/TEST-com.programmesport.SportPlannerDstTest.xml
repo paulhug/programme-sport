@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerDstTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:53.881Z" hostname="49c8cabc60ae" time="0.076">
+  <properties/>
+  <testcase name="ambiguous 02h30 class on 2026-10-25 is not silently placed and is reported" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="move away from a transition day keeps the transition-day origin exact" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="club in another zone is planned on the user's real horizon across the date line" classname="com.programmesport.SportPlannerDstTest" time="0.007"/>
+  <testcase name="move onto a transition day lands at the declared local hour and keeps the origin" classname="com.programmesport.SportPlannerDstTest" time="0.006"/>
+  <testcase name="proposed session on a transition day starts at the displayed local hour" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="conflict between a Paris class and a New York class is detected on the autumn transition day" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="proposal never overlaps a class on a transition day" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="nonexistent 02h30 class on 2027-03-28 is not silently shifted and is reported" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="classes just before and just after the transition hour keep their declared local time" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="free slot duration is the real elapsed time when the window spans the transition" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="weekly 18h class stays at 18h around the autumn transition of 2026-10-25" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="one-off 18h event on both transition days is at 18h local" classname="com.programmesport.SportPlannerDstTest" time="0.007"/>
+  <testcase name="same-day hour change on the spring transition day is at the declared local hour" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="weekly 18h class stays at 18h around the spring transition of 2027-03-28" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="overlap check uses the effective moved occurrence not the vacated origin" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="ordinary week keeps the historic start-of-day plus minutes result" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <testcase name="new york evening class rolls over to the next Paris day at the declared New York hour" classname="com.programmesport.SportPlannerDstTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

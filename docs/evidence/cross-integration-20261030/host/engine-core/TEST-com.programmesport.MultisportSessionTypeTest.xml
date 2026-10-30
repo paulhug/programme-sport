@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MultisportSessionTypeTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:59.133Z" hostname="49c8cabc60ae" time="0.073">
+  <properties/>
+  <testcase name="conversation understands multisport session types and keeps last choice" classname="com.programmesport.MultisportSessionTypeTest" time="0.006"/>
+  <testcase name="ruck intervals keep the carried load convention" classname="com.programmesport.MultisportSessionTypeTest" time="0.005"/>
+  <testcase name="run kinds keep working unchanged" classname="com.programmesport.MultisportSessionTypeTest" time="0.005"/>
+  <testcase name="hilly walk bounds intensity by perception and invents no elevation" classname="com.programmesport.MultisportSessionTypeTest" time="0.021"/>
+  <testcase name="intervals type does not leak into run or strength" classname="com.programmesport.MultisportSessionTypeTest" time="0.005"/>
+  <testcase name="null and endurance produce the exact cp49 behaviour" classname="com.programmesport.MultisportSessionTypeTest" time="0.005"/>
+  <testcase name="bike intervals produce a genuinely different structure with no invented power" classname="com.programmesport.MultisportSessionTypeTest" time="0.004"/>
+  <testcase name="swim intervals are refused honestly while endurance remains available" classname="com.programmesport.MultisportSessionTypeTest" time="0.005"/>
+  <testcase name="intervals volume is bounded by demonstrated level" classname="com.programmesport.MultisportSessionTypeTest" time="0.005"/>
+  <testcase name="walk intervals are honest durations with perception not invented speed" classname="com.programmesport.MultisportSessionTypeTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

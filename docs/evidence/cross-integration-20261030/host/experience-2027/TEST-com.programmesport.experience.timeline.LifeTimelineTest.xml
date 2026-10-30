@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.timeline.LifeTimelineTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:13.771Z" hostname="49c8cabc60ae" time="0.16">
+  <properties/>
+  <testcase name="severalYearsOfHistoryAggregateByLaneWithoutEverCountingAnUnknownDuration" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.017"/>
+  <testcase name="movedBeyondTheShortHorizonIsNeverCountedOnItsOriginalDay" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.006"/>
+  <testcase name="extendedCommitmentsDoNotExtendCoachProposalsOrFillUnknownPeriods" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.017"/>
+  <testcase name="beyondThePlanningHorizonOnlyDeadlinesRemainInTheFog" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.001"/>
+  <testcase name="testsPainsAndTheLiveSessionAreMarkersNotVolume" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.001"/>
+  <testcase name="fiveYearJournalKeepsAllTwoThousandFactsAtEveryScale" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.114"/>
+  <testcase name="eachFactKeepsItsProvenanceAndItsCaveat" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.0"/>
+  <testcase name="anEmptyJournalStillDrawsTodayAndThePlannedFutureWithAnHonestHeadline" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.001"/>
+  <testcase name="lensFiguresSayWhatIsKnownAndNameWhatIsNot" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.0"/>
+  <system-out><![CDATA[P5_JVM_TIMELINE_EVENTS computeNanos=7539792 activities=2000; shared by four scales, not Galaxy
+P5_JVM_TIMELINE scale=DAYS computeNanos=20672790 buckets=1834 activities=2000; not Galaxy
+P5_JVM_TIMELINE scale=WEEKS computeNanos=25147609 buckets=268 activities=2000; not Galaxy
+P5_JVM_TIMELINE scale=MONTHS computeNanos=29982161 buckets=65 activities=2000; not Galaxy
+P5_JVM_TIMELINE scale=YEARS computeNanos=4530994 buckets=72 activities=2000; not Galaxy
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

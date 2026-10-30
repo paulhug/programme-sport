@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PainPhrasesTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:00.900Z" hostname="49c8cabc60ae" time="0.005">
+  <properties/>
+  <testcase name="accents and plurals resolve to the canonical zone" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="the recette sentence yields both zones and the request to train anyway" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="an article or a short phrase does not prevent resolution" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="a denial is still not a pain report" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="a word that names no zone is refused rather than invented" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="reporting pain without asking for a session is not an adaptation request" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="left and right of the same zone stay distinct constraints" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="synonyms and plurals reach the canonical zone" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="intensity given once applies to the statement" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="an enumeration separated by commas is read in full" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="a recalled past injury is not a current constraint" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="the same zone and side is never reported twice" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="every canonical zone resolves to itself" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="wanting to train without any reported pain is not an adaptation request" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="words after &quot;mais&quot; are not read as more painful zones" classname="com.programmesport.PainPhrasesTest" time="0.0"/>
+  <testcase name="a zone is never invented from an unrelated noun" classname="com.programmesport.PainPhrasesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

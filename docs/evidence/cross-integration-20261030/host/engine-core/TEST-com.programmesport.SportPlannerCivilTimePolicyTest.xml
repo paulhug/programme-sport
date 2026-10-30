@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerCivilTimePolicyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:53.782Z" hostname="49c8cabc60ae" time="0.045">
+  <properties/>
+  <testcase name="nonexistent class is unresolved with no candidate and no invented start" classname="com.programmesport.SportPlannerCivilTimePolicyTest" time="0.003"/>
+  <testcase name="cancelled ambiguous class is reported but occupies nothing" classname="com.programmesport.SportPlannerCivilTimePolicyTest" time="0.004"/>
+  <testcase name="ambiguous class is listed unresolved with both real candidates and blocks its uncertainty" classname="com.programmesport.SportPlannerCivilTimePolicyTest" time="0.004"/>
+  <testcase name="move toward a nonexistent hour is unresolved and keeps the exact origin" classname="com.programmesport.SportPlannerCivilTimePolicyTest" time="0.004"/>
+  <testcase name="move from an ambiguous origin to an exact hour exposes the exact target only" classname="com.programmesport.SportPlannerCivilTimePolicyTest" time="0.004"/>
+  <testcase name="civil instant resolves exact ambiguous and nonexistent hours without choosing" classname="com.programmesport.SportPlannerCivilTimePolicyTest" time="0.006"/>
+  <testcase name="free slot startAt is the real instant of the displayed hour and feeds the proposal" classname="com.programmesport.SportPlannerCivilTimePolicyTest" time="0.004"/>
+  <testcase name="every placed time equals its declared local hour across both transitions" classname="com.programmesport.SportPlannerCivilTimePolicyTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

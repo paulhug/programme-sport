@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.GoalLifecycleCleanupTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:55.499Z" hostname="49c8cabc60ae" time="0.005">
+  <properties/>
+  <testcase name="a program that never held the goal is not rewritten" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <testcase name="the deletion sentence counts the goals a program would release" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <testcase name="a detached goal becomes visible again in the training view" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <testcase name="deleting a program detaches its goals instead of hiding them" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <testcase name="deleting a goal drops it from the coach selection" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <testcase name="archiving a goal removes it from the coach selection but keeps it" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.004"/>
+  <testcase name="an implicit coach selection stays implicit" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <testcase name="archiving a program is reversible" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <testcase name="the deletion sentence names the program a goal belongs to" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <testcase name="deleting a goal removes it from its program order" classname="com.programmesport.GoalLifecycleCleanupTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

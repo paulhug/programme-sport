@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerAndroidReceptionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:53.744Z" hostname="49c8cabc60ae" time="0.037">
+  <properties/>
+  <testcase name="A5a Android storage validation still refuses contradictory or duplicate same-day exceptions" classname="com.programmesport.SportPlannerAndroidReceptionTest" time="0.003"/>
+  <testcase name="A2 journal snapshot and director path apply the verified completed history" classname="com.programmesport.SportPlannerAndroidReceptionTest" time="0.006"/>
+  <testcase name="A1 Android non-completed states never create a day preference" classname="com.programmesport.SportPlannerAndroidReceptionTest" time="0.01"/>
+  <testcase name="A3 outdoor recordings needing review never count, verified ones do" classname="com.programmesport.SportPlannerAndroidReceptionTest" time="0.007"/>
+  <testcase name="A4 weekly budgets through SportDirector - Thursday, and null keeps the historic call" classname="com.programmesport.SportPlannerAndroidReceptionTest" time="0.006"/>
+  <testcase name="A5b director path blocks both slots of a contradictory occurrence and says it" classname="com.programmesport.SportPlannerAndroidReceptionTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

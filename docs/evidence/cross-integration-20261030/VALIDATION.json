@@ -1,0 +1,109 @@
+{
+  "initial_head": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "qualified_source": "1d8d3c152cc48a761240db81b50279e9d75745b6",
+  "pr": "https://github.com/paulhug/programme-sport/pull/243",
+  "branch": "codex/cross-integration-reception-20261030",
+  "target": "codex/integration-experience-190-20261027",
+  "draft": true,
+  "verdict": "RECEVABLE_ENSEMBLE_AVEC_CORRECTIFS_INTEGRATION",
+  "host": {
+    "distinct": 3129,
+    "passed": 3129,
+    "failed": 0,
+    "skipped": 0,
+    "modules": {
+      "domain-model": {
+        "PASS": 114
+      },
+      "engine-core": {
+        "PASS": 1951
+      },
+      "content": {
+        "PASS": 3
+      },
+      "connectors": {
+        "PASS": 199
+      },
+      "data-local": {
+        "PASS": 39
+      },
+      "experience-2027": {
+        "PASS": 484
+      },
+      "app-ui": {
+        "PASS": 339
+      }
+    },
+    "levels": {
+      "JVM": {
+        "PASS": 2851,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "Robolectric": {
+        "PASS": 278,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    "app_ui_selected_classes": 75,
+    "complete_test_source_sets": [
+      "domain-model",
+      "engine-core",
+      "content",
+      "connectors",
+      "data-local",
+      "experience-2027"
+    ],
+    "old_outdoor_cases_preserved_and_passed": 687
+  },
+  "python": {
+    "native_harness_passed": 119,
+    "import_checker_passed": 24
+  },
+  "ci_guards": {
+    "workflows": 20,
+    "findings": 0
+  },
+  "native": {
+    "run_id": 41092197176,
+    "job_id": 124188827699,
+    "source_sha": "1d8d3c152cc48a761240db81b50279e9d75745b6",
+    "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+    "expected_cases": 5,
+    "passed": 5,
+    "failed": 0,
+    "incomplete": 0,
+    "ignored": 0,
+    "first_combined_campaign": true,
+    "details": "native/reports.json",
+    "campaign": "native/campaign.json",
+    "fixture_inputs": "native/fixture-inputs.json",
+    "artifact_id": 12996536007,
+    "artifact_sha256": "7a8fa36f69f3077c52f450efe085faa2f9b60bcd72a9453ada12c57058f00560"
+  },
+  "galaxy_physical": "NOT_EXECUTED",
+  "phantom_02": "OPEN",
+  "sec_o2": "UNCHANGED",
+  "unit_fixture_followup": {
+    "source_sha": "8459bcb9f8fdcfd6acdc8672f88c22d12dc8c190",
+    "status": "PASSED",
+    "cases": 6,
+    "production_and_native_sources_unchanged": true,
+    "passed": 6,
+    "failed": 0,
+    "ignored": 0
+  },
+  "lint": {
+    "initial_errors": 5,
+    "initial_warnings": 74,
+    "initial_hints": 7,
+    "status": "PASSED",
+    "scope": ":app-ui:lintDebug",
+    "red": "development/lint/RED-lint-results-debug.xml",
+    "errors": 0,
+    "warnings": 74,
+    "hints": 7,
+    "details": "host/lint-results-debug.xml"
+  }
+}

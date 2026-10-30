@@ -1,0 +1,3420 @@
+{
+  "initial_head": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "qualified_source": "1d8d3c152cc48a761240db81b50279e9d75745b6",
+  "pr": "https://github.com/paulhug/programme-sport/pull/243",
+  "final_documentary_head": "Commit carrying this manifest; exact SHA also published in PR body.",
+  "self_path": "docs/evidence/cross-integration-20261030/MANIFEST.json",
+  "self_hash": "Excluded to avoid circular hashing; all other changed files included.",
+  "files": [
+    {
+      "path": ".github/workflows/cross-integration-reception.yml",
+      "bytes": 5263,
+      "sha256": "fba44c30d33aeccdff3a716aceb1f856d4250da0c18bae3cb0ef57c0136b6b76"
+    },
+    {
+      "path": ".github/workflows/outdoor-reliability.yml",
+      "bytes": 4920,
+      "sha256": "f6db3cc5683569c2d967da98557efb6db504e769ee5a44d9d86a079d680f4cc7"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 37598,
+      "sha256": "94b10bfd0f34c2e5eb151aa7ef078c7b9c8b9a417c817e5567752c082a4f53fe"
+    },
+    {
+      "path": "KNOWN_ISSUES.md",
+      "bytes": 64465,
+      "sha256": "e1cfd0e09730d1f4c03ba0583d74a453bf4f42b47b74b906033fa2ab3de02da8"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapScene.kt",
+      "bytes": 1705,
+      "sha256": "c26fcb69f03e73b07aa7e47a06932340fddfb66e7821df786f432ef22cc9bf93"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
+      "bytes": 16473,
+      "sha256": "dccc8b2d6c47bbab54490e44cb19a7c4fa9dc67a11ccd8b2a886846073f79f20"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+      "bytes": 54339,
+      "sha256": "880e4334953da9cfa47162646d264f2ea431c2d20bc3687316a35f49ebe2c7a4"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+      "bytes": 8221,
+      "sha256": "8a768739f1b8ef31d57f9994b279a6f94e231d8ccf858282b56823ac7f3fef1d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt",
+      "bytes": 27179,
+      "sha256": "8e7bea304863e349cff41087a0bc8028c01cbf7c0c1ead0553d09af7d22b4a54"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "bytes": 49582,
+      "sha256": "5268423fb5c7f38400c8f813bceed5cc452d53be39e62329c84dceaad003025e"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadCenter.kt",
+      "bytes": 6175,
+      "sha256": "58308630f93188fb59acc0fd5762f1b6b7ce1c083a4f2e9db4ed04fb661f304e"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadStatus.kt",
+      "bytes": 4833,
+      "sha256": "5d2c3eaa9dceaeb86125bf44928cb2a56f641170802c36404671cb4f77c3dc04"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapTileMemory.kt",
+      "bytes": 2963,
+      "sha256": "69a3aae92529ec2b8a5ea8db26161e62f35184db3e42fab6303b598137499589"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+      "bytes": 57855,
+      "sha256": "43161303e9ce0349aa64c61b2ae5807bdd0ebc95a7eb1b1e463aeecabf1e09e9"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt",
+      "bytes": 4007,
+      "sha256": "5e9756b6b1eb1dfcaea51106b3b5ac41252bf6ec2569bdf39ee8617141ce55ab"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt",
+      "bytes": 16653,
+      "sha256": "2f69f2db14dabd1e8c03cc5f516a5dc0605603b6bb85ef816bf925d2c53d5c47"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnostic.kt",
+      "bytes": 10898,
+      "sha256": "0817cab3ae9d5cd52c17b1116e1fb2d528b64d775d9fe18a030c6b8cf9b199e9"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+      "bytes": 97397,
+      "sha256": "505e5939fe83e1e8c50a8896945314049aab7a41bf58598027eebd74e7406b9e"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapFundDiagnosticsTest.kt",
+      "bytes": 4113,
+      "sha256": "ed5b65c3dc526933453914b72e1600ffed89b723b5d5823f4932e7f819b5e74e"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapTileMemoryTest.kt",
+      "bytes": 2432,
+      "sha256": "2a66b04a8063282fb884212e296069b3d907d174c580b2c54efe3ae7bf8edd5b"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorAcquisitionReliabilityTest.kt",
+      "bytes": 4305,
+      "sha256": "9c6dce9fe1d1ec7d9c65298674edf9ccef1ed0194f2c49350d48133dd5bc3ffd"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFollowRestorationTest.kt",
+      "bytes": 2311,
+      "sha256": "9e88acc186f182f9f14346011fe2c0e6b2f0805f79802aaabf0d36280aaa5ebe"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFundLargeTextTest.kt",
+      "bytes": 2031,
+      "sha256": "3be51503324c1cd8a7318408105e4abd99af9919210e6381e80511a3489e1e81"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRasterReliabilityTest.kt",
+      "bytes": 6885,
+      "sha256": "bfc738ab07264a095f6bf4321bdea152015beb0ce7cb8872a07c45b6f08b1f87"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingDiagnosticSourceTest.kt",
+      "bytes": 2092,
+      "sha256": "f8911247a1e69c2744b5a6be28b01aa8fd5b26401adb6c7f04b436102242caad"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingOpenJourneyTest.kt",
+      "bytes": 6176,
+      "sha256": "4f805d335fa8c7ea436481d104353ea65da0e0886acec91b5666d2cd2f93b9d4"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRenderingCostTest.kt",
+      "bytes": 2908,
+      "sha256": "c48d85098e810590199350ef661bc89fe0c874c2c9b7e53fc8163cc4405173ba"
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/MapTileHttp.kt",
+      "bytes": 6606,
+      "sha256": "96c7df1cf15ea1a9a33c4d5e40e3494a81b5915cb2de39a137afd3127d35d39e"
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+      "bytes": 55549,
+      "sha256": "6535774e8a6b5629ddeb69e9dd731ad25822f0d5f4db36df1dfc191c50196697"
+    },
+    {
+      "path": "connectors/src/test/kotlin/com/programmesport/RouteAlternativeIntegrationTest.kt",
+      "bytes": 10215,
+      "sha256": "35669f78dbfe764105e346a0a6a9621288bef1298fd314269eacda1808ff7d1c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/CODE-FINGERPRINT.json",
+      "bytes": 480322,
+      "sha256": "a812989da411cea54ed815dd8ff76c95fbf9796d2ffbb8e0c65bace8003a782f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/CONTRIBUTIONS.json",
+      "bytes": 24374,
+      "sha256": "b81f7d36238b320ebc7c7dc7cb5d02d958d83133f62b2293b3ea001804e22e2c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/DIVERGENCES.md",
+      "bytes": 5468,
+      "sha256": "5461e197c570fd86263b2d93e86f2089777884805f9ef1637d6e1b55e3a12cc1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/NATIVE-SOURCE-FINGERPRINT.json",
+      "bytes": 268464,
+      "sha256": "c5c1079cdd2736c3cd4b683cb8c98b72722f87a4c915663f5e8bc0f8dee34f57"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/RECEPTION.md",
+      "bytes": 11476,
+      "sha256": "8e864d30e29067b854152d057235ba7a38d544ce2da3df2151cfc0e9acdb22dc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/REMOTE-HEADS-FINAL.json",
+      "bytes": 722,
+      "sha256": "4d660b7a94f142e796488d3c60e83e6fd90e54da3d05d047c4820ca7c8b55082"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/REPRODUCTION.md",
+      "bytes": 3544,
+      "sha256": "803d68fb34684bd96a1c03e50142ec4e20dc5d0eac60134851dba22e8dc18d2d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/SOURCE-HEADS.json",
+      "bytes": 541,
+      "sha256": "ce940e73590cb7078c07914b6b8ddea155d7b86193110fbbc35a0d9fcbb31367"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/TEST-PRESERVATION.json",
+      "bytes": 1508,
+      "sha256": "4aa6865610a4094829609e4e30a756a9639524b4be477779eab1230d535eb1c8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/UNIT-FIXTURE-FOLLOWUP.json",
+      "bytes": 544,
+      "sha256": "ceb5034e537e73ed8adbc6c3d9c12f950dde4af3628086928a2d713544d8a4af"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/VALIDATION.json",
+      "bytes": 2664,
+      "sha256": "5837b1f60898dd39f21227ead12476f206863aa0f38447cc9450aef9dc3460a2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/development/GLM-CI.json",
+      "bytes": 1409,
+      "sha256": "42f65453f033a5defd2f4b38b7dac3a1059b7d88287729e859ada057b585d782"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/development/RED-midnight-rollback.xml",
+      "bytes": 18032,
+      "sha256": "85e2ff56e3b0ebba3e07d78b72136cb8495aa0c39b9550fd2548b144750e8704"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/development/api-member-signatures.txt",
+      "bytes": 823,
+      "sha256": "619ac36ba30530e382860fb7706f96d4cf34773f65f19c166a38fdf94dbf433e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/development/imports-before.txt",
+      "bytes": 604,
+      "sha256": "8a2eea38eb67b37f2c982927c471b515482b5713ac30f40d264d0ee2798c6e89"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/development/lint/HOST-BEFORE-TEST-com.programmesport.adaptive.MapFundDiagnosticsTest.xml",
+      "bytes": 828,
+      "sha256": "b00e16c2573d1570f318c665095f765db8a9e7ae21e3ebbed4c1b46431dedb06"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/development/lint/HOST-BEFORE-TEST-com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest.xml",
+      "bytes": 922,
+      "sha256": "1194819a434be10ee18c98cbe16d75ecdc19de7065fee457e672031515fb49e0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/development/lint/RED-lint-results-debug.xml",
+      "bytes": 90888,
+      "sha256": "5746a68202db540e80efeec7a83e3f3903855041935744a47aceec29beb04ce0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui-classes.json",
+      "bytes": 4491,
+      "sha256": "4831314890921fcd0249565537db268f172d7e6c1abddb16e3001aeaa9555781"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.AskSheetPrivacyTest.xml",
+      "bytes": 488,
+      "sha256": "5e5aa0eeec42f73c658c8ef6c36400c4b2282eaf785a378c17a10ca55a700d79"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.ChaptersJourneyTest.xml",
+      "bytes": 2434,
+      "sha256": "64e50f85a2f544629aaadf57d5b92edba3ad5579d5cfa32d8bffa77dcd9b7034"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.HealthArchiveBackfillTest.xml",
+      "bytes": 1137,
+      "sha256": "e6f3009c89588fb54bf93434278fccbecc3e2f090556747364b2b645f02715a6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapCameraInsetTest.xml",
+      "bytes": 1012,
+      "sha256": "9ed370aa6fd5aba186c283dbad06d150e62b368ada2f18da78df66332191220a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapFundDiagnosticsTest.xml",
+      "bytes": 828,
+      "sha256": "52d7d16a299f6445aa23dbc2ba8854b77b39307f3b6b51941c66dae43479d3bc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapFundLoadTest.xml",
+      "bytes": 744,
+      "sha256": "3cd9d66888428342c4447b5cb627374423f6c4ad73d780b793938bc87cd0eeaf"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapGestureTest.xml",
+      "bytes": 536,
+      "sha256": "7518a51e8351a17cc99de4fb3302d3f1cbc3b719e40db779b868673fa7bdfd06"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreCacheProtocolTest.xml",
+      "bytes": 656,
+      "sha256": "ad3b863ced3eb1c7aa2605aa86b9eae16e4e7c18aff81b1b925b58e57da23c22"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreCancellationBoundaryTest.xml",
+      "bytes": 686,
+      "sha256": "67a6bf4635702690001d7b59be7082faf699aff612229cc085a8f46c7e2e84b3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreStyleTest.xml",
+      "bytes": 1460,
+      "sha256": "c25c14c9b0f803f767da0a772ac659967e67b617d33ad20f45c9db1f1aa9adf8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreTransportTest.xml",
+      "bytes": 796,
+      "sha256": "6d45a83a077dfd314e3f09207d126cf4825bed79323cf4c495039922376d5eb1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLoadStatusTest.xml",
+      "bytes": 646,
+      "sha256": "15b3597d58705b41ea316ef8df912af49c368460d25df31945a805d8ff22a730"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapNativeLifetimeTest.xml",
+      "bytes": 1010,
+      "sha256": "b7712b704a6062cc1b01b972537423443462fbea740163051bc68f29d57d1683"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapTileMemoryTest.xml",
+      "bytes": 1095,
+      "sha256": "eee4bc6a60e11a519969914bace6f14b065887a61558b81f4552a99100d8ccb8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.NativeMapGestureHostTest.xml",
+      "bytes": 684,
+      "sha256": "e0e9d6be83bda325d01be015487638e1b8679d19562a6fae09df899d51f52b68"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.NativeMapStyleEpochTest.xml",
+      "bytes": 494,
+      "sha256": "5e7e3d4f5342cfdad5f4c16e079d3b8ca9c51bf0938ee08270c42a26327ac79a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest.xml",
+      "bytes": 1252,
+      "sha256": "2582f2836d1c34b270ae4eaedb9cb8ea911499eeef52c65c9eeea21997508d64"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorActivitySheetBindingTest.xml",
+      "bytes": 1191,
+      "sha256": "a7b2ef18db6380fc0cf3f63969b29c54a8dd6effc171243bbdf361eb95666f0b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorActivitySheetJourneyTest.xml",
+      "bytes": 1211,
+      "sha256": "1d648ea3712341a46e5ec302b33c0e79d28b1b7c4900bb013eefbce6bb20db88"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraTargetTest.xml",
+      "bytes": 509,
+      "sha256": "67885c7d3d4fd15b583ba4e545d8eee81b4f40f352bce27a5a995c46f5483efe"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorCivilDateJourneyTest.xml",
+      "bytes": 846,
+      "sha256": "76a2ea9effc77d811739a8a67ac610f8c267fc27363f21af0b570b5e66afca27"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorDepartureRetentionTest.xml",
+      "bytes": 954,
+      "sha256": "800ea357300f506968e69e6018642f926c72826e820874a2dc298988182faccc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFollowRestorationTest.xml",
+      "bytes": 718,
+      "sha256": "9d71ad3efa06efd31b6d45e46b68b99be573b4ff3fce005c2a90d4b3c8c02fbe"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest.xml",
+      "bytes": 1101,
+      "sha256": "874f16f9a14c2e952a68f130faac9ced0ad6b6573e9bb27d19464c95172d239b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFundLargeTextTest.xml",
+      "bytes": 510,
+      "sha256": "d57e38d5a6618caafa26eba5562808c7ac4b2ff5f14caf396999500dacc1e00e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceChainTest.xml",
+      "bytes": 1361,
+      "sha256": "ecf7eda43600db8f81a6b73b244c919629cfb93659665bfb4c904452317ddbf1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceExperienceBindingTest.xml",
+      "bytes": 528,
+      "sha256": "cbfe9a41d7374387552fdd8a7e2f2bb17d438e5ed5c3d4ba098783ae7db9a074"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceGpxTest.xml",
+      "bytes": 647,
+      "sha256": "379f9cccad2a4306a054500297b066e9bac410657d5f16c074014b2a6479cc70"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidancePanelTest.xml",
+      "bytes": 479,
+      "sha256": "0c593170871ffa87989e5bca9bceb4e5babfcd83476311aec39bcbafc3cd40cd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorJournalJourneyTest.xml",
+      "bytes": 3662,
+      "sha256": "f6693a806e58d548093f9507a50be607e395c11038603e8cfa50fa5490f8324a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorJournalUiTest.xml",
+      "bytes": 1135,
+      "sha256": "260bb4620f9888cf1d6d1f03bc7f9efc3fc27a63f7d3609de7cc8a8820e67192"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorLocationControllerTest.xml",
+      "bytes": 18456,
+      "sha256": "3bf63025e00dba1a4231f7ef7a5c18e1b72da99f1f0152202290a09ef33964ef"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorLocationUiTest.xml",
+      "bytes": 4606,
+      "sha256": "952b024dbbbaf8c5de2a3a54b7cd34e53787246d6c1e897870d7c5e04203a2dc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMap2027JourneyTest.xml",
+      "bytes": 1666,
+      "sha256": "65ecfb924f0c247fe3a24262cee62100f5fbaca3dea7431c7771adb4bbdca38e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMapFirstHostTest.xml",
+      "bytes": 489,
+      "sha256": "9d526bfe5d597ae24417754f86035f8e1c707e1eae77f7154249ee88d52915e8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMapLocationTest.xml",
+      "bytes": 1733,
+      "sha256": "59386c367dc1ae9dbe54afa630407952fa1c7f58b371969d251ccdfcee7f1740"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorNotificationServiceTest.xml",
+      "bytes": 2132,
+      "sha256": "4c25fb8940cdadf1d93e76087641fc7b73d79c154e7f3d04d87642c73fe050dc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorOfflineCoverage2027Test.xml",
+      "bytes": 531,
+      "sha256": "fe2f88813d3df042c25db4fa3c617488cf6ec24896bb22cca595139f639e66ca"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorOutingHost2027Test.xml",
+      "bytes": 595,
+      "sha256": "f54072f5e59eff1f5cb35b60d617d759c3ad4e6c8474327bc739712183523b4b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPlanning2027JourneyTest.xml",
+      "bytes": 2051,
+      "sha256": "0730211d7b8886f0225cc8496a698c5e8d82ecb34666bd97ec65f4ae04648a1b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPlatformBoundaryTest.xml",
+      "bytes": 1041,
+      "sha256": "8e4831ad5063bfad12bbf956dc743931f19931f1b894b3a8050f66bd09ff123d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionDiagnosticGateTest.xml",
+      "bytes": 503,
+      "sha256": "fa08cab86f09227a838790691e8db05443a8933990db375ceb17a92c8cc7d9ff"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionDiagnosticTest.xml",
+      "bytes": 856,
+      "sha256": "bb06ac2dee45efbe748e3b2ba3b219fa8a6c77be474567071df2de4f612a4278"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionHonesty2027Test.xml",
+      "bytes": 672,
+      "sha256": "ad765ac721c0509f9dde0e1010be16b2adcba348bee494f120b5b3ebf83d05e4"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPresentationTest.xml",
+      "bytes": 643,
+      "sha256": "a12a5ed76cf774314c60729017f5a4a3a4e3756016da49fbd3116c744c65d9d0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRasterReliabilityTest.xml",
+      "bytes": 1629,
+      "sha256": "cdcb426ba9f9d0c41dc355f3e7ae0a8d5901b655fe54b340fcce0c8859d7540b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordedPageBindingTest.xml",
+      "bytes": 1004,
+      "sha256": "ab3f8da0b2a6f920dc448592fc70d0d3b221bd7ec52fcc92a9f46b1f00f775ae"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingBindingTest.xml",
+      "bytes": 839,
+      "sha256": "5fc5a1f16f6e959df0f4ce39ddaaccb1e8c3372fd9a0fd8cf778692390a3439a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingCommandGuardTest.xml",
+      "bytes": 673,
+      "sha256": "282230a9be56ca7f66bf6a20620f1ed586874d0fb1a1fdcddde558993ad8712e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingDiagnosticSourceTest.xml",
+      "bytes": 528,
+      "sha256": "fb78eb778eee5e7db39c1f9e6793787523ad41543789b4805675a963bd2a3211"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingJourneyTest.xml",
+      "bytes": 915,
+      "sha256": "57e82f4ca5378bed448f4d63cece5a7d9b874b5fb197379ce32a53477e84c52f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest.xml",
+      "bytes": 877,
+      "sha256": "322aae204484a4e32af58332f64532358cc47bc8f9825a6ea08cdf1578503619"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml",
+      "bytes": 2046,
+      "sha256": "616b3ddd3d08dfbb2bf0ff05a6e991e49c4a58d26ed30fd702e37fccffab1380"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml",
+      "bytes": 2607,
+      "sha256": "9b1acc777258b26b2ec11871909250ed099b23fd3d5b1ee73faa6d91b59949d4"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest.xml",
+      "bytes": 521,
+      "sha256": "7bfdce1f2be2d230db7fe9ac7bc7945b5f1ce8228d24a24c20c9d01d17d4ecf2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRestorePublicationTest.xml",
+      "bytes": 761,
+      "sha256": "09f3214cb93b17c4b38703ff6961eae2c7919279cf1eef25290d40e5037acf91"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoadbookRouteDeletionTest.xml",
+      "bytes": 515,
+      "sha256": "0f27a7a0ef82248fcb5360a258a92c8441be4f0b3f759af55642d8c26d387045"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoadbookStoreTest.xml",
+      "bytes": 801,
+      "sha256": "fb5b05bd173f4ce1d02fdf2bfed13da4c3af0e674e1688020eb98bfd7a6b1b82"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoute2027JourneyTest.xml",
+      "bytes": 2251,
+      "sha256": "cf841e3ce8280b55e65dfee8a2d47a9886ae79f53aab11e7aadff059c445d176"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRouteRepositoryTest.xml",
+      "bytes": 533,
+      "sha256": "c02a719cb155e85fe07b1608591da9f145f9a5f9ef1b5dd32d7ab8e715ade175"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorShell2027JourneyTest.xml",
+      "bytes": 970,
+      "sha256": "ca7c00e850dc8c056a551fb3f8ac13b827cd1afb8ac5115dc61b0e150175a09e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStagesJourneyTest.xml",
+      "bytes": 670,
+      "sha256": "53c66c40ca61d76c863bb83b28ebe8b74ab98eecee023db57547659c64dd07ac"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStagesReceptionTest.xml",
+      "bytes": 962,
+      "sha256": "9fb4158a20cd9233a4b6a502850ad0f4d7ee8ef29acf2b761709d3388f62a127"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStartHostJourneyTest.xml",
+      "bytes": 825,
+      "sha256": "c478c9a0912b5ec5b96bf47d24536e71045451c829a646dabb18349f61d21756"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTerrainInteractionTest.xml",
+      "bytes": 1123,
+      "sha256": "8ba468c9042bb40570ed5baf4ce7952e1f89a026496f273e57d849ad12c20292"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceBackupTest.xml",
+      "bytes": 1717,
+      "sha256": "f95f869dd39166d718420095f4a6d1f7e24ea020c9278172c1740baeb2953bb2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceContinuityTest.xml",
+      "bytes": 644,
+      "sha256": "57e71625d256dbf4813445ed30a48ee05d543c0da30c370d9bf98dd5ac2eeaaf"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceRenderingCostTest.xml",
+      "bytes": 508,
+      "sha256": "b43e711ce033e5db6b3d5d3b7a62770f2b4a8eab24886f51e601b3151c9afc5f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest.xml",
+      "bytes": 1594,
+      "sha256": "ef12f404e20d17561bace230fb1fa1b77803adefbcee1d60a1ed36c23717424a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUniverseCaptureTest.xml",
+      "bytes": 1260,
+      "sha256": "948ee66c5a1fdf95a20fb87b86bb916dfdc2d02fefba500c9454fe2a24011cf7"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUniverseJourneyTest.xml",
+      "bytes": 1590,
+      "sha256": "07bde8fd27404c648b97ea8078a0d42555c8f8b80683e40b5ab96467057bd9c9"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUse49JourneyTest.xml",
+      "bytes": 499,
+      "sha256": "8ccd3733daedcdc0befa5cf07f1da03f392be8c6a73bd5e83194106fae496a48"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.RouteFailureJourneyTest.xml",
+      "bytes": 1050,
+      "sha256": "f1539fe3b08db5c3762e239288cd66cbf77b731719335957391ad3b81f0b115a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.RouteItineraryJourneyTest.xml",
+      "bytes": 1305,
+      "sha256": "d8e5edb3eef872c0064e884e897b6a5d5610f8374450853647305e5e3842a322"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/app-ui/TEST-com.programmesport.adaptive.VisibleTileLoaderTest.xml",
+      "bytes": 514,
+      "sha256": "ef15517d3d6da1ac49c6c72c2a397113ba0cdbe798303db3bc17ad6b80ed3f52"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/broad-execution.txt",
+      "bytes": 6039,
+      "sha256": "df7431c002a6c6fa4e0316bbb5d4aa5b850c6fcf8078b18f9f657b0a6598eea1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/cases.json",
+      "bytes": 1024346,
+      "sha256": "45f959efbc8446432f3a5757490deab08dff2f87d33577a3edf6dea497ac29a3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/chapters-benchmark.txt",
+      "bytes": 741,
+      "sha256": "9e5ceb74296b5a8cddb59f0b5ebc9c2cf4eda8cdf9755eaf8bffe09ab8d38693"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/ci-guards.json",
+      "bytes": 520,
+      "sha256": "9d5a9c6b74a3dd8000da859c1bd30af747dff54a0b524430767bbcb5b5bcaa42"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.HealthAggregateTest.xml",
+      "bytes": 617,
+      "sha256": "4a82cc6f56a88ab20210417925e1b3158af315777fadb40879f8ecf6d994a026"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.HealthAuditRegressionTest.xml",
+      "bytes": 625,
+      "sha256": "fd7fa2118e82e026100fac09fd3563fc73f0c242172ba5095658105fc30f79a8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.HealthAutoReaderTest.xml",
+      "bytes": 1725,
+      "sha256": "ecd5242ee21b7b2860a6fccd00904effbea2a103691a74ba68a9cbd8152e37c4"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.HealthImporterTest.xml",
+      "bytes": 1334,
+      "sha256": "d78b8772b4d8988d162eeeec4eb56b2d97cbc0ac73f9ad47c1611c99f0d3df56"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.HealthSynchronizerTest.xml",
+      "bytes": 1715,
+      "sha256": "63707b951e79a51772c570f0ce9b037eb4ddb3b9ee67ed1bf79563e309cf7cec"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.LiveServiceProofTest.xml",
+      "bytes": 875,
+      "sha256": "4eb86ae709fd4ad0d460db0d84b8ba91053f7ed1d3ff2275d3dfd1ac2aecc34a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.LongRouteProofTest.xml",
+      "bytes": 1247,
+      "sha256": "c73db60f490399d690bc78f0413c6959548a59be79783098f4211f0d02249d1e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.MapHttpTest.xml",
+      "bytes": 1935,
+      "sha256": "3d31ef9084cdbbb7000deeba9ac020cc5d9bd391cb2aebbbc181c8343b604678"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.MapResourceAuditTest.xml",
+      "bytes": 2110,
+      "sha256": "1359513687eeae54e27d64f1c4cb26be455e1acfda5b034720d7f9c8002e42fe"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.MapTileReceiptTest.xml",
+      "bytes": 606,
+      "sha256": "08fb5557c131280bfb578b81cf207ab048a2d9b890d5be93887ba2ea68fc48bc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.NearbyVenuesTest.xml",
+      "bytes": 726,
+      "sha256": "0de7a83a18f47dd7ab601c103594b8d7231a9461d9a79d28b5a8016b599b495f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.NetworkSecurityTest.xml",
+      "bytes": 744,
+      "sha256": "b144c692e614ae028ab6c3621404c05074c8d30ba3a9357c75bfbce2800f4ecd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.OfflineMapServiceTest.xml",
+      "bytes": 1104,
+      "sha256": "a2c1b3a09e64912b011176a9ef09ee75775131dad5712775a142a3b4fb354c05"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.OpenDataPolicyTest.xml",
+      "bytes": 763,
+      "sha256": "19c8d80f34c609d7b1bd2b316716af228b412234f89df5bef18cb94520e7e163"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.OsmTopologyEvidenceTest.xml",
+      "bytes": 802,
+      "sha256": "b62b688da349652694fe64d3ffdd171a10168b9583e2d82321ebdb868c8b4a70"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.PreferredHealthAggregateTest.xml",
+      "bytes": 1424,
+      "sha256": "52165cfc56e1496eccd18b41fb35a8572ed4b8a649106c102c5ddbc71bc4f48d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RouteAlternativeIntegrationTest.xml",
+      "bytes": 2001,
+      "sha256": "5dc9903f03efb92e053d163805dda1a3da02fa81ecfc7a4c50cb43430cadc900"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RouteControllerG49Test.xml",
+      "bytes": 490,
+      "sha256": "205069b8e557f74fc99c34eb652078fff3e6ef9c0beacd6dede29c2f1cf53812"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RouteControllerTest.xml",
+      "bytes": 2700,
+      "sha256": "6bdaeffff74fbef6ed8edca4f7e17db728f9efc2a68cb5e6215aa775c95ec308"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RouteImportOwnershipTest.xml",
+      "bytes": 760,
+      "sha256": "78c4199d8443f44f3a2ade46ce41ea4e50d41891b6e376e0c63deedd58b5b9fe"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RouteLoopFailureTest.xml",
+      "bytes": 1753,
+      "sha256": "a28c246ea30520dcb0992fbf8cc56448f54bcf210a7e7ff039a8d07f77f9e26e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RouteOrderedServiceTest.xml",
+      "bytes": 1239,
+      "sha256": "ea4013f6ffff434f108d7a19f35f7918f843289aa6c8294f5ad79e7f6cef34d4"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RoutePublicTrekTest.xml",
+      "bytes": 486,
+      "sha256": "35d5dced912913975331fc26a6c0a2ae178afc5d25e7a5ac852ea5e5c3241158"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RouteReliefDurationRecipeTest.xml",
+      "bytes": 809,
+      "sha256": "1ddb534017a8c6d91fd1df22461b2eb40c8da74d0f4c837275d237dee690c6a0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.RouteVariantTransportTest.xml",
+      "bytes": 1383,
+      "sha256": "7f92389f0d280a4350f055401047ac3bee945b6555fd32814486c5c4406a8186"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.SavedRouteLoadingTest.xml",
+      "bytes": 625,
+      "sha256": "42d1d0be306c4010ba157267cbd144ae49d4aa87d78618a76b997c6ef3bb4ab8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.TcxActivityImportTest.xml",
+      "bytes": 1330,
+      "sha256": "343a2b4aef6481451052057295be6b55121b86c3cc689c314d36a92d22714103"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveAnalysisTest.xml",
+      "bytes": 1684,
+      "sha256": "a2fa2012601c05d32a61c66b9b6913755495d52fdd2cc744330db06869b3f2b3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveIngestionTest.xml",
+      "bytes": 2795,
+      "sha256": "6e590e7fcffb0973509c8ca6c124c24e074d8af106ccde1fca11a818ec85c976"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveMappingTest.xml",
+      "bytes": 1836,
+      "sha256": "31c3c482925ec5cb530cb5a168d0249114dea789aad43cf7e63ab0553374f933"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/content/TEST-com.programmesport.ContentEvidenceTest.xml",
+      "bytes": 461,
+      "sha256": "f2f54127dd75dcc6b27baafb09b2835eddb6dc8c0c277d7dbabbe73299024fb2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/content/TEST-com.programmesport.KnowledgePacksTest.xml",
+      "bytes": 633,
+      "sha256": "e492d35d45dec3feed32c2e0e44be73919d7a00fbc10c35bcce745be022a2123"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/data-local/TEST-com.programmesport.OfflineMapStoreTest.xml",
+      "bytes": 2286,
+      "sha256": "6cd4122ab2443be6959f52fe97f123417b26bf4f704cd15f091938f3e13aca80"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/data-local/TEST-com.programmesport.healtharchive.ArchiveFingerprintEquivalenceTest.xml",
+      "bytes": 692,
+      "sha256": "1e28de52c902a33ec59c3fafa0654702b942bb5e138098bfd4efdef04abc6010"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/data-local/TEST-com.programmesport.healtharchive.EncryptedArchiveTest.xml",
+      "bytes": 2708,
+      "sha256": "78cb35fca7cf7a9e2621ff56d0ea80e9398fe23ff483e24896f717f3cd6d65ba"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/data-local/TEST-com.programmesport.healtharchive.ReviewedHealthPagesTest.xml",
+      "bytes": 1535,
+      "sha256": "5b1314b78e3c79c634afa44e281fb394ee2c33f145616d00d6e390c7eb196897"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.HumanDurationTest.xml",
+      "bytes": 667,
+      "sha256": "24bd2a83ba9f36d6403d0f7aac3b9cf8ae9c2506a9c89a2f6393d4a369c9f341"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.EventIdentityTest.xml",
+      "bytes": 2620,
+      "sha256": "05d33a6907f9c90ff873513640e99c9a3bab5ed67527983e6d8cdbf0578c4ae8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.EventReconstructionTest.xml",
+      "bytes": 2717,
+      "sha256": "e82d49ac251f42751258d4ac7c19d79aaa1099e1004e78757b7098ca8ec1c4a3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthCorrectionsTest.xml",
+      "bytes": 2486,
+      "sha256": "fea4aa99c7adea510af601b3063a114cada6658e03f2add1bc1a6ebfcd192c20"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthCoverageTest.xml",
+      "bytes": 1674,
+      "sha256": "c8f187a8a6c2cb61a07866257c3b237436aeec11b9f1445ca80febd58c6bad88"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthEpisodesTest.xml",
+      "bytes": 2949,
+      "sha256": "44594b0ba5b225508eda6842393c4b261b64b1ae2912ef35f7fc90f8779e58ae"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthImportIdentityTest.xml",
+      "bytes": 948,
+      "sha256": "fb8cf405ea9dced99107429cd2fe6014c2916577268689e639d28b548f42b5b6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthImportReadingScopeTest.xml",
+      "bytes": 1378,
+      "sha256": "b377fcb70cdf324b17e2d8de499ed23c42f0f5d380b047a015fb2155963033c3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthNumericStreamingTest.xml",
+      "bytes": 1852,
+      "sha256": "12a887ce07e7dc31be2ccdfefe01cff7181cb86b705d5cd6e4da9e0d55b20742"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthReasoningTest.xml",
+      "bytes": 2673,
+      "sha256": "89ac789da9c472a79cb419ad686499856c1766450a9e657c824866a4cec85c01"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/domain-model/TEST-com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest.xml",
+      "bytes": 2085,
+      "sha256": "01a3173c0581ce450315ee3e66774c5040a637983c12e9c0c2d2e3bacd9445ea"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ActiveConsumersTest.xml",
+      "bytes": 1360,
+      "sha256": "902d332eea1a42f56d8cd4240e43b0b859e6d50ef600b104b45b5429f69d152d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ActiveDurationIntegrationTest.xml",
+      "bytes": 796,
+      "sha256": "f84125ff095668d1299fb6d0b6f9b57aebe9710c110c92e2147f6ef146cb348d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ActiveDurationTest.xml",
+      "bytes": 2714,
+      "sha256": "5be1e0fb185f271edd6f09a97f7653a580d50cde185d5be7420e0d18ced58a60"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ActivityCivilTimeTest.xml",
+      "bytes": 456,
+      "sha256": "d878fcc2e0c782bf8268f692244a1ce665c1761465440b9581980b119d77d9e2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ActivityFormCorrectionTest.xml",
+      "bytes": 775,
+      "sha256": "c16f6df3d5bbf8e29d1204db404fcdc59ed9318377292aa1343b2c392517d7a8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ActivityFusionTest.xml",
+      "bytes": 1336,
+      "sha256": "bb4db87dcfa8f0243ae47daa155e9a60045e1ef928bcfb4db7e03717f4ad43e8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AdaptiveRoadmapEngineTest.xml",
+      "bytes": 1490,
+      "sha256": "25acc94e57051b17f9cfcf418e1c9302f6812b14203f9c9933555242d9f6245d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AppDestinationsTest.xml",
+      "bytes": 1027,
+      "sha256": "429786e3706beac269de5cf8f503eca79ec046ba358f022e9583b22804118971"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AquaticLearningTest.xml",
+      "bytes": 924,
+      "sha256": "451b5d4d3c7f0e9b90ca6ea9675fcd92b4b3828667ab40b7e94fd71cfbf6574d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssessmentBatteryTest.xml",
+      "bytes": 2161,
+      "sha256": "73cbed5131b924e043bf08a0cffcfaadd01e3032193f3184f05ec7e484f370f6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssessmentBatteryTypedCausesTest.xml",
+      "bytes": 1893,
+      "sha256": "7a850f6ba5e0c8334fdeeef96b2325de219779a91fdff7bb687c2b5196151118"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantAppInventoryTest.xml",
+      "bytes": 624,
+      "sha256": "354bff42271db30bca9c88839fe4f5a2ef818424d0f186ef3c749a53e815271d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantConversationPromptTest.xml",
+      "bytes": 2060,
+      "sha256": "9f52fe6c3b38c8fd9b0021fa0f072084967bb43757371c4f94e52b1307a1a1b2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantEngineDiagnosisTest.xml",
+      "bytes": 1130,
+      "sha256": "3fa71c522ba4b3a7745084b324dba348ab09157ef043ffe78d8cb2cfb012fa09"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantGatewayTest.xml",
+      "bytes": 977,
+      "sha256": "0d335fc02f9f3a2524570ee08e00b657ce239f0cd15cc6a5212cff56c6c85f6d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantGreetingAndSafetyTest.xml",
+      "bytes": 1126,
+      "sha256": "436089dc8a018b83319d150efb33e6c5375a2a2b9d13a885c9520f2d3f2e9157"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantHealthBrief152Test.xml",
+      "bytes": 621,
+      "sha256": "d9009b4b9b17e35c8eef3b95d470c076233f99b83f06da2976645ae15a622603"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantHealthMetricContextTest.xml",
+      "bytes": 1537,
+      "sha256": "b576d9cbaa7bcd18e8175a7da6af4f0dc089ebd3ca12f6c2bf929496344f907f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantHealthTest.xml",
+      "bytes": 1637,
+      "sha256": "0a970bcd30cc46c06e6dbcc59de7cd95f710d49d3ff9003805c1e8609a350884"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantIntakeTest.xml",
+      "bytes": 1948,
+      "sha256": "9468e114e8e3205b576ade3eff4ff37e9eaad8d89a64ca7542be3894454883b3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantIntelligenceTest.xml",
+      "bytes": 4943,
+      "sha256": "55cd190415f499478af213e126c1c8aaad17e12358c2b179aa5d620ae624fdeb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantModelPrivacyTest.xml",
+      "bytes": 921,
+      "sha256": "4f36fe0154a756ba6effda100c12879e1f4eecd25cde054a3e4aed6baf40382a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantMultisport49Test.xml",
+      "bytes": 641,
+      "sha256": "4cc6efa72efdde47743b33398b63a475f15c06dbdef78b298b35e416ce2ee719"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantOnDemandIntegrationTest.xml",
+      "bytes": 1427,
+      "sha256": "c9708776beed3b5e0b9fc17cedb9449ca9c42762fe982c86129e84a23f7e254b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantOrchestratorTest.xml",
+      "bytes": 3684,
+      "sha256": "104d196cc70c298b4f64d0bd2b84b3c883d6ce0c1db3ee5f4dc8e9fa1bea7c5c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantPlanEnvelopeTest.xml",
+      "bytes": 1635,
+      "sha256": "bd1bd83baac71f14eb2689694be6e7ebc4feb568d7bd097ba4ed45faf1223b91"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantPrivacyPolicyTest.xml",
+      "bytes": 487,
+      "sha256": "d848f3d1e4bd4ca7cb99e89a49d915da8583fe10e5c5a483af819d80522ef364"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantPromptBudgetTest.xml",
+      "bytes": 1272,
+      "sha256": "bc7784af81e336437832efbd83a4ce961f81c0de138d6732aa951b803bce23f6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantPromptRoutingTest.xml",
+      "bytes": 1635,
+      "sha256": "838dde43c192906baa807fcbb184ca924ee17c0e74441b841fc16a61eda91839"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantQuestionRegressionTest.xml",
+      "bytes": 1311,
+      "sha256": "98d6491cc1999142c555bc160e94c0d79b868817d4056dd6be1076464d81c1ce"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantReplyComposerTest.xml",
+      "bytes": 1675,
+      "sha256": "66905e44086f9a9b1e53ee7c7899694ce572fb91faad5c63e637124e846c06c8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantReplyGuardTest.xml",
+      "bytes": 3804,
+      "sha256": "f03a3a62cd5140b55004e81fe220dfe6b8143980ccc356ae50091aa70d8e942b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantSelectedContextTest.xml",
+      "bytes": 1290,
+      "sha256": "2ff95d54a5f82b0e5fd7806b383471722489551420287f674f89645481216540"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantSignalsTest.xml",
+      "bytes": 1928,
+      "sha256": "b666fa6530d48734ea8e72e1d4e29de3863cdb43d1603e383a1a0a7621f9e898"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantTurnPlannerTest.xml",
+      "bytes": 3972,
+      "sha256": "37ed6cf96c7394cef5d95e189a49adc9a75f84791260710437acac687a7423b2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "bytes": 1865,
+      "sha256": "4e668f8da4902ec7a22b17d66d74a0cde316506c00abe279bfd1fa2eec89c619"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantViewportPolicyTest.xml",
+      "bytes": 875,
+      "sha256": "5ffdd0294df68c5ac656c26d7aa45c7b1343d626f5d70606101c6b23a66a5bdd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AssistantWithoutModelTest.xml",
+      "bytes": 911,
+      "sha256": "b4abef6b6a5f506eaadfcd4e2fcfd61b85eab04ae61dc2b9e02678de93f05c94"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AthleteContextInRequestTest.xml",
+      "bytes": 1209,
+      "sha256": "022e67d03930bed7f8fc99117c4dd46e43033761f5b4884b2cfc904c8e34add8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AthleteContextTest.xml",
+      "bytes": 2760,
+      "sha256": "53f7329d5e1fb945028ed2499406acf851a8262266c508174556175a341b1efc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AtlasChoiceTest.xml",
+      "bytes": 2956,
+      "sha256": "77da8f4989b44b67a6d809ef8b4ce292302211e66b81d70f89b553fffea271ce"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AtlasLongTraceTest.xml",
+      "bytes": 2212,
+      "sha256": "45037f18255458d8f8602e6f00833e6ac8a38f9fb77f22d3b473b4a45d65a947"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AtlasProvenanceTest.xml",
+      "bytes": 738,
+      "sha256": "0d6ad663871112d613829410dc6c3853cb7e7fe5fb90576878dab34b925929ba"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AtlasRibbonFeedTest.xml",
+      "bytes": 1847,
+      "sha256": "a8440e60ac100fa3e98b7693d5fd9ff5d993776a3b5b2f52448499ed7d622579"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AtlasRunTest.xml",
+      "bytes": 2541,
+      "sha256": "70d3ec092c7bf2731f048189feb91afe99e6c2d9681dd89d795c024e5db72317"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AtlasSegmentEffortTest.xml",
+      "bytes": 1595,
+      "sha256": "aa52707627b0c1d767fbf54fbb496485af54ee7892edfe8a8d01c2b88bbcfdc7"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AtlasTerrainTest.xml",
+      "bytes": 2381,
+      "sha256": "f196a47eeaa8254dfa5bc159b86218b41f718716036812a580bac1b85fc1ecdd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.AuditRegressionTest.xml",
+      "bytes": 1019,
+      "sha256": "faf532f0367138f13d27f6036826dc9a4b1574f0e138ae32f81333001105cfec"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.BenchmarkTest.xml",
+      "bytes": 2047,
+      "sha256": "104b545b296018913f6111996cacdfe971c169686750d6228f99115a81889b37"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CalibrationPlanningTest.xml",
+      "bytes": 1821,
+      "sha256": "6d67d1c6192dde40ef76975f2413cd48e145bf86c45ab539bf83c23229822702"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CapabilityCatalogTest.xml",
+      "bytes": 2008,
+      "sha256": "3bf1312e76039a1ab9bdfc8d20b257ac20ebb05ee8ef3c70064abc008c7088bb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ChartSamplingTest.xml",
+      "bytes": 582,
+      "sha256": "a56d3d5a26a790839f07e00d4e9e8998fda86849b5b14bbbf1e4e2ebc3fe20bd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CheminC1CorpusReplayTest.xml",
+      "bytes": 455,
+      "sha256": "3fe5a6359f405a681bc70e1ba53ee5acbf6a18897b244ed8d2337660dcd93f05"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CloudBudgetLedgerTest.xml",
+      "bytes": 779,
+      "sha256": "dda7827d38951d5dae3f54ddd6ac4108b566304ea050ca0e4e61ac7b7ddb5919"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CoachCycle029Test.xml",
+      "bytes": 3330,
+      "sha256": "6898f2eaaf2c14a6bcb87750a10576a75ee27cacf45981ab85d4deb5ec928245"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CoachExtensionTest.xml",
+      "bytes": 3027,
+      "sha256": "582dec4cbe52ee4d1e02deb65f9eed44433be57370bfa83afc55acb3a714f8e2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CoachPlannerCoherenceTest.xml",
+      "bytes": 1393,
+      "sha256": "775d640f74313623e41bf48ad806d41658f1d3f955b6c60be25eeb4768e2b1ad"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CombatTrainingTest.xml",
+      "bytes": 639,
+      "sha256": "054e79f53e70fa77e91be7ec3cf155af14e79c6c4b35d826c348d53aa33e2126"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ConnectorRegistryTest.xml",
+      "bytes": 1319,
+      "sha256": "ac6b9d8269b586b551140b22ebc4409b26ca23d3f95cea50482772eed3185738"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ContentSearchTest.xml",
+      "bytes": 591,
+      "sha256": "139ade96d340086287679ee2a53762e5d5cadbf8cad07e087cfa38329d67867a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ContributionCoherenceTest.xml",
+      "bytes": 1975,
+      "sha256": "714290605c5eddfae9a8087162d45f55781a2df5361281f9c42791e70e9b42b5"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ConvergedSettingsTest.xml",
+      "bytes": 473,
+      "sha256": "6e995ffb661e97bb9c088fbadbda53429e620da4fc2f10a7cdc639241a912379"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ConversationToRoadmapTest.xml",
+      "bytes": 494,
+      "sha256": "e6df3c0415a196aae8615d813a020cb1ce821587500db2f5fbccb5c64956258f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ConversationUnderstandingTest.xml",
+      "bytes": 1523,
+      "sha256": "ac8452f22b090085e1c63e4de7315182e8ed8f8275ab42a265f822d1fabcc8e9"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CorrectionTest.xml",
+      "bytes": 1265,
+      "sha256": "249a8be193122045e63ab82a17a95d087f52197b316aeeaa3cd6ac8f572beb6f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CwEngines002BodyweightOnlyWarmupTest.xml",
+      "bytes": 680,
+      "sha256": "dc12d705aa417bc3b123c06d5f2466055f660b9868a8793f0debbbdc9f58b586"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CwEngines002ContractsTest.xml",
+      "bytes": 2715,
+      "sha256": "fc3949cb41a6db59ec0d8fc6dc5a4566301f9943dd34aa46c395a51d37e64f4b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+      "bytes": 784,
+      "sha256": "fef827d9d9867b386e8efceadbae4e4c8d71521ad0c8967ff17b5d23c4b847ef"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CwEngines002HybridPainSafetyTest.xml",
+      "bytes": 661,
+      "sha256": "5b50819149cb1cb28a36f37a1e2660ab12b724093a79c35354b53985a579b7c8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CwEngines002RareCodesTest.xml",
+      "bytes": 2521,
+      "sha256": "ae1a8c5a8efb276e28813e84eb00f860470ad8720c56147c83b330671597956b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CwEngines002TypedTest.xml",
+      "bytes": 995,
+      "sha256": "17045bad44a1f3d6881bbb29962636ef1218a8a1c60448cf30a1f7ae6865ac40"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.CwEngines002VmaUnitsDefectTest.xml",
+      "bytes": 1050,
+      "sha256": "a2356783d4083c5c626da43f664148cb068ccef0c02a33775e275d50ff6c967e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.DataInventoryTest.xml",
+      "bytes": 1132,
+      "sha256": "8278df33c64612cddbd198ed7064a7bd3b0bcf0541f98a7624d6508c283935c2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.DetailedBodyLocationTest.xml",
+      "bytes": 1118,
+      "sha256": "b12ff6303dcb5122c3b1c70643789744df9986d6f73ebea2dda06a9ff9016b2d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.DigestCollisionsTest.xml",
+      "bytes": 921,
+      "sha256": "47eab51384f5eb3d0daead2fa13790c52840e17cde5411cf5e65682f1018f71c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.EditorialUserDataTest.xml",
+      "bytes": 613,
+      "sha256": "d4484dd41177830e98f44b9724f2c54d1f5758e187412001a2ece9fee5651cfb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.EffortScaleTest.xml",
+      "bytes": 1495,
+      "sha256": "5ee91d5d52d3d0a2a257310eae53fd0cf9fbd8032adc57df9fb0d547df74790e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.EncryptedBackupTest.xml",
+      "bytes": 1129,
+      "sha256": "d0c5af16731ed7532041183c833c00ea82ee6fb5980bf858489eec4ab3cda734"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.EnduranceProgressTest.xml",
+      "bytes": 2552,
+      "sha256": "8893c204a134a5ae6f0be15745d3b695333d9091ffc4914d7bad3a15f768144f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.EngineTest.xml",
+      "bytes": 4508,
+      "sha256": "38cb17cbec9a73a7ff020b5293e1c838cad582c5981b1d1ddeee0b0fea2b7b8d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.EquipmentRangeTest.xml",
+      "bytes": 1268,
+      "sha256": "4b3ab21c775336f24c7019b3654d82f738021dabf724f46768cc7252629d271d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ExerciseProgressTest.xml",
+      "bytes": 2057,
+      "sha256": "dbfd380c80fee2bc28f033391a7eb29a6cd17161d2438634ecd09142310c22ff"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ExtendedRunningTest.xml",
+      "bytes": 1689,
+      "sha256": "1e196cf81d6740e85891dec05670aff92468f368ad4bead33c9533be2142fdcd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.FinalisationScenariosTest.xml",
+      "bytes": 2025,
+      "sha256": "d6bc5a2559833d41bb66543bce4085b3cba4ea88456a6d772110f7b50af46246"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.FirstTrainingTest.xml",
+      "bytes": 1600,
+      "sha256": "7ee1dabc0446a85d949b98ca50eb8242d0fc49d754a9fdccc175fbd55d79fc67"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.FollowUpQueriesTest.xml",
+      "bytes": 1214,
+      "sha256": "47f3579a854b28ccca4d50ff68ab50c66fa5bc528a0f5e19de58961059c51d9a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.FreeRunGoalProgressTest.xml",
+      "bytes": 2471,
+      "sha256": "02197f2874ba3d2112998a44691fe8cde3bdc14816665d5c895a9838a307202f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.GeoFidelityTest.xml",
+      "bytes": 1063,
+      "sha256": "e1403c96eb2ef46f7401ac9ba09c47e73d34cb85b74feea9ad2c279d9e978d7d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.GoalLifecycleCleanupTest.xml",
+      "bytes": 1750,
+      "sha256": "524dcc2255017455135abdddbf30d8cff8d40c851be91b33613f9c98856f9cd9"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.GoalLifecycleTest.xml",
+      "bytes": 749,
+      "sha256": "f623aa0048c4666d53656f01b1525031038caece650eabe7f77df5040ad2e3b7"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.GoalProgramsTest.xml",
+      "bytes": 1105,
+      "sha256": "c27cf6ec36ae481cbbc148cbbf108b9e698ee327597d9ba02be135f0f7f50c0b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.GpxExportTest.xml",
+      "bytes": 600,
+      "sha256": "d0ed01d2de750be5c5c32c5493b15ba668c5af4561b548f7779ad8e195c1afd5"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.GpxImportTest.xml",
+      "bytes": 1490,
+      "sha256": "45401c6f23942138b6640e9240a1a1916c090491baf5ad0d67a948b90278ab91"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthAutoScheduleTest.xml",
+      "bytes": 723,
+      "sha256": "cf4106cdf04d8ff1b10cf2c29d4294a6ad047f58b4686f3baa43df6b44df2b7c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthBrowseWindowTest.xml",
+      "bytes": 645,
+      "sha256": "2315d228cc6d97be4c2c04f15562cda058260c8b863f8f2a5a3716a1e03763cf"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthDashboardTest.xml",
+      "bytes": 2230,
+      "sha256": "2b5c360e9f7a60de250c96d7a281544bdaff69aa58b1d509caf143341246c054"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthImportTest.xml",
+      "bytes": 1682,
+      "sha256": "a8625b29c31df0c45ab730753aef7b9de064234d75554e78826174d190857b0d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthMetricAggregatesTest.xml",
+      "bytes": 912,
+      "sha256": "b5f62552b6045c44c39b6d690b624e7720c921461f39c82451d82e9d3d1148d3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthMetricExplorerTest.xml",
+      "bytes": 1672,
+      "sha256": "32cd23d075bdebdd91b730ce829290002c346cadf9b87f815306e044aab9219b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthPlatformFactsTest.xml",
+      "bytes": 4052,
+      "sha256": "6b4d3342429b5a6316d5cc7b5b98158cfe6ce7b2b55a1706fe3ed18eea9033b2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthSourcePriorityTest.xml",
+      "bytes": 1288,
+      "sha256": "64033234cf228689977df3f37a7bc006f3fbcb6e7a157fd4345c913cf6cc9d2c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HealthTechnicalPreviewTest.xml",
+      "bytes": 651,
+      "sha256": "22c6e32528be0e4eaa8a8c10cd93a42d99798961850c7d3f41dbda8de492d001"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.HyroxProgramsTest.xml",
+      "bytes": 3053,
+      "sha256": "f16727da64fd4bfa9d9b7bc25156607617c3d113077ee6ac02ce2efee2431010"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.IgnFootPreferenceTest.xml",
+      "bytes": 886,
+      "sha256": "aefb8e462ebd5872c97e0686dddabe8519fa8d5ebdc9426478ba1fcbb2b5780d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.InferenceDiagnosisTest.xml",
+      "bytes": 3256,
+      "sha256": "141e538434cadccf3bd5dab794e0ef6da98feb75693a31766da0296e0e215ed0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.InferenceMemoryPolicyTest.xml",
+      "bytes": 1559,
+      "sha256": "4845f39b0c64d8b5ff69155ea2f0243e20a586675da0f9d1cc229282f3aec7dd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.InputSecurityTest.xml",
+      "bytes": 1473,
+      "sha256": "44616010e2f47a45cc30c04727f217b788ffdbb0e2c915417345a243bfc91dd5"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.IntelligenceClosureTest.xml",
+      "bytes": 767,
+      "sha256": "ea21a270b6924daf99ec426a9c5fc1887c50f7ccb41979247208f1a7d554abf8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LiveSessionEditingTest.xml",
+      "bytes": 1445,
+      "sha256": "d367e11e61a0fe4a674ebab600a4198baf8e9cfd3211d09bac118eca2f1ea78e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LiveSuggestionsTest.xml",
+      "bytes": 1779,
+      "sha256": "8746c791e6a0137a71399b575f44c624d54609280a48831553f4d4e8d606be6e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LocalBrain167RegressionTest.xml",
+      "bytes": 1249,
+      "sha256": "9cad39814ce1bef4122e835a3d3404769fd5ba5e2458d2360413eac47b5f8ec0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LocalBrain167ReplayTest.xml",
+      "bytes": 476,
+      "sha256": "c9b8c36faf58649fcff8e9077aa0b4df741f3ae7085c5289e0b5e1b2ee8884b4"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LocalModelBenchmarkTest.xml",
+      "bytes": 1529,
+      "sha256": "bcd5562a1f161caf2cd08fea0331a2b78d5141bb46b0aeaf359bed565dc90e98"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LocalModelWindowTest.xml",
+      "bytes": 1421,
+      "sha256": "756386df8f4c64252cf0f193e2ad45054d15482350f899fd5fabc87f29c7311c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LocalModelsTest.xml",
+      "bytes": 2906,
+      "sha256": "5e97bda85d4b5b0e676d20a2bab05631f83fee074ac6c238591f4871ea9274a5"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LocalSpeechArbiterTest.xml",
+      "bytes": 915,
+      "sha256": "2a74a03337865171c98a726103998e669431b3f3b685a79cf88458a98dc745f1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LongGpxReceptionSafetyTest.xml",
+      "bytes": 1057,
+      "sha256": "1ffd57ccbb21c14f831fd009734500b87b9b78b81b7d3e188df04cae544d2be8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.LongGpxTest.xml",
+      "bytes": 1454,
+      "sha256": "29f03afc6094adef10f5f992e937794038d0ecff653b3f4728837ab956b458a4"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.M6ExistingSolversEvidenceTest.xml",
+      "bytes": 831,
+      "sha256": "42fb5833ce9d775fc478b1c6fbd8175123d47c40c1d2de2824bd0c546e3ba898"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.MeasuredTraceGeometryTest.xml",
+      "bytes": 799,
+      "sha256": "295f96cbb1af41b8aa7b81942390f8f947bfb6c1293efb52b44b6aa0e78b706b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.MeasuredTraceTest.xml",
+      "bytes": 1543,
+      "sha256": "d4f453de9492605e4af8c71c74e31086abc57225500ff4ceb4d5990a67e461e9"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.MeasurementIntakeTest.xml",
+      "bytes": 3126,
+      "sha256": "19453fe773639fa3018eb16262139b4b77729b342acf87b054daa4c15ecb5589"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.MobilityAdmissibleBudgetTest.xml",
+      "bytes": 656,
+      "sha256": "8ad02226dbaa9592e85f8100ce61d310fe9ca3cefd2aece6dd3bd704b76f3469"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.MountainRouteLimitTest.xml",
+      "bytes": 903,
+      "sha256": "8ac71c59750f5bbc8fe531d5dde027cb33593b4e8dda492c7328583ab5c9a0bf"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.MultisportOnDemandTest.xml",
+      "bytes": 3170,
+      "sha256": "adc71d284440c0b77ee7c29f22278afd9aa3fb93ab61575f153290be6fc81406"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.MultisportSessionTypeTest.xml",
+      "bytes": 1834,
+      "sha256": "2fbf39dab38990821434390d00316a2e43f453308341959a1c03de1e5e3dcdcb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ObjectSearchTest.xml",
+      "bytes": 784,
+      "sha256": "ae4c4f83f153c0fca8441b4cea7b44694d7c46c967f1c05b8d5ec84c95bdbc56"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ObservationAnalyticsTest.xml",
+      "bytes": 1523,
+      "sha256": "64951805efe12573df27a5a50ad2044d94040f3650d46d0ed2260af778e5f22f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ObservationComparisonTest.xml",
+      "bytes": 2190,
+      "sha256": "b351591d7796d11f7683dd7b9e7357432e419708f32fa620728b963fd0d4cb5d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OfflineAntimeridianTest.xml",
+      "bytes": 1659,
+      "sha256": "ac4b67061176464bf69dcde49f97267728621e1fcde9d89bb23db83988abf1cb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OfflineCorridorTest.xml",
+      "bytes": 1128,
+      "sha256": "150fb30dfea1744cefeb1f769a2fe432307820b61da65ffa953cc73ab34434eb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OpenDataReplayTest.xml",
+      "bytes": 2309,
+      "sha256": "0873206024a262da4ffcad670555cfb33e4abc972da6a4d340c172f79b02c7c3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OutdoorCapacityBoundaryTest.xml",
+      "bytes": 1009,
+      "sha256": "baf7cd6e6c916ddaa3d334a8f0d13b22d807d00ef6d080f2b57dd16dcd5382ce"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OutdoorJournalContractTest.xml",
+      "bytes": 976,
+      "sha256": "70a470c97207fc025e85779147a8fa73922d4317ecbe3590e2ee472aa27e3e2d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OutdoorProgressTest.xml",
+      "bytes": 3442,
+      "sha256": "fed675721550f42ecd8d9ac8dece4b3de50eca6b7ed0b2a7022f542048ee97fe"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OutdoorRecordingJournalTest.xml",
+      "bytes": 1516,
+      "sha256": "dca783f2b6ba1d47e29d0153b42b39d98e334ba45d66494c1f2f30ea4cc671a6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OutdoorTimezoneTest.xml",
+      "bytes": 1212,
+      "sha256": "83476ed60a382bed078619aef8d37e70f7181cdb78b4ca9db32159c930167c19"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OutdoorUse49ReadTest.xml",
+      "bytes": 742,
+      "sha256": "f69eb678821ee4a93350eaa295eb0e0efe5358439f8a9d9225be283ab1818b83"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OutingFiguresTest.xml",
+      "bytes": 906,
+      "sha256": "0d9dca1cf09c20a3a7ee6a89030c33b616c8e96102dd2004ce9578ec1d723595"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.OutingNotificationTest.xml",
+      "bytes": 1331,
+      "sha256": "135482f818bf65eedee20ebc6448749ab19a6b6b47dd2b202d67fbdaabee6add"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.PaceInputTest.xml",
+      "bytes": 720,
+      "sha256": "b7118a53a13e460a6c20beedf51dea39e9f7e28c1d23fe5c5df02cf183eb7499"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.PaceQuestionsTest.xml",
+      "bytes": 1801,
+      "sha256": "09c639c138770dbc6576b2e67909ef58d3488c26193281db1165395744aa549f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.PainFollowupTest.xml",
+      "bytes": 611,
+      "sha256": "91eaf533c6efaec17818e87e8650009aa51be0e37ce6764063a798b0704add38"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.PainPhrasesTest.xml",
+      "bytes": 2457,
+      "sha256": "03d7767b7751c3ab9470d74de42de5dd3aa6cb6dab78b64ec7650d3caa6005f8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.PerformanceReviewTest.xml",
+      "bytes": 1508,
+      "sha256": "77ca2ca500a80a21bce6b383f436755a07e89499faa3fdb559b3b26238ef591c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.PortableHealthBackupTest.xml",
+      "bytes": 1528,
+      "sha256": "eff5311340a3fe23ff0d314b368354981417c41fc8985017e6755c955b4ed7a8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.PrescriptionPlanningTest.xml",
+      "bytes": 2898,
+      "sha256": "690fe957e9ebbb8190cd2b47df783ce1879527590d803f60c48a9cc8c98bb6d6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.PromptWindowDiagnosisTest.xml",
+      "bytes": 1263,
+      "sha256": "a191d71eb0d6b7d58b0c334581a33a2a37f928dc7cbb4720029cdfb36095df43"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ProposalFreshnessTest.xml",
+      "bytes": 587,
+      "sha256": "43ad21e4d35d84f146ad430a7a3d5a6ed931002753bc4f764e81821b20f7fddc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.QualityReviewTest.xml",
+      "bytes": 751,
+      "sha256": "60bd6aa8c8b07db2b3c8f9b681a0b3706b95d24182b7eebd878c0be82490791e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RawInferenceMetricsTest.xml",
+      "bytes": 1118,
+      "sha256": "4f57b6ce7803ad01c6dbc6c86a7719e1d785b39f214a2a0f986aacae19d0facb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RecetteAssistantBatteryTest.xml",
+      "bytes": 2377,
+      "sha256": "93d35339a1ceca846c10db8611203d19ce47e83cb1c01e52eba5f2636563003b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RecipeDurationTest.xml",
+      "bytes": 476,
+      "sha256": "560a1e9bdcd10c256a642b7a0ac545c2058832762fb41e5dc80b8dc4fa6881ee"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RecordedAssistantContractTest.xml",
+      "bytes": 495,
+      "sha256": "07d007bc56f0eaaaff80c3fa678f07d859adfe679ff39b8bdefabfb06bf19c92"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RecordedTraceExportTest.xml",
+      "bytes": 1194,
+      "sha256": "470ec378291146726c4a6ab2997bdd2bffda38915008973c3fbae3e6ea7df9f2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RemoteModelListingTest.xml",
+      "bytes": 2434,
+      "sha256": "ae802a8f752f599f8440c651fe48cdb3d5de4fbbfadd070f9601a893dca25c04"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteAlternativeSearchTest.xml",
+      "bytes": 1510,
+      "sha256": "91332876939fb2503e67fcefef66f35c61e9665fd4006f0fda8df52139493d76"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteDurationTest.xml",
+      "bytes": 1493,
+      "sha256": "f76910d6ccda2934c5b6f2b58876d9e688240aa34494a9b6997977f451e85fa1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteFreshnessTest.xml",
+      "bytes": 1040,
+      "sha256": "c7f540db8b54f331a1172213b95f23b217aff4f208005fa3c2cf845f74769a20"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteItineraryTest.xml",
+      "bytes": 1775,
+      "sha256": "7c510dacdee9f5286bc4c4258a2c5dcac3646106c31a4afcb10801e2e1400e38"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteMathTest.xml",
+      "bytes": 1928,
+      "sha256": "8edd49eb4911415bb46bf2f2c3bf4a5ce1a5d1c881e51e06a356db617aa0a949"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteNetworkRankTest.xml",
+      "bytes": 2268,
+      "sha256": "aeca1036bd1c39e4d243e29508c1ad418870cf068081ff1d9074bc987499382c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteTerrainTest.xml",
+      "bytes": 892,
+      "sha256": "7eeb7e3061e2793f9a8e0a399bc4ffc2c6b0fa7e9db7a2d14cefdfbd1566b4d4"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteTerrainUnknownRecipeTest.xml",
+      "bytes": 486,
+      "sha256": "399f428ddec44e4eead10ce4137f3f2ba055c2c1c82d9f83ee51b8ed0d8e8407"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteVariantSearchTest.xml",
+      "bytes": 1175,
+      "sha256": "6832992589be09d8ea544604f5a3e7125b547acc1463c00cd56ce3ef739e0384"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RouteWaypointEditsTest.xml",
+      "bytes": 733,
+      "sha256": "52616bce9e5a213bef3d48fa691fc3eeafd9b1b851784dae9b14d8d396bbaf30"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunSessionsOnDemandTest.xml",
+      "bytes": 2660,
+      "sha256": "36b6fbe002f8c8f70ec00c5fe0d072befc4807032d68986b3ea70265aa8c6e21"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunTrainingZonesLabelTest.xml",
+      "bytes": 601,
+      "sha256": "426eabbddd8e22d9d5cdb85294cc56bb1e9e497285b45da25ecf94e25dd0f583"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunZoneUnitsIntegrationTest.xml",
+      "bytes": 791,
+      "sha256": "d5bc33bcb20b1c81f60f53b7c49151bb93b5535546ad64812a8b122342a92873"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunningBenchmarkTest.xml",
+      "bytes": 1903,
+      "sha256": "801b7818beeca05dc5581c2e75a79267acff6b1dc70e7492276ca0c74f142b1e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunningGoalFromConversationTest.xml",
+      "bytes": 2095,
+      "sha256": "a7ecf397702db39c137ec8de78c8c015be5e324fe125eade02740c40edb03e96"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunningGoalToolTest.xml",
+      "bytes": 885,
+      "sha256": "f73e24c46def4761f31cdc66f75670628675de0583b228874ae0fc777f69935c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunningGoalsTest.xml",
+      "bytes": 1220,
+      "sha256": "742f278a3e5c13d569a9a39edbd8644611ccba2b1b36e1100e42b3dbbd3393d8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunningOpponentTest.xml",
+      "bytes": 1256,
+      "sha256": "a7fddd049d23ab87858777a69f0c0f66eda1c3ed6c3fc4fa482110dc34ed4c01"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.RunningProgramsTest.xml",
+      "bytes": 1251,
+      "sha256": "7dcd60a7e53dda113b1a9c770b3b93a304cba347c81db7ee39a1c5ed81328161"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SamsungHealthMatrixTest.xml",
+      "bytes": 1312,
+      "sha256": "4bdb96df81f685a1e6ff3f8c985563fca34a6e368144823affc3385ba8d4b6d6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.ScreenFailuresTest.xml",
+      "bytes": 1300,
+      "sha256": "a0f1a4e350744f43825ee978450209b8e35b2680536b3eba149bbffde27b5467"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SecurityAudit027Test.xml",
+      "bytes": 1341,
+      "sha256": "94e2b509b9d844b6ad6a1cf82b0760e502485c4f2b80596be41bdaa246d9a302"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SelfModelBTest.xml",
+      "bytes": 1964,
+      "sha256": "caa677db00c88827d08ad29415eb11686700b055dfef5b95eb638ec1aa38215e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SelfModelCTest.xml",
+      "bytes": 2818,
+      "sha256": "1325bd17e05702efb67d63f01778fb4fe091cd332f668f212baf558fcf944183"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SelfModelDTest.xml",
+      "bytes": 1030,
+      "sha256": "264d27641074af2e389475ca769ba7a8d14560087714b15fe1b82acf82f59445"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SelfModelERestrictionsTest.xml",
+      "bytes": 743,
+      "sha256": "624af1ecf3ae8bcffe0be58e7c7648f4e8ec5a3766b98395b6f11d700df52115"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SelfModelETest.xml",
+      "bytes": 6605,
+      "sha256": "de8b1820d2edfcca447309d1d9712fdc3e1d569b8fbcdf89261d01a645dc79d8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SelfModelTest.xml",
+      "bytes": 2072,
+      "sha256": "5f0d541b4cadfc05c1ddec69d2bc9bedc75cf47d2a92d0eb6ee7580e6edde882"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionEquipmentSelectionTest.xml",
+      "bytes": 1905,
+      "sha256": "2a7dc7d067d23ab4d8a56cf42a3fa8a120f06e93d4806556f00044a3d79cb8ac"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionFocusTest.xml",
+      "bytes": 2127,
+      "sha256": "1b5ac8bde9ebb9ebb924942955ac669c4bba6a498da27cdd9e14815ed9a7fa7f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionOnDemandBridgeTest.xml",
+      "bytes": 866,
+      "sha256": "1799580210a8f2dd188cc6a197c6f8df66bb99bfef6337495d2a8a45f82ffc21"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionOnDemandConversationTest.xml",
+      "bytes": 2970,
+      "sha256": "b059366b3d6a2351a1ce2efb5cb0de964a5951ba018b76e1b6b4043ac3c5ec34"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionOnDemandQualificationTest.xml",
+      "bytes": 847,
+      "sha256": "6732b0029993fecef38068717f9b03f246eab460a01a85a6451e647e91a2a707"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionOnDemandTest.xml",
+      "bytes": 6388,
+      "sha256": "8226ea02d8c1ec32d26816249e2e3c24297d656b63da2d6bfb80a9c4a44d2a1d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionOnDemandVolumeTest.xml",
+      "bytes": 1032,
+      "sha256": "1472c99b1cf8f6f017831098d24b244f0be8080a697eab77537e2607b2663e81"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionTest.xml",
+      "bytes": 1655,
+      "sha256": "0af03c6c8a40b08c9a953dd21ca290a0c566a60297eed4951996d8d1398bfbd0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionTimeTest.xml",
+      "bytes": 2004,
+      "sha256": "25bc2c10d6e112126f18f4d47dd8b17a39c573cf1889c66576db4dfc0f1c0c33"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SessionVoicePolicyTest.xml",
+      "bytes": 1434,
+      "sha256": "8c011008d12a9512acc728ddd931aaf531181a72b138d5b3ff232bffd2df8b7a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SpecificWarmupTest.xml",
+      "bytes": 1045,
+      "sha256": "b8b5df6f30076a4e26c6639bca0ecd75d01127dc5f8990e533455edcff0cd04d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SpokenProposalIssuesTest.xml",
+      "bytes": 920,
+      "sha256": "9e6685f1425ce8b1e5209c7ccb3c038fa27827d1c660d5f0edf83e4d86326e3c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportConsolidationTest.xml",
+      "bytes": 1360,
+      "sha256": "f42b12f08d13e30085e08025069ef6aec9bc3282470d7b463e01289a0f1f7536"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportIntegrationReadinessTest.xml",
+      "bytes": 1574,
+      "sha256": "b86b20f26a1ccb20059feb2cc49f765545a2154a6ab44944cc3a8ef11c2fd278"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportJournalSnapshotTest.xml",
+      "bytes": 1274,
+      "sha256": "28a621d88a14e1b170eb8c47924f3fdc807f0512f134d3eaa7c03701dfa2518e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportLab46IntegrationTest.xml",
+      "bytes": 1042,
+      "sha256": "bbef53f43d0aa92927adfebb469af75a1873b3d253c06a4989d2306bcd74dad8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerAndroidReceptionTest.xml",
+      "bytes": 1385,
+      "sha256": "5fcc5aa49f58bd1c13ca0322856503bdafe80e452a7f75446a16f767eb3b5a4b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerCivilTimePolicyTest.xml",
+      "bytes": 1718,
+      "sha256": "c81825bf0b14768adc6d352ee5e17f3e7ff005070c4bc5f9fc88d6094c3ae81a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerContradictionsStructureTest.xml",
+      "bytes": 880,
+      "sha256": "c0268fc81cd1a9ddbb690e483daed0012db007929f3473ca2b28075741b8f174"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerContradictoryExceptionsTest.xml",
+      "bytes": 1937,
+      "sha256": "6c803525c423605286cf7676e02d3232177a95573488432ea8d2e37762e2ab75"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerDstTest.xml",
+      "bytes": 3049,
+      "sha256": "5a24c370e2e742853fe87ec2406b44decb8185e4cf8a4de2ba8529d4d65bae74"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerGoalAttributionTest.xml",
+      "bytes": 966,
+      "sha256": "7cecde6bb5375fa8bb49ef3ee929f759de928f9e5c7e04bd998dbb92fdf46f6c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerHorizonPastSlotsTest.xml",
+      "bytes": 2784,
+      "sha256": "cac5b5db0786ed1674dc60de5f33859e76cd45def7ca2cfb45823d23486fad94"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerP5CommitmentsTest.xml",
+      "bytes": 943,
+      "sha256": "0da7324a1fcf3e076550802020d6c212b5e3d4366239451443f2f8c00113437e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerPreferredDaysEvidenceTest.xml",
+      "bytes": 2139,
+      "sha256": "6a2f41aa73b2b604b74483b3b6c6803f0dd9d7dede035f5d8f4040b1bccaadcd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerPreferredDaysTest.xml",
+      "bytes": 3333,
+      "sha256": "38f5b5e6c81528bb6b7c08eb86b85ab476691ce2a8997cfe0f01efca99f73658"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerTest.xml",
+      "bytes": 2269,
+      "sha256": "56ab5f58c29ab66377c6b9899349707844e7f042eec44cae0f023976d8b7c92b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportPlannerWeeklyBudgetsTest.xml",
+      "bytes": 2272,
+      "sha256": "12d94fc60eef6a28f8a9d0a53b43495cf7aaeae4b84dc42c93a87af115ebb4aa"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SportReceptionLoopTest.xml",
+      "bytes": 2019,
+      "sha256": "3cb2ff16e2ca255b50021232ecdaacf5888c2797defc3fe265d64290815463a1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.StructuredAvailabilityTest.xml",
+      "bytes": 1075,
+      "sha256": "2c31501fe8d1a66e4594ac185c29ca023eb8e742324d0ae3a8737a5d078a7aac"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.StructuredAvailabilityZoneTest.xml",
+      "bytes": 510,
+      "sha256": "8fa02d0f5c9235d2328610fc66e6baaacbd789ba5da6a56e556afcd06bbfb50d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SwimSchoolTest.xml",
+      "bytes": 630,
+      "sha256": "2fd7266a16f845b50854541de11f74cf1437df237cbd7667a6241387871ecc85"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SyncCoreTest.xml",
+      "bytes": 2529,
+      "sha256": "11512ea8c62f05d1097da5b0bf6c144534bdf3c56adb7f1f92f5020278ac126b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.SyncRunsTest.xml",
+      "bytes": 3868,
+      "sha256": "9d8d4a82711d007564ceb1638c9c07d6703b1737819a9a9110298456159024d0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.TeachingTimerTest.xml",
+      "bytes": 1148,
+      "sha256": "6e836be1d7711a411d860787f79825b2ff4bf47a4831c237c283c4ed01793f05"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.TrainingProgramsTest.xml",
+      "bytes": 2334,
+      "sha256": "c05215838c2a131bed76210f34b1bc21d23bd0aadd9631e875f85698accd326e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.TrajectoryAdoptionMoveFreshnessTest.xml",
+      "bytes": 498,
+      "sha256": "ef0a31d8794457c9494eaabf696b3913df760fd461b4d146cbca559634955591"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.TrajectoryP6PerformanceTest.xml",
+      "bytes": 1484,
+      "sha256": "27a4500b68490444878b71e6d728394c3b2b6b54a5b55197359cbcfb39bd38de"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.TrajectorySimulatorTest.xml",
+      "bytes": 2390,
+      "sha256": "5945f9f8d007f9a008267093c7f3cc2db4dcf3324c44268943866ef72bb398e5"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.TrajectorySimulatorV2Test.xml",
+      "bytes": 2296,
+      "sha256": "0be07a7c4172f2f1a6f3ecedbe864bc9ab5bd1d4259b5ed86627a68aa1bea11f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.TrajectorySimulatorV3Test.xml",
+      "bytes": 1320,
+      "sha256": "36fc6646a7184c031f7e7fd1395a811efcfd994a5fc935a02839cad860253a55"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.TravelModeTest.xml",
+      "bytes": 1565,
+      "sha256": "6b1288149fb0f93833f6db027efe4856faf6129c62ab12fec1fa33bb610e4b1c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.WeeklyBudgetsHostTest.xml",
+      "bytes": 1334,
+      "sha256": "1fa5e79e55ec99a09dd0548e0a04e1197c05e1826e20f544219608c18a6f0364"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+      "bytes": 1113,
+      "sha256": "64aba405a362f0751ad57c6632150d4b583fc98f85af88ba38b10e0e6ba11cf6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.WorkoutStudioBlocksTest.xml",
+      "bytes": 792,
+      "sha256": "360bcdb9c90df8e8642aaccd2c3a0c517a2c4a547685bceceacc7ab74a2e4385"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.experience.search.SearchMaterialTest.xml",
+      "bytes": 1325,
+      "sha256": "eb3fb55f9a16528ebb372f2b6a6f9755a0733db2b9bbf244beb097a8e10309cd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/engine-core/TEST-com.programmesport.regional.RegionalMapTest.xml",
+      "bytes": 1736,
+      "sha256": "7a90e6d8077fe36dcd70e414cd5709646100f32adc8923e0bd65a0dbbe70a709"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.aquatic.AquaticJourney2027Test.xml",
+      "bytes": 1009,
+      "sha256": "51b59e9755bca5ea317c10e8bb20b267c5d439cb289eb864847464700c0bea32"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.assistant.AssistantExperienceTest.xml",
+      "bytes": 1262,
+      "sha256": "c8905b310dbe80d5820c9805cefd9db7e0effc02867ab914b27fb3f427d736f3"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.assistant.AssistantReadinessTest.xml",
+      "bytes": 820,
+      "sha256": "56625e128259aba26d8a1d1b9ff12e955e5bf5f2a9dbb01e7c013b991d85fe9d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.assistant.AssistantResumeTest.xml",
+      "bytes": 1120,
+      "sha256": "6097214bc4aa81aabc4936a9dc03cd2d7f73576363ddadca4716f2c82d4d53da"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.body.DigitalBodyTest.xml",
+      "bytes": 947,
+      "sha256": "5ff92d833eadcce8645cea530b4a6c7c8df96b00d530a1223e00d6f65098fd2c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersBenchmarkTest.xml",
+      "bytes": 1238,
+      "sha256": "4513637d57fbd910070742b2ac1114151611d73f7b90cf158ee524ff87aa27db"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersEquivalenceTest.xml",
+      "bytes": 1564,
+      "sha256": "7ad697fc1f7899f7296b45dd8746f8a110f0db1abb9edd31262cc4f6da286883"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest.xml",
+      "bytes": 534,
+      "sha256": "b1332a4de2835b48746d1f723cd01b6ceed72b3f67ccd490880bee2e8b6813f6"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersLongJournalTest.xml",
+      "bytes": 2037,
+      "sha256": "a41d72e6b3a50d97fe672cb27fd33e15f214c52ca4cd646fc69020ee512cec28"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersTest.xml",
+      "bytes": 1363,
+      "sha256": "932d16fd3842470672e0f4ccd182265979e13472bbba42ed829ee7d5f282afa1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.chapters.ExperienceFinitionTest.xml",
+      "bytes": 1844,
+      "sha256": "7e0f0f37a9f775797fcad267b3a75a4389abd2bfe7c5845a7eafbf94dc0073ef"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.chart.TimeGapsTest.xml",
+      "bytes": 857,
+      "sha256": "b1e1f4e561c2307ed9c81239c5ba6c022b19859db6f85b6b85577d832bbb23ac"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.copilot.CopilotReadingsTest.xml",
+      "bytes": 1293,
+      "sha256": "b84fe11d4942f46e1991f8223d421e96af3c1fe6f0864611f186e671a39bafad"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.copilot.CopilotSurfacesTest.xml",
+      "bytes": 1643,
+      "sha256": "b08311f31275478764232cca9cc3fff6421329cf539056f21b6a4605f4dc8900"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.discovery.FirstUseTest.xml",
+      "bytes": 1311,
+      "sha256": "028671ff7324582f98d21e19ac3119e7027338884f5dc285be49256ef0e959f0"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.engines.DecisionExplainerTest.xml",
+      "bytes": 860,
+      "sha256": "b0986cf56c6df7a73789513730638a7601ad2364c1f226234a958febb5e1d807"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.engines.TrajectoryExplainerTest.xml",
+      "bytes": 847,
+      "sha256": "0a3d5ff13bb3ae914fcc24d55c3cf6bd3fce8d967ad5c2437c8719040079b1ba"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.BackfillLedgerTest.xml",
+      "bytes": 1400,
+      "sha256": "e91710f622c052ae48c2c1d306369c4f7a7a3154f44f2aaca7e24808d0aada01"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthAxesDurationTest.xml",
+      "bytes": 650,
+      "sha256": "2ae16a570864d71a9acb48a21690cd498192af89744f13be90e6431e7c8fd225"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthBriefTest.xml",
+      "bytes": 1080,
+      "sha256": "519610525072915c18aadb5f90b6719063bcb24f386373525294592f6fb2396a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthConvergenceFactsTest.xml",
+      "bytes": 1718,
+      "sha256": "0bee3fa3407145b55b4dab200335b077463125885517287dfaa57e61c00df2dc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthEngineTest.xml",
+      "bytes": 4459,
+      "sha256": "1310be6aa8b794c7770f68391ac10979141efab5cc4bc7aebdc51f99b0430323"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthHistoryReadingScopeTest.xml",
+      "bytes": 1370,
+      "sha256": "a2af033887da6c159c391af807e826ee69d389d1bcf88f71f470c0770e4333d2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthHistoryTest.xml",
+      "bytes": 1824,
+      "sha256": "ec54123f80179f7b9463b888256f0896c75aded499400f3c849e3487cdaa00dd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthMeasureNatureTest.xml",
+      "bytes": 775,
+      "sha256": "7c8415c4d17109c69cbb416e9e3aedb03b91af24e22f12ffbbac7dc95c40db38"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthSources2027Test.xml",
+      "bytes": 1510,
+      "sha256": "9ae5685a40cfcc9522bd06609c92bdda18f7c759f0835f800931593bebcdb210"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthSyncTest.xml",
+      "bytes": 4331,
+      "sha256": "53ad72ecc84ed9d1ddb47ae2af274958240dccdca4b52f08adae01a627aae547"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.health.HealthUniverseTest.xml",
+      "bytes": 3184,
+      "sha256": "2d57f0c5f73cb4d058dcdec6540fc4316e681cdbfea9445cec3fbec1501def9a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.journal.ActivityOutcomesTest.xml",
+      "bytes": 1050,
+      "sha256": "885e9b28c450b45056b9466e30a39f63ce0f2deb0a43fce399e885f333222c92"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.journal.SportNamesTest.xml",
+      "bytes": 592,
+      "sha256": "af33a37f546876ee3c52bbbdcefd73b25ba86b13033278cf087e60f3e5f6065b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.journal.TraceDeletionReceptionTest.xml",
+      "bytes": 883,
+      "sha256": "fe2013f8223f0b796741cbc3ae107372e1d08323f3908a5bb124630436c30c78"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.AtlasJourneyReadingTest.xml",
+      "bytes": 1008,
+      "sha256": "824796b7269582a66ae7ae6e0f52973d34ff7c71dbf9333c17da34a9d04f66c8"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest.xml",
+      "bytes": 686,
+      "sha256": "196a83de34c5f512915d8d898e8f1b93d397ecb7d60ba88f42f441355178961f"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OpenDataOutdoorTest.xml",
+      "bytes": 667,
+      "sha256": "84c1168b27dbb24d6085bc42d7951fa511003da5155d2f4ceffdbf81bbdeb834"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorConfidenceTest.xml",
+      "bytes": 1244,
+      "sha256": "576e5b87aa0d276cbde82ec5c50f3492e4f9df44974677f1e841165966ec153b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorOutingTest.xml",
+      "bytes": 1106,
+      "sha256": "94cbd6758949c87d55ba212ac4d58553e82a1811b1daa8091eade22c24126a75"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorPlanningBindingTest.xml",
+      "bytes": 1123,
+      "sha256": "d9116262124cc7da815ca566451d4169864d51c708725c4d6f4f33a1d6d020da"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorPlanningTest.xml",
+      "bytes": 1958,
+      "sha256": "0a62beaf0d95122c45fbb072f4351b2f2a82d4f6f7ff464cccd1c990db9c7273"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorPreparationTest.xml",
+      "bytes": 786,
+      "sha256": "b938c979d8727cb9c5437d4475afd940697e7844e5e421b64230312d65e2ce9e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorReceptionTest.xml",
+      "bytes": 673,
+      "sha256": "9ab9837023548a60e605cae95e77a757ef4ae9a26397aa6c31d9e609615208f4"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorReliefTest.xml",
+      "bytes": 769,
+      "sha256": "ce3d18828803bddecb7321adef47a54d64b593c5a177e9421ed5ee2bb554cd04"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorRouteTest.xml",
+      "bytes": 1845,
+      "sha256": "9d2fb97b7ef1d21bc99ea62abbf990d8a7515a0e1b5c27ca16fb95a74db9ff7d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorUniverse2027Test.xml",
+      "bytes": 2950,
+      "sha256": "7e9ddc4a797a3406189e6f9ab28ed5983962aac4ce5643f5b2cf3e8aaded7eb9"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutdoorUniverseScenes2027Test.xml",
+      "bytes": 1489,
+      "sha256": "2fd4e0b103df51d3f03c81d1fbe78bfd457abdd0d42c3ceb4279d342cc0be27b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.OutingNoticeCoherenceTest.xml",
+      "bytes": 978,
+      "sha256": "e3df35783d4deca5170000e6cf4d27355178d4c5d4c598a85f77a9cfcee4e9fd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.PlaceAdmissionTest.xml",
+      "bytes": 947,
+      "sha256": "f96b5c8e687a2194be695aeada3200b25948e4be9f4e9ec017fd3c6141989674"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.RouteFiguresTypedReceptionTest.xml",
+      "bytes": 1386,
+      "sha256": "e37cdcf5ca53e235480f5fdb91768a632dc37ba64aea447b6f13743f81761738"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.outdoor.TraceBackupWordsTest.xml",
+      "bytes": 847,
+      "sha256": "c1cfad808e4d4fcbea78606f3d98d5ab1b25f7cd1068d3bf431ba0b9af0343ca"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.pedagogy.Family12Test.xml",
+      "bytes": 1815,
+      "sha256": "4f48ce6ce3c73e6aba2cca6d8239a404710cae5c998f86436fe3c24f25aae449"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.pedagogy.PedagogyTest.xml",
+      "bytes": 1075,
+      "sha256": "c6cdbfac3160fe1012564376494fa79c5919802dbe06ce54021e8b0573c042da"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.planning.PlanningRefusalsTest.xml",
+      "bytes": 1351,
+      "sha256": "3a1173fef2508f02111d17ccdbdca0aef81784aabf2daa9ed3e76784195a19a9"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.planning.WeeklyBudgetsTest.xml",
+      "bytes": 1841,
+      "sha256": "c1341fcc66d87683b6a0f818e95a35fc16e7c5276f35ffe00683c3520e6a3d2c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.programs.BatteryJournalBindingTest.xml",
+      "bytes": 1349,
+      "sha256": "c2326e999fdfcb1f59ea59b0fc92641a5c02cd89246122cd0b89b0db920ec06e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.programs.ProgramsHubTest.xml",
+      "bytes": 507,
+      "sha256": "50e8577080e328a91eaf9a28827ed2db686a7a6d0961135234a6f3d808e52463"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.progress.OutdoorCivilPresentationTest.xml",
+      "bytes": 712,
+      "sha256": "9f249d43ead6056cfba53f462b4a3611850b3138af652735b68f812b764741c7"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.progress.ProgressPeriodBoundaryTest.xml",
+      "bytes": 894,
+      "sha256": "31d9c712dfd7984f202a61188e724466c93451106090de1187c22c35037637de"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.progress.ProgressRhythmTest.xml",
+      "bytes": 634,
+      "sha256": "4af239e81f255be7d29ba41dd42c5f3fd86f65e99cde1afb4a9191652897aefb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.progress.ProgressUniverseTest.xml",
+      "bytes": 983,
+      "sha256": "3c8337669f16a909934107b7d3a4acb50a063b8f85f13b15afb9af8fab7f1186"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.search.GlobalSearchTest.xml",
+      "bytes": 1093,
+      "sha256": "443c028be6b69e31570134db3c51419f1b16fef1568d96fffbdd27a611a1786a"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.search.GlobalSearchVolumeTest.xml",
+      "bytes": 728,
+      "sha256": "c57043c609d04dde3454656998950c84ba09d17d749f0c190b09f6a68dc80ac1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.self.SelfKnowledgeTest.xml",
+      "bytes": 959,
+      "sha256": "f1e400fa70ef93b70cc6f56ee3e70e16054894847f81693d776a1afbb6b52437"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.studio.StudioScene2027Test.xml",
+      "bytes": 957,
+      "sha256": "f9a5b4ba5234033af234e175fb6b1997ce7a752dc87b2120db7b697a2367debd"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.timeline.FutureArmCorrespondanceTest.xml",
+      "bytes": 514,
+      "sha256": "88641b27ddd372a55d5f3bb8df98f2ceaa6d41e29d6becf3a1b8214339f10d75"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.timeline.LifeTimelineTest.xml",
+      "bytes": 2205,
+      "sha256": "98048a1fc9158eba8829ead251a6350db3399aec980ffbee75e5e1f90c3b8bac"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.timeline.P6ComparisonContinuityTest.xml",
+      "bytes": 1250,
+      "sha256": "52c68c866d84504649f60c5693526079cb8c363f494ab0708168eee03a78429b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.timeline.SimulationFutureAdapterTest.xml",
+      "bytes": 512,
+      "sha256": "4027bd040fc7bc2be4c0c773454434eb6207363293cfcc6da867c32494aac856"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.timeline.SyntheticSurfacesTest.xml",
+      "bytes": 993,
+      "sha256": "f8addc0970f2894cda44baaa79876ed9dbcde236decf88e0b2780357e842db24"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.today.DayActionsAvailabilityTest.xml",
+      "bytes": 812,
+      "sha256": "f26bb24f31e56b891e44adfc3f00c8aa8175c71eee165cf889b67362917d4f7e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.today.MuscleFocusViewTest.xml",
+      "bytes": 634,
+      "sha256": "d4fa8314efb1a81eb70fe32eeb6b05bfaf50ff365074df64ce248a3b9fd69e1e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.today.TodayComposerTest.xml",
+      "bytes": 2127,
+      "sha256": "b17533aeab264841dd45af317480eb5c48a03de2a6849afb6d43d4a0e0a08c77"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.today.TodayInteractionTest.xml",
+      "bytes": 1381,
+      "sha256": "70090578cce2bb15c74d6b69033497822ad9e4894d958c1e0b2f1dadcd770158"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.LivePresenceTest.xml",
+      "bytes": 938,
+      "sha256": "1e2de333706224302bf307787c46d1e498ab2cb454935d0998f9baef4590388b"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.OnDemandTypedAdapterTest.xml",
+      "bytes": 1754,
+      "sha256": "27860e763be3efe0c953ed2ca3bf81d9cae6c11b42994e49ecf556af6fcb12eb"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.OnDemandWordsTest.xml",
+      "bytes": 1720,
+      "sha256": "cbe41a7ba060c7c79ffbb88396a8356439b4ddc08476c3c46bc1d22c13192d9e"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.PlanDurationConvergenceTest.xml",
+      "bytes": 535,
+      "sha256": "056d4064a639996b8791ea4cdbb9649e74da6fa6d9438a6192f0821e8079c692"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.PrescriptionTruthReceptionTest.xml",
+      "bytes": 1172,
+      "sha256": "811b19b1d0347ce44df59cd562cd1e393f065f0c5596a6fb8a7ed608a86050dc"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.SessionScoreTest.xml",
+      "bytes": 763,
+      "sha256": "06d8d3dcf08d8dc9511f7f4404b7370e55b816569424982d246743cb9f8bea9d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.SessionStopTest.xml",
+      "bytes": 795,
+      "sha256": "564ebbf00e3cb5a5c47891fa68057838764a5cb59552e61e7cddb542b8c908f7"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.SessionSwitchJourneyTest.xml",
+      "bytes": 2152,
+      "sha256": "1fb57b802237a6e0c595206a1e30e6689609dbfe38276e70b46064cc487bdbe2"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.SessionSwitchRepeatedDurationTest.xml",
+      "bytes": 703,
+      "sha256": "222474826f87a9cceb9d275c37e49023ce49bf1e4cfa487906a0380913b23322"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.SetResultPhraseTest.xml",
+      "bytes": 863,
+      "sha256": "136f423213e69e02fc110b4a6ad032bb1868d04ac72e0992a4a1976bf9adbf0c"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.TrainingEngineTest.xml",
+      "bytes": 1906,
+      "sha256": "42531f9a4cc252546baad43573fdfb4469a8d1d654b006c6d0c476b960e25e91"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/experience-2027/TEST-com.programmesport.experience.training.UnknownLoadIntegrationTest.xml",
+      "bytes": 680,
+      "sha256": "823093da92a0cd1162fac40d3923189d203a090fe6905e73dfc728500b980ef1"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/lint-fixture-execution.txt",
+      "bytes": 11299,
+      "sha256": "ca695ba7d9847293ad8dffd5816b2947a4f51f6aee2acdb547cff4210d87fa49"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/lint-results-debug.xml",
+      "bytes": 85716,
+      "sha256": "fe9b408cc682e30b1aaf8cb5aaadc6de489541ed95f79497d37052c01cc558a7"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/host/ui-execution.txt",
+      "bytes": 8016,
+      "sha256": "4ace19fd70c3ba9fda9c03ab3808c35ff39af885b724b26151560a97d2fdba27"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/native/camera-metrics.json",
+      "bytes": 211,
+      "sha256": "8bdaedda5e80b6aabd05ec048105c1b3b71fc651cece81ab0826433ef443aea5"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/native/campaign.json",
+      "bytes": 1764,
+      "sha256": "a19f43c5c08228f0c3b06f55e15789de5bffd6f79175f784e49222380254f0b7"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/native/fixture-inputs.json",
+      "bytes": 537,
+      "sha256": "947adade6fcfd01754ae9fad75d5dfc4c5b8d46b0003416deb0929d997bfb014"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/native/raster-metrics.json",
+      "bytes": 287,
+      "sha256": "675f380cbbef2b4b22b25986e9b4e50e5686fb178f93248a9f124cf59fe06419"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/native/reports.json",
+      "bytes": 60858,
+      "sha256": "355f1a887b9924cc4aac3024e449d39a76c903d4fda47410d2533ab65f4d571d"
+    },
+    {
+      "path": "docs/evidence/cross-integration-20261030/replay-ui.py",
+      "bytes": 520,
+      "sha256": "bf588d432a34194169268b0ef196843b1ba67ad7acb7d8c42e7749451532e1a6"
+    },
+    {
+      "path": "docs/evidence/minimax-training-continuity-20261030/PERFORMANCE.md",
+      "bytes": 3322,
+      "sha256": "164d722525206e60f4d8c1a81cbe7a3e211d459aa1dc1dc5a94a78c178128536"
+    },
+    {
+      "path": "docs/evidence/minimax-training-continuity-20261030/RECEPTION.md",
+      "bytes": 7192,
+      "sha256": "9234cfd3afb739068f9a10c76594519fd9f1532886c54a8499fd4e4b177bf685"
+    },
+    {
+      "path": "docs/evidence/minimax-training-continuity-20261030/REPRODUCTION.md",
+      "bytes": 3961,
+      "sha256": "9d6f4474b4f4a17538838a510be52969b143b390a440d4e89c29f5008c83eb02"
+    },
+    {
+      "path": "docs/evidence/minimax-training-continuity-20261030/SHAS.json",
+      "bytes": 2414,
+      "sha256": "a861e3b13d4a97dd3823e6414320f1f7b6b8db6f3f7d9382b17a59e280f0d448"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/CHAINES.md",
+      "bytes": 7760,
+      "sha256": "6d54e63eb6b12f4a41da56c5d38d128dca933996713930e5eb2c08ca557023e0"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/CODE-FINGERPRINT.json",
+      "bytes": 267911,
+      "sha256": "35d1c3445e32ec4039c9f80a24c373590098f35e8156771695306517b61df437"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/COUVERTURE.md",
+      "bytes": 4017,
+      "sha256": "10746ffd6269116bc731d61767f8f74ba5fc51bc6f157c05df5405269c30b7cf"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/INVENTAIRE.json",
+      "bytes": 6808,
+      "sha256": "3affd41e2774588342e65b83420e441fa1ca26fb3951bbbc387ce93cf514ca42"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/MANIFEST.json",
+      "bytes": 46446,
+      "sha256": "9f134b05ce1352945612ae38a96cde66c0e2015578e18cf9f8c31936843e09d8"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/MESURES.md",
+      "bytes": 4002,
+      "sha256": "299540627907bd8839c394cc38addafb58c383c04d174367f5a299cfc3f99660"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/PILOTE-NATIF.md",
+      "bytes": 5797,
+      "sha256": "75e3ad60d7d08fde1a563acc3cce559d8270e473056b307be08c6f518a5b71b3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/RECEPTION.md",
+      "bytes": 10126,
+      "sha256": "fef87bb17c626cb01b08cdeae4bb39486dfaa33bafd0ee09b40de631c9259d7d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/RECETTE-GALAXY.md",
+      "bytes": 9018,
+      "sha256": "31ef432e73af1973c8f885794eebc529c89075d62130638eb5d354093a28a2a0"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/REMOTE-HEADS.json",
+      "bytes": 505,
+      "sha256": "349a80ccb2fd4d0c687c0dc939066c6a2ac2654e6ba3b39b4e9e5f390927c882"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/REPRODUCTION.md",
+      "bytes": 7374,
+      "sha256": "61a8d90e333394d571de63ceaaf4464098d58aecfee6916d72dac7b1b4e278d5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/VALIDATION.json",
+      "bytes": 4005,
+      "sha256": "b10f2219d0a5da29e06c094cc3093d60368f1cd1731318597fcb09f97188b783"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/BASE-RouteOrderedServiceTest.xml",
+      "bytes": 6539,
+      "sha256": "f6ae3a2aada4ec7dffab3f6efe85d9fa3dc4a980454fc6bf5a6d47f29409bf81"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-GREEN.json",
+      "bytes": 4401,
+      "sha256": "ed068661c515745e15012fcd798c16b19c70eb5f0cfad2bb11051f68ba85b872"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-conditional.xml",
+      "bytes": 6305,
+      "sha256": "fd9761c7d454568f6c2938e7d1b60f9d9ba7dd0d9a2270c4197148297ef32647"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-followup.txt",
+      "bytes": 199469,
+      "sha256": "c5ea7ff9fd705b8081f3885f9260f6d0ab65e24994638f97c8899b03312fac6b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-lifetime.xml",
+      "bytes": 4823,
+      "sha256": "8b61644d8700ab562fd9c48ababbae22b76256dc20a85d982d34c7b4cd936015"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-follow.txt",
+      "bytes": 198690,
+      "sha256": "1f162041436dd7bb9e0f6689320910380d6788e98d974dd694af28d90b8ce2cc"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-follow.xml",
+      "bytes": 13727,
+      "sha256": "549ae56d8683203a27620f4dd9c2889ca4a9965becdbc25be98310011499296b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-raster.txt",
+      "bytes": 13118,
+      "sha256": "98290127b66f71fc25dab15a87a2686db1d09ca0797d78ec903203084037d7fb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-raster.xml",
+      "bytes": 16835,
+      "sha256": "7f83a3c1c9df7c7c1326bcece28e2cefd5f55a173682271f83e3457e894bf125"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapCameraInsetTest.xml",
+      "bytes": 1015,
+      "sha256": "5d2765e83d697e3fe44e973b8b0425d502be0f6df7a9ce4e2a8559dcd1a988c4"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapFundDiagnosticsTest.xml",
+      "bytes": 827,
+      "sha256": "9bab0097753059285ba8463450d84213f21ca9e33d3f916c0f7016c205c8581a"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapFundLoadTest.xml",
+      "bytes": 742,
+      "sha256": "be6abda986647332526eda4345b8a6a1dca9ab70d5bdddc5686e1687764db56b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapGestureTest.xml",
+      "bytes": 489,
+      "sha256": "fdba499d9891e22f74ebe216ef5d899470c6b93d4317105417f7453d7c7f1164"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreCacheProtocolTest.xml",
+      "bytes": 656,
+      "sha256": "7626accc589326d82327da5c236fc5d0ea63602283b2925275bc7d3e21754856"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreCancellationBoundaryTest.xml",
+      "bytes": 686,
+      "sha256": "0b1bd960b341b9987829fa751f1fede50ae32bf7fdd4699a401c7b1cec708150"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreStyleTest.xml",
+      "bytes": 1462,
+      "sha256": "21f27da480ff9f785b026b196d372422d971d1b3f153566927f949f09a911dfa"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreTransportTest.xml",
+      "bytes": 794,
+      "sha256": "dbd0367b69c5cd97a102c0cccba65eaaf49184c363d5a8c9570b0e3d68f9ca24"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLoadStatusTest.xml",
+      "bytes": 647,
+      "sha256": "a26ce43315b912f42fa79e2e7e465ef2579ed13f53403668e8e4a868ef0a0a46"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapNativeLifetimeTest.xml",
+      "bytes": 1011,
+      "sha256": "bacc92f13ca5fa43d44939c37cf2bd2dd638a9eec4c7b1ba9596cc8368c1a76b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapTileMemoryTest.xml",
+      "bytes": 1097,
+      "sha256": "1919eec91ecd9e01d7b34e81d1e0f0ba4118d6a008aaac43c7544cca8d639d53"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.NativeMapGestureHostTest.xml",
+      "bytes": 682,
+      "sha256": "7fa3288331fdb59376bb3536de19f95263b60373ed15bcb5b7dff993e8f036e2"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.NativeMapStyleEpochTest.xml",
+      "bytes": 496,
+      "sha256": "99e63409aca7635fe5e27f86140d6430c4d2251d3bd56a34dc931badf18608ec"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest.xml",
+      "bytes": 1253,
+      "sha256": "c23a5ca460462c9817e84a9c6b15a80a773a3d6f4b9cfcd356299ec829f4421d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorActivitySheetBindingTest.xml",
+      "bytes": 1191,
+      "sha256": "cdda4c982c79c81129ce2a83b231e2d95a3401edd076da3eb8460a93a05e8267"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorActivitySheetJourneyTest.xml",
+      "bytes": 1211,
+      "sha256": "1fb128476988c000b1ddaa5bb5fe7a171cfe7ff35101e6975769492a506c3fb2"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraTargetTest.xml",
+      "bytes": 509,
+      "sha256": "75ecec0bc5d202e63a12fb554bd5554a123da4d793b293968c11aeb265004ea3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorCivilDateJourneyTest.xml",
+      "bytes": 658,
+      "sha256": "7d85a13afd45fed4673dec00b95af127e10c588937e5a7dc2bbc10b6dd8732a5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorDepartureRetentionTest.xml",
+      "bytes": 1187,
+      "sha256": "e4eda7736977e692e904119f7e48afa58125f36c74444d61337dd385e2e4cc32"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFollowRestorationTest.xml",
+      "bytes": 671,
+      "sha256": "3f2f0022019373a4bf24ee0303555c87c0ec065eed5e917371a98d8c923518e3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest.xml",
+      "bytes": 1292,
+      "sha256": "f8452baa35b6676e0796ae106c171b3dea3caf2e38bccdd698ca207a1f88c032"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFundLargeTextTest.xml",
+      "bytes": 509,
+      "sha256": "a9a34f17cc30b180be982f98e07c0e9139b8257de57878664fbee3249d1cb60e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceChainTest.xml",
+      "bytes": 1310,
+      "sha256": "80a6f1bf5a111f926a6f8712b6d3c4273fdbe4b0b4fdc2013cdf6cf819d11d0b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceExperienceBindingTest.xml",
+      "bytes": 528,
+      "sha256": "3d30ff47581f603662518c73f6142ec08e0e8121fef1a9b156e47c5889b112f5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceGpxTest.xml",
+      "bytes": 646,
+      "sha256": "67dc4f7fc46943c1f11ca22e0188e28632fb4dbf90904173d33db0cf59bfcb4d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidancePanelTest.xml",
+      "bytes": 479,
+      "sha256": "777473ca75d802fab8789ad254e1d48254d25f1024cc3516f34b0de88d6e56fb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorJournalJourneyTest.xml",
+      "bytes": 3162,
+      "sha256": "334fe8fc0cda21b9094027c0f715b52881eae9155a63445a18ddf4102649c2ea"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorJournalUiTest.xml",
+      "bytes": 1134,
+      "sha256": "a20e34326972bdc0db0a91a539e265dd20abfaeea1afb8dd17ad6efe10105dae"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorLocationControllerTest.xml",
+      "bytes": 18459,
+      "sha256": "c5901563666cd110ad2d3869323c0970b1d01122a5c5860703dba02a74c90128"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorLocationUiTest.xml",
+      "bytes": 4739,
+      "sha256": "b964e959a8c852637a48842c1e6d9f06f183258ff387463bd247fee7a7b0b34b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMap2027JourneyTest.xml",
+      "bytes": 1664,
+      "sha256": "eba21d3a0d8e5c8acd7d22a6303b79c40eaf50c008960d70d332068d00943fbc"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMapFirstHostTest.xml",
+      "bytes": 489,
+      "sha256": "fd15f78cbfbaaaef83598568ff768c360fc256e2f299e809fe8810f6bb1104f5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMapLocationTest.xml",
+      "bytes": 1734,
+      "sha256": "75752b4ae7be9012defe3cbe374983a9055c4c9b6830778e629b850914b78dc7"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorNotificationServiceTest.xml",
+      "bytes": 2133,
+      "sha256": "a9cc9522520ced77129eba35902a51ace11f4e3dbf65cef2121aebf7414c004b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorOfflineCoverage2027Test.xml",
+      "bytes": 531,
+      "sha256": "abb975b93fe341b87dd6d3277a6b502fc609b52d3d0626b8f1723e875a14d535"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorOutingHost2027Test.xml",
+      "bytes": 642,
+      "sha256": "81a4c15bda84abed5de9b44cc439bef6c8ab32ce0dc44dc9a280cfe6b7db80a7"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPlanning2027JourneyTest.xml",
+      "bytes": 2051,
+      "sha256": "d23c538d4c37d1c650ad4eea7f9ef65d3dda8d7be4e40c30449eaba77b4f4422"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPlatformBoundaryTest.xml",
+      "bytes": 1041,
+      "sha256": "9134cd0b8c4027a2f0e91b455597b45a2ef052edec72742e0ea80e4d2b4629d8"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionDiagnosticGateTest.xml",
+      "bytes": 504,
+      "sha256": "a89f490c486bb2abd7c6a6d6c6b9fa50a3740fd8c16e8ddaa58f0d6904254cb6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionDiagnosticTest.xml",
+      "bytes": 856,
+      "sha256": "8c16378ce9dce97ca8387bed100731920c47e55a242d0dfcea531e4656be265f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionHonesty2027Test.xml",
+      "bytes": 671,
+      "sha256": "7815f4dea800568c33d31743f52bc86c2231d574ddc1a6bea277a6988cd935bc"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPresentationTest.xml",
+      "bytes": 643,
+      "sha256": "2826c71dcadac504f542c2e7eb205f4be6c1838b27dd197fcd7e8a1a525e6e20"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRasterReliabilityTest.xml",
+      "bytes": 1629,
+      "sha256": "efe0023fd03b4d5ad22195e78742ec907345d9920447908596a70d6c781c1448"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordedPageBindingTest.xml",
+      "bytes": 1005,
+      "sha256": "b49df5504335c427154a520037c40397f5fe799949095ae0dd777c6216db4652"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingBindingTest.xml",
+      "bytes": 841,
+      "sha256": "79671b094d96acb9be8730758dd02ff8faab4c3ef4b84b54753847df5aaa3582"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingCommandGuardTest.xml",
+      "bytes": 672,
+      "sha256": "15f8d6d85460acff55f87079d357f2707b9ec1aa8885d635dbe528948f9a802f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingDiagnosticSourceTest.xml",
+      "bytes": 528,
+      "sha256": "2965b7c848cad3f676e045683b3924754ffc2e9774456ad5c4d72fc48270754c"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingJourneyTest.xml",
+      "bytes": 963,
+      "sha256": "0c4c66724624bb7e269a09fb549913d5249d7f974fc26aa14397c09a1a575263"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest.xml",
+      "bytes": 1055,
+      "sha256": "549f5ac23259ac39c4aa019ef1e78565a7ccc6d33b5b82a352cdea19f6856854"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml",
+      "bytes": 2048,
+      "sha256": "b70f486cf644f0f17446157e5c14aa721fe88c98740afac966d053ebd79a017f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml",
+      "bytes": 2606,
+      "sha256": "585674456afddab7b25b956eac30e1a68e2ada86828e3c58e031c04111f89f31"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest.xml",
+      "bytes": 521,
+      "sha256": "0f68998a8186e36edfa218f93c07186bcd3445f7f71cab0601f6e0c008d640ba"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRestorePublicationTest.xml",
+      "bytes": 667,
+      "sha256": "dc49d87996717f7182f23d366902d9c45e92a55fb3decfdf33a6fdfd188f375a"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoadbookRouteDeletionTest.xml",
+      "bytes": 516,
+      "sha256": "6a589277b43e8fd9495646bd20a0d7dc480a2276f6be140097aafccdfd338ed1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoadbookStoreTest.xml",
+      "bytes": 801,
+      "sha256": "4b41da5345cf717eaa6f30f9ef7982e27181baa7729be3d2ba1998c73d2592cd"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoute2027JourneyTest.xml",
+      "bytes": 2251,
+      "sha256": "fbba19ef28d3363052bbabc19967060947ad3dec698239c951be66f6fcbb9dae"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRouteRepositoryTest.xml",
+      "bytes": 535,
+      "sha256": "ba5de3e8f2df694bf5ab92d3761d668582e13d362b25dce11c8eb4cdf08a0eb1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorShell2027JourneyTest.xml",
+      "bytes": 968,
+      "sha256": "4b3745e2aa7d73e55346800eaf7e49c1f2b1b8a1f849bca530b15359cba616eb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStagesJourneyTest.xml",
+      "bytes": 716,
+      "sha256": "3272634ae44f9997034e8bf8903c0c30033a97778548c370c1198fd9efb031f4"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStagesReceptionTest.xml",
+      "bytes": 962,
+      "sha256": "3c3ddc66c1541fce5445bc9b57f6aece5894345f29cee75ce3577818eb28b475"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStartHostJourneyTest.xml",
+      "bytes": 825,
+      "sha256": "359e3068161e12c32dd04a210016440142e30c464f063cf6c4239fa5da61301b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTerrainInteractionTest.xml",
+      "bytes": 990,
+      "sha256": "5cba4ef611a1b25cb2706d38707639a9cfdf8dc8cd7ef9d65438bc411bf5b7a0"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceBackupTest.xml",
+      "bytes": 1406,
+      "sha256": "39530e89ed132c79e01126c900f72115c7bfef464fc6be41a8d667b97cc6cfb1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceContinuityTest.xml",
+      "bytes": 644,
+      "sha256": "6bd704509a7b80a9267158aab35b2474ee25c322b7c58be525191c441937b3a6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceRenderingCostTest.xml",
+      "bytes": 508,
+      "sha256": "1bc99364dea18c25d82f5b150ec630f75f253451923f847c3a0bd8af064bc5d1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest.xml",
+      "bytes": 1905,
+      "sha256": "96899cca3d57500b88285528e4de9ad93f3cbba33d8c2b55e78359af7c3f0496"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUniverseCaptureTest.xml",
+      "bytes": 1025,
+      "sha256": "cabd64a9cb2f07f855f09974fde012e7158d742438cb8a6024095392007d14cc"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUniverseJourneyTest.xml",
+      "bytes": 1833,
+      "sha256": "8c9ca411dcf58f87e22e833a5427a90639556eae6203eaf8a17aac0abc5783ff"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUse49JourneyTest.xml",
+      "bytes": 501,
+      "sha256": "94ffa6f0b273b02c7580329160c029532517322191d7e6fd785ac8abcd94b42e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.VisibleTileLoaderTest.xml",
+      "bytes": 514,
+      "sha256": "1c4f835981cf733408a57e309033f3a1184bb03ae00e776f7b85f573ffb577fb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/cases.json",
+      "bytes": 181610,
+      "sha256": "a8bb615edbdac8579778527215a72376a5a5827867837ec22042c877fcd9e9b0"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/ci-guards.json",
+      "bytes": 629,
+      "sha256": "8de82922e18761e03a00bc8676dd6ed0c531dbe8b0768cd1f6a3c89de553cf70"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthAggregateTest.xml",
+      "bytes": 618,
+      "sha256": "4e414dddbf4b3d85c9057a1193108340ab1e399d51b1f20080d45169552c4b0d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthAuditRegressionTest.xml",
+      "bytes": 624,
+      "sha256": "04cdd568679ed886bb235b16da05a0a857232fb2a38715d3a2a11812fc9756b4"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthAutoReaderTest.xml",
+      "bytes": 1728,
+      "sha256": "46139038bc84e6a949a0945eaf74f95beb26c2d319e8d11703be7c79dd7e6740"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthImporterTest.xml",
+      "bytes": 1334,
+      "sha256": "2bc029f3114d258e820c17792372747960313fb14ed6d012a8300af9ec2723fa"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthSynchronizerTest.xml",
+      "bytes": 1715,
+      "sha256": "f47905867b8f14f657dfa863ae8dbcc32418ea705835eb97e285c1b5e32d6e59"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.LiveServiceProofTest.xml",
+      "bytes": 875,
+      "sha256": "c13b2f7fb52d0e43184996430c0056dd1e5bb74fcf1032db59a021bd6bad68b6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.LongRouteProofTest.xml",
+      "bytes": 1244,
+      "sha256": "de9c7f588f16810e6d9d8762e564b5973a3d920361cf6ac4abbf65fa3fd172d5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.MapHttpTest.xml",
+      "bytes": 1935,
+      "sha256": "9a81df01efd2f3edd3a12b360dd874a18501def538d8f20db258eec7e0fb7003"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.MapResourceAuditTest.xml",
+      "bytes": 2111,
+      "sha256": "7e1f59d5c150a4d3ec35b0b662dbe21aac2cb070c29986f0f4a353b5a2f20cfb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.MapTileReceiptTest.xml",
+      "bytes": 606,
+      "sha256": "46e8f0b7aae31704f710bd96a064f2c76b2c905a2a52b254506ed4804391f952"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.NearbyVenuesTest.xml",
+      "bytes": 728,
+      "sha256": "546e94ac021cca14cfa4e54d6b9ea720b2e48b6e73a5d32f35936af4e3962195"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.NetworkSecurityTest.xml",
+      "bytes": 743,
+      "sha256": "f7333a541398e9cb09b1ce11fe0200698fce89523c6f6131a1ac3aa88c2bcb34"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.OfflineMapServiceTest.xml",
+      "bytes": 1105,
+      "sha256": "708fde91dfa75a28788e44f7c44c45d145c22b870940013bfcf098b057d89fe3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.OpenDataPolicyTest.xml",
+      "bytes": 764,
+      "sha256": "2ca52f2f0d40d91cd68c34c69d4e91e17f6d78af8fbc2269a21a104363999f39"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.OsmTopologyEvidenceTest.xml",
+      "bytes": 802,
+      "sha256": "b1deb930e01efc7e0d24b567c9897bb6c14216ec714989632a1266c36b1926a8"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.PreferredHealthAggregateTest.xml",
+      "bytes": 1424,
+      "sha256": "f8cedd64283915650dcd456b2a757c1646e3a716b5599b7f247d83b668bd04a2"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteAlternativeIntegrationTest.xml",
+      "bytes": 1823,
+      "sha256": "013f707e8756e725c4e72cb78cd33097c29256c8477551345354344c9f004d75"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteControllerG49Test.xml",
+      "bytes": 490,
+      "sha256": "a113dff4ed1be6c2b2c7356c1cb180797dfaa4db0387256be1f1bd03506b63a1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteControllerTest.xml",
+      "bytes": 2701,
+      "sha256": "54cfb3488effaacfd4aa6bc3bf253ead1c6c3553fbe2efa8a7b3fb82c1c54318"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteImportOwnershipTest.xml",
+      "bytes": 760,
+      "sha256": "bc4ac794906c6fe6ba3a1c4d5d416bada09c640821ac69499b441a8066428252"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteLoopFailureTest.xml",
+      "bytes": 1754,
+      "sha256": "c7f310a9aad6dc039a10373893daf5287a2ddf54b0c97597f6d46e97e7d6c53c"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteOrderedServiceTest.xml",
+      "bytes": 6542,
+      "sha256": "327a2c742dd0ad089341c08fcbef8585d28de8af715b2bdb34541f6e8d5c51b5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RoutePublicTrekTest.xml",
+      "bytes": 486,
+      "sha256": "e194e91a783d9c161ddb5963876bde07df6a0bc93a3a9fdbd041fa87355cba65"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteReliefDurationRecipeTest.xml",
+      "bytes": 809,
+      "sha256": "e2ee265d0b5fa87cbcd10d0511b27390310dd1b48c91a3f3d67aa840a6bbb234"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteVariantTransportTest.xml",
+      "bytes": 1386,
+      "sha256": "f0e4c83a8f69c98b2491fc88787e55a7295c82b7f663ef8018b22292c4564c3c"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.SavedRouteLoadingTest.xml",
+      "bytes": 625,
+      "sha256": "6c57538f6f2572f3a5f604fd47885dd16ff9ac42c8c2dd88367be1d3e397de4d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.TcxActivityImportTest.xml",
+      "bytes": 1330,
+      "sha256": "2f7608ec438f1b0ad94f6b20d871387c37f3f48f619984207fa01f56056e27e6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveAnalysisTest.xml",
+      "bytes": 1688,
+      "sha256": "30f70c0bb292f5e6d5cbf17b2c9f55e5aa7a72504d93cac5690375b378b3e44b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveIngestionTest.xml",
+      "bytes": 2798,
+      "sha256": "1ddb5412e0fd4793a811ec23ee20bc441cef5683e37c099218f84f2913645db1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveMappingTest.xml",
+      "bytes": 1834,
+      "sha256": "542f8cb3dbb869d82ca415434ff2e68b4f327f64e365ec50f790ee7a28379f7e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.HumanDurationTest.xml",
+      "bytes": 667,
+      "sha256": "3aa4422f6da85e65a70bafd4bcece174e6110e8ec71e5215162a249e991f0b5e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.EventIdentityTest.xml",
+      "bytes": 2616,
+      "sha256": "87129f0bb187aece0ff83b14b4322e9ab513a19f3f7c34ac8ae9066ef762799b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.EventReconstructionTest.xml",
+      "bytes": 2718,
+      "sha256": "aff94d1651959506c41621f5a6ade78eed4347e27db08aed7c78ad7ffe283842"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthCorrectionsTest.xml",
+      "bytes": 2489,
+      "sha256": "bb956b383771a920bc9970583d959334cdaf3ccbd64f8549aaa4c26b9f370259"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthCoverageTest.xml",
+      "bytes": 1676,
+      "sha256": "c43af11d4bfb2028afbeb2599f94429f14d8af961071fc9b6fcbe6e8613d277f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthEpisodesTest.xml",
+      "bytes": 2948,
+      "sha256": "1f8b7da7e09aedc0c053b1ae1c175b0590e0caf9a096399f2d24c83f06575a2b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthImportIdentityTest.xml",
+      "bytes": 950,
+      "sha256": "c3c894021426478e616b6fc1f782efc1da369e837b1547828dff930736adf8f7"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthImportReadingScopeTest.xml",
+      "bytes": 1376,
+      "sha256": "ef9cc31b9ec3559e52f6e8355f12655839497d94b10c9354e24125dce1ae907a"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthNumericStreamingTest.xml",
+      "bytes": 1855,
+      "sha256": "d750639943300ebb6a0a8892cac16ad149121229c3062ddae69bf12f7240792d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthReasoningTest.xml",
+      "bytes": 2671,
+      "sha256": "6f706a1af22bb10e72c6d46b2b5ae349f286d9f3ab11a0fbb8a115c0ec86244a"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest.xml",
+      "bytes": 2082,
+      "sha256": "6c1d62c4a176e7fe5cc45a37fdd9755dbfb440187c59849f338f47c1d5ae9f61"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-replay.txt",
+      "bytes": 1369,
+      "sha256": "45277084eea18a7291d3c8dc5a64e0708a17cf3d8fbc4dd7d993fb2bf6ae6620"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.MeasuredTraceGeometryTest.xml",
+      "bytes": 801,
+      "sha256": "ce2e6768dceaa6947180eac97825884a96b16bab3f47b2dba7b28612c4caa36f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.MeasuredTraceTest.xml",
+      "bytes": 1547,
+      "sha256": "93274441a2099215702d0266b6f593b54dfaa8013ff17e1bbc992b001243cbee"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.OutdoorProgressTest.xml",
+      "bytes": 3446,
+      "sha256": "242eb4a3fea0e633c2425b44f1f13322194438cb9f4fa4f0d066f1f8b7cf0838"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.RouteMathTest.xml",
+      "bytes": 1930,
+      "sha256": "ab0159018acf3657ee2a9ebae524e0113fce70d04ba7e3714d13d2b70743b7b6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.regional.RegionalMapTest.xml",
+      "bytes": 1737,
+      "sha256": "cb37f6738e0e592f88e02c839c8b0377cb60ba38e86a7e87c0f532e2cd3ae0cf"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/native-ci-scope.json",
+      "bytes": 180,
+      "sha256": "cba66ef01e3bce15c15ca6140d1fcdcd6bdaa906996d47ac217ace9a3045255e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/trace-preparation.json",
+      "bytes": 3259,
+      "sha256": "e2d14cdf420c6c6239840c4fcb86323607167e387b9be7175c00a02e7cd6af3e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-cancelled.json",
+      "bytes": 4846,
+      "sha256": "5a257a0237ecce43e37fa11f8bd580ed71adb3351240e3908dd46e181c123c90"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-eighth/campaign.json",
+      "bytes": 1786,
+      "sha256": "60b7755b07a085db259a26d722e11f591ad19c9ce61d644ed4b6a39fe017fd75"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-eighth/fixture-inputs.json",
+      "bytes": 537,
+      "sha256": "829e6e886325262fae6092877c416da39dbb1f30a6b4ceef079d44d6c95021b7"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-eighth/raster-metrics.json",
+      "bytes": 287,
+      "sha256": "b3466f2d9d0ae4e3ba86cc8631dcf8b56c4702cc7a197314c9ec0242313bb833"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-eighth/reports.json",
+      "bytes": 42452,
+      "sha256": "7c204a6f1fb01862211268a701d61010384d63fee59c2147f7675ae2c9f67aad"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-first/EXTRAIT.txt",
+      "bytes": 2671,
+      "sha256": "3b1c1dd6482a20df0c11ece1c78802ceb09e345b08936b455c98c8ddaa8b9c06"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-first/reports.json",
+      "bytes": 2480,
+      "sha256": "89caf0349b745d7342bd94367f025dff035211ac1ddad994001de538ca58e1b3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/camera-metrics.json",
+      "bytes": 210,
+      "sha256": "b2f8d063aa9a3291c6a8c6bf203a729f5e22e4dbd3d7a6923be7155d9330556b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/campaign.json",
+      "bytes": 1790,
+      "sha256": "ca4e0e085995bb17e75506afa79486b9727d9e40a24eb040c30ae194e638c5fd"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/fixture-inputs.json",
+      "bytes": 537,
+      "sha256": "a67ba5738a5007d254d62ed2c488effdd4e1cf8ea3c4c4fc596437ca40586714"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/raster-metrics.json",
+      "bytes": 287,
+      "sha256": "fa0fb1fa2865b00a86cd901acba345ca8ed40b73da9db7b5734e529f367ca440"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/reports.json",
+      "bytes": 56144,
+      "sha256": "ef93a670f781d3564867f6653b8a7c2008e872e52f53a44b1a045ca308e29f10"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-second/EXTRAIT.txt",
+      "bytes": 5268,
+      "sha256": "231c62be8799b8d8fa0c32921f8dbb76186edb0000b7bce58756f2f7288fdb49"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-second/reports.json",
+      "bytes": 2827,
+      "sha256": "6137e8360d4903da26254aa469667c3f671fa0bcfda472d19c6fd37577c629b8"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-seventh/reports.json",
+      "bytes": 110241,
+      "sha256": "2da7e6a6d0b0b4f122178456bc79ccea707ad76a62dc3cebdc870a4a4356df39"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/camera-metrics.json",
+      "bytes": 210,
+      "sha256": "38a63dd745211d621409b9792e38b90b88f53c1999cfcf624e9934812b3f20b1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/campaign.json",
+      "bytes": 1642,
+      "sha256": "a20c428bdf8ec4756402a7092a449d484b6e6790e45516fb346cdb41db7af0c6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/fixture-inputs.json",
+      "bytes": 537,
+      "sha256": "d94470375abe468afcb92f6bb7cb468010aacd9bcb0b536107fcb44b9625f8ce"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/raster-metrics.json",
+      "bytes": 288,
+      "sha256": "bf88b1c47fa8d902a52748aff200d883ea4448a6f0d2dd5a5a4cfd90bf7f8ecb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/reports.json",
+      "bytes": 37765,
+      "sha256": "c598e54ccae167fbca8b3a190dab4232a0a2bc309e60abc234a66b0bd8469f1d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-third/reports.json",
+      "bytes": 88016,
+      "sha256": "884f1ca228d3f7d8b0c80ded327d2d9649ae3c2d875249e513c03236c4138156"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/replay-host.py",
+      "bytes": 775,
+      "sha256": "573d1706a5eb52f19eaa6c717c774c68daa5576c364f8329fe25771ab42c01f5"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteAlternativeSearch.kt",
+      "bytes": 9946,
+      "sha256": "d89e5fc36e30af6fb5ee51e9ff0a32ecfd0e5be386f2267ef23a99c4e9cf5c96"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt",
+      "bytes": 28845,
+      "sha256": "f8b7b58c1b8b66350311c6db9c4906bbcfe74e747876d054e7a7aa056c8fde0e"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersBenchmarkTest.kt",
+      "bytes": 5006,
+      "sha256": "b6c20900e07580ef91ad0e0a419fd01468a4addae5016a292acfbb1702a4492a"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersEquivalenceTest.kt",
+      "bytes": 15150,
+      "sha256": "ac6e5d96771c9c862e6537912bc8e6ca94c9e275e82b3c4d07fbc6267f19768f"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersIntegrationEquivalenceTest.kt",
+      "bytes": 1303,
+      "sha256": "b1e66f6bdcfb1f39d74979b08fe441a87558a6d98795b69042aeb00d4c724672"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersLongJournalTest.kt",
+      "bytes": 34117,
+      "sha256": "63af20bfd1028dc3f5a9d001340ec4cd9a3f033279f2b18d8b6b5cf845466897"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ReferenceChapters.kt",
+      "bytes": 19605,
+      "sha256": "d12e6efbef32832abfad0f76212f0d0b0d2d5361312472b5fcf25ebad95d2597"
+    },
+    {
+      "path": "tools/check_compose_imports.py",
+      "bytes": 19138,
+      "sha256": "045feb641fb5c22b504d9a6a58b6dc6256daeee54c059113a5012e12ec334985"
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "bytes": 32151,
+      "sha256": "16a46c5f0e50ea699d11436661868cc0b6fbc9fd90d9bf6ebfd7325314a3fca3"
+    },
+    {
+      "path": "tools/native-durability/cross_integration_ci_scope.py",
+      "bytes": 425,
+      "sha256": "107bef89f8891d88f6048b70373ffc5fedf6403df133bde067b1a06f4c1c61e3"
+    },
+    {
+      "path": "tools/native-durability/outdoor_ci_scope.py",
+      "bytes": 1554,
+      "sha256": "4f15bda7232114bb954ecb38e9b25d5170eaedccc6b1cb83cd343098e4f46bb2"
+    },
+    {
+      "path": "tools/native-durability/platform_progress.py",
+      "bytes": 4819,
+      "sha256": "36c180e93cdd33b4e3e4bbffbbfd2ee1fd6e0e9525d143c0ea67a57ece025283"
+    },
+    {
+      "path": "tools/native-durability/test_outdoor_ci_scope.py",
+      "bytes": 2363,
+      "sha256": "31bf5f03b932fed399b5b462c912f50f17b13016fa0f9781b825a73d4be14eb8"
+    },
+    {
+      "path": "tools/native-durability/test_outdoor_reliability_plan.py",
+      "bytes": 2764,
+      "sha256": "20b8621742c2c8fecbcd6a5b7253ca51756ac7ad6758e1e1502199be2791630f"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "bytes": 27283,
+      "sha256": "c9ef497b3c843e3a0496810a4b950015b40a01266947d393f929ee71e3ae1dce"
+    },
+    {
+      "path": "tools/test_check_compose_imports.py",
+      "bytes": 7733,
+      "sha256": "ac106c806c5ee9ea1986c4e4a1945435050c969edc4120d82dcbf1d93ec4b58c"
+    }
+  ]
+}

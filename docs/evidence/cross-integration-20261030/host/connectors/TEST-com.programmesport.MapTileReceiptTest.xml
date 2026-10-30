@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MapTileReceiptTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:36:49.829Z" hostname="49c8cabc60ae" time="0.011">
+  <properties/>
+  <testcase name="policyImageKeepsTheActualHttpReceiptButCannotBecomeATile" classname="com.programmesport.MapTileReceiptTest" time="0.003"/>
+  <testcase name="rejectedResponsesKeepTheirCodeWithoutReadingAnErrorPage" classname="com.programmesport.MapTileReceiptTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

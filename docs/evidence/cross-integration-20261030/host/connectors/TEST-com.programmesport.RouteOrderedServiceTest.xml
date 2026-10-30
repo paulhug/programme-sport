@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteOrderedServiceTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:36:53.369Z" hostname="49c8cabc60ae" time="0.038">
+  <properties/>
+  <testcase name="sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation" classname="com.programmesport.RouteOrderedServiceTest" time="0.005"/>
+  <testcase name="aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin" classname="com.programmesport.RouteOrderedServiceTest" time="0.008"/>
+  <testcase name="editedLastStopReusesTheUnchangedFirstLeg" classname="com.programmesport.RouteOrderedServiceTest" time="0.005"/>
+  <testcase name="failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall" classname="com.programmesport.RouteOrderedServiceTest" time="0.007"/>
+  <testcase name="autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates" classname="com.programmesport.RouteOrderedServiceTest" time="0.009"/>
+  <testcase name="controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget" classname="com.programmesport.RouteOrderedServiceTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

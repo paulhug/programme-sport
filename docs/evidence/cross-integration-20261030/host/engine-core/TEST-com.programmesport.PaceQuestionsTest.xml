@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PaceQuestionsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:00.885Z" hostname="49c8cabc60ae" time="0.004">
+  <properties/>
+  <testcase name="une heure composee est comprise" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="les valeurs invraisemblables sont refusees" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="la question de duree de la recette" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="un marathon nomme vaut sa distance officielle" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="les formulations voisines resolvent pareil" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="une declaration n'est pas une question" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="une allure n'est pas lue comme une duree" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="une question sans les grandeurs necessaires ne repond pas" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="aucune phrase ne promet une progression" classname="com.programmesport.PaceQuestionsTest" time="0.001"/>
+  <testcase name="la question d'allure de la recette" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="la distance se deduit d'une duree et d'une allure" classname="com.programmesport.PaceQuestionsTest" time="0.0"/>
+  <testcase name="la notation des coureurs est comprise" classname="com.programmesport.PaceQuestionsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

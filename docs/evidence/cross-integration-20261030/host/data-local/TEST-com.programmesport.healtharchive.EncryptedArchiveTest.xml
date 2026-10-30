@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.EncryptedArchiveTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:29.535Z" hostname="49c8cabc60ae" time="1.948">
+  <properties/>
+  <testcase name="tombstoneRoundTripPreservesDetectionTime" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.005"/>
+  <testcase name="totalPageNodeBudgetCannotCreateAnUnreadableJournal" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.181"/>
+  <testcase name="missingInteriorPageDetected" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.006"/>
+  <testcase name="malformedUtf8CannotSilentlyChangeProvenance" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.001"/>
+  <testcase name="orphanEncryptedTemporaryDoesNotAdvanceCursor" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.001"/>
+  <testcase name="largeScaleHistoricalArchiveKeepsCursorAndEveryPageReadable" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="1.706"/>
+  <testcase name="duplicateCommitDoesNotAppendAgain" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.002"/>
+  <testcase name="symlinkPageRejected" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.0"/>
+  <testcase name="impossibleTimestampAndOffsetNeverCommit" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.001"/>
+  <testcase name="largePayloadIsRejectedWithoutCursorCommit" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.003"/>
+  <testcase name="maliciousDeepJsonRejectedBeforeDecode" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.0"/>
+  <testcase name="canonicalHashIgnoresImportTimeButDetectsChangedValue" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.001"/>
+  <testcase name="copiedPageFromOtherArchiveDetected" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.002"/>
+  <testcase name="unknownRawMetricAndRevisionRoundTrip" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.0"/>
+  <testcase name="wrongKeyFailsClosedAndDoesNotResetFiles" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.028"/>
+  <testcase name="ciphertextTamperingDetected" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.003"/>
+  <testcase name="restartRecoversDataAndCursorTogether" classname="com.programmesport.healtharchive.EncryptedArchiveTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.LivePresenceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:14.134Z" hostname="49c8cabc60ae" time="0.04">
+  <properties/>
+  <testcase name="noTechnicalIdentifierReachesTheScreen" classname="com.programmesport.experience.training.LivePresenceTest" time="0.002"/>
+  <testcase name="theBadgeSaysWhatIsHappeningNowWithHumanNamesAndOnlyProvenProgress" classname="com.programmesport.experience.training.LivePresenceTest" time="0.036"/>
+  <testcase name="startDatesAreCivilFacts" classname="com.programmesport.experience.training.LivePresenceTest" time="0.0"/>
+  <testcase name="aSessionLeftOpenStaysInTheBarAndDoesNotTakeOverTheAppAtLaunch" classname="com.programmesport.experience.training.LivePresenceTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

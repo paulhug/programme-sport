@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.chapters.ChaptersEquivalenceTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:06.541Z" hostname="49c8cabc60ae" time="0.48">
+  <properties/>
+  <testcase name="randomizedWorldsStayIdentical" classname="com.programmesport.experience.chapters.ChaptersEquivalenceTest" time="0.246"/>
+  <testcase name="emptyAndSingletonWorldsStayIdentical" classname="com.programmesport.experience.chapters.ChaptersEquivalenceTest" time="0.002"/>
+  <testcase name="farTimezonesAndMidnightInstantsStayIdentical" classname="com.programmesport.experience.chapters.ChaptersEquivalenceTest" time="0.005"/>
+  <testcase name="boundariesMonthYearDstAndLeapStayIdentical" classname="com.programmesport.experience.chapters.ChaptersEquivalenceTest" time="0.003"/>
+  <testcase name="publicOverloadsWithUnsortedFactsStayIdentical" classname="com.programmesport.experience.chapters.ChaptersEquivalenceTest" time="0.034"/>
+  <testcase name="duplicatesAndSameInstantSessionsKeepTheJournalOrder" classname="com.programmesport.experience.chapters.ChaptersEquivalenceTest" time="0.002"/>
+  <testcase name="fiveYearsWithAnatomyProduceTheIdenticalBook" classname="com.programmesport.experience.chapters.ChaptersEquivalenceTest" time="0.11"/>
+  <testcase name="fiveYearsWithoutAnatomyProduceTheIdenticalBook" classname="com.programmesport.experience.chapters.ChaptersEquivalenceTest" time="0.078"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

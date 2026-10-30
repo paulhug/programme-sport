@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerWeeklyBudgetsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:54.274Z" hostname="49c8cabc60ae" time="0.07">
+  <properties/>
+  <testcase name="B2 unknown budgets keep the historic plan exactly" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.006"/>
+  <testcase name="B9 past slots keep priority over a declared budget" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.004"/>
+  <testcase name="B5 a club class moved or cancelled is recomputed without false duplicate" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.006"/>
+  <testcase name="B6 the budget weekday is the local civil day in Europe-Paris not the UTC day" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.01"/>
+  <testcase name="B3 a preferred day with an insufficient budget yields another time" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.006"/>
+  <testcase name="B8 several goals - no debt and no artificial session" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.008"/>
+  <testcase name="B4a an adaptable session is shortened by the engine to the declared budget" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.005"/>
+  <testcase name="B1 Tuesday 20 min and Thursday 60 min - a run is not forced on Tuesday" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.006"/>
+  <testcase name="B7a 25 October 2026 fall back keeps exact times and the Sunday budget" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.006"/>
+  <testcase name="B7b 28 March 2027 spring forward keeps exact times and the local Sunday budget" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.005"/>
+  <testcase name="B2b an undeclared day is unknown not unavailable" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.004"/>
+  <testcase name="B4b a non-shortenable session is refused explicitly not stretched over the budget" classname="com.programmesport.SportPlannerWeeklyBudgetsTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

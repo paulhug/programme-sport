@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorPreparationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:09.674Z" hostname="49c8cabc60ae" time="0.019">
+  <properties/>
+  <testcase name="everyLineComesFromARealFactOrAnAdmittedSilence" classname="com.programmesport.experience.outdoor.OutdoorPreparationTest" time="0.014"/>
+  <testcase name="sunsetIsComputedOnThePhoneWithinMinutes" classname="com.programmesport.experience.outdoor.OutdoorPreparationTest" time="0.0"/>
+  <testcase name="lateStartsAndMissingPaceAreSaid" classname="com.programmesport.experience.outdoor.OutdoorPreparationTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

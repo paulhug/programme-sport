@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AtlasRibbonFeedTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:42.345Z" hostname="49c8cabc60ae" time="0.842">
+  <properties/>
+  <testcase name="aGapAndARestrictionAreNotCompleted" classname="com.programmesport.AtlasRibbonFeedTest" time="0.024"/>
+  <testcase name="severalReceivedRoutesStayAPreviewUntilOneIsChosen" classname="com.programmesport.AtlasRibbonFeedTest" time="0.007"/>
+  <testcase name="aFinishedChoiceKeepsMeasuredDistanceAndDoesNotInventGeometry" classname="com.programmesport.AtlasRibbonFeedTest" time="0.001"/>
+  <testcase name="theGhostUsesThePreviousOutingAndDoesNotInventADeltaOffThePath" classname="com.programmesport.AtlasRibbonFeedTest" time="0.03"/>
+  <testcase name="twentyThousandPointsStayTheSameGeometryOnASecondReading" classname="com.programmesport.AtlasRibbonFeedTest" time="0.766"/>
+  <testcase name="aFileDoesNotJustifyGradeAndARealPhraseDoes" classname="com.programmesport.AtlasRibbonFeedTest" time="0.002"/>
+  <testcase name="aRecordedProviderFixtureIsNotRedrawnAndHasNoInventedSlope" classname="com.programmesport.AtlasRibbonFeedTest" time="0.008"/>
+  <testcase name="anOlderPublicationDoesNotBecomeTheFinishedRibbon" classname="com.programmesport.AtlasRibbonFeedTest" time="0.002"/>
+  <testcase name="anUnfinishedOrCancelledSearchIsNotACompleteItinerary" classname="com.programmesport.AtlasRibbonFeedTest" time="0.001"/>
+  <testcase name="providerAbsenceDoesNotDrawARoute" classname="com.programmesport.AtlasRibbonFeedTest" time="0.001"/>
+  <system-out><![CDATA[P9 RUBAN fantôme hors chemin 23 ms (hôte, pas S21+)
+P9 RUBAN hôte (pas S21+) points=20000 échantillons=2000 première=382 ms seconde=363 ms tronçons=120 tas=36215648
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

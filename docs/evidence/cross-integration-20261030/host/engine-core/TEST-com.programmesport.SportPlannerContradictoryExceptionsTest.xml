@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerContradictoryExceptionsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:53.841Z" hostname="49c8cabc60ae" time="0.038">
+  <properties/>
+  <testcase name="C6b move target on the skipped spring-forward hour competing with another move" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.003"/>
+  <testcase name="C1 cancelled and moved on the same origin - no slot of uncertain availability is used" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.004"/>
+  <testcase name="C5 out-of-horizon origin moved into the horizon and cancelled" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.006"/>
+  <testcase name="C7 restored contradictory exceptions are kept intact and treated conservatively" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.004"/>
+  <testcase name="C4 move then cancel - no ordering information so no guess in either list order" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.003"/>
+  <testcase name="C2 two competing moves - none is silently chosen" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.004"/>
+  <testcase name="C6a move target on the ambiguous fall-back hour plus a cancel" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.005"/>
+  <testcase name="C8 correction through existing restore then cancel or move gives the normal behaviour" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.004"/>
+  <testcase name="C3 identical duplicates behave exactly like a single exception" classname="com.programmesport.SportPlannerContradictoryExceptionsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

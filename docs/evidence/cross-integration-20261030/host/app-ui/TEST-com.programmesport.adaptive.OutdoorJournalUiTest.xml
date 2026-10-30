@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorJournalUiTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:43:02.758Z" hostname="49c8cabc60ae" time="0.606">
+  <properties/>
+  <testcase name="confirmationCreatesCanonicalActivityAndReopenedPanelOpensThatSameActivity" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.231"/>
+  <testcase name="nearbyHealthActivityHasReadableSourceAndAnExplicitSeparateChoice" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.088"/>
+  <testcase name="correctingCanonicalActivityLinksToTheTraceWithoutChangingIt" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.115"/>
+  <testcase name="deletedSourceDoesNotOfferABrokenTraceLinkAndRemovalNeedsConfirmation" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.104"/>
+  <testcase name="interruptedSourceIsConsultableWithAnExplicitReviewBadge" classname="com.programmesport.adaptive.OutdoorJournalUiTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

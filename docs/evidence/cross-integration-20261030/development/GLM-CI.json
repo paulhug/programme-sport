@@ -1,0 +1,24 @@
+[
+  {
+    "run_id": 41073613986,
+    "source_sha": "4dc973e86df595c0b2b812ec196155653970321b",
+    "excerpts": [
+      "2026-10-30T14:40:10.6401395Z ##[error]A branch or tag with the name '4dc973e8' could not be found",
+      "2026-10-30T14:40:10.6913501Z ##[error]Process completed with exit code 2."
+    ]
+  },
+  {
+    "run_id": 41074194073,
+    "source_sha": "4dc973e86df595c0b2b812ec196155653970321b",
+    "excerpts": [
+      "2026-10-30T14:51:09.2160728Z RouteOrderedServiceTest > aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin FAILED",
+      "2026-10-30T14:51:10.5393246Z ##[error]Process completed with exit code 1.",
+      "2026-10-30T14:52:17.9387129Z check_compose_imports : symboles utilises sans import",
+      "2026-10-30T14:52:17.9393143Z   app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt:86  'withTimeoutOrNull' utilise sans import",
+      "2026-10-30T14:52:17.9401108Z   app-ui/src/main/kotlin/com/programmesport/adaptive/HealthArchiveBackfill.kt:39  'decodeFromString' utilise sans import",
+      "2026-10-30T14:52:17.9402967Z   app-ui/src/main/kotlin/com/programmesport/adaptive/HealthArchiveBackfill.kt:42  'encodeToString' utilise sans import",
+      "2026-10-30T14:52:17.9448287Z ##[error]Process completed with exit code 1.",
+      "2026-10-30T14:52:17.9862249Z RouteOrderedServiceTest > aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin FAILED"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ContentEvidenceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:40:10.272Z" hostname="49c8cabc60ae" time="0.164">
+  <properties/>
+  <testcase name="embeddedPackEvidenceMatchesTheBytesActuallyParsed" classname="com.programmesport.ContentEvidenceTest" time="0.162"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

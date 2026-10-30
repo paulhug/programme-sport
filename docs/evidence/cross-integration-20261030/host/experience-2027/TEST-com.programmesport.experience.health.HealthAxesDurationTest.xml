@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.HealthAxesDurationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:07.708Z" hostname="49c8cabc60ae" time="0.01">
+  <properties/>
+  <testcase name="signedMeasurementsRetainTheirNegativeAxis" classname="com.programmesport.experience.health.HealthAxesDurationTest" time="0.008"/>
+  <testcase name="zeroAndShortSleepAxesNeverFormatANegativeDuration" classname="com.programmesport.experience.health.HealthAxesDurationTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

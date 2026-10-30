@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CorrectionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:45.129Z" hostname="49c8cabc60ae" time="0.064">
+  <properties/>
+  <testcase name="invalidCorrectionsCannotChangeSeriesIdentityUnitsOrAddImpossibleValues" classname="com.programmesport.CorrectionTest" time="0.011"/>
+  <testcase name="undoPreservesAuditAndReturnsToTheAccidentallyValidatedStep" classname="com.programmesport.CorrectionTest" time="0.005"/>
+  <testcase name="editingAResultPreservesItsTimeTheCurrentStageAndEveryTimer" classname="com.programmesport.CorrectionTest" time="0.004"/>
+  <testcase name="resetDoesNotBypassAnUnfinishedDependency" classname="com.programmesport.CorrectionTest" time="0.022"/>
+  <testcase name="closedStepCorrectionDoesNotSilentlyReopenSession" classname="com.programmesport.CorrectionTest" time="0.004"/>
+  <testcase name="repeatedResetCommandIsIdempotentAndOtherResultsSurvive" classname="com.programmesport.CorrectionTest" time="0.004"/>
+  <testcase name="resettingTheWholeSessionStartsPausedWithANewClock" classname="com.programmesport.CorrectionTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CloudBudgetLedgerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:43.800Z" hostname="49c8cabc60ae" time="0.003">
+  <properties/>
+  <testcase name="month rollover keeps unresolved reservations and lowering ceiling blocks new calls" classname="com.programmesport.CloudBudgetLedgerTest" time="0.002"/>
+  <testcase name="restart cannot forget pending cost and zero is the default" classname="com.programmesport.CloudBudgetLedgerTest" time="0.001"/>
+  <testcase name="failed persistence prevents transport reservation" classname="com.programmesport.CloudBudgetLedgerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

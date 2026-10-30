@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.pedagogy.Family12Test" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:12.917Z" hostname="49c8cabc60ae" time="0.264">
+  <properties/>
+  <testcase name="everyExerciseHasNamedEquipmentMusclesByRoleAndOwnNamesOnly" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.054"/>
+  <testcase name="eachStageFocusesOnTheSheetsOwnWords" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.042"/>
+  <testcase name="everyTemplateIsExplainedFromItsOwnPrescription" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.085"/>
+  <testcase name="runPacesAreSaidInMinPerKmAndAMissingPaceIsSaid" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.015"/>
+  <testcase name="termsAreFoundInPlaceByWordPluralAndPartNeverInsideAnotherWord" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.008"/>
+  <testcase name="glossaryCoversTheMissionTermsAndStaysAppendOnly" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.006"/>
+  <testcase name="doseComesFromTheSessionAndAMissingLoadIsSaidNeverInvented" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.008"/>
+  <testcase name="stageFollowsTheJournalAndNeverTheEngine" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.006"/>
+  <testcase name="recoveryAndWarmupSpeakOnlyOfWhatIsPrescribed" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.033"/>
+  <testcase name="resistanceSeparatesBodyweightLoadMachineAndEndurance" classname="com.programmesport.experience.pedagogy.Family12Test" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

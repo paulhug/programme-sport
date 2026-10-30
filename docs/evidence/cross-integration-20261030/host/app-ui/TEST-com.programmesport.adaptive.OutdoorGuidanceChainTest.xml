@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorGuidanceChainTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:42:59.032Z" hostname="49c8cabc60ae" time="0.473">
+  <properties/>
+  <testcase name="guidanceNeverOpensWithoutGeometryAndMutedAnnouncementsStaySilent" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.136"/>
+  <testcase name="aFailingVoiceNeverStopsTheRecordingNorTheGuidance" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.083"/>
+  <testcase name="snapshotsExpireAfterSevenDaysWithoutTouchingActivities" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.022"/>
+  <testcase name="theSameFixDrivesJournalGuidanceAnnouncementsAndRoadbookWithoutASecondRecord" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.068"/>
+  <testcase name="pauseKeepsAnnouncementsResumeContinuesAndFinishCancels" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.062"/>
+  <testcase name="processDeathResumesWithoutRepeatingAnnouncementsAndFinishPurgesOnlyTheSnapshot" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.099"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorRouteTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:09.710Z" hostname="49c8cabc60ae" time="0.003">
+  <properties/>
+  <testcase name="aLocalPackageIsNamedReadyMissingOrInterrupted" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.001"/>
+  <testcase name="theCursorIsSharedBetweenProfileAndMap" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.0"/>
+  <testcase name="durationReadingKeepsTheJustifiedClimbAndNeverFallsBackOverAnExplicitAbsence" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.0"/>
+  <testcase name="statusesSayStalePartialAndOutdatedOffline" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.001"/>
+  <testcase name="thisDeviceWithoutAFixDoesNotInventProgress" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.0"/>
+  <testcase name="reliefIsNeverJoinedAcrossLegsAndAMissingLegIsAGap" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.0"/>
+  <testcase name="noLocalRouteIsInventedAndAnImportStaysTheFile" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.0"/>
+  <testcase name="durationMetadataDoesNotClaimAnOldWalkingEstimateIncludesClimb" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.001"/>
+  <testcase name="progressIsShownOnlyWhenReliableOtherwiseTheReason" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.0"/>
+  <testcase name="withoutReliefTheAscentIsSaidUnknownOrSourceEstimated" classname="com.programmesport.experience.outdoor.OutdoorRouteTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

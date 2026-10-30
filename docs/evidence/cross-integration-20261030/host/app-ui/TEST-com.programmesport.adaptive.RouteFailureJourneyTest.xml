@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteFailureJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:43:59.978Z" hostname="49c8cabc60ae" time="0.305">
+  <properties/>
+  <testcase name="bicycleBanReachesTheScreenWithItsMeasuredMetresAndNoReplacement" classname="com.programmesport.adaptive.RouteFailureJourneyTest" time="0.123"/>
+  <testcase name="recordedFootBanReachesTheLoopScreenWithoutAnyReplacement" classname="com.programmesport.adaptive.RouteFailureJourneyTest" time="0.13"/>
+  <testcase name="failedServicesNeverOfferAnInventedLoopAndRetryKeepsTheRequest" classname="com.programmesport.adaptive.RouteFailureJourneyTest" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

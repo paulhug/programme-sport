@@ -1,0 +1,13 @@
+{
+  "observed_at": "2026-10-30T17:05:16.456198+00:00",
+  "heads": {
+    "ccr-2063f853-zxv9rl": "ab208a6a96abd25227a1131aac3fb052b511f230",
+    "claude/ux-entrainement-20261026": "9e118f188d91b67e30a3d5c1f2bf785ef6e720ca",
+    "codex/chemin-c3-capacity-state-20261030": "07c387cc4d7198a58f066fb0f193274f45e10e76",
+    "codex/integration-experience-190-20261027": "21e629feeecd71e37036f60b94690ab37b106e4e",
+    "codex/outdoor-gps-map-reliability-20261030": "1e074e34ad78ebb6af16fa8760909b4ea75dfa18",
+    "glm/opencode-20261030": "4dc973e86df595c0b2b812ec196155653970321b",
+    "main": "6ee2667334388ebfe9e76425cd7f994ee133f715",
+    "minimax/training-continuity-20261030": "731429d8e79f55eac143d3d54f2e24387fe48232"
+  }
+}

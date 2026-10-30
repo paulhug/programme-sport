@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.SessionSwitchJourneyTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:14.346Z" hostname="49c8cabc60ae" time="0.028">
+  <properties/>
+  <testcase name="aLoadNothingDeterminesIsToBeChosenOnSiteNeverInvented" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="vmaWithoutReferenceSaysWhyAtOnceWithTheTestAndAnEasyRunInstead" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.024"/>
+  <testcase name="hyroxWithoutAGoalOffersToCreateOne" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.001"/>
+  <testcase name="strengthWithoutSavedEquipmentSaysSoAndOnSiteListsWhatIsAtHand" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.001"/>
+  <testcase name="swimmingNeverStartsWithoutAnExplicitSupervisedPool" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="vmaWithAnAdmissibleReferenceReachesAProposalNamedVmaWithItsTestDate" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="otherDurationStaysWithinTheEngineBounds" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.001"/>
+  <testcase name="theLongRunRefusalGivesTheRuleAndTheLongestConfirmedRun" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="thePlannedSessionCanBeKeptAtEveryStepAndBackClosesFromTheFirst" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="indoorBikeAsksUnlessTheBikeIsConfirmedAndPointsOutdoorsForARide" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.001"/>
+  <testcase name="aReviewedProposalStaysWhileTheCatalogueReloads" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

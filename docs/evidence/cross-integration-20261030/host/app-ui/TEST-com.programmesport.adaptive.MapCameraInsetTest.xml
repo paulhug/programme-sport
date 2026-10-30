@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapCameraInsetTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:42:47.929Z" hostname="49c8cabc60ae" time="0.001">
+  <properties/>
+  <testcase name="aFullBleedMapReceivesTheAncestorPaddingUnchanged" classname="com.programmesport.adaptive.MapCameraInsetTest" time="0.001"/>
+  <testcase name="paddingThatDoesNotReachTheMapLeavesTheCameraUnmoved" classname="com.programmesport.adaptive.MapCameraInsetTest" time="0.0"/>
+  <testcase name="zeroPaddingIgnoresGeometryAndKeepsTheViewCenter" classname="com.programmesport.adaptive.MapCameraInsetTest" time="0.0"/>
+  <testcase name="paddingCannotExceedTheChild" classname="com.programmesport.adaptive.MapCameraInsetTest" time="0.0"/>
+  <testcase name="bottomPaddingCoversOnlyTheOverlapWithTheMap" classname="com.programmesport.adaptive.MapCameraInsetTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

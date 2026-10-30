@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionOnDemandQualificationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:52.831Z" hostname="49c8cabc60ae" time="0.016">
+  <properties/>
+  <testcase name="full body 45 without history states a shorter safe session honestly" classname="com.programmesport.SessionOnDemandQualificationTest" time="0.007"/>
+  <testcase name="filterHardWork removes only the hard step that serves the suspended legs goal" classname="com.programmesport.SessionOnDemandQualificationTest" time="0.004"/>
+  <testcase name="a suspended legs goal keeps a recent pushup beside a moderate squat" classname="com.programmesport.SessionOnDemandQualificationTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

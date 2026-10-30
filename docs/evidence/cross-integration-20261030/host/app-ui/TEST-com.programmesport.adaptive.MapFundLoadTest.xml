@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapFundLoadTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:42:48.435Z" hostname="49c8cabc60ae" time="0.096">
+  <properties/>
+  <testcase name="neutralAndRegionalFundsPaintBeforeAnyTile" classname="com.programmesport.adaptive.MapFundLoadTest" time="0.087"/>
+  <testcase name="aDenseScreenAsksForFewerTilesThanTheDensityShrunkGrid" classname="com.programmesport.adaptive.MapFundLoadTest" time="0.008"/>
+  <testcase name="statusesStayObservableAndRetryClearsTheAttempt" classname="com.programmesport.adaptive.MapFundLoadTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.chapters.ExperienceFinitionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:07.303Z" hostname="49c8cabc60ae" time="0.036">
+  <properties/>
+  <testcase name="unknownTechniqueCannotBecomeARecordOnTheWall" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.011"/>
+  <testcase name="shortDistanceRecordKeepsItsRecordedPrecisionAndUnit" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.002"/>
+  <testcase name="aFirstValueIsAReferenceNeverARecordAndDifferentLoadKindsAreNeverCompared" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.006"/>
+  <testcase name="tomorrowAppearsOnlyTheEveningBeforeFromTheRealPlanningWithEquipmentAndGaps" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.003"/>
+  <testcase name="orbMoodFollowsTheRealPlanningLiveFirstThenDecisionPlannedRestAndQuiet" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.004"/>
+  <testcase name="skyFollowsLocalHourAndWakesOncePerMoment" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.001"/>
+  <testcase name="distanceAndTestRecordsRespectFamiliesProtocolsAndDirection" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.001"/>
+  <testcase name="anEmptyJournalHasNoRecordAndSaysSo" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.001"/>
+  <testcase name="voyageCoversEveryCalendarPeriodKeepsEmptyOnesAndUsesTheSameEngineWindows" classname="com.programmesport.experience.chapters.ExperienceFinitionTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

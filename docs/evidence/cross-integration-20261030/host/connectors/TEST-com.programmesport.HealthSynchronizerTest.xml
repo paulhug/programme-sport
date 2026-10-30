@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthSynchronizerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:36:46.975Z" hostname="49c8cabc60ae" time="0.025">
+  <properties/>
+  <testcase name="expiredTokenRereadsWithoutInferringDeletionsAndRetainsWarningAcrossRestart" classname="com.programmesport.HealthSynchronizerTest" time="0.008"/>
+  <testcase name="wideningWindowDrainsOldCursorBeforeReadingAdditionalHistory" classname="com.programmesport.HealthSynchronizerTest" time="0.001"/>
+  <testcase name="reopenedImporterRestoresPreviewWithoutReadingProviderAgainAndCanAcknowledgeSkippedItems" classname="com.programmesport.HealthSynchronizerTest" time="0.002"/>
+  <testcase name="malformedContinuationCannotAdvanceCursorOrAcceptItsPage" classname="com.programmesport.HealthSynchronizerTest" time="0.002"/>
+  <testcase name="oldKnownCorrectionsAreKeptAndRevocationDropsOnlyUnconfirmedScope" classname="com.programmesport.HealthSynchronizerTest" time="0.002"/>
+  <testcase name="recordArrivingAfterInitialSnapshotEndIsStagedBeforeAdvancingTheCursor" classname="com.programmesport.HealthSynchronizerTest" time="0.001"/>
+  <testcase name="orderedDeletionReplacesPendingUpsertAndUnknownSourceDoesNotCreateFact" classname="com.programmesport.HealthSynchronizerTest" time="0.002"/>
+  <testcase name="interruptedPageResumesFromDurableCursorWithUnconfirmedValues" classname="com.programmesport.HealthSynchronizerTest" time="0.003"/>
+  <testcase name="restoredJournalInvalidatesAnOlderAcknowledgement" classname="com.programmesport.HealthSynchronizerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

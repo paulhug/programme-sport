@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SelfModelCTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:16.066Z" hostname="49c8cabc60ae" time="31.896">
+  <properties/>
+  <testcase name="fuseauxHeureDeteEtAnnulation" classname="com.programmesport.SelfModelCTest" time="0.009"/>
+  <testcase name="horizonHorsPlageEstUnRefusType" classname="com.programmesport.SelfModelCTest" time="0.004"/>
+  <testcase name="resistanceVingtMilleEtCinquanteMille" classname="com.programmesport.SelfModelCTest" time="11.139"/>
+  <testcase name="correctionsSuccessivesDoublonsEtObjectifsContraires" classname="com.programmesport.SelfModelCTest" time="0.026"/>
+  <testcase name="chaqueValeurEtChaqueConstatPorteSaNature" classname="com.programmesport.SelfModelCTest" time="0.011"/>
+  <testcase name="horizonLegalAppelleLeSimulateurSansEcrire" classname="com.programmesport.SelfModelCTest" time="0.006"/>
+  <testcase name="cacheTracksPackContentsAndSessionRevisionsWithoutChangingTheirIds" classname="com.programmesport.SelfModelCTest" time="0.023"/>
+  <testcase name="cacheMemoireInvalideSurLesEntreesCompletes" classname="com.programmesport.SelfModelCTest" time="0.073"/>
+  <testcase name="invariantsDeCroyance" classname="com.programmesport.SelfModelCTest" time="0.03"/>
+  <testcase name="contratsRelientLesMoteursSansEcrire" classname="com.programmesport.SelfModelCTest" time="0.007"/>
+  <testcase name="profilApres20000" classname="com.programmesport.SelfModelCTest" time="20.568"/>
+  <system-out><![CDATA[P8c resistance activites=20000 coldReadMs=726 warm=median=29 min=28 max=37 n=3 values=28,29,37
+P8c resistance activites=50000 coldReadMs=2113 warm=median=89 min=77 max=95 n=3 values=77,89,95
+P8c split coachMs=median=525 min=468 max=585 n=3 values=468,525,585
+P8c split anatomyMs=median=7 min=6 max=13 n=3 values=6,7,13
+P8c split replayMs=median=48 min=47 max=56 n=3 values=47,48,56
+P8c split prepareMs=median=562 min=551 max=579 n=3 values=551,562,579
+P8c split findingsMs=median=42 min=40 max=48 n=3 values=40,42,48
+P8c split fingerprintMs=median=18 min=17 max=19 n=3 values=17,18,19
+P8c split keyMs=median=32 min=32 max=43 n=3 values=32,32,43
+P8c cold readMs=median=655 min=629 max=743 n=3 values=629,655,743
+P8c warm readMs=median=30 min=29 max=38 n=3 values=29,30,38
+P8c cold debriefMs=median=47 min=44 max=52 n=3 values=44,47,52
+P8c cold weekMs=median=570 min=556 max=575 n=3 values=556,570,575
+P8c cold longMs=median=620 min=615 max=647 n=3 values=615,620,647
+P8c warm longMs=median=36 min=33 max=44 n=3 values=33,36,44
+P8c cold reviseMs=median=1314 min=1278 max=1330 n=3 values=1278,1314,1330
+P8c warm reviseMs=median=134 min=123 max=149 n=3 values=123,134,149
+P8c memoireDeltaOctets=8460864
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

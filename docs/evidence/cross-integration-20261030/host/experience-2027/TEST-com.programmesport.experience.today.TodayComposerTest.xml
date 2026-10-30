@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.today.TodayComposerTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:14.082Z" hostname="49c8cabc60ae" time="0.042">
+  <properties/>
+  <testcase name="theGestureOfTheDayComesFromTheNextSessionAndChangesWithTheDay" classname="com.programmesport.experience.today.TodayComposerTest" time="0.029"/>
+  <testcase name="sessionHeroShowsStructureFromThePrescriptionNotInventedTimes" classname="com.programmesport.experience.today.TodayComposerTest" time="0.0"/>
+  <testcase name="everyHeroStateIsTruthful" classname="com.programmesport.experience.today.TodayComposerTest" time="0.002"/>
+  <testcase name="muscleFocusComesFromTheAnatomyCatalogWeightedBySets" classname="com.programmesport.experience.today.TodayComposerTest" time="0.001"/>
+  <testcase name="aRetiredPhraseIsSaidNotReplaced" classname="com.programmesport.experience.today.TodayComposerTest" time="0.0"/>
+  <testcase name="anOpenSessionIsResumedByTheHeroNotStartedAgain" classname="com.programmesport.experience.today.TodayComposerTest" time="0.002"/>
+  <testcase name="headerAndEpigraphCarryDateWeekAndFullAttribution" classname="com.programmesport.experience.today.TodayComposerTest" time="0.001"/>
+  <testcase name="pagesTraversePastDaysTodayAndUndatedNextSessions" classname="com.programmesport.experience.today.TodayComposerTest" time="0.001"/>
+  <testcase name="rhythmCountsOnlyVerifiedDurationsAndNeverTurnsUnknownIntoZero" classname="com.programmesport.experience.today.TodayComposerTest" time="0.001"/>
+  <testcase name="signalsKeepInstantSourceAndAskForASecureWindow" classname="com.programmesport.experience.today.TodayComposerTest" time="0.002"/>
+  <testcase name="theWeekIsSplitBySportFamilyFromVerifiedDurationsOnly" classname="com.programmesport.experience.today.TodayComposerTest" time="0.0"/>
+  <testcase name="capAndQuickActionsKeepEveryCapabilityOfTheOldScreen" classname="com.programmesport.experience.today.TodayComposerTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

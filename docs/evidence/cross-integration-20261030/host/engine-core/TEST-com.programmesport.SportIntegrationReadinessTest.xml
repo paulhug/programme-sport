@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportIntegrationReadinessTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:53.656Z" hostname="49c8cabc60ae" time="0.037">
+  <properties/>
+  <testcase name="triathlon prescribes three phases with pool requirement" classname="com.programmesport.SportIntegrationReadinessTest" time="0.005"/>
+  <testcase name="director battery overview carries the honest partial summary" classname="com.programmesport.SportIntegrationReadinessTest" time="0.004"/>
+  <testcase name="director overview without engagements and request stays light and honest" classname="com.programmesport.SportIntegrationReadinessTest" time="0.004"/>
+  <testcase name="duathlon and aquathlon remain distinct compositions" classname="com.programmesport.SportIntegrationReadinessTest" time="0.004"/>
+  <testcase name="all sport 48-54 features coexist in one journal without contradiction" classname="com.programmesport.SportIntegrationReadinessTest" time="0.005"/>
+  <testcase name="director conversation turn delegates unchanged" classname="com.programmesport.SportIntegrationReadinessTest" time="0.007"/>
+  <testcase name="director overview assembles coach trajectory planning and on-demand in one call" classname="com.programmesport.SportIntegrationReadinessTest" time="0.004"/>
+  <testcase name="swimrun alternates swim and run phases" classname="com.programmesport.SportIntegrationReadinessTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

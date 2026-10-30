@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.StructuredAvailabilityTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:54.396Z" hostname="49c8cabc60ae" time="0.025">
+  <properties/>
+  <testcase name="budget du jour depasse - seances ecartees et dites, aucun rattrapage" classname="com.programmesport.StructuredAvailabilityTest" time="0.009"/>
+  <testcase name="jours non declares listes en inconnus, jamais comme indisponibles" classname="com.programmesport.StructuredAvailabilityTest" time="0.004"/>
+  <testcase name="budget suffisant - rien n'est ecarte" classname="com.programmesport.StructuredAvailabilityTest" time="0.004"/>
+  <testcase name="entrees invalides - refusees proprement" classname="com.programmesport.StructuredAvailabilityTest" time="0.004"/>
+  <testcase name="jour inconnu - aucune seance ecartee, l'inconnu n'est pas une absence" classname="com.programmesport.StructuredAvailabilityTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerPreferredDaysEvidenceTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:54.085Z" hostname="49c8cabc60ae" time="0.048">
+  <properties/>
+  <testcase name="no history means no preference data and no history wording" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.004"/>
+  <testcase name="two sessions on the same civil day count once" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.004"/>
+  <testcase name="preference is computed not persisted and is deterministic" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.004"/>
+  <testcase name="preferred day unavailable falls back with null preference data" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.004"/>
+  <testcase name="ambiguous hours are never chosen on a preferred transition day" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.004"/>
+  <testcase name="thresholds - a weekday without a session in the last 21 days does not qualify" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.003"/>
+  <testcase name="coach refusal stays a refusal - history never creates a proposal" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.004"/>
+  <testcase name="applied preference exposes exactly the facts used" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.005"/>
+  <testcase name="thresholds - a weekday below one third of sessions does not qualify" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.007"/>
+  <testcase name="thresholds - three tuesdays out of four sessions qualify" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.003"/>
+  <testcase name="thresholds - fewer than four sessions never qualifies" classname="com.programmesport.SportPlannerPreferredDaysEvidenceTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.TeachingTimerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:54.446Z" hostname="49c8cabc60ae" time="0.033">
+  <properties/>
+  <testcase name="globalPauseDoesNotRestartAnAlreadyPausedWorkTimer" classname="com.programmesport.TeachingTimerTest" time="0.003"/>
+  <testcase name="secondsRemainReadableForEveryPrescribedRestAndLongDurations" classname="com.programmesport.TeachingTimerTest" time="0.007"/>
+  <testcase name="leavingAnExerciseClearsItsWorkClockWithoutCreatingAResult" classname="com.programmesport.TeachingTimerTest" time="0.007"/>
+  <testcase name="aPausedWorkClockSurvivesSerializationAndRestart" classname="com.programmesport.TeachingTimerTest" time="0.004"/>
+  <testcase name="oldSessionPayloadAndCompleteTeachingPackRemainReadable" classname="com.programmesport.TeachingTimerTest" time="0.007"/>
+  <testcase name="durationTimerDoesNotStartOrValidateByOpeningTheSession" classname="com.programmesport.TeachingTimerTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

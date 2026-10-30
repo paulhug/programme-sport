@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerPreferredDaysTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:54.135Z" hostname="49c8cabc60ae" time="0.082">
+  <properties/>
+  <testcase name="X1 weekday is computed in the activity's own time zone" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S1 regular recent history places the session on the habitual weekday" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S10b only past slots left gives an honest refusal naming past slots" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S2 a single session never creates a preference" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S3 no history keeps the exact first-compatible plan of the base" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.005"/>
+  <testcase name="S8b preferred Sunday on the autumn transition day keeps exact local time" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S6c activities unrelated to the goal never count" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.007"/>
+  <testcase name="S8a fourteen-day horizon across the 2026-10-25 transition keeps exact local times with a preference" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.005"/>
+  <testcase name="S10c only non-admissible activities and no slot - explicit refusal and nothing invented" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.003"/>
+  <testcase name="X2 past slots of a preferred day are never proposed" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S9 two computations with the same data are identical" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.007"/>
+  <testcase name="S6b corrected journal entries use current values and removed ones are ignored" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S6a non-admissible activities - planned cancelled estimated unreviewed conflicting or unproven - never count" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S4a club class on the usual day moves the session to another free slot" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S10a no admissible slot gives an explicit refusal without invented session or history claim" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.003"/>
+  <testcase name="S7 a long break gives no preference and no catch-up sessions" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.008"/>
+  <testcase name="S5 several goals - no duplicate and no extra session on the preferred day" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <testcase name="S4b preferred days fully booked by club classes fall back without claiming history" classname="com.programmesport.SportPlannerPreferredDaysTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,35 @@
+{
+  "removed_test_methods": [],
+  "new_ignore_annotations": [],
+  "source_identity_checks": [
+    {
+      "contribution": "outdoor_native",
+      "source": "1e074e34",
+      "byte_identical_paths": [
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapScene.kt",
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt"
+      ]
+    },
+    {
+      "contribution": "glm_tests",
+      "source": "4dc973e8",
+      "byte_identical_paths": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersBenchmarkTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersEquivalenceTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersLongJournalTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ReferenceChapters.kt"
+      ]
+    },
+    {
+      "contribution": "minimax",
+      "source": "731429d8",
+      "byte_identical_paths": [
+        "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+        "engine-core/src/main/kotlin/com/programmesport/RouteAlternativeSearch.kt",
+        "connectors/src/test/kotlin/com/programmesport/RouteAlternativeIntegrationTest.kt"
+      ]
+    }
+  ]
+}

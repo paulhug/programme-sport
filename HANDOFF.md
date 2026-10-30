@@ -1,3 +1,13 @@
+# Candidate croisée — Outdoor, MiniMax et GLM — 30 octobre 2026
+
+PR brouillon [#243](https://github.com/paulhug/programme-sport/pull/243), issue de la centrale `21e629fe`, source combinée figée `1d8d3c152cc48a761240db81b50279e9d75745b6`. Réception par deltas publiés Outdoor `1e074e34`, MiniMax `731429d8`, GLM `4dc973e8` ; aucune branche source modifiée ni historique fusionné. Aucune réception de modifications locales non publiées.
+
+**3 129 cas hôte distincts réussis, zéro échec ni ignoré** : six modules complets et 75 classes app-ui, dont 278 Robolectric. L'ancien échec de route partielle est résolu par le correctif MiniMax exact, avec budgets/refus conservés. L'oracle GLM inchangé a révélé un contre-exemple au recul de minuit de Goose Bay (2009) ; le repli historique conditionnel corrige la répartition mensuelle. Les faux positifs du garde d'import sont traités sans exemption générale. 119 tests du banc natif et 24 du garde d'import réussis. **Cinq parcours natifs API34/KVM réussis dès la première campagne combinée**, zéro échec/incomplet/ignoré. Lint passe avec zéro erreur après le complément uniquement unitaire `8459bcb9` (assertions conservées, main/AndroidTest inchangés). Candidate réceptionnable avec ces correctifs, sans autorisation de fusion. La réception native combinée et ses limites sont dans le [reçu](docs/evidence/cross-integration-20261030/RECEPTION.md).
+
+Candidate technique, pas autorisation de fusion. Aucune APK utilisateur/Release, signature, clé, permission, schéma ou sécurité modifiés. Galaxy physique non testé ; PHANTOM-02 ouvert, SEC-O2 inchangée. Les sections antérieures ci-dessous restent des réceptions historiques liées à leurs propres sources.
+
+---
+
 # Outdoor — fiabilité GPS, caméra et raster — 30 octobre 2026
 
 PR brouillon [#241](https://github.com/paulhug/programme-sport/pull/241), cible centrale #209, base `21e629feeecd71e37036f60b94690ab37b106e4e`. Production finale `175632e585542e5865b8ce546e92ec6de70429b0`, pilote/banc `2b344acaa2c79a8300cdc79ca8cc7e6d4169139b` ; commit documentaire portant le reçu = HEAD final, sans modification des sources qualifiées. Dix fichiers main modifiés/ajoutés, 1 366 identiques ; branche indépendante, C3/PR239 non importée et inchangée.

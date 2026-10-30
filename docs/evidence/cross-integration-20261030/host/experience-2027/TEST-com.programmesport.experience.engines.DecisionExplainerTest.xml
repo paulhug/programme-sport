@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.engines.DecisionExplainerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:07.537Z" hostname="49c8cabc60ae" time="0.059">
+  <properties/>
+  <testcase name="aReturnAfterAGapAndAPainProtectionAreSaidWithoutInventingAnything" classname="com.programmesport.experience.engines.DecisionExplainerTest" time="0.038"/>
+  <testcase name="aNormalProgressionSaysTheDoseWhatChangedWhyAndWhatToNoteAfter" classname="com.programmesport.experience.engines.DecisionExplainerTest" time="0.01"/>
+  <testcase name="theCurrentEngineAlreadyFillsPartOfTheContractAndTheRestStaysUnknown" classname="com.programmesport.experience.engines.DecisionExplainerTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

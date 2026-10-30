@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.HealthSyncTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:39:08.208Z" hostname="49c8cabc60ae" time="0.018">
+  <properties/>
+  <testcase name="aRecordedConfirmationIsTheOnlyReasonToCallTheJournalDone" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="aSuccessfulAutomaticReadWithoutAnImportIsNotAConfirmation" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="permissionIsNamedOnlyWhenSyncFactsShowItWasLost" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="aRemovedCategoryNeverHidesNineDaysWithoutReadingAndAcronymsKeepTheirCase" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="aPendingPreviewDoesNotFinishTheJournalEvenWhenOlderHistoryIsRecorded" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="aProviderLimitDoesNotMoveTheCursorAndANetworkFailureIsNotThatLimit" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="missingHealthHistoryPermissionRefusesTheOlderDaysWithoutInventingARead" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="ninetyDayHoleAdvancesOneConfirmedSliceAtATime" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="resumeIsIdempotentAndACorruptCursorConfirmsNothing" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="twentyDayHoleReadsRecentThenTheHistoricalGap" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="aWaitingPreviewAsksForVerificationAndInventsNoConfirmationDate" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="noKnownConfirmationStaysNeutralAndDoesNotCallTheJournalEmptyOrDone" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="twentyDaysAreRereadFromTheArchivedDayAndAFailedAttemptIsNotAConfirmedSync" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="pauseDisconnectAndEraseAreThreeDifferentThings" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="fortyFiveDayHoleNeedsTwoOlderWindowsAfterTheRecentSlice" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="aLongAbsenceCanConfirmTheRecentSliceWithoutClaimingTheGap" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="anEarlierReadIsNotPresentedAsAFreshConfirmation" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="backfillFactsBelongToTheirChannelInsteadOfTheHomeGlance" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="upToDateSaysWhenAndWhatComesNext" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="catchUpFromOctober5ReachesOctober15WithoutInventingALaterDay" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="anUnconfirmedWindowIsRetriedAndAConfirmedOneOpensTheOlderSlice" classname="com.programmesport.experience.health.HealthSyncTest" time="0.002"/>
+  <testcase name="pendingItemsWaitForYouNeverForAnAutomaticConfirmation" classname="com.programmesport.experience.health.HealthSyncTest" time="0.002"/>
+  <testcase name="anEmptyConfirmedWindowIsReadAndAddsNoMeasurementClaim" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <testcase name="lostPermissionsPausesAndUnavailabilityAreNamed" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="olderRecordedHistoryStaysDistinctFromALaterRead" classname="com.programmesport.experience.health.HealthSyncTest" time="0.0"/>
+  <testcase name="samsungAndHealthConnectKeepSeparateConfirmationDates" classname="com.programmesport.experience.health.HealthSyncTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

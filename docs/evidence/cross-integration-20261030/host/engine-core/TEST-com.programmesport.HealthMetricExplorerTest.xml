@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthMetricExplorerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:55.714Z" hostname="49c8cabc60ae" time="0.024">
+  <properties/>
+  <testcase name="repeatedHourKeepsTwoActualInstantsAndHalfOpenWindow" classname="com.programmesport.HealthMetricExplorerTest" time="0.0"/>
+  <testcase name="fineCatalogKeepsNoSampleValueAndUnknownUnitsDoNotCreateMetrics" classname="com.programmesport.HealthMetricExplorerTest" time="0.001"/>
+  <testcase name="actualCalendarMonthIsNotThirtyDaysAndDstDayIsNotTwentyFourHours" classname="com.programmesport.HealthMetricExplorerTest" time="0.0"/>
+  <testcase name="pathologicallyOverlappingContextsStopBeforeAnUnboundedMatrix" classname="com.programmesport.HealthMetricExplorerTest" time="0.021"/>
+  <testcase name="allBeforeArchiveStartRemainsAValidEmptyPastWindow" classname="com.programmesport.HealthMetricExplorerTest" time="0.0"/>
+  <testcase name="pointValueKeepsItsSourceTimeAndExplicitExclusion" classname="com.programmesport.HealthMetricExplorerTest" time="0.001"/>
+  <testcase name="exactStatisticsDoNotDuplicateReplaysAndMissingNeverBecomesZero" classname="com.programmesport.HealthMetricExplorerTest" time="0.0"/>
+  <testcase name="simultaneousEventsRemainPluralAndUnmatchedCardioNeverInfersRest" classname="com.programmesport.HealthMetricExplorerTest" time="0.0"/>
+  <testcase name="descriptiveBaselineNeedsEightObservationsAndIncompatibleDevicesAreRejected" classname="com.programmesport.HealthMetricExplorerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

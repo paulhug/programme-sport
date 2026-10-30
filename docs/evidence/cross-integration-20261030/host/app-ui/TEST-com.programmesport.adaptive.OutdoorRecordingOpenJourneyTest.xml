@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:58:05.899Z" hostname="49c8cabc60ae" time="11.388">
+  <properties/>
+  <testcase name="anUnavailableNotificationIdGivesARefusalWithoutReplacingTheRetainedTrace" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="8.697"/>
+  <testcase name="anOldNotificationCannotReplaceAnotherOpenRecordingOrPretendItWasOpened" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="0.478"/>
+  <testcase name="openingTheSameRealOutingTwiceShowsItsCommandsWithoutStartingAnyGps" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="1.442"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorLocationUiTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:43:03.850Z" hostname="49c8cabc60ae" time="8.608">
+  <properties/>
+  <testcase name="reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.071"/>
+  <testcase name="precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.031"/>
+  <testcase name="missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.03"/>
+  <testcase name="denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.034"/>
+  <testcase name="explicitStopReturnsToInactiveAndRemovesLiveMeasurements[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.036"/>
+  <testcase name="disabledProviderOffersSettingsWithoutOpeningThemAutomatically[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.033"/>
+  <testcase name="hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.038"/>
+  <testcase name="hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="2.052"/>
+  <testcase name="staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.027"/>
+  <testcase name="inactiveScreenNeverActivatesLocationUntilAnExplicitTap[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.033"/>
+  <testcase name="approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.032"/>
+  <testcase name="unavailablePositionHasNoInventedZeroDistanceOrProgress[34]" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.03"/>
+  <testcase name="reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="3.259"/>
+  <testcase name="precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.08"/>
+  <testcase name="missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.06"/>
+  <testcase name="denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.119"/>
+  <testcase name="explicitStopReturnsToInactiveAndRemovesLiveMeasurements" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.076"/>
+  <testcase name="disabledProviderOffersSettingsWithoutOpeningThemAutomatically" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.06"/>
+  <testcase name="hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.105"/>
+  <testcase name="hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="2.116"/>
+  <testcase name="staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.057"/>
+  <testcase name="inactiveScreenNeverActivatesLocationUntilAnExplicitTap" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.053"/>
+  <testcase name="approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.06"/>
+  <testcase name="unavailablePositionHasNoInventedZeroDistanceOrProgress" classname="com.programmesport.adaptive.OutdoorLocationUiTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+System.logW: A resource failed to call close. 
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

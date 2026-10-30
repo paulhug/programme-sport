@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantOnDemandIntegrationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:37.921Z" hostname="49c8cabc60ae" time="0.059">
+  <properties/>
+  <testcase name="explicitChangesReplaceTheOldRequestWithoutAnotherConfirmationLoop" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.007"/>
+  <testcase name="completeRequestProducesAnEnginePrescriptionAndAnAction" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.005"/>
+  <testcase name="anInvalidNewDurationDoesNotReuseThePreviousFortyFiveMinutes" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.005"/>
+  <testcase name="generalQuestionsAndNewPainKeepTheirExistingRoutes" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.004"/>
+  <testcase name="theSessionSheetStaysWithTheConversationThatOpenedIt" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.004"/>
+  <testcase name="upperBodyDumbbellsWithoutSessionWordReachesEngine" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.025"/>
+  <testcase name="typedRunningWithoutTheSessionWordCarriesTypeDurationAndMeasuredTests" classname="com.programmesport.AssistantOnDemandIntegrationTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportLab46IntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:53.723Z" hostname="49c8cabc60ae" time="0.019">
+  <properties/>
+  <testcase name="unconfirmedMachinesAreNeverAdded" classname="com.programmesport.SportLab46IntegrationTest" time="0.003"/>
+  <testcase name="sessionEquipmentDoesNotRewriteProfileAndAcceptanceHasNoResults" classname="com.programmesport.SportLab46IntegrationTest" time="0.004"/>
+  <testcase name="firstAssessmentWithoutHistoryDoesNotUnlockMaximalTest" classname="com.programmesport.SportLab46IntegrationTest" time="0.004"/>
+  <testcase name="observedLoadWithoutConfirmedCurrentMassesDoesNotBlockNextSession" classname="com.programmesport.SportLab46IntegrationTest" time="0.004"/>
+  <testcase name="anUnknownPrescriptionIsNotARealizedLoad" classname="com.programmesport.SportLab46IntegrationTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

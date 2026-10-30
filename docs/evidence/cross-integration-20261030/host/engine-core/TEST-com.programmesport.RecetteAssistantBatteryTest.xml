@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RecetteAssistantBatteryTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:06.744Z" hostname="49c8cabc60ae" time="0.172">
+  <properties/>
+  <testcase name="le profil respecte le budget qu'on lui donne" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.141"/>
+  <testcase name="une question de culture n'emporte pas le vocabulaire d'outils" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.0"/>
+  <testcase name="une question sans performance ne cree aucun objectif" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.0"/>
+  <testcase name="les autres facons de designer l'objectif resolvent pareil" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.007"/>
+  <testcase name="le profil sportif part avec une question de conseil" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.003"/>
+  <testcase name="le second tour de la recette resout son referent sans modele" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.01"/>
+  <testcase name="un message declaratif reste en extraction" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.0"/>
+  <testcase name="deux douleurs et une demande de seance adaptee sont toutes comprises" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.001"/>
+  <testcase name="une salutation et une question de culture vont en conversation" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.0"/>
+  <testcase name="la forme declarative donne le meme objectif" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.0"/>
+  <testcase name="les formulations voisines aboutissent au meme endroit" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.001"/>
+  <testcase name="la question de la recette cree bien un objectif de course" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.0"/>
+  <testcase name="un suivi ne promet aucune progression" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.007"/>
+  <testcase name="les deux calculs de la recette sont repondus exactement" classname="com.programmesport.RecetteAssistantBatteryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

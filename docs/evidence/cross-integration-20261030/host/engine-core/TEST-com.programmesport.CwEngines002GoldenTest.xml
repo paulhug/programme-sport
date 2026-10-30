@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CwEngines002GoldenTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:37:45.890Z" hostname="49c8cabc60ae" time="1.256">
+  <properties/>
+  <testcase name="historical outputs are unchanged on the whole scenario matrix" classname="com.programmesport.CwEngines002GoldenTest" time="1.255"/>
+  <testcase name="theHistoricalRendererStillDistinguishesDoseLoadPaceAndRecovery" classname="com.programmesport.CwEngines002GoldenTest" time="0.001"/>
+  <testcase name="theHistoricalRendererRejectsPresentationInsteadOfSilentlyIgnoringIt" classname="com.programmesport.CwEngines002GoldenTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

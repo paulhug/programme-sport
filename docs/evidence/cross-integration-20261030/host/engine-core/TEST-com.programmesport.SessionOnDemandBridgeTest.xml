@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionOnDemandBridgeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:52.693Z" hostname="49c8cabc60ae" time="0.016">
+  <properties/>
+  <testcase name="a proposal the engine can complete is consulted then accepted or refused without a journal entry" classname="com.programmesport.SessionOnDemandBridgeTest" time="0.004"/>
+  <testcase name="local facts become an input without treating a planned run as observed" classname="com.programmesport.SessionOnDemandBridgeTest" time="0.006"/>
+  <testcase name="planned run today requesting full body for 45 minutes does not write or invent a performance" classname="com.programmesport.SessionOnDemandBridgeTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

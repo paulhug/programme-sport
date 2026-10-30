@@ -1,0 +1,11 @@
+{
+  "synthetic_only": true,
+  "first_frame_ms": 1305,
+  "first_neutral_pixels_ms": 2772,
+  "first_red_pixels_ms": 5495,
+  "blue_pixels_after_retry_ms": 2579,
+  "network_calls": 22,
+  "complete_frames": 2,
+  "pss_kib": 192489,
+  "source_sha": "1d8d3c152cc48a761240db81b50279e9d75745b6"
+}

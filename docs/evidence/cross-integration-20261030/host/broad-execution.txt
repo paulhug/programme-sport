@@ -1,0 +1,124 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :domain-model:compileTestKotlin UP-TO-DATE
+> Task :domain-model:compileTestJava NO-SOURCE
+> Task :domain-model:processTestResources NO-SOURCE
+> Task :domain-model:testClasses UP-TO-DATE
+> Task :domain-model:test UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :engine-core:processTestResources UP-TO-DATE
+> Task :content:compileTestKotlin UP-TO-DATE
+> Task :content:compileTestJava NO-SOURCE
+> Task :content:processTestResources NO-SOURCE
+> Task :content:testClasses UP-TO-DATE
+> Task :content:test UP-TO-DATE
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+> Task :connectors:compileDebugKotlin UP-TO-DATE
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :connectors:preDebugUnitTestBuild UP-TO-DATE
+> Task :connectors:generateDebugUnitTestStubRFile UP-TO-DATE
+> Task :connectors:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :connectors:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :connectors:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :connectors:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:testDebugUnitTest
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:kspDebugKotlin
+> Task :engine-core:compileTestKotlin
+> Task :data-local:compileDebugKotlin
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :data-local:preDebugUnitTestBuild UP-TO-DATE
+> Task :data-local:generateDebugUnitTestStubRFile
+> Task :data-local:kspDebugUnitTestKotlin
+> Task :data-local:compileDebugUnitTestKotlin
+> Task :data-local:javaPreCompileDebugUnitTest
+> Task :data-local:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+> Task :data-local:processDebugUnitTestJavaRes
+> Task :data-local:testDebugUnitTest
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :engine-core:compileTestKotlin
+> Task :engine-core:compileTestJava NO-SOURCE
+> Task :engine-core:testClasses UP-TO-DATE
+> Task :engine-core:test
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+> Task :experience-2027:compileKotlin
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :experience-2027:compileTestKotlin UP-TO-DATE
+> Task :experience-2027:compileTestJava NO-SOURCE
+> Task :experience-2027:processTestResources UP-TO-DATE
+> Task :experience-2027:testClasses UP-TO-DATE
+> Task :experience-2027:test
+Picked up JAVA_TOOL_OPTIONS: -Duser.home=/workspace/sport-android-user
+BUILD SUCCESSFUL in 2m 38s
+65 actionable tasks: 14 executed, 51 up-to-date

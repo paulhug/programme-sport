@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LongRouteProofTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:36:47.138Z" hostname="49c8cabc60ae" time="0.344">
+  <properties/>
+  <testcase name="aHundredKilometreRideIsRefusedWhenAnyBicycleTagForbidsIt" classname="com.programmesport.LongRouteProofTest" time="0.085"/>
+  <testcase name="lilleRunLoopsStayClosedInsideTenPercent" classname="com.programmesport.LongRouteProofTest" time="0.056"/>
+  <testcase name="queyrasReliefIsTheIgnSampleNotTheRoutingProfile" classname="com.programmesport.LongRouteProofTest" time="0.036"/>
+  <testcase name="queyrasWalkAndBikeAreDifferentGeometries" classname="com.programmesport.LongRouteProofTest" time="0.014"/>
+  <testcase name="aFootBanNamesTheMetresAndPublishesNothing" classname="com.programmesport.LongRouteProofTest" time="0.006"/>
+  <testcase name="theSameLilleLoopIsARunAndNotATrail" classname="com.programmesport.LongRouteProofTest" time="0.008"/>
+  <testcase name="twoBikeStagesJoinWithoutAMadeUpLinkAndAMovedStopDoesNotRefetchTheFirst" classname="com.programmesport.LongRouteProofTest" time="0.139"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

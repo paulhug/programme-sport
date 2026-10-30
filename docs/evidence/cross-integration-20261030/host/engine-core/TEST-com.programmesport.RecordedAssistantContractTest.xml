@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RecordedAssistantContractTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-30T16:38:06.922Z" hostname="49c8cabc60ae" time="0.007">
+  <properties/>
+  <testcase name="recorded candidate responses pass canonical and security guards" classname="com.programmesport.RecordedAssistantContractTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
