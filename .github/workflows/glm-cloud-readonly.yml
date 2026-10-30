@@ -1,0 +1,79 @@
+name: GLM Coding Lite - cloud read-only check
+
+on:
+  push:
+    branches:
+      - glm-cloud-readonly-20261030
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glm-cloud-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-glm:
+    name: Test GLM-5.3 Coding Plan (no write access)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout the isolated branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check for subscription secret without displaying its value
+        id: preflight
+        shell: bash
+        env:
+          ZAI_API_KEY: ${{ secrets.ZAI_CODING_PLAN_API_KEY }}
+        run: |
+          echo '### GLM Coding Lite — vérification cloud en lecture seule' >> "$GITHUB_STEP_SUMMARY"
+          echo "Branche : \`$GITHUB_REF_NAME\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit : \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$ZAI_API_KEY" ]; then
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo '**NON TESTÉ** — ajouter le secret ZAI_CODING_PLAN_API_KEY dans GitHub Actions, puis relancer ce job.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+            echo 'Clé présente (valeur jamais affichée). Test réel du modèle lancé.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install the pinned OpenCode V2 CLI
+        if: steps.preflight.outputs.ready == 'true'
+        run: |
+          npm install --global @opencode/cli@2.2.2
+          opencode --version
+
+      - name: Enforce machine-wide read-only OpenCode permissions
+        if: steps.preflight.outputs.ready == 'true'
+        shell: bash
+        run: |
+          sudo mkdir -p /etc/opencode
+          sudo tee /etc/opencode/opencode.jsonc > /dev/null <<'JSON'
+          {
+            "$schema": "https://opencode.ai/config.json",
+            "permissions": [
+              {"action": "shell", "resource": "*", "effect": "deny"},
+              {"action": "edit", "resource": "*", "effect": "deny"},
+              {"action": "external_directory", "resource": "*", "effect": "deny"}
+            ],
+            "policies": [
+              {"action": "tool.use", "resource": "shell:*", "effect": "deny"},
+              {"action": "tool.use", "resource": "edit:*", "effect": "deny"}
+            ]
+          }
+          JSON
+
+      - name: Call the real Z.ai Coding Plan model (read-only)
+        if: steps.preflight.outputs.ready == 'true'
+        shell: bash
+        env:
+          ZAI_API_KEY: ${{ secrets.ZAI_CODING_PLAN_API_KEY }}
+        run: |
+          set -euo pipefail
+          opencode run --standalone --auto --model zai-coding-plan/glm-5.3 \
+            "Lis seulement README.md et settings.gradle.kts par les outils de lecture. Donne le nom du projet et exactement deux modules Gradle dans ta réponse française (trois lignes maximum). Aucune commande Shell, aucune édition, aucun secret, aucune instruction de publication."
+          echo 'L’appel OpenCode a terminé sans erreur de processus. Vérifier la réponse réelle dans le journal de cette étape avant de considérer le modèle validé.' >> "$GITHUB_STEP_SUMMARY"
