@@ -28,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.maplibre.android.maps.MapLibreMap
@@ -38,7 +39,7 @@ import org.json.JSONObject
 @RunWith(AndroidJUnit4::class)
 class NativeOutdoorReliabilityTest {
     private lateinit var app: SportApplication
-    @Before fun setup() {
+    @Before fun setup() = runBlocking {
         val args = InstrumentationRegistry.getArguments()
         check(args.getString("nativePlatformFixture") == "true")
         app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SportApplication
@@ -47,8 +48,10 @@ class NativeOutdoorReliabilityTest {
         val marker = File(app.noBackupFilesDir, "native-durability-disposable")
         check(marker.exists() || !app.getDatabasePath(com.programmesport.EncryptedDatabase.NAME).exists())
         marker.writeText("fixture-only")
+        app.repo.reset()
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_READY)
     }
+    @After fun cleanup() = runBlocking { if(::app.isInitialized)app.repo.reset() }
     private fun find(view: android.view.View): MapView? {
         if (view is MapView) return view
         if (view is android.view.ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i))?.let { return it }
@@ -87,6 +90,7 @@ class NativeOutdoorReliabilityTest {
         val frames = AtomicInteger()
         var observed: MapView? = null
         var online by mutableStateOf(true)
+        var showMap by mutableStateOf(true)
         val started = SystemClock.elapsedRealtime()
         fun visible(wanted: Int): Boolean {
             var seen = false
@@ -112,7 +116,7 @@ class NativeOutdoorReliabilityTest {
         try {
             scenario.onActivity { activity -> activity.setContent { MaterialTheme {
                 SideEffect { renderedOnline.set(online) }
-                MapLibreRouteRenderer(GeoPoint(45.0, 6.0), 14.0, listOf(MapLayer.IGN), online,
+                if(showMap) MapLibreRouteRenderer(GeoPoint(45.0, 6.0), 14.0, listOf(MapLayer.IGN), online,
                     null, emptyList(), false, null, null, false, null, null, null,
                     { _, _ -> }, {}, null, {}, Modifier.fillMaxSize())
             } } }
@@ -144,9 +148,31 @@ class NativeOutdoorReliabilityTest {
             // Compose can conflate false/true writes across a stopped Activity. Observe
             // the actual off composition before asking it to reconnect.
             await { renderedOnline.get() == false }
+            // HTTP no-store forbids reusing a stored representation on a new request;
+            // it does not require discarding pixels still owned by an active source.
+            // Reopen the real view so this exercises session-cache reuse, not that
+            // legitimate SDK source lifetime. The URLs still identify the same tiles.
+            scenario.onActivity { showMap=false }
+            await {
+                var absent=false
+                scenario.onActivity { absent=find(it.window.decorView)==null }
+                absent
+            }
+            map.set(null);observed=null;snapshot.getAndSet(null)?.recycle();snapshotPending.set(false)
+            val framesBeforeReopen=frames.get()
             val resumed = SystemClock.elapsedRealtime()
-            scenario.onActivity { online = true }
+            scenario.onActivity { online = true;showMap=true }
             await { renderedOnline.get() == true }
+            await {
+                scenario.onActivity { a ->find(a.window.decorView)?.let {view->
+                    if(observed!==view) {
+                        observed=view
+                        view.addOnDidFinishRenderingFrameListener {full,_,_->frames.incrementAndGet();if(full)completeFrames.incrementAndGet()}
+                        view.getMapAsync {map.set(it)}
+                    }
+                }}
+                map.get()!=null && frames.get()>framesBeforeReopen
+            }
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_NETWORK_REENABLED)
             // Exercise the same explicit retry command as the fund status surface.
             // Keeping already rendered pixels on a simple resume is not a new fetch.
