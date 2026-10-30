@@ -698,6 +698,12 @@ class NativeFunctionalConvergenceTest {
             }
         }
         fun ime()=compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
+        fun waitOriginTitle() {
+            // AskContent merges its heading for accessibility; inspect its actual title child.
+            waitFor("waiting for origin-title") {
+                compose.onAllNodesWithTag("ask-title",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
         fun enterCopilot() {
             waitTag("ask-sheet")
             val match=SemanticsMatcher("exercise Copilot entry") {
@@ -719,7 +725,7 @@ class NativeFunctionalConvergenceTest {
             val vm=model();val exercise=vm.pack.exercises.single {it.id=="bench"}
             tap("find-feature");field("Que cherchez-vous ?",exercise.fr)
             tap("global-search-hit-exercise-${exercise.id}");waitTag("exercise-sheet")
-            tap("exercise-ask");waitTag("ask-title")
+            tap("exercise-ask");waitOriginTitle()
             val title=compose.onNodeWithTag("ask-title",useUnmergedTree=true).fetchSemanticsNode()
                 .config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text
             enterCopilot();tap("assistant-send")
@@ -776,7 +782,7 @@ class NativeFunctionalConvergenceTest {
                 assertEquals(thread,model().assistantConversation.value)
                 phase="waiting for origin-return-$index"
                 back.performClick()
-                waitTag("ask-title")
+                waitOriginTitle()
                 compose.onNodeWithTag("ask-title",useUnmergedTree=true).assertTextEquals(title)
                 assertEquals(thread,model().assistantConversation.value)
                 assertEquals(retained,runBlocking {model().repo.conversation(thread,100)})
@@ -785,6 +791,7 @@ class NativeFunctionalConvergenceTest {
                 if(ime()) {instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitFor("waiting for origin-lens-keyboard-hidden") {!ime()}}
             }
         } finally {
+            val phaseBeforeCleanup=phase
             automation.serviceInfo=originalInfo
             shell("settings put system font_scale 1.0")
             // Wait through recreation before querying ActivityScenario again.
@@ -797,6 +804,7 @@ class NativeFunctionalConvergenceTest {
             }
             compose.activityRule.scenario.onActivity {it.requestedOrientation=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT}
             configuration(1f,false)
+            phase=phaseBeforeCleanup
         }
     }
 
