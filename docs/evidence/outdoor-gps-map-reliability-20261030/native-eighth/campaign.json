@@ -1,0 +1,67 @@
+{
+  "source_sha": "4199a97fb682fff8ee650f5ea284bd90108a4863",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "outdoor-reliability",
+  "diagnosticOnly": false,
+  "status": "NOT_COMPLETED",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.13",
+  "storage": {
+    "freeBeforeAvdBytes": 11587067904,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1470906368,
+      "logicalBytes": 1534821282,
+      "files": 32
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 11586842624
+  },
+  "bootSeconds": 63.802,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "outdoor-raster-policy",
+      "timeoutSeconds": 360,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "outdoor-free-camera",
+      "timeoutSeconds": 360,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "outdoor-raster-lifecycle",
+      "timeoutSeconds": 360,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "outdoor-injected-position",
+      "timeoutSeconds": 360,
+      "status": "VALIDÉ INSTRUMENTATION"
+    }
+  ],
+  "failures": [
+    {
+      "suite": "outdoor-free-camera",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failureCategory": "RuntimeError"
+}

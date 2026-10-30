@@ -1,0 +1,976 @@
+{
+  "initial_head": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "qualified_source_head": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
+  "production_final_head": "175632e585542e5865b8ce546e92ec6de70429b0",
+  "pr": "https://github.com/paulhug/programme-sport/pull/241",
+  "final_documentary_head": "Commit carrying MANIFEST.json; exact hash also published in PR body.",
+  "self_path": "docs/evidence/outdoor-gps-map-reliability-20261030/MANIFEST.json",
+  "self_hash": "Excluded to avoid a circular hash; all other changed files included.",
+  "files": [
+    {
+      "path": ".github/workflows/outdoor-reliability.yml",
+      "bytes": 4920,
+      "sha256": "f6db3cc5683569c2d967da98557efb6db504e769ee5a44d9d86a079d680f4cc7"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 35838,
+      "sha256": "9c94cca1c97917eae9ce161089ee42e482f6ddb27eb5cdd4d557a32a486874f4"
+    },
+    {
+      "path": "KNOWN_ISSUES.md",
+      "bytes": 63320,
+      "sha256": "6beec663e726f7798c707b9251027f09bbd12fd6b1c2ff816780791894da6c7c"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapScene.kt",
+      "bytes": 1705,
+      "sha256": "c26fcb69f03e73b07aa7e47a06932340fddfb66e7821df786f432ef22cc9bf93"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
+      "bytes": 16473,
+      "sha256": "dccc8b2d6c47bbab54490e44cb19a7c4fa9dc67a11ccd8b2a886846073f79f20"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+      "bytes": 54339,
+      "sha256": "880e4334953da9cfa47162646d264f2ea431c2d20bc3687316a35f49ebe2c7a4"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+      "bytes": 8221,
+      "sha256": "8a768739f1b8ef31d57f9994b279a6f94e231d8ccf858282b56823ac7f3fef1d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "bytes": 49582,
+      "sha256": "5268423fb5c7f38400c8f813bceed5cc452d53be39e62329c84dceaad003025e"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadCenter.kt",
+      "bytes": 6175,
+      "sha256": "58308630f93188fb59acc0fd5762f1b6b7ce1c083a4f2e9db4ed04fb661f304e"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadStatus.kt",
+      "bytes": 4833,
+      "sha256": "5d2c3eaa9dceaeb86125bf44928cb2a56f641170802c36404671cb4f77c3dc04"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapTileMemory.kt",
+      "bytes": 2963,
+      "sha256": "69a3aae92529ec2b8a5ea8db26161e62f35184db3e42fab6303b598137499589"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+      "bytes": 57855,
+      "sha256": "43161303e9ce0349aa64c61b2ae5807bdd0ebc95a7eb1b1e463aeecabf1e09e9"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt",
+      "bytes": 4007,
+      "sha256": "5e9756b6b1eb1dfcaea51106b3b5ac41252bf6ec2569bdf39ee8617141ce55ab"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt",
+      "bytes": 16653,
+      "sha256": "2f69f2db14dabd1e8c03cc5f516a5dc0605603b6bb85ef816bf925d2c53d5c47"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnostic.kt",
+      "bytes": 10898,
+      "sha256": "0817cab3ae9d5cd52c17b1116e1fb2d528b64d775d9fe18a030c6b8cf9b199e9"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+      "bytes": 97397,
+      "sha256": "505e5939fe83e1e8c50a8896945314049aab7a41bf58598027eebd74e7406b9e"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapTileMemoryTest.kt",
+      "bytes": 2432,
+      "sha256": "2a66b04a8063282fb884212e296069b3d907d174c580b2c54efe3ae7bf8edd5b"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorAcquisitionReliabilityTest.kt",
+      "bytes": 4305,
+      "sha256": "9c6dce9fe1d1ec7d9c65298674edf9ccef1ed0194f2c49350d48133dd5bc3ffd"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFollowRestorationTest.kt",
+      "bytes": 2311,
+      "sha256": "9e88acc186f182f9f14346011fe2c0e6b2f0805f79802aaabf0d36280aaa5ebe"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFundLargeTextTest.kt",
+      "bytes": 2031,
+      "sha256": "3be51503324c1cd8a7318408105e4abd99af9919210e6381e80511a3489e1e81"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRasterReliabilityTest.kt",
+      "bytes": 6885,
+      "sha256": "bfc738ab07264a095f6bf4321bdea152015beb0ce7cb8872a07c45b6f08b1f87"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingDiagnosticSourceTest.kt",
+      "bytes": 2092,
+      "sha256": "f8911247a1e69c2744b5a6be28b01aa8fd5b26401adb6c7f04b436102242caad"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRenderingCostTest.kt",
+      "bytes": 2908,
+      "sha256": "c48d85098e810590199350ef661bc89fe0c874c2c9b7e53fc8163cc4405173ba"
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/MapTileHttp.kt",
+      "bytes": 6606,
+      "sha256": "96c7df1cf15ea1a9a33c4d5e40e3494a81b5915cb2de39a137afd3127d35d39e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/CHAINES.md",
+      "bytes": 7760,
+      "sha256": "6d54e63eb6b12f4a41da56c5d38d128dca933996713930e5eb2c08ca557023e0"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/CODE-FINGERPRINT.json",
+      "bytes": 267911,
+      "sha256": "35d1c3445e32ec4039c9f80a24c373590098f35e8156771695306517b61df437"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/COUVERTURE.md",
+      "bytes": 4017,
+      "sha256": "10746ffd6269116bc731d61767f8f74ba5fc51bc6f157c05df5405269c30b7cf"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/INVENTAIRE.json",
+      "bytes": 6808,
+      "sha256": "3affd41e2774588342e65b83420e441fa1ca26fb3951bbbc387ce93cf514ca42"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/MESURES.md",
+      "bytes": 4002,
+      "sha256": "299540627907bd8839c394cc38addafb58c383c04d174367f5a299cfc3f99660"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/PILOTE-NATIF.md",
+      "bytes": 5797,
+      "sha256": "75e3ad60d7d08fde1a563acc3cce559d8270e473056b307be08c6f518a5b71b3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/RECEPTION.md",
+      "bytes": 10126,
+      "sha256": "fef87bb17c626cb01b08cdeae4bb39486dfaa33bafd0ee09b40de631c9259d7d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/RECETTE-GALAXY.md",
+      "bytes": 9018,
+      "sha256": "31ef432e73af1973c8f885794eebc529c89075d62130638eb5d354093a28a2a0"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/REMOTE-HEADS.json",
+      "bytes": 505,
+      "sha256": "349a80ccb2fd4d0c687c0dc939066c6a2ac2654e6ba3b39b4e9e5f390927c882"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/REPRODUCTION.md",
+      "bytes": 7374,
+      "sha256": "61a8d90e333394d571de63ceaaf4464098d58aecfee6916d72dac7b1b4e278d5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/VALIDATION.json",
+      "bytes": 4005,
+      "sha256": "b10f2219d0a5da29e06c094cc3093d60368f1cd1731318597fcb09f97188b783"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/BASE-RouteOrderedServiceTest.xml",
+      "bytes": 6539,
+      "sha256": "f6ae3a2aada4ec7dffab3f6efe85d9fa3dc4a980454fc6bf5a6d47f29409bf81"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-GREEN.json",
+      "bytes": 4401,
+      "sha256": "ed068661c515745e15012fcd798c16b19c70eb5f0cfad2bb11051f68ba85b872"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-conditional.xml",
+      "bytes": 6305,
+      "sha256": "fd9761c7d454568f6c2938e7d1b60f9d9ba7dd0d9a2270c4197148297ef32647"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-followup.txt",
+      "bytes": 199469,
+      "sha256": "c5ea7ff9fd705b8081f3885f9260f6d0ab65e24994638f97c8899b03312fac6b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-lifetime.xml",
+      "bytes": 4823,
+      "sha256": "8b61644d8700ab562fd9c48ababbae22b76256dc20a85d982d34c7b4cd936015"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-follow.txt",
+      "bytes": 198690,
+      "sha256": "1f162041436dd7bb9e0f6689320910380d6788e98d974dd694af28d90b8ce2cc"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-follow.xml",
+      "bytes": 13727,
+      "sha256": "549ae56d8683203a27620f4dd9c2889ca4a9965becdbc25be98310011499296b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-raster.txt",
+      "bytes": 13118,
+      "sha256": "98290127b66f71fc25dab15a87a2686db1d09ca0797d78ec903203084037d7fb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-raster.xml",
+      "bytes": 16835,
+      "sha256": "7f83a3c1c9df7c7c1326bcece28e2cefd5f55a173682271f83e3457e894bf125"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapCameraInsetTest.xml",
+      "bytes": 1015,
+      "sha256": "5d2765e83d697e3fe44e973b8b0425d502be0f6df7a9ce4e2a8559dcd1a988c4"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapFundDiagnosticsTest.xml",
+      "bytes": 827,
+      "sha256": "9bab0097753059285ba8463450d84213f21ca9e33d3f916c0f7016c205c8581a"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapFundLoadTest.xml",
+      "bytes": 742,
+      "sha256": "be6abda986647332526eda4345b8a6a1dca9ab70d5bdddc5686e1687764db56b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapGestureTest.xml",
+      "bytes": 489,
+      "sha256": "fdba499d9891e22f74ebe216ef5d899470c6b93d4317105417f7453d7c7f1164"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreCacheProtocolTest.xml",
+      "bytes": 656,
+      "sha256": "7626accc589326d82327da5c236fc5d0ea63602283b2925275bc7d3e21754856"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreCancellationBoundaryTest.xml",
+      "bytes": 686,
+      "sha256": "0b1bd960b341b9987829fa751f1fede50ae32bf7fdd4699a401c7b1cec708150"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreStyleTest.xml",
+      "bytes": 1462,
+      "sha256": "21f27da480ff9f785b026b196d372422d971d1b3f153566927f949f09a911dfa"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLibreTransportTest.xml",
+      "bytes": 794,
+      "sha256": "dbd0367b69c5cd97a102c0cccba65eaaf49184c363d5a8c9570b0e3d68f9ca24"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapLoadStatusTest.xml",
+      "bytes": 647,
+      "sha256": "a26ce43315b912f42fa79e2e7e465ef2579ed13f53403668e8e4a868ef0a0a46"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapNativeLifetimeTest.xml",
+      "bytes": 1011,
+      "sha256": "bacc92f13ca5fa43d44939c37cf2bd2dd638a9eec4c7b1ba9596cc8368c1a76b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.MapTileMemoryTest.xml",
+      "bytes": 1097,
+      "sha256": "1919eec91ecd9e01d7b34e81d1e0f0ba4118d6a008aaac43c7544cca8d639d53"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.NativeMapGestureHostTest.xml",
+      "bytes": 682,
+      "sha256": "7fa3288331fdb59376bb3536de19f95263b60373ed15bcb5b7dff993e8f036e2"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.NativeMapStyleEpochTest.xml",
+      "bytes": 496,
+      "sha256": "99e63409aca7635fe5e27f86140d6430c4d2251d3bd56a34dc931badf18608ec"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest.xml",
+      "bytes": 1253,
+      "sha256": "c23a5ca460462c9817e84a9c6b15a80a773a3d6f4b9cfcd356299ec829f4421d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorActivitySheetBindingTest.xml",
+      "bytes": 1191,
+      "sha256": "cdda4c982c79c81129ce2a83b231e2d95a3401edd076da3eb8460a93a05e8267"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorActivitySheetJourneyTest.xml",
+      "bytes": 1211,
+      "sha256": "1fb128476988c000b1ddaa5bb5fe7a171cfe7ff35101e6975769492a506c3fb2"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorCameraTargetTest.xml",
+      "bytes": 509,
+      "sha256": "75ecec0bc5d202e63a12fb554bd5554a123da4d793b293968c11aeb265004ea3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorCivilDateJourneyTest.xml",
+      "bytes": 658,
+      "sha256": "7d85a13afd45fed4673dec00b95af127e10c588937e5a7dc2bbc10b6dd8732a5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorDepartureRetentionTest.xml",
+      "bytes": 1187,
+      "sha256": "e4eda7736977e692e904119f7e48afa58125f36c74444d61337dd385e2e4cc32"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFollowRestorationTest.xml",
+      "bytes": 671,
+      "sha256": "3f2f0022019373a4bf24ee0303555c87c0ec065eed5e917371a98d8c923518e3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest.xml",
+      "bytes": 1292,
+      "sha256": "f8452baa35b6676e0796ae106c171b3dea3caf2e38bccdd698ca207a1f88c032"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorFundLargeTextTest.xml",
+      "bytes": 509,
+      "sha256": "a9a34f17cc30b180be982f98e07c0e9139b8257de57878664fbee3249d1cb60e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceChainTest.xml",
+      "bytes": 1310,
+      "sha256": "80a6f1bf5a111f926a6f8712b6d3c4273fdbe4b0b4fdc2013cdf6cf819d11d0b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceExperienceBindingTest.xml",
+      "bytes": 528,
+      "sha256": "3d30ff47581f603662518c73f6142ec08e0e8121fef1a9b156e47c5889b112f5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidanceGpxTest.xml",
+      "bytes": 646,
+      "sha256": "67dc4f7fc46943c1f11ca22e0188e28632fb4dbf90904173d33db0cf59bfcb4d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorGuidancePanelTest.xml",
+      "bytes": 479,
+      "sha256": "777473ca75d802fab8789ad254e1d48254d25f1024cc3516f34b0de88d6e56fb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorJournalJourneyTest.xml",
+      "bytes": 3162,
+      "sha256": "334fe8fc0cda21b9094027c0f715b52881eae9155a63445a18ddf4102649c2ea"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorJournalUiTest.xml",
+      "bytes": 1134,
+      "sha256": "a20e34326972bdc0db0a91a539e265dd20abfaeea1afb8dd17ad6efe10105dae"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorLocationControllerTest.xml",
+      "bytes": 18459,
+      "sha256": "c5901563666cd110ad2d3869323c0970b1d01122a5c5860703dba02a74c90128"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorLocationUiTest.xml",
+      "bytes": 4739,
+      "sha256": "b964e959a8c852637a48842c1e6d9f06f183258ff387463bd247fee7a7b0b34b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMap2027JourneyTest.xml",
+      "bytes": 1664,
+      "sha256": "eba21d3a0d8e5c8acd7d22a6303b79c40eaf50c008960d70d332068d00943fbc"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMapFirstHostTest.xml",
+      "bytes": 489,
+      "sha256": "fd15f78cbfbaaaef83598568ff768c360fc256e2f299e809fe8810f6bb1104f5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorMapLocationTest.xml",
+      "bytes": 1734,
+      "sha256": "75752b4ae7be9012defe3cbe374983a9055c4c9b6830778e629b850914b78dc7"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorNotificationServiceTest.xml",
+      "bytes": 2133,
+      "sha256": "a9cc9522520ced77129eba35902a51ace11f4e3dbf65cef2121aebf7414c004b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorOfflineCoverage2027Test.xml",
+      "bytes": 531,
+      "sha256": "abb975b93fe341b87dd6d3277a6b502fc609b52d3d0626b8f1723e875a14d535"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorOutingHost2027Test.xml",
+      "bytes": 642,
+      "sha256": "81a4c15bda84abed5de9b44cc439bef6c8ab32ce0dc44dc9a280cfe6b7db80a7"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPlanning2027JourneyTest.xml",
+      "bytes": 2051,
+      "sha256": "d23c538d4c37d1c650ad4eea7f9ef65d3dda8d7be4e40c30449eaba77b4f4422"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPlatformBoundaryTest.xml",
+      "bytes": 1041,
+      "sha256": "9134cd0b8c4027a2f0e91b455597b45a2ef052edec72742e0ea80e4d2b4629d8"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionDiagnosticGateTest.xml",
+      "bytes": 504,
+      "sha256": "a89f490c486bb2abd7c6a6d6c6b9fa50a3740fd8c16e8ddaa58f0d6904254cb6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionDiagnosticTest.xml",
+      "bytes": 856,
+      "sha256": "8c16378ce9dce97ca8387bed100731920c47e55a242d0dfcea531e4656be265f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPositionHonesty2027Test.xml",
+      "bytes": 671,
+      "sha256": "7815f4dea800568c33d31743f52bc86c2231d574ddc1a6bea277a6988cd935bc"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorPresentationTest.xml",
+      "bytes": 643,
+      "sha256": "2826c71dcadac504f542c2e7eb205f4be6c1838b27dd197fcd7e8a1a525e6e20"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRasterReliabilityTest.xml",
+      "bytes": 1629,
+      "sha256": "efe0023fd03b4d5ad22195e78742ec907345d9920447908596a70d6c781c1448"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordedPageBindingTest.xml",
+      "bytes": 1005,
+      "sha256": "b49df5504335c427154a520037c40397f5fe799949095ae0dd777c6216db4652"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingBindingTest.xml",
+      "bytes": 841,
+      "sha256": "79671b094d96acb9be8730758dd02ff8faab4c3ef4b84b54753847df5aaa3582"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingCommandGuardTest.xml",
+      "bytes": 672,
+      "sha256": "15f8d6d85460acff55f87079d357f2707b9ec1aa8885d635dbe528948f9a802f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingDiagnosticSourceTest.xml",
+      "bytes": 528,
+      "sha256": "2965b7c848cad3f676e045683b3924754ffc2e9774456ad5c4d72fc48270754c"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingJourneyTest.xml",
+      "bytes": 963,
+      "sha256": "0c4c66724624bb7e269a09fb549913d5249d7f974fc26aa14397c09a1a575263"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest.xml",
+      "bytes": 1055,
+      "sha256": "549f5ac23259ac39c4aa019ef1e78565a7ccc6d33b5b82a352cdea19f6856854"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingRuntimeTest.xml",
+      "bytes": 2048,
+      "sha256": "b70f486cf644f0f17446157e5c14aa721fe88c98740afac966d053ebd79a017f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingServiceTest.xml",
+      "bytes": 2606,
+      "sha256": "585674456afddab7b25b956eac30e1a68e2ada86828e3c58e031c04111f89f31"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest.xml",
+      "bytes": 521,
+      "sha256": "0f68998a8186e36edfa218f93c07186bcd3445f7f71cab0601f6e0c008d640ba"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRestorePublicationTest.xml",
+      "bytes": 667,
+      "sha256": "dc49d87996717f7182f23d366902d9c45e92a55fb3decfdf33a6fdfd188f375a"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoadbookRouteDeletionTest.xml",
+      "bytes": 516,
+      "sha256": "6a589277b43e8fd9495646bd20a0d7dc480a2276f6be140097aafccdfd338ed1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoadbookStoreTest.xml",
+      "bytes": 801,
+      "sha256": "4b41da5345cf717eaa6f30f9ef7982e27181baa7729be3d2ba1998c73d2592cd"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRoute2027JourneyTest.xml",
+      "bytes": 2251,
+      "sha256": "fbba19ef28d3363052bbabc19967060947ad3dec698239c951be66f6fcbb9dae"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorRouteRepositoryTest.xml",
+      "bytes": 535,
+      "sha256": "ba5de3e8f2df694bf5ab92d3761d668582e13d362b25dce11c8eb4cdf08a0eb1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorShell2027JourneyTest.xml",
+      "bytes": 968,
+      "sha256": "4b3745e2aa7d73e55346800eaf7e49c1f2b1b8a1f849bca530b15359cba616eb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStagesJourneyTest.xml",
+      "bytes": 716,
+      "sha256": "3272634ae44f9997034e8bf8903c0c30033a97778548c370c1198fd9efb031f4"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStagesReceptionTest.xml",
+      "bytes": 962,
+      "sha256": "3c3ddc66c1541fce5445bc9b57f6aece5894345f29cee75ce3577818eb28b475"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorStartHostJourneyTest.xml",
+      "bytes": 825,
+      "sha256": "359e3068161e12c32dd04a210016440142e30c464f063cf6c4239fa5da61301b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTerrainInteractionTest.xml",
+      "bytes": 990,
+      "sha256": "5cba4ef611a1b25cb2706d38707639a9cfdf8dc8cd7ef9d65438bc411bf5b7a0"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceBackupTest.xml",
+      "bytes": 1406,
+      "sha256": "39530e89ed132c79e01126c900f72115c7bfef464fc6be41a8d667b97cc6cfb1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceContinuityTest.xml",
+      "bytes": 644,
+      "sha256": "6bd704509a7b80a9267158aab35b2474ee25c322b7c58be525191c441937b3a6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceRenderingCostTest.xml",
+      "bytes": 508,
+      "sha256": "1bc99364dea18c25d82f5b150ec630f75f253451923f847c3a0bd8af064bc5d1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest.xml",
+      "bytes": 1905,
+      "sha256": "96899cca3d57500b88285528e4de9ad93f3cbba33d8c2b55e78359af7c3f0496"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUniverseCaptureTest.xml",
+      "bytes": 1025,
+      "sha256": "cabd64a9cb2f07f855f09974fde012e7158d742438cb8a6024095392007d14cc"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUniverseJourneyTest.xml",
+      "bytes": 1833,
+      "sha256": "8c9ca411dcf58f87e22e833a5427a90639556eae6203eaf8a17aac0abc5783ff"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.OutdoorUse49JourneyTest.xml",
+      "bytes": 501,
+      "sha256": "94ffa6f0b273b02c7580329160c029532517322191d7e6fd785ac8abcd94b42e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/app-ui/TEST-com.programmesport.adaptive.VisibleTileLoaderTest.xml",
+      "bytes": 514,
+      "sha256": "1c4f835981cf733408a57e309033f3a1184bb03ae00e776f7b85f573ffb577fb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/cases.json",
+      "bytes": 181610,
+      "sha256": "a8bb615edbdac8579778527215a72376a5a5827867837ec22042c877fcd9e9b0"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/ci-guards.json",
+      "bytes": 629,
+      "sha256": "8de82922e18761e03a00bc8676dd6ed0c531dbe8b0768cd1f6a3c89de553cf70"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthAggregateTest.xml",
+      "bytes": 618,
+      "sha256": "4e414dddbf4b3d85c9057a1193108340ab1e399d51b1f20080d45169552c4b0d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthAuditRegressionTest.xml",
+      "bytes": 624,
+      "sha256": "04cdd568679ed886bb235b16da05a0a857232fb2a38715d3a2a11812fc9756b4"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthAutoReaderTest.xml",
+      "bytes": 1728,
+      "sha256": "46139038bc84e6a949a0945eaf74f95beb26c2d319e8d11703be7c79dd7e6740"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthImporterTest.xml",
+      "bytes": 1334,
+      "sha256": "2bc029f3114d258e820c17792372747960313fb14ed6d012a8300af9ec2723fa"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.HealthSynchronizerTest.xml",
+      "bytes": 1715,
+      "sha256": "f47905867b8f14f657dfa863ae8dbcc32418ea705835eb97e285c1b5e32d6e59"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.LiveServiceProofTest.xml",
+      "bytes": 875,
+      "sha256": "c13b2f7fb52d0e43184996430c0056dd1e5bb74fcf1032db59a021bd6bad68b6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.LongRouteProofTest.xml",
+      "bytes": 1244,
+      "sha256": "de9c7f588f16810e6d9d8762e564b5973a3d920361cf6ac4abbf65fa3fd172d5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.MapHttpTest.xml",
+      "bytes": 1935,
+      "sha256": "9a81df01efd2f3edd3a12b360dd874a18501def538d8f20db258eec7e0fb7003"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.MapResourceAuditTest.xml",
+      "bytes": 2111,
+      "sha256": "7e1f59d5c150a4d3ec35b0b662dbe21aac2cb070c29986f0f4a353b5a2f20cfb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.MapTileReceiptTest.xml",
+      "bytes": 606,
+      "sha256": "46e8f0b7aae31704f710bd96a064f2c76b2c905a2a52b254506ed4804391f952"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.NearbyVenuesTest.xml",
+      "bytes": 728,
+      "sha256": "546e94ac021cca14cfa4e54d6b9ea720b2e48b6e73a5d32f35936af4e3962195"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.NetworkSecurityTest.xml",
+      "bytes": 743,
+      "sha256": "f7333a541398e9cb09b1ce11fe0200698fce89523c6f6131a1ac3aa88c2bcb34"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.OfflineMapServiceTest.xml",
+      "bytes": 1105,
+      "sha256": "708fde91dfa75a28788e44f7c44c45d145c22b870940013bfcf098b057d89fe3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.OpenDataPolicyTest.xml",
+      "bytes": 764,
+      "sha256": "2ca52f2f0d40d91cd68c34c69d4e91e17f6d78af8fbc2269a21a104363999f39"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.OsmTopologyEvidenceTest.xml",
+      "bytes": 802,
+      "sha256": "b1deb930e01efc7e0d24b567c9897bb6c14216ec714989632a1266c36b1926a8"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.PreferredHealthAggregateTest.xml",
+      "bytes": 1424,
+      "sha256": "f8cedd64283915650dcd456b2a757c1646e3a716b5599b7f247d83b668bd04a2"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteAlternativeIntegrationTest.xml",
+      "bytes": 1823,
+      "sha256": "013f707e8756e725c4e72cb78cd33097c29256c8477551345354344c9f004d75"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteControllerG49Test.xml",
+      "bytes": 490,
+      "sha256": "a113dff4ed1be6c2b2c7356c1cb180797dfaa4db0387256be1f1bd03506b63a1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteControllerTest.xml",
+      "bytes": 2701,
+      "sha256": "54cfb3488effaacfd4aa6bc3bf253ead1c6c3553fbe2efa8a7b3fb82c1c54318"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteImportOwnershipTest.xml",
+      "bytes": 760,
+      "sha256": "bc4ac794906c6fe6ba3a1c4d5d416bada09c640821ac69499b441a8066428252"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteLoopFailureTest.xml",
+      "bytes": 1754,
+      "sha256": "c7f310a9aad6dc039a10373893daf5287a2ddf54b0c97597f6d46e97e7d6c53c"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteOrderedServiceTest.xml",
+      "bytes": 6542,
+      "sha256": "327a2c742dd0ad089341c08fcbef8585d28de8af715b2bdb34541f6e8d5c51b5"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RoutePublicTrekTest.xml",
+      "bytes": 486,
+      "sha256": "e194e91a783d9c161ddb5963876bde07df6a0bc93a3a9fdbd041fa87355cba65"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteReliefDurationRecipeTest.xml",
+      "bytes": 809,
+      "sha256": "e2ee265d0b5fa87cbcd10d0511b27390310dd1b48c91a3f3d67aa840a6bbb234"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.RouteVariantTransportTest.xml",
+      "bytes": 1386,
+      "sha256": "f0e4c83a8f69c98b2491fc88787e55a7295c82b7f663ef8018b22292c4564c3c"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.SavedRouteLoadingTest.xml",
+      "bytes": 625,
+      "sha256": "6c57538f6f2572f3a5f604fd47885dd16ff9ac42c8c2dd88367be1d3e397de4d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.TcxActivityImportTest.xml",
+      "bytes": 1330,
+      "sha256": "2f7608ec438f1b0ad94f6b20d871387c37f3f48f619984207fa01f56056e27e6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveAnalysisTest.xml",
+      "bytes": 1688,
+      "sha256": "30f70c0bb292f5e6d5cbf17b2c9f55e5aa7a72504d93cac5690375b378b3e44b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveIngestionTest.xml",
+      "bytes": 2798,
+      "sha256": "1ddb5412e0fd4793a811ec23ee20bc441cef5683e37c099218f84f2913645db1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/connectors/TEST-com.programmesport.healtharchive.ArchiveMappingTest.xml",
+      "bytes": 1834,
+      "sha256": "542f8cb3dbb869d82ca415434ff2e68b4f327f64e365ec50f790ee7a28379f7e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.HumanDurationTest.xml",
+      "bytes": 667,
+      "sha256": "3aa4422f6da85e65a70bafd4bcece174e6110e8ec71e5215162a249e991f0b5e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.EventIdentityTest.xml",
+      "bytes": 2616,
+      "sha256": "87129f0bb187aece0ff83b14b4322e9ab513a19f3f7c34ac8ae9066ef762799b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.EventReconstructionTest.xml",
+      "bytes": 2718,
+      "sha256": "aff94d1651959506c41621f5a6ade78eed4347e27db08aed7c78ad7ffe283842"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthCorrectionsTest.xml",
+      "bytes": 2489,
+      "sha256": "bb956b383771a920bc9970583d959334cdaf3ccbd64f8549aaa4c26b9f370259"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthCoverageTest.xml",
+      "bytes": 1676,
+      "sha256": "c43af11d4bfb2028afbeb2599f94429f14d8af961071fc9b6fcbe6e8613d277f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthEpisodesTest.xml",
+      "bytes": 2948,
+      "sha256": "1f8b7da7e09aedc0c053b1ae1c175b0590e0caf9a096399f2d24c83f06575a2b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthImportIdentityTest.xml",
+      "bytes": 950,
+      "sha256": "c3c894021426478e616b6fc1f782efc1da369e837b1547828dff930736adf8f7"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthImportReadingScopeTest.xml",
+      "bytes": 1376,
+      "sha256": "ef9cc31b9ec3559e52f6e8355f12655839497d94b10c9354e24125dce1ae907a"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthNumericStreamingTest.xml",
+      "bytes": 1855,
+      "sha256": "d750639943300ebb6a0a8892cac16ad149121229c3062ddae69bf12f7240792d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.HealthReasoningTest.xml",
+      "bytes": 2671,
+      "sha256": "6f706a1af22bb10e72c6d46b2b5ae349f286d9f3ab11a0fbb8a115c0ec86244a"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-model/TEST-com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest.xml",
+      "bytes": 2082,
+      "sha256": "6c1d62c4a176e7fe5cc45a37fdd9755dbfb440187c59849f338f47c1d5ae9f61"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/domain-replay.txt",
+      "bytes": 1369,
+      "sha256": "45277084eea18a7291d3c8dc5a64e0708a17cf3d8fbc4dd7d993fb2bf6ae6620"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.MeasuredTraceGeometryTest.xml",
+      "bytes": 801,
+      "sha256": "ce2e6768dceaa6947180eac97825884a96b16bab3f47b2dba7b28612c4caa36f"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.MeasuredTraceTest.xml",
+      "bytes": 1547,
+      "sha256": "93274441a2099215702d0266b6f593b54dfaa8013ff17e1bbc992b001243cbee"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.OutdoorProgressTest.xml",
+      "bytes": 3446,
+      "sha256": "242eb4a3fea0e633c2425b44f1f13322194438cb9f4fa4f0d066f1f8b7cf0838"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.RouteMathTest.xml",
+      "bytes": 1930,
+      "sha256": "ab0159018acf3657ee2a9ebae524e0113fce70d04ba7e3714d13d2b70743b7b6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/engine-core/TEST-com.programmesport.regional.RegionalMapTest.xml",
+      "bytes": 1737,
+      "sha256": "cb37f6738e0e592f88e02c839c8b0377cb60ba38e86a7e87c0f532e2cd3ae0cf"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/native-ci-scope.json",
+      "bytes": 180,
+      "sha256": "cba66ef01e3bce15c15ca6140d1fcdcd6bdaa906996d47ac217ace9a3045255e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/host/trace-preparation.json",
+      "bytes": 3259,
+      "sha256": "e2d14cdf420c6c6239840c4fcb86323607167e387b9be7175c00a02e7cd6af3e"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-cancelled.json",
+      "bytes": 4846,
+      "sha256": "5a257a0237ecce43e37fa11f8bd580ed71adb3351240e3908dd46e181c123c90"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-eighth/campaign.json",
+      "bytes": 1786,
+      "sha256": "60b7755b07a085db259a26d722e11f591ad19c9ce61d644ed4b6a39fe017fd75"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-eighth/fixture-inputs.json",
+      "bytes": 537,
+      "sha256": "829e6e886325262fae6092877c416da39dbb1f30a6b4ceef079d44d6c95021b7"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-eighth/raster-metrics.json",
+      "bytes": 287,
+      "sha256": "b3466f2d9d0ae4e3ba86cc8631dcf8b56c4702cc7a197314c9ec0242313bb833"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-eighth/reports.json",
+      "bytes": 42452,
+      "sha256": "7c204a6f1fb01862211268a701d61010384d63fee59c2147f7675ae2c9f67aad"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-first/EXTRAIT.txt",
+      "bytes": 2671,
+      "sha256": "3b1c1dd6482a20df0c11ece1c78802ceb09e345b08936b455c98c8ddaa8b9c06"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-first/reports.json",
+      "bytes": 2480,
+      "sha256": "89caf0349b745d7342bd94367f025dff035211ac1ddad994001de538ca58e1b3"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/camera-metrics.json",
+      "bytes": 210,
+      "sha256": "b2f8d063aa9a3291c6a8c6bf203a729f5e22e4dbd3d7a6923be7155d9330556b"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/campaign.json",
+      "bytes": 1790,
+      "sha256": "ca4e0e085995bb17e75506afa79486b9727d9e40a24eb040c30ae194e638c5fd"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/fixture-inputs.json",
+      "bytes": 537,
+      "sha256": "a67ba5738a5007d254d62ed2c488effdd4e1cf8ea3c4c4fc596437ca40586714"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/raster-metrics.json",
+      "bytes": 287,
+      "sha256": "fa0fb1fa2865b00a86cd901acba345ca8ed40b73da9db7b5734e529f367ca440"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-ninth/reports.json",
+      "bytes": 56144,
+      "sha256": "ef93a670f781d3564867f6653b8a7c2008e872e52f53a44b1a045ca308e29f10"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-second/EXTRAIT.txt",
+      "bytes": 5268,
+      "sha256": "231c62be8799b8d8fa0c32921f8dbb76186edb0000b7bce58756f2f7288fdb49"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-second/reports.json",
+      "bytes": 2827,
+      "sha256": "6137e8360d4903da26254aa469667c3f671fa0bcfda472d19c6fd37577c629b8"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-seventh/reports.json",
+      "bytes": 110241,
+      "sha256": "2da7e6a6d0b0b4f122178456bc79ccea707ad76a62dc3cebdc870a4a4356df39"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/camera-metrics.json",
+      "bytes": 210,
+      "sha256": "38a63dd745211d621409b9792e38b90b88f53c1999cfcf624e9934812b3f20b1"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/campaign.json",
+      "bytes": 1642,
+      "sha256": "a20c428bdf8ec4756402a7092a449d484b6e6790e45516fb346cdb41db7af0c6"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/fixture-inputs.json",
+      "bytes": 537,
+      "sha256": "d94470375abe468afcb92f6bb7cb468010aacd9bcb0b536107fcb44b9625f8ce"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/raster-metrics.json",
+      "bytes": 288,
+      "sha256": "bf88b1c47fa8d902a52748aff200d883ea4448a6f0d2dd5a5a4cfd90bf7f8ecb"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-tenth/reports.json",
+      "bytes": 37765,
+      "sha256": "c598e54ccae167fbca8b3a190dab4232a0a2bc309e60abc234a66b0bd8469f1d"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/native-third/reports.json",
+      "bytes": 88016,
+      "sha256": "884f1ca228d3f7d8b0c80ded327d2d9649ae3c2d875249e513c03236c4138156"
+    },
+    {
+      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/replay-host.py",
+      "bytes": 775,
+      "sha256": "573d1706a5eb52f19eaa6c717c774c68daa5576c364f8329fe25771ab42c01f5"
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "bytes": 31729,
+      "sha256": "28746d6d42e77e967a3046f58fd7b5563be69dd3deab146e0d8d1e78c68b5a25"
+    },
+    {
+      "path": "tools/native-durability/outdoor_ci_scope.py",
+      "bytes": 1462,
+      "sha256": "6422499b6b8edc9bb4271d1edf8f5b148e3bc06bb2cddf55e63cdd5dbdaeedd5"
+    },
+    {
+      "path": "tools/native-durability/platform_progress.py",
+      "bytes": 4819,
+      "sha256": "36c180e93cdd33b4e3e4bbffbbfd2ee1fd6e0e9525d143c0ea67a57ece025283"
+    },
+    {
+      "path": "tools/native-durability/test_outdoor_ci_scope.py",
+      "bytes": 1713,
+      "sha256": "0ee73b5eced367468c4db60288581d3f769217767589d267e9a0aa076f744f84"
+    },
+    {
+      "path": "tools/native-durability/test_outdoor_reliability_plan.py",
+      "bytes": 2357,
+      "sha256": "2b81eaa0183bed03579adecfcbe458774dea4c964e62e94ca6e79c72c01d1470"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "bytes": 27283,
+      "sha256": "c9ef497b3c843e3a0496810a4b950015b40a01266947d393f929ee71e3ae1dce"
+    }
+  ]
+}

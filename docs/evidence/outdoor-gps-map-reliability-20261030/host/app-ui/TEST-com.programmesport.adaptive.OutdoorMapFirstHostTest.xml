@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorMapFirstHostTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-30T12:12:41.160Z" hostname="49c8cabc60ae" time="6.773">
+  <properties/>
+  <testcase name="arrivalMountsTheFullMapAndOpensPlanningOnlyOnDemand" classname="com.programmesport.adaptive.OutdoorMapFirstHostTest" time="6.261"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -29,7 +29,9 @@ import org.junit.runner.RunWith
 class NativePlatformDurabilityTest {
     private val composeClock=androidx.compose.ui.test.junit4.createEmptyComposeRule()
     @get:Rule val mapLaunchClock=org.junit.rules.TestRule { base,description ->
-        if(description.methodName=="nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss")
+        if(description.methodName in setOf("nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss",
+            "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+            "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle"))
             composeClock.apply(base,description) else base
     }
     private lateinit var app: SportApplication
@@ -110,17 +112,19 @@ class NativePlatformDurabilityTest {
         val standard=org.maplibre.android.MapLibre.getModuleProvider()
         val held=CompletableDeferred<Unit>()
         val requested=java.util.concurrent.atomic.AtomicInteger()
+        val siblingRequested=java.util.concurrent.atomic.AtomicInteger()
         val png=android.graphics.Bitmap.createBitmap(256,256,android.graphics.Bitmap.Config.ARGB_8888).let {bitmap->
             try {bitmap.eraseColor(android.graphics.Color.RED);java.io.ByteArrayOutputStream().use {out->bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);out.toByteArray()}}
             finally {bitmap.recycle()}
         }
         org.maplibre.android.MapLibre.setModuleProvider(object:org.maplibre.android.ModuleProvider by standard {
-            override fun createHttpRequest():org.maplibre.android.http.HttpRequest=GuardedTileRequest(fetch={_,_,_->
+            override fun createHttpRequest():org.maplibre.android.http.HttpRequest=GuardedTileRequest(fetch={url,_,_->
+                if(url.startsWith("https://tile.openstreetmap.org/"))siblingRequested.incrementAndGet()
                 requested.incrementAndGet();held.await()
                 MapTileResponse(200,png,etag="SYNTHETIC",cacheControl="max-age=3600")
             })
         })
-        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val scenario=NativeMapScene(composeClock)
         val map=java.util.concurrent.atomic.AtomicReference<org.maplibre.android.maps.MapLibreMap>()
         var center by mutableStateOf(GeoPoint(45.0,6.0))
         var cameraRequest by mutableLongStateOf(0L)
@@ -133,7 +137,7 @@ class NativePlatformDurabilityTest {
         }
         fun await(condition:()->Boolean) {
             val end=android.os.SystemClock.elapsedRealtime()+120_000
-            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_RASTER_TIMEOUT"};Thread.sleep(100)}
+            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_RASTER_TIMEOUT"};composeClock.mainClock.advanceTimeByFrame();Thread.sleep(100)}
         }
         try {
             scenario.onActivity {activity->activity.setContent {MaterialTheme {
@@ -141,7 +145,9 @@ class NativePlatformDurabilityTest {
                     key("active-raster") {MapLibreRouteRenderer(center,14.0,listOf(MapLayer.IGN),online,null,emptyList(),false,
                         null,null,false,null,null,null,{_,_->},{},null,{},Modifier.fillMaxSize(),cameraRequest=cameraRequest)}
                     if(sibling)key("retiring-raster") {
-                        MapLibreRouteRenderer(center,14.0,listOf(MapLayer.IGN),true,null,emptyList(),false,
+                        // IGN can legitimately occupy all six held permits. Use the separate
+                        // OSM budget to witness an executing sibling request before disposing it.
+                        MapLibreRouteRenderer(center,14.0,listOf(MapLayer.OSM),true,null,emptyList(),false,
                             null,null,false,null,null,null,{_,_->},{},null,{},Modifier.size(96.dp))
                     }
                 }
@@ -150,9 +156,8 @@ class NativePlatformDurabilityTest {
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_FIRST_REQUEST)
             val created=NativeMapDiagnostics.created.get()
             val destroyed=NativeMapDiagnostics.destroyed.get()
-            val beforeSibling=requested.get()
             scenario.onActivity {sibling=true}
-            await {NativeMapDiagnostics.created.get()>created && GuardedMapResources.activeViews==2 && requested.get()>beforeSibling}
+            await {NativeMapDiagnostics.created.get()>created && GuardedMapResources.activeViews==2 && siblingRequested.get()>0}
             scenario.onActivity {sibling=false}
             await {NativeMapDiagnostics.destroyed.get()>destroyed && GuardedMapResources.activeViews==1}
             assertTrue("Active view retains its own consent",GuardedMapResources.online.get())
@@ -274,7 +279,7 @@ class NativePlatformDurabilityTest {
                 })
             }
         }
-        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val scenario=NativeMapScene(composeClock)
         val point=GeoPoint(45.0,6.0)
         val route=RunningRoute("native-position-fixture","SYNTHETIC",point,listOf(point,point.copy(lat=45.001)),100.0,null,null,
             mode=RunMode.TRAIL,computedAt=1,closed=false,waypoints=listOf(RouteWaypoint("synthetic-stop","SYNTHETIC stop",point)))
@@ -288,7 +293,7 @@ class NativePlatformDurabilityTest {
         }
         fun await(condition:()->Boolean) {
             val end=android.os.SystemClock.elapsedRealtime()+120_000
-            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_POSITION_TIMEOUT"};Thread.sleep(100)}
+            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_POSITION_TIMEOUT"};composeClock.mainClock.advanceTimeByFrame();Thread.sleep(100)}
         }
         var previousMarkerPrecision:String?=null
         fun at(p:GeoPoint):Boolean {

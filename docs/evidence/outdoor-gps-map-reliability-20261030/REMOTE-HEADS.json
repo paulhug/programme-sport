@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-10-30T16:08:48.608565+00:00",
+  "heads": {
+    "ccr-2063f853-zxv9rl": "ab208a6a96abd25227a1131aac3fb052b511f230",
+    "claude/ux-entrainement-20261026": "9e118f188d91b67e30a3d5c1f2bf785ef6e720ca",
+    "codex/chemin-c3-capacity-state-20261030": "07c387cc4d7198a58f066fb0f193274f45e10e76",
+    "codex/integration-experience-190-20261027": "21e629feeecd71e37036f60b94690ab37b106e4e",
+    "codex/outdoor-gps-map-reliability-20261030": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b"
+  }
+}

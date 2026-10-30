@@ -175,11 +175,24 @@ class OutdoorLocationController internal constructor(
                         provider = location.provider,
                     )
                     val old = mutableState.value.fix
-                    val accepted = OutdoorProgress.acceptedFix(old, incoming, nowNanos())
-                    acquisitionProbe.observation(accepted != null && accepted != old)
+                    val receivedAt = nowNanos()
+                    val accepted = OutdoorProgress.acceptedFix(old, incoming, receivedAt)
+                    val changed = accepted != null && accepted != old
+                    val reason = when {
+                        changed -> OutdoorFixSelectionReason.ACCEPTED
+                        !incoming.valid() -> OutdoorFixSelectionReason.INVALID
+                        incoming.ageMillis(receivedAt) == null -> OutdoorFixSelectionReason.FUTURE
+                        !incoming.fresh(receivedAt) -> OutdoorFixSelectionReason.STALE
+                        incoming == old -> OutdoorFixSelectionReason.DUPLICATE
+                        old != null && incoming.elapsedRealtimeNanos < old.elapsedRealtimeNanos -> OutdoorFixSelectionReason.OLDER
+                        old != null && incoming.elapsedRealtimeNanos == old.elapsedRealtimeNanos -> OutdoorFixSelectionReason.SAME_TIME_NOT_MORE_PRECISE
+                        else -> OutdoorFixSelectionReason.POORER_PRECISION
+                    }
+                    acquisitionProbe.observation(changed, reason, incoming.ageMillis(receivedAt))
                     if (accepted != null && accepted != old) {
                         mutableState.value = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, permission, accepted)
-                    } else if (old != null && !old.fresh(nowNanos())) {
+                        acquisitionProbe.published(receivedAt)
+                    } else if (old != null && !old.fresh(receivedAt)) {
                         mutableState.value = OutdoorLocationState(OutdoorLocationStatus.STALE, permission)
                     }
                 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.HealthCoverageTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-30T15:28:36.379Z" hostname="49c8cabc60ae" time="0.019">
+  <properties/>
+  <testcase name="requestDatesStaySeparateFromTheImportTimestampAndHcEnvelopeIsSupported" classname="com.programmesport.healtharchive.HealthCoverageTest" time="0.003"/>
+  <testcase name="producerCalendarAllocationIsBoundedWithoutDroppingChannelPresence" classname="com.programmesport.healtharchive.HealthCoverageTest" time="0.006"/>
+  <testcase name="errorsAndPendingImportsCannotBecomeACompleteRead" classname="com.programmesport.healtharchive.HealthCoverageTest" time="0.005"/>
+  <testcase name="anEnvelopeNeverInventsMeasurementsOnAllDaysAndChannelsRemainSeparate" classname="com.programmesport.healtharchive.HealthCoverageTest" time="0.003"/>
+  <testcase name="completedTasksProveTraversalButNeverProviderExhaustivity" classname="com.programmesport.healtharchive.HealthCoverageTest" time="0.001"/>
+  <testcase name="producerIdentityComesOnlyFromIndexedProvenanceAndUnknownIsNotAnUnbuiltIndex" classname="com.programmesport.healtharchive.HealthCoverageTest" time="0.0"/>
+  <testcase name="latestAttemptUsesChronologyAcrossTheOldestFirstPendingQueueAndConfirmedMilestones" classname="com.programmesport.healtharchive.HealthCoverageTest" time="0.001"/>
+  <testcase name="labelsDoNotGuessAnApplicationFromLookalikeIdsAndNumberedUnknownsKeepDistinctIdentities" classname="com.programmesport.healtharchive.HealthCoverageTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:56:22.213Z" hostname="49c8cabc60ae" time="4.008">
+  <properties/>
+  <testcase name="anUnavailableNotificationIdGivesARefusalWithoutReplacingTheRetainedTrace" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="2.638"/>
+  <testcase name="anOldNotificationCannotReplaceAnotherOpenRecordingOrPretendItWasOpened" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="0.509"/>
+  <testcase name="openingTheSameRealOutingTwiceShowsItsCommandsWithoutStartingAnyGps" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="0.854"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

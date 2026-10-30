@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorActivitySheetJourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:55:13.969Z" hostname="49c8cabc60ae" time="3.623">
+  <properties/>
+  <testcase name="anExternalTombstoneCannotBeCorrectedFromAStaleOpenReader" classname="com.programmesport.adaptive.OutdoorActivitySheetJourneyTest" time="2.348"/>
+  <testcase name="absentTraceIsExplicitAndRemovalRequiresTheExistingConfirmation" classname="com.programmesport.adaptive.OutdoorActivitySheetJourneyTest" time="0.357"/>
+  <testcase name="theSharedProgressReaderUsesTheHostsTraceActionWithoutASecondViewModelOrWrite" classname="com.programmesport.adaptive.OutdoorActivitySheetJourneyTest" time="0.249"/>
+  <testcase name="readingTheRealReceiptNeverOpensTheCorrectionFormOrWritesTheJournal" classname="com.programmesport.adaptive.OutdoorActivitySheetJourneyTest" time="0.341"/>
+  <testcase name="correctionReceivesTheLatestCanonicalRevisionInsteadOfTheOldScreenCopy" classname="com.programmesport.adaptive.OutdoorActivitySheetJourneyTest" time="0.315"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

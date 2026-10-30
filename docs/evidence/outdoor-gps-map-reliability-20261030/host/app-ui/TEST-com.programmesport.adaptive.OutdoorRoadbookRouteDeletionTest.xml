@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRoadbookRouteDeletionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:56:31.787Z" hostname="49c8cabc60ae" time="0.154">
+  <properties/>
+  <testcase name="aSavedRouteKeepsItsGeometryKeyAndDeletingItErasesItsRoadbook" classname="com.programmesport.adaptive.OutdoorRoadbookRouteDeletionTest" time="0.151"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

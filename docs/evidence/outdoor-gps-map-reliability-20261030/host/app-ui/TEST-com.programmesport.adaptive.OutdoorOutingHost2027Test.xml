@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorOutingHost2027Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:56:11.327Z" hostname="49c8cabc60ae" time="0.666">
+  <properties/>
+  <testcase name="routeOutingAndStopKeepOneCameraAndStopLocationExplicitly" classname="com.programmesport.adaptive.OutdoorOutingHost2027Test" time="0.664"/>
+  <system-out><![CDATA[CONVERGENCE_ROBOLECTRIC planner_open_ms=50
+CONVERGENCE_ROBOLECTRIC outing_route_back_stop_ms=221
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MeasuredTraceGeometryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:53:12.880Z" hostname="49c8cabc60ae" time="0.062">
+  <properties/>
+  <testcase name="isolatedPositionsHaveAnchorsButNoInventedLineOrLength" classname="com.programmesport.MeasuredTraceGeometryTest" time="0.029"/>
+  <testcase name="drawingAndReadingDoNotChangeTheSampleTimesOrConflateAvailabilityAndAnEmptyTrace" classname="com.programmesport.MeasuredTraceGeometryTest" time="0.002"/>
+  <testcase name="pausesAndGapsProduceTheSameCutsForCanvasGeoJsonAndRecordedGpx" classname="com.programmesport.MeasuredTraceGeometryTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

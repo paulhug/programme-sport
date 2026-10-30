@@ -1,0 +1,5542 @@
+{
+  "scope": "Broad run on 21ad111c; affected boundary suites replayed after final production changes (175632e5 tree). Identical cases counted once, latest result retained.",
+  "summary": {
+    "domain-model": {
+      "PASS": 114,
+      "FAIL": 0,
+      "SKIP": 0
+    },
+    "engine-core": {
+      "PASS": 56,
+      "FAIL": 0,
+      "SKIP": 0
+    },
+    "connectors": {
+      "PASS": 197,
+      "FAIL": 1,
+      "SKIP": 0
+    },
+    "app-ui": {
+      "PASS": 319,
+      "FAIL": 0,
+      "SKIP": 0
+    }
+  },
+  "cases": [
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "complementaryTreadmillObservationsStayOneEventWithBothValues",
+      "seconds": "0.02",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "indexedTemporalSweepHandlesMultiYearActivitiesWithoutAllPairs",
+      "seconds": "0.099",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "totalsCountEventOnceAndMissingNeverBecomesZero",
+      "seconds": "0.018",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "lateArrivalRebuildsSameEventAndTenReimportsDontMultiplyIt",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "identicalSameWriterRecordsWithDifferentIdsStayAmbiguous",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "machineWinsTreadmillDistanceWhileWatchWinsHeartRate",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "incompleteProvenanceIsCandidateNotAutomaticMerge",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "multisportSegmentsHaveAParentButNotOneCollapsedSegment",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "consecutiveRunsNeverMergeBecauseTheyLookSimilar",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "conflictAndUnknownUnitsNeverProduceInventedCanonicalValues",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "transportCopyNeedsProducerIdentityNotSimilarValues",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "historicalThreeSourceExampleIsOneEventDespiteDifferentValuesAndTimes",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "largeDistanceConflictStaysAuditableWithinVeryStrongTemporalEvidence",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "bridgeDoesNotTransitivelyMergeDistinctEvents",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventIdentityTest",
+      "name": "commonIdWithInconsistentIntervalIsNotTrustedBlindly",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "numericStreamHasExactlyTheEvidenceStreamValuesAndProvenance",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "identityUnitNormalizationPreservesTheDeclaredDecimalScale",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "discoveryCatalogMatchesHistoricalEvidenceSampling",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "acceptedIdentityKeepsEveryEvidenceGateForAliasesSignsAndSummaries",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "reusableNormalizerCannotReuseAnEarlierNumberAfterInvalidInput",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "commonHeartSamplesMatchTheGenericWalkerIncludingMalformedAndNestedForms",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "oneInstantConstructionKeepsTheJdkClockAtEverySupportedFractionAndEpoch",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "deferredDayWitnessesPreserveOrderTiesNanosecondsAndExactSums",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
+      "name": "stableSourceIdentifierMatchesHistoricalSha256Formatting",
+      "seconds": "0.018",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "structuredAnalysisReportsItsLimitAndNoCausality",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "sleepStagesAreExactAcrossDstWithGapsUnknownRatherThanFilled",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "observedSportWinsOverSleepAndEndBoundaryIsExclusive",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "streamedPointDatesKeepIsoSemanticsAcrossMinuteCacheAndUnusualForms",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "twoMovementFamiliesCreateOnlyProbableDailyActivityAndKeepRawUntouched",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "addingAnExerciseRevisesContextWithoutMutatingSources",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "largeFineSeriesIsPreservedAndAnalyticalQueryIsBounded",
+      "seconds": "0.142",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "knownButIncompatibleUnitsAreNotUsedAsPhysiologicalEvidence",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "dailyTotalDoesNotExplainBriefHeartRateRise",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "overlappingAndUnknownStagesNeverProduceInventedTotals",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "heartRateAloneNeverClaimsEffortOrRest",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "evidenceCrossingTheFiveMinuteBoundaryIsNotAssignedToAShorterEpisode",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "fineSeriesKeepNanosecondsMissingAndUnknownDoNotBecomeZero",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "fullProviderIntervalMustFitEpisodeNoProration",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "poolAndOpenWaterAreKnownSwimmingWithoutInferringTechniqueFromDistance",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "ambiguousSportsRemainUnknownRatherThanDuplicatingOrGuessing",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
+      "name": "embeddedSourceAndExternalProviderAreSeparateSeries",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "aggregationCanSkipTextWithoutChangingExactEvidenceOrItsInterpretation",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "presentationIsNonMutatingAndUnknownFieldsSurviveTheTechnicalEnvelope",
+      "seconds": "0.023",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "minutesNeverBecomeSecondsAndMillilitersNeverBecomeLiters",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "nullMalformedAndExcessiveValuesAreNeverZeroOrGuessed",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "localTimeKeepsFractionsAndDistinguishesDstRepeatedHour",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "isoDurationPreservesEveryFractionAndExactSource",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "medicalValuesStayInTheirSuppliedUnitWithoutAnalyteAssumptions",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "sampleEvidenceKeepsItsOwnInstantRatherThanTheRecordStart",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "everyRecognizedLinearUnitRoundTripsWithoutFloatingPoint",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
+      "name": "displayHasIndependentSemanticChecks",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "actualProjectionTransportCopyKeepsOneEventAndTwoOriginalRecords",
+      "seconds": "0.031",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "heartRateAloneIsUnknownButCoincidentStepsAndCardioChangeSupportCautiousMovement",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "machineDistanceEnrichesWatchActivityWithoutCreatingAnotherSession",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "richEvidenceQueryDoesNotTreatPartialNightOrUnknownPaceAsComparable",
+      "seconds": "0.012",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "sameNightFromTwoChannelsNeverDoublesSleepAndAssociatedPhysiologySurvives",
+      "seconds": "0.008",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "personalActivityClassIsExplicitInComparabilityAndConflictStopsComparison",
+      "seconds": "0.008",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "comparisonMethodSurvivesReimportButSeparatesKnownDeviceAndMapperChanges",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "declaredMethodsSeparateSeriesEvenWhenHcProvidesNoDeviceId",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "adjacentIntervalsAndConflictingSportDoNotCollapse",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "lateComplementAndReconstructionAreDeterministicFromRawSources",
+      "seconds": "0.021",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "completeNightsFromDifferentDeclaredSensorsUseSeparateReferences",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "nestedSessionWithoutSourceDatesCannotBecomeAComparableEffort",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "aSensorChangeCannotManufactureAHeartRateTrendButRepeatedSameMethodCan",
+      "seconds": "0.033",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.EventReconstructionTest",
+      "name": "equipmentIsNotAutomaticallyATreadmillAndImpossibleValuesAreNotCanonical",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportIdentityTest",
+      "name": "legacyCopyAndDamagedTypedSamsungRequestRemainDistinct",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportIdentityTest",
+      "name": "contradictoryDeclaredSourceOrMixedTasksStaysUnknown",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportIdentityTest",
+      "name": "healthConnectEnvelopeAndTasksCannotBeTakenBySamsung",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportIdentityTest",
+      "name": "familiesAloneDoesNotIdentifyAnImport",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.HumanDurationTest",
+      "name": "humanExamplesAndSportContext",
+      "seconds": "0.019",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.HumanDurationTest",
+      "name": "exactLocaleAbsenceAndLargeDurations",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.HumanDurationTest",
+      "name": "invalidDoesNotBecomeRealZero",
+      "seconds": "0.009",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+      "name": "associatedSleepRequiresBothTheParentAndChildFamilies",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+      "name": "legacyEnvelopeCannotBecomeHealthConnectBecauseItsRecordKeptThatProvider",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+      "name": "healthConnectUsesOnlyTheTaskFamilyNotEveryFamilyOfTheRequest",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+      "name": "partialConfirmedRecordsHaveAnIdentityButNoCoverageIsCreatedByThatIdentity",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+      "name": "changesUseTheirCanonicalRecordFamilyWithoutRenamingTheMeasure",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+      "name": "pendingRunMissingTaskDuplicateTaskAndMismatchedRecordStayUnknown",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "activeIntentAndUnassignedCardioAllowTentativeEffortWithoutInventingExercise",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "editedPrescriptionRemainsPlannedAndRestUsesTheVersionAtValidation",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "isolatedPoorPerformanceLowHrvHighHeartRateAndLongRestRemainObservations",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "longerRestIsAnObservedClickIntervalNotFatigue",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "absentClickAllowsEffortHypothesisButNeverInventsRepetitions",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "trailAndTreadmillCannotManufactureComparableTrend",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "lowConfidenceDoesNotSilenceAnObservation",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "contraryObservedSportDoesNotBecomePlannedRun",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "convergentSingleEventAllowsExplicitlyTentativeHypothesis",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "recurrentPerformanceDeclineAndRpeCanSupportHypothesisWithoutParalysis",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "lateObservationRebuildsTimelineWithoutChangingPlanOrRecord",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "reproducibleImprovementProducesTrendWithoutClaimingPermanentLevel",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "repeatedLowerHeartRateAtComparablePaceProducesTrend",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "annotationPreventsInventedPhysiologicalCause",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthReasoningTest",
+      "name": "tenDuplicateImportsDontBecomeTenIndependentObservations",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCoverageTest",
+      "name": "requestDatesStaySeparateFromTheImportTimestampAndHcEnvelopeIsSupported",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCoverageTest",
+      "name": "producerCalendarAllocationIsBoundedWithoutDroppingChannelPresence",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCoverageTest",
+      "name": "errorsAndPendingImportsCannotBecomeACompleteRead",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCoverageTest",
+      "name": "anEnvelopeNeverInventsMeasurementsOnAllDaysAndChannelsRemainSeparate",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCoverageTest",
+      "name": "completedTasksProveTraversalButNeverProviderExhaustivity",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCoverageTest",
+      "name": "producerIdentityComesOnlyFromIndexedProvenanceAndUnknownIsNotAnUnbuiltIndex",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCoverageTest",
+      "name": "latestAttemptUsesChronologyAcrossTheOldestFirstPendingQueueAndConfirmedMilestones",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCoverageTest",
+      "name": "labelsDoNotGuessAnApplicationFromLookalikeIdsAndNumberedUnknownsKeepDistinctIdentities",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "competingPersonalPreferencesAfterLateMergeRequireNewChoice",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "pointExclusionSurvivesMetadataRevisionButNotAChangedValueAndCanBeRestored",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "activityTypeIsPersonalReversibleAndDoesNotRewriteProvider",
+      "seconds": "0.011",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "simultaneousActivityChoicesRequireResolutionWithoutAProviderPriority",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "spo2CompatibilityDoesNotAllowHostileIdentifiersOrWeakenCorrectionScopes",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "missingPreferredSourceIsVisibleAndReturningSourceRestoresSameChoice",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "sameEventDoesNotBridgeAnExplicitlyDistinctThirdSourceOrAdjacentSession",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "hostileCommandAndDuplicateHistoryAreRejected",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "originalSpo2ExclusionAndRestoreSurviveSerializationWithoutRewritingTheSource",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "distinctOverrideSplitsAutomaticMergeAndResetRestoresIt",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "personalMetricSurvivesNewRevisionTenReplaysAndRawIsUntouched",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "allExcludedOrphanPointsRemainAuditableAndNeverBecomeZero",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "removingMetricFromRevisedSourceNeverDropsThePersonalDecisionSilently",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "outAndBackOverlappingLegsCannotInventOutboundOrReturnProgress",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "positionMetadataRejectsInvalidAccuracyAndRedactsCoordinates",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "loopStartAndCrossingWithDistinctRoutePositionsAreAmbiguous",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "uniquePositionMidwayOnGeneratedLoopKeepsTheActualTerminalArrival",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "waypointPassedInTheSameComponentAdvancesInRequestedOrder",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "staleOrFutureMonotonicFixIsNotDisplayedAsLive",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "deniedPermissionCannotExposeAPreviousLivePoint",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "singletonComponentsNeverCreateAnEdgeToAnotherComponent",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "offRouteDistanceIsAvailableWithoutFalseAlongRouteDirection",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "accuracyMissingOrAboveCeilingWithholdsProgressEvenWithFinePermission",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "geocodedWaypointAwayFromNetworkCannotBecomeStraightDistanceToNextStep",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "disconnectedTrekNeverProjectsOnAnInventedJoiningEdge",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "approximateGrantKeepsUncertainDistanceButNeverPreciseProgress",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "evenASmallMissingJoinWithholdsContinuationAndNextStop",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "malformedSegmentsDoNotFallbackToFlattenedFakeRoute",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "explicitReturnToOriginIsMatchedToTheFinalOccurrence",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "lateInvalidOrEqualCallbacksDoNotRewindFreshPosition",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "projectionUsesActualGeometryAndReportedAccuracyInsteadOfServiceDistance",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "adjacentEdgesAtAnOrdinaryCornerAreOneLocalPosition",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "repeatedOrderedStopUsesALaterOccurrenceInsteadOfSkippingARequiredReturn",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "aStopJustBehindTheCurrentComponentDoesNotCreateANegativeSegmentRange",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.OutdoorProgressTest",
+      "name": "projectionAcrossDatelineUsesTheShortActualArc",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceGeometryTest",
+      "name": "isolatedPositionsHaveAnchorsButNoInventedLineOrLength",
+      "seconds": "0.029",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceGeometryTest",
+      "name": "drawingAndReadingDoNotChangeTheSampleTimesOrConflateAvailabilityAndAnEmptyTrace",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceGeometryTest",
+      "name": "pausesAndGapsProduceTheSameCutsForCanvasGeoJsonAndRecordedGpx",
+      "seconds": "0.029",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "emptyAndSinglePointAreNotDrawableAndHaveNoInventedLength",
+      "seconds": "0.011",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "invalidSamplesAndAManualInterruptionDoNotBridgeTheHole",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "epochTimesDoNotMoveWhenTheZoneChanges",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "removedJournalKeepsTheTraceAndAMissingArchiveDoesNotInventAnActivity",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "aCorruptJournalIsUnreadableAndLeftUntouched",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "mapLibreAndFallbackReceiveTheSameBreaks",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "restoringATraceReopensTheSameGeometryAndDoesNotCreateASecondOuting",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "aGpsGapDoesNotBecomeALineAndRejectedPointsStayOut",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.MeasuredTraceTest",
+      "name": "pauseGapAndInterruptionStayOpenAndMatchTheRecordedGpxCuts",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "sourcedElevationsKeepHolesAndRejectAShortArray",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "IgnPoiArrayNamesAndCitiesAreNotSilentlyDiscarded",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "allModesAskForFootRoutingAndRoadConstraintsAreExplicit",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "aWaterCategoryIsKeptAndNotInventedFromTheName",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "nonPedestrianAndWrongDistanceResponsesCannotBePresentedAsValidLoops",
+      "seconds": "0.019",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "outboundOnlyGeometryCannotBecomeALoopByChangingTheLabel",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "plannedRoutesSurviveBackupWithoutBecomingCompletedActivities",
+      "seconds": "0.042",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "unknownAltitudeStaysUnknownAndAscentIgnoresTinyOscillations",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "gpxContainsTheMeasuredGeometryAndEscapesUserText",
+      "seconds": "0.008",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "restrictedAccessIsRejectedEvenWhenTheServiceSaysPedestrian",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "minutesNeedAnExplicitPaceAndDoNotInventOne",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.RouteMathTest",
+      "name": "realPublicRouteIsClosedAndUsesTheRunnersPaceInsteadOfPedestrianDuration",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "frozenContentIdentityDoesNotHideAMiddleByteChange",
+      "seconds": "0.03",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "symlinkHostileArchiveAndWideHashStayHonest",
+      "seconds": "0.133",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "restoredMtimeDoesNotReuseAStaleHash",
+      "seconds": "0.009",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "courmayeurAndAorakiReopenFromDiskAndDoNotFillTheGap",
+      "seconds": "0.253",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "tileIdsMatchThePublishedVectors",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "coarseClockOverwriteDoesNotStayReady",
+      "seconds": "0.091",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "processDeathKeepsTheLastValidatedPair",
+      "seconds": "0.405",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "offlineStyleHasNoRemoteTileUrlAndKeepsAGapInTheTrace",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "aShortRoadRoundTripsAtTwoZoomsWithoutAStraightJoin",
+      "seconds": "0.206",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.regional.RegionalMapTest",
+      "name": "partialCorruptAndInterruptedReplacementDoNotBecomeReady",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAuditRegressionTest",
+      "name": "manualRevocationDuringSnapshotPurgesUnconfirmedData",
+      "seconds": "0.02",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAuditRegressionTest",
+      "name": "manualRevocationDuringIncrementalPagePurgesUnconfirmedData",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteReliefDurationRecipeTest",
+      "name": "publicQueyrasFixtureDisclosesRoadsAndUnknownTechnicalDifficulty",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteReliefDurationRecipeTest",
+      "name": "sourcedElevationsUseTheOpenIgnResourceAndKeepHoles",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteReliefDurationRecipeTest",
+      "name": "elevationEnrichmentUpdatesWalkingDurationInsteadOfKeepingTheFlatEstimate",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OfflineMapServiceTest",
+      "name": "cancellationAfterOnePageAndRetryRestartPaginationWithoutACompletePartialManifest",
+      "seconds": "0.025",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OfflineMapServiceTest",
+      "name": "expiredEstimateAndMissingFinalPageCannotPublishCoverage",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OfflineMapServiceTest",
+      "name": "sectionDownloadRetainsClippedFragmentsAcrossSectionsAndRefusesChangedLastSection",
+      "seconds": "0.015",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OfflineMapServiceTest",
+      "name": "repeatedPageAndChangingSourceNeverReportCompleteCoverage",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OfflineMapServiceTest",
+      "name": "preflightAndDownloadUseWfsPaginationAndPublishOnlyCompleteManifest",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "tileHostAndRedirectCannotBroadenNetworkAccess",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "aCacheWriteFailureDoesNotDiscardAValidComputedRoute",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "replacingAFullCacheEntryKeepsItsNeighboursWhenTheBytesStillFit",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "notModifiedRequiresAnExistingCacheAndIsNotATimeout",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "tileDeadlineCoversHeadersAndSlowBody",
+      "seconds": "0.204",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "cacheEntryCountIsBoundedEvenForTinyResponses",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "unknownLengthOversizeTileIsRejectedAndClosed",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "cancellationReturnsBeforeAnUncooperativeTileSocket",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "nativeResponseKeepsConditionalValidatorsAndServerCachePolicy",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "replacingAnEntryThatExceedsTheByteBudgetEvictsTheOldestNeighbour",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "repeatedNavigationCannotGrowTheCachePastEitherLimit",
+      "seconds": "0.017",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "rateLimitIsNotTurnedIntoAnImageOrATransportFailure",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapResourceAuditTest",
+      "name": "anAbandonedTemporaryFileDoesNotEvictANeighbour",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "hostileAlternativeStopsAllLaterLegSearches",
+      "seconds": "0.152",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "interruptedPrimaryProbeNeverRestartsAsAnAlternative",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "threeAdditionalRequestsAreSharedAcrossLegs",
+      "seconds": "0.106",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "stillForbiddenAlternativesKeepBothBanLengthsInFailure",
+      "seconds": "0.17",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "consentRemainsRequiredBeforeAnyPrimaryOrAlternative",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "sharedTwentySecondDeadlineCannotRestartForAnotherLeg",
+      "seconds": "0.065",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "loopStopsAfterHostileAlternativeAndRetainsTheFootBan",
+      "seconds": "0.009",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "cancellationDuringAlternativePublishesNothing",
+      "seconds": "0.028",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "acceptedAlternativeIsSelectableAndPublishedWithItsEntireGeometry",
+      "seconds": "0.05",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteAlternativeIntegrationTest",
+      "name": "bridgeRefusalCanOnlyBeReplacedByACompletelyValidatedLoop",
+      "seconds": "0.049",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteVariantTransportTest",
+      "name": "refusalStopsImmediatelyAndRetainsAnAlreadyReceivedGeometry",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteVariantTransportTest",
+      "name": "aClosedLoopUsesTheExistingHikingProfileWhenIgnItineraryIsAbsent",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteVariantTransportTest",
+      "name": "cancellationDoesNotSendTheNextProbeOrPublishAnInventedRoute",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteVariantTransportTest",
+      "name": "aTrailLoopDoesNotPublishACarriagewayAndOtherLoopsStillDo",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteVariantTransportTest",
+      "name": "existingServicePublishesBothReceivedVariantsWithoutInventingRelief",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteVariantTransportTest",
+      "name": "twoIdenticalRepliesKeepOneRealGeometryAndNeverAThirdProbe",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteVariantTransportTest",
+      "name": "manyLegsUseOnlyOneProbeAndAnInvalidPlanSendsNothing",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.SavedRouteLoadingTest",
+      "name": "unavailableCanonicalIdNeverLeavesAnotherRouteDisplayed",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.SavedRouteLoadingTest",
+      "name": "aLateUncooperativeReadCannotReplaceANewerSelectionOrPopulateItsForm",
+      "seconds": "0.035",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LiveServiceProofTest",
+      "name": "recordedParisLoopIsClosedAndInsideTenPercentOfFiveKilometres",
+      "seconds": "0.103",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LiveServiceProofTest",
+      "name": "osmPolicyImageIsNotAcceptedAsAMapTile",
+      "seconds": "0.013",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LiveServiceProofTest",
+      "name": "aFranceWalkUsesTheHikingProfileOnceWhenIgnItineraryIsAbsent",
+      "seconds": "0.047",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LiveServiceProofTest",
+      "name": "recordedParisBikeLegParsesWithoutABicycleBan",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "missingAndAberrantAreNotZeroOrSilentlyClamped",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "runningQuestionStartsWithRelevantFamiliesOnly",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "normalizationDoesNotConfuseSpeedAndPace",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "outOfWindowResultsCannotLeakToContext",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "correlationIsNeverCausality",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "noDataIsExplicit",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "unauthorizedSecondShelfIsDenied",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "constantAndSmallSamplesAreInsufficient",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "summaryIsBoundedAndReferencesRevisions",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "name": "unitConversionsAreDimensionSpecific",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.NearbyVenuesTest",
+      "name": "PartialFailureKeepsFirstFacilitiesAndRetryCompletesTheSearch",
+      "seconds": "0.009",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.NearbyVenuesTest",
+      "name": "DiscoveryNeedsNoVenueNameAndBoundsDeduplicatesAndSortsResults",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.NearbyVenuesTest",
+      "name": "InvalidOriginNeverReachesTheNetwork",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.TcxActivityImportTest",
+      "name": "declaredSportIsNeverSilentlyTruncated",
+      "seconds": "0.021",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.TcxActivityImportTest",
+      "name": "extensionElementsCannotInjectActivityOrLapTotals",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.TcxActivityImportTest",
+      "name": "invalidReceptionTimestampCannotOverflowFutureDateGuard",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.TcxActivityImportTest",
+      "name": "lap totals are used once and trackpoint distances are not added",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.TcxActivityImportTest",
+      "name": "external entities and future timestamps are rejected",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.TcxActivityImportTest",
+      "name": "duplicateLapMetricsCannotMakeAnIncompleteTotalAppearComplete",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.TcxActivityImportTest",
+      "name": "missing lap metrics remain unknown rather than reporting a partial total",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAggregateTest",
+      "name": "daylightSavingUsesActualDayBoundariesAndDailyIdsRemainStableOnReread",
+      "seconds": "0.094",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAggregateTest",
+      "name": "separateMetricRequestsKeepOriginsAndUnknownsSeparate",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.PreferredHealthAggregateTest",
+      "name": "disappearingSamsungOrOneFailedGapRejectsTheEntireTotal",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.PreferredHealthAggregateTest",
+      "name": "recordedZeroFromSamsungDoesNotFallBackToACompetingTotal",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.PreferredHealthAggregateTest",
+      "name": "overlapsAreMergedAndOtherSourcesOnlyFillExactGaps",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.PreferredHealthAggregateTest",
+      "name": "elapsedDayCanBe23Or25HoursWithoutDuplicatingMidnightAndUnknownGapsAddNoSource",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.PreferredHealthAggregateTest",
+      "name": "absenceOfSamsungKeepsOtherOriginsAndNoDataRemainsUnknown",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.PreferredHealthAggregateTest",
+      "name": "excessiveFragmentationAndInvalidValuesCannotProduceATotal",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.PreferredHealthAggregateTest",
+      "name": "aRecordStartingBeforeLookbackCannotBeMistakenForAMissingSamsungRangeEvenAtZero",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerG49Test",
+      "name": "theExistingControllerReadsOnlyTheCurrentlySelectedRouteWithoutAnyNetwork",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LongRouteProofTest",
+      "name": "aHundredKilometreRideIsRefusedWhenAnyBicycleTagForbidsIt",
+      "seconds": "0.11",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LongRouteProofTest",
+      "name": "lilleRunLoopsStayClosedInsideTenPercent",
+      "seconds": "0.067",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LongRouteProofTest",
+      "name": "queyrasReliefIsTheIgnSampleNotTheRoutingProfile",
+      "seconds": "0.06",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LongRouteProofTest",
+      "name": "queyrasWalkAndBikeAreDifferentGeometries",
+      "seconds": "0.016",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LongRouteProofTest",
+      "name": "aFootBanNamesTheMetresAndPublishesNothing",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LongRouteProofTest",
+      "name": "theSameLilleLoopIsARunAndNotATrail",
+      "seconds": "0.01",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.LongRouteProofTest",
+      "name": "twoBikeStagesJoinWithoutAMadeUpLinkAndAMovedStopDoesNotRefetchTheFirst",
+      "seconds": "0.143",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthImporterTest",
+      "name": "revocationDuringReadAndOutOfScopeResponsesNeverProduceAPreview",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthImporterTest",
+      "name": "noReadOccursOnRefreshAndDeniedPermissionBlocksRead",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthImporterTest",
+      "name": "successfulConfirmationConsumesPreviewAndDisconnectKeepsTheJournal",
+      "seconds": "0.018",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthImporterTest",
+      "name": "paginationAcceptsEmptyTerminatorAndRejectsCyclesAndOversizedReads",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthImporterTest",
+      "name": "absentRecordsDoNotCreateZeroAndProviderErrorsAreSanitized",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthImporterTest",
+      "name": "previewNeverWritesAndRevocationBeforeCommitPreventsAllWrites",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthImporterTest",
+      "name": "concurrentReadsAreIgnoredAndCancellationReleasesTheGate",
+      "seconds": "0.009",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "vo2MaxAndMeasurementMethodArePreserved",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "offsetsAreNotInvented",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "speedPowerAndCadenceAreSeries",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "swimmingLapsUseActualSdkConstantsKeepMissingLengthAndNeverBecomeSkillValidation",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "sleepStagesSurviveDaylightSavingChange",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "unitsAndNanosecondsAndProvenanceSurvive",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "rawToStringIsRedacted",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "emptyProviderIdCannotBeImported",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "routeRequiresSeparateExplicitChoice",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "allHeartRateSamplesSurvive",
+      "seconds": "0.029",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "name": "nutritionMissingValuesStayNullAndMicronutrientsSurvive",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "runWalkAndBikeReturnAClosedLoopInFranceAndAbroad",
+      "seconds": "0.024",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "bike404IsUnavailableInFranceAndAbroadRatherThanOutOfCoverage",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "distanceOutsideTenPercentIsNotPublished",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "networkLossStaysAnIoException",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "consentAbsentSendsNothing",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "anOpenLineIsNotClosedWithAStraightSegment",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "threeDistinctClosedLoopsStayInsideTenPercent",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "abroadFoot404IsHorsCouvertureForRunAndWalk",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "france404OnIgnAndHikingIsServiceIndisponible",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "http400IsPasDeCheminProcheAndDoesNotTryTheHikingFallback",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteLoopFailureTest",
+      "name": "pedestrianOutageStaysMapServiceUnavailable",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RoutePublicTrekTest",
+      "name": "theWholeRequestedQueyrasTrekIsValidatedInOrderAndSourceGeometryIsPreserved",
+      "seconds": "0.051",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "temporaryServiceRefusalKeepsTheFirstMeasuredLoop",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "anInFlightPublicationCannotRestoreGeometryAfterInvalidation",
+      "seconds": "1.008",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute",
+      "seconds": "0.021",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges",
+      "seconds": "0.248",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations",
+      "seconds": "0.095",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "aLateCancelledResponseCannotReplaceASavedRoute",
+      "seconds": "0.007",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "partialResultsStaySelectableWhileTheNextLoopIsPending",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "aWalkTrailItinerarySendsTheSupportedImportanceConstraint",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "timeoutHasAnActionableMessageAndNeverInventsARoute",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry",
+      "seconds": "0.008",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "retryUsesTheExactOriginalRequestAfterANetworkError",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteControllerTest",
+      "name": "fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.NetworkSecurityTest",
+      "name": "redirectsAndInvalidUtf8AreNotAcceptedOrCached",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.NetworkSecurityTest",
+      "name": "unexpectedHostsPortsCredentialsAndSchemesAreRejectedBeforeAnyConnection",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.NetworkSecurityTest",
+      "name": "cachedContentCannotBypassTheNetworkSizeLimit",
+      "seconds": "0.013",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "status408IsRetriedOnceAndARateLimitOnTheSecondCallStopsThere",
+      "seconds": "0.217",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "persistentOutageNamesThePedestrianServiceAndHidesTheRequest",
+      "seconds": "0.206",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "totalRequestDeadlineReportsATimeoutAndLeavesNoPartialCache",
+      "seconds": "0.107",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "rateLimitStillStopsTheWholeSearchInsteadOfTryingFiveTimes",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "watchdogResponseSkipsOnlyThisCandidateAndIsNeverCached",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "theSecondAttemptUsesTheSameDeadlineAndDoesNotOpenAThirdCall",
+      "seconds": "0.285",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "invalidWaypointDoesNotBecomeAServiceOutage",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "fragmentedErrorBodyStillIdentifiesTheWatchdog",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "oneItineraryOutageDoesNotRequestTheOtherOrientations",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "offlineExtractNeverUsesOrWritesAnUnencryptedResponseCache",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "cancelReleasesTheGateWithoutWaitingForTheOldSocketAndNeverCachesItsResponse",
+      "seconds": "1.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapHttpTest",
+      "name": "transientPedestrianOutageIsRetriedOnceAndTheFailureIsNotCached",
+      "seconds": "0.202",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OsmTopologyEvidenceTest",
+      "name": "accessDoesNotCertifyActivityDifficultyOrExposureAndConditionalIsUnresolved",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OsmTopologyEvidenceTest",
+      "name": "topologyNeedsSharedNodeIdentityAndCoordinatesAndRespectsExplicitDirection",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OsmTopologyEvidenceTest",
+      "name": "publicWitnessUsesExactArchivedWaysAndKeepsSafetyUnknown",
+      "seconds": "0.202",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapTileReceiptTest",
+      "name": "policyImageKeepsTheActualHttpReceiptButCannotBecomeATile",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.MapTileReceiptTest",
+      "name": "rejectedResponsesKeepTheirCodeWithoutReadingAnErrorPage",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "mixedUpsertAndDeletionOfSameKeyMustBeSplit",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "backfillCannotResurrectTombstone",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "repeatedCursorRejected",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "unmodifiedReplayIsIdempotent",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "similarSessionsNeverAutomaticallyMerge",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "boundedSliceYieldsAndResumes",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "interruptionResumesAtLastCommittedPage",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "diskFailureDoesNotAdvanceCursor",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "revocationDoesNotPersistResponse",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "sourceChangeMustBeStrictlyNewerThanSourceTombstone",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "timestampCollisionIsAConflictNotLastWriterWins",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "oldHistoryIsPartitionedWithoutTruncation",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "staleRevisionCannotReplaceRawHead",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "missingHistoryPermissionIsNotAnEmptyResult",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "namespacePreventsProviderCollisions",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "noPermissionDoesNotRead",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "transportOrderWithoutSourceTimeCannotResurrectDeletedRecord",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "name": "unknownMetricsAreKeptInRawRecord",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteOrderedServiceTest",
+      "name": "sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation",
+      "seconds": "0.014",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteOrderedServiceTest",
+      "name": "aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin",
+      "seconds": "0.008",
+      "status": "FAIL",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteOrderedServiceTest",
+      "name": "editedLastStopReusesTheUnchangedFirstLeg",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteOrderedServiceTest",
+      "name": "failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall",
+      "seconds": "0.009",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteOrderedServiceTest",
+      "name": "autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteOrderedServiceTest",
+      "name": "controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteImportOwnershipTest",
+      "name": "cancellationDiscardsFileAndDoesNotPublishCompletion",
+      "seconds": "0.066",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteImportOwnershipTest",
+      "name": "callbackInvalidationCannotBeOverwrittenByItsOwnResult",
+      "seconds": "0.013",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.RouteImportOwnershipTest",
+      "name": "newerFileWinsEvenWhenTheOldReaderIgnoresCancellation",
+      "seconds": "0.067",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OpenDataPolicyTest",
+      "name": "anOverpassFailureIsStoredAsAFailureAndNotAsAnEmptyPlaceList",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OpenDataPolicyTest",
+      "name": "reliefAndPlacesHostsAreNamedAndOsmTilesStayOnTheirOwnChannel",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.OpenDataPolicyTest",
+      "name": "worldReliefAsksIgnOnlyInsideFranceAndKeepsAHoleWhenTilesAreAbsent",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "permissionRemovedDuringReadCannotCommitTheResponse",
+      "seconds": "0.023",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "consentChangeDuringReadCannotRestoreOldSettingsOrSaveResponse",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "offOrStaleWorkNeverReads",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "failureResumesWithoutDroppingPendingOrMovingCursorAlone",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "backgroundNeedsBothSeparateConsentsAndEveryChosenCategory",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "rapidLifecycleTriggersAreThrottledButExplicitRetryWorks",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "parkedUnselectedCategoryCannotBlockTheNextVisibleReviewForever",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "foregroundFallbackStagesOnceAndKeepsAnExistingReviewUntouched",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "busyManualImportCannotBeOverlappedByAutomaticRead",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthAutoReaderTest",
+      "name": "returningToPendingReviewDoesNotInventANewProviderAttempt",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "expiredTokenRereadsWithoutInferringDeletionsAndRetainsWarningAcrossRestart",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "wideningWindowDrainsOldCursorBeforeReadingAdditionalHistory",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "reopenedImporterRestoresPreviewWithoutReadingProviderAgainAndCanAcknowledgeSkippedItems",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "malformedContinuationCannotAdvanceCursorOrAcceptItsPage",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "oldKnownCorrectionsAreKeptAndRevocationDropsOnlyUnconfirmedScope",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "recordArrivingAfterInitialSnapshotEndIsStagedBeforeAdvancingTheCursor",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "orderedDeletionReplacesPendingUpsertAndUnknownSourceDoesNotCreateFact",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "interruptedPageResumesFromDurableCursorWithUnconfirmedValues",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "classname": "com.programmesport.HealthSynchronizerTest",
+      "name": "restoredJournalInvalidatesAnOlderAcknowledgement",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorOutingHost2027Test",
+      "name": "routeOutingAndStopKeepOneCameraAndStopLocationExplicitly",
+      "seconds": "0.664",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoadbookRouteDeletionTest",
+      "name": "aSavedRouteKeepsItsGeometryKeyAndDeletingItErasesItsRoadbook",
+      "seconds": "0.151",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceContinuityTest",
+      "name": "notebookNeverJoinsPausesRejectedSamplesOrIsolatedPoints",
+      "seconds": "0.016",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceContinuityTest",
+      "name": "absentOrUnreadableJournalNeverInventsATrace",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceRenderingCostTest",
+      "name": "progressiveTracePreparationPreservesAllPointsAndSourceGaps",
+      "seconds": "1.088",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseCaptureTest",
+      "name": "writeError",
+      "seconds": "0.312",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseCaptureTest",
+      "name": "lightTour",
+      "seconds": "0.399",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseCaptureTest",
+      "name": "journalAndAdventure",
+      "seconds": "0.151",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseCaptureTest",
+      "name": "emptyUniverse",
+      "seconds": "0.078",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseCaptureTest",
+      "name": "darkTour",
+      "seconds": "0.329",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseCaptureTest",
+      "name": "largeTextTour",
+      "seconds": "0.31",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorDepartureRetentionTest",
+      "name": "confirmedAddressStaysVisibleAndTheLoopRequestUsesIt",
+      "seconds": "1.843",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorDepartureRetentionTest",
+      "name": "anImpreciseCommuneIsNotStoredAsTheDeparture",
+      "seconds": "0.53",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorDepartureRetentionTest",
+      "name": "pointToPointAndTrekKeepTheConfirmedDepartureAndTheirStage",
+      "seconds": "1.238",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorDepartureRetentionTest",
+      "name": "aMapTapRetainsTheDepartureOnThePlanner",
+      "seconds": "0.711",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "name": "onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction[34]",
+      "seconds": "0.273",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "name": "plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition[34]",
+      "seconds": "0.397",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "name": "dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing[34]",
+      "seconds": "0.134",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "name": "accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources[34]",
+      "seconds": "0.138",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "name": "onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction",
+      "seconds": "4.794",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "name": "plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition",
+      "seconds": "0.824",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "name": "dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing",
+      "seconds": "0.16",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "name": "accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources",
+      "seconds": "0.172",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapFundLoadTest",
+      "name": "neutralAndRegionalFundsPaintBeforeAnyTile",
+      "seconds": "0.087",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapFundLoadTest",
+      "name": "aDenseScreenAsksForFewerTilesThanTheDensityShrunkGrid",
+      "seconds": "0.009",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapFundLoadTest",
+      "name": "statusesStayObservableAndRetryClearsTheAttempt",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingCommandGuardTest",
+      "name": "startWithLocationStillRequestsTheForegroundService",
+      "seconds": "0.93",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingCommandGuardTest",
+      "name": "startAndResumeWithoutLocationNeverRequestAForegroundService",
+      "seconds": "0.023",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "name": "revalidationKeepsServerPolicyAndDoesNotRequireAnImageBody",
+      "seconds": "0.034",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreCacheProtocolTest",
+      "name": "nativeSdkReceives429AndRetryAfterWithoutClientRetryStorm",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest",
+      "name": "restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval",
+      "seconds": "0.989",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest",
+      "name": "profileOpensTheExistingRestorePanelWithoutStartingGpsOrWritingAnActivity",
+      "seconds": "0.619",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest",
+      "name": "aTraceBackupWaitingForTheDocumentPickerSurvivesActivityRecreationAndCancelsCleanly",
+      "seconds": "1.685",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "activityRecreationDoesNotOwnTheProviderButServiceDestructionInterruptsIt[34]",
+      "seconds": "0.145",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance[34]",
+      "seconds": "0.059",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "storageFailureStopsAcquisitionAndNeverClaimsTheUncommittedPointWasSaved[34]",
+      "seconds": "0.042",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "permissionRefusalNeverSubscribesAndRevocationRemovesAnExistingSubscription[34]",
+      "seconds": "0.033",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "activityRecreationDoesNotOwnTheProviderButServiceDestructionInterruptsIt",
+      "seconds": "3.134",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance",
+      "seconds": "0.127",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "storageFailureStopsAcquisitionAndNeverClaimsTheUncommittedPointWasSaved",
+      "seconds": "0.047",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+      "name": "permissionRefusalNeverSubscribesAndRevocationRemovesAnExistingSubscription",
+      "seconds": "0.036",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingBindingTest",
+      "name": "anOldNoticeAndThePlannedDistanceNeverBecomeCurrentFacts",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingBindingTest",
+      "name": "theBarAndPageUseTheNotificationsActualDistanceAdmissibility",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingBindingTest",
+      "name": "permissionInterruptionUsesTheExactRuntimeNoticeWithoutStartingAnotherRecorder",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTerrainInteractionTest",
+      "name": "aLargeRouteKeepsTheMeshWhenTheCameraOrTheSelectionChanges",
+      "seconds": "0.587",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTerrainInteractionTest",
+      "name": "buttonsMoveTheViewAndKeepTheRouteAndTheSelectionAcrossModes",
+      "seconds": "0.49",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorCivilDateJourneyTest",
+      "name": "actualJournalAndActivitySheetKeepDepartureDateAfterTravel",
+      "seconds": "2.088",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorCivilDateJourneyTest",
+      "name": "actualCalendarAndItsActivitySheetUseSameDepartureDay",
+      "seconds": "0.428",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.NativeMapStyleEpochTest",
+      "name": "lateCallbackFromIdenticalOldStyleCannotDeclareNewStyleLoaded",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "name": "authenticatedButInvalidStructureAndOversizeFilesAreRefusedBeforePublication",
+      "seconds": "1.723",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "name": "existingDifferentIdentityIsNeverOverwrittenAndNoPendingFileBecomesAnActivity",
+      "seconds": "0.561",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "name": "tooManyFramesRefuseWholeExportWithoutCreatingPartialArchive",
+      "seconds": "0.011",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "name": "explicitPortableEncryptedTraceRestoresWithAnotherDeviceKeyAndPreservesSegments",
+      "seconds": "0.861",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "name": "wrongPasswordTamperingAndTruncationLeaveDestinationUntouched",
+      "seconds": "0.826",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+      "name": "interruptedProcessFinishedImmediatelyRemainsUnqualifiedAfterPrivateAndPortableRestore",
+      "seconds": "0.548",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStartHostJourneyTest",
+      "name": "freeDepartureRequiresAVisibleKindAndCancellationWritesNothing",
+      "seconds": "0.23",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStartHostJourneyTest",
+      "name": "followingIsVoluntaryAndNeverStartsARecordingService",
+      "seconds": "0.131",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStartHostJourneyTest",
+      "name": "declaredKindAndPreparedIdentityAreExactlyThoseSentToTheService",
+      "seconds": "0.129",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRenderDiagnosticJourneyTest",
+      "name": "noFixStillAllowsRendererMeasurementAndClosingErasesTheSession",
+      "seconds": "0.387",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "name": "silentModeDoesNotVibrateAndLowAccuracyIsNotALoss",
+      "seconds": "1.166",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "name": "revokedPermissionAndProcessDeathDoNotLookLikeAGpsHoleAndDoNotStartAgain",
+      "seconds": "1.043",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "name": "thirtySecondsIsNotAHoleAndSixtyOneVibratesOnceUntilTheSignalReturns",
+      "seconds": "2.639",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "name": "missingConsentDoesNotBecomeARevokedPermissionOrCreateAnOuting",
+      "seconds": "0.022",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "name": "recordingShowsMeasuredDistancePauseAndOpenButNeverThePlaceOrThePlanOrFinish",
+      "seconds": "2.57",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "name": "refusedNotificationsKeepTheRecording",
+      "seconds": "0.544",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "name": "androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps",
+      "seconds": "1.033",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapGestureTest",
+      "name": "pinchZoomsBothWaysInsideTheScrollablePlannerWithoutChoosingADeparture",
+      "seconds": "5.405",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapCameraInsetTest",
+      "name": "aFullBleedMapReceivesTheAncestorPaddingUnchanged",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapCameraInsetTest",
+      "name": "paddingThatDoesNotReachTheMapLeavesTheCameraUnmoved",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapCameraInsetTest",
+      "name": "zeroPaddingIgnoresGeometryAndKeepsTheViewCenter",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapCameraInsetTest",
+      "name": "paddingCannotExceedTheChild",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapCameraInsetTest",
+      "name": "bottomPaddingCoversOnlyTheOverlapWithTheMap",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapFundDiagnosticsTest",
+      "name": "refusalExplainsTheNeutralGroundAndOffersIgnOnlyByExplicitGesture",
+      "seconds": "3.193",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapFundDiagnosticsTest",
+      "name": "diagnosticIsBoundedAndAResponseFromBeforeRetryCannotPolluteTheNewAttempt",
+      "seconds": "0.045",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapFundDiagnosticsTest",
+      "name": "nativeOsmQueueIsBoundedAndItsWaitingTimeIsMeasuredSeparately",
+      "seconds": "0.38",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap[34]",
+      "seconds": "4.5",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap",
+      "seconds": "5.18",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorCameraTargetTest",
+      "name": "oldNativeIdleCannotUndoNewGpsTargetButManualExplorationAndZoomStillWork",
+      "seconds": "0.016",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "name": "sdkCancellationNeverAnswersAResourceBeingDestroyed",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "name": "productRevocationCompletesTheSdkResourceOnceAndAllowsAReplacementRequest",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapTileMemoryTest",
+      "name": "aClockDiscontinuityCannotMakeAnOldRepresentationFresh",
+      "seconds": "0.024",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapTileMemoryTest",
+      "name": "monotonicExpiryAndServerAgeNeverBecomeAnotherFreshInterval",
+      "seconds": "0.005",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapTileMemoryTest",
+      "name": "unknownOverflowingAndAmbiguousPoliciesAreNotInventedFreshness",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapTileMemoryTest",
+      "name": "repeatedMemoryDeliveryNeverExtendsTheOriginalFreshnessDeadline",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapTileMemoryTest",
+      "name": "cacheRemainsBoundedAndALaterNoStoreRetiresThePreviousRepresentation",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.VisibleTileLoaderTest",
+      "name": "slowTileDoesNotBlockOtherVisibleTilesAndCancelledViewportCannotPublishLateResult",
+      "seconds": "0.069",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetJourneyTest",
+      "name": "anExternalTombstoneCannotBeCorrectedFromAStaleOpenReader",
+      "seconds": "2.348",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetJourneyTest",
+      "name": "absentTraceIsExplicitAndRemovalRequiresTheExistingConfirmation",
+      "seconds": "0.357",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetJourneyTest",
+      "name": "theSharedProgressReaderUsesTheHostsTraceActionWithoutASecondViewModelOrWrite",
+      "seconds": "0.249",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetJourneyTest",
+      "name": "readingTheRealReceiptNeverOpensTheCorrectionFormOrWritesTheJournal",
+      "seconds": "0.341",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetJourneyTest",
+      "name": "correctionReceivesTheLatestCanonicalRevisionInsteadOfTheOldScreenCopy",
+      "seconds": "0.315",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLoadStatusTest",
+      "name": "disabledNetworkShowsTheFallbackWithoutOfferingANetworkRetry",
+      "seconds": "0.066",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLoadStatusTest",
+      "name": "serverLimitIsExplainedAndRetryStartsANewAttemptWithoutGrantingConsent",
+      "seconds": "0.104",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+      "name": "guidanceNeverOpensWithoutGeometryAndMutedAnnouncementsStaySilent",
+      "seconds": "0.24",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+      "name": "aFailingVoiceNeverStopsTheRecordingNorTheGuidance",
+      "seconds": "0.091",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+      "name": "snapshotsExpireAfterSevenDaysWithoutTouchingActivities",
+      "seconds": "0.023",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+      "name": "theSameFixDrivesJournalGuidanceAnnouncementsAndRoadbookWithoutASecondRecord",
+      "seconds": "0.137",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+      "name": "pauseKeepsAnnouncementsResumeContinuesAndFinishCancels",
+      "seconds": "0.09",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+      "name": "processDeathResumesWithoutRepeatingAnnouncementsAndFinishPurgesOnlyTheSnapshot",
+      "seconds": "0.2",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidancePanelTest",
+      "name": "everyActionDrivesTheRealGuidanceRuntime",
+      "seconds": "0.492",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "name": "cancellingTheDistinctConsentNeverStartsARecording",
+      "seconds": "0.791",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "name": "recordingIsReachableInTheExistingOutdoorPlannerHost",
+      "seconds": "0.681",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "name": "visibleCommandsStartPauseRestoreTheInterfaceResumeAndFinishTheActualService",
+      "seconds": "0.65",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "aMapPointingNorthShowsNoCompass",
+      "seconds": "0.257",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "searchOpensAboveTheMapAndClosesWithoutAPanel",
+      "seconds": "0.337",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "aPoorFixIsSaidPlainlyAndAStaleOneToo",
+      "seconds": "0.111",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "aTurnedMapShowsTheCompassWhichResetsNorth",
+      "seconds": "0.122",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "aFullPanelWithdrawsTheFloatingCommandsButKeepsTheRow",
+      "seconds": "0.153",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "thePanelAppearsOnlyWhenAskedAndLeavesTheMapCommandsUncovered",
+      "seconds": "0.118",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "noCommandEverCoversAnotherAcrossSizesTextAndStates",
+      "seconds": "2.2",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "theArrivalIsTheMapWithOneRowAndOneActionAndNoPanel",
+      "seconds": "0.066",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMap2027JourneyTest",
+      "name": "zoomThatNoLongerFitsStaysAvailableToTalkBackOnTheMap",
+      "seconds": "0.052",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceExperienceBindingTest",
+      "name": "realRuntimeFeedsTheSceneAndKeepsOneAnnouncementPerKeyAcrossPause",
+      "seconds": "0.127",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "persistedJournalSurvivesNewRuntimeAndResumesWithoutJoiningTheUnobservedPeriod",
+      "seconds": "0.147",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "incompletePowerLossTailRecoversTheCommittedPrefixAndNextWriteRemainsReadable",
+      "seconds": "0.029",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "atlasLookupRequiresCanonicalRouteIdentityAndDoesNotSelectOrWrite",
+      "seconds": "0.022",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "consentAndPermissionAreBothRequiredAndRefusalCreatesNoJournal",
+      "seconds": "0.014",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "departureZoneSurvivesTravelProcessDeathAndInterruptedFinishWithoutNewIdentity",
+      "seconds": "0.045",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "permissionWithdrawalInterruptsAndRefusesResumeUntilReauthorized",
+      "seconds": "0.021",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "aSignalGapOrUnobservedActiveTailRemainsIncompleteAfterFinishing",
+      "seconds": "0.021",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "aLongVoluntaryPauseIsNotMistakenForAnUnobservedActivePeriod",
+      "seconds": "0.016",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "authenticatedCorruptionIsNotSilentlyReplacedByAnEmptyActivity",
+      "seconds": "0.015",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "name": "twoRealRecordedPassagesReachTheRibbonAndGhostWithTheirCanonicalIdentities",
+      "seconds": "0.056",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreTransportTest",
+      "name": "consentDoesNotAllowARemoteStyleOrAnotherHost",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreTransportTest",
+      "name": "missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreTransportTest",
+      "name": "theInstalledTransportCountsBeforeConsentAndDoesNotKeepTheUrl",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest",
+      "name": "actualControllerExplainsRejectionsWithoutChangingSelectionOrKeepingCoordinates[34]",
+      "seconds": "0.175",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest",
+      "name": "callbackPublicationAndMeasurementAgeRemainSeparateAndOptInOnly[34]",
+      "seconds": "0.029",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest",
+      "name": "actualControllerExplainsRejectionsWithoutChangingSelectionOrKeepingCoordinates",
+      "seconds": "0.124",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest",
+      "name": "callbackPublicationAndMeasurementAgeRemainSeparateAndOptInOnly",
+      "seconds": "0.037",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStagesJourneyTest",
+      "name": "addingWhilePausedUsesTheRealPositionInventsNoPauseDurationAndCanBeUndone",
+      "seconds": "0.14",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStagesJourneyTest",
+      "name": "absenceOfPositionDisablesTheCommandsAndNeverDeclaresAStage",
+      "seconds": "0.062",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorFollowRestorationTest",
+      "name": "explicitFreeCameraSurvivesSavedStateRestorationWithoutSavingTheFix",
+      "seconds": "0.192",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorFollowRestorationTest",
+      "name": "reactivationDoesNotUndoAnExplicitDisabledFollowChoice",
+      "seconds": "0.131",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest",
+      "name": "anUnavailableNotificationIdGivesARefusalWithoutReplacingTheRetainedTrace",
+      "seconds": "2.638",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest",
+      "name": "anOldNotificationCannotReplaceAnotherOpenRecordingOrPretendItWasOpened",
+      "seconds": "0.509",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest",
+      "name": "openingTheSameRealOutingTwiceShowsItsCommandsWithoutStartingAnyGps",
+      "seconds": "0.854",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "name": "localMeasureSeparatesProviderProjectionCameraAndReferenceWithoutLeakingToString",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "name": "theDiagnosticIsOfferedOnlyWhenLocationAndDeveloperModeAreBothOn",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPositionDiagnosticTest",
+      "name": "expiredOrRevokedPositionCannotBecomeADiagnosticMeasurement",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetBindingTest",
+      "name": "conflictingOutdoorIdentitiesNeverSelectAnArbitraryTrace",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetBindingTest",
+      "name": "sourcesAreIdentifiedByTheirIdentityAndNeverByTheirDisplayName",
+      "seconds": "0.034",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetBindingTest",
+      "name": "absenceOfTraceNeverClaimsDeletionAndUnqualifiedDoesNotBecomeAConflict",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetBindingTest",
+      "name": "aRealConflictHasPriorityAndOldDurationsRemainUndocumented",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorActivitySheetBindingTest",
+      "name": "manualCorrectionKeepsItsOwnProvenanceAndNeverBecomesAMeasuredDistance",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "anInterruptedLocalDownloadKeepsTheOldPackage",
+      "seconds": "0.145",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "passagesClimbsAndPreparationLeadToTheSamePoint",
+      "seconds": "0.312",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "anUncertainOutingSaysWhyAndShowsNoProgress",
+      "seconds": "0.07",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "touchingOrDraggingTheProfileReadsTheExactPoint",
+      "seconds": "0.069",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable",
+      "seconds": "0.085",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "aReadyLocalPackageIsNotADownload",
+      "seconds": "0.064",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack",
+      "seconds": "0.098",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "trackingGivesProgressOnlyWhenReliable",
+      "seconds": "0.067",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "anImportedFileIsNotRecalculatedWhileTheCalculationRuns",
+      "seconds": "0.068",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "theRouteSaysWhatItIsAndWhatIsMissing",
+      "seconds": "0.106",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "theOutingControlsAndPositionReasonRemainAccessibleAtFontScaleTwo",
+      "seconds": "0.067",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "withoutACalculatedRouteNothingIsDrawn",
+      "seconds": "0.049",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoute2027JourneyTest",
+      "name": "aMissingLocalPackageIsSaid",
+      "seconds": "0.058",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorShell2027JourneyTest",
+      "name": "layersAreOneBaseMapAndSeveralOverlaysAndAnUnavailableOneSaysWhy",
+      "seconds": "0.095",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorShell2027JourneyTest",
+      "name": "aChosenRouteKeepsItsActionsWholeAtLargeText",
+      "seconds": "0.08",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorShell2027JourneyTest",
+      "name": "theArrivalShowsTheMapOneSearchAndThreeWaysToComposeAndNothingElse",
+      "seconds": "0.087",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorShell2027JourneyTest",
+      "name": "theHandleIsDraggedTouchedOrActedOnByTalkBack",
+      "seconds": "0.11",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRestorePublicationTest",
+      "name": "symlinkAtTheDestinationIsNeverReplacedNorFollowed",
+      "seconds": "0.579",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRestorePublicationTest",
+      "name": "concurrentRestoresOfOneIdentityPublishExactlyOneReadableJournal",
+      "seconds": "0.586",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseJourneyTest",
+      "name": "anExplicitOsmSearchAttachesAPlaceAndDoesNotRepeatTheRequest",
+      "seconds": "0.236",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseJourneyTest",
+      "name": "aChosenImageDoesNotKeepALocationMarker",
+      "seconds": "0.034",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseJourneyTest",
+      "name": "failedDocumentWriteKeepsTheVisibleDraftAndAllowsAnExplicitRetry",
+      "seconds": "0.105",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseJourneyTest",
+      "name": "withoutReliefThePlanStaysUsableAndTheThirdDimensionStaysClosed",
+      "seconds": "0.186",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseJourneyTest",
+      "name": "aFailedOsmSearchDoesNotInventAPlaceAndTheAntimeridianSendsNothing",
+      "seconds": "0.248",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseJourneyTest",
+      "name": "portraitPixelsAreOrientedBeforeTheExifOrientationIsRemoved",
+      "seconds": "0.07",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUniverseJourneyTest",
+      "name": "fiveDaysStaySharedAcrossTheRoadbookTheReliefAndTheNotebook",
+      "seconds": "0.584",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "name": "confirmationCreatesCanonicalActivityAndReopenedPanelOpensThatSameActivity",
+      "seconds": "0.974",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "name": "nearbyHealthActivityHasReadableSourceAndAnExplicitSeparateChoice",
+      "seconds": "0.385",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "name": "correctingCanonicalActivityLinksToTheTraceWithoutChangingIt",
+      "seconds": "0.251",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "name": "deletedSourceDoesNotOfferABrokenTraceLinkAndRemovalNeedsConfirmation",
+      "seconds": "0.193",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalUiTest",
+      "name": "interruptedSourceIsConsultableWithAnExplicitReviewBadge",
+      "seconds": "0.17",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "failedThirdWriteRollsBackRawActivityAndAssociationTogether",
+      "seconds": "0.113",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "healthArrivalAfterOutdoorUsesExistingPossibleDuplicateReview",
+      "seconds": "0.129",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "finishedActualMeasurementFlowsToJournalProgressAndHostInputWithoutPlannedDistance",
+      "seconds": "0.137",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "voluntaryLongPauseIsReadableButNeverInflatesTheCoachTrainingDose",
+      "seconds": "0.08",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "laterHealthRevisionPreservesLinkedGpsAndAnExplicitlyClearedManualDuration",
+      "seconds": "0.142",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "changedFingerprintDoesNotRewriteAnExistingAssociation",
+      "seconds": "0.109",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "partialAndAbsentMeasurementsRemainReadableWithoutRecordsOrTrainingReferences",
+      "seconds": "0.139",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "deletionClearsCanonicalProjectionsWithoutDeletingOrResurrectingTheTrace",
+      "seconds": "0.058",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "restoringAnUnlinkedTracePreservesAnOpenRecordingAndCreatesNoJournalEntry",
+      "seconds": "0.706",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "repeatedConfirmationAndRepositoryReopenHaveOneStableAssociation",
+      "seconds": "0.083",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "plausibleHealthObservationRequiresExplicitChoiceAndRetainsBothProvenances",
+      "seconds": "0.086",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "conflictingMeasurementsCannotBeSilentlyLinkedAndSeparateChoiceIsExplicit",
+      "seconds": "0.095",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "portableRestoreChecksAnExistingCentralFingerprintEvenAfterThePrivateTraceWasDeleted",
+      "seconds": "2.542",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+      "name": "manualCorrectionKeepsRawSourceAndTraceImmutableAndWinsLaterFusion",
+      "seconds": "0.105",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPresentationTest",
+      "name": "datesAndSourcesHideInternalIdentifiersWithoutInventingADevice",
+      "seconds": "0.018",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPresentationTest",
+      "name": "measuredDistancesAndMissingValuesHaveHumanUnits",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance[34]",
+      "seconds": "0.093",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress[34]",
+      "seconds": "0.1",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress[34]",
+      "seconds": "0.08",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl[34]",
+      "seconds": "0.051",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "explicitStopReturnsToInactiveAndRemovesLiveMeasurements[34]",
+      "seconds": "0.06",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "disabledProviderOffersSettingsWithoutOpeningThemAutomatically[34]",
+      "seconds": "0.038",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation[34]",
+      "seconds": "0.08",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession[34]",
+      "seconds": "2.148",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable[34]",
+      "seconds": "0.095",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "inactiveScreenNeverActivatesLocationUntilAnExplicitTap[34]",
+      "seconds": "0.084",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress[34]",
+      "seconds": "0.158",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "unavailablePositionHasNoInventedZeroDistanceOrProgress[34]",
+      "seconds": "0.117",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance",
+      "seconds": "4.819",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress",
+      "seconds": "0.083",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress",
+      "seconds": "0.078",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl",
+      "seconds": "0.436",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "explicitStopReturnsToInactiveAndRemovesLiveMeasurements",
+      "seconds": "0.217",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "disabledProviderOffersSettingsWithoutOpeningThemAutomatically",
+      "seconds": "0.153",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation",
+      "seconds": "0.176",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession",
+      "seconds": "2.32",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable",
+      "seconds": "0.079",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "inactiveScreenNeverActivatesLocationUntilAnExplicitTap",
+      "seconds": "0.088",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress",
+      "seconds": "0.109",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "name": "unavailablePositionHasNoInventedZeroDistanceOrProgress",
+      "seconds": "0.112",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordedPageBindingTest",
+      "name": "finishedFreeRecordingKeepsOnlyTheDistanceActuallyMeasured",
+      "seconds": "0.009",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordedPageBindingTest",
+      "name": "anUnrelatedSelectedRouteNeverBecomesTheRecordingsOwnRoute",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordedPageBindingTest",
+      "name": "followingWithoutRecordingStillHasItsOwnExplicitWarning",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordedPageBindingTest",
+      "name": "aFreeRecordingHasAPageButNeverAnInventedDistanceProfileOrRemainingValue",
+      "seconds": "0.0",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPositionDiagnosticGateTest",
+      "name": "theDiagnosticStaysHiddenUntilDeveloperModeIsOn",
+      "seconds": "4.762",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRouteRepositoryTest",
+      "name": "dashboardExcludesRoutesButExpeditionReadsPageAndOlderReferencesWithoutRevivingDeletedRoutes",
+      "seconds": "0.084",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+      "seconds": "0.022",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "corridorStyleDrawsEverySectionRatherThanTheEnvelope",
+      "seconds": "0.011",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+      "seconds": "0.127",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "onlyExactPublishedTilesCanCrossTheNativeTransport",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapLibreStyleTest",
+      "name": "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "name": "aPublishedPackageSurvivesFailedOrPendingReplacementButAPartialNeverBecomesReady",
+      "seconds": "0.003",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "name": "notModifiedIsRevalidationAndNeverEvidenceOfReceivedImageBytes",
+      "seconds": "1.547",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "name": "oldCancelledBodyCannotReportUnreadableTileInANewAttempt",
+      "seconds": "0.063",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "name": "aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy",
+      "seconds": "1.199",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "name": "readableImageBoundsAloneDoNotQualifyATruncatedPng",
+      "seconds": "0.015",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "name": "noStoreAndNoCacheResponsesAreNeverServedAsFreshMemoryTiles",
+      "seconds": "0.022",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "name": "aFreshMemoryHitRetainsHttpValidatorsAndPolicy",
+      "seconds": "0.034",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "name": "a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh",
+      "seconds": "0.018",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "name": "timeoutAndServerRefusalsKeepTheirStatusInsteadOfAGenericFailure",
+      "seconds": "0.029",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest",
+      "name": "theMapEntryOpensTheSameConsentAndCancellationNeverStartsGps",
+      "seconds": "6.217",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest",
+      "name": "aFreeDepartureOpensThePageAndKeepsFixedControlsAndTheTerminalJournalAction",
+      "seconds": "1.737",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "anAbsentZoneDoesNotShowAZeroSize",
+      "seconds": "0.033",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "descendreIsNotTallerThanMonterAtLargeText",
+      "seconds": "0.042",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "aBadDistanceBlocksTheTotalAndTheEndsCannotPassEachOther",
+      "seconds": "0.033",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "anEmptyRouteDoesNotInventADistance",
+      "seconds": "0.03",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "aReadingSearchShowsTheWaitAndNoRetry",
+      "seconds": "0.035",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "aFailedSearchOffersARealRetry",
+      "seconds": "0.032",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "anUnknownDistanceIsNotReplacedAndTheFirstPartCannotMoveUp",
+      "seconds": "0.036",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "reviewFramesLight",
+      "seconds": "0.058",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "aSinglePartUsesTheSingularAndCannotMove",
+      "seconds": "0.034",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "homonymsStayUnchosenUntilThePersonTaps",
+      "seconds": "0.039",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "onePlaceIsNamedAndNotChosenForThePerson",
+      "seconds": "0.036",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlanning2027JourneyTest",
+      "name": "reviewFramesDark",
+      "seconds": "0.074",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStagesReceptionTest",
+      "name": "undoRestoresOnlyTheExpectedDeclaredBookAndRejectsANewerChange",
+      "seconds": "0.008",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStagesReceptionTest",
+      "name": "preparationDoesNotStartTheGuidanceOrCreateAResumeSnapshot",
+      "seconds": "0.006",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStagesReceptionTest",
+      "name": "unknownLegDurationNeverProducesAnArrivalTime",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorStagesReceptionTest",
+      "name": "anOffTracePointIsRefusedWithoutAnInventedConnector",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoadbookStoreTest",
+      "name": "declaredStagesSurviveProcessDeathAndForgetRemovesOnlyTheRoadbook",
+      "seconds": "0.071",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoadbookStoreTest",
+      "name": "withoutAStoreNothingIsWrittenBesideTheResumeSnapshot",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRoadbookStoreTest",
+      "name": "roundTripIsEncryptedAndRefusesAnotherGeometry",
+      "seconds": "0.002",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession[34]",
+      "seconds": "0.027",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider[34]",
+      "seconds": "0.019",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition[34]",
+      "seconds": "0.048",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration[34]",
+      "seconds": "0.027",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt[34]",
+      "seconds": "0.015",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission[34]",
+      "seconds": "0.054",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider[34]",
+      "seconds": "0.017",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "currentRequestsRaceProvidersAndCancelWithoutAcceptingLateOrStaleResult[34]",
+      "seconds": "0.033",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint[34]",
+      "seconds": "0.041",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart[34]",
+      "seconds": "0.02",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint[34]",
+      "seconds": "0.022",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge[34]",
+      "seconds": "0.045",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix[34]",
+      "seconds": "0.026",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops[34]",
+      "seconds": "0.027",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy[34]",
+      "seconds": "0.041",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn[34]",
+      "seconds": "0.025",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint[34]",
+      "seconds": "0.019",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider[34]",
+      "seconds": "0.016",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders[34]",
+      "seconds": "0.017",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence[34]",
+      "seconds": "0.034",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation[34]",
+      "seconds": "0.023",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty[34]",
+      "seconds": "0.027",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession",
+      "seconds": "0.067",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+      "seconds": "0.022",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+      "seconds": "0.047",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+      "seconds": "0.031",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+      "seconds": "0.019",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+      "seconds": "0.022",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+      "seconds": "0.036",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "currentRequestsRaceProvidersAndCancelWithoutAcceptingLateOrStaleResult",
+      "seconds": "0.032",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint",
+      "seconds": "0.021",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+      "seconds": "0.04",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+      "seconds": "0.042",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "acquisitionCountsOnlyTheVoluntaryObservationAndSeparatesWaitingFromFixAge",
+      "seconds": "0.055",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+      "seconds": "0.033",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+      "seconds": "0.028",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+      "seconds": "0.041",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+      "seconds": "0.025",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+      "seconds": "0.023",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "providerChangeRetainsOnlyFreshFixFromStillAvailableProvider",
+      "seconds": "0.02",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+      "seconds": "0.013",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+      "seconds": "0.025",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "pauseRevokesAcquisitionAndOldEmptyCurrentCallbackCannotPolluteTheNextObservation",
+      "seconds": "0.016",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty",
+      "seconds": "0.019",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceGpxTest",
+      "name": "anImportedTrackIsFollowedWithTheSameEngineAndNoCoordinatesInTheSnapshot",
+      "seconds": "0.09",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorGuidanceGpxTest",
+      "name": "aTrackWithTwoSegmentsIsNeverSilentlyJoined",
+      "seconds": "0.022",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls[34]",
+      "seconds": "0.017",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation[34]",
+      "seconds": "0.021",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+      "seconds": "2.539",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation",
+      "seconds": "0.052",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPositionHonesty2027Test",
+      "name": "firstFixShowsLocationWithoutClaimingAnAlreadyRecordedDistance",
+      "seconds": "4.5",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPositionHonesty2027Test",
+      "name": "disconnectedRemainderIsUnknownInTheRealOutingComponent",
+      "seconds": "0.113",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorUse49JourneyTest",
+      "name": "g49ReadingsAndBikeTimeAssumptionsAreVisibleInTheExistingPlanner",
+      "seconds": "0.196",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorMapFirstHostTest",
+      "name": "arrivalMountsTheFullMapAndOpensPlanningOnlyOnDemand",
+      "seconds": "6.261",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "name": "pointerUpAndCancelKeepTapSuppressedUntilANewDownAndReleaseTheParent[34]",
+      "seconds": "0.024",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "name": "repeatedMapAttachDetachDestroysEachOwnerOnceAndIgnoresLateLifecycleCalls[34]",
+      "seconds": "0.019",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "name": "pointerUpAndCancelKeepTapSuppressedUntilANewDownAndReleaseTheParent",
+      "seconds": "0.023",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorPlatformBoundaryTest",
+      "name": "repeatedMapAttachDetachDestroysEachOwnerOnceAndIgnoresLateLifecycleCalls",
+      "seconds": "0.021",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorFundLargeTextTest",
+      "name": "revalidationAndMissingImageStayExplicitInBothThemesAtTwoHundredPercent",
+      "seconds": "0.18",
+      "status": "PASS",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.OutdoorRecordingDiagnosticSourceTest",
+      "name": "recordingFixNeverBorrowsTheStoppedConsultationControllersTimings",
+      "seconds": "2.512",
+      "status": "PASS",
+      "level": "Robolectric"
+    }
+  ],
+  "coverage": {
+    "domain-model": {
+      "entire_test_source_set": true,
+      "classes": 11
+    },
+    "engine-core": {
+      "entire_test_source_set": false,
+      "classes": 5
+    },
+    "connectors": {
+      "entire_test_source_set": true,
+      "classes": 30
+    },
+    "app-ui": {
+      "entire_test_source_set": false,
+      "classes": 70
+    }
+  },
+  "domain_replay": "5781ab38: :domain-model:test --rerun-tasks, 114 passed; previous broad invocation reused identical Gradle outputs."
+}

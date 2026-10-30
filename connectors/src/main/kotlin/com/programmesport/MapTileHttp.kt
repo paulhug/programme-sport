@@ -12,7 +12,7 @@ import kotlinx.coroutines.*
 /** HTTP cache metadata reaches MapLibre verbatim. No URL is retained in this result. */
 data class MapTileResponse(val status:Int,val body:ByteArray,val etag:String="",val lastModified:String="",
     val cacheControl:String="",val expires:String="",val retryAfter:String="",val rateLimitReset:String="",
-    val httpStatus:Int=status,val downloadedBytes:Int=body.size) {
+    val httpStatus:Int=status,val downloadedBytes:Int=body.size,val ageSeconds:Long?=null) {
     override fun toString()="MapTileResponse(status=$status, bytes=${body.size})"
 }
 
@@ -106,8 +106,12 @@ class MapTileHttp(
                     val delivered = if (code == 200 && osmPolicyBlock(body)) 403 to ByteArray(0) else code to body
                     fun header(name:String)=connection.getHeaderField(name).orEmpty().take(1024)
                         .replace("\r", "").replace("\n", "")
+                    val serverDate = connection.getHeaderFieldDate("Date", -1L)
+                    val apparentAge = if (serverDate >= 0) ((System.currentTimeMillis() - serverDate).coerceAtLeast(0) / 1000L) else 0L
+                    val age = header("Age").takeIf {it.isNotBlank()}?.toLongOrNull()?.coerceAtLeast(0) ?: 0L
                     MapTileResponse(delivered.first,delivered.second,header("ETag"),header("Last-Modified"),header("Cache-Control"),
-                        header("Expires"),header("Retry-After"),header("X-Rate-Limit-Reset"), code, body.size)
+                        header("Expires"),header("Retry-After"),header("X-Rate-Limit-Reset"), code, body.size,
+                        maxOf(apparentAge, age))
                 }
                 runCatching { connection.disconnect() }
                 continuation.resumeWith(result)

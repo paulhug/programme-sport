@@ -1,0 +1,146 @@
+{
+  "distinct_red_methods": 10,
+  "all_final_matches_passed": true,
+  "methods": [
+    {
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "method": "aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy",
+      "red_files": [
+        "development/RED-cache-conditional.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "method": "a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh",
+      "red_files": [
+        "development/RED-cache-conditional.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.MapTileMemoryTest",
+      "method": "repeatedMemoryDeliveryNeverExtendsTheOriginalFreshnessDeadline",
+      "red_files": [
+        "development/RED-cache-lifetime.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "repeatedMemoryDeliveryNeverExtendsTheOriginalFreshnessDeadline",
+          "status": "PASS",
+          "level": "JVM"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.OutdoorFollowRestorationTest",
+      "method": "explicitFreeCameraSurvivesSavedStateRestorationWithoutSavingTheFix",
+      "red_files": [
+        "development/RED-follow.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "explicitFreeCameraSurvivesSavedStateRestorationWithoutSavingTheFix",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.OutdoorFollowRestorationTest",
+      "method": "reactivationDoesNotUndoAnExplicitDisabledFollowChoice",
+      "red_files": [
+        "development/RED-follow.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "reactivationDoesNotUndoAnExplicitDisabledFollowChoice",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "method": "notModifiedIsRevalidationAndNeverEvidenceOfReceivedImageBytes",
+      "red_files": [
+        "development/RED-raster.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "notModifiedIsRevalidationAndNeverEvidenceOfReceivedImageBytes",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "method": "oldCancelledBodyCannotReportUnreadableTileInANewAttempt",
+      "red_files": [
+        "development/RED-raster.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "oldCancelledBodyCannotReportUnreadableTileInANewAttempt",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "method": "noStoreAndNoCacheResponsesAreNeverServedAsFreshMemoryTiles",
+      "red_files": [
+        "development/RED-raster.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "noStoreAndNoCacheResponsesAreNeverServedAsFreshMemoryTiles",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "method": "aFreshMemoryHitRetainsHttpValidatorsAndPolicy",
+      "red_files": [
+        "development/RED-raster.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "aFreshMemoryHitRetainsHttpValidatorsAndPolicy",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    },
+    {
+      "classname": "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "method": "timeoutAndServerRefusalsKeepTheirStatusInsteadOfAGenericFailure",
+      "red_files": [
+        "development/RED-raster.xml"
+      ],
+      "final_cases": [
+        {
+          "name": "timeoutAndServerRefusalsKeepTheirStatusInsteadOfAGenericFailure",
+          "status": "PASS",
+          "level": "Robolectric"
+        }
+      ]
+    }
+  ]
+}

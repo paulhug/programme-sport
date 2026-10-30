@@ -1,0 +1,2384 @@
+{
+  "run_id": 41059532871,
+  "job_id": 124075495264,
+  "source_sha": "6105d0f0d5a1ca38b61fa19f3a34309a3b616f0c",
+  "status": "FAILED_OR_INCOMPLETE",
+  "native_passed": 0,
+  "records": [
+    {
+      "kind": "NATIVE_OUTDOOR_THREADS",
+      "observed_at": "2026-10-30T13:19:42.2334839Z",
+      "value": {
+        "samples": [
+          {
+            "test": "noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+            "last_phase": "MAP_LAUNCH_REQUESTED",
+            "elapsed_ms": 30216,
+            "threads": [
+              {
+                "role": "TEST_RUNNER",
+                "state": "WAITING",
+                "frames": [
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": -2
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 386
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 524
+                  },
+                  {
+                    "method": "android.app.Instrumentation$Idler.waitForIdle",
+                    "line": 2488
+                  },
+                  {
+                    "method": "android.app.Instrumentation.waitForIdleSync",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.launchInternal",
+                    "line": 380
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.launch",
+                    "line": 203
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest$noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry$1.invokeSuspend",
+                    "line": 81
+                  },
+                  {
+                    "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+                    "line": 34
+                  },
+                  {
+                    "method": "kotlinx.coroutines.DispatchedTask.run",
+                    "line": 100
+                  },
+                  {
+                    "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+                    "line": 263
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+                    "line": 94
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+                    "line": 70
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+                    "line": 1
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+                    "line": 48
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+                    "line": 1
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+                    "line": 65
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+                    "line": 59
+                  },
+                  {
+                    "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+                    "line": 12
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+                    "line": 56
+                  },
+                  {
+                    "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+                    "line": 17
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+                    "line": 80
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+                    "line": 100
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runLeaf",
+                    "line": 366
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 103
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 63
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+                    "line": 162
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 128
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 27
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  }
+                ]
+              },
+              {
+                "role": "MAIN",
+                "state": "RUNNABLE",
+                "frames": [
+                  {
+                    "method": "android.graphics.HardwareRenderer.nSyncAndDrawFrame",
+                    "line": -2
+                  },
+                  {
+                    "method": "android.graphics.HardwareRenderer.syncAndDrawFrame",
+                    "line": 484
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.draw",
+                    "line": 816
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.draw",
+                    "line": 4939
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performDraw",
+                    "line": 4643
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performTraversals",
+                    "line": 3822
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.doTraversal",
+                    "line": 2465
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+                    "line": 9305
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1339
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1348
+                  },
+                  {
+                    "method": "android.view.Choreographer.doCallbacks",
+                    "line": 952
+                  },
+                  {
+                    "method": "android.view.Choreographer.doFrame",
+                    "line": 882
+                  },
+                  {
+                    "method": "android.view.Choreographer$FrameDisplayEventReceiver.run",
+                    "line": 1322
+                  },
+                  {
+                    "method": "android.os.Handler.handleCallback",
+                    "line": 958
+                  },
+                  {
+                    "method": "android.os.Handler.dispatchMessage",
+                    "line": 99
+                  },
+                  {
+                    "method": "android.os.Looper.loopOnce",
+                    "line": 205
+                  },
+                  {
+                    "method": "android.os.Looper.loop",
+                    "line": 294
+                  },
+                  {
+                    "method": "android.app.ActivityThread.main",
+                    "line": 8177
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+                    "line": 552
+                  },
+                  {
+                    "method": "com.android.internal.os.ZygoteInit.main",
+                    "line": 971
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "test": "noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+            "last_phase": "RASTER_NETWORK_REENABLED",
+            "elapsed_ms": 91332,
+            "threads": [
+              {
+                "role": "TEST_RUNNER",
+                "state": "TIMED_WAITING",
+                "frames": [
+                  {
+                    "method": "java.lang.Thread.sleep",
+                    "line": -2
+                  },
+                  {
+                    "method": "java.lang.Thread.sleep",
+                    "line": 450
+                  },
+                  {
+                    "method": "java.lang.Thread.sleep",
+                    "line": 355
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.await",
+                    "line": 59
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.access$await",
+                    "line": 38
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest$noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry$1.invokeSuspend",
+                    "line": 154
+                  },
+                  {
+                    "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+                    "line": 34
+                  },
+                  {
+                    "method": "kotlinx.coroutines.DispatchedTask.run",
+                    "line": 100
+                  },
+                  {
+                    "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+                    "line": 263
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+                    "line": 94
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+                    "line": 70
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+                    "line": 1
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+                    "line": 48
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+                    "line": 1
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+                    "line": 65
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+                    "line": 59
+                  },
+                  {
+                    "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+                    "line": 12
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+                    "line": 56
+                  },
+                  {
+                    "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+                    "line": 17
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+                    "line": 80
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+                    "line": 100
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runLeaf",
+                    "line": 366
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 103
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 63
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+                    "line": 162
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 128
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 27
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  }
+                ]
+              },
+              {
+                "role": "MAIN",
+                "state": "RUNNABLE",
+                "frames": [
+                  {
+                    "method": "android.os.MessageQueue.nativePollOnce",
+                    "line": -2
+                  },
+                  {
+                    "method": "android.os.MessageQueue.next",
+                    "line": 335
+                  },
+                  {
+                    "method": "android.os.Looper.loopOnce",
+                    "line": 162
+                  },
+                  {
+                    "method": "android.os.Looper.loop",
+                    "line": 294
+                  },
+                  {
+                    "method": "android.app.ActivityThread.main",
+                    "line": 8177
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+                    "line": 552
+                  },
+                  {
+                    "method": "com.android.internal.os.ZygoteInit.main",
+                    "line": 971
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "NATIVE_OUTDOOR_PROGRESS",
+      "observed_at": "2026-10-30T13:19:42.2471090Z",
+      "value": {
+        "level": "Android instrumentation",
+        "api": 34,
+        "abi": "x86_64",
+        "process_pid": 4174,
+        "device_model": "sdk_gphone64_x86_64",
+        "hardware": "ranchu",
+        "complete": false,
+        "run_count": 1,
+        "failure_count": 1,
+        "ignored_count": 0,
+        "tests": [
+          {
+            "class": "com.programmesport.adaptive.NativeOutdoorReliabilityTest",
+            "test": "noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+            "status": "failed",
+            "failure_category": "IllegalStateException",
+            "last_phase": "RASTER_NETWORK_REENABLED",
+            "duration_ms": 159149.933964
+          }
+        ]
+      }
+    },
+    {
+      "kind": "NATIVE_PLATFORM_CASES",
+      "observed_at": "2026-10-30T13:19:44.5455142Z",
+      "value": [
+        {
+          "class": "com.programmesport.adaptive.NativeOutdoorReliabilityTest",
+          "test": "noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+          "status": "failed",
+          "failure_category": "IllegalStateException",
+          "last_phase": "RASTER_NETWORK_REENABLED",
+          "duration_ms": 159149.933964
+        },
+        {
+          "failed_test_source_locations": [
+            {
+              "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.await",
+              "file": "NativeOutdoorReliabilityTest.kt",
+              "line": 59
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.access$await",
+              "file": "NativeOutdoorReliabilityTest.kt",
+              "line": 38
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest$noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry$1.invokeSuspend",
+              "file": "NativeOutdoorReliabilityTest.kt",
+              "line": 154
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+              "file": "NativeOutdoorReliabilityTest.kt",
+              "line": 65
+            }
+          ]
+        },
+        {
+          "native_failure_frames": [
+            {
+              "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.await",
+              "file": "NativeOutdoorReliabilityTest.kt",
+              "line": 59
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.access$await",
+              "file": "NativeOutdoorReliabilityTest.kt",
+              "line": 38
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest$noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry$1.invokeSuspend",
+              "file": "NativeOutdoorReliabilityTest.kt",
+              "line": 154
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+              "file": "NativeOutdoorReliabilityTest.kt",
+              "line": 65
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "file": "FrameworkMethod.java",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "file": "ReflectiveCallable.java",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "file": "FrameworkMethod.java",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "file": "InvokeMethod.java",
+              "line": 17
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+              "file": "RunBefores.java",
+              "line": 80
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "file": "ParentRunner.java",
+              "line": 306
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+              "file": "BlockJUnit4ClassRunner.java",
+              "line": 100
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runLeaf",
+              "file": "ParentRunner.java",
+              "line": 366
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+              "file": "BlockJUnit4ClassRunner.java",
+              "line": 103
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+              "file": "BlockJUnit4ClassRunner.java",
+              "line": 63
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$4.run",
+              "file": "ParentRunner.java",
+              "line": 331
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$1.schedule",
+              "file": "ParentRunner.java",
+              "line": 79
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runChildren",
+              "file": "ParentRunner.java",
+              "line": 329
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.access$100",
+              "file": "ParentRunner.java",
+              "line": 66
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$2.evaluate",
+              "file": "ParentRunner.java",
+              "line": 293
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "file": "ParentRunner.java",
+              "line": 306
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "NATIVE_EXTERNAL_UI",
+      "observed_at": "2026-10-30T13:19:44.5474952Z",
+      "value": {
+        "owned_emulator_only": true,
+        "launcher_anr_recoveries": 0,
+        "target_error_seen": false,
+        "other_error_seen": false,
+        "reason_kind": null
+      }
+    },
+    {
+      "kind": "NATIVE_OUTDOOR_THREADS",
+      "observed_at": "2026-10-30T13:25:48.1423574Z",
+      "value": {
+        "samples": [
+          {
+            "test": "aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates",
+            "last_phase": "MAP_ACTIVITY_READY",
+            "elapsed_ms": 30092,
+            "threads": [
+              {
+                "role": "MAIN",
+                "state": "RUNNABLE",
+                "frames": [
+                  {
+                    "method": "androidx.compose.ui.node.LayoutNode.getMeasurePassDelegate$ui",
+                    "line": 285
+                  },
+                  {
+                    "method": "androidx.compose.ui.node.LayoutNode.isPlaced",
+                    "line": 825
+                  },
+                  {
+                    "method": "androidx.compose.ui.node.NodeCoordinator._get_drawBlock_$lambda$1",
+                    "line": 541
+                  },
+                  {
+                    "method": "androidx.compose.ui.node.NodeCoordinator$$ExternalSyntheticLambda1.invoke",
+                    "line": 0
+                  },
+                  {
+                    "method": "androidx.compose.ui.platform.GraphicsLayerOwnerLayer.recordLambda$lambda$0",
+                    "line": 293
+                  },
+                  {
+                    "method": "androidx.compose.ui.platform.GraphicsLayerOwnerLayer$$ExternalSyntheticLambda0.invoke",
+                    "line": 0
+                  },
+                  {
+                    "method": "androidx.compose.ui.graphics.layer.GraphicsLayer.drawWithChildTracking",
+                    "line": 480
+                  },
+                  {
+                    "method": "androidx.compose.ui.graphics.layer.GraphicsLayer.access$drawWithChildTracking",
+                    "line": 57
+                  },
+                  {
+                    "method": "androidx.compose.ui.graphics.layer.GraphicsLayer$clipDrawBlock$1.invoke",
+                    "line": 70
+                  },
+                  {
+                    "method": "androidx.compose.ui.graphics.layer.GraphicsLayer$clipDrawBlock$1.invoke",
+                    "line": 65
+                  },
+                  {
+                    "method": "androidx.compose.ui.graphics.layer.GraphicsLayerV29.record",
+                    "line": 323
+                  },
+                  {
+                    "method": "androidx.compose.ui.graphics.layer.GraphicsLayer.recordInternal",
+                    "line": 473
+                  },
+                  {
+                    "method": "androidx.compose.ui.platform.GraphicsLayerOwnerLayer.updateDisplayList",
+                    "line": 286
+                  },
+                  {
+                    "method": "androidx.compose.ui.platform.AndroidComposeView.dispatchDraw",
+                    "line": 2243
+                  },
+                  {
+                    "method": "android.view.View.draw",
+                    "line": 23892
+                  },
+                  {
+                    "method": "android.view.View.updateDisplayListIfDirty",
+                    "line": 22756
+                  },
+                  {
+                    "method": "android.view.ViewGroup.recreateChildDisplayList",
+                    "line": 4540
+                  },
+                  {
+                    "method": "android.view.ViewGroup.dispatchGetDisplayList",
+                    "line": 4513
+                  },
+                  {
+                    "method": "android.view.View.updateDisplayListIfDirty",
+                    "line": 22712
+                  },
+                  {
+                    "method": "android.view.ViewGroup.recreateChildDisplayList",
+                    "line": 4540
+                  },
+                  {
+                    "method": "android.view.ViewGroup.dispatchGetDisplayList",
+                    "line": 4513
+                  },
+                  {
+                    "method": "android.view.View.updateDisplayListIfDirty",
+                    "line": 22712
+                  },
+                  {
+                    "method": "android.view.ViewGroup.recreateChildDisplayList",
+                    "line": 4540
+                  },
+                  {
+                    "method": "android.view.ViewGroup.dispatchGetDisplayList",
+                    "line": 4513
+                  },
+                  {
+                    "method": "android.view.View.updateDisplayListIfDirty",
+                    "line": 22712
+                  },
+                  {
+                    "method": "android.view.ViewGroup.recreateChildDisplayList",
+                    "line": 4540
+                  },
+                  {
+                    "method": "android.view.ViewGroup.dispatchGetDisplayList",
+                    "line": 4513
+                  },
+                  {
+                    "method": "android.view.View.updateDisplayListIfDirty",
+                    "line": 22712
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.updateViewTreeDisplayList",
+                    "line": 694
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.updateRootDisplayList",
+                    "line": 700
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.draw",
+                    "line": 798
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.draw",
+                    "line": 4939
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performDraw",
+                    "line": 4643
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performTraversals",
+                    "line": 3822
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.doTraversal",
+                    "line": 2465
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+                    "line": 9305
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1339
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1348
+                  },
+                  {
+                    "method": "android.view.Choreographer.doCallbacks",
+                    "line": 952
+                  }
+                ]
+              },
+              {
+                "role": "TEST_RUNNER",
+                "state": "WAITING",
+                "frames": [
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": -2
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 386
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 524
+                  },
+                  {
+                    "method": "android.app.Instrumentation$Idler.waitForIdle",
+                    "line": 2488
+                  },
+                  {
+                    "method": "android.app.Instrumentation.waitForIdleSync",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.onActivity",
+                    "line": 806
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates",
+                    "line": 204
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+                    "line": 59
+                  },
+                  {
+                    "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+                    "line": 12
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+                    "line": 56
+                  },
+                  {
+                    "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+                    "line": 17
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+                    "line": 80
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+                    "line": 100
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runLeaf",
+                    "line": 366
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 103
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 63
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+                    "line": 162
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 128
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 27
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "org.junit.runner.JUnitCore.run",
+                    "line": 137
+                  },
+                  {
+                    "method": "org.junit.runner.JUnitCore.run",
+                    "line": 115
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.TestExecutor.execute",
+                    "line": 68
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.TestExecutor.execute",
+                    "line": 59
+                  },
+                  {
+                    "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+                    "line": 467
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "test": "aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates",
+            "last_phase": "MAP_ACTIVITY_READY",
+            "elapsed_ms": 90153,
+            "threads": [
+              {
+                "role": "MAIN",
+                "state": "RUNNABLE",
+                "frames": [
+                  {
+                    "method": "android.graphics.HardwareRenderer.nSyncAndDrawFrame",
+                    "line": -2
+                  },
+                  {
+                    "method": "android.graphics.HardwareRenderer.syncAndDrawFrame",
+                    "line": 484
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.draw",
+                    "line": 816
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.draw",
+                    "line": 4939
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performDraw",
+                    "line": 4643
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performTraversals",
+                    "line": 3822
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.doTraversal",
+                    "line": 2465
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+                    "line": 9305
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1339
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1348
+                  },
+                  {
+                    "method": "android.view.Choreographer.doCallbacks",
+                    "line": 952
+                  },
+                  {
+                    "method": "android.view.Choreographer.doFrame",
+                    "line": 882
+                  },
+                  {
+                    "method": "android.view.Choreographer$FrameDisplayEventReceiver.run",
+                    "line": 1322
+                  },
+                  {
+                    "method": "android.os.Handler.handleCallback",
+                    "line": 958
+                  },
+                  {
+                    "method": "android.os.Handler.dispatchMessage",
+                    "line": 99
+                  },
+                  {
+                    "method": "android.os.Looper.loopOnce",
+                    "line": 205
+                  },
+                  {
+                    "method": "android.os.Looper.loop",
+                    "line": 294
+                  },
+                  {
+                    "method": "android.app.ActivityThread.main",
+                    "line": 8177
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+                    "line": 552
+                  },
+                  {
+                    "method": "com.android.internal.os.ZygoteInit.main",
+                    "line": 971
+                  }
+                ]
+              },
+              {
+                "role": "TEST_RUNNER",
+                "state": "WAITING",
+                "frames": [
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": -2
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 386
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 524
+                  },
+                  {
+                    "method": "android.app.Instrumentation$Idler.waitForIdle",
+                    "line": 2488
+                  },
+                  {
+                    "method": "android.app.Instrumentation.waitForIdleSync",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.onActivity",
+                    "line": 806
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates",
+                    "line": 204
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+                    "line": 59
+                  },
+                  {
+                    "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+                    "line": 12
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+                    "line": 56
+                  },
+                  {
+                    "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+                    "line": 17
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+                    "line": 80
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+                    "line": 100
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runLeaf",
+                    "line": 366
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 103
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 63
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+                    "line": 162
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 128
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 27
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "org.junit.runner.JUnitCore.run",
+                    "line": 137
+                  },
+                  {
+                    "method": "org.junit.runner.JUnitCore.run",
+                    "line": 115
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.TestExecutor.execute",
+                    "line": 68
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.TestExecutor.execute",
+                    "line": 59
+                  },
+                  {
+                    "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+                    "line": 467
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "test": "aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates",
+            "last_phase": "MAP_ACTIVITY_READY",
+            "elapsed_ms": 180384,
+            "threads": [
+              {
+                "role": "MAIN",
+                "state": "RUNNABLE",
+                "frames": [
+                  {
+                    "method": "android.graphics.HardwareRenderer.nSyncAndDrawFrame",
+                    "line": -2
+                  },
+                  {
+                    "method": "android.graphics.HardwareRenderer.syncAndDrawFrame",
+                    "line": 484
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.draw",
+                    "line": 816
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.draw",
+                    "line": 4939
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performDraw",
+                    "line": 4643
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performTraversals",
+                    "line": 3822
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.doTraversal",
+                    "line": 2465
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+                    "line": 9305
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1339
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1348
+                  },
+                  {
+                    "method": "android.view.Choreographer.doCallbacks",
+                    "line": 952
+                  },
+                  {
+                    "method": "android.view.Choreographer.doFrame",
+                    "line": 882
+                  },
+                  {
+                    "method": "android.view.Choreographer$FrameDisplayEventReceiver.run",
+                    "line": 1322
+                  },
+                  {
+                    "method": "android.os.Handler.handleCallback",
+                    "line": 958
+                  },
+                  {
+                    "method": "android.os.Handler.dispatchMessage",
+                    "line": 99
+                  },
+                  {
+                    "method": "android.os.Looper.loopOnce",
+                    "line": 205
+                  },
+                  {
+                    "method": "android.os.Looper.loop",
+                    "line": 294
+                  },
+                  {
+                    "method": "android.app.ActivityThread.main",
+                    "line": 8177
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+                    "line": 552
+                  },
+                  {
+                    "method": "com.android.internal.os.ZygoteInit.main",
+                    "line": 971
+                  }
+                ]
+              },
+              {
+                "role": "TEST_RUNNER",
+                "state": "WAITING",
+                "frames": [
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": -2
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 386
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 524
+                  },
+                  {
+                    "method": "android.app.Instrumentation$Idler.waitForIdle",
+                    "line": 2488
+                  },
+                  {
+                    "method": "android.app.Instrumentation.waitForIdleSync",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.onActivity",
+                    "line": 806
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativeOutdoorReliabilityTest.aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates",
+                    "line": 204
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+                    "line": 59
+                  },
+                  {
+                    "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+                    "line": 12
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+                    "line": 56
+                  },
+                  {
+                    "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+                    "line": 17
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+                    "line": 80
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+                    "line": 100
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runLeaf",
+                    "line": 366
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 103
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 63
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+                    "line": 162
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 128
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 27
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "org.junit.runner.JUnitCore.run",
+                    "line": 137
+                  },
+                  {
+                    "method": "org.junit.runner.JUnitCore.run",
+                    "line": 115
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.TestExecutor.execute",
+                    "line": 68
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.TestExecutor.execute",
+                    "line": 59
+                  },
+                  {
+                    "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+                    "line": 467
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "NATIVE_OUTDOOR_PROGRESS",
+      "observed_at": "2026-10-30T13:25:48.1669061Z",
+      "value": {
+        "level": "Android instrumentation",
+        "api": 34,
+        "abi": "x86_64",
+        "process_pid": 6777,
+        "device_model": "sdk_gphone64_x86_64",
+        "hardware": "ranchu",
+        "complete": false,
+        "run_count": 0,
+        "failure_count": 0,
+        "ignored_count": 0,
+        "tests": [],
+        "active_case": {
+          "class": "com.programmesport.adaptive.NativeOutdoorReliabilityTest",
+          "test": "aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates",
+          "status": "running",
+          "last_phase": "MAP_ACTIVITY_READY",
+          "duration_ms": 13815.147492
+        }
+      }
+    },
+    {
+      "kind": "NATIVE_OUTDOOR_THREADS",
+      "observed_at": "2026-10-30T13:31:52.4686579Z",
+      "value": {
+        "samples": [
+          {
+            "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+            "last_phase": "FIXTURE_READY",
+            "elapsed_ms": 30041,
+            "threads": [
+              {
+                "role": "MAIN",
+                "state": "RUNNABLE",
+                "frames": [
+                  {
+                    "method": "android.graphics.HardwareRenderer.nSyncAndDrawFrame",
+                    "line": -2
+                  },
+                  {
+                    "method": "android.graphics.HardwareRenderer.syncAndDrawFrame",
+                    "line": 484
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.draw",
+                    "line": 816
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.draw",
+                    "line": 4939
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performDraw",
+                    "line": 4643
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performTraversals",
+                    "line": 3822
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.doTraversal",
+                    "line": 2465
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+                    "line": 9305
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1339
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1348
+                  },
+                  {
+                    "method": "android.view.Choreographer.doCallbacks",
+                    "line": 952
+                  },
+                  {
+                    "method": "android.view.Choreographer.doFrame",
+                    "line": 882
+                  },
+                  {
+                    "method": "android.view.Choreographer$FrameDisplayEventReceiver.run",
+                    "line": 1322
+                  },
+                  {
+                    "method": "android.os.Handler.handleCallback",
+                    "line": 958
+                  },
+                  {
+                    "method": "android.os.Handler.dispatchMessage",
+                    "line": 99
+                  },
+                  {
+                    "method": "android.os.Looper.loopOnce",
+                    "line": 205
+                  },
+                  {
+                    "method": "android.os.Looper.loop",
+                    "line": 294
+                  },
+                  {
+                    "method": "android.app.ActivityThread.main",
+                    "line": 8177
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+                    "line": 552
+                  },
+                  {
+                    "method": "com.android.internal.os.ZygoteInit.main",
+                    "line": 971
+                  }
+                ]
+              },
+              {
+                "role": "TEST_RUNNER",
+                "state": "WAITING",
+                "frames": [
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": -2
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 386
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 524
+                  },
+                  {
+                    "method": "android.app.Instrumentation$Idler.waitForIdle",
+                    "line": 2488
+                  },
+                  {
+                    "method": "android.app.Instrumentation.waitForIdleSync",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.launchInternal",
+                    "line": 380
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.launch",
+                    "line": 203
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation$1.invokeSuspend",
+                    "line": 123
+                  },
+                  {
+                    "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+                    "line": 34
+                  },
+                  {
+                    "method": "kotlinx.coroutines.DispatchedTask.run",
+                    "line": 100
+                  },
+                  {
+                    "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+                    "line": 263
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+                    "line": 94
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+                    "line": 70
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+                    "line": 1
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+                    "line": 48
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+                    "line": 1
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+                    "line": 108
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+                    "line": 59
+                  },
+                  {
+                    "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+                    "line": 12
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+                    "line": 56
+                  },
+                  {
+                    "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+                    "line": 17
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+                    "line": 80
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+                    "line": 61
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+                    "line": 100
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runLeaf",
+                    "line": 366
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 103
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 63
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+                    "line": 162
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 128
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 27
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+            "last_phase": "FIXTURE_READY",
+            "elapsed_ms": 90133,
+            "threads": [
+              {
+                "role": "MAIN",
+                "state": "RUNNABLE",
+                "frames": [
+                  {
+                    "method": "android.graphics.HardwareRenderer.nSyncAndDrawFrame",
+                    "line": -2
+                  },
+                  {
+                    "method": "android.graphics.HardwareRenderer.syncAndDrawFrame",
+                    "line": 484
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.draw",
+                    "line": 816
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.draw",
+                    "line": 4939
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performDraw",
+                    "line": 4643
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performTraversals",
+                    "line": 3822
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.doTraversal",
+                    "line": 2465
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+                    "line": 9305
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1339
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1348
+                  },
+                  {
+                    "method": "android.view.Choreographer.doCallbacks",
+                    "line": 952
+                  },
+                  {
+                    "method": "android.view.Choreographer.doFrame",
+                    "line": 882
+                  },
+                  {
+                    "method": "android.view.Choreographer$FrameDisplayEventReceiver.run",
+                    "line": 1322
+                  },
+                  {
+                    "method": "android.os.Handler.handleCallback",
+                    "line": 958
+                  },
+                  {
+                    "method": "android.os.Handler.dispatchMessage",
+                    "line": 99
+                  },
+                  {
+                    "method": "android.os.Looper.loopOnce",
+                    "line": 205
+                  },
+                  {
+                    "method": "android.os.Looper.loop",
+                    "line": 294
+                  },
+                  {
+                    "method": "android.app.ActivityThread.main",
+                    "line": 8177
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+                    "line": 552
+                  },
+                  {
+                    "method": "com.android.internal.os.ZygoteInit.main",
+                    "line": 971
+                  }
+                ]
+              },
+              {
+                "role": "TEST_RUNNER",
+                "state": "WAITING",
+                "frames": [
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": -2
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 386
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 524
+                  },
+                  {
+                    "method": "android.app.Instrumentation$Idler.waitForIdle",
+                    "line": 2488
+                  },
+                  {
+                    "method": "android.app.Instrumentation.waitForIdleSync",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.launchInternal",
+                    "line": 380
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.launch",
+                    "line": 203
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation$1.invokeSuspend",
+                    "line": 123
+                  },
+                  {
+                    "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+                    "line": 34
+                  },
+                  {
+                    "method": "kotlinx.coroutines.DispatchedTask.run",
+                    "line": 100
+                  },
+                  {
+                    "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+                    "line": 263
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+                    "line": 94
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+                    "line": 70
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+                    "line": 1
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+                    "line": 48
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+                    "line": 1
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+                    "line": 108
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+                    "line": 59
+                  },
+                  {
+                    "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+                    "line": 12
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+                    "line": 56
+                  },
+                  {
+                    "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+                    "line": 17
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+                    "line": 80
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+                    "line": 61
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+                    "line": 100
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runLeaf",
+                    "line": 366
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 103
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 63
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+                    "line": 162
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 128
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 27
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+            "last_phase": "FIXTURE_READY",
+            "elapsed_ms": 180182,
+            "threads": [
+              {
+                "role": "MAIN",
+                "state": "RUNNABLE",
+                "frames": [
+                  {
+                    "method": "android.graphics.HardwareRenderer.nSyncAndDrawFrame",
+                    "line": -2
+                  },
+                  {
+                    "method": "android.graphics.HardwareRenderer.syncAndDrawFrame",
+                    "line": 484
+                  },
+                  {
+                    "method": "android.view.ThreadedRenderer.draw",
+                    "line": 816
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.draw",
+                    "line": 4939
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performDraw",
+                    "line": 4643
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.performTraversals",
+                    "line": 3822
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl.doTraversal",
+                    "line": 2465
+                  },
+                  {
+                    "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+                    "line": 9305
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1339
+                  },
+                  {
+                    "method": "android.view.Choreographer$CallbackRecord.run",
+                    "line": 1348
+                  },
+                  {
+                    "method": "android.view.Choreographer.doCallbacks",
+                    "line": 952
+                  },
+                  {
+                    "method": "android.view.Choreographer.doFrame",
+                    "line": 882
+                  },
+                  {
+                    "method": "android.view.Choreographer$FrameDisplayEventReceiver.run",
+                    "line": 1322
+                  },
+                  {
+                    "method": "android.os.Handler.handleCallback",
+                    "line": 958
+                  },
+                  {
+                    "method": "android.os.Handler.dispatchMessage",
+                    "line": 99
+                  },
+                  {
+                    "method": "android.os.Looper.loopOnce",
+                    "line": 205
+                  },
+                  {
+                    "method": "android.os.Looper.loop",
+                    "line": 294
+                  },
+                  {
+                    "method": "android.app.ActivityThread.main",
+                    "line": 8177
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+                    "line": 552
+                  },
+                  {
+                    "method": "com.android.internal.os.ZygoteInit.main",
+                    "line": 971
+                  }
+                ]
+              },
+              {
+                "role": "TEST_RUNNER",
+                "state": "WAITING",
+                "frames": [
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": -2
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 386
+                  },
+                  {
+                    "method": "java.lang.Object.wait",
+                    "line": 524
+                  },
+                  {
+                    "method": "android.app.Instrumentation$Idler.waitForIdle",
+                    "line": 2488
+                  },
+                  {
+                    "method": "android.app.Instrumentation.waitForIdleSync",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.waitForActivityToBecomeAnyOf",
+                    "line": 435
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.launchInternal",
+                    "line": 380
+                  },
+                  {
+                    "method": "androidx.test.core.app.ActivityScenario.launch",
+                    "line": 203
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation$1.invokeSuspend",
+                    "line": 123
+                  },
+                  {
+                    "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+                    "line": 34
+                  },
+                  {
+                    "method": "kotlinx.coroutines.DispatchedTask.run",
+                    "line": 100
+                  },
+                  {
+                    "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+                    "line": 263
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+                    "line": 94
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+                    "line": 70
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking",
+                    "line": 1
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default",
+                    "line": 48
+                  },
+                  {
+                    "method": "kotlinx.coroutines.BuildersKt.runBlocking$default",
+                    "line": 1
+                  },
+                  {
+                    "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+                    "line": 108
+                  },
+                  {
+                    "method": "java.lang.reflect.Method.invoke",
+                    "line": -2
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+                    "line": 59
+                  },
+                  {
+                    "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+                    "line": 12
+                  },
+                  {
+                    "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+                    "line": 56
+                  },
+                  {
+                    "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+                    "line": 17
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+                    "line": 80
+                  },
+                  {
+                    "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+                    "line": 61
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+                    "line": 100
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runLeaf",
+                    "line": 366
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 103
+                  },
+                  {
+                    "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+                    "line": 63
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$4.run",
+                    "line": 331
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$1.schedule",
+                    "line": 79
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.runChildren",
+                    "line": 329
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.access$100",
+                    "line": 66
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$2.evaluate",
+                    "line": 293
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner$3.evaluate",
+                    "line": 306
+                  },
+                  {
+                    "method": "org.junit.runners.ParentRunner.run",
+                    "line": 413
+                  },
+                  {
+                    "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+                    "line": 162
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 128
+                  },
+                  {
+                    "method": "org.junit.runners.Suite.runChild",
+                    "line": 27
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "NATIVE_OUTDOOR_PROGRESS",
+      "observed_at": "2026-10-30T13:31:52.4909499Z",
+      "value": {
+        "level": "Android instrumentation",
+        "api": 34,
+        "abi": "x86_64",
+        "process_pid": 8074,
+        "device_model": "sdk_gphone64_x86_64",
+        "hardware": "ranchu",
+        "complete": false,
+        "run_count": 0,
+        "failure_count": 0,
+        "ignored_count": 0,
+        "tests": [],
+        "active_case": {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+          "status": "running",
+          "last_phase": "FIXTURE_READY",
+          "duration_ms": 470.840042
+        }
+      }
+    }
+  ]
+}

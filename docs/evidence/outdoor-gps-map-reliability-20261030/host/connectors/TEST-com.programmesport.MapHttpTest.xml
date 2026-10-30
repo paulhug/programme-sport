@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MapHttpTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:51:17.901Z" hostname="49c8cabc60ae" time="2.043">
+  <properties/>
+  <testcase name="status408IsRetriedOnceAndARateLimitOnTheSecondCallStopsThere" classname="com.programmesport.MapHttpTest" time="0.217"/>
+  <testcase name="persistentOutageNamesThePedestrianServiceAndHidesTheRequest" classname="com.programmesport.MapHttpTest" time="0.206"/>
+  <testcase name="totalRequestDeadlineReportsATimeoutAndLeavesNoPartialCache" classname="com.programmesport.MapHttpTest" time="0.107"/>
+  <testcase name="rateLimitStillStopsTheWholeSearchInsteadOfTryingFiveTimes" classname="com.programmesport.MapHttpTest" time="0.004"/>
+  <testcase name="watchdogResponseSkipsOnlyThisCandidateAndIsNeverCached" classname="com.programmesport.MapHttpTest" time="0.006"/>
+  <testcase name="theSecondAttemptUsesTheSameDeadlineAndDoesNotOpenAThirdCall" classname="com.programmesport.MapHttpTest" time="0.285"/>
+  <testcase name="invalidWaypointDoesNotBecomeAServiceOutage" classname="com.programmesport.MapHttpTest" time="0.003"/>
+  <testcase name="fragmentedErrorBodyStillIdentifiesTheWatchdog" classname="com.programmesport.MapHttpTest" time="0.003"/>
+  <testcase name="oneItineraryOutageDoesNotRequestTheOtherOrientations" classname="com.programmesport.MapHttpTest" time="0.002"/>
+  <testcase name="offlineExtractNeverUsesOrWritesAnUnencryptedResponseCache" classname="com.programmesport.MapHttpTest" time="0.002"/>
+  <testcase name="cancelReleasesTheGateWithoutWaitingForTheOldSocketAndNeverCachesItsResponse" classname="com.programmesport.MapHttpTest" time="1.004"/>
+  <testcase name="transientPedestrianOutageIsRetriedOnceAndTheFailureIsNotCached" classname="com.programmesport.MapHttpTest" time="0.202"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

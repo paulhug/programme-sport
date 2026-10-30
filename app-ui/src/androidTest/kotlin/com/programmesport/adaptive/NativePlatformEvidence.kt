@@ -98,7 +98,8 @@ class NativePlatformEvidence : RunListener() {
         Thread.getAllStackTraces().forEach { (thread,stack) ->
             val role=when {
                 thread===android.os.Looper.getMainLooper().thread -> "MAIN"
-                stack.any { it.className.startsWith("org.junit.") || it.className.startsWith("androidx.test.runner.") } -> "TEST_RUNNER"
+                stack.any { it.className.startsWith("org.junit.") || it.className.startsWith("androidx.test.runner.") ||
+                    it.className.startsWith("com.programmesport.adaptive.NativeMapScene") } -> "TEST_RUNNER"
                 else -> return@forEach
             }
             val frames=JSONArray()

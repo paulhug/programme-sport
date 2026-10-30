@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutdoorProgressTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:53:13.021Z" hostname="49c8cabc60ae" time="0.014">
+  <properties/>
+  <testcase name="outAndBackOverlappingLegsCannotInventOutboundOrReturnProgress" classname="com.programmesport.OutdoorProgressTest" time="0.006"/>
+  <testcase name="positionMetadataRejectsInvalidAccuracyAndRedactsCoordinates" classname="com.programmesport.OutdoorProgressTest" time="0.002"/>
+  <testcase name="loopStartAndCrossingWithDistinctRoutePositionsAreAmbiguous" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="uniquePositionMidwayOnGeneratedLoopKeepsTheActualTerminalArrival" classname="com.programmesport.OutdoorProgressTest" time="0.001"/>
+  <testcase name="waypointPassedInTheSameComponentAdvancesInRequestedOrder" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="staleOrFutureMonotonicFixIsNotDisplayedAsLive" classname="com.programmesport.OutdoorProgressTest" time="0.001"/>
+  <testcase name="deniedPermissionCannotExposeAPreviousLivePoint" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="singletonComponentsNeverCreateAnEdgeToAnotherComponent" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="offRouteDistanceIsAvailableWithoutFalseAlongRouteDirection" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="accuracyMissingOrAboveCeilingWithholdsProgressEvenWithFinePermission" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="geocodedWaypointAwayFromNetworkCannotBecomeStraightDistanceToNextStep" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="disconnectedTrekNeverProjectsOnAnInventedJoiningEdge" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="approximateGrantKeepsUncertainDistanceButNeverPreciseProgress" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="evenASmallMissingJoinWithholdsContinuationAndNextStop" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="malformedSegmentsDoNotFallbackToFlattenedFakeRoute" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="explicitReturnToOriginIsMatchedToTheFinalOccurrence" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="lateInvalidOrEqualCallbacksDoNotRewindFreshPosition" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="projectionUsesActualGeometryAndReportedAccuracyInsteadOfServiceDistance" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="adjacentEdgesAtAnOrdinaryCornerAreOneLocalPosition" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="repeatedOrderedStopUsesALaterOccurrenceInsteadOfSkippingARequiredReturn" classname="com.programmesport.OutdoorProgressTest" time="0.001"/>
+  <testcase name="aStopJustBehindTheCurrentComponentDoesNotCreateANegativeSegmentRange" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <testcase name="projectionAcrossDatelineUsesTheShortActualArc" classname="com.programmesport.OutdoorProgressTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,158 @@
+{
+  "initial_head": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "qualified_code_head": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
+  "pr": "https://github.com/paulhug/programme-sport/pull/241",
+  "base_branch": "codex/integration-experience-190-20261027",
+  "draft": true,
+  "host": {
+    "distinct": 687,
+    "passed": 686,
+    "failed": 1,
+    "skipped": 0,
+    "modules": {
+      "domain-model": {
+        "PASS": 114,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "engine-core": {
+        "PASS": 56,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "connectors": {
+        "PASS": 197,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "app-ui": {
+        "PASS": 319,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    "levels": {
+      "JVM": {
+        "PASS": 428,
+        "FAIL": 1,
+        "SKIP": 0
+      },
+      "Robolectric": {
+        "PASS": 258,
+        "FAIL": 0,
+        "SKIP": 0
+      }
+    },
+    "preexisting_failure": {
+      "classname": "com.programmesport.RouteOrderedServiceTest",
+      "method": "aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin",
+      "baseline_cases": 6,
+      "baseline_failed": 1
+    },
+    "coverage": {
+      "domain-model": {
+        "entire_test_source_set": true,
+        "classes": 11
+      },
+      "engine-core": {
+        "entire_test_source_set": false,
+        "classes": 5
+      },
+      "connectors": {
+        "entire_test_source_set": true,
+        "classes": 30
+      },
+      "app-ui": {
+        "entire_test_source_set": false,
+        "classes": 70
+      }
+    },
+    "jvm": {
+      "domain-model": "JDK17",
+      "engine-core": "JDK17",
+      "connectors": "JDK17",
+      "app-ui": "JDK21.0.12.1"
+    },
+    "domain_replayed": 114
+  },
+  "harness": {
+    "python_passed": 117,
+    "native_execution": false,
+    "ci_scope_tests": 4
+  },
+  "ci_guards": {
+    "workflows": 19,
+    "findings": 0
+  },
+  "native": {
+    "source_sha": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
+    "run_id": 41084379388,
+    "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+    "job_id": 124161682934,
+    "previous_runs": [
+      {
+        "id": 41051030653,
+        "status": "NOT_COMPLETED",
+        "instrumentations": 0,
+        "failure_phase": "KVM_CHECK"
+      },
+      {
+        "id": 41054029880,
+        "status": "FAILED_OR_INCOMPLETE",
+        "passed": 0,
+        "details": "native-second/reports.json"
+      },
+      {
+        "id": 41059532871,
+        "status": "FAILED_OR_INCOMPLETE",
+        "passed": 0,
+        "details": "native-third/reports.json"
+      },
+      {
+        "id": 41065819590,
+        "status": "FAILED_OR_INCOMPLETE",
+        "completed_failures": 2,
+        "incomplete_timeouts": 2,
+        "passed": 0,
+        "details": "native-seventh/reports.json"
+      },
+      {
+        "id": 41073355425,
+        "status": "THREE_PASSED_ONE_INCOMPLETE",
+        "passed": 3,
+        "incomplete": 1,
+        "details": "native-eighth/reports.json"
+      },
+      {
+        "id": 41079290026,
+        "status": "THREE_PASSED_ONE_FAILED",
+        "passed": 3,
+        "completed_failures": 1,
+        "incomplete": 0,
+        "details": "native-ninth/reports.json"
+      }
+    ],
+    "superseded_runs": "native-cancelled.json",
+    "compose_clock": "driven by fixture; SDK frames and SystemClock timings real",
+    "passed": 4,
+    "failed": 0,
+    "incomplete": 0,
+    "ignored": 0,
+    "details": "native-tenth/reports.json",
+    "campaign": "native-tenth/campaign.json",
+    "fixture_inputs": "native-tenth/fixture-inputs.json",
+    "metrics": [
+      "native-tenth/raster-metrics.json",
+      "native-tenth/camera-metrics.json"
+    ],
+    "artifact_id": 12992601369,
+    "artifact_sha256": "7adca270da3fd42d75803173cd50028333614535aad8a6d7bf460d52e06599ba"
+  },
+  "physical_galaxy": {
+    "status": "NOT_EXECUTED",
+    "historical_200m_is_current_measurement": false
+  },
+  "phantom_02": "OPEN",
+  "sec_o2": "UNCHANGED",
+  "production_final_head": "175632e585542e5865b8ce546e92ec6de70429b0"
+}

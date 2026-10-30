@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorUniverseCaptureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:56:44.223Z" hostname="49c8cabc60ae" time="1.593">
+  <properties/>
+  <testcase name="writeError" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.312"/>
+  <testcase name="lightTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.399"/>
+  <testcase name="journalAndAdventure" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.151"/>
+  <testcase name="emptyUniverse" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.078"/>
+  <testcase name="darkTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.329"/>
+  <testcase name="largeTextTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.31"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

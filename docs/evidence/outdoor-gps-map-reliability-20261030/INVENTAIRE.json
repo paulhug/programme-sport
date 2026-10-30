@@ -1,0 +1,140 @@
+{
+  "initial_head": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "qualified_code_head": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
+  "final_documentary_head": "Commit contenant RECEPTION.md : git log -1 -- docs/evidence/outdoor-gps-map-reliability-20261030/RECEPTION.md",
+  "pr": "https://github.com/paulhug/programme-sport/pull/241",
+  "main_changed": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadCenter.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadStatus.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapTileMemory.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnostic.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+    "connectors/src/main/kotlin/com/programmesport/MapTileHttp.kt"
+  ],
+  "android_test_changed": [
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapScene.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt"
+  ],
+  "main_unchanged_count": 1366,
+  "changed_paths_at_code_head": [
+    {
+      "path": ".github/workflows/outdoor-reliability.yml",
+      "sha256": "f6db3cc5683569c2d967da98557efb6db504e769ee5a44d9d86a079d680f4cc7"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapScene.kt",
+      "sha256": "c26fcb69f03e73b07aa7e47a06932340fddfb66e7821df786f432ef22cc9bf93"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
+      "sha256": "dccc8b2d6c47bbab54490e44cb19a7c4fa9dc67a11ccd8b2a886846073f79f20"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+      "sha256": "880e4334953da9cfa47162646d264f2ea431c2d20bc3687316a35f49ebe2c7a4"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+      "sha256": "8a768739f1b8ef31d57f9994b279a6f94e231d8ccf858282b56823ac7f3fef1d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "sha256": "5268423fb5c7f38400c8f813bceed5cc452d53be39e62329c84dceaad003025e"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadCenter.kt",
+      "sha256": "58308630f93188fb59acc0fd5762f1b6b7ce1c083a4f2e9db4ed04fb661f304e"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadStatus.kt",
+      "sha256": "5d2c3eaa9dceaeb86125bf44928cb2a56f641170802c36404671cb4f77c3dc04"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapTileMemory.kt",
+      "sha256": "69a3aae92529ec2b8a5ea8db26161e62f35184db3e42fab6303b598137499589"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+      "sha256": "43161303e9ce0349aa64c61b2ae5807bdd0ebc95a7eb1b1e463aeecabf1e09e9"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt",
+      "sha256": "5e9756b6b1eb1dfcaea51106b3b5ac41252bf6ec2569bdf39ee8617141ce55ab"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt",
+      "sha256": "2f69f2db14dabd1e8c03cc5f516a5dc0605603b6bb85ef816bf925d2c53d5c47"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnostic.kt",
+      "sha256": "0817cab3ae9d5cd52c17b1116e1fb2d528b64d775d9fe18a030c6b8cf9b199e9"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+      "sha256": "505e5939fe83e1e8c50a8896945314049aab7a41bf58598027eebd74e7406b9e"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapTileMemoryTest.kt",
+      "sha256": "2a66b04a8063282fb884212e296069b3d907d174c580b2c54efe3ae7bf8edd5b"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorAcquisitionReliabilityTest.kt",
+      "sha256": "9c6dce9fe1d1ec7d9c65298674edf9ccef1ed0194f2c49350d48133dd5bc3ffd"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFollowRestorationTest.kt",
+      "sha256": "9e88acc186f182f9f14346011fe2c0e6b2f0805f79802aaabf0d36280aaa5ebe"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFundLargeTextTest.kt",
+      "sha256": "3be51503324c1cd8a7318408105e4abd99af9919210e6381e80511a3489e1e81"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRasterReliabilityTest.kt",
+      "sha256": "bfc738ab07264a095f6bf4321bdea152015beb0ce7cb8872a07c45b6f08b1f87"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingDiagnosticSourceTest.kt",
+      "sha256": "f8911247a1e69c2744b5a6be28b01aa8fd5b26401adb6c7f04b436102242caad"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRenderingCostTest.kt",
+      "sha256": "c48d85098e810590199350ef661bc89fe0c874c2c9b7e53fc8163cc4405173ba"
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/MapTileHttp.kt",
+      "sha256": "96c7df1cf15ea1a9a33c4d5e40e3494a81b5915cb2de39a137afd3127d35d39e"
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "sha256": "28746d6d42e77e967a3046f58fd7b5563be69dd3deab146e0d8d1e78c68b5a25"
+    },
+    {
+      "path": "tools/native-durability/outdoor_ci_scope.py",
+      "sha256": "6422499b6b8edc9bb4271d1edf8f5b148e3bc06bb2cddf55e63cdd5dbdaeedd5"
+    },
+    {
+      "path": "tools/native-durability/platform_progress.py",
+      "sha256": "36c180e93cdd33b4e3e4bbffbbfd2ee1fd6e0e9525d143c0ea67a57ece025283"
+    },
+    {
+      "path": "tools/native-durability/test_outdoor_ci_scope.py",
+      "sha256": "0ee73b5eced367468c4db60288581d3f769217767589d267e9a0aa076f744f84"
+    },
+    {
+      "path": "tools/native-durability/test_outdoor_reliability_plan.py",
+      "sha256": "2b81eaa0183bed03579adecfcbe458774dea4c964e62e94ca6e79c72c01d1470"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "sha256": "c9ef497b3c843e3a0496810a4b950015b40a01266947d393f929ee71e3ae1dce"
+    }
+  ],
+  "production_final_head": "175632e585542e5865b8ce546e92ec6de70429b0"
+}

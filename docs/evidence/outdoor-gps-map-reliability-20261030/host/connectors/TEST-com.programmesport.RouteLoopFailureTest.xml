@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteLoopFailureTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-30T11:51:22.757Z" hostname="49c8cabc60ae" time="0.04">
+  <properties/>
+  <testcase name="runWalkAndBikeReturnAClosedLoopInFranceAndAbroad" classname="com.programmesport.RouteLoopFailureTest" time="0.024"/>
+  <testcase name="bike404IsUnavailableInFranceAndAbroadRatherThanOutOfCoverage" classname="com.programmesport.RouteLoopFailureTest" time="0.002"/>
+  <testcase name="distanceOutsideTenPercentIsNotPublished" classname="com.programmesport.RouteLoopFailureTest" time="0.003"/>
+  <testcase name="networkLossStaysAnIoException" classname="com.programmesport.RouteLoopFailureTest" time="0.001"/>
+  <testcase name="consentAbsentSendsNothing" classname="com.programmesport.RouteLoopFailureTest" time="0.001"/>
+  <testcase name="anOpenLineIsNotClosedWithAStraightSegment" classname="com.programmesport.RouteLoopFailureTest" time="0.002"/>
+  <testcase name="threeDistinctClosedLoopsStayInsideTenPercent" classname="com.programmesport.RouteLoopFailureTest" time="0.002"/>
+  <testcase name="abroadFoot404IsHorsCouvertureForRunAndWalk" classname="com.programmesport.RouteLoopFailureTest" time="0.002"/>
+  <testcase name="france404OnIgnAndHikingIsServiceIndisponible" classname="com.programmesport.RouteLoopFailureTest" time="0.001"/>
+  <testcase name="http400IsPasDeCheminProcheAndDoesNotTryTheHikingFallback" classname="com.programmesport.RouteLoopFailureTest" time="0.001"/>
+  <testcase name="pedestrianOutageStaysMapServiceUnavailable" classname="com.programmesport.RouteLoopFailureTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
