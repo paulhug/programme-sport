@@ -20,26 +20,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
-      - name: Check that the dedicated repository secret exists
+      - name: Check that the dedicated Coding Plan secret exists
         shell: bash
         env:
           ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
         run: |
           if [ -z "$ZHIPU_API_KEY" ]; then
-            echo 'Missing ZHIPU_API_KEY repository secret (value is not displayed).' >&2
+            echo 'Missing dedicated ZHIPU_API_KEY repository secret.' >&2
             exit 1
           fi
-          echo 'Dedicated Coding Plan secret is present; value never printed.'
+          echo 'Dedicated Z.AI Coding Plan secret is present; secret value never printed.'
+
+      - name: Checkout the verified convergence commit without persisting GitHub credentials
+        uses: actions/checkout@v4
+        with:
+          ref: 21e629feeecd71e37036f60b94690ab37b106e4e
+          fetch-depth: 1
+          persist-credentials: false
 
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '24'
 
-      - name: Install OpenCode CLI
+      - name: Install the official OpenCode V2 CLI
         run: npm install --global @opencode/cli
 
-      - name: Deny all agent shell and file changes in this probe
+      - name: Deny shell, edits and external-directory access to agent
         shell: bash
         run: |
           mkdir -p "$HOME/.config/opencode"
@@ -54,7 +61,7 @@ jobs:
           }
           JSON
 
-      - name: Read-only GLM-5.3 authentication probe (no repository checkout)
+      - name: Read selected repository files with the real GLM-5.3 Coding Plan model
         shell: bash
         env:
           ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
@@ -62,7 +69,10 @@ jobs:
         run: |
           set -euo pipefail
           opencode run --standalone --model zai-coding-plan/glm-5.3 \
-            'Test de connexion uniquement. Sans utiliser d outil ni lire de fichier, reponds exactement : GLM_CLOUD_OK' \
-            | tee "$RUNNER_TEMP/glm-coding-plan-probe.txt"
-          grep -Fq 'GLM_CLOUD_OK' "$RUNNER_TEMP/glm-coding-plan-probe.txt"
-          echo 'GLM Coding Lite cloud connection verified. No GitHub code was checked out or modified.'
+            --file README.md --file settings.gradle.kts \
+            'Lis uniquement les deux fichiers joints. Donne le nom racine du projet Gradle, les deux derniers modules inclus dans settings.gradle.kts et la premiere phrase technique du README. N utilise aucun outil, aucune commande et ne modifie rien. Ne cite aucun secret.' \
+            | tee "$RUNNER_TEMP/glm-readonly.txt"
+          grep -Fq 'ProgrammeSport' "$RUNNER_TEMP/glm-readonly.txt"
+          grep -Fq ':editorial-2027' "$RUNNER_TEMP/glm-readonly.txt"
+          grep -Fq ':experience-2027' "$RUNNER_TEMP/glm-readonly.txt"
+          echo 'Verified: GLM read the actual approved project files using Coding Plan in a read-only GitHub runner.'
