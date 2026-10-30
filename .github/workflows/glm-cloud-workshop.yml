@@ -1,4 +1,4 @@
-name: GLM Coding Lite - atelier cloud (tache pilote isolee)
+name: GLM Coding Lite - atelier cloud P10 isole
 
 on:
   push:
@@ -17,17 +17,17 @@ concurrency:
 jobs:
   develop:
     if: github.repository == 'paulhug/programme-sport'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - name: Read the mission without GitHub write credentials
+      - name: Read the approved mission, without persisted GitHub credentials
         uses: actions/checkout@v4
         with:
           ref: setup/glm-lite-cloud-smoke-20261030
           path: control
           persist-credentials: false
 
-      - name: Do not run while no mission has been approved
+      - name: Block model invocation if mission is inactive
         id: mission
         shell: bash
         run: |
@@ -35,38 +35,49 @@ jobs:
             echo 'active=true' >> "$GITHUB_OUTPUT"
           else
             echo 'active=false' >> "$GITHUB_OUTPUT"
-            echo 'Mission INACTIVE: no model call or code modification.'
+            echo 'Mission INACTIVE: no key used and no model call.'
           fi
 
-      - name: Fetch current convergence (not historical main)
+      - name: Read verified convergence, never historical main
         if: steps.mission.outputs.active == 'true'
         uses: actions/checkout@v4
         with:
-          ref: codex/integration-experience-190-20261027
+          ref: 21e629feeecd71e37036f60b94690ab37b106e4e
           path: work
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Record exact source SHA and prepare private evidence
+      - name: Record source and attach approved assignment
         if: steps.mission.outputs.active == 'true'
         working-directory: work
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p "$RUNNER_TEMP/glm-proof"
           git rev-parse HEAD > "$RUNNER_TEMP/glm-proof/source-sha.txt"
+          test "$(cat "$RUNNER_TEMP/glm-proof/source-sha.txt")" = 21e629feeecd71e37036f60b94690ab37b106e4e
           cp ../control/missions/glm/current.md .glm-control-task.md
 
-      - name: Install OpenCode runner
+      - name: Prepare JVM test runtime
+        if: steps.mission.outputs.active == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Node.js
         if: steps.mission.outputs.active == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: '24'
 
-      - name: Install OpenCode CLI
+      - name: Install OpenCode CLI and print version
         if: steps.mission.outputs.active == 'true'
-        run: npm install --global @opencode/cli
+        run: |
+          npm install --global @opencode/cli@2.2.2
+          opencode --version
 
-      - name: Set isolated agent permissions
+      - name: Enforce agent shell and external-directory denial
         if: steps.mission.outputs.active == 'true'
         shell: bash
         run: |
@@ -82,7 +93,7 @@ jobs:
           }
           JSON
 
-      - name: GLM develops locally in isolated runner (no GitHub write permission)
+      - name: GLM modifies only the permitted isolated source files
         if: steps.mission.outputs.active == 'true'
         working-directory: work
         shell: bash
@@ -92,34 +103,57 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$ZHIPU_API_KEY" ]; then
-            echo 'Missing ZHIPU_API_KEY (secret value never printed).' >&2
+            echo 'ZHIPU_API_KEY unavailable; no model used.' >&2
             exit 1
           fi
           opencode run --standalone --auto --model zai-coding-plan/glm-5.3 \
             --file .glm-control-task.md \
-            'Exécute la mission du fichier joint. Lis le code actuel, apporte des modifications locales testables si justifiées. Aucune commande Shell via tes outils, aucune écriture distante, aucun secret, aucune décision de Claude inventée. Travaille exclusivement dans cette copie.' \
+            'Exécute la mission jointe dans cette copie jetable du dépôt. Lis les sources, modifie les seuls fichiers permis. Aucune commande Shell via tes outils, aucune écriture GitHub, aucun secret, aucune nouvelle règle métier ni décision Claude. Les tests sont exécutés par le runner après ton travail; signale précisément tes changements.' \
             > "$RUNNER_TEMP/glm-proof/agent-response.txt"
 
-      - name: Collect the local patch without sending it to GitHub branches
+      - name: Record patch and reject changes outside the pure chapters module
         if: always() && steps.mission.outputs.active == 'true'
         working-directory: work
         shell: bash
         run: |
           set -euo pipefail
           rm -f .glm-control-task.md
-          git add -N . || true
+          git add -N .
           git diff --binary > "$RUNNER_TEMP/glm-proof/proposed.patch"
           git diff --name-only > "$RUNNER_TEMP/glm-proof/changed-paths.txt"
-          if grep -E '^(\.github/|data-local/src/main/|proposals/le-chemin/|app-ui/src/main/AndroidManifest.xml)' "$RUNNER_TEMP/glm-proof/changed-paths.txt"; then
-            echo 'Protected files changed in proposal: do not apply without separate review.' >> "$RUNNER_TEMP/glm-proof/REVIEW-REQUIRED.txt"
+          if [ ! -s "$RUNNER_TEMP/glm-proof/changed-paths.txt" ]; then
+            echo 'NO_CODE_CHANGE' | tee "$RUNNER_TEMP/glm-proof/NO_CODE_CHANGE.txt"
+            exit 1
           fi
-          echo 'Patch produced only as a private workflow artifact; no push, PR or main modifications.'
+          grep -Ev '^experience-2027/src/(main|test)/kotlin/com/programmesport/experience/chapters/' \
+            "$RUNNER_TEMP/glm-proof/changed-paths.txt" > "$RUNNER_TEMP/glm-proof/forbidden-paths.txt" || true
+          if [ -s "$RUNNER_TEMP/glm-proof/forbidden-paths.txt" ]; then
+            echo 'FORBIDDEN_FILES_CHANGED; do not compile or accept this patch.'
+            exit 1
+          fi
+          echo 'Only pure P10 Chapters files changed; no GitHub push or PR.'
 
-      - name: Upload private review artifact
+      - name: Execute full experience JVM regression suite without model secret
+        if: steps.mission.outputs.active == 'true' && success()
+        working-directory: work
+        shell: bash
+        timeout-minutes: 40
+        env:
+          JAVA_TOOL_OPTIONS: '-Xmx2g'
+        run: |
+          set -o pipefail
+          ./gradlew :experience-2027:test --dependency-verification strict --max-workers=2 --no-daemon --console=plain \
+            > "$RUNNER_TEMP/glm-proof/gradle-experience-tests.log" 2>&1
+          status=$?
+          echo "gradle_exit_code=$status" > "$RUNNER_TEMP/glm-proof/test-status.txt"
+          tail -n 45 "$RUNNER_TEMP/glm-proof/gradle-experience-tests.log"
+          exit "$status"
+
+      - name: Upload private patch, exact source SHA and validation evidence
         if: always() && steps.mission.outputs.active == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: glm-coding-lite-proposed-changes
+          name: glm-p10-proposed-changes
           path: ${{ runner.temp }}/glm-proof/
           retention-days: 7
           if-no-files-found: warn
