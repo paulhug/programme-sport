@@ -16,7 +16,18 @@ object RouteAlternativeSearch {
 
     class Budget(var left: Int = MAX_FOLLOW_UPS, private val nanoTime: () -> Long = System::nanoTime) {
         private var started: Long? = null
+        /**
+         * A hostile answer stops the follow-up search for the whole compute: no other
+         * alternative request is sent, and the remaining deadline is closed.
+         */
         var stopped: Boolean = false
+            private set
+        /**
+         * The leg being searched refuses its own request after a hostile answer observed
+         * on that leg. Another leg of the same itinerary is independent and still attempts
+         * its own primary request.
+         */
+        var legRefused: Boolean = false
             private set
 
         fun remainingMs(): Long {
@@ -25,7 +36,10 @@ object RouteAlternativeSearch {
             return if (stopped) 0 else (BUDGET_MS - (now - start) / 1_000_000).coerceAtLeast(0)
         }
 
-        fun stop() { stopped = true }
+        fun stop() { stopped = true; legRefused = true }
+
+        /** A new leg owns its primary request: another leg's failure does not refuse it. */
+        fun beginLeg() { legRefused = false }
     }
 
     enum class Kind { SERVICE_ALTERNATIVE, OTHER_PROFILE, JUSTIFIED_NOGO }

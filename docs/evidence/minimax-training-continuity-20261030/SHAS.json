@@ -1,0 +1,58 @@
+{
+  "mission": "Programme Sport 2027 — continuité de l'entraînement",
+  "date": "2026-10-30",
+  "base": {
+    "branch": "codex/integration-experience-190-20261027",
+    "sha": "21e629feeecd71e37036f60b94690ab37b106e4e",
+    "pr": 209,
+    "note": "HEAD de réception de la PR #209, relu avant toute écriture"
+  },
+  "main_not_touched": {
+    "sha": "6ee2667334388ebfe9e76425cd7f994ee133f715",
+    "note": "branche historique, aucune modification"
+  },
+  "mission_branch": {
+    "name": "minimax/training-continuity-20261030",
+    "created_from": "21e629feeecd71e37036f60b94690ab37b106e4e",
+    "pr_target": "codex/integration-experience-190-20261027"
+  },
+  "source_reconstruction": {
+    "method": "App GitHub (lecture seule) — API contents + download_url tokenisés",
+    "blobs_enumerated": 8612,
+    "blobs_downloaded": 8612,
+    "sha1_blob_matches": 8612,
+    "sha1_mismatches": 0,
+    "extra_files": 0,
+    "tree_sha": "8fbc41b0c1362dde72fb99bb6b2af431745b37cb",
+    "tree_sha_present_upstream": true,
+    "note": "L'arbre reconstruit existe dans le dépôt amont : contenu, modes et ensemble de fichiers sont bit-identiques à la convergence."
+  },
+  "production_files_modified": [
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteAlternativeSearch.kt",
+      "sha256": "d89e5fc36e30af6fb5ee51e9ff0a32ecfd0e5be386f2267ef23a99c4e9cf5c96",
+      "bytes": 9946
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+      "sha256": "6535774e8a6b5629ddeb69e9dd731ad25822f0d5f4db36df1dfc191c50196697",
+      "bytes": 55549
+    }
+  ],
+  "test_files_modified": [
+    {
+      "path": "connectors/src/test/kotlin/com/programmesport/RouteAlternativeIntegrationTest.kt",
+      "sha256": "35669f78dbfe764105e346a0a6a9621288bef1298fd314269eacda1808ff7d1c",
+      "bytes": 10215
+    }
+  ],
+  "regression": {
+    "test": "connectors/src/test/kotlin/com/programmesport/RouteOrderedServiceTest.kt",
+    "case": "aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin",
+    "before": "rouge — expected:<READY> but was:<FAILED> (ligne 91)",
+    "after": "vert",
+    "introduced_by": "bd5158410 (2026-10-26) — bounded L6 alternatives with shared transport guards",
+    "contract_fixed_by": "5f1fcaf8 (2026-10-20) — Fix partial itinerary publication",
+    "why_invisible": "la CI active de la branche n'exécute pas :connectors:testDebugUnitTest"
+  }
+}
