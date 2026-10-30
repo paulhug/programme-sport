@@ -214,7 +214,7 @@ class AssessmentBatteryTypedCausesTest {
         assertEquals("ghost", refusal.facts.itemId)
         assertEquals("protocole_invente", refusal.facts.protocolId)
         assertEquals(
-            "Épreuve ghost : le protocole « protocole_invente » n'existe pas dans le pack — aucune épreuve inventée ; retirez-la de la batterie.",
+            "Épreuve ghost : le protocole « protocole_invente » n'existe pas dans le pack — aucune épreuve inventée ; retire-la de la batterie.",
             refusal.engineText,
         )
         val review = report.reviews.first { it.item.id == "ghost" }

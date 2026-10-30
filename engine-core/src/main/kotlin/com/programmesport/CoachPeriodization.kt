@@ -64,7 +64,7 @@ object CoachPeriodization {
             CoachPhase.TAPER -> "Échéance dans $days jours : les propositions difficiles directement liées sont dépriorisées ; volume et fatigue restent à réévaluer."
             CoachPhase.FRESHNESS -> "Échéance dans $days jours : aucune grosse fatigue directement liée à cet objectif ; priorité à la fraîcheur, la technique et l’activation compatibles."
             CoachPhase.EVENT_DAY -> "L’échéance est aujourd’hui : aucune grosse séance directement concurrente n’est proposée ; aucun résultat n’est présumé."
-            CoachPhase.REVIEW -> "L’échéance est passée : l’objectif reste conservé jusqu’à votre décision ; réussite et résultat ne sont jamais déduits."
+            CoachPhase.REVIEW -> "L’échéance est passée : l’objectif reste conservé jusqu’à ta décision ; réussite et résultat ne sont jamais déduits."
         }
         return GoalPeriodization(goal,phase,days,label,explanation)
     }

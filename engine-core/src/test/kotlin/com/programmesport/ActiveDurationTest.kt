@@ -152,7 +152,7 @@ class ActiveDurationTest {
         assertNull(p.plan)
         assertTrue(
             "refus sortie longue attendu : ${p.blockers}",
-            p.blockers.any { it.contains("Sortie longue") && (it.contains("allongez") || it.contains("commencez par une course facile")) },
+            p.blockers.any { it.contains("Sortie longue") && (it.contains("allonge") || it.contains("commence par une course facile")) },
         )
     }
 
@@ -234,7 +234,7 @@ class ActiveDurationTest {
         )
         assertTrue(p2.blockers.isEmpty())
         val main2 = p2.plan!!.plan.steps.first { it.block == Block.MAIN }
-        assertTrue("charge démontrée attendue", main2.instruction.contains("Poids porté : 15.0 kg, repris de votre dernier ruck démontré"))
+        assertTrue("charge démontrée attendue", main2.instruction.contains("Poids porté : 15.0 kg, repris de ton dernier ruck démontré"))
     }
 
     // — 6. Rétrocompatibilité : sorties historiques sans nouveaux champs —

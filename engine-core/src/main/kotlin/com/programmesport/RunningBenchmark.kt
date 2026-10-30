@@ -170,18 +170,18 @@ object RunningBenchmark {
     fun score(run: BenchmarkRun, a: BenchmarkAction): TestResult {
         val p = requireNotNull(run.protocol.guided)
         val course = requireNotNull(run.conditions.course)
-        val value = requireNotNull(a.value) { "Renseignez le résultat réellement relevé." }
+        val value = requireNotNull(a.value) { "Renseigne le résultat réellement relevé." }
         require(value.isFinite() && value in 0.0..86400.0) {
-            "Résultat invalide : renseignez une valeur positive ou nulle."
+            "Résultat invalide : renseigne une valeur positive ou nulle."
         }
         val distance = if (p.mode == BenchmarkMode.RUN_DISTANCE) value else a.distanceM
         val seconds = if (p.mode == BenchmarkMode.RUN_TIME) value else a.seconds
         val maximum = if (p.mode == BenchmarkMode.RUN_DISTANCE) 20000.0 else MAX_DISTANCE
         require(distance?.let { it.isFinite() && it in 0.0..maximum } != false) {
-            "Distance invalide : indiquez des mètres entre 0 et ${maximum.toInt()}."
+            "Distance invalide : indique des mètres entre 0 et ${maximum.toInt()}."
         }
         require(seconds?.let { it.isFinite() && it in 0.0..86400.0 } != false) {
-            "Durée invalide : indiquez des secondes entre 0 et 86 400."
+            "Durée invalide : indique des secondes entre 0 et 86 400."
         }
         require(a.reps60 == null)
         require(a.rpe?.let { it.isFinite() && it in 0.0..10.0 } != false) {
@@ -190,7 +190,7 @@ object RunningBenchmark {
         require(a.heartRate?.let { it in 30..260 } != false) {
             "La fréquence cardiaque doit être entre 30 et 260 bpm, ou rester vide."
         }
-        require((a.note?.length ?: 0) <= 500) { "Limitez les écarts à 500 caractères." }
+        require((a.note?.length ?: 0) <= 500) { "Limite les écarts à 500 caractères." }
         val warm =
             run.warmupFacts.size == run.warmup.size &&
                 run.warmup.zip(run.warmupFacts).all { (s, f) ->

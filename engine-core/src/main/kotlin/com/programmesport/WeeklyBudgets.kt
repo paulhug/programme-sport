@@ -27,7 +27,7 @@ object WeeklyBudgets {
     data class Write(val before: State, val after: State, val accepted: Boolean, val reason: String?) {
         val changed: Boolean get() = accepted && before.revision != after.revision
     }
-    const val STALE = "Les réglages ont changé. Relisez les temps disponibles avant de confirmer."
+    const val STALE = "Les réglages ont changé. Relis les temps disponibles avant de confirmer."
 
     /** Carte entière confirmée : tous les jours sont validés avant qu'une écriture soit possible. */
     fun replace(settings: Settings, minutes: Map<Int, Int>?): Change {

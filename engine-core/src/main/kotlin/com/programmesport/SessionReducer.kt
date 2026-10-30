@@ -174,7 +174,7 @@ object SessionReducer {
                             current?.seconds != null
                     )
                     require(s.workTimer == null || s.workTimer?.frozen != null)
-                    require(s.workTimer?.clockIssue == null) { "Réinitialisez explicitement le minuteur dont l’origine est inconnue" }
+                    require(s.workTimer?.clockIssue == null) { "Réinitialise explicitement le minuteur dont l’origine est inconnue" }
                     s.copy(workTimer = s.workTimer?.let { SessionTime.resume(it, BenchmarkClock(a.at, a.mono, a.boot)) }
                         ?: timer(current!!.seconds!!))
                 }
@@ -198,7 +198,7 @@ object SessionReducer {
                             "Résultat introuvable"
                         }
                     val revised = requireNotNull(a.result) { "Correction requise" }
-                    require(ResultValidation.valid(revised)) { "Vérifiez les valeurs corrigées" }
+                    require(ResultValidation.valid(revised)) { "Vérifie les valeurs corrigées" }
                     require(
                         revised.id == old.id &&
                             revised.step == old.step &&

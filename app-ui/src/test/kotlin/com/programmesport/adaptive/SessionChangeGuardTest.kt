@@ -101,7 +101,7 @@ class SessionChangeGuardTest {
         assertTrue(shown.lines.any { it == "Charge : 80 kg affichés sur la machine" })
         if (prescribed.reps != null) assertTrue(shown.lines.any { it.contains("${prescribed.reps} répétitions") })
         assertTrue(shown.lines.any { it.startsWith("${prescribed.sets} ") })
-        assertTrue(shown.instructionFr.contains("reprise de votre dernière exposition"))
+        assertTrue(shown.instructionFr.contains("reprise de ta dernière exposition"))
     }
 
     @Test fun aRunPreviewShowsEachPrescribedPaceInMinutesPerKmAndKmPerHour() {
