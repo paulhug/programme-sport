@@ -23,6 +23,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.*
@@ -46,6 +47,7 @@ class NativeOutdoorReliabilityTest {
         val marker = File(app.noBackupFilesDir, "native-durability-disposable")
         check(marker.exists() || !app.getDatabasePath(com.programmesport.EncryptedDatabase.NAME).exists())
         marker.writeText("fixture-only")
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_READY)
     }
     private fun find(view: android.view.View): MapView? {
         if (view is MapView) return view
@@ -62,10 +64,12 @@ class NativeOutdoorReliabilityTest {
     }
     @Test fun noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry() = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_LAUNCH_REQUESTED)
         instrumentation.runOnMainSync { check(nativeMapSupported(app)) }
         val standard = org.maplibre.android.MapLibre.getModuleProvider()
         val red = image(Color.RED); val blue = image(Color.BLUE)
         val calls = AtomicInteger(); val version = AtomicInteger()
+        val renderedOnline = AtomicReference<Boolean>()
         val firstRelease = CompletableDeferred<Unit>()
         org.maplibre.android.MapLibre.setModuleProvider(object : org.maplibre.android.ModuleProvider by standard {
             override fun createHttpRequest(): org.maplibre.android.http.HttpRequest = GuardedTileRequest(fetch = { _, _, _ ->
@@ -75,8 +79,10 @@ class NativeOutdoorReliabilityTest {
             })
         })
         val scenario = ActivityScenario.launch(MainActivity::class.java)
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_ACTIVITY_READY)
         val map = AtomicReference<MapLibreMap>()
         val snapshot = AtomicReference<Bitmap>()
+        val snapshotPending = AtomicBoolean()
         val completeFrames = AtomicInteger()
         val frames = AtomicInteger()
         var observed: MapView? = null
@@ -95,11 +101,17 @@ class NativeOutdoorReliabilityTest {
                     }
                 } finally { bitmap.recycle() }
             }
-            if (!seen) scenario.onActivity { map.get()?.snapshot { snapshot.set(it) } }
+            if (!seen && snapshotPending.compareAndSet(false,true)) scenario.onActivity {
+                val current=map.get()
+                if(current==null)snapshotPending.set(false) else current.snapshot {
+                    snapshot.getAndSet(it)?.recycle();snapshotPending.set(false)
+                }
+            }
             return seen
         }
         try {
             scenario.onActivity { activity -> activity.setContent { MaterialTheme {
+                SideEffect { renderedOnline.set(online) }
                 MapLibreRouteRenderer(GeoPoint(45.0, 6.0), 14.0, listOf(MapLayer.IGN), online,
                     null, emptyList(), false, null, null, false, null, null, null,
                     { _, _ -> }, {}, null, {}, Modifier.fillMaxSize())
@@ -115,20 +127,32 @@ class NativeOutdoorReliabilityTest {
                 map.get() != null && frames.get() > 0
             }
             val firstFrameMs = SystemClock.elapsedRealtime() - started
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_FIRST_FRAME)
             await { visible(Color.rgb(240,238,229)) }
             val neutralPixelsMs = SystemClock.elapsedRealtime() - started
             firstRelease.complete(Unit)
             await { visible(Color.RED) }
             val redPixelsMs = SystemClock.elapsedRealtime() - started
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_PIXELS_VISIBLE)
             scenario.moveToState(Lifecycle.State.CREATED)
             await { GuardedMapResources.activeRequests == 0 && !GuardedMapResources.online.get() }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_NETWORK_REVOKED)
             val before = calls.get()
             version.set(1)
             scenario.onActivity { online = false }
             scenario.moveToState(Lifecycle.State.RESUMED)
+            // Compose can conflate false/true writes across a stopped Activity. Observe
+            // the actual off composition before asking it to reconnect.
+            await { renderedOnline.get() == false }
             val resumed = SystemClock.elapsedRealtime()
             scenario.onActivity { online = true }
+            await { renderedOnline.get() == true }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_NETWORK_REENABLED)
+            // Exercise the same explicit retry command as the fund status surface.
+            // Keeping already rendered pixels on a simple resume is not a new fetch.
+            scenario.onActivity { MapLoadCenter.retry() }
             await { calls.get() > before }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_REQUEST_RESUMED)
             await { visible(Color.BLUE) }
             val proof = JSONObject().put("synthetic_only", true).put("first_frame_ms", firstFrameMs)
                 .put("first_neutral_pixels_ms", neutralPixelsMs)
@@ -144,8 +168,10 @@ class NativeOutdoorReliabilityTest {
 
     @Test fun aFreeNativeCameraKeepsItsTargetWhileTheActualRenderedMarkerUpdates() {
         val instrumentation=InstrumentationRegistry.getInstrumentation()
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_LAUNCH_REQUESTED)
         instrumentation.runOnMainSync {check(nativeMapSupported(app))}
         val scenario=ActivityScenario.launch(MainActivity::class.java)
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_ACTIVITY_READY)
         val point=GeoPoint(45.0,6.0)
         val freeTarget=point.copy(lon=6.0007)
         val moved=point.copy(lat=45.0001)
@@ -186,6 +212,7 @@ class NativeOutdoorReliabilityTest {
                 map.get()!=null && frames.get()>0 && controls.following
             }
             await {marker(point) && targetMatches(point)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_FIRST_POSITION)
             scenario.onActivity {controls.locate()}
             await {!controls.following}
             scenario.onActivity {map.get().moveCamera(org.maplibre.android.camera.CameraUpdateFactory.newLatLng(
@@ -194,6 +221,7 @@ class NativeOutdoorReliabilityTest {
             val submitted=SystemClock.elapsedRealtime()
             scenario.onActivity {position=fix(moved)}
             await {marker(moved)}
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_UPDATED_POSITION)
             val markerMs=SystemClock.elapsedRealtime()-submitted
             assertTrue(targetMatches(freeTarget))
             scenario.onActivity {enabled=false}

@@ -2,8 +2,19 @@ import json
 import unittest
 from accelerated import suite_plan
 from ui_platform import outdoor_metrics
+from platform_progress import validate
 
 class OutdoorReliabilityPlanTest(unittest.TestCase):
+    def test_incomplete_outdoor_case_keeps_strict_identity_even_before_its_first_phase(self):
+        cls='com.programmesport.adaptive.NativeOutdoorReliabilityTest'
+        selection=[cls+'#syntheticCase']
+        row=dict(level='Android instrumentation',api=34,abi='x86_64',process_pid=123,device_model='synthetic',hardware='ranchu',
+                 complete=False,run_count=0,failure_count=0,ignored_count=0,tests=[],
+                 active_case=dict(**{'class':cls},test='syntheticCase',status='running',duration_ms=1,last_phase=None))
+        self.assertEqual(row,validate(row,selection))
+        with self.assertRaises(ValueError):validate(row,[cls+'#anotherCase'])
+        row['active_case']['last_phase']='UNKNOWN'
+        with self.assertRaises(ValueError):validate(row,selection)
     def test_only_four_outdoor_native_paths_are_selected(self):
         cases=suite_plan('outdoor-reliability')
         self.assertEqual(4,len(cases))

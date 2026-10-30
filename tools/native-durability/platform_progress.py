@@ -4,7 +4,7 @@ import math
 import re
 
 PHASES = set("FIXTURE_RESET_REQUESTED FIXTURE_READY ACTIVITY_LAUNCH_REQUESTED ACTIVITY_READY NOTIFICATION_CLEARED ACTIVITY_CLOSED MAP_LAUNCH_REQUESTED MAP_ACTIVITY_READY MAP_CONTENT_READY MAP_OBJECT_READY MAP_STYLE_READY MAP_IDLE_READY MAP_CAMERA_MOVED MAP_TRANSFERS_CHECKED SERVICE_START_REQUESTED SERVICE_START_RUNNING SERVICE_REPEAT_START_REQUESTED SERVICE_REPEAT_START_RUNNING SERVICE_PAUSE_REQUESTED SERVICE_PAUSED SERVICE_STALE_NOTIFICATION_SENT SERVICE_STALE_NOTIFICATION_REJECTED SERVICE_ABORT_REQUESTED SERVICE_STOPPED RASTER_FIRST_REQUEST RASTER_CAMERA_MOVED RASTER_NETWORK_REVOKED RASTER_NETWORK_REENABLED RASTER_REQUEST_RESUMED RASTER_PIXELS_VISIBLE MAP_FIRST_FRAME MAP_FIRST_FIX MAP_FIRST_POSITION MAP_UPDATED_FIX MAP_UPDATED_POSITION MAP_RESUME_FRAME MAP_RESUMED_FIX MAP_RESUMED_POSITION".split())
-CLASSES = {"com.programmesport.adaptive.NativePlatformDurabilityTest", "com.programmesport.adaptive.NativeFunctionalConvergenceTest", "com.programmesport.adaptive.NativeOutsideAppTest"}
+CLASSES = {"com.programmesport.adaptive.NativePlatformDurabilityTest", "com.programmesport.adaptive.NativeFunctionalConvergenceTest", "com.programmesport.adaptive.NativeOutsideAppTest", "com.programmesport.adaptive.NativeOutdoorReliabilityTest"}
 
 
 def validate(data, selection):
@@ -46,7 +46,7 @@ def validate(data, selection):
         category = row.get("failure_category")
         if category is not None and (not isinstance(category, str) or not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]{0,119}", category)):
             raise ValueError("Exception messages are forbidden")
-        if "last_phase" in row and row["last_phase"] not in PHASES:
+        if row.get("last_phase") is not None and row["last_phase"] not in PHASES:
             raise ValueError("Unrecognised platform phase")
     return data
 

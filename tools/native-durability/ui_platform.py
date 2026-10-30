@@ -128,7 +128,7 @@ def case_diagnostics(result, log):
     failed=any(row['status'] not in ('passed',) for row in rows)
     if failed:
         # Kotlin source locations of disposable platform tests only; no arbitrary stack/payload output.
-        pattern=r'\bat (com\.programmesport\.adaptive\.Native(?:PlatformDurability|FunctionalConvergence|OutsideApp)Test(?:\$[A-Za-z0-9_$]+)?\.[A-Za-z0-9_$]+)\((Native(?:PlatformDurability|FunctionalConvergence|OutsideApp)Test\.kt):([0-9]+)\)'
+        pattern=r'\bat (com\.programmesport\.adaptive\.Native(?:PlatformDurability|FunctionalConvergence|OutsideApp|OutdoorReliability)Test(?:\$[A-Za-z0-9_$]+)?\.[A-Za-z0-9_$]+)\((Native(?:PlatformDurability|FunctionalConvergence|OutsideApp|OutdoorReliability)Test\.kt):([0-9]+)\)'
         locations=[]
         for method,file,line in re.findall(pattern,log):
             frame=dict(method=method,file=file,line=int(line))
@@ -284,7 +284,11 @@ def main():
                 diagnostic_log+='\n'+call('logcat','-d','-b','crash','--pid',str(pid),check=False,timeout=15)
         (a.output/'termination.json').write_text(json.dumps(termination_diagnostics(diagnostic_log),indent=2)+'\n')
         samples=thread_samples(call('shell','run-as',PACKAGE,'cat','files/native-platform-thread-samples.json',check=False))
-        if samples is not None:(a.output/'thread-samples.json').write_text(json.dumps(samples,indent=2)+'\n')
+        if samples is not None:
+            (a.output/'thread-samples.json').write_text(json.dumps(samples,indent=2)+'\n')
+            if 'outdoor' in str(a.output).lower():print('NATIVE_OUTDOOR_THREADS '+json.dumps(samples),flush=True)
+        if 'outdoor' in str(a.output).lower() and (a.output/'progress.json').is_file():
+            print('NATIVE_OUTDOOR_PROGRESS '+(a.output/'progress.json').read_text().replace('\n',''),flush=True)
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
         collect_read_profile(call,a.output)
@@ -296,6 +300,7 @@ def main():
             if metrics is not None:
                 metrics['source_sha']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
                 (a.output/'outdoor-metrics.json').write_text(json.dumps(metrics,indent=2)+'\n')
+                print('NATIVE_OUTDOOR_METRICS '+json.dumps(metrics),flush=True)
         if set(a.classes.split(',')) & {'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude', 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude'}:
             raw=call('shell','run-as',PACKAGE,'cat','files/experience-captures/index.json',check=False)
             if raw.strip().startswith('{'):
