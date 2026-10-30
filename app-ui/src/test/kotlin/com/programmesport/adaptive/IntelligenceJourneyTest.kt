@@ -185,7 +185,10 @@ class IntelligenceJourneyTest {
         // Sans modèle installé, le Fil et la lentille de période répondent quand même (moteur seul).
         compose.onNodeWithTag("space-tab-thread").performClick(); await("timeline-futures")
         compose.onNodeWithTag("timeline-futures").performScrollTo()
-        compose.onNodeWithTag("timeline-futures-pending").assertExists(); capture("clair-fil-avenirs")
+        // Le simulateur « Et si » est relie (P6) : la section des avenirs porte le panneau de simulation,
+        // qui n'calcule aucun avenir automatiquement. Le texte « pas encore relie » a disparu.
+        compose.onNodeWithTag("simulation-panel").assertExists()
+        compose.onNodeWithTag("simulation-idle").assertExists()
         click("timeline-lens-ask"); await("ask-intent-period-summary")
         compose.onNodeWithText("Aucune activité enregistrée sur cette période.").assertExists()
     }

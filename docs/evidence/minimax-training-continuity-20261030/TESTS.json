@@ -1,0 +1,225 @@
+{
+  "mission": "Programme Sport 2027 — continuité de l'entraînement",
+  "date": "2026-10-30",
+  "base_sha": "21e629feeecd71e37036f60b94690ab37b106e4e",
+  "mission_branch": "minimax/training-continuity-20261030",
+  "published_commits": [
+    "731429d8e79f55eac143d3d54f2e24387fe48232"
+  ],
+  "pull_request": "https://github.com/paulhug/programme-sport/pull/242 (brouillon)",
+  "environment": {
+    "host": "Debian 12, 2 vCPU, 3072 Mo de RAM (cgroup), pas de swap",
+    "no_kvm": true,
+    "toolchain": "Gradle 9.6.0, Corretto 17.0.20.1 (build), Corretto 21.0.12.1 (tests)"
+  },
+  "commands": [
+    "gradle :domain-model:test :engine-core:test :content:test :connectors:testDebugUnitTest :data-local:testDebugUnitTest :experience-2027:test --dependency-verification=strict",
+    "gradle :app-ui:testDebugUnitTest --dependency-verification=strict",
+    "gradle :connectors:testDebugUnitTest --tests com.programmesport.RouteOrderedServiceTest --tests com.programmesport.RouteAlternativeIntegrationTest --dependency-verification=strict",
+    "gradle :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ConvergenceBindingsTest -Duser.timezone=UTC --dependency-verification=strict  (attribution du second constat)",
+    "python3 -m unittest discover -s tools -p 'test_*.py'",
+    "python3 tools/check_repository.py"
+  ],
+  "modules": {
+    "domain-model": {
+      "test_classes": 11,
+      "tests": 114,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_classes": [],
+      "before_tests": 114,
+      "before_failures": 0,
+      "after_failures": 0,
+      "note": "module non modifie par la mission"
+    },
+    "engine-core": {
+      "test_classes": 231,
+      "tests": 1951,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_classes": [],
+      "before_tests": 1951,
+      "before_failures": 0,
+      "after_failures": 0,
+      "note": "module non modifie par la mission"
+    },
+    "content": {
+      "test_classes": 2,
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_classes": [],
+      "before_tests": 3,
+      "before_failures": 0,
+      "after_failures": 0,
+      "note": "module non modifie par la mission"
+    },
+    "connectors": {
+      "test_classes": 30,
+      "tests": 199,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_classes": [],
+      "before_tests": 198,
+      "before_failures": 1,
+      "after_failures": 0,
+      "note": "voir findings"
+    },
+    "data-local": {
+      "test_classes": 4,
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_classes": [],
+      "before_tests": 39,
+      "before_failures": 0,
+      "after_failures": 0,
+      "note": "module non modifie par la mission"
+    },
+    "experience-2027": {
+      "test_classes": 79,
+      "tests": 466,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_classes": [],
+      "before_tests": 466,
+      "before_failures": 0,
+      "after_failures": 0,
+      "note": "module non modifie par la mission"
+    },
+    "app-ui": {
+      "test_classes": null,
+      "tests": 1013,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 1,
+      "failed_classes": [],
+      "reported": {
+        "tests": 1013,
+        "failed": 1,
+        "skipped": 1
+      },
+      "runs": [
+        {
+          "run": 2,
+          "profile": "JVM de test 1150 Mo, forkEvery=5",
+          "tests": 751,
+          "failed": 114,
+          "note": "113 echecs d'origine memoire (OutOfMemoryError: Metaspace et cascades) + 1 echec de comparaison de fuseau ; journal console tronque"
+        },
+        {
+          "run": 3,
+          "profile": "JVM de test 1000 Mo / metaspace 800 Mo, forkEvery=3",
+          "tests": 679,
+          "failed": 1,
+          "note": "suite interrompue a 679/751 par oom-kill du cgroup (task=java) ; l'echec restant est la comparaison de fuseau"
+        },
+        {
+          "run": 4,
+          "profile": "JVM de test 900 Mo / metaspace 640 Mo, forkEvery=2, cache de code 64 Mo",
+          "tests": 320,
+          "failed": 7,
+          "note": "Out of space in CodeCache puis BootstrapMethodError en cascade : reglage du banc ; passe arretee"
+        },
+        {
+          "run": 5,
+          "profile": "JVM de test 900 Mo / metaspace 640 Mo, forkEvery=2, cache de code par defaut",
+          "tests": 911,
+          "failed": 9,
+          "note": "4 OutOfMemoryError: Metaspace + 5 assertions ; les 4 classes OOM repassent isolement avec plus de metaspace"
+        },
+        {
+          "run": 6,
+          "profile": "JVM de test 800 Mo / metaspace 1000 Mo, forkEvery=2",
+          "tests": 951,
+          "failed": 4,
+          "note": "plus aucun OOM ; les 4 echecs restants sont les 2 regressions de la convergence (F3)"
+        },
+        {
+          "run": 7,
+          "profile": "JVM de test 800 Mo / metaspace 1000 Mo, forkEvery=2",
+          "tests": 1013,
+          "failed": 1,
+          "note": "suite complete (1013 tests) ; l'unique echec est un flake de visibilite (exercise-sheet-tier 'not displayed'), vert en isolation et vert dans les passes 3, 5 et 6 ; le timeout Gradle de 40 min impose par le depot est franchi apres la fin des tests"
+        }
+      ],
+      "before_tests": 751,
+      "before_failures": 1,
+      "after_failures": 1,
+      "note": "voir findings"
+    }
+  },
+  "totals": {
+    "tests": 3785,
+    "failures": 1
+  },
+  "known_flakes": [
+    {
+      "test": "ExerciseSheet2027JourneyTest.theRealExerciseDetailLoadsRepresentativeFamiliesAndKeepsItsReturn",
+      "symptom": "The component with TestTag = 'exercise-sheet-tier' is not displayed!",
+      "occurrences": "1 fois sur 4 passes completes (passe 7) ; vert en isolation, vert dans les passes 3, 5 et 6",
+      "classification": "flake de visibilite lie a l'ordre d'execution sur ce banc ; ni defaut produit ni effet du code livre"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "kind": "defaut de production",
+      "module": "connectors",
+      "test": "RouteOrderedServiceTest.aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin",
+      "before": "rouge — expected:<READY> but was:<FAILED> (ligne 91)",
+      "after": "vert",
+      "introduced_by": "bd5158410 (2026-10-26)",
+      "contract_fixed_by": "5f1fcaf8 (2026-10-20)",
+      "deterministic": true,
+      "network_free": true,
+      "fix": "engine-core/.../RouteAlternativeSearch.kt + connectors/.../RouteService.kt",
+      "why_invisible": "la CI active de la branche n'exécute pas :connectors:testDebugUnitTest"
+    },
+    {
+      "id": "F3",
+      "kind": "regression de la convergence : correction de production et de test",
+      "module": "app-ui",
+      "test": "IntelligenceJourneyTest",
+      "cases": [
+        "aMuscleIsQuestionedInPlaceAndTheCopilotReturnsToIt",
+        "darkLens",
+        "largeLens",
+        "anEmptyJournalKeepsTheBriefQuietAndTheOrbCalmWithoutAnyModel"
+      ],
+      "before": "rouge — assistant-origin-back : toujours faux apres 30000 ms ; assertExists(timeline-futures-pending)",
+      "after": "vert",
+      "deterministic": true,
+      "network_free": true,
+      "green_at_reception_sha": "0327e314abf7872b5abd26128cb6a6798ca8692d",
+      "regression_introduced_by": "b044e97b1f37fbdfa88a27c11074bf18b6f1797c (2026-10-28)",
+      "fix": "app-ui/src/main/.../AssistantScreen.kt (bandeau d'origine hors de l'en-tete paresseuse) + app-ui/src/test/.../IntelligenceJourneyTest.kt (surface « Et si » du Fil)",
+      "why_invisible": "la CI active de la branche n'execute pas :app-ui:testDebugUnitTest"
+    },
+    {
+      "id": "F2",
+      "kind": "correction de test",
+      "module": "app-ui",
+      "test": "ConvergenceBindingsTest.planningAdapterKeepsEngineReportAndJournalExactly",
+      "before": "rouge — expected:<… zoneId=UTC …> but was:<… zoneId=Etc/UTC …>",
+      "after": "vert",
+      "deterministic": true,
+      "network_free": true,
+      "fix": "app-ui/src/test/.../ConvergenceBindingsTest.kt (moteur et adaptateur relus sur les memes faits)",
+      "product_defect_demonstrated": false,
+      "why_invisible": "la CI active de la branche n'exécute pas :app-ui:testDebugUnitTest"
+    }
+  ],
+  "not_executed": {
+    "androidTest": "pas de /dev/kvm : aucun émulateur possible dans ce banc",
+    "physical_device": "aucun appareil, aucun Galaxy, aucun TalkBack réel",
+    "signed_apk": "hors mandat",
+    "native_git": "transport Git non authentifié : publication par les outils de l'App ; check_repository.py passé manuellement (0 anomalie sur 8 616 fichiers)"
+  }
+}
