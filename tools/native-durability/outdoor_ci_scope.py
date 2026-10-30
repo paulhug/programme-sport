@@ -19,7 +19,7 @@ def main():
     previous=os.environ.get('PREVIOUS_SHA','');valid=bool(re.fullmatch(r'[0-9a-f]{40}',previous))
     paths=[]
     if valid:
-        try:paths=subprocess.check_output(['git','diff','--name-only',previous,source,'--'],text=True).splitlines()
+        try:paths=[p for p in subprocess.check_output(['git','diff','--name-only','-z',previous,source,'--'],text=True).split('\0') if p]
         except subprocess.CalledProcessError:valid=False
     native=needs_native(os.environ.get('PR_ACTION',''),valid,paths)
     with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('native='+str(native).lower()+'\n')
