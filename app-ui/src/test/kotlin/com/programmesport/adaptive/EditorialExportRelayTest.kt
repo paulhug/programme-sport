@@ -49,6 +49,7 @@ class EditorialExportRelayTest {
         val expected=EditorialUserState(listOf(shown),listOf(EditorialFavorite(shown.entryId,"2026-10-08")))
         val output=ByteArrayOutputStream();val uri=Uri.parse("content://SYNTHETIC-editorial/portable.psbackup")
         shadowOf(context.contentResolver).registerOutputStream(uri,output)
+        shadowOf(context.contentResolver).registerInputStreamSupplier(uri){java.io.ByteArrayInputStream(output.toByteArray())}
         try {
             prefs.edit().clear().putString("history",Codec.json.encodeToString(expected.history))
                 .putString("favorites",Codec.json.encodeToString(expected.favorites)).commit()

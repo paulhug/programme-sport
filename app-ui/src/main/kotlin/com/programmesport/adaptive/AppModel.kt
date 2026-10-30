@@ -1460,6 +1460,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     EditorialInterimMigration.migrate(getApplication<Application>(), repo)
                     val plaintext =
                         Codec.json.encodeToString(repo.backup()).toByteArray(Charsets.UTF_8)
+                    // Digest taken before the plaintext is wiped: the verified read-back below
+                    // must prove the saved file decodes to exactly this journal, not merely that
+                    // the write call returned (same rule as the health archive export).
+                    val expectedDigest =
+                        java.security.MessageDigest.getInstance("SHA-256").digest(plaintext)
                     val file =
                         try {
                             EncryptedBackup.encrypt(plaintext, password)
@@ -1474,6 +1479,35 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                     .openOutputStream(uri, "wt")
                             )
                             .use { it.write(file) }
+                        // A successful write call alone does not establish that the provider kept
+                        // a complete usable file. Read the saved bytes back, require them identical
+                        // to what was written, then decrypt them and compare the plaintext digest
+                        // before announcing success.
+                        currentCoroutineContext().ensureActive()
+                        val saved =
+                            requireNotNull(
+                                getApplication<Application>().contentResolver.openInputStream(uri)
+                            ).use { input ->
+                                val context = currentCoroutineContext()
+                                InputLimits.read(input, EncryptedBackup.MAX_BYTES) {
+                                    context.ensureActive()
+                                }
+                            }
+                        require(saved.contentEquals(file)) {
+                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommencez l’export ; le journal est intact."
+                        }
+                        val reread = EncryptedBackup.decrypt(saved, password)
+                        try {
+                            require(
+                                java.security.MessageDigest.getInstance("SHA-256")
+                                    .digest(reread)
+                                    .contentEquals(expectedDigest)
+                            ) {
+                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommencez l’export ; le journal est intact."
+                            }
+                        } finally {
+                            reread.fill(0)
+                        }
                     } finally {
                         file.fill(0)
                     }
@@ -1495,6 +1529,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 )
                 .bufferedWriter()
                 .use { it.write(text) }
+            // Same verified read-back as the encrypted export: the success message must
+            // describe the file the provider actually kept, not the bytes we handed it.
+            currentCoroutineContext().ensureActive()
+            val saved =
+                requireNotNull(
+                    getApplication<Application>().contentResolver.openInputStream(uri)
+                ).use { input ->
+                    val context = currentCoroutineContext()
+                    InputLimits.read(input, InputLimits.BACKUP_BYTES) {
+                        context.ensureActive()
+                    }
+                }
+            require(saved.toString(Charsets.UTF_8) == text) {
+                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommencez l’export ; le journal est intact."
+            }
         }
         message.value = "CSV non chiffré exporté à votre demande."
     }
