@@ -63,11 +63,20 @@ internal suspend fun readTimelineHealth(data:HealthDataStore,through:LocalDate,z
     TimelineHealthRead(from,through,scenes,if(scenes.isEmpty()) "Aucune mesure reçue sur cette période." else if(unattributedIntervals) "Lecture locale · intervalles reçus sans valeur quotidienne déductible · sources séparées" else "Lecture locale · sources séparées")
 }
 
+/**
+ * Clé d'invalidation de la bande Santé du Fil. La lecture ne dépend de l'horloge que par le **jour civil** dans
+ * [zone] (les cases à venir du compositeur quotidien sont tranchées à la journée) : deux instants du même jour
+ * donnent exactement le même livre, la clé doit donc changer au jour, pas à la minute. Une clé minute relisait
+ * toute l'archive — jusqu'à cinq ans — soixante fois par heure sans qu'aucune mesure change.
+ */
+internal fun timelineHealthBandKey(allowed: Boolean, from: LocalDate, through: LocalDate, zone: ZoneId, revision: Any?, now: Instant): List<Any?> =
+    listOf(allowed, from, through, zone.id, revision, now.atZone(zone).toLocalDate())
+
 @Composable
 internal fun TimelineHealthBand(allowed:Boolean,through:LocalDate,zone:ZoneId,revision:Any?,now:Instant,from:LocalDate=through.minusDays(6)) {
     val context=LocalContext.current
     // No retained last-value cache: a changed consent/window immediately hides the preceding read.
-    val key=listOf(allowed,from,through,zone.id,revision,now.epochSecond / 60)
+    val key=timelineHealthBandKey(allowed,from,through,zone,revision,now)
     val read by produceState<Pair<List<Any?>,TimelineHealthRead>?>(null,key) {
         value=null
         if(allowed) try {

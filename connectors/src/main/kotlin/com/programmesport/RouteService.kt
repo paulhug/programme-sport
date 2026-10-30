@@ -694,7 +694,11 @@ class RouteService(private val get: suspend (String) -> String) {
                 val reused = route != null
                 if (results.size == 1) alternatives = cached?.alternatives.orEmpty()
                 if (route == null) {
-                    val outcome = variants(legRequest, listOf(points[i], points[i+1]), results.size, now, alternativeBudget)
+                    // Une interruption sans ban démontrée sur ce tronçon n'arrête pas les suivants :
+                    // chacun reste tenté et nommé (contrat 5f1fcaf8) ; le plafond de relances et
+                    // l'arrêt sur hostilité démontrée restent partagés par tout le calcul.
+                    val outcome = variants(legRequest, listOf(points[i], points[i+1]), results.size, now, alternativeBudget,
+                        stopBudgetOnInterruption = false)
                     route = outcome.display?.route?.let { it.copy(notes = (it.notes + outcome.linesFr).distinct()) }
                         ?: error(outcome.discarded.map { it.reasonFr }.distinct().takeIf { it.isNotEmpty() }?.joinToString(" ")
                             ?: "Aucun itinéraire utilisable reçu. Les étapes restent disponibles pour réessayer.")
@@ -755,13 +759,19 @@ class RouteService(private val get: suspend (String) -> String) {
         return listOf(joined)
     }
 
-    /** Two probes at most, including queue/network time; cancellation disconnects MapHttp sockets. */
+    /** Two probes at most, including queue/network time; cancellation disconnects MapHttp sockets.
+     * [stopBudgetOnInterruption] : une interruption simple de cette recherche (service injoignable, sans
+     * ban d'accès démontrée) arrête le budget partagé pour les recherches suivantes du même calcul —
+     * le comportement historique de la recherche de boucle. Un itinéraire multiétapes le refuse :
+     * chaque tronçon demandé garde droit à sa propre tentative, seule une hostilité démontrée
+     * (relance 429/5xx/timeout, [RouteAlternativeSearch.hostile]) arrête tout le calcul. */
     internal suspend fun variants(
         request: RouteRequest,
         points: List<GeoPoint>,
         legCount: Int,
         at: Long,
         alternativeBudget: RouteAlternativeSearch.Budget = RouteAlternativeSearch.Budget(),
+        stopBudgetOnInterruption: Boolean = true,
     ): RouteVariantSearch.Outcome {
         val plan = RouteVariantSearch.plan(request, points, legCount)
         if (alternativeBudget.stopped) return RouteVariantSearch.interpret(
@@ -788,7 +798,7 @@ class RouteService(private val get: suspend (String) -> String) {
             when (val next = RouteVariantSearch.next(plan, replies, elapsed(), false)) {
                 is RouteVariantSearch.Next.Halt -> {
                     val outcome = finish(next.stop)
-                    if (next.stop == RouteVariantSearch.Stop.INTERRUPTED) alternativeBudget.stop()
+                    if (next.stop == RouteVariantSearch.Stop.INTERRUPTED && stopBudgetOnInterruption) alternativeBudget.stop()
                     if (outcome.display != null || next.stop != RouteVariantSearch.Stop.COMPLETE) return outcome
                     val hit = replies.zip(plan.probes).firstOrNull { (raw, probe) ->
                         raw.probe == probe.kind && raw.httpStatus == 200 && !raw.body.isNullOrBlank() &&

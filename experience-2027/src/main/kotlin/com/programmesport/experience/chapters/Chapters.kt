@@ -2,6 +2,7 @@ package com.programmesport.experience.chapters
 
 import com.programmesport.Activity
 import com.programmesport.GoalStatus
+import com.programmesport.Session
 import com.programmesport.experience.body.BodyLayer
 import com.programmesport.experience.body.BodySpan
 import com.programmesport.experience.body.BodyWindow
@@ -30,6 +31,10 @@ import java.util.Locale
  * sans activité) et la **reprise** qui la suit.
  *
  * Pur : aucune lecture ni écriture ailleurs que dans l'instantané [SelfWorld].
+ *
+ * C-18 : cinq ans de journal ne sont préparés qu'une fois par lecture ([Prepared] : jours locaux, séances closes,
+ * regroupements par période) ; chaque chapitre découpe cette préparation au lieu de rescanner les mêmes activités,
+ * moments et séances. Aucun cache persistant : tout vit le temps de la lecture.
  */
 enum class MomentKind(val labelFr: String) {
     FIRST("Première fois"), RECORD_LOAD("Charge record"), RECORD_DISTANCE("Plus longue sortie"), RECORD_TEST("Test record"),
@@ -120,26 +125,75 @@ object Chapters {
     /** Les faits datés du journal : activités observées (une séance close a la même identité que son activité). */
     private fun facts(w: SelfWorld): List<Activity> = w.facts.sortedBy { it.at }
 
+    /**
+     * La préparation unique d'une lecture (C-18) : jours locaux des faits, première activité de chaque jour, séances
+     * closes triées par début, séances regroupées par mois et par année **de leurs séries réelles**. Les chapitres
+     * découpent ensuite ces structures ; plus rien ne reconvertit ni ne retrace le journal entier. L'ordre du journal
+     * est partout conservé (listes, tris stables), pour que les résultats restent exactement ceux d'avant.
+     */
+    private class Prepared(w: SelfWorld, val facts: List<Activity>) {
+        /** Jours locaux parallèles aux faits ; triés par instant, ils sont non décroissants. */
+        val days: List<LocalDate> = facts.map { w.day(it.at) }
+        val daysIncreasing: Boolean = days.zipWithNext().all { (a, b) -> !a.isAfter(b) }
+        /** Première activité de chaque jour dans l'ordre des faits (la plus précoce quand ils sont triés). */
+        val firstByDay: Map<LocalDate, Activity> = buildMap {
+            facts.forEachIndexed { i, a -> val d = days[i]; if (!containsKey(d)) put(d, a) }
+        }
+        /** Séances closes triées par début (tri stable : les égalités gardent l'ordre du journal). */
+        val closedSessions: List<Session> = w.sessions.filter { it.finished != null }.sortedBy { it.started }
+        val closedDays: List<LocalDate> = closedSessions.map { w.day(it.started) }
+        val closedIds: Set<String> = closedSessions.mapTo(HashSet()) { it.id }
+        /** Séances ayant au moins une série dans le mois / l'année, à l'ordre du journal près. */
+        val sessionsBySetMonth: Map<YearMonth, List<Session>>
+        val sessionsBySetYear: Map<Int, List<Session>>
+
+        init {
+            val byMonth = HashMap<YearMonth, MutableList<Session>>()
+            val byYear = HashMap<Int, MutableList<Session>>()
+            for (s in w.sessions) {
+                val years = HashSet<Int>()
+                s.actual.map { YearMonth.from(w.day(it.at)) }.toSortedSet().forEach { m ->
+                    byMonth.getOrPut(m) { ArrayList() }.add(s)
+                    if (years.add(m.year)) byYear.getOrPut(m.year) { ArrayList() }.add(s)
+                }
+            }
+            sessionsBySetMonth = byMonth
+            sessionsBySetYear = byYear
+        }
+    }
+
+    /** Premier indice dont le jour est supérieur ou égal à [d] (jours non décroissants). */
+    private fun lowerBound(days: List<LocalDate>, d: LocalDate): Int {
+        var lo = 0
+        var hi = days.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (days[mid].isBefore(d)) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
     fun book(w: SelfWorld): ChapterBook {
         val facts = facts(w)
-        val first = (facts.map { w.day(it.at) } + w.tests.map { w.day(it.at) }).minOrNull()
+        val p = Prepared(w, facts)
+        val first = (p.days + w.tests.map { w.day(it.at) }).minOrNull()
             ?: return ChapterBook(emptyList(), emptyList(), emptyList(), null,
                 "Aucun chapitre encore : ils s'écrivent à partir de ta première activité enregistrée. Rien n'est inventé pour remplir la page.")
-        val periods = periods(w, facts)
-        val moments = moments(w, facts, periods)
+        val periods = periodsFromDays(p.days)
+        val moments = momentsPrepared(w, p, periods)
         val today = w.today
         val months = generateSequence(YearMonth.from(first)) { it.plusMonths(1) }.takeWhile { !it.isAfter(YearMonth.from(today)) }.toList()
-        val monthChapters = months.map { m -> chapter(w, facts, moments, periods, m.atDay(1), m.plusMonths(1).atDay(1), ChapterScale.MONTH, monthFr(m), "m-$m") }
+        val monthChapters = months.map { m -> chapter(w, p, moments, periods, m.atDay(1), m.plusMonths(1).atDay(1), ChapterScale.MONTH, monthFr(m), "m-$m") }
         val withCompare = monthChapters.mapIndexed { i, c -> if (i == 0) c else c.copy(comparedFr = compareFr(c, monthChapters[i - 1], monthOnlyFr(YearMonth.from(monthChapters[i - 1].from)))) }
         val years = withCompare.groupBy { it.from.year }.toSortedMap(compareByDescending { it }).map { (y, ms) ->
             val from = maxOf(LocalDate.of(y, 1, 1), first.withDayOfMonth(1))
-            var year = chapter(w, facts, moments, periods, from, LocalDate.of(y + 1, 1, 1), ChapterScale.YEAR, "$y", "y-$y")
+            var year = chapter(w, p, moments, periods, from, LocalDate.of(y + 1, 1, 1), ChapterScale.YEAR, "$y", "y-$y")
             // L'année retient ses moments les plus rares d'abord : débuts, objectifs, records de test, reprises, puis le reste.
             year = year.copy(moments = year.moments.sortedWith(compareBy({ rank(it.kind) }, { it.day })).take(8),
                 kickerFr = peakFr(ms) ?: year.kickerFr)
             YearShelf(y, year, ms.reversed())
         }
-        return ChapterBook(years, periods, memories(w, facts), first, null)
+        return ChapterBook(years, periods, memoriesPrepared(w, p), first, null)
     }
 
     private fun rank(k: MomentKind) = when (k) { MomentKind.BEGINNING -> 0; MomentKind.GOAL -> 1; MomentKind.RECORD_TEST -> 2; MomentKind.RETURN -> 3
@@ -161,18 +215,29 @@ object Chapters {
         }
     }
 
-    private fun chapter(w: SelfWorld, facts: List<Activity>, moments: List<Moment>, periods: List<SignificantPeriod>,
+    private fun chapter(w: SelfWorld, p: Prepared, moments: List<Moment>, periods: List<SignificantPeriod>,
                         from: LocalDate, until: LocalDate, scale: ChapterScale, titleFr: String, id: String): Chapter {
-        val inside = facts.filter { val d = w.day(it.at); !d.isBefore(from) && d.isBefore(until) }
+        // Découpe de la préparation : les jours sont précalculés et non décroissants, la période est [from, until).
+        val lo = lowerBound(p.days, from)
+        val hi = maxOf(lowerBound(p.days, until), lo)
+        val inside = p.facts.subList(lo, hi)
+        val insideDays = p.days.subList(lo, hi)
         val secs = inside.mapNotNull { (it.activeDuration ?: it.duration)?.takeIf { s -> s > 0 } }
         val dist = inside.mapNotNull { it.distanceM?.takeIf { d -> d > 0 } }
-        val closed = w.sessions.filter { s -> s.finished != null && w.day(s.started).let { !it.isBefore(from) && it.isBefore(until) } }.sortedBy { it.started }
-        val figures = ChapterFigures(inside.size, inside.map { w.day(it.at) }.distinct().size, secs.takeIf { it.isNotEmpty() }?.sum(),
+        // Séances closes du chapitre : déjà triées par début dans la préparation (tri stable, même ordre qu'avant).
+        val closed = p.closedSessions.filterIndexed { i, _ -> !p.closedDays[i].isBefore(from) && p.closedDays[i].isBefore(until) }
+        val figures = ChapterFigures(inside.size, insideDays.distinct().size, secs.takeIf { it.isNotEmpty() }?.sum(),
             inside.size - secs.size, dist.takeIf { it.isNotEmpty() }?.sum(),
             inside.groupingBy { Lane.of(it.sport) }.eachCount().map { LaneCount(it.key, it.value) }.sortedByDescending { it.count }, closed.size)
-        val ms = moments.filter { !it.day.isBefore(from) && it.day.isBefore(until) }.sortedBy { it.day }
+        // Les moments sont déjà triés par jour : le filtre conserve leur ordre.
+        val ms = moments.filter { !it.day.isBefore(from) && it.day.isBefore(until) }
         val ps = periods.filter { it.from.isBefore(until) && it.until.isAfter(from) }
-        val scene = DigitalBody.scene(w, BodyLayer.LOAD, BodyWindow(BodySpan.MONTH, until, from), false)
+        // Le corps reste calculé par DigitalBody sur la fenêtre exacte, depuis un monde réduit aux seules séances qui ont
+        // au moins une série dans la période : mêmes séries, itérées dans le même ordre, donc la même scène à l'identique
+        // (DigitalBody filtre lui-même par la fenêtre ; les séances hors période n'y contribuaient de toute façon pas).
+        val bodySessions = if (scale == ChapterScale.MONTH) p.sessionsBySetMonth[YearMonth.from(from)].orEmpty()
+        else p.sessionsBySetYear[from.year].orEmpty()
+        val scene = DigitalBody.scene(w.copy(sessions = bodySessions), BodyLayer.LOAD, BodyWindow(BodySpan.MONTH, until, from), false)
         val body = scene.readings.take(3).map { it.nameFr to "${it.valueFr} ${it.detailFr}" }
         val kicker = ps.firstOrNull { it.kind == PeriodKind.STREAK }?.let { "Régularité" }
             ?: ms.firstOrNull { it.kind == MomentKind.RETURN }?.let { "Reprise" }
@@ -200,8 +265,10 @@ object Chapters {
 
     private fun weekStart(d: LocalDate) = d.minusDays((d.dayOfWeek.value - 1).toLong())
 
-    fun periods(w: SelfWorld, facts: List<Activity> = facts(w)): List<SignificantPeriod> {
-        val days = facts.map { w.day(it.at) }.sorted()
+    fun periods(w: SelfWorld, facts: List<Activity> = facts(w)): List<SignificantPeriod> = periodsFromDays(facts.map { w.day(it.at) })
+
+    private fun periodsFromDays(factDays: List<LocalDate>): List<SignificantPeriod> {
+        val days = factDays.sorted()
         if (days.isEmpty()) return emptyList()
         val out = mutableListOf<SignificantPeriod>()
         // Régularité : semaines ISO consécutives à STREAK_PER_WEEK activités ou plus.
@@ -233,19 +300,22 @@ object Chapters {
 
     // ── Moments ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    fun moments(w: SelfWorld, facts: List<Activity> = facts(w), periods: List<SignificantPeriod> = periods(w, facts)): List<Moment> {
+    fun moments(w: SelfWorld, facts: List<Activity> = facts(w), periods: List<SignificantPeriod> = periods(w, facts)): List<Moment> =
+        momentsPrepared(w, Prepared(w, facts), periods)
+
+    private fun momentsPrepared(w: SelfWorld, p: Prepared, periods: List<SignificantPeriod>): List<Moment> {
         val out = mutableListOf<Moment>()
-        facts.firstOrNull()?.let { a ->
-            out += Moment("begin", MomentKind.BEGINNING, w.day(a.at), "Ta première activité enregistrée", "${SportNames.fr(a.sport)}, le ${DAY_YEAR.format(w.day(a.at))}.",
-                "Journal", node(w, a))
+        p.facts.firstOrNull()?.let { a ->
+            out += Moment("begin", MomentKind.BEGINNING, p.days.first(), "Ta première activité enregistrée", "${SportNames.fr(a.sport)}, le ${DAY_YEAR.format(p.days.first())}.",
+                "Journal", node(p.closedIds, a))
         }
-        periods.filter { it.kind == PeriodKind.PAUSE }.forEach { p ->
-            val a = facts.firstOrNull { w.day(it.at) == p.until } ?: return@forEach
-            out += Moment("return-${a.id}", MomentKind.RETURN, p.until, "Reprise après ${ChronoUnit.DAYS.between(p.from, p.until)} jours",
-                "${SportNames.fr(a.sport)}, le ${DAY.format(p.until)}.", "Journal", node(w, a))
+        periods.filter { it.kind == PeriodKind.PAUSE }.forEach { period ->
+            val a = p.firstByDay[period.until] ?: return@forEach
+            out += Moment("return-${a.id}", MomentKind.RETURN, period.until, "Reprise après ${ChronoUnit.DAYS.between(period.from, period.until)} jours",
+                "${SportNames.fr(a.sport)}, le ${DAY.format(period.until)}.", "Journal", node(p.closedIds, a))
         }
         out += loadRecords(w)
-        out += distanceRecords(w, facts)
+        out += distanceRecords(w, p.closedIds, p.facts)
         out += testRecords(w)
         w.goals.filter { it.status == GoalStatus.COMPLETE }.forEach { g ->
             out += Moment("goal-${g.id}", MomentKind.GOAL, w.day(g.modified), g.name, "Marqué atteint le ${DAY_YEAR.format(w.day(g.modified))}.",
@@ -254,8 +324,8 @@ object Chapters {
         return out.sortedBy { it.day }
     }
 
-    private fun node(w: SelfWorld, a: Activity): SelfNode =
-        if (w.sessions.any { it.id == a.id && it.finished != null }) SelfNode.Session(a.id) else SelfNode.Activity(a.id)
+    private fun node(closedIds: Set<String>, a: Activity): SelfNode =
+        if (a.id in closedIds) SelfNode.Session(a.id) else SelfNode.Activity(a.id)
 
     /**
      * Charges : par exercice et par mois, la plus lourde série déclarée, si elle dépasse toutes les séries antérieures
@@ -284,7 +354,7 @@ object Chapters {
     }
 
     /** Distances : par famille (course, marche, vélo, nage), la plus longue sortie si elle dépasse toutes les précédentes. */
-    private fun distanceRecords(w: SelfWorld, facts: List<Activity>): List<Moment> {
+    private fun distanceRecords(w: SelfWorld, closedIds: Set<String>, facts: List<Activity>): List<Moment> {
         val out = mutableListOf<Moment>()
         facts.filter { (it.distanceM ?: 0.0) > 0 }.groupBy { Lane.of(it.sport) }.forEach { (lane, list) ->
             var best: Double? = null
@@ -293,7 +363,7 @@ object Chapters {
                 val before = best
                 if (before != null && d > before) out += Moment("dist-${a.id}", MomentKind.RECORD_DISTANCE, w.day(a.at), "${lane.labelFr} · ${LifeTimeline.distanceFr(d)}",
                     "Plus longue que toutes tes sorties de ${lane.labelFr.lowercase()} précédentes (${LifeTimeline.distanceFr(before)}).",
-                    "Distance enregistrée", node(w, a))
+                    "Distance enregistrée", node(closedIds, a))
                 best = maxOf(before ?: d, d)
             }
         }
@@ -322,23 +392,46 @@ object Chapters {
      * Ce jour-là : les activités du même jour il y a un mois, puis il y a un an, deux ans… (à trois jours près pour les
      * années, dit comme tel). Au plus un souvenir par écart ; aucun souvenir si le journal n'a rien à cette date.
      */
-    fun memories(w: SelfWorld, facts: List<Activity> = facts(w)): List<Memory> {
+    fun memories(w: SelfWorld, facts: List<Activity> = facts(w)): List<Memory> = memoriesPrepared(w, Prepared(w, facts))
+
+    private fun memoriesPrepared(w: SelfWorld, p: Prepared): List<Memory> {
         val today = w.today
         val out = mutableListOf<Memory>()
-        fun pick(target: LocalDate, tolerance: Long): Activity? = facts.filter { kotlin.math.abs(ChronoUnit.DAYS.between(target, w.day(it.at))) <= tolerance }
-            .minByOrNull { kotlin.math.abs(ChronoUnit.DAYS.between(target, w.day(it.at))) * 10 + if (it.distanceM != null) 0 else 1 }
+        // Jours non décroissants (faits triés par instant) : la fenêtre [cible ± tolérance] se découpe par recherche
+        // bornée ; sinon (faits passés non triés par un appel public), balayage complet comme avant. Dans les deux cas,
+        // la première activité la plus proche gagne, à score égal la première rencontrée : même choix qu'avant.
+        fun pick(target: LocalDate, tolerance: Long): Activity? {
+            var best: Activity? = null
+            var bestScore = Long.MAX_VALUE
+            if (p.daysIncreasing) {
+                var i = lowerBound(p.days, target.minusDays(tolerance))
+                while (i < p.days.size && !p.days[i].isAfter(target.plusDays(tolerance))) {
+                    val score = kotlin.math.abs(ChronoUnit.DAYS.between(target, p.days[i])) * 10 + if (p.facts[i].distanceM != null) 0 else 1
+                    if (score < bestScore) { bestScore = score; best = p.facts[i] }
+                    i++
+                }
+            } else {
+                for (i in p.facts.indices) {
+                    val delta = kotlin.math.abs(ChronoUnit.DAYS.between(target, p.days[i]))
+                    if (delta > tolerance) continue
+                    val score = delta * 10 + if (p.facts[i].distanceM != null) 0 else 1
+                    if (score < bestScore) { bestScore = score; best = p.facts[i] }
+                }
+            }
+            return best
+        }
         fun memory(a: Activity, offsetFr: String, target: LocalDate) {
             val d = w.day(a.at)
             val near = ChronoUnit.DAYS.between(target, d).let { if (it == 0L) "" else " (à ${plural(kotlin.math.abs(it).toInt(), "jour")} près)" }
             val detail = listOfNotNull((a.activeDuration ?: a.duration)?.takeIf { it > 0 }?.let(LifeTimeline::durationFr),
                 a.distanceM?.takeIf { it > 0 }?.let(LifeTimeline::distanceFr), a.sets.takeIf { it.isNotEmpty() }?.let { plural(it.size, "série") })
                 .joinToString(" · ").ifEmpty { "durée inconnue" }
-            out += Memory("mem-${a.id}", offsetFr + near, d, "${SportNames.fr(a.sport)}, le ${DAY_YEAR.format(d)}", detail, node(w, a))
+            out += Memory("mem-${a.id}", offsetFr + near, d, "${SportNames.fr(a.sport)}, le ${DAY_YEAR.format(d)}", detail, node(p.closedIds, a))
         }
         pick(today.minusMonths(1), 0)?.let { memory(it, "Il y a un mois", today.minusMonths(1)) }
         for (y in 1..10) {
             val target = today.minusYears(y.toLong())
-            if (facts.isNotEmpty() && target.isBefore(w.day(facts.first().at).minusDays(3))) break
+            if (p.facts.isNotEmpty() && target.isBefore(p.days.first().minusDays(3))) break
             pick(target, 3)?.let { memory(it, if (y == 1) "Il y a un an" else "Il y a $y ans", target) }
         }
         return out.distinctBy { it.id }
@@ -358,7 +451,8 @@ object Chapters {
 
     /** Les semaines ISO du chapitre et leur nombre d'activités, pour le relief du mois (aucune semaine inventée). */
     fun weeks(w: SelfWorld, c: Chapter): List<Pair<String, Int>> {
-        val facts = facts(w).map { w.day(it.at) }.filter { !it.isBefore(c.from) && it.isBefore(c.until) }
+        // Aucun tri des faits n'est nécessaire : seuls les jours du chapitre comptent, comptés semaine ISO par semaine ISO.
+        val facts = w.facts.map { w.day(it.at) }.filter { !it.isBefore(c.from) && it.isBefore(c.until) }
         var wk = weekStart(c.from)
         val out = mutableListOf<Pair<String, Int>>()
         while (wk.isBefore(c.until)) {

@@ -1,3 +1,15 @@
+# GLM lot 1 — Chapitres, jambes d'itinéraire, bande Santé — 30 octobre 2026
+
+**Code qualifié 4dc973e8** (Chapitres P10, base reçue 21e629f) puis **bbd10b88** (routes), **610d2aa9** (cache disque), **a80bf9b8** (bande Santé), **7f72d20a** (métadonnées de vérification), sur `glm/opencode-20261030` vers la convergence #209. [Reçu complet, mesures et limites](docs/evidence/glm-lot1-20261030/RECEPTION.md).
+
+`Chapters.book` prépare une fois par lecture au lieu de rescanner le journal pour chacun des ~65 chapitres de cinq ans ; le corps de chaque chapitre reste calculé par `DigitalBody.scene` inchangé sur le monde réduit à sa période. Équivalence prouvée par un oracle (`ReferenceChapters`, copie fidèle de l'algorithme d'origine) : livres égaux structurellement sur bords de mois/année/DST, doublons, fuseaux extrêmes, cinq ans avec/sans anatomie et mondes aléatoires. Banc entrelacé : **182 ms → 39 ms à 10 000 activités/5 ans, 35 → 17 ms à 2 000** ; aucune cible S21+ revendiquée.
+
+Deux régressions reçues de la convergence, prouvées sur la base en worktree propre puis corrigées : une jambe interrompue sans ban démontrée n'arrête plus les tronçons suivants d'un itinéraire (`RouteOrderedServiceTest` redevenu vert, `RouteAlternativeIntegrationTest` intact) ; `MapDiskCache` remplace ses entrées via NIO (`renameTo` ne remplace jamais sous Windows). La bande Santé du Fil s'invalide au jour civil, plus à la minute (relecture complète de l'archive 60×/heure supprimée, deux tests nouveaux). Assistant audité et conservé : aucun défaut démontrable.
+
+Environnement GLM rendu autonome : autocrlf du clone corrigé (empreintes de ressources), checksum aapt2-windows ajouté aux métadonnées de vérification (additif), SDK/émulateur présents (AVD non encore utilisé). Limites locales Windows documentées : FileProvider androidx 1.18 (3 parcours ChaptersJourneyTest rouges localement, verts attendus en CI Linux) et MAX_PATH sur une base SQLite de test. Galaxie/TalkBack/poids Gemma réels : non qualifiés. CW-UX27-005 reste ouvert sur sa partie physique S21+ et son cache chiffré (décision de stockage réservée au propriétaire) ; l'horizon récurrent planner reste au périmètre sportif MiniMax.
+
+---
+
 # P6 — « Et si… » raccordé et qualifié — 30 octobre 2026
 
 **Code qualifié f5d7c0064d4000f8b63b00ae37b44ef4a30821c3**, base reçue 9ae7b0b984a6a0432fc5ff32d46d32361fac8cb7. Complément de test d9bf39ae77243e61dcab6a5ad4b3e249b26b839a : production et AndroidTest identiques ; le HEAD de réception est le commit documentaire portant ce texte. Quinze fichiers main, dont trois nouveaux, 1 360 identiques à la base. LocalStore.kt, AssistantScreen.kt, lecteurs Santé, schémas, archives, chiffrement, permissions et signature inchangés.
