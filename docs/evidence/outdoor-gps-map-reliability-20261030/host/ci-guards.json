@@ -1,0 +1,20 @@
+{
+  "source_sha": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
+  "results": [
+    {
+      "command": "python3 tools/check_ci_supply_chain.py",
+      "exit_code": 0,
+      "output": "{\n  \"workflows\": 19,\n  \"findings\": []\n}"
+    },
+    {
+      "command": "python3 tools/check_workflow_refs.py",
+      "exit_code": 0,
+      "output": "check_workflow_refs : OK — 19 workflows, aucune reference par defaut."
+    },
+    {
+      "command": "python3 tools/check_workflow_self_trigger.py",
+      "exit_code": 0,
+      "output": "check_workflow_self_trigger : OK — 19 workflows, 15 declenches sur push, tous bornes."
+    }
+  ]
+}

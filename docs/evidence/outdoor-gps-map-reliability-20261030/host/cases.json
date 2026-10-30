@@ -27,7 +27,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventIdentityTest",
       "name": "complementaryTreadmillObservationsStayOneEventWithBothValues",
-      "seconds": "0.019",
+      "seconds": "0.02",
       "status": "PASS",
       "level": "JVM"
     },
@@ -35,7 +35,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventIdentityTest",
       "name": "indexedTemporalSweepHandlesMultiYearActivitiesWithoutAllPairs",
-      "seconds": "0.096",
+      "seconds": "0.099",
       "status": "PASS",
       "level": "JVM"
     },
@@ -59,7 +59,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventIdentityTest",
       "name": "identicalSameWriterRecordsWithDifferentIdsStayAmbiguous",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -67,7 +67,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventIdentityTest",
       "name": "machineWinsTreadmillDistanceWhileWatchWinsHeartRate",
-      "seconds": "0.002",
+      "seconds": "0.003",
       "status": "PASS",
       "level": "JVM"
     },
@@ -131,7 +131,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventIdentityTest",
       "name": "bridgeDoesNotTransitivelyMergeDistinctEvents",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -147,7 +147,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
       "name": "numericStreamHasExactlyTheEvidenceStreamValuesAndProvenance",
-      "seconds": "0.008",
+      "seconds": "0.007",
       "status": "PASS",
       "level": "JVM"
     },
@@ -155,7 +155,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
       "name": "identityUnitNormalizationPreservesTheDeclaredDecimalScale",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -163,7 +163,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
       "name": "discoveryCatalogMatchesHistoricalEvidenceSampling",
-      "seconds": "0.004",
+      "seconds": "0.003",
       "status": "PASS",
       "level": "JVM"
     },
@@ -171,7 +171,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
       "name": "acceptedIdentityKeepsEveryEvidenceGateForAliasesSignsAndSummaries",
-      "seconds": "0.003",
+      "seconds": "0.002",
       "status": "PASS",
       "level": "JVM"
     },
@@ -203,7 +203,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
       "name": "deferredDayWitnessesPreserveOrderTiesNanosecondsAndExactSums",
-      "seconds": "0.006",
+      "seconds": "0.005",
       "status": "PASS",
       "level": "JVM"
     },
@@ -211,7 +211,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthNumericStreamingTest",
       "name": "stableSourceIdentifierMatchesHistoricalSha256Formatting",
-      "seconds": "0.022",
+      "seconds": "0.018",
       "status": "PASS",
       "level": "JVM"
     },
@@ -227,7 +227,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
       "name": "sleepStagesAreExactAcrossDstWithGapsUnknownRatherThanFilled",
-      "seconds": "0.001",
+      "seconds": "0.002",
       "status": "PASS",
       "level": "JVM"
     },
@@ -243,7 +243,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
       "name": "streamedPointDatesKeepIsoSemanticsAcrossMinuteCacheAndUnusualForms",
-      "seconds": "0.003",
+      "seconds": "0.005",
       "status": "PASS",
       "level": "JVM"
     },
@@ -259,7 +259,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
       "name": "addingAnExerciseRevisesContextWithoutMutatingSources",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -291,7 +291,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthEpisodesTest",
       "name": "overlappingAndUnknownStagesNeverProduceInventedTotals",
-      "seconds": "0.002",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -355,7 +355,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
       "name": "aggregationCanSkipTextWithoutChangingExactEvidenceOrItsInterpretation",
-      "seconds": "0.005",
+      "seconds": "0.007",
       "status": "PASS",
       "level": "JVM"
     },
@@ -363,7 +363,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
       "name": "presentationIsNonMutatingAndUnknownFieldsSurviveTheTechnicalEnvelope",
-      "seconds": "0.019",
+      "seconds": "0.023",
       "status": "PASS",
       "level": "JVM"
     },
@@ -419,7 +419,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
       "name": "everyRecognizedLinearUnitRoundTripsWithoutFloatingPoint",
-      "seconds": "0.004",
+      "seconds": "0.003",
       "status": "PASS",
       "level": "JVM"
     },
@@ -427,7 +427,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest",
       "name": "displayHasIndependentSemanticChecks",
-      "seconds": "0.001",
+      "seconds": "0.0",
       "status": "PASS",
       "level": "JVM"
     },
@@ -435,7 +435,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventReconstructionTest",
       "name": "actualProjectionTransportCopyKeepsOneEventAndTwoOriginalRecords",
-      "seconds": "0.03",
+      "seconds": "0.031",
       "status": "PASS",
       "level": "JVM"
     },
@@ -475,7 +475,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventReconstructionTest",
       "name": "personalActivityClassIsExplicitInComparabilityAndConflictStopsComparison",
-      "seconds": "0.007",
+      "seconds": "0.008",
       "status": "PASS",
       "level": "JVM"
     },
@@ -499,7 +499,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventReconstructionTest",
       "name": "adjacentIntervalsAndConflictingSportDoNotCollapse",
-      "seconds": "0.003",
+      "seconds": "0.004",
       "status": "PASS",
       "level": "JVM"
     },
@@ -507,7 +507,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventReconstructionTest",
       "name": "lateComplementAndReconstructionAreDeterministicFromRawSources",
-      "seconds": "0.023",
+      "seconds": "0.021",
       "status": "PASS",
       "level": "JVM"
     },
@@ -531,7 +531,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventReconstructionTest",
       "name": "aSensorChangeCannotManufactureAHeartRateTrendButRepeatedSameMethodCan",
-      "seconds": "0.024",
+      "seconds": "0.033",
       "status": "PASS",
       "level": "JVM"
     },
@@ -539,7 +539,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.EventReconstructionTest",
       "name": "equipmentIsNotAutomaticallyATreadmillAndImpossibleValuesAreNotCanonical",
-      "seconds": "0.006",
+      "seconds": "0.004",
       "status": "PASS",
       "level": "JVM"
     },
@@ -579,7 +579,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.HumanDurationTest",
       "name": "humanExamplesAndSportContext",
-      "seconds": "0.023",
+      "seconds": "0.019",
       "status": "PASS",
       "level": "JVM"
     },
@@ -587,7 +587,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.HumanDurationTest",
       "name": "exactLocaleAbsenceAndLargeDurations",
-      "seconds": "0.002",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -595,7 +595,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.HumanDurationTest",
       "name": "invalidDoesNotBecomeRealZero",
-      "seconds": "0.01",
+      "seconds": "0.009",
       "status": "PASS",
       "level": "JVM"
     },
@@ -603,7 +603,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
       "name": "associatedSleepRequiresBothTheParentAndChildFamilies",
-      "seconds": "0.001",
+      "seconds": "0.002",
       "status": "PASS",
       "level": "JVM"
     },
@@ -619,7 +619,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
       "name": "healthConnectUsesOnlyTheTaskFamilyNotEveryFamilyOfTheRequest",
-      "seconds": "0.001",
+      "seconds": "0.0",
       "status": "PASS",
       "level": "JVM"
     },
@@ -627,7 +627,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
       "name": "partialConfirmedRecordsHaveAnIdentityButNoCoverageIsCreatedByThatIdentity",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -651,7 +651,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthReasoningTest",
       "name": "activeIntentAndUnassignedCardioAllowTentativeEffortWithoutInventingExercise",
-      "seconds": "0.006",
+      "seconds": "0.004",
       "status": "PASS",
       "level": "JVM"
     },
@@ -699,7 +699,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthReasoningTest",
       "name": "lowConfidenceDoesNotSilenceAnObservation",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -715,7 +715,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthReasoningTest",
       "name": "convergentSingleEventAllowsExplicitlyTentativeHypothesis",
-      "seconds": "0.001",
+      "seconds": "0.0",
       "status": "PASS",
       "level": "JVM"
     },
@@ -747,7 +747,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthReasoningTest",
       "name": "repeatedLowerHeartRateAtComparablePaceProducesTrend",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -771,7 +771,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCoverageTest",
       "name": "requestDatesStaySeparateFromTheImportTimestampAndHcEnvelopeIsSupported",
-      "seconds": "0.004",
+      "seconds": "0.003",
       "status": "PASS",
       "level": "JVM"
     },
@@ -779,7 +779,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCoverageTest",
       "name": "producerCalendarAllocationIsBoundedWithoutDroppingChannelPresence",
-      "seconds": "0.005",
+      "seconds": "0.006",
       "status": "PASS",
       "level": "JVM"
     },
@@ -795,7 +795,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCoverageTest",
       "name": "anEnvelopeNeverInventsMeasurementsOnAllDaysAndChannelsRemainSeparate",
-      "seconds": "0.002",
+      "seconds": "0.003",
       "status": "PASS",
       "level": "JVM"
     },
@@ -803,7 +803,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCoverageTest",
       "name": "completedTasksProveTraversalButNeverProviderExhaustivity",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -819,7 +819,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCoverageTest",
       "name": "latestAttemptUsesChronologyAcrossTheOldestFirstPendingQueueAndConfirmedMilestones",
-      "seconds": "0.0",
+      "seconds": "0.001",
       "status": "PASS",
       "level": "JVM"
     },
@@ -835,7 +835,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
       "name": "competingPersonalPreferencesAfterLateMergeRequireNewChoice",
-      "seconds": "0.004",
+      "seconds": "0.005",
       "status": "PASS",
       "level": "JVM"
     },
@@ -843,7 +843,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
       "name": "pointExclusionSurvivesMetadataRevisionButNotAChangedValueAndCanBeRestored",
-      "seconds": "0.004",
+      "seconds": "0.007",
       "status": "PASS",
       "level": "JVM"
     },
@@ -851,7 +851,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
       "name": "activityTypeIsPersonalReversibleAndDoesNotRewriteProvider",
-      "seconds": "0.009",
+      "seconds": "0.011",
       "status": "PASS",
       "level": "JVM"
     },
@@ -883,22 +883,6 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
       "name": "sameEventDoesNotBridgeAnExplicitlyDistinctThirdSourceOrAdjacentSession",
-      "seconds": "0.002",
-      "status": "PASS",
-      "level": "JVM"
-    },
-    {
-      "module": "domain-model",
-      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
-      "name": "hostileCommandAndDuplicateHistoryAreRejected",
-      "seconds": "0.0",
-      "status": "PASS",
-      "level": "JVM"
-    },
-    {
-      "module": "domain-model",
-      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
-      "name": "originalSpo2ExclusionAndRestoreSurviveSerializationWithoutRewritingTheSource",
       "seconds": "0.003",
       "status": "PASS",
       "level": "JVM"
@@ -906,8 +890,24 @@
     {
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "hostileCommandAndDuplicateHistoryAreRejected",
+      "seconds": "0.001",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
+      "name": "originalSpo2ExclusionAndRestoreSurviveSerializationWithoutRewritingTheSource",
+      "seconds": "0.004",
+      "status": "PASS",
+      "level": "JVM"
+    },
+    {
+      "module": "domain-model",
+      "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
       "name": "distinctOverrideSplitsAutomaticMergeAndResetRestoresIt",
-      "seconds": "0.012",
+      "seconds": "0.003",
       "status": "PASS",
       "level": "JVM"
     },
@@ -915,7 +915,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
       "name": "personalMetricSurvivesNewRevisionTenReplaysAndRawIsUntouched",
-      "seconds": "0.008",
+      "seconds": "0.007",
       "status": "PASS",
       "level": "JVM"
     },
@@ -931,7 +931,7 @@
       "module": "domain-model",
       "classname": "com.programmesport.healtharchive.HealthCorrectionsTest",
       "name": "removingMetricFromRevisedSourceNeverDropsThePersonalDecisionSilently",
-      "seconds": "0.001",
+      "seconds": "0.0",
       "status": "PASS",
       "level": "JVM"
     },
@@ -5537,5 +5537,6 @@
       "entire_test_source_set": false,
       "classes": 70
     }
-  }
+  },
+  "domain_replay": "5781ab38: :domain-model:test --rerun-tasks, 114 passed; previous broad invocation reused identical Gradle outputs."
 }

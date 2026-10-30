@@ -1,6 +1,6 @@
 {
   "initial_head": "21e629feeecd71e37036f60b94690ab37b106e4e",
-  "qualified_code_head": "6105d0f0d5a1ca38b61fa19f3a34309a3b616f0c",
+  "qualified_code_head": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
   "final_documentary_head": "Commit contenant RECEPTION.md : git log -1 -- docs/evidence/outdoor-gps-map-reliability-20261030/RECEPTION.md",
   "pr": "https://github.com/paulhug/programme-sport/pull/241",
   "main_changed": [
@@ -16,17 +16,32 @@
     "connectors/src/main/kotlin/com/programmesport/MapTileHttp.kt"
   ],
   "android_test_changed": [
-    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt"
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapScene.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt"
   ],
   "main_unchanged_count": 1366,
   "changed_paths_at_code_head": [
     {
       "path": ".github/workflows/outdoor-reliability.yml",
-      "sha256": "d2360eeee3d13331c703c1cc32af73cedb738cda8ad8850f0ca244565cb525b5"
+      "sha256": "f6db3cc5683569c2d967da98557efb6db504e769ee5a44d9d86a079d680f4cc7"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapScene.kt",
+      "sha256": "c26fcb69f03e73b07aa7e47a06932340fddfb66e7821df786f432ef22cc9bf93"
     },
     {
       "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
-      "sha256": "96bb3e45f02998c64469ac6cb3363a05e21db5cd12dfaad447c5d1095d996ec4"
+      "sha256": "dccc8b2d6c47bbab54490e44cb19a7c4fa9dc67a11ccd8b2a886846073f79f20"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+      "sha256": "880e4334953da9cfa47162646d264f2ea431c2d20bc3687316a35f49ebe2c7a4"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+      "sha256": "8a768739f1b8ef31d57f9994b279a6f94e231d8ccf858282b56823ac7f3fef1d"
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
@@ -97,48 +112,20 @@
       "sha256": "96c7df1cf15ea1a9a33c4d5e40e3494a81b5915cb2de39a137afd3127d35d39e"
     },
     {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/CHAINES.md",
-      "sha256": "6d54e63eb6b12f4a41da56c5d38d128dca933996713930e5eb2c08ca557023e0"
-    },
-    {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/RECETTE-GALAXY.md",
-      "sha256": "31ef432e73af1973c8f885794eebc529c89075d62130638eb5d354093a28a2a0"
-    },
-    {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-conditional.xml",
-      "sha256": "fd9761c7d454568f6c2938e7d1b60f9d9ba7dd0d9a2270c4197148297ef32647"
-    },
-    {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-followup.txt",
-      "sha256": "c5ea7ff9fd705b8081f3885f9260f6d0ab65e24994638f97c8899b03312fac6b"
-    },
-    {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-cache-lifetime.xml",
-      "sha256": "8b61644d8700ab562fd9c48ababbae22b76256dc20a85d982d34c7b4cd936015"
-    },
-    {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-follow.txt",
-      "sha256": "1f162041436dd7bb9e0f6689320910380d6788e98d974dd694af28d90b8ce2cc"
-    },
-    {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-follow.xml",
-      "sha256": "549ae56d8683203a27620f4dd9c2889ca4a9965becdbc25be98310011499296b"
-    },
-    {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-raster.txt",
-      "sha256": "98290127b66f71fc25dab15a87a2686db1d09ca0797d78ec903203084037d7fb"
-    },
-    {
-      "path": "docs/evidence/outdoor-gps-map-reliability-20261030/development/RED-raster.xml",
-      "sha256": "7f83a3c1c9df7c7c1326bcece28e2cefd5f55a173682271f83e3457e894bf125"
-    },
-    {
       "path": "tools/native-durability/accelerated.py",
       "sha256": "28746d6d42e77e967a3046f58fd7b5563be69dd3deab146e0d8d1e78c68b5a25"
     },
     {
+      "path": "tools/native-durability/outdoor_ci_scope.py",
+      "sha256": "6422499b6b8edc9bb4271d1edf8f5b148e3bc06bb2cddf55e63cdd5dbdaeedd5"
+    },
+    {
       "path": "tools/native-durability/platform_progress.py",
       "sha256": "36c180e93cdd33b4e3e4bbffbbfd2ee1fd6e0e9525d143c0ea67a57ece025283"
+    },
+    {
+      "path": "tools/native-durability/test_outdoor_ci_scope.py",
+      "sha256": "0ee73b5eced367468c4db60288581d3f769217767589d267e9a0aa076f744f84"
     },
     {
       "path": "tools/native-durability/test_outdoor_reliability_plan.py",
@@ -146,7 +133,7 @@
     },
     {
       "path": "tools/native-durability/ui_platform.py",
-      "sha256": "c742960eb38a03824acd0a394dc07b7aad0f707d215ba203e619751a73ee2740"
+      "sha256": "c9ef497b3c843e3a0496810a4b950015b40a01266947d393f929ee71e3ae1dce"
     }
   ],
   "production_final_head": "175632e585542e5865b8ce546e92ec6de70429b0"

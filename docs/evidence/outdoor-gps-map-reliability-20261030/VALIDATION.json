@@ -1,6 +1,6 @@
 {
   "initial_head": "21e629feeecd71e37036f60b94690ab37b106e4e",
-  "qualified_code_head": "6105d0f0d5a1ca38b61fa19f3a34309a3b616f0c",
+  "qualified_code_head": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
   "pr": "https://github.com/paulhug/programme-sport/pull/241",
   "base_branch": "codex/integration-experience-190-20261027",
   "draft": true,
@@ -66,21 +66,29 @@
         "entire_test_source_set": false,
         "classes": 70
       }
-    }
+    },
+    "jvm": {
+      "domain-model": "JDK17",
+      "engine-core": "JDK17",
+      "connectors": "JDK17",
+      "app-ui": "JDK21.0.12.1"
+    },
+    "domain_replayed": 114
   },
   "harness": {
-    "python_passed": 113,
-    "native_execution": false
+    "python_passed": 117,
+    "native_execution": false,
+    "ci_scope_tests": 4
   },
   "ci_guards": {
     "workflows": 19,
     "findings": 0
   },
   "native": {
-    "source_sha": "6105d0f0d5a1ca38b61fa19f3a34309a3b616f0c",
-    "run_id": 41059532871,
-    "status": "PENDING",
-    "job_id": 124075495264,
+    "source_sha": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
+    "run_id": 41084379388,
+    "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+    "job_id": 124161682934,
     "previous_runs": [
       {
         "id": 41051030653,
@@ -93,8 +101,52 @@
         "status": "FAILED_OR_INCOMPLETE",
         "passed": 0,
         "details": "native-second/reports.json"
+      },
+      {
+        "id": 41059532871,
+        "status": "FAILED_OR_INCOMPLETE",
+        "passed": 0,
+        "details": "native-third/reports.json"
+      },
+      {
+        "id": 41065819590,
+        "status": "FAILED_OR_INCOMPLETE",
+        "completed_failures": 2,
+        "incomplete_timeouts": 2,
+        "passed": 0,
+        "details": "native-seventh/reports.json"
+      },
+      {
+        "id": 41073355425,
+        "status": "THREE_PASSED_ONE_INCOMPLETE",
+        "passed": 3,
+        "incomplete": 1,
+        "details": "native-eighth/reports.json"
+      },
+      {
+        "id": 41079290026,
+        "status": "THREE_PASSED_ONE_FAILED",
+        "passed": 3,
+        "completed_failures": 1,
+        "incomplete": 0,
+        "details": "native-ninth/reports.json"
       }
-    ]
+    ],
+    "superseded_runs": "native-cancelled.json",
+    "compose_clock": "driven by fixture; SDK frames and SystemClock timings real",
+    "passed": 4,
+    "failed": 0,
+    "incomplete": 0,
+    "ignored": 0,
+    "details": "native-tenth/reports.json",
+    "campaign": "native-tenth/campaign.json",
+    "fixture_inputs": "native-tenth/fixture-inputs.json",
+    "metrics": [
+      "native-tenth/raster-metrics.json",
+      "native-tenth/camera-metrics.json"
+    ],
+    "artifact_id": 12992601369,
+    "artifact_sha256": "7adca270da3fd42d75803173cd50028333614535aad8a6d7bf460d52e06599ba"
   },
   "physical_galaxy": {
     "status": "NOT_EXECUTED",

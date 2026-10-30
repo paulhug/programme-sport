@@ -1,11 +1,11 @@
 {
-  "source_sha": "6105d0f0d5a1ca38b61fa19f3a34309a3b616f0c",
+  "source_sha": "2b344acaa2c79a8300cdc79ca8cc7e6d4169139b",
   "production_final_head": "175632e585542e5865b8ce546e92ec6de70429b0",
   "scope": "All main, AndroidTest, native harness and targeted workflow; documentary commits must preserve these bytes.",
   "files": [
     {
       "path": ".github/workflows/outdoor-reliability.yml",
-      "sha256": "d2360eeee3d13331c703c1cc32af73cedb738cda8ad8850f0ca244565cb525b5"
+      "sha256": "f6db3cc5683569c2d967da98557efb6db504e769ee5a44d9d86a079d680f4cc7"
     },
     {
       "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyAtlas2027.kt",
@@ -96,8 +96,12 @@
       "sha256": "0bfc7d7c840bd7a81def1e60a42273fac91e5f2c61397a05d82586f7978c01ef"
     },
     {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapScene.kt",
+      "sha256": "c26fcb69f03e73b07aa7e47a06932340fddfb66e7821df786f432ef22cc9bf93"
+    },
+    {
       "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
-      "sha256": "96bb3e45f02998c64469ac6cb3363a05e21db5cd12dfaad447c5d1095d996ec4"
+      "sha256": "dccc8b2d6c47bbab54490e44cb19a7c4fa9dc67a11ccd8b2a886846073f79f20"
     },
     {
       "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutsideAppTest.kt",
@@ -105,11 +109,11 @@
     },
     {
       "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
-      "sha256": "5dd0576a467cdc0ab356fb16a9256f75f7fdd59ddbb1c2c31d6c90ea3b663839"
+      "sha256": "880e4334953da9cfa47162646d264f2ea431c2d20bc3687316a35f49ebe2c7a4"
     },
     {
       "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
-      "sha256": "bdc499dfa1d7c2438ffba1c8df910997c40c91c58a5fb9a88eb4f2f3f1d891dd"
+      "sha256": "8a768739f1b8ef31d57f9994b279a6f94e231d8ccf858282b56823ac7f3fef1d"
     },
     {
       "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformProcessCheckpointTest.kt",
@@ -5652,6 +5656,10 @@
       "sha256": "4ea21796921516d0b97c24f279feeaee759aa90090689e6f6f75170da4cbf950"
     },
     {
+      "path": "tools/native-durability/outdoor_ci_scope.py",
+      "sha256": "6422499b6b8edc9bb4271d1edf8f5b148e3bc06bb2cddf55e63cdd5dbdaeedd5"
+    },
+    {
       "path": "tools/native-durability/outdoor_receipt.py",
       "sha256": "2e4d9a30b3676842c9e2fc9161f3093354411e831b8d89576ee42c56f8f14b03"
     },
@@ -5728,6 +5736,10 @@
       "sha256": "1cf805babd30958c975fb4f06fc96dbcdde89e75e4fd190f2e727299d2f721c3"
     },
     {
+      "path": "tools/native-durability/test_outdoor_ci_scope.py",
+      "sha256": "0ee73b5eced367468c4db60288581d3f769217767589d267e9a0aa076f744f84"
+    },
+    {
       "path": "tools/native-durability/test_outdoor_receipt.py",
       "sha256": "c48b9c2e4a8f699fcf836fba79c79045407219974ca0c0dc21abdb1978e226f7"
     },
@@ -5773,7 +5785,7 @@
     },
     {
       "path": "tools/native-durability/ui_platform.py",
-      "sha256": "c742960eb38a03824acd0a394dc07b7aad0f707d215ba203e619751a73ee2740"
+      "sha256": "c9ef497b3c843e3a0496810a4b950015b40a01266947d393f929ee71e3ae1dce"
     },
     {
       "path": "tools/native-durability/verify_fixtures.py",

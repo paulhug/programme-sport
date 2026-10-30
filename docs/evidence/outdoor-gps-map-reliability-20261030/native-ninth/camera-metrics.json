@@ -1,0 +1,8 @@
+{
+  "synthetic_only": true,
+  "state_to_queried_marker_ms": 271,
+  "resume_to_queried_marker_ms": 831,
+  "frames": 32,
+  "camera_stayed_free": true,
+  "source_sha": "5781ab389bd6d5daeabd14f1507f1fb404da7807"
+}

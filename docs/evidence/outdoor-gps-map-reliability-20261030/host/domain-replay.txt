@@ -1,0 +1,15 @@
+Source: 5781ab389bd6d5daeabd14f1507f1fb404da7807, unchanged domain sources.
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:processTestResources NO-SOURCE
+> Task :domain-model:compileKotlin
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :domain-model:compileTestKotlin
+> Task :domain-model:compileTestJava NO-SOURCE
+> Task :domain-model:testClasses UP-TO-DATE
+> Task :domain-model:test
+Starting process 'Gradle Test Executor 1'. Working directory: /workspace/programme-sport/domain-model Command: /workspace/sport-toolchain/java17/bin/java -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=8080 -Dhttps.proxyHost=proxy -Dhttps.proxyPort=8080 -Dorg.gradle.internal.worker.tmpdir=/workspace/programme-sport/domain-model/build/tmp/test/work -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 @/workspace/sport-build/gradle-home/.tmp/gradle-worker-classpath758740346122104932txt -Xmx512m -Dfile.encoding=UTF-8 -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Duser.country -Duser.language=en -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 1'
+BUILD SUCCESSFUL in 32s
+4 actionable tasks: 4 executed
