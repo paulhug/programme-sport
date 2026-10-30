@@ -681,6 +681,9 @@ class RouteService(private val get: suspend (String) -> String) {
         onAttempt(RouteAttempt(0, RouteAttemptStatus.RUNNING))
         for (i in results.indices) {
             currentCoroutineContext().ensureActive()
+            // Each leg owns its primary request. A previous leg's unavailable answer stops the
+            // alternative search, not this leg.
+            alternativeBudget.beginLeg()
             progress("Tronçon ${i+1}/${results.size} · ${labels[i]} → ${labels[i+1]}")
             results[i] = results[i].copy(status = RouteSegmentStatus.RUNNING)
             onSegments(results.toList())
@@ -764,7 +767,10 @@ class RouteService(private val get: suspend (String) -> String) {
         alternativeBudget: RouteAlternativeSearch.Budget = RouteAlternativeSearch.Budget(),
     ): RouteVariantSearch.Outcome {
         val plan = RouteVariantSearch.plan(request, points, legCount)
-        if (alternativeBudget.stopped) return RouteVariantSearch.interpret(
+        // A hostile answer refuses the leg that observed it, never another leg of the same
+        // itinerary: a successful later leg stays a partial route with its own origin. The
+        // shared follow-up budget (number of extra calls, shared deadline) still applies.
+        if (alternativeBudget.legRefused) return RouteVariantSearch.interpret(
             request, plan, emptyList(), at, RouteVariantSearch.Stop.INTERRUPTED,
         )
         val replies = mutableListOf<RouteVariantSearch.Raw>()
