@@ -70,9 +70,10 @@ de « Non fait » à « Interrompu » ; dans une séance **menée à son terme**
 qui vérifiait `NOT_DONE` pour `m3`) a été mise à jour en conséquence : elle décrit
 maintenant l'interruption, pas une absence de décision.
 
-**Écran** (`app-ui/.../TrainingPages2027.kt`) : les trois nouveaux états sont rendus dans
-la couleur neutre `onSurfaceVariant`, comme « Non fait » et « Retiré » — et non dans la
-couleur d'attention. Aucune couleur, police ou rayon nouveau n'est introduit.
+**Écran** : les trois nouveaux états s'affichent avec leur libellé ; la table de couleurs
+existante de l'écran s'applique (couleur d'attention, comme « En cours » et « Partiel »).
+**Aucune modification d'écran n'est publiée dans ce lot** — voir §5 : le module `app-ui`
+ne peut pas être compilé dans ce banc, et rien n'est publié sans avoir été exécuté.
 
 **Rail de la séance en direct** (`StepStatus.SKIPPED`, « Non effectuée ») : volontairement
 inchangé — le rail décrit la séance en cours, pas le bilan.
@@ -98,16 +99,24 @@ dans une séance menée à son terme.
 
 ## 5. Limites réelles (aucune n'est maquillée en succès)
 
-- **`app-ui` non compilable dans cette boîte.** Le sandbox d'exécution est plafonné à
-  3 Go (2 vCPU). La compilation Compose de `app-ui` déclenche un
-  `OutOfMemoryError` du back-end Kotlin sur `RoutePlannerScreen` (Composable géant,
-  fichier non touché par ce lot) ou la mort du démon Gradle par le cgroup — 8 OOM
-  cumulés sur 3 tentatives avec 3 profils mémoire différents (démon unique, démon
-  allégé, démon Kotlin séparé). La qualification `app-ui` est donc **déléguée au runner
-  GitHub Actions de la PR brouillon**, conformément au mandat. Le risque de compilation
-  de ce changement a été réduit statiquement : `LineStatus` n'est référencé que dans trois
-  endroits de production, et le seul `when` sur ce type comporte une branche `else`
-  (donc pas d'exhaustivité à casser) ; les deux autres usages sont des filtres.
+- **`app-ui` n'a pas pu être compilé dans ce banc, et la qualification n'a pas pu être
+  déléguée.** Le sandbox est plafonné à 3 Go (2 vCPU) : la compilation Compose de
+  `app-ui` déclenche soit un `OutOfMemoryError` du back-end Kotlin sur
+  `RoutePlannerScreen` (Composable géant, fichier non touché par ce lot), soit la mort
+  du démon Gradle tuée par le cgroup — **4 tentatives, 3 profils mémoire différents
+  (démon unique 1 500 Mo, démon allégé 1 100 Mo, démon Kotlin séparé), 8 OOM cumulés**,
+  dont un démon résiduel de 1 Go laissé par un échec précédent (dégagé avant le dernier
+  essai). La délégation au runner GitHub Actions, prévue par le mandat, **n'a pas pu
+  être réalisée** : dans ce dépôt aucun workflow ne se déclenche sur `pull_request`
+  (tous sont en `push` sur liste blanche de branches), le déclencheur manuel prévu
+  (`build-preview.yml`, `workflow_dispatch` avec `source_ref`) exige un dispatch depuis
+  `codex/studio-coach-20261020`, et l'installation GitHub de l'agent **ne dispose pas du
+  droit `actions: write`** : deux tentatives de dispatch, refus immédiat.
+  **Conséquence directe et assumée : ce lot ne publie aucune modification d'écran.** Le
+  changement de couleur des trois nouveaux états (vers `onSurfaceVariant`, la couleur
+  neutre de « Non fait » et « Retiré ») est **préparé localement et documenté, mais pas
+  publié** — il rejoint les chantiers non livrés du §6. Le reste du lot (couche
+  `experience-2027`) est compilé et exécuté : 467 tests, 0 échec.
 - **Pas d'émulateur** (`/dev/kvm` absent) : aucun test instrumenté Android, aucun APK
   produit. Aucun APK intermédiaire n'est demandé ni fabriqué.
 - **PR #242 non touchée.** Les correctifs du lot précédent restent sur
@@ -117,6 +126,12 @@ dans une séance menée à son terme.
 
 ## 6. Chantiers non livrés dans ce lot (dits franchement)
 
+- **Couleur des trois nouveaux états dans l'écran.** Le code est écrit et vérifié
+  statiquement (`LineStatus` n'est référencé que dans trois endroits de production ; le
+  seul `when` sur ce type comporte une branche `else`, donc pas d'exhaustivité à casser ;
+  les deux autres usages sont des filtres) — mais il **n'est pas publié**, parce que le
+  module `app-ui` ne peut pas être compilé dans ce banc (§5). Il sera repris dans le lot
+  suivant, sur un banc capable de compiler l'écran, ou par le runner GitHub Actions.
 - **Chantier B — provenance de la charge dans l'écran.** L'écran sait dire qu'une
   prescription *contient* une charge, mais ne sait pas encore montrer d'où vient la
   charge affichée (elle est affichée au-dessus du nom de l'exercice). Correctif
