@@ -649,7 +649,8 @@ fun SportApp(
             "builder" -> modal = "builder"
             "routes" -> showRoutes(null)
             "progress" -> tab = 1
-            "profile" -> tab = 4
+            // D-15 : l'ancien profil et les paramètres ne font plus qu'un écran, les Paramètres.
+            "profile" -> settingsOpen = true
             "settings" -> settingsOpen = true
             "assistant-settings" -> { settingsOpen = true; assistantSettingsOpen = true }
             // Sans cette branche, un identifiant inconnu — une destination renommée d'un côté
@@ -1162,6 +1163,14 @@ fun SportApp(
                             },
                             openReset = { modal = "reset" },
                             openDataManagement = { dataManagementOpen = true },
+                            openBody = { modal = "body" },
+                            openMeasure = { modal = "observation" },
+                            newPain = { pain = null; modal = "pain" },
+                            editPain = { pain = it; modal = "pain" },
+                            restoreTrace = {
+                                measuredTraceId=null;openedOutingId=null;measuredReturnActivityId=null
+                                openTraceRestore=true;routeOriginTab=tab;routeOpen=true;tab=3;modal=null;settingsOpen=false
+                            },
                         )
                     }
                 }
@@ -1363,38 +1372,8 @@ fun SportApp(
                                 { librarySection = it },
                                 { testsOpen = true },
                             ) }
-                        4 ->
-                            ProfileScreen(
-                                vm,
-                                state,
-                                { modal = "settings" },
-                                { modal = "observation" },
-                                {
-                                    pain = null
-                                    modal = "pain"
-                                },
-                                {
-                                    pain = it
-                                    modal = "pain"
-                                },
-                                { modal = "backup-password" },
-                                { modal = "csv-export" },
-                                {
-                                    import.launch(
-                                        arrayOf(
-                                            "application/json",
-                                            "text/plain",
-                                            "application/octet-stream",
-                                        )
-                                    )
-                                },
-                                { modal = "reset" },
-                                { modal = "body" },
-                                restoreTrace = {
-                                    measuredTraceId=null;openedOutingId=null;measuredReturnActivityId=null
-                                    openTraceRestore=true;routeOriginTab=4;routeOpen=true;tab=3;modal=null
-                                },
-                            )
+                        // D-15 : un ancien état « onglet 4 » (profil) s'ouvre désormais sur les Paramètres.
+                        4 -> LaunchedEffect(Unit) { tab = 0; settingsOpen = true }
                     }
                 }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))

@@ -111,7 +111,7 @@ class UiJourneyTest {
         compose.onNodeWithText("min renseignées").assertDoesNotExist()
         screenshot("02-progression")
         openSurface("profile")
-        compose.onNodeWithText("Votre profil").assertExists()
+        compose.onNodeWithText("Ton application, tes repères, tes données.").assertExists()
         screenshot("03-profil")
     }
 

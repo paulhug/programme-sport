@@ -34,7 +34,7 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
             // The toolbar is already interactive while Room is loading the journal.
             // Compose idle does not await that IO. Wait for the destination itself,
             // not the toolbar label that existed before the click (Run56).
-            val marker = if (id == "settings") "Votre expérience, vos choix, vos données."
+            val marker = if (id == "settings") "Ton application, tes repères, tes données."
                 else "Votre historique, relié à ses origines."
             awaitOrDump("la destination $id rendue après le chargement du journal") {
                 onAllNodesWithText(marker).fetchSemanticsNodes().isNotEmpty()
@@ -63,7 +63,7 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
             onNodeWithTag("global-search-hit-feature-$id").performScrollTo().performClick()
             // Resolution of the hit is a background read. Wait for the page it opens,
             // otherwise the next gesture races the late selectFeature.
-            awaitOrDump("la page Profil") { onAllNodesWithText("Votre profil").fetchSemanticsNodes().isNotEmpty() }
+            awaitOrDump("les Paramètres ouverts depuis le profil") { onAllNodesWithText("Ton application, tes repères, tes données.").fetchSemanticsNodes().isNotEmpty() }
         }
         else -> {
             val label=mapOf("exercises" to "Bibliothèque d’exercices","programs" to "Programmes", "routes" to "Outdoor",

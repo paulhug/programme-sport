@@ -76,14 +76,14 @@ object AppDestinations {
             keywords = "outdoor itineraire trajet course a pied velo carte hors ligne lac refuge"),
         Destination("progress", "Suivre ma progression",
             "Journal, graphiques, course et marche chargée"),
-        Destination("profile", "Profil et données",
-            "Santé, Health Connect, sauvegardes et verrouillage"),
+        Destination("profile", "Profil · Paramètres",
+            "Corps, douleurs, verrouillage, sauvegardes et synchronisation"),
         Destination("assistant-settings", "Assistant / IA",
             "Modèle local, processeur, mémoire et relais cloud de l'Assistant",
             keywords = "ia modele gemma telecharger installer gpu cpu processeur memoire"),
         Destination("settings", "Paramètres",
-            "Apparence, Assistant, intégrations, données et diagnostics",
-            keywords = "reglages preferences gestion des donnees effacer reinitialiser"),
+            "Entraînement, corps, Assistant, confidentialité, données et diagnostics",
+            keywords = "parametres reglages preferences profil gestion des donnees effacer reinitialiser verrouillage"),
     )
 
     val ids: Set<String> = all.map { it.id }.toSet()

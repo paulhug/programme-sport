@@ -103,7 +103,7 @@ class DiagnosticsJourneyTest {
             compose.onNodeWithTag("diagnostics-copy").performScrollTo().performClick()
             assertEquals(text, clipboard.primaryClip!!.getItemAt(0).text.toString())
             compose.onNodeWithText("Fermer").performClick()
-            compose.onNodeWithText("Votre profil").assertExists()
+            compose.onNodeWithText("Ton application, tes repères, tes données.").assertExists()
             assertEquals(before, compose.repositoryFixture { model.repo.backup().entries })
         } finally {
             clipboard.clearPrimaryClip()

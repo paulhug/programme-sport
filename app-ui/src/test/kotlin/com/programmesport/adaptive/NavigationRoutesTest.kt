@@ -97,7 +97,7 @@ class NavigationRoutesTest {
         awaitText("Lire le chemin parcouru. Choisir la suite.")
     }
 
-    @Test fun `the product hub opens settings`() = assertDestinationOpens("settings", "Votre expérience, vos choix, vos données.")
+    @Test fun `the product hub opens settings`() = assertDestinationOpens("settings", "Ton application, tes repères, tes données.")
 
     @Test fun `the product hub opens the exercise library`() =
         assertDestinationOpens("exercises", "fiches consultables sans connexion")
@@ -150,7 +150,7 @@ class NavigationRoutesTest {
         compose.onAllNodesWithText("À ciel ouvert · préparez votre prochaine sortie", substring = true).assertCountEquals(0)
     }
 
-    @Test fun `the product hub opens the profile`() = assertDestinationOpens("profile", "Vos repères et votre espace personnel.")
+    @Test fun `the product hub opens the profile`() = assertDestinationOpens("profile", "Ton application, tes repères, tes données.")
 
     /** Le sous-titre propre à la destination, comme au-dessus. */
     @Test fun `the product hub opens synchronisation`() =
