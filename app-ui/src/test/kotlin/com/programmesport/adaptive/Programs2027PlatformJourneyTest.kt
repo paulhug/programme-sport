@@ -64,7 +64,7 @@ class Programs2027PlatformJourneyTest {
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-test-${protocol.id}").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("program-test-${protocol.id}").assertExists()
         compose.onNodeWithTag("program-${goal.id}").performScrollTo().performClick()
-        compose.waitUntil(20_000) { compose.onAllNodesWithText("VOTRE TRAJECTOIRE").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("TA TRAJECTOIRE").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("SYNTHETIC-seeded-goal", substring = true).assertExists()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-${goal.id}").fetchSemanticsNodes().isNotEmpty() }

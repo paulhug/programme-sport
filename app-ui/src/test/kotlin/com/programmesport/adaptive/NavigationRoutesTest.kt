@@ -80,7 +80,7 @@ class NavigationRoutesTest {
     @Test fun `the bottom bar opens the goals trajectory`() {
         ready()
         compose.openProductDestination("coach")
-        awaitText("Une trajectoire commune à vos objectifs")
+        awaitText("Une trajectoire commune à tes objectifs")
     }
 
     @Test fun `the bottom bar opens the assistant`() {

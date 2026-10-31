@@ -18,7 +18,7 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
     var remove by remember { mutableStateOf<String?>(null) }
     SignatureSurface(SignatureTone.CALM) {
         Text("Zones hors ligne",style=MaterialTheme.typography.titleLarge)
-        Text(if(state.manifest!=null)"Emportez le terrain avec vous." else "Votre carte, même sans réseau.",style=MaterialTheme.typography.headlineSmall)
+        Text(if(state.manifest!=null)"Emporte le terrain avec toi." else "Ta carte, même sans réseau.",style=MaterialTheme.typography.headlineSmall)
         Text("Préparez une zone depuis le parcours sélectionné, puis retrouvez-la ici après fermeture.")
         state.route?.let { route->
             Text(route.name,style=MaterialTheme.typography.titleMedium)

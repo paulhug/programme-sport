@@ -239,7 +239,7 @@ class OutdoorGuidanceRuntime(
 
     companion object {
         const val ANNOUNCE_FAILED = "Annonce non rendue ; le texte reste affiché."
-        const val GUIDANCE_FAILED = "Guidage en erreur ; l’enregistrement continue. Relancez le guidage."
+        const val GUIDANCE_FAILED = "Guidage en erreur ; l’enregistrement continue. Relance le guidage."
         /** Messages d'échec qui restent visibles jusqu'au prochain lancement ou arrêt du guidage. */
         private val STICKY = setOf(ANNOUNCE_FAILED, GUIDANCE_FAILED)
     }

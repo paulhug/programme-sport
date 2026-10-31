@@ -33,8 +33,8 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
     private val mutable=MutableStateFlow(OfflineRouteState())
     val state=mutable.asStateFlow()
     private var task:Job?=null;private var viewTask:Job?=null;private var generation=0L;private var viewGeneration=0L
-    private fun error(t:Throwable)=if(t is java.security.GeneralSecurityException)"Le paquet local n’a pas pu être déchiffré ou authentifié. Il est conservé ; vous pouvez le retirer explicitement."
-        else t.message?.take(220) ?: "La carte locale n’a pas pu être préparée. Réessayez ; aucun paquet incomplet n’est déclaré prêt."
+    private fun error(t:Throwable)=if(t is java.security.GeneralSecurityException)"Le paquet local n’a pas pu être déchiffré ou authentifié. Il est conservé ; tu peux le retirer explicitement."
+        else t.message?.take(220) ?: "La carte locale n’a pas pu être préparée. Réessaye ; aucun paquet incomplet n’est déclaré prêt."
     private fun execute(action:suspend (Long)->Unit) {
         task?.cancel();val token=++generation
         mutable.update { it.copy(busy=true,error=null) }

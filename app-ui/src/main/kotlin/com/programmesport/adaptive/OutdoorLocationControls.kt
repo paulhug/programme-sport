@@ -182,7 +182,7 @@ internal fun OutdoorLocationControls(
         (fix?.accuracyM?.let { it > OutdoorProgress.MAX_PROGRESS_ACCURACY_M } ?: true)
     val title = when (state.status) {
         OutdoorLocationStatus.INACTIVE -> if (requested) "Localisation en pause" else "Localisation inactive"
-        OutdoorLocationStatus.WAITING -> "Recherche de votre position…"
+        OutdoorLocationStatus.WAITING -> "Recherche de ta position…"
         OutdoorLocationStatus.ACTIVE -> when {
             state.permission == OutdoorLocationPermission.APPROXIMATE -> "Position approximative"
             fix?.accuracyM == null -> "Précision de position inconnue"
@@ -197,7 +197,7 @@ internal fun OutdoorLocationControls(
     val detail = when (state.status) {
         OutdoorLocationStatus.INACTIVE -> if (requested)
             "Le suivi reprend uniquement lorsque l’écran Outdoor est ouvert et actif."
-        else "Activez Ma position pour voir votre position et suivre un parcours."
+        else "Active Ma position pour voir ta position et suivre un parcours."
         OutdoorLocationStatus.WAITING -> "En attente d’une nouvelle mesure Android ; aucune position n’est inventée."
         OutdoorLocationStatus.ACTIVE -> when {
             state.permission == OutdoorLocationPermission.APPROXIMATE ->
@@ -208,11 +208,11 @@ internal fun OutdoorLocationControls(
                 "La mesure actuelle est trop imprécise pour suivre une étape. En attente d’une meilleure précision."
             else -> "La position est actualisée tant que ce mode est actif dans Outdoor."
         }
-        OutdoorLocationStatus.DENIED -> "Vous pouvez réessayer ou modifier l’autorisation dans les réglages de l’application."
-        OutdoorLocationStatus.DISABLED -> "Activez la localisation dans les réglages Android pour obtenir une mesure."
-        OutdoorLocationStatus.UNAVAILABLE -> "Aucune mesure utilisable pour le moment. Déplacez-vous à ciel ouvert puis réessayez."
+        OutdoorLocationStatus.DENIED -> "Tu peux réessayer ou modifier l’autorisation dans les réglages de l’application."
+        OutdoorLocationStatus.DISABLED -> "Active la localisation dans les réglages Android pour obtenir une mesure."
+        OutdoorLocationStatus.UNAVAILABLE -> "Aucune mesure utilisable pour le moment. Déplace-toi à ciel ouvert puis réessaye."
         OutdoorLocationStatus.STALE -> if (state.permission == OutdoorLocationPermission.APPROXIMATE)
-            "Android espace les positions approximatives. Attendez une nouvelle mesure ou choisissez " +
+            "Android espace les positions approximatives. Attends une nouvelle mesure ou choisis " +
                 "la position précise dans Réglages de précision ; aucune nouvelle demande automatique."
         else "Cette mesure ne permet plus un suivi fiable. En attente d’une position récente."
     }
@@ -327,12 +327,12 @@ private fun OutdoorLiveRouteProgress(progress: OutdoorRouteProgress, state: Outd
     } else {
         val reason = when (progress.reason) {
             OutdoorProgressReason.RELIABLE -> "Une position récente et précise est nécessaire pour afficher la progression."
-            OutdoorProgressReason.NO_ROUTE -> "Sélectionnez un parcours réel pour suivre votre progression."
+            OutdoorProgressReason.NO_ROUTE -> "Sélectionne un parcours réel pour suivre ta progression."
             OutdoorProgressReason.NO_FIX -> "Progression indisponible sans position récente."
             OutdoorProgressReason.STALE -> "Progression suspendue : position trop ancienne."
             OutdoorProgressReason.APPROXIMATE -> "Progression précise indisponible avec la localisation approximative."
             OutdoorProgressReason.LOW_ACCURACY -> "Progression indisponible : précision insuffisante ou inconnue."
-            OutdoorProgressReason.OFF_ROUTE -> "Vous êtes éloigné du tracé ; aucune progression fiable n’est affichée."
+            OutdoorProgressReason.OFF_ROUTE -> "Tu es éloigné du tracé ; aucune progression fiable n’est affichée."
             OutdoorProgressReason.AMBIGUOUS -> "Plusieurs portions du tracé sont proches ; progression ambiguë."
         }
         Text(reason, Modifier.testTag("outdoor-location-progress-unavailable"),

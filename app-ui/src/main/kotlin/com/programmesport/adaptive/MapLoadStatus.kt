@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
     val reason = when(snapshot.block) {
         MapTileBlock.RESEAU -> "Connexion au fond de carte impossible."
         MapTileBlock.TROP_DE_DEMANDES -> "Le serveur limite les demandes (429). Réessayez dans un instant."
-        MapTileBlock.REFUS_CLIENT -> if(provider == TileProvider.OSM && snapshot.reason == "403") "Le fond OpenStreetMap est refusé. Vous pouvez essayer le plan IGN."
+        MapTileBlock.REFUS_CLIENT -> if(provider == TileProvider.OSM && snapshot.reason == "403") "Le fond OpenStreetMap est refusé. Tu peux essayer le plan IGN."
             else if(snapshot.reason == "tuile illisible") "Une tuile reçue est illisible."
             else "Le serveur refuse les tuiles (${snapshot.reason ?: "4xx"})."
         MapTileBlock.SERVICE -> "Le service cartographique est indisponible (${snapshot.reason ?: "serveur"})."

@@ -37,7 +37,7 @@ object OutdoorReception {
             append("Durée indicative, hors relief : ce n’est pas une heure d’arrivée.")
             when {
                 at != null -> append(" Aujourd’hui, coucher du soleil à $at.")
-                gone != null -> append(" Le soleil est couché ($gone) : si vous partez, c’est une sortie de nuit — lampe et vêtements visibles.")
+                gone != null -> append(" Le soleil est couché ($gone) : si tu pars, c’est une sortie de nuit — lampe et vêtements visibles.")
             }
             append(" Heure astronomique au départ : en vallée ou en forêt, la lumière baisse plus tôt.")
         }

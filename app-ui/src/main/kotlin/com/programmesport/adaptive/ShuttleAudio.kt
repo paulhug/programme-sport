@@ -245,7 +245,7 @@ fun ShuttleSoundOption(confirmed: Boolean, confirm: (Boolean) -> Unit) {
         "Audio : départ à 8,5 km/h, +0,5 km/h par palier. Un bip long indique le départ ; les bips plus aigus marquent les changements de palier. Version interne jusqu’au palier 21."
     )
     Text(
-        "Le téléphone doit rester sur cet écran, avec les bips audibles depuis les deux lignes. Un appel, une sortie de l’écran ou un verrouillage interrompt la cadence. Le volume reste sous votre contrôle."
+        "Le téléphone doit rester sur cet écran, avec les bips audibles depuis les deux lignes. Un appel, une sortie de l’écran ou un verrouillage interrompt la cadence. Le volume reste sous ton contrôle."
     )
     Secondary(if (loading) "Préparation du son…" else "Écouter le départ et une navette") {
         if (!loading)
