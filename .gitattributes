@@ -1,0 +1,3 @@
+# Preserve the exact bytes checked by ContentPack and KnowledgePacks on Windows.
+/content/src/main/resources/base-fr.json text eol=lf
+/content/src/main/resources/knowledge-fr.json text eol=lf
