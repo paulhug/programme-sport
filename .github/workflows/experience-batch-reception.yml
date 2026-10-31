@@ -2,7 +2,7 @@ name: Convergence Experience 31 octobre — API34 ciblée
 on:
   pull_request:
     branches: ['integration/claude-experience-batch-20261030']
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - '.github/workflows/experience-batch-reception.yml'
       - 'app-ui/src/main/**'
@@ -44,7 +44,9 @@ jobs:
           python3 tools/native-durability/experience_batch_ci_scope.py
   native:
     needs: scope
-    if: github.head_ref == 'codex/experience-convergence-batch-20261031' && needs.scope.outputs.native == 'true'
+    # APK assembly was rejected by automatic approval review; an explicit owner's
+    # authorization is required before this label may be applied. No label is added here.
+    if: github.head_ref == 'codex/experience-convergence-batch-20261031' && needs.scope.outputs.native == 'true' && contains(github.event.pull_request.labels.*.name, 'native-fixtures-approved')
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:

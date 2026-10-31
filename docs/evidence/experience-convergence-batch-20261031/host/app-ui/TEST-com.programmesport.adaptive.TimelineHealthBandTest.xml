@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TimelineHealthBandTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-30T23:54:56.322Z" hostname="49c8cabc60ae" time="0.577">
+  <properties/>
+  <testcase name="emptyWindowNeverInventsDailyZeros" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.223"/>
+  <testcase name="boundedDailyReadKeepsSourcesHolesIntervalsAndCanonicalRevisions" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.212"/>
+  <testcase name="archiveRevisionZoneAndCivilDstDayRemainImmediateInvalidations" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.013"/>
+  <testcase name="deniedReadNeverOpensArchiveQueries" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.015"/>
+  <testcase name="passiveReaderDoesNotCreateAnArchiveOrKey" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.01"/>
+  <testcase name="bandKeyFollowsTheCivilDayNotTheMinute" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.01"/>
+  <testcase name="readsWithinTheSameCivilDayAreIdentical" classname="com.programmesport.adaptive.TimelineHealthBandTest" time="0.08"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

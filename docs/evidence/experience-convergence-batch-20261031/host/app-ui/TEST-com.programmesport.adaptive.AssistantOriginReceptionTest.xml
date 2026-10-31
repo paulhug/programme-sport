@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantOriginReceptionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T23:54:20.253Z" hostname="49c8cabc60ae" time="9.564">
+  <properties/>
+  <testcase name="portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="4.697"/>
+  <testcase name="portraitLongAnswerKeepsAnActualReturn" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="1.366"/>
+  <testcase name="shortLandscapeAtTwoHundredPercentKeepsAnActualReturn" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="1.026"/>
+  <testcase name="keyboardSizedViewportAtTwoHundredPercentKeeepsTheReturnWithoutStealingTranscriptSpace" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="1.699"/>
+  <testcase name="shortLandscapeLongAnswerKeepsAnActualReturn" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="0.712"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

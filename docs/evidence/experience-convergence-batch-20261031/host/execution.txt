@@ -1,0 +1,227 @@
+SOURCE 202c059d972d81082bc48b58e48aaac7368b14bb
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :experience-2027:processTestResources UP-TO-DATE
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+> Task :connectors:compileDebugKotlin
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibRuntimeToJarDebug
+> Task :connectors:bundleLibCompileToJarDebug
+> Task :connectors:preDebugUnitTestBuild UP-TO-DATE
+> Task :connectors:generateDebugUnitTestStubRFile UP-TO-DATE
+> Task :experience-2027:compileKotlin
+> Task :connectors:compileDebugUnitTestKotlin
+> Task :connectors:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :connectors:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :connectors:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:testDebugUnitTest
+> Task :engine-core:compileTestKotlin UP-TO-DATE
+> Task :engine-core:compileTestJava NO-SOURCE
+> Task :engine-core:processTestResources UP-TO-DATE
+> Task :engine-core:testClasses UP-TO-DATE
+> Task :engine-core:test
+> Task :exercise-media-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-media-v2:compileKotlin UP-TO-DATE
+> Task :exercise-media-v2:compileJava NO-SOURCE
+> Task :exercise-media-v2:processResources UP-TO-DATE
+> Task :exercise-media-v2:classes UP-TO-DATE
+> Task :exercise-media-v2:jar UP-TO-DATE
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:compileKotlin UP-TO-DATE
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar UP-TO-DATE
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig
+> Task :app-ui:generateDebugResources UP-TO-DATE
+> Task :app-ui:packageDebugResources UP-TO-DATE
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:parseDebugLocalResources UP-TO-DATE
+> Task :app-ui:generateDebugRFile UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:kspDebugKotlin UP-TO-DATE
+> Task :data-local:compileDebugKotlin UP-TO-DATE
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app-ui:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:writeDebugAarMetadata UP-TO-DATE
+> Task :data-local:writeDebugAarMetadata UP-TO-DATE
+> Task :app-ui:checkDebugAarMetadata UP-TO-DATE
+> Task :app-ui:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app-ui:compileDebugNavigationResources UP-TO-DATE
+> Task :app-ui:mergeDebugResources UP-TO-DATE
+> Task :app-ui:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:processDebugManifest UP-TO-DATE
+> Task :data-local:extractDeepLinksDebug UP-TO-DATE
+> Task :data-local:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugMainManifest UP-TO-DATE
+> Task :app-ui:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugManifestForPackage UP-TO-DATE
+> Task :connectors:mapDebugSourceSetPaths UP-TO-DATE
+> Task :connectors:compileDebugLibraryResources UP-TO-DATE
+> Task :data-local:mapDebugSourceSetPaths UP-TO-DATE
+> Task :data-local:compileDebugLibraryResources UP-TO-DATE
+> Task :app-ui:processDebugResources UP-TO-DATE
+> Task :app-ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :app-ui:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets UP-TO-DATE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:preDebugAndroidTestBuild SKIPPED
+> Task :app-ui:mergeDebugAndroidTestManifest UP-TO-DATE
+> Task :app-ui:processDebugAndroidTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugAndroidTestBuildConfig
+> Task :app-ui:generateDebugAndroidTestResources UP-TO-DATE
+> Task :app-ui:packageDebugAndroidTestResources UP-TO-DATE
+> Task :app-ui:processDebugAndroidTestNavigationResources UP-TO-DATE
+> Task :app-ui:parseDebugAndroidTestLocalResources UP-TO-DATE
+> Task :app-ui:generateDebugAndroidTestRFile UP-TO-DATE
+> Task :data-local:checkDebugAarMetadata UP-TO-DATE
+> Task :data-local:extractDebugAnnotations UP-TO-DATE
+> Task :data-local:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :data-local:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :data-local:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :data-local:prepareDebugArtProfile UP-TO-DATE
+> Task :data-local:prepareLintJarForPublish UP-TO-DATE
+> Task :data-local:mergeDebugJavaResource UP-TO-DATE
+> Task :data-local:syncDebugLibJars UP-TO-DATE
+> Task :data-local:bundleDebugLocalLintAar UP-TO-DATE
+> Task :connectors:checkDebugAarMetadata UP-TO-DATE
+> Task :connectors:extractDebugAnnotations
+> Task :connectors:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :connectors:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :connectors:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :connectors:prepareDebugArtProfile UP-TO-DATE
+> Task :connectors:prepareLintJarForPublish UP-TO-DATE
+> Task :connectors:mergeDebugJavaResource UP-TO-DATE
+> Task :connectors:syncDebugLibJars
+> Task :connectors:bundleDebugLocalLintAar
+> Task :connectors:createFullJarDebug
+> Task :connectors:writeDebugLintModelMetadata UP-TO-DATE
+> Task :data-local:createFullJarDebug UP-TO-DATE
+> Task :data-local:writeDebugLintModelMetadata UP-TO-DATE
+> Task :app-ui:extractProguardFiles UP-TO-DATE
+> Task :connectors:extractProguardFiles UP-TO-DATE
+> Task :connectors:generateDebugLintModel
+> Task :data-local:extractProguardFiles UP-TO-DATE
+> Task :data-local:generateDebugLintModel
+> Task :experience-2027:compileKotlin
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar
+> Task :experience-2027:compileTestKotlin UP-TO-DATE
+> Task :experience-2027:compileTestJava NO-SOURCE
+> Task :experience-2027:testClasses UP-TO-DATE
+> Task :experience-2027:test
+> Task :connectors:lintAnalyzeDebug
+> Task :app-ui:compileDebugKotlin
+> Task :data-local:lintAnalyzeDebug
+> Task :connectors:preDebugAndroidTestBuild UP-TO-DATE
+> Task :connectors:generateDebugAndroidTestLintModel
+> Task :connectors:generateDebugUnitTestLintModel
+> Task :connectors:lintAnalyzeDebugAndroidTest
+> Task :connectors:lintAnalyzeDebugUnitTest
+> Task :data-local:preDebugAndroidTestBuild UP-TO-DATE
+> Task :data-local:generateDebugAndroidTestLintModel
+> Task :data-local:preDebugUnitTestBuild UP-TO-DATE
+> Task :data-local:generateDebugUnitTestLintModel
+> Task :data-local:lintAnalyzeDebugAndroidTest
+> Task :data-local:lintAnalyzeDebugUnitTest
+> Task :app-ui:compileDebugKotlin
+> Task :app-ui:compileDebugJavaWithJavac
+> Task :app-ui:bundleDebugClassesToRuntimeJar
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:bundleDebugClassesToCompileJar
+> Task :app-ui:generateDebugLintReportModel
+> Task :app-ui:compileDebugAndroidTestKotlin
+> Task :app-ui:generateDebugAndroidTestLintModel
+> Task :app-ui:generateDebugUnitTestLintModel
+> Task :app-ui:compileDebugUnitTestKotlin
+> Task :app-ui:lintAnalyzeDebug
+> Task :app-ui:compileDebugUnitTestKotlin
+> Task :app-ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app-ui:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app-ui:testDebugUnitTest
+> Task :app-ui:lintAnalyzeDebugAndroidTest
+> Task :app-ui:lintAnalyzeDebugUnitTest
+> Task :app-ui:lintReportDebug
+> Task :app-ui:lintDebug
+BUILD SUCCESSFUL in 7m 52s
+159 actionable tasks: 42 executed, 117 up-to-date
+Full local transcript SHA256: caeb166cfc68ea47793c94323aa20402d6aef292693f4968f99ed3a32d35fce0

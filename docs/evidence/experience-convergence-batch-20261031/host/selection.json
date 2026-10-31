@@ -1,0 +1,27 @@
+{
+  ":experience-2027:test": [
+    "com.programmesport.experience.training.TrainingEngineTest",
+    "com.programmesport.experience.training.NextAfterSessionTest",
+    "com.programmesport.experience.timeline.LifeTimelineTest",
+    "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest"
+  ],
+  ":connectors:testDebugUnitTest": [
+    "com.programmesport.MapResourceAuditTest",
+    "com.programmesport.RouteOrderedServiceTest",
+    "com.programmesport.RouteAlternativeIntegrationTest"
+  ],
+  ":engine-core:test": [
+    "com.programmesport.RouteAlternativeSearchTest"
+  ],
+  ":app-ui:testDebugUnitTest": [
+    "com.programmesport.adaptive.AssistantOriginReceptionTest",
+    "com.programmesport.adaptive.TrajectoryZoneReceptionTest",
+    "com.programmesport.adaptive.AssistantConversationLayoutTest",
+    "com.programmesport.adaptive.TimelineHealthBandTest",
+    "com.programmesport.adaptive.TimelineP5ContinuityTest",
+    "com.programmesport.adaptive.Training2027JourneyTest",
+    "com.programmesport.adaptive.DataManagementJourneyTest",
+    "com.programmesport.adaptive.ConvergenceBindingsTest",
+    "com.programmesport.adaptive.IntelligenceJourneyTest"
+  ]
+}

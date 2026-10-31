@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DataManagementJourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-30T23:54:33.481Z" hostname="49c8cabc60ae" time="6.916">
+  <properties/>
+  <testcase name="data management is two taps from Plus and names every category" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="3.734"/>
+  <testcase name="the screen counts what is actually stored" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="0.895"/>
+  <testcase name="an empty category offers nothing to erase" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="0.593"/>
+  <testcase name="confirming alone does not erase without the system authentication" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="0.821"/>
+  <testcase name="legacyProfileSearchOpensUnifiedSettingsWithItsOriginalCapabilities" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="0.854"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

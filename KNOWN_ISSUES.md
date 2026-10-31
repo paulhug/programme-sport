@@ -1,3 +1,13 @@
+# Convergence Experience #249 — réserves — 31 octobre 2026
+
+Source compilée/testée `202c059d`, base Claude #246 `e549c3b6`. 128 cas hôte ciblés réussis, zéro échec/ignoré ; Lint zéro erreur ; principales sources et AndroidTest Kotlin compilées. Le défaut « partiellement fait puis reporté → non fait » est corrigé avec contre-épreuve rouge conservée et parcours UI vert. Invariants Goose Bay/routage et origine Santé conservés ; ProfileScreen non réintroduit.
+
+**Qualification native encore ouverte** : GitHub n'a attribué aucun runner à la campagne ciblée 41147264127, zéro étape/cas. **Packaging APK encore ouvert** : refus du contrôle automatique avant assemblage, après réexamen également ; accord explicite requis pour les fixtures privées avant label `native-fixtures-approved`. Les compilations Kotlin ne valent pas DEX/packaging ou instrumentation. [Résultats exacts, deux blocages et conditions de reprise](docs/evidence/experience-convergence-batch-20261031/RECEPTION.md).
+
+Windows non exécuté (empreintes aapt2 officielles vérifiées, cache testé Linux). Galaxy/TalkBack physiques non qualifiés. Nouvelles missions MiniMax et GLM non reçues. PHANTOM-02 et SEC-O2 ouverts. Ces limites ne réattribuent pas les anciennes réceptions ci-dessous à la candidate courante.
+
+---
+
 # Candidate croisée #243 — réserves actuelles — 30 octobre 2026
 
 Source combinée `1d8d3c152cc48a761240db81b50279e9d75745b6` : **l'ancien rouge connectors de route partielle est levé sur cette candidate** (MiniMax reçu à l'identique). 3 129 cas hôte réussis, zéro échec/ignoré. Divergence GLM de changement de mois reproduite puis corrigée par repli historique sur jours non ordonnés ; oracle et tests existants conservés. Trois alertes préexistantes d'import caractérisées comme faux positifs, garde ciblé et compilation Kotlin reçus.

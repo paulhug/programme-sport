@@ -1,0 +1,32 @@
+{
+  "run_id": 41147264127,
+  "source_sha": "202c059d972d81082bc48b58e48aaac7368b14bb",
+  "workflow": "Convergence Experience 31 octobre — API34 ciblée",
+  "classification": "INFRASTRUCTURE_BLOCK_BEFORE_EXECUTION",
+  "jobs": [
+    {
+      "id": 124375163810,
+      "name": "scope",
+      "status": "completed",
+      "conclusion": "failure",
+      "runner_name": "",
+      "steps": [],
+      "started_at": "2026-10-30T23:55:13Z",
+      "completed_at": "2026-10-30T23:55:15Z"
+    },
+    {
+      "id": 124375176320,
+      "name": "native",
+      "status": "completed",
+      "conclusion": "skipped",
+      "runner_name": null,
+      "steps": [],
+      "started_at": "2026-10-30T23:55:15Z",
+      "completed_at": "2026-10-30T23:55:15Z"
+    }
+  ],
+  "attempts": 1,
+  "actual_native_cases": 0,
+  "retry": "No identical retry: same pre-execution runner failure already observed on #245; user explicitly asks to stop repeated campaigns.",
+  "cause_detail": "Not established; no runner or step allocated. No quota/billing diagnosis inferred."
+}

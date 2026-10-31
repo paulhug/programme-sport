@@ -1,3 +1,15 @@
+# Convergence Experience #249 — 31 octobre 2026
+
+[PR brouillon #249](https://github.com/paulhug/programme-sport/pull/249), branche `codex/experience-convergence-batch-20261031`, issue de #246 `e549c3b6`. Source compilée/testée `202c059d972d81082bc48b58e48aaac7368b14bb` ; suivi de workflow/proofs au HEAD final. Reçus sélectifs : #245 `f1875316`, #244 `d83c5da1`, #248 `fe9526ec`. Pas de copie massive des archives ; aucune branche source ni convergence/main modifiée.
+
+**128 cas ciblés réussis, zéro échec/ignoré : 70 JVM, 58 Robolectric. Compilation Kotlin principale et AndroidTest réussie ; Lint zéro erreur (74 avertissements/7 hints), 120 tests du banc, gardes CI stricts.** Retour Copilote, cache remplaçable, clé Santé au jour civil et origine D-10 réunis. Contre-épreuve rouge du bilan : une série faite puis report/arrêt doit rester PARTIAL, avec résultats conservés ; corrigé et reçu aussi en parcours UI. Nouveaux états aux couleurs neutres existantes. D-14, Fermer/détail déplié, Paramètres unifiés et tutoiement de Claude conservés ; Jour/Studio inchangés.
+
+**Natif non exécuté** : run 41147264127 échoué avant toute étape, sans runner ; aucun rejeu identique. **DEX/packaging non exécuté** : assemblage des APK internes refusé par le contrôle automatique, y compris après réexamen des garanties privées. Aucun contournement. Le job natif exige désormais un accord explicite avant application du label `native-fixtures-approved` ; label absent. [Reçu, preuves et reprise](docs/evidence/experience-convergence-batch-20261031/RECEPTION.md).
+
+Nouveaux grands lots MiniMax/GLM non reçus ; réception ultérieure par delta sur cette candidate. Aucune APK livrée, Release, signature, clé, permission sensible, schéma, sauvegarde ou activation du Chemin modifié. Galaxy/TalkBack physiques non qualifiés. PHANTOM-02 et SEC-O2 ouverts ; aucune fusion autorisée. Historique ci-dessous conservé.
+
+---
+
 # Candidate croisée — Outdoor, MiniMax et GLM — 30 octobre 2026
 
 PR brouillon [#243](https://github.com/paulhug/programme-sport/pull/243), issue de la centrale `21e629fe`, source combinée figée `1d8d3c152cc48a761240db81b50279e9d75745b6`. Réception par deltas publiés Outdoor `1e074e34`, MiniMax `731429d8`, GLM `4dc973e8` ; aucune branche source modifiée ni historique fusionné. Aucune réception de modifications locales non publiées.

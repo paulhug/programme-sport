@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteAlternativeIntegrationTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-30T23:51:27.731Z" hostname="49c8cabc60ae" time="1.696">
+  <properties/>
+  <testcase name="hostileAlternativeStopsAllLaterLegSearches" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.701"/>
+  <testcase name="interruptedPrimaryProbeNeverRestartsAsAnAlternative" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.004"/>
+  <testcase name="threeAdditionalRequestsAreSharedAcrossLegs" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.207"/>
+  <testcase name="stillForbiddenAlternativesKeepBothBanLengthsInFailure" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.351"/>
+  <testcase name="consentRemainsRequiredBeforeAnyPrimaryOrAlternative" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.001"/>
+  <testcase name="sharedTwentySecondDeadlineCannotRestartForAnotherLeg" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.114"/>
+  <testcase name="loopStopsAfterHostileAlternativeAndRetainsTheFootBan" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.018"/>
+  <testcase name="cancellationDuringAlternativePublishesNothing" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.056"/>
+  <testcase name="acceptedAlternativeIsSelectableAndPublishedWithItsEntireGeometry" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.135"/>
+  <testcase name="bridgeRefusalCanOnlyBeReplacedByACompletelyValidatedLoop" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.07"/>
+  <testcase name="aHostileLegClosesTheAlternativeSearchWithoutRefusingTheNextLegPrimaryRequest" classname="com.programmesport.RouteAlternativeIntegrationTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

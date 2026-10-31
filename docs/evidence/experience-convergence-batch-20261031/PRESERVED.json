@@ -1,0 +1,63 @@
+{
+  "base": "e549c3b604a9f64fa66170f1d204bbd4ac350eaa",
+  "source": "202c059d972d81082bc48b58e48aaac7368b14bb",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "sha256": "76b2eed1eedabbca7e5600b0f24786f2b868b841eb219ff237a1bf1c25e9ea98",
+      "identical_to_base": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+      "sha256": "579a072271485623535a4cfcc03fb1de9f48df5deb540d06d19c01d1de125005",
+      "identical_to_base": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SettingsScreen.kt",
+      "sha256": "f79be5ddbb74c04a3bcff8fa9f2fa2ba8ed66631764ba99d54a994f905fbb92f",
+      "identical_to_base": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Timeline2027.kt",
+      "sha256": "ef9c8733440941b6f243739c49bb5dde2d8694b4e74d10f426448b0a0a252e90",
+      "identical_to_base": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SelfKnowledgeBinding.kt",
+      "sha256": "7afcfefc465b9d3b6aec6f111faa81e0e6ed4a00653ba4c4557bfe524c1a198d",
+      "identical_to_base": true
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/NextAfterSession.kt",
+      "sha256": "4dcce7e50ca4dd69d993b9585918af4e23788a92c5aa6f108f995c6f84cc2ba5",
+      "identical_to_base": true
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt",
+      "sha256": "f8b7b58c1b8b66350311c6db9c4906bbcfe74e747876d054e7a7aa056c8fde0e",
+      "identical_to_base": true
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/ChaptersIntegrationEquivalenceTest.kt",
+      "sha256": "b1e66f6bdcfb1f39d74979b08fe441a87558a6d98795b69042aeb00d4c724672",
+      "identical_to_base": true
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+      "sha256": "6535774e8a6b5629ddeb69e9dd731ad25822f0d5f4db36df1dfc191c50196697",
+      "identical_to_base": true
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteAlternativeSearch.kt",
+      "sha256": "d89e5fc36e30af6fb5ee51e9ff0a32ecfd0e5be386f2267ef23a99c4e9cf5c96",
+      "identical_to_base": true
+    }
+  ],
+  "health_origin_function_identical": true,
+  "training_pages_d14_identical_except_neutral_status_color_mapping": true,
+  "profile_definition_and_calls_absent": true,
+  "profile_alias_and_legacy_tab4_preserved": true,
+  "no_new_ignore_or_test_deletion": true,
+  "historical_receipts_not_copied_or_rewritten": true,
+  "today_and_studio_production_unchanged": true
+}

@@ -1,0 +1,932 @@
+{
+  "source_sha": "202c059d972d81082bc48b58e48aaac7368b14bb",
+  "distinct": 128,
+  "modules": {
+    "experience-2027": {
+      "classes": 4,
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "classes": 3,
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "classes": 1,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "classes": 9,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "levels": {
+    "JVM": 70,
+    "Robolectric": 58
+  },
+  "cases": [
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "loadStepsFollowTheRealInventoryThenTheUsualGrid",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "aLiveReplacementIsReportedAndItsResultsAreKept",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "theReportDistinguishesSkippedDeferredAndInterruptedSteps",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "cuesNeverReplayAndRespectWhatHappened",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "aPerformedSetThenDeferredExerciseRemainsPartialAfterStopping",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.TrainingEngineTest",
+      "case": "finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.NextAfterSessionTest",
+      "case": "aDoseThatCitesThisSessionIsSaidAsComingFromIt",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.NextAfterSessionTest",
+      "case": "anAdjustmentFromAnotherSessionIsNotAttributedToThisOne",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.NextAfterSessionTest",
+      "case": "onlyTwoEstablishedFindingsAreLearnedAndTheSessionDescriptionIsNotOne",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.training.NextAfterSessionTest",
+      "case": "nothingPlannedPendingOrUnreadableIsSaidWithoutAnyInvention",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "severalYearsOfHistoryAggregateByLaneWithoutEverCountingAnUnknownDuration",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "aHealthArchiveThatDoesNotPrecedeTheSportJournalOrLiesInTheFutureChangesNothing",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "movedBeyondTheShortHorizonIsNeverCountedOnItsOriginalDay",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "extendedCommitmentsDoNotExtendCoachProposalsOrFillUnknownPeriods",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "beyondThePlanningHorizonOnlyDeadlinesRemainInTheFog",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "testsPainsAndTheLiveSessionAreMarkersNotVolume",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "aHealthArchiveAloneExtendsTheThreadWithoutInventingAnyActivity",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "fiveYearJournalKeepsAllTwoThousandFactsAtEveryScale",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "anOlderHealthArchiveGivesTheThreadTwoOriginsButYearsOfPracticeStaySporting",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "eachFactKeepsItsProvenanceAndItsCaveat",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "anEmptyJournalStillDrawsTodayAndThePlannedFutureWithAnHonestHeadline",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.timeline.LifeTimelineTest",
+      "case": "lensFiguresSayWhatIsKnownAndNameWhatIsNot",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+      "case": "aMidnightRollbackKeepsEveryFactInItsOriginalLocalMonth",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "tileHostAndRedirectCannotBroadenNetworkAccess",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "aCacheWriteFailureDoesNotDiscardAValidComputedRoute",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "replacingAFullCacheEntryKeepsItsNeighboursWhenTheBytesStillFit",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "notModifiedRequiresAnExistingCacheAndIsNotATimeout",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "tileDeadlineCoversHeadersAndSlowBody",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "cacheEntryCountIsBoundedEvenForTinyResponses",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "unknownLengthOversizeTileIsRejectedAndClosed",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "cancellationReturnsBeforeAnUncooperativeTileSocket",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "nativeResponseKeepsConditionalValidatorsAndServerCachePolicy",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "replacingAnEntryThatExceedsTheByteBudgetEvictsTheOldestNeighbour",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "repeatedNavigationCannotGrowTheCachePastEitherLimit",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "rateLimitIsNotTurnedIntoAnImageOrATransportFailure",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.MapResourceAuditTest",
+      "case": "anAbandonedTemporaryFileDoesNotEvictANeighbour",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteOrderedServiceTest",
+      "case": "sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteOrderedServiceTest",
+      "case": "aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteOrderedServiceTest",
+      "case": "editedLastStopReusesTheUnchangedFirstLeg",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteOrderedServiceTest",
+      "case": "failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteOrderedServiceTest",
+      "case": "autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteOrderedServiceTest",
+      "case": "controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "hostileAlternativeStopsAllLaterLegSearches",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "interruptedPrimaryProbeNeverRestartsAsAnAlternative",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "threeAdditionalRequestsAreSharedAcrossLegs",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "stillForbiddenAlternativesKeepBothBanLengthsInFailure",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "consentRemainsRequiredBeforeAnyPrimaryOrAlternative",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "sharedTwentySecondDeadlineCannotRestartForAnotherLeg",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "loopStopsAfterHostileAlternativeAndRetainsTheFootBan",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "cancellationDuringAlternativePublishesNothing",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "acceptedAlternativeIsSelectableAndPublishedWithItsEntireGeometry",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "bridgeRefusalCanOnlyBeReplacedByACompletelyValidatedLoop",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "connectors",
+      "class": "com.programmesport.RouteAlternativeIntegrationTest",
+      "case": "aHostileLegClosesTheAlternativeSearchWithoutRefusingTheNextLegPrimaryRequest",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteAlternativeSearchTest",
+      "case": "theBridgeKeepsFiveAndEightMetresForbiddenAndCanKeepTheNogoLoop",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteAlternativeSearchTest",
+      "case": "recordedBansKeepTheirMetresAndCleanBodiesAreNotBans",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteAlternativeSearchTest",
+      "case": "lilleAmiensKeepsTheServiceAlternativeAndDoesNotCallFurther",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteAlternativeSearchTest",
+      "case": "aCleanPrimaryIsNotASearchAndATimeoutStops",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteAlternativeSearchTest",
+      "case": "whenTheServiceAlternativeIsStillForbiddenTheVerifiedNogoIsKept",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteAlternativeSearchTest",
+      "case": "parisAlternativeIsADifferentCalculatedRide",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteAlternativeSearchTest",
+      "case": "prohibitionsApplyToBothWaysAndNodesIncludingUseSidepath",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.RouteAlternativeSearchTest",
+      "case": "elevenMetresAndEightyFourMetresStayRefusedWhenNothingCleanExists",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantOriginReceptionTest",
+      "case": "portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantOriginReceptionTest",
+      "case": "portraitLongAnswerKeepsAnActualReturn",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantOriginReceptionTest",
+      "case": "shortLandscapeAtTwoHundredPercentKeepsAnActualReturn",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantOriginReceptionTest",
+      "case": "keyboardSizedViewportAtTwoHundredPercentKeeepsTheReturnWithoutStealingTranscriptSpace",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantOriginReceptionTest",
+      "case": "shortLandscapeLongAnswerKeepsAnActualReturn",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TrajectoryZoneReceptionTest",
+      "case": "bothSidesOfTheDstClockChangesKeepTheLiteralCivilDay",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TrajectoryZoneReceptionTest",
+      "case": "explicitAliasesAndParisKeepTheirDeclaredZoneAndCivilDay",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TrajectoryZoneReceptionTest",
+      "case": "missingZoneUsesDeterministicUtcInEngineAndSystemCivilZoneInAdapter",
+      "status": "passed",
+      "level": "JVM"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+      "case": "largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+      "case": "keyboardLeavesBothControlsVisibleAndFullAnswerReachable",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+      "case": "conversationRestoresTheCallersWindowAdjustmentWhenLeaving",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+      "case": "emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+      "case": "contextHeaderNeverBecomesASavedConversationAnchor",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+      "case": "veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+      "case": "shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineHealthBandTest",
+      "case": "emptyWindowNeverInventsDailyZeros",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineHealthBandTest",
+      "case": "boundedDailyReadKeepsSourcesHolesIntervalsAndCanonicalRevisions",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineHealthBandTest",
+      "case": "archiveRevisionZoneAndCivilDstDayRemainImmediateInvalidations",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineHealthBandTest",
+      "case": "deniedReadNeverOpensArchiveQueries",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineHealthBandTest",
+      "case": "passiveReaderDoesNotCreateAnArchiveOrKey",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineHealthBandTest",
+      "case": "bandKeyFollowsTheCivilDayNotTheMinute",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineHealthBandTest",
+      "case": "readsWithinTheSameCivilDayAreIdentical",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "committedDeletionInvalidatesAndDeniedWindowDoesNoSql",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "duplicateIntervalsStayUnverifiedAcrossTheEncryptedProjectionCache",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "absenceFromTheDiscoverySampleDoesNotHideAnExistingCanonicalHrvReference",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "selectedWindowReadsHrvRestingAndSleepWithoutInventingMissingMetrics",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "dailyRestingReferenceKeepsTheLatestDeclaredValueInsteadOfInventingAMean",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "anIntervalStartingBeforeTheWindowKeepsItsSourceButNeverInventsDailyTotals",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "fiveYearsTwoSourcesKeepCivilDaysZeroHolesAndWarmReopen",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "structuredHrvReferencesAreDiscoveredWithoutAssumingTheRecordType",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+      "case": "sourceExclusionInvalidatesTheWarmProofAndRejectedWritesDoNotNotify",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "pauseLeavesOnlyResume",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "thePreviewSaysWhyAnAdjustedDoseChangedAndDatesItFromTheJournal",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "busyEquipmentWaitsAndComesBackFromTheRail",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "stoppingWithoutAnySetSaysTheSessionStaysInTheHistory",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "stoppingAfterASetAndAnEquipmentDeferralKeepsThePerformedSetInTheReport",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "restNeverAdvancesByItselfAndUndoRemovesTheSet",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "theReportEndsWithWhatComesNextAndOpensItsPreview",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.Training2027JourneyTest",
+      "case": "aResultPhraseOnlyPreparesTheDraftUntilTheExistingValidation",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DataManagementJourneyTest",
+      "case": "data management is two taps from Plus and names every category",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DataManagementJourneyTest",
+      "case": "the screen counts what is actually stored",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DataManagementJourneyTest",
+      "case": "an empty category offers nothing to erase",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DataManagementJourneyTest",
+      "case": "confirming alone does not erase without the system authentication",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DataManagementJourneyTest",
+      "case": "legacyProfileSearchOpensUnifiedSettingsWithItsOriginalCapabilities",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ConvergenceBindingsTest",
+      "case": "explorerAdapterPreservesEveryEngineSegmentAndItsSource",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ConvergenceBindingsTest",
+      "case": "routingProviderDoesNotBecomeElevationProvenanceAndNoMissingValueBecomesZero",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ConvergenceBindingsTest",
+      "case": "planningAdapterKeepsEngineReportAndJournalExactly",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ConvergenceBindingsTest",
+      "case": "atlasUsesDeclaredActivityAndNeverBorrowsWalkingDurationForRunningOrCycling",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "reducedMotionFreezesTheLensAndTheOrbButKeepsEverythingReadable",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "anEmptyJournalKeepsTheBriefQuietAndTheOrbCalmWithoutAnyModel",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "liveSessionExerciseGuideAndReturnKeepTheSameSessionAndSets",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "aMuscleIsQuestionedInPlaceAndTheCopilotReturnsToIt",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "aLateGoalWithARestrictionPutsTheDecisionFirstAndTheOrbOpensIt",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "aTimelineEventIsLongPressedAndTheGraphIsTraversed",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "largeLens",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "aLongPauseIsSaidWithoutReproachAndLeadsToTheThread",
+      "status": "passed",
+      "level": "Robolectric"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "case": "darkLens",
+      "status": "passed",
+      "level": "Robolectric"
+    }
+  ]
+}

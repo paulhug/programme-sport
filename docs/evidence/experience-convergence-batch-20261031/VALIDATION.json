@@ -1,0 +1,80 @@
+{
+  "base_sha": "e549c3b604a9f64fa66170f1d204bbd4ac350eaa",
+  "source_sha": "202c059d972d81082bc48b58e48aaac7368b14bb",
+  "pr": 249,
+  "compilation": "PASSED experience-2027, app-ui and app-ui AndroidTest Kotlin",
+  "consolidated_build": "SUCCESSFUL, 7m52s, 159 tasks (42 executed,117 up-to-date)",
+  "host": {
+    "source_sha": "202c059d972d81082bc48b58e48aaac7368b14bb",
+    "distinct": 128,
+    "modules": {
+      "experience-2027": {
+        "classes": 4,
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0
+      },
+      "connectors": {
+        "classes": 3,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0
+      },
+      "engine-core": {
+        "classes": 1,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      "app-ui": {
+        "classes": 9,
+        "passed": 61,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "levels": {
+      "JVM": 70,
+      "Robolectric": 58
+    }
+  },
+  "lint": {
+    "status": "PASSED",
+    "errors": 0,
+    "warnings": 74,
+    "hints": 7
+  },
+  "native_harness_python": {
+    "passed": 120,
+    "instrumentation": false
+  },
+  "import_guard": {
+    "status": "PASSED",
+    "files": 763,
+    "symbols": 392
+  },
+  "ci_guards": {
+    "status": "PASSED",
+    "workflows": 21
+  },
+  "native": {
+    "source_sha": "202c059d972d81082bc48b58e48aaac7368b14bb",
+    "run_id": 41147264127,
+    "status": "INFRASTRUCTURE_BLOCK_BEFORE_EXECUTION",
+    "actual_cases": 0,
+    "identical_retry": false,
+    "additional_authorization_required": "Explicit authorization of private instrumentation APK assembly; approval label absent"
+  },
+  "windows_artifact_hashes": "VERIFIED_ON_OFFICIAL_DOWNLOAD",
+  "windows_execution": "NOT_EXECUTED",
+  "galaxy_physical": "NOT_EXECUTED",
+  "talkback_physical": "NOT_EXECUTED",
+  "phantom_02": "OPEN",
+  "sec_o2": "OPEN",
+  "verdict": "CONSOLIDATED_CANDIDATE_HOST_VALIDATED_NATIVE_AND_PACKAGING_OPEN",
+  "android_compilation": {
+    "main_kotlin": "PASSED",
+    "androidtest_kotlin": "PASSED",
+    "dex_and_apk_packaging": "NOT_EXECUTED_AUTOMATIC_APPROVAL_REVIEW_REJECTION"
+  }
+}

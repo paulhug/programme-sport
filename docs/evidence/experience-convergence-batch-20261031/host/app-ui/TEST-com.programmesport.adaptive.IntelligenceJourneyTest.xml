@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.IntelligenceJourneyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-30T23:54:40.409Z" hostname="49c8cabc60ae" time="15.903">
+  <properties/>
+  <testcase name="reducedMotionFreezesTheLensAndTheOrbButKeepsEverythingReadable" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="6.159"/>
+  <testcase name="anEmptyJournalKeepsTheBriefQuietAndTheOrbCalmWithoutAnyModel" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.925"/>
+  <testcase name="liveSessionExerciseGuideAndReturnKeepTheSameSessionAndSets" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.322"/>
+  <testcase name="aMuscleIsQuestionedInPlaceAndTheCopilotReturnsToIt" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="2.315"/>
+  <testcase name="aLateGoalWithARestrictionPutsTheDecisionFirstAndTheOrbOpensIt" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.831"/>
+  <testcase name="aTimelineEventIsLongPressedAndTheGraphIsTraversed" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.93"/>
+  <testcase name="largeLens" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.651"/>
+  <testcase name="aLongPauseIsSaidWithoutReproachAndLeadsToTheThread" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.315"/>
+  <testcase name="darkLens" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.375"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

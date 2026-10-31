@@ -1,0 +1,119 @@
+{
+  "scope": "Changed code/tests/harness and metadata frozen at 202c059d; one later workflow authorization guard, explicitly identified.",
+  "files": [
+    {
+      "path": ".github/workflows/experience-batch-reception.yml",
+      "sha256": "726f02a3ab4a342e7b42604e0c3694503285393b5959b9e6f3f40aef8c96024f",
+      "bytes": 5517,
+      "sha256_at_qualification": "6c301555ada68fe3a26ca66d2a2b5192ac71c11112c2b6ea4afdbf8391a0049f",
+      "change": "Added explicit owner-approval label condition and labeled event, after automatic APK assembly review rejection."
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+      "sha256": "8f97def98cf3d2b25fc0f94807d77900d2daae5a529f012c0ece6117c44cccef",
+      "bytes": 115198
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt",
+      "sha256": "2c83454077682e6a19fda30bf5777337ce812036115c3239ce233b9d1ad6996d",
+      "bytes": 27223
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantConversationLayout.kt",
+      "sha256": "0dc62c8d11f83ab8a83e752020c0b16e0e9da035f46757d760dc96449205c734",
+      "bytes": 3510
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "sha256": "4882d06aec33f862cf5bd9ce38bd2b194bf126a9ee85b08e89efa17cb339896e",
+      "bytes": 66262
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TimelineHealthBand.kt",
+      "sha256": "d3692c219ffc3a9994eb44177249bdd82d47190fd34c33e132ee27024f7af623",
+      "bytes": 9374
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+      "sha256": "16e78e7c2ac0dd356be52d097a666e602478fd5670ec85e1485403fd7e894216",
+      "bytes": 29787
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantOriginReceptionTest.kt",
+      "sha256": "4c1ce702a4cb822648833652c6e6fe319c1b6ab4d7382f6fc94277447af1b1cb",
+      "bytes": 4525
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ConvergenceBindingsTest.kt",
+      "sha256": "57551a692893c843cc0b6b92bd4f91fbad9f20351388de368bbf06f6b3754a5b",
+      "bytes": 4695
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/DataManagementJourneyTest.kt",
+      "sha256": "ccda0a60df89e03335b309898af00a4057a32e90dd72647123249297b75abcf4",
+      "bytes": 6390
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/IntelligenceJourneyTest.kt",
+      "sha256": "4d2acefb10652486ae8874bec01e5cfe055985a33d8af2fd58c790de3d6b40bc",
+      "bytes": 16831
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TimelineHealthBandTest.kt",
+      "sha256": "4f1a1f3852e66090091bee5e4d2b67f2b58354f55adb7c864f651689c0b60ca8",
+      "bytes": 6479
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
+      "sha256": "6ec6de62f9dceda3d68e8ce5928cf1a5ec07cd6279ffc90f571ba7e7a28d626c",
+      "bytes": 21775
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TrajectoryZoneReceptionTest.kt",
+      "sha256": "c6ca9929932dfe1bff988e68d2ef479344577cfebb6f92945a00743659f22b7a",
+      "bytes": 3412
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/MapDiskCache.kt",
+      "sha256": "fcec60ad958c51496638a2ffbc0f82202f8dbf69fff4c5705897d84e1aab8434",
+      "bytes": 3431
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt",
+      "sha256": "617ee6045805563ac1b49bcb9d3ee02604813ca9fe6650c722000ed1969fd4e8",
+      "bytes": 14126
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt",
+      "sha256": "0d272ebf862bc83a08bad04442e709f7fe9a2b8abc861d599551dca2ff5dcabc",
+      "bytes": 24114
+    },
+    {
+      "path": "gradle/verification-metadata.xml",
+      "sha256": "0282dd8d1492bdf72f8cef6802f9971ee17a3848c9b5652df5241ca0607e07b8",
+      "bytes": 264373
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "sha256": "f16db428380619b7f48c5ab32cb9920a05206cda673db9e78384b804d57cdfd4",
+      "bytes": 32707
+    },
+    {
+      "path": "tools/native-durability/experience_batch_ci_scope.py",
+      "sha256": "f34441408ff181442cccd946bccd9dbb722dae131c2b94e343536d43a9f82243",
+      "bytes": 240
+    },
+    {
+      "path": "tools/native-durability/test_experience_batch_plan.py",
+      "sha256": "e63e75b8ba5e7c3b009f8673fd9de616f3ee33f453870c09e18634bf7dc3bfcb",
+      "bytes": 834
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "sha256": "5f55ad23d51d49dc6fdc8bdfdac7d0de61cf35cab58661d7eed1186cb7569134",
+      "bytes": 27427
+    }
+  ],
+  "compiled_tested_source_sha": "202c059d972d81082bc48b58e48aaac7368b14bb",
+  "workflow_followup": "Final receipt commit: explicit private APK authorization label required; no production/test change."
+}

@@ -1,0 +1,294 @@
+{
+  "base": "e549c3b604a9f64fa66170f1d204bbd4ac350eaa",
+  "compiled_tested_source": "202c059d972d81082bc48b58e48aaac7368b14bb",
+  "final_head": "The receipt/approval-followup commit at HEAD of PR249; exact SHA in PR description",
+  "self_excluded": true,
+  "raw_logs_xml_preserve_producer_whitespace": true,
+  "files": [
+    {
+      "path": ".github/workflows/experience-batch-reception.yml",
+      "bytes": 5517,
+      "sha256": "726f02a3ab4a342e7b42604e0c3694503285393b5959b9e6f3f40aef8c96024f"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 39558,
+      "sha256": "a01a7967d316a15b459ff4f890151174657c839cc3124ac51bf84ce1e906c8b3"
+    },
+    {
+      "path": "KNOWN_ISSUES.md",
+      "bytes": 65794,
+      "sha256": "e9e33f549c72ddf3c9f2d08d9741f483f33b537537dfa7a2633dee04540bb366"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+      "bytes": 115198,
+      "sha256": "8f97def98cf3d2b25fc0f94807d77900d2daae5a529f012c0ece6117c44cccef"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt",
+      "bytes": 27223,
+      "sha256": "2c83454077682e6a19fda30bf5777337ce812036115c3239ce233b9d1ad6996d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantConversationLayout.kt",
+      "bytes": 3510,
+      "sha256": "0dc62c8d11f83ab8a83e752020c0b16e0e9da035f46757d760dc96449205c734"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "bytes": 66262,
+      "sha256": "4882d06aec33f862cf5bd9ce38bd2b194bf126a9ee85b08e89efa17cb339896e"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TimelineHealthBand.kt",
+      "bytes": 9374,
+      "sha256": "d3692c219ffc3a9994eb44177249bdd82d47190fd34c33e132ee27024f7af623"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
+      "bytes": 29787,
+      "sha256": "16e78e7c2ac0dd356be52d097a666e602478fd5670ec85e1485403fd7e894216"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantOriginReceptionTest.kt",
+      "bytes": 4525,
+      "sha256": "4c1ce702a4cb822648833652c6e6fe319c1b6ab4d7382f6fc94277447af1b1cb"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ConvergenceBindingsTest.kt",
+      "bytes": 4695,
+      "sha256": "57551a692893c843cc0b6b92bd4f91fbad9f20351388de368bbf06f6b3754a5b"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/DataManagementJourneyTest.kt",
+      "bytes": 6390,
+      "sha256": "ccda0a60df89e03335b309898af00a4057a32e90dd72647123249297b75abcf4"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/IntelligenceJourneyTest.kt",
+      "bytes": 16831,
+      "sha256": "4d2acefb10652486ae8874bec01e5cfe055985a33d8af2fd58c790de3d6b40bc"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TimelineHealthBandTest.kt",
+      "bytes": 6479,
+      "sha256": "4f1a1f3852e66090091bee5e4d2b67f2b58354f55adb7c864f651689c0b60ca8"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
+      "bytes": 21775,
+      "sha256": "6ec6de62f9dceda3d68e8ce5928cf1a5ec07cd6279ffc90f571ba7e7a28d626c"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TrajectoryZoneReceptionTest.kt",
+      "bytes": 3412,
+      "sha256": "c6ca9929932dfe1bff988e68d2ef479344577cfebb6f92945a00743659f22b7a"
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/MapDiskCache.kt",
+      "bytes": 3431,
+      "sha256": "fcec60ad958c51496638a2ffbc0f82202f8dbf69fff4c5705897d84e1aab8434"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/ASSEMBLY-BLOCK.json",
+      "bytes": 1500,
+      "sha256": "d62949e4011ca30b890e9d6daf1370f573ce34c385a639791e7d7323b06841be"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/NATIVE.json",
+      "bytes": 1039,
+      "sha256": "151cd63a8444b89acce52593519262fd41270628a8c51b06122968dbab9940b2"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/PRESERVED.json",
+      "bytes": 2712,
+      "sha256": "e239d309aed5505d6064ff1359ba109fb2e330cf60e603570ad3893d5c064905"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/RECEPTION.md",
+      "bytes": 10352,
+      "sha256": "320e10fb28f0dab99fc1bb1735b3b6190ae9daa4297b7c3e7e835c557a93338c"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/REPRODUCTION.md",
+      "bytes": 4768,
+      "sha256": "e12f4aadb85cefaa1492a8d54c6ee56e6caaaf8f850a00965b40ba9f157bcd53"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/SOURCE-FINGERPRINT.json",
+      "bytes": 5069,
+      "sha256": "03808762f333e1cdfe3ae32419f5581c50dc2f001f261e094b0fd863cd03349f"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/SOURCES.json",
+      "bytes": 2898,
+      "sha256": "2d039c222c30c4fa8cca5ea63b669f618011228312a95968aac1962936012817"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/VALIDATION.json",
+      "bytes": 2105,
+      "sha256": "a986a5b88e3ebb44177b670329516081eee1f98ce23acb5b6f1250304ebdf58b"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/WINDOWS-AAPT2.json",
+      "bytes": 508,
+      "sha256": "0f943ee8711d8a3dcd8e441073400e2bc32d832420342960f22078fe252db365"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/development/RED-metadata.json",
+      "bytes": 463,
+      "sha256": "b13000be0690b9f3c19a225067c06ff450d590714b77f829f6a7cfd2d9b53852"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/development/RED-partial-then-deferred.xml",
+      "bytes": 5201,
+      "sha256": "3ed9b6854688c8cde1ba2dd6ae7ce572985a5b74a5112f9bab2d69f31e913bf1"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.AssistantConversationLayoutTest.xml",
+      "bytes": 1499,
+      "sha256": "c65f0f0ee3cd605c2411785e99f6fb35fe6abe5a4479a6c2ba58befe42938773"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.AssistantOriginReceptionTest.xml",
+      "bytes": 1242,
+      "sha256": "6195b4caded29d4b0494e01e22b26ee22c79d15ca5e7b7af5ab36fdfd8d10ba9"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.ConvergenceBindingsTest.xml",
+      "bytes": 1034,
+      "sha256": "5159393581107df9d2f3c82758ec329ed691a761a71afc9900ca2c3a20a49891"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.DataManagementJourneyTest.xml",
+      "bytes": 1262,
+      "sha256": "4111cfd20345b9e60e2ff59b9d6bf518da87c64ca6548e6bc160ed6fb19902fa"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.IntelligenceJourneyTest.xml",
+      "bytes": 2098,
+      "sha256": "e896124664470aaff993e8c817f05f2d074bd6f29d260563d1d0cc4a00883bc0"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.TimelineHealthBandTest.xml",
+      "bytes": 1506,
+      "sha256": "21eac81f854b157f7079a70511fdcd043a3550a34cb3bb04bdb061974ee2caf7"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.TimelineP5ContinuityTest.xml",
+      "bytes": 2239,
+      "sha256": "b99e349d75f95aad9ff4c4bafb9bc9cd3df5b0140b7661758ffc8f4d1983783c"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.Training2027JourneyTest.xml",
+      "bytes": 2157,
+      "sha256": "03ebc96b28abbdce927a2496d14911ecdad28bcdb7fede50eb61d75c5cf641dc"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/app-ui/TEST-com.programmesport.adaptive.TrajectoryZoneReceptionTest.xml",
+      "bytes": 824,
+      "sha256": "f99d708b5dd5cb7e6870abb948f6f9be448caf1c35a9955377f7624ecea24f46"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/cases.json",
+      "bytes": 30726,
+      "sha256": "aec277f5595ce608c978360eab0dda14e65ad62a4cf9a5ba5a2fcbcc42c0fc98"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/connectors/TEST-com.programmesport.MapResourceAuditTest.xml",
+      "bytes": 2109,
+      "sha256": "762e0472f7905dd89a20e9b5736cc0f583b8252f20b4ca205498e32d3c313a80"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/connectors/TEST-com.programmesport.RouteAlternativeIntegrationTest.xml",
+      "bytes": 2000,
+      "sha256": "14545ec7778ac4113d38c2496633730d91ca0e8d95c933d70285afd6f7f50448"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/connectors/TEST-com.programmesport.RouteOrderedServiceTest.xml",
+      "bytes": 1239,
+      "sha256": "bb018df704bb4fa525b61db67d54d047bd6d7712988ad85cb2c781e3a6b687aa"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/engine-core/TEST-com.programmesport.RouteAlternativeSearchTest.xml",
+      "bytes": 1509,
+      "sha256": "bbbba6e892454fa46145d0920ba64fd6d5dd34a1b199351a0a82c01da4fc4c6c"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/execution.txt",
+      "bytes": 11156,
+      "sha256": "e0997f95f86a2708f32890b963a1527e4d3893cfb55f65a3ab27fb29cfef4e60"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest.xml",
+      "bytes": 536,
+      "sha256": "04a8aa2ba421b52883c75765264f9fa599d3a7a7b2c029ab20aa5c1785f30862"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/experience-2027/TEST-com.programmesport.experience.timeline.LifeTimelineTest.xml",
+      "bytes": 2734,
+      "sha256": "f78a240a591a12107614267e292cabab4f48fd5d8cedecc69510a343a6b49c66"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/experience-2027/TEST-com.programmesport.experience.training.NextAfterSessionTest.xml",
+      "bytes": 998,
+      "sha256": "dd8cd7e4d065fcd8f5b5fcf5aff384ad96b060730aa19622ac63b787703a3db6"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/experience-2027/TEST-com.programmesport.experience.training.TrainingEngineTest.xml",
+      "bytes": 2235,
+      "sha256": "6c0f84fdd9543672737fe27ec172ee945ba71436bd49532171d76bbd6bc46680"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/lint-results-debug.xml",
+      "bytes": 85716,
+      "sha256": "2302b2fa0528b62f0bb9090e55a8d42befd942045e21bc1fff4bf9944346d69c"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/native-harness.txt",
+      "bytes": 278,
+      "sha256": "868343790fa36b05b7e7187795cc8d5209dc03bd8c740dddc05470c189fde8be"
+    },
+    {
+      "path": "docs/evidence/experience-convergence-batch-20261031/host/selection.json",
+      "bytes": 1177,
+      "sha256": "56f3982c3562915daa7ecc2be04f73210021c8e75ecf798b792abc3a3117cf4f"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt",
+      "bytes": 14126,
+      "sha256": "617ee6045805563ac1b49bcb9d3ee02604813ca9fe6650c722000ed1969fd4e8"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt",
+      "bytes": 24114,
+      "sha256": "0d272ebf862bc83a08bad04442e709f7fe9a2b8abc861d599551dca2ff5dcabc"
+    },
+    {
+      "path": "gradle/verification-metadata.xml",
+      "bytes": 264373,
+      "sha256": "0282dd8d1492bdf72f8cef6802f9971ee17a3848c9b5652df5241ca0607e07b8"
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "bytes": 32707,
+      "sha256": "f16db428380619b7f48c5ab32cb9920a05206cda673db9e78384b804d57cdfd4"
+    },
+    {
+      "path": "tools/native-durability/experience_batch_ci_scope.py",
+      "bytes": 240,
+      "sha256": "f34441408ff181442cccd946bccd9dbb722dae131c2b94e343536d43a9f82243"
+    },
+    {
+      "path": "tools/native-durability/test_experience_batch_plan.py",
+      "bytes": 834,
+      "sha256": "e63e75b8ba5e7c3b009f8673fd9de616f3ee33f453870c09e18634bf7dc3bfcb"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "bytes": 27427,
+      "sha256": "5f55ad23d51d49dc6fdc8bdfdac7d0de61cf35cab58661d7eed1186cb7569134"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteAlternativeSearchTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-30T23:51:31.244Z" hostname="49c8cabc60ae" time="0.999">
+  <properties/>
+  <testcase name="theBridgeKeepsFiveAndEightMetresForbiddenAndCanKeepTheNogoLoop" classname="com.programmesport.RouteAlternativeSearchTest" time="0.26"/>
+  <testcase name="recordedBansKeepTheirMetresAndCleanBodiesAreNotBans" classname="com.programmesport.RouteAlternativeSearchTest" time="0.263"/>
+  <testcase name="lilleAmiensKeepsTheServiceAlternativeAndDoesNotCallFurther" classname="com.programmesport.RouteAlternativeSearchTest" time="0.074"/>
+  <testcase name="aCleanPrimaryIsNotASearchAndATimeoutStops" classname="com.programmesport.RouteAlternativeSearchTest" time="0.078"/>
+  <testcase name="whenTheServiceAlternativeIsStillForbiddenTheVerifiedNogoIsKept" classname="com.programmesport.RouteAlternativeSearchTest" time="0.2"/>
+  <testcase name="parisAlternativeIsADifferentCalculatedRide" classname="com.programmesport.RouteAlternativeSearchTest" time="0.001"/>
+  <testcase name="prohibitionsApplyToBothWaysAndNodesIncludingUseSidepath" classname="com.programmesport.RouteAlternativeSearchTest" time="0.001"/>
+  <testcase name="elevenMetresAndEightyFourMetresStayRefusedWhenNothingCleanExists" classname="com.programmesport.RouteAlternativeSearchTest" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
