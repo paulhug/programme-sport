@@ -347,7 +347,7 @@ object SessionOnDemand {
                     Facts(equipmentIds = request.sessionEquipment.toList())))
             val notPermanent = sessionIds - permanentConfirmedIds
             if (notPermanent.isNotEmpty())
-                notices.add(reason(Code.SESSION_EQUIPMENT_NOT_PERMANENT, "Matériel utilisé sans confirmation permanente (${notPermanent.joinToString()}) : valable pour cette séance ; confirmez-le dans le matériel si vous l'utilisez régulièrement.",
+                notices.add(reason(Code.SESSION_EQUIPMENT_NOT_PERMANENT, "Matériel utilisé sans confirmation permanente (${notPermanent.joinToString()}) : valable pour cette séance ; confirme-le dans le matériel si tu l'utilises régulièrement.",
                     Facts(equipmentIds = notPermanent.toList()), Alternative(Action.CONFIRM_EQUIPMENT_FOR_SESSION)))
         }
 
@@ -366,7 +366,7 @@ object SessionOnDemand {
             input.settings.availability["run"]?.let { it != "active" } == true
         ) {
             blockers.add(reason(Code.DISCIPLINE_PAUSED,
-                "La course est en pause ou indisponible dans vos préférences.",
+                "La course est en pause ou indisponible dans tes préférences.",
                 Facts(sport = "run"), Alternative(Action.REACTIVATE_DISCIPLINE, sport = "run")))
             return refused(blockers.distinct(), notices.reasons.toList())
         }
@@ -405,7 +405,7 @@ object SessionOnDemand {
                 val hyrox = HyroxPrograms.explain(pack, input, now)
                 if (hyrox.report.plan == null) {
                     blockers.addAll(hyrox.refusals.ifEmpty {
-                        listOf(reason(Code.HYROX_GOAL_REQUIRED, "Le format hybride requiert un objectif hyrox actif : créez-le pour obtenir les stations réelles ; aucune séance fictive n'est inventée.",
+                        listOf(reason(Code.HYROX_GOAL_REQUIRED, "Le format hybride requiert un objectif hyrox actif : crée-le pour obtenir les stations réelles ; aucune séance fictive n'est inventée.",
                             Facts(sport = "hyrox"), Alternative(Action.CREATE_HYROX_GOAL)))
                     })
                     null
@@ -434,7 +434,7 @@ object SessionOnDemand {
                     blockers.add(reason(Code.RUN_KIND_NOT_PRESCRIBABLE, "Le type de course « ${request.runKind.label} » ne peut pas être prescrit dans ce contexte.",
                         Facts(sport = "run", runKind = request.runKind)))
             } else if (focused) {
-                blockers.add(reason(Code.FOCUS_NOT_COVERED, "Aucun exercice du catalogue ne couvre le type « ${focus.label} » avec le matériel réellement disponible (${if (effectiveEquipmentIds.isEmpty()) "aucun" else effectiveEquipmentIds.joinToString()}). Aucune séance « équivalente » n'est inventée : élargissez le matériel déclaré ou choisissez un autre type.",
+                blockers.add(reason(Code.FOCUS_NOT_COVERED, "Aucun exercice du catalogue ne couvre le type « ${focus.label} » avec le matériel réellement disponible (${if (effectiveEquipmentIds.isEmpty()) "aucun" else effectiveEquipmentIds.joinToString()}). Aucune séance « équivalente » n'est inventée : élargis le matériel déclaré ou choisis un autre type.",
                     Facts(focus = focus, equipmentIds = effectiveEquipmentIds.toList()), Alternative(Action.WIDEN_EQUIPMENT)))
             } else if (blockers.isEmpty()) {
                 // CW-ENGINES-002 (défaut corrigé) : ce message n'est vrai que si AUCUNE cause
@@ -458,7 +458,7 @@ object SessionOnDemand {
 
         fun steps(block: Block) = recoveryFiltered.steps.filter { it.block == block }
         if (steps(Block.MAIN).isEmpty()) {
-            blockers.add(reason(Code.NO_MAIN_EXERCISE_LEFT, "Aucun exercice principal ne survit aux restrictions du jour (matériel, douleurs, récupération). Aucune séance « de remplacement » n'est inventée : précisez le matériel disponible ou demandez une mobilité.",
+            blockers.add(reason(Code.NO_MAIN_EXERCISE_LEFT, "Aucun exercice principal ne survit aux restrictions du jour (matériel, douleurs, récupération). Aucune séance « de remplacement » n'est inventée : précise le matériel disponible ou demande une mobilité.",
                 Facts(sport = request.kind.sport), Alternative(Action.REQUEST_MOBILITY)))
             return refused(blockers.distinct(), notices.reasons.toList())
         }
@@ -521,7 +521,7 @@ object SessionOnDemand {
             val feasible = if (request.kind == SessionKind.MOBILITY) Coach.estimateMinutes(composed).takeIf { it in MIN_MINUTES..MAX_MINUTES }
                 else firstFeasibleBudget(pack, recoveryFiltered)
             val durationMessage = if (feasible == null) "Budget de $budget minutes insuffisant : aucune durée admissible n'est déterminable dans la plage de $MIN_MINUTES à $MAX_MINUTES minutes. Choisissez une autre discipline."
-                else "Budget de $budget minutes insuffisant : la séance complète la plus réduite possible (échauffement, travail, retour au calme) demande $feasible minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demandez au moins $feasible minutes ou une autre discipline."
+                else "Budget de $budget minutes insuffisant : la séance complète la plus réduite possible (échauffement, travail, retour au calme) demande $feasible minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demande au moins $feasible minutes ou une autre discipline."
             blockers.add(reason(Code.BUDGET_TOO_SHORT, durationMessage,
                 Facts(sport = request.kind.sport, budgetMinutes = budget, requiredMinutes = feasible), feasible?.let { Alternative(Action.REQUEST_AT_LEAST_MINUTES, minutes = it) }))
             return refused(blockers.distinct(), notices.reasons.toList())
@@ -581,7 +581,7 @@ object SessionOnDemand {
         // nombres. Une notice ne « satisfait » pas une demande inadaptée : elle nomme
         // la limite réelle et l'option la plus utile.
         if (estimated < budget) {
-            notices.add(reason(Code.DURATION_BELOW_BUDGET, "Durée estimée $estimated min pour un budget de $budget min : les prescriptions sûres du catalogue et vos restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allongez les repos au ressenti ou demandez une seconde discipline aujourd'hui.",
+            notices.add(reason(Code.DURATION_BELOW_BUDGET, "Durée estimée $estimated min pour un budget de $budget min : les prescriptions sûres du catalogue et tes restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allonge les repos au ressenti ou demande une seconde discipline aujourd'hui.",
                 Facts(estimatedMinutes = estimated, budgetMinutes = budget)))
         }
 
@@ -604,9 +604,9 @@ object SessionOnDemand {
                 Facts(goalIds = listOf(it.goal.id), recoveryStage = it.stage, percent = it.volumePercent, gapDays = it.gapDays)))
         }
         val reasons = buildList {
-            add("Séance construite sur votre demande du jour : ${request.kind.label}" + (request.minutes?.let { ", $it minutes disponibles" } ?: "") + ".")
+            add("Séance construite sur ta demande du jour : ${request.kind.label}" + (request.minutes?.let { ", $it minutes disponibles" } ?: "") + ".")
             addAll(notices.texts)
-            add("Le programme de fond et vos objectifs restent inchangés : cette proposition n'est ni une activité réalisée, ni un changement de priorité sportive.")
+            add("Le programme de fond et tes objectifs restent inchangés : cette proposition n'est ni une activité réalisée, ni un changement de priorité sportive.")
             add("La séance initialement prévue n'est ni enregistrée comme réalisée, ni marquée manquée : rien à rattraper.")
             served.forEach { g ->
                 add("Entretien compatible avec l'objectif ${g.name} : aucune priorité modifiée pour autant.")
@@ -770,8 +770,8 @@ object SessionOnDemand {
             id = id, exercise = exercise, block = Block.MAIN, sets = sets, reps = reps,
             load = load, rest = rest, rir = 3,
             instruction = "Matériel confirmé pour cette séance : charge INCONNUE — aucune exposition réalisée comparable. " +
-                "Choisissez la première charge qui laisse au moins 3 répétitions en réserve sur toutes les séries, " +
-                "et saisissez la charge réellement utilisée ; elle ne sera jamais estimée ni remplacée par 0 kg.",
+                "Choisis la première charge qui laisse au moins 3 répétitions en réserve sur toutes les séries, " +
+                "et saisis la charge réellement utilisée ; elle ne sera jamais estimée ni remplacée par 0 kg.",
             purpose = "Prise de repères à $equipment : dose prudente, marge large, arrêt au premier changement technique.",
         )
         // Tirage : le catalogue n'a AUCUN tirage modéré sans matériel — la salle en offre.
@@ -905,9 +905,9 @@ object SessionOnDemand {
                 rest = 90,
                 rir = 3,
                 instruction = if (ex.equipment.isEmpty())
-                    "Série ordinaire à marge large : arrêtez chaque série dès que la technique change, aucun échec recherché."
+                    "Série ordinaire à marge large : arrête chaque série dès que la technique change, aucun échec recherché."
                 else
-                    "Charge INCONNUE — aucune exposition réalisée comparable. Choisissez la première charge qui laisse au moins 3 répétitions en réserve sur toutes les séries, puis saisissez la charge réellement utilisée ; elle ne sera jamais estimée ni remplacée par 0 kg.",
+                    "Charge INCONNUE — aucune exposition réalisée comparable. Choisis la première charge qui laisse au moins 3 répétitions en réserve sur toutes les séries, puis saisis la charge réellement utilisée ; elle ne sera jamais estimée ni remplacée par 0 kg.",
                 purpose = "Travail ${focus.label.lowercase()} : ${ex.fr}.",
                 hard = ex.id in hardExercises,
             )
@@ -945,7 +945,7 @@ object SessionOnDemand {
             Step("on-demand-run-jog", "run", Block.WARMUP, 1, seconds = 300, rest = 0, paceLow = easy + 45, paceHigh = easy + 65, instruction = "Trottiner en gardant une conversation facile.", purpose = "Préparer la course sans fatigue recherchée."),
         )
         val main = listOf(
-            Step("on-demand-run-main", "run", Block.MAIN, 1, seconds = mainSeconds, rest = 0, paceLow = easy, paceHigh = easy + 20, instruction = "Rester à l’allure facile ; ralentir si la conversation devient difficile.", purpose = "Volume courant à allure confortable, fondé sur votre budget du jour."),
+            Step("on-demand-run-main", "run", Block.MAIN, 1, seconds = mainSeconds, rest = 0, paceLow = easy, paceHigh = easy + 20, instruction = "Rester à l’allure facile ; ralentir si la conversation devient difficile.", purpose = "Volume courant à allure confortable, fondé sur ton budget du jour."),
         )
         val suffix = listOf(
             Step("on-demand-run-cool", "run", Block.COOLDOWN, 1, seconds = 300, rest = 0, paceLow = easy + 90, paceHigh = easy + 120, instruction = "Ralentir progressivement, respiration facile.", purpose = "Faire redescendre l’effort."),
@@ -1295,12 +1295,12 @@ object SessionOnDemand {
     ) {
         val actions = mutableListOf<String>()
         if (rounds > 1) actions += "$rounds passages des exercices principaux (expositions démontrées sur chacun)"
-        if (boost > 0) actions += "séries portées vers les plafonds justifiés par vos expositions réelles"
-        if (supplements) actions += "compléments de tronc et de mobilité ajoutés depuis le catalogue, filtrés par vos restrictions"
+        if (boost > 0) actions += "séries portées vers les plafonds justifiés par tes expositions réelles"
+        if (supplements) actions += "compléments de tronc et de mobilité ajoutés depuis le catalogue, filtrés par tes restrictions"
         if (!allDemonstrated)
             actions += "dose de référence du catalogue conservée sur les exercices sans exposition démontrée comparable"
         if (actions.isNotEmpty())
-            notices.add(reason(Code.VOLUME_FROM_DEMONSTRATED_CAPACITY, "Volume fondé sur vos capacités démontrées : ${actions.joinToString(" ; ")}. La durée demandée ne justifie jamais à elle seule une augmentation de volume.",
+            notices.add(reason(Code.VOLUME_FROM_DEMONSTRATED_CAPACITY, "Volume fondé sur tes capacités démontrées : ${actions.joinToString(" ; ")}. La durée demandée ne justifie jamais à elle seule une augmentation de volume.",
                 Facts(rounds = rounds, detail = listOfNotNull(
                     "boost=$boost".takeIf { boost > 0 }, "supplements".takeIf { supplements }, "catalogueDose".takeIf { !allDemonstrated },
                 ).joinToString(",").ifEmpty { null })))
@@ -1371,7 +1371,7 @@ object SessionOnDemand {
                         Facts(exerciseId = step.exercise, stepId = step.id, equipmentIds = exercise.equipment, rir = step.rir ?: 3, load = step.load)))
                     bases?.put(step.id, LoadBasis.UNKNOWN_TO_CHOOSE)
                     step.copy(
-                        instruction = step.instruction + " Charge : inconnue — aucune donnée initiale sur ce mouvement. Choisissez la première charge qui laisse au moins ${step.rir ?: 3} répétition(s) en réserve sur toutes les séries, puis saisissez la charge réellement utilisée.",
+                        instruction = step.instruction + " Charge : inconnue — aucune donnée initiale sur ce mouvement. Choisis la première charge qui laisse au moins ${step.rir ?: 3} répétition(s) en réserve sur toutes les séries, puis saisis la charge réellement utilisée.",
                     )
                 } else {
                     notices.add(reason(Code.LOAD_BODYWEIGHT_NO_REFERENCE, "${step.exercise} : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR ${step.rir ?: 3}) ; aucune performance supposée.",
@@ -1379,7 +1379,7 @@ object SessionOnDemand {
                     bases?.put(step.id, LoadBasis.NOT_APPLICABLE)
                     step.copy(
                         load = Load(LoadKind.BODYWEIGHT),
-                        instruction = step.instruction + " Charge : poids du corps. Aucune charge n'est présumée faute d'exposition réalisée comparable — choisissez la première charge qui laisse au moins ${step.rir ?: 3} répétition(s) en réserve sur toutes les séries, ou revenez au poids du corps dès que la technique change.",
+                        instruction = step.instruction + " Charge : poids du corps. Aucune charge n'est présumée faute d'exposition réalisée comparable — choisis la première charge qui laisse au moins ${step.rir ?: 3} répétition(s) en réserve sur toutes les séries, ou reviens au poids du corps dès que la technique change.",
                     )
                 }
             }
@@ -1387,7 +1387,7 @@ object SessionOnDemand {
             if (step.load.kind == LoadKind.EQUIPMENT_UNKNOWN && input.equipment.none { it.allows(load) }) {
                 // A past performance proves what was lifted then, not which masses are available here.
                 // Keep the engine's transient prescription rather than invent inventory or block a first visit.
-                val reminder = "${step.exercise} : dernière charge observée ${load.label()}, mais cette masse n'est pas confirmée dans le matériel disponible aujourd'hui. Choisissez et saisissez la charge réellement utilisée."
+                val reminder = "${step.exercise} : dernière charge observée ${load.label()}, mais cette masse n'est pas confirmée dans le matériel disponible aujourd'hui. Choisis et saisis la charge réellement utilisée."
                 notices.add(Reason(E, Code.LOAD_REFERENCE_NOT_CONFIRMED, reminder,
                     Facts(exerciseId = step.exercise, stepId = step.id, load = load, reps = step.reps,
                         reference = SportReasons.Reference(SportReasons.ReferenceKind.EXERCISE_EXPOSURE, historical.activity, historical.at)),
@@ -1395,13 +1395,13 @@ object SessionOnDemand {
                 bases?.put(step.id, LoadBasis.UNKNOWN_TO_CHOOSE)
                 return@map step.copy(instruction = step.instruction + " " + reminder)
             }
-            notices.add(reason(Code.LOAD_FROM_REFERENCE, "${step.exercise} : charge reprise de votre dernière exposition réalisée comparable (${load.label()}${step.reps?.let { r -> " pour $r répétitions et plus" } ?: ""}). Ajustez à la baisse dès que la marge disparaît.",
+            notices.add(reason(Code.LOAD_FROM_REFERENCE, "${step.exercise} : charge reprise de ta dernière exposition réalisée comparable (${load.label()}${step.reps?.let { r -> " pour $r répétitions et plus" } ?: ""}). Ajustez à la baisse dès que la marge disparaît.",
                 Facts(exerciseId = step.exercise, stepId = step.id, load = load, reps = step.reps,
                     reference = SportReasons.Reference(SportReasons.ReferenceKind.EXERCISE_EXPOSURE, historical.activity, historical.at))))
             bases?.put(step.id, LoadBasis.REFERENCE_EXPOSURE)
             step.copy(
                 load = load,
-                instruction = step.instruction + " Charge : ${load.label()}, reprise de votre dernière exposition réalisée comparable — aucune extrapolation.",
+                instruction = step.instruction + " Charge : ${load.label()}, reprise de ta dernière exposition réalisée comparable — aucune extrapolation.",
             )
         }
         return candidate.copy(steps = steps)

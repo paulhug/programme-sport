@@ -82,7 +82,7 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
         if (availability?.let { it != "active" } == true)
             causes += BatteryCause(
                 BatteryCauseCode.DISCIPLINE_PAUSED,
-                "La discipline est indisponible dans vos réglages.",
+                "La discipline est indisponible dans tes réglages.",
                 BatteryCauseFacts(protocolId = protocol.id, disciplineId = discipline, availability = availability),
             )
         if (running) {
@@ -105,7 +105,7 @@ class BenchmarkPlanning(private val pack: Pack, private val now: Long) {
             if (input.settings.easyPace == null)
                 causes += BatteryCause(
                     BatteryCauseCode.EASY_PACE_MISSING,
-                    "Renseignez une allure facile actuelle dans vos préférences de course.",
+                    "Renseignez une allure facile actuelle dans tes préférences de course.",
                     BatteryCauseFacts(protocolId = protocol.id),
                 )
         } else if (reference(protocol, input) == null) {
@@ -398,7 +398,7 @@ object BenchmarkReducer {
                 BenchmarkActionKind.BEGIN -> {
                     require(run.stage == BenchmarkStage.READY)
                     require(run.warmupFacts.all { it.easy }) {
-                        "La préparation n’était pas facile : reportez le test maximal."
+                        "La préparation n’était pas facile : reporte le test maximal."
                     }
                     val duration = elapsed(run.warmupClock, now)
                     run.copy(
@@ -473,14 +473,14 @@ object BenchmarkReducer {
                 value >= 0 &&
                 value <= if (p.mode == BenchmarkMode.HOLD) 86400.0 else 10000.0
         ) {
-            "Résultat hors limites : utilisez une valeur positive ou nulle réellement relevée."
+            "Résultat hors limites : utilise une valeur positive ou nulle réellement relevée."
         }
         require(p.mode == BenchmarkMode.HOLD || value % 1.0 == 0.0) {
             "Le nombre de répétitions doit être entier."
         }
         val seconds = if (p.mode == BenchmarkMode.HOLD) value else a.seconds
         require(seconds == null || seconds.isFinite() && seconds in 0.0..86400.0) {
-            "Durée invalide : indiquez des secondes, entre 0 et 86 400."
+            "Durée invalide : indique des secondes, entre 0 et 86 400."
         }
         require(a.rpe == null || a.rpe!!.isFinite() && a.rpe!! in 0.0..10.0) {
             "Le RPE doit être compris entre 0 et 10, ou rester vide."

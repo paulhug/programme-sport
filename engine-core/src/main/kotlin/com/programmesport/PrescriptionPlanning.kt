@@ -85,7 +85,7 @@ class PrescriptionPlanning(private val pack: Pack, private val now: Long) {
                                     withinRecovery(step, recovery.step))
                         )
                             errors +=
-                                "$name : reprise nécessaire ; utilisez une proposition de reprise ou une prise de repères."
+                                "$name : reprise nécessaire ; utilise une proposition de reprise ou une prise de repères."
                         return@map step
                     }
                     reasons += "$name : ${recovery.step.adjustment!!.reason}"

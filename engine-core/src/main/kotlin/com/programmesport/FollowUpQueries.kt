@@ -71,14 +71,14 @@ object FollowUpQueries {
 
         val goal = mostRecentRunningGoal(pack, goals)
             ?: return Answer(null, "Je ne vois pas d'objectif de course actif auquel rattacher cette allure : " +
-                "précisez lequel, ou créez-en un.")
+                "précise lequel, ou crée-en un.")
         val distanceM = distanceOf(pack, goal)
-            ?: return Answer(null, "Je ne retrouve pas la distance de « ${goal.name} » : ouvrez sa fiche pour vérifier.")
+            ?: return Answer(null, "Je ne retrouve pas la distance de « ${goal.name} » : ouvre sa fiche pour vérifier.")
 
         val km = formatKm(distanceM)
         val currentSeconds = distanceM / 1000.0 * currentSecondsPerKm
         val sentence = buildString {
-            append("À votre allure actuelle de ${RunningGoals.paceLabel(currentSecondsPerKm.toDouble())}, ")
+            append("À ton allure actuelle de ${RunningGoals.paceLabel(currentSecondsPerKm.toDouble())}, ")
             append("$km prendrait environ ${RunningGoals.durationLabel(currentSeconds)}")
             val target = goal.target?.takeIf { goal.unit == "s" }
             if (target != null) {

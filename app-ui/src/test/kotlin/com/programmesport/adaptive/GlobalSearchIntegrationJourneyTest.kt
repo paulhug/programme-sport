@@ -51,9 +51,11 @@ class GlobalSearchIntegrationJourneyTest {
         compose.awaitOrDump("retour au test avant le hub") {compose.onAllNodesWithText("Retour à Programmes").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search").assertDoesNotExist()
         compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
-        compose.awaitOrDump("retour au hub avant recherche") {compose.onAllNodesWithTag("programs-back").fetchSemanticsNodes().isNotEmpty()}
+        compose.awaitOrDump("retour au hub avant recherche") {compose.onAllNodesWithTag("space-tab-programs").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search").assertDoesNotExist()
-        compose.onNodeWithTag("programs-back").performScrollTo().performClick()
+        // Programmes est un sous-onglet de l'espace Entraîner : plus de bouton « Retour », c'est le
+        // retour système qui ferme le hub, comme le faisait le bouton.
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
         compose.awaitOrDump("requête programmes conservée") {compose.onAllNodesWithTag("global-search-hit-feature-programs").fetchSemanticsNodes().isNotEmpty()}
         assertEquals("programmes",vm.globalSearchContext.query)
         type("centre synchronisation")

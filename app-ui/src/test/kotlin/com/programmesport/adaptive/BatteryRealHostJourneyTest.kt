@@ -39,7 +39,7 @@ class BatteryRealHostJourneyTest {
         await("battery-title")
         compose.onNodeWithTag("battery-title", useUnmergedTree = true).assertTextEquals("SYNTHETIC seconde")
         compose.onNodeWithTag("battery-back").performScrollTo().performClick()
-        await("programs-back")
+        await("space-tab-programs")
         await("battery-card-first")
         compose.onNodeWithTag("battery-card-first").performScrollTo().assertExists()
         val snapshot = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }

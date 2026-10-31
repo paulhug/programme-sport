@@ -127,7 +127,7 @@ object MultisportOnDemand {
     ): Explained {
         val blockers = SportReasons.Trace()
         val notices = SportReasons.Trace()
-        if (input.live) blockers.add(reason(Code.SESSION_ALREADY_ACTIVE, "Terminez ou interrompez explicitement la séance en cours avant d'en préparer une autre.",
+        if (input.live) blockers.add(reason(Code.SESSION_ALREADY_ACTIVE, "Termine ou interromps explicitement la séance en cours avant d'en préparer une autre.",
             alt = Alternative(Action.RESUME_OR_STOP_SESSION)))
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag }) blockers.add(reason(Code.RED_FLAG_PAIN, "Signal d'alerte actif : aucune proposition d'effort.",
@@ -208,7 +208,7 @@ object MultisportOnDemand {
         type: MultisportSessionKind,
     ): Explained {
         val blockers = SportReasons.Trace()
-        paused(input, "walk", "La marche est en pause ou indisponible dans vos préférences.")?.let(blockers::add)
+        paused(input, "walk", "La marche est en pause ou indisponible dans tes préférences.")?.let(blockers::add)
         val legs = setOf("hanche", "genou", "cheville")
         if (painBlocking(activePain, legs))
             blockers.add(reason(Code.PAIN_ZONE_BLOCKS_DISCIPLINE, "Une douleur active couvre les appuis (hanche, genou ou cheville) : la marche est reportée, pas contournée.",
@@ -236,7 +236,7 @@ object MultisportOnDemand {
             reason(Code.VOLUME_PRUDENT_NO_REFERENCE, "Aucune sortie $sport démontrée : volume prudent de démarrage (${mainSeconds / 60} min), aucune performance supposée.",
                 Facts(sport = sport, plannedSeconds = mainSeconds.toLong(), budgetMinutes = budget))
         else
-            reason(Code.VOLUME_FROM_REFERENCE, "Volume borné par votre dernier $sport démontré (${demonstratedSeconds / 60} min × $DEMONSTRATED_FACTOR), dans votre budget du jour.",
+            reason(Code.VOLUME_FROM_REFERENCE, "Volume borné par ton dernier $sport démontré (${demonstratedSeconds / 60} min × $DEMONSTRATED_FACTOR), dans ton budget du jour.",
                 Facts(sport = sport, referenceSeconds = demonstratedSeconds, factor = DEMONSTRATED_FACTOR, plannedSeconds = mainSeconds.toLong(),
                     budgetMinutes = budget, reference = RunSessionsOnDemand.reference(last.first))))
 
@@ -254,13 +254,13 @@ object MultisportOnDemand {
                 .maxByOrNull { it.at }
             val demonstratedCarried = carriedActivity?.carriedKg
             if (demonstratedCarried != null) {
-                loadNote = "Poids porté : ${demonstratedCarried} kg, repris de votre dernier ruck démontré — aucune extrapolation. Saisissez le poids réellement porté à la validation ; la comparabilité ruck exige la même charge déclarée."
+                loadNote = "Poids porté : ${demonstratedCarried} kg, repris de ton dernier ruck démontré — aucune extrapolation. Saisissez le poids réellement porté à la validation ; la comparabilité ruck exige la même charge déclarée."
                 carried = StepPrescriptions.CarriedLoad(demonstratedCarried, StepPrescriptions.CarriedBasis.FROM_REFERENCE, carriedActivity.id, carriedActivity.at)
-                notices.add(reason(Code.CARRIED_LOAD_FROM_REFERENCE, "Charge portée reprise de votre dernier ruck démontré (${demonstratedCarried} kg déclarés) — aucune extrapolation ; saisie réelle exigée à la validation.",
+                notices.add(reason(Code.CARRIED_LOAD_FROM_REFERENCE, "Charge portée reprise de ton dernier ruck démontré (${demonstratedCarried} kg déclarés) — aucune extrapolation ; saisie réelle exigée à la validation.",
                     Facts(sport = "ruck", carriedKg = demonstratedCarried, reference = RunSessionsOnDemand.reference(carriedActivity)),
                     Alternative(Action.ENTER_CARRIED_LOAD_AT_END)))
             } else {
-                loadNote = "Poids porté INCONNU — aucune donnée initiale. Commencez léger (sac à dos comfortable, environ 20 % du poids du corps au maximum), ajustez dès que la posture change, et saisissez le poids réellement porté ; il ne sera jamais estimé ni remplacé par 0 kg."
+                loadNote = "Poids porté INCONNU — aucune donnée initiale. Commence léger (sac à dos comfortable, environ 20 % du poids du corps au maximum), ajuste dès que la posture change, et saisis le poids réellement porté ; il ne sera jamais estimé ni remplacé par 0 kg."
                 carried = StepPrescriptions.CarriedLoad(null, StepPrescriptions.CarriedBasis.UNKNOWN, maxBodyweightPercent = RUCK_UNKNOWN_MAX_BODYWEIGHT_PERCENT)
                 notices.add(reason(Code.CARRIED_LOAD_UNKNOWN, "Charge portée inconnue : méthode de choix prudente donnée, saisie réelle exigée — jamais 0 kg ni une charge inventée.",
                     Facts(sport = "ruck", maxCarriedBodyweightPercent = RUCK_UNKNOWN_MAX_BODYWEIGHT_PERCENT),
@@ -270,11 +270,11 @@ object MultisportOnDemand {
 
         val id = if (ruck) "on-demand-ruck-$now" else "on-demand-walk-$now"
         val baseInstruction = buildString {
-            append("Marcher à un rythme permettant la conversation ; terrain inconnu : restez sur des chemins praticables, adaptez l'allure au relief réel, aucun terrain n'est simulé.")
+            append("Marcher à un rythme permettant la conversation ; terrain inconnu : reste sur des chemins praticables, adapte l'allure au relief réel, aucun terrain n'est simulé.")
             if (ruck) {
                 append(" ")
                 append(loadNote ?: "")
-                append(" Gardez le dos droit et les épaules relâchées ; arrêtez au premier signal de douleur.")
+                append(" Garde le dos droit et les épaules relâchées ; arrête au premier signal de douleur.")
             }
         }
         val intents = mutableMapOf<String, Intent>()
@@ -313,7 +313,7 @@ object MultisportOnDemand {
                 intents["$id-walk"] = Intent(Role.WORK, Effort.MODERATE, WorkType.HILLY, loadBasis = LoadBasis.NOT_APPLICABLE, carried = carried)
                 listOf(
                     Step("$id-walk", "walk", Block.MAIN, 1, seconds = mainSeconds, rest = 0, load = Load(LoadKind.BODYWEIGHT),
-                        instruction = baseInstruction + " Terrain vallonné : en montée, acceptez que la conversation devienne difficile ; en descente, raccourcissez le pas et gardez des appuis sûrs. Aucun dénivelé cible : le relief réel décide.",
+                        instruction = baseInstruction + " Terrain vallonné : en montée, accepte que la conversation devienne difficile ; en descente, raccourcis le pas et garde des appuis sûrs. Aucun dénivelé cible : le relief réel décide.",
                         purpose = "Randonnée vallonnée bornée par le niveau démontré ; intensité par perception, aucun terrain simulé."),
                 )
             }
@@ -356,7 +356,7 @@ object MultisportOnDemand {
         if ("bike" !in effectiveEquipmentIds)
             blockers.add(reason(Code.EQUIPMENT_NOT_CONFIRMED, "Le vélo exige un vélo stationnaire confirmé (Exercices → Matériel, ou déclaré pour cette séance) ou une pratique libre enregistrée : aucune séance structurée n'est prescrite sans matériel confirmé.",
                 Facts(sport = "bike", equipmentIds = listOf("bike")), Alternative(Action.CONFIRM_EQUIPMENT_FOR_SESSION, sport = "bike")))
-        paused(input, "bike", "Le vélo est en pause ou indisponible dans vos préférences.")?.let(blockers::add)
+        paused(input, "bike", "Le vélo est en pause ou indisponible dans tes préférences.")?.let(blockers::add)
         val legs = setOf("hanche", "genou", "cheville")
         if (painBlocking(activePain, legs))
             blockers.add(reason(Code.PAIN_ZONE_BLOCKS_DISCIPLINE, "Une douleur active couvre les appuis : le vélo est reporté, pas contourné.",
@@ -374,7 +374,7 @@ object MultisportOnDemand {
             reason(Code.VOLUME_PRUDENT_NO_REFERENCE, "Aucune sortie vélo démontrée : volume prudent de démarrage, aucune puissance ni vitesse supposée.",
                 Facts(sport = "bike", plannedSeconds = mainSeconds.toLong(), budgetMinutes = budget))
         else
-            reason(Code.VOLUME_FROM_REFERENCE, "Volume borné par votre dernière sortie vélo démontrée (${demonstratedSeconds / 60} min × $DEMONSTRATED_FACTOR).",
+            reason(Code.VOLUME_FROM_REFERENCE, "Volume borné par ta dernière sortie vélo démontrée (${demonstratedSeconds / 60} min × $DEMONSTRATED_FACTOR).",
                 Facts(sport = "bike", referenceSeconds = demonstratedSeconds, factor = DEMONSTRATED_FACTOR, plannedSeconds = mainSeconds.toLong(),
                     budgetMinutes = budget, reference = RunSessionsOnDemand.reference(last.first))))
         // Travail ciblé : le catalogue n'a AUCUNE zone de puissance vélo — dit honnêtement.
@@ -445,7 +445,7 @@ object MultisportOnDemand {
         if ("pool" !in effectiveEquipmentIds)
             blockers.add(reason(Code.POOL_NOT_CONFIRMED, "La natation structurée exige un accès à un bassin confirmé (Exercices → Matériel, ou déclaré pour cette séance) et un bassin SURVEILLÉ : aucune séance n'est prescrite sans cela ; la pratique libre reste enregistrable.",
                 Facts(sport = "swim", equipmentIds = listOf("pool")), Alternative(Action.CONFIRM_SUPERVISED_POOL, sport = "swim")))
-        paused(input, "swim", "La natation est en pause ou indisponible dans vos préférences.")?.let(blockers::add)
+        paused(input, "swim", "La natation est en pause ou indisponible dans tes préférences.")?.let(blockers::add)
         val upper = setOf("epaule", "dos")
         if (painBlocking(activePain, upper))
             blockers.add(reason(Code.PAIN_ZONE_BLOCKS_DISCIPLINE, "Une douleur active couvre les épaules ou le dos : la natation est reportée, pas contournée.",
@@ -463,7 +463,7 @@ object MultisportOnDemand {
             reason(Code.VOLUME_PRUDENT_NO_REFERENCE, "Aucune séance de natation démontrée : durée prudente de démarrage, AUCUNE distance ni compétence aquatique supposée.",
                 Facts(sport = "swim", plannedSeconds = mainSeconds.toLong(), budgetMinutes = budget))
         else
-            reason(Code.VOLUME_FROM_REFERENCE, "Durée bornée par votre dernière séance démontrée (${demonstratedSeconds / 60} min × $DEMONSTRATED_FACTOR) ; aucune distance imposée.",
+            reason(Code.VOLUME_FROM_REFERENCE, "Durée bornée par ta dernière séance démontrée (${demonstratedSeconds / 60} min × $DEMONSTRATED_FACTOR) ; aucune distance imposée.",
                 Facts(sport = "swim", referenceSeconds = demonstratedSeconds, factor = DEMONSTRATED_FACTOR, plannedSeconds = mainSeconds.toLong(),
                     budgetMinutes = budget, reference = RunSessionsOnDemand.reference(last.first))))
         notices.add(reason(Code.SUPERVISED_POOL_RULE, "Piscine surveillée obligatoire (règle du pack) ; le pack ne couvre pas la natation en eau libre.",

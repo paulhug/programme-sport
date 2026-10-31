@@ -108,7 +108,7 @@ class OnDemandWordsTest {
     }
 
     private val walkNotices = listOf(
-        "Volume borné par votre dernier walk démontré (40 min × 1.25), dans votre budget du jour.",
+        "Volume borné par ton dernier walk démontré (40 min × 1.25), dans ton budget du jour.",
         "Discipline(s) explicitement écartée(s) aujourd'hui : run. Aucun contenu de ces disciplines n'est ajouté, même pour compléter la séance.",
         "Budget demandé (60 min) supérieur au budget indicatif des réglages (45 min) : la séance reste fondée sur la demande du jour.",
         "Fractionné en marche : 4 efforts de 2 min en marche rapide (conversation hachée), récupération 2 min en marche lente — borné par durées et perception, AUCUNE vitesse de référence inventée.",
@@ -143,7 +143,7 @@ class OnDemandWordsTest {
         assertEquals("Tu avais 45 min : environ 3 min de plus.", OnDemandWords.gapFr(45, 48))
         assertNull(OnDemandWords.gapFr(45, 45))
         assertNull("aucune durée choisie", OnDemandWords.gapFr(null, 38))
-        val shorter = "Durée estimée 38 min pour un budget de 45 min : les prescriptions sûres du catalogue et vos restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allongez les repos au ressenti ou demandez une seconde discipline aujourd'hui."
+        val shorter = "Durée estimée 38 min pour un budget de 45 min : les prescriptions sûres du catalogue et tes restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement ; allongez les repos au ressenti ou demandez une seconde discipline aujourd'hui."
         val l = OnDemandWords.lines(OnDemandReport2027(req(OnDemandKind2027.STRENGTH, minutes = 45), 38, 45, notices = listOf(shorter)), zone, now)
         assertEquals(listOf("Plus courte que tes 45 min : la séance s'arrête à ce que ton historique justifie."), l.linesFr)
         assertTrue(l.engineFr.isEmpty())
@@ -158,7 +158,7 @@ class OnDemandWordsTest {
                 "Aucune séance de natation démontrée : durée prudente de démarrage, AUCUNE distance ni compétence aquatique supposée.",
                 "Piscine surveillée obligatoire (règle du pack) ; le pack ne couvre pas la natation en eau libre.",
                 "Matériel de la séance : pool — confirmation valable pour CETTE séance uniquement ; l'inventaire permanent n'est pas modifié. Les exercices sont sélectionnés sur ce matériel en priorité.",
-                "Matériel utilisé sans confirmation permanente (pool) : valable pour cette séance ; confirmez-le dans le matériel si vous l'utilisez régulièrement.",
+                "Matériel utilisé sans confirmation permanente (pool) : valable pour cette séance ; confirme-le dans le matériel si tu l'utilises régulièrement.",
             )), zone, now)
         assertEquals(listOf(
             "20 min : une durée prudente pour commencer, sans séance de natation enregistrée.",
@@ -185,13 +185,13 @@ class OnDemandWordsTest {
         ), ruck.linesFr)
         assertTrue(ruck.engineFr.isEmpty())
         assertEquals(OnDemandNotice2027.CARRIED_KNOWN,
-            OnDemandPhrases.notice("Charge portée reprise de votre dernier ruck démontré (8.0 kg déclarés) — aucune extrapolation ; saisie réelle exigée à la validation."))
+            OnDemandPhrases.notice("Charge portée reprise de ton dernier ruck démontré (8.0 kg déclarés) — aucune extrapolation ; saisie réelle exigée à la validation."))
     }
 
     @Test fun anUnknownSentenceIsShownOnceInSmallAndTheCalculationOnlyInDiagnostics() {
         val coverage = "Couverture incomplète assumée : aucun mouvement de tirage ne peut être travaillé de façon sûre dans ce contexte (aucun tirage modéré sans matériel dans le catalogue, barre ou exposition de tractions absente). La séance reste un Full Body partiel — poussée, jambes, chaîne postérieure, mollets — et ne se présente pas comme équilibrée en tirage."
         val details = listOf(
-            "Volume fondé sur vos capacités démontrées : 2 passages. La durée demandée ne justifie jamais à elle seule une augmentation de volume.",
+            "Volume fondé sur tes capacités démontrées : 2 passages. La durée demandée ne justifie jamais à elle seule une augmentation de volume.",
             "pushup : aucune exposition réalisée comparable — « poids du corps » et méthode de choix explicite (RIR 3) ; aucune performance supposée.",
             "goblet_squat : charge INCONNUE (équipement dumbbells) — aucune exposition réalisée comparable ; la charge réellement utilisée sera saisie, jamais estimée ni remplacée par 0 kg.",
             "Couverture complète : poussée, tirage, jambes, chaîne postérieure et gainage sont tous présents dans cette séance.",
@@ -212,9 +212,9 @@ class OnDemandWordsTest {
             "Endurance fondamentale à l'allure facile déclarée, conversation possible ; aucune VMA n'est déduite d'une sortie longue.",
             "Aucune durée demandée : le budget indicatif des réglages (45 min) est utilisé.",
         ).forEach { assertEquals(it, OnDemandNotice2027.CALCULATION, OnDemandPhrases.notice(it)) }
-        assertEquals(OnDemandNotice2027.VOLUME_FROM_LAST, OnDemandPhrases.notice("Volume borné par votre dernière sortie vélo démontrée (40 min × 1.25)."))
-        assertEquals(OnDemandNotice2027.VOLUME_FROM_LAST, OnDemandPhrases.notice("Durée bornée par votre dernière séance démontrée (20 min × 1.25) ; aucune distance imposée."))
-        assertEquals(OnDemandNotice2027.VOLUME_FROM_LAST, OnDemandPhrases.notice("Sortie longue bornée par votre niveau démontré : dernière sortie continue 45 min × 1.25 → plafond 56 min, dans votre budget (60 min)."))
+        assertEquals(OnDemandNotice2027.VOLUME_FROM_LAST, OnDemandPhrases.notice("Volume borné par ta dernière sortie vélo démontrée (40 min × 1.25)."))
+        assertEquals(OnDemandNotice2027.VOLUME_FROM_LAST, OnDemandPhrases.notice("Durée bornée par ta dernière séance démontrée (20 min × 1.25) ; aucune distance imposée."))
+        assertEquals(OnDemandNotice2027.VOLUME_FROM_LAST, OnDemandPhrases.notice("Sortie longue bornée par ton niveau démontré : dernière sortie continue 45 min × 1.25 → plafond 56 min, dans ton budget (60 min)."))
         assertEquals(OnDemandNotice2027.VOLUME_PRUDENT, OnDemandPhrases.notice("Aucune sortie vélo démontrée : volume prudent de démarrage, aucune puissance ni vitesse supposée."))
         assertEquals(OnDemandNotice2027.UNKNOWN, OnDemandPhrases.notice("Aucune allure facile enregistrée : plage prudente par défaut pour l'échauffement et le retour au calme, dite comme telle ; aucune performance supposée."))
         // Les allures d'un type de course : la base est le test.
@@ -243,15 +243,15 @@ class OnDemandWordsTest {
         val goal = scene("Définissez un objectif actif de qualité hybride (course + force alternées).")
         assertEquals(listOf("Les séances HYROX suivent ton objectif HYROX."), goal.linesFr)
         assertEquals(listOf("Créer un objectif HYROX"), goal.actions.map { it.labelFr })
-        assertEquals(OnDemandRefusal2027.HYROX_NO_GOAL, OnDemandPhrases.refusal("Le format hybride requiert un objectif hyrox actif : créez-le pour obtenir les stations réelles ; aucune séance fictive n'est inventée.").cause)
+        assertEquals(OnDemandRefusal2027.HYROX_NO_GOAL, OnDemandPhrases.refusal("Le format hybride requiert un objectif hyrox actif : crée-le pour obtenir les stations réelles ; aucune séance fictive n'est inventée.").cause)
         val pace = scene("Renseignez une allure facile actuelle dans Profil → Préférences : l’alternance course-force part de l’endurance.")
         assertEquals(listOf("Il manque ton allure facile actuelle."), pace.linesFr)
         assertEquals(listOf(RefusalAction2027(OnDemandAction2027.SET_EASY_PACE, "Renseigner mon allure")), pace.actions)
 
         // Tempo sans test : trois phrases du moteur qui disent la même chose, une seule ligne et deux actions.
         val noTest = arrayOf(
-            "Aucun test de course valide dans les 28 derniers jours : aucune zone ni allure spécifique ne peut être prescrite ; passez un Luc Léger complet. La conversion Cooper en zones n’est pas qualifiée et ne prescrit aucune allure.",
-            "Voie réellement disponible : passez un test Luc Léger complet depuis la section Tests ; la conversion Cooper en zones n’est pas qualifiée — c'est la seule façon d'obtenir des allures tempo/seuil/VMA chiffrées et comparables.",
+            "Aucun test de course valide dans les 28 derniers jours : aucune zone ni allure spécifique ne peut être prescrite ; passe un Luc Léger complet. La conversion Cooper en zones n’est pas qualifiée et ne prescrit aucune allure.",
+            "Voie réellement disponible : passe un test Luc Léger complet depuis la section Tests ; la conversion Cooper en zones n’est pas qualifiée — c'est la seule façon d'obtenir des allures tempo/seuil/VMA chiffrées et comparables.",
             "La course facile reste disponible : elle est toujours proposable prudemment, sans référence.",
         )
         val tempo = scene(*noTest)
@@ -262,27 +262,27 @@ class OnDemandWordsTest {
         assertEquals(listOf("Ces séances se calculent avec un test Luc Léger de moins de 28 jours. Ton test Cooper reste dans ton historique, mais il ne sert pas encore à calculer des allures."),
             scene(*noTest, context = RefusalContext2027(cooperInHistory = true)).linesFr)
 
-        val long = scene("Sortie longue : votre dernière sortie continue démontrée est de 32 min. Une sortie longue demande une base d'endurance d'au moins 40 min déjà réalisées ; allongez d'abord la course facile — aucune longue distance n'est inventée.",
+        val long = scene("Sortie longue : ta dernière sortie continue démontrée est de 32 min. Une sortie longue demande une base d'endurance d'au moins 40 min déjà réalisées ; allonge d'abord la course facile — aucune longue distance n'est inventée.",
             "La course facile reste disponible : elle est toujours proposable prudemment, sans référence.", context = RefusalContext2027(longestConfirmedRunMinutes = 32))
         assertEquals(listOf("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours. Ta plus longue course confirmée : 32 min."), long.linesFr)
         assertEquals(listOf(OnDemandAction2027.SEE_EASY_RUN), long.actions.map { it.action })
         assertEquals("sans course confirmée, rien d'inventé", listOf("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours."),
-            scene("Sortie longue : aucun effort continu récent de course confirmé dans votre historique (la durée totale d’une activité ne suffit pas). Une sortie longue se construit — commencez par une course facile d'environ 40 minutes, puis allongez progressivement ; aucune longue distance n'est inventée.").linesFr)
+            scene("Sortie longue : aucun effort continu récent de course confirmé dans ton historique (la durée totale d’une activité ne suffit pas). Une sortie longue se construit — commence par une course facile d'environ 40 minutes, puis allonge progressivement ; aucune longue distance n'est inventée.").linesFr)
         assertEquals("après une course de 40 min sans arrêt", OnDemandWords.LONG_RUN_CHIP_FR)
 
-        val short = scene("Budget de 20 minutes insuffisant : la séance complète la plus réduite possible (échauffement, travail, retour au calme) demande 28 minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demandez au moins 28 minutes ou une autre discipline.")
+        val short = scene("Budget de 20 minutes insuffisant : la séance complète la plus réduite possible (échauffement, travail, retour au calme) demande 28 minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demande au moins 28 minutes ou une autre discipline.")
         assertEquals(listOf("Cette séance demande au moins 28 min."), short.linesFr)
         assertEquals(listOf(RefusalAction2027(OnDemandAction2027.SEE_WITH_MINUTES, "Voir la séance en 28 min", 28)), short.actions)
         assertFalse("dépend de la durée", short.predictable)
 
         val open = scene("Une séance est en direct ou refusée dans ce contexte : la demande à la demande est suspendue pour ne pas écrire deux fois le même jour.",
-            "Terminez ou interrompez explicitement la séance en cours avant d'en préparer une autre.")
+            "Termine ou interromps explicitement la séance en cours avant d'en préparer une autre.")
         assertEquals(listOf("Une séance est déjà en cours. Termine-la ou arrête-la avant d'en commencer une autre."), open.linesFr)
         assertEquals(listOf(RefusalAction2027(OnDemandAction2027.RESUME_SESSION, "Reprendre la séance")), open.actions)
         assertEquals("sans séance ouverte, « refusée » n'est pas « en cours »", OnDemandRefusal2027.UNKNOWN,
             OnDemandPhrases.refusal("Une séance est en direct ou refusée dans ce contexte : la demande à la demande est suspendue pour ne pas écrire deux fois le même jour.", sessionOpen = false).cause)
 
-        val paused = scene("La marche est en pause ou indisponible dans vos préférences.")
+        val paused = scene("La marche est en pause ou indisponible dans tes préférences.")
         assertEquals(listOf("Ce sport est en pause dans tes préférences."), paused.linesFr)
         assertEquals(listOf("Ouvrir les préférences"), paused.actions.map { it.labelFr })
     }
@@ -294,7 +294,7 @@ class OnDemandWordsTest {
         assertEquals(listOf("Le moteur indique : « $anatomy »"), unknown.engineFr)
         assertTrue(unknown.actions.isEmpty())
         assertFalse(unknown.predictable)
-        val red = scene("Terminez ou interrompez explicitement la séance en cours avant d'en préparer une autre.", "Signal d'alerte actif : aucune proposition d'effort.")
+        val red = scene("Termine ou interromps explicitement la séance en cours avant d'en préparer une autre.", "Signal d'alerte actif : aucune proposition d'effort.")
         assertTrue("aucune action d'effort, quelle que soit l'autre attente", red.actions.isEmpty())
         assertTrue(red.linesFr.contains("Un signal d'alerte est actif : aucune proposition d'effort."))
         val pain = "Douleur signalée avec signe d'alerte : aucune séance d'entraînement n'est proposée. Consultez un professionnel de santé ; cette restriction ne se contourne pas."

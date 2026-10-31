@@ -126,7 +126,7 @@ class RunSessionsOnDemandTest {
         assertEquals(42 * 60, main.seconds!!)
         assertTrue(main.seconds!! < 70 * 60)
         // Bornage DIT avec les nombres réels.
-        assertTrue(p.notices.any { it.contains("bornée par votre niveau démontré") })
+        assertTrue(p.notices.any { it.contains("bornée par ton niveau démontré") })
         // Pas de VMA déduite : l'allure est la plage facile déclarée élargie.
         assertTrue(p.notices.any { it.contains("aucune VMA") })
         assertTrue(main.paceLow!! >= 390)
@@ -165,7 +165,7 @@ class RunSessionsOnDemandTest {
         // Aucune sortie démontrée : refus explicatif, jamais une longue distance inventée.
         val none = SessionOnDemand.propose(pack, input(), now, request(RunSessionsOnDemand.Kind.LONG_RUN, 90))
         assertNull(none.plan)
-        assertTrue(none.blockers.any { it.contains("Sortie longue") && it.contains("allongez") })
+        assertTrue(none.blockers.any { it.contains("Sortie longue") && it.contains("allonge") })
         // Sortie trop courte (20 min) : la base d'endurance manque.
         val short = SessionOnDemand.propose(
             pack, input(listOf(runActivity(20))), now, request(RunSessionsOnDemand.Kind.LONG_RUN, 90),

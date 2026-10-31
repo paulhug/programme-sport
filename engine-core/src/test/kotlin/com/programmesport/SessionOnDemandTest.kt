@@ -335,7 +335,7 @@ class SessionOnDemandTest {
         assertEquals(LoadKind.MACHINE, main.load.kind)
         assertEquals(80.0, main.load.kg!!, 0.0)
         assertEquals("leg_press_machine", main.load.equipment)
-        assertTrue(main.instruction.contains("reprise de votre dernière exposition"))
+        assertTrue(main.instruction.contains("reprise de ta dernière exposition"))
         assertTrue(proposal.notices.any { it.contains("squat") && it.contains("comparable") })
     }
 

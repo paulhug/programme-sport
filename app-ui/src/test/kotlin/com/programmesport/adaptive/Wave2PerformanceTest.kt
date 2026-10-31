@@ -44,7 +44,7 @@ class Wave2PerformanceTest {
         TrainingHomeHost(vm, state, {}, {}, {}, {}, {}, {}, {})
     }
     @Test fun programsWithLongHistory() = host("programs", "program-adaptive") { vm, state ->
-        ProgramsHost(vm, state, {}, {}, {}, {})
+        ProgramsHost(vm, state, {}, {}, {})
     }
     @Test fun progressWithLongJournal() = host("progress", "progress-history") { vm, state ->
         Progress2027Host(vm.pack, state, {}, {}, {}, {})

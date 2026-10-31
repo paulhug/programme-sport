@@ -80,7 +80,7 @@ class SportPlannerTest {
         val blocks = p.proposal.plan!!.plan.steps.map { it.block }.toSet()
         assertTrue(Block.WARMUP in blocks && Block.MAIN in blocks && Block.COOLDOWN in blocks)
         // La raison explique le placement.
-        assertTrue(p.reason.contains("créneau libre en dehors de vos engagements"))
+        assertTrue(p.reason.contains("créneau libre en dehors de tes engagements"))
         assertTrue(p.reason.contains("run"))
         // Le créneau choisi ne chevauche PAS l'engagement de mardi soir.
         val slotStart = p.slot.dayAt + p.slot.startMinute * 60_000L

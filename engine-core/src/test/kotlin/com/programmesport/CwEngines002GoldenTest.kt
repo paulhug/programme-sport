@@ -10,11 +10,14 @@ import java.io.File
  * Portage canonique (grokbot3/sport-canonical-port) — non-régression contre la sortie
  * HISTORIQUE ANDROID enregistrée sur la convergence #106 `82461af4` AVANT le portage (commit
  * dédié) : mêmes refus, mêmes avis, mêmes plans, mêmes chaînes, pour toute la matrice
- * [CwEngines002Scenarios]. Seules les corrections nommées du laboratoire sont admises : (a), (b), (f) ;
- * (c)/(d) (libellés, à Claude) ne sont pas portées ; (g)/(h) sont déjà dans Android (15a15423).
+ * [CwEngines002Scenarios]. Seules les corrections nommées du laboratoire sont admises : (a), (b), (f),
+ * (k) ; (c)/(d) (libellés, à Claude) ne sont pas portées ; (g)/(h) sont déjà dans Android (15a15423).
  *
  * Le libellé de fenêtre corrige un suffixe « /km » doublé (correction i) : `paceLabel` contient
  * déjà l'unité. La base historique n'est pas réécrite ; la comparaison retire ce seul suffixe.
+ *
+ * Correction (k), tutoiement (CW-UX27-019) : le moteur sportif passe au tutoiement. La base
+ * historique n'est pas réécrite ; chaque phrase convertie est remplacée explicitement.
  *
  * Réception #131 : six demandes RUN null/EASY du contexte paused-run-bike deviennent
  * explicitement refusées (discipline en pause). Les demandes typées déléguées et tous les
@@ -118,6 +121,60 @@ class CwEngines002GoldenTest {
             .replace(Regex("\\d+:\\d\\d/km à \\d+:\\d\\d/km(?:/km)? · [\\d.]+ à [\\d.]+ km/h"), "?/km à ?/km · ? à ? km/h")
             .replace(Regex("Luc Léger : palier (\\d+), navette \\d+ \\(([\\d.]+) (?:m/s|km/h) du palier\\)"), "Luc Léger : dernier palier entièrement réussi $1 ($2 km/h)")
 
+        /**
+         * (k) Tutoiement des phrases moteur (CW-UX27-019) : le moteur sportif parle désormais
+         * à la personne en mode tutoiement (« tes réglages », « demande au moins… »).
+         * La base historique n'est PAS réécrite : chaque phrase convertie est remplacée
+         * explicitement, une à une, et rien d'autre n'est touché. Les phrases du catalogue
+         * d'exercices (consignes d'exécution) ne sont pas converties et restent identiques.
+         */
+        private val TUTOIEMENT: List<Pair<String, String>> = listOf(
+            "si vous l'utilisez régulièrement." to "si tu l'utilises régulièrement.",
+            "praticables, adaptez l'allure" to "praticables, adapte l'allure",
+            "puis allongez progressivement" to "puis allonge progressivement",
+            "ou interrompez explicitement" to "ou interromps explicitement",
+            "descente, raccourcissez le" to "descente, raccourcis le",
+            "comparable. Choisissez la" to "comparable. Choisis la",
+            "initiale. Commencez léger" to "initiale. Commence léger",
+            "mouvement. Choisissez la" to "mouvement. Choisis la",
+            "dans vos préférences." to "dans tes préférences.",
+            "dans votre historique" to "dans ton historique",
+            "maximum), ajustez dès" to "maximum), ajuste dès",
+            "montée, acceptez que" to "montée, accepte que",
+            "par vos restrictions" to "par tes restrictions",
+            "; confirmez-le dans" to "; confirme-le dans",
+            "déclarée. Gardez le" to "déclarée. Garde le",
+            "et vos restrictions" to "et tes restrictions",
+            "par vos expositions" to "par tes expositions",
+            "par votre dernière" to "par ta dernière",
+            "dans votre budget" to "dans ton budget",
+            "de votre dernière" to "de ta dernière",
+            "par votre dernier" to "par ton dernier",
+            "puis saisissez la" to "puis saisis la",
+            "sur vos capacités" to "sur tes capacités",
+            "sur votre demande" to "sur ta demande",
+            ": arrêtez chaque" to ": arrête chaque",
+            "de votre dernier" to "de ton dernier",
+            "et vos objectifs" to "et tes objectifs",
+            "sur votre budget" to "sur ton budget",
+            "et saisissez la" to "et saisis la",
+            "et saisissez le" to "et saisis le",
+            "ou demandez une" to "ou demande une",
+            "— choisissez la" to "— choisis la",
+            "— commencez par" to "— commence par",
+            "; allongez les" to "; allonge les",
+            ": précisez le" to ": précise le",
+            "; demandez au" to "; demande au",
+            "B|Terminez ou" to "B|Termine ou",
+            "et gardez des" to "et garde des",
+            "kg. Gardez le" to "kg. Garde le",
+            "ou revenez au" to "ou reviens au",
+            ": restez sur" to ": reste sur",
+            "; arrêtez au" to "; arrête au",
+            ": passez un" to ": passe un",
+            "; passez un" to "; passe un",
+        )
+
         fun apply(key: String, value: String): Pair<String, List<String>> {
             val applied = mutableListOf<String>()
             var lines = value.split("\n")
@@ -145,7 +202,7 @@ class CwEngines002GoldenTest {
                     "propose/paused-run-bike/run-45", "propose/paused-run-bike/run-90",
                     "propose/paused-run-bike/run-EASY-30", "propose/paused-run-bike/run-EASY-60")) {
                 lines = listOf(key, "state=PROPOSED acceptable=false",
-                    "B|La course est en pause ou indisponible dans vos préférences.")
+                    "B|La course est en pause ou indisponible dans tes préférences.")
                 applied += "j-run-paused-131"
             }
             var text = lines.joinToString("\n")
@@ -156,6 +213,12 @@ class CwEngines002GoldenTest {
                 text = doubledPace.replace(text, "$1$2")
                 applied += "i-pace-window-single-unit"
             }
+            // (k) tutoiement des phrases moteur : remplacement littéral, phrase par phrase.
+            var kApplied = false
+            for ((from, to) in TUTOIEMENT) {
+                if (from in text) { text = text.replace(from, to); kApplied = true }
+            }
+            if (kApplied) applied += "k-tutoiement-moteur"
             // (c) et (d) ne sont PAS appliquées au portage : ce sont des corrections de libellé,
             // le wording appartient à Claude ; les chaînes Android restent exactes.
             return text to applied

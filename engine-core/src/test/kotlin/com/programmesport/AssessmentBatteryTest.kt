@@ -96,7 +96,7 @@ class AssessmentBatteryTest {
         val b = AssessmentBattery("b", "Cooper", items, AssessmentBattery.Status.PLANNED, now)
         val withPace = AssessmentBatteryEngine.build(pack, input(easyPace = 390), emptyList(), b, emptyList(), now)
         assertTrue(
-            withPace.stages.single().preparation.any { it.contains("JUSTIFI\u00c9E par vos r\u00e9glages") },
+            withPace.stages.single().preparation.any { it.contains("JUSTIFI\u00c9E par tes r\u00e9glages") },
         )
         // Sans allure déclarée : aucune allure chiffrée fabriquée — dit honnêtement.
         val noPace = AssessmentBatteryEngine.build(pack, input(easyPace = null), emptyList(), b, emptyList(), now)

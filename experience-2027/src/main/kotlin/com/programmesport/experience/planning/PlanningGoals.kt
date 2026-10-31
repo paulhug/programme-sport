@@ -56,8 +56,8 @@ data class GoalSheet(
 )
 
 object PlanningGoals {
-    const val TITLE = "Pour vos objectifs"
-    const val ALL_ACTIVE = "Tous vos objectifs actifs"
+    const val TITLE = "Pour tes objectifs"
+    const val ALL_ACTIVE = "Tous tes objectifs actifs"
     const val CHOSEN = "Les objectifs choisis pour le Coach"
     const val CHOOSE = "Choisir les objectifs du Coach"
     const val NONE_ACTIVE = "Aucun objectif actif : le Coach ne propose pas de séance complémentaire."
@@ -66,7 +66,7 @@ object PlanningGoals {
     const val OPEN_GOAL = "Voir l'objectif"
     const val SEE_UNPLACED = "Voir les séances non placées"
     const val OVERLINE = "Objectif"
-    const val NOTE = "Le Coach place ses séances autour de vos cours, une par jour au plus. Une séance sans créneau n'est pas placée : sa raison est dite sous l'agenda."
+    const val NOTE = "Le Coach place tes séances autour de tes cours, une par jour au plus. Une séance sans créneau n'est pas placée : sa raison est dite sous l'agenda."
 
     /** La bande, ou null tant que l'hôte ne transmet pas les objectifs ([PlanningInput2027.goals]). */
     fun band(input: PlanningInput2027): GoalsBand? {

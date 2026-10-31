@@ -219,7 +219,7 @@ class SportPlannerPreferredDaysTest {
         val club = listOf(SportEngagement("club", "Club", "strength", SportEngagement.Recurrence.RECURRENT, dayIso = 7,
             startMinute = 15 * 60, minutes = 90, zoneId = "Europe/Paris"))
         val pl = plan(input(emptyList(), goals = listOf(runGoal(), strengthGoal())), engagements = club)
-        val expectedRun = "Séance complémentaire pour l'objectif run, placée le 2026-11-15 à 16:30 : créneau libre en dehors de vos engagements."
+        val expectedRun = "Séance complémentaire pour l'objectif run, placée le 2026-11-15 à 16:30 : créneau libre en dehors de tes engagements."
         assertEquals(expectedRun, runProposal(pl).reason)
         assertEquals("2026-11-15 16:30", local(runProposal(pl).proposal.request.at))
         assertTrue(pl.proposals.none { it.reason.contains("historique") })

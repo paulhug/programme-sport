@@ -108,12 +108,12 @@ object ProgramsHub {
         val active = ArrayList<PlanCard>()
         active += PlanCard("adaptive", PlanKind.ADAPTIVE, "Ma progression générale",
             if (input.activitiesRecorded == 0) "Se construit dès vos premières séances ou vos premiers repères."
-            else "Séances proposées au jour le jour selon vos objectifs, votre forme et vos contraintes.",
+            else "Séances proposées au jour le jour selon tes objectifs, ta forme et tes contraintes.",
             null, if (input.activitiesRecorded == 0) "À construire" else "Actif",
             null, null, null, emptyList(), "coach", null)
         if (input.goals.any { it.status in LIVE && it.metric.startsWith("run_") })
             active += PlanCard("running", PlanKind.RUNNING, "Prochaines séances de course",
-                "Endurance, spécifique, appuis et mobilité, dérivés de votre objectif de course", null, "Actif",
+                "Endurance, spécifique, appuis et mobilité, dérivés de ton objectif de course", null, "Actif",
                 null, null, null, emptyList(), "running-program", null)
         val livePrograms = input.programs.filter { it.status == GoalProgramStatus.ACTIVE }.sortedBy { it.title }
         val grouped = livePrograms.map { it.id }.toSet()

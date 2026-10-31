@@ -24,7 +24,7 @@ enum class ConnectorReadiness(val label: String) {
     AVAILABLE("disponible"),
 
     /** Implemented, but waiting on something only the user can do on this device. */
-    NEEDS_USER_ACTION("action de votre part requise"),
+    NEEDS_USER_ACTION("action de ta part requise"),
 
     /** Implemented up to the transport; waiting on credentials or a backend. */
     NEEDS_CREDENTIALS("identifiants ou backend requis"),
@@ -87,7 +87,7 @@ object ConnectorRegistry {
             id = "health_connect",
             title = "Health Connect",
             readinessName = ConnectorReadiness.NEEDS_USER_ACTION.name,
-            capability = "Import des pas, du sommeil, de la fréquence cardiaque et des séances, par catégories que vous choisissez.",
+            capability = "Import des pas, du sommeil, de la fréquence cardiaque et des séances, par catégories que tu choisis.",
             blocker = "Accorder les autorisations Health Connect sur cet appareil. Rien n'est lu avant cela, " +
                 "et chaque catégorie reste révocable.",
             usesSyncCore = true,
@@ -120,8 +120,8 @@ object ConnectorRegistry {
             id = "cloud",
             title = "Synchronisation multi-appareils",
             readinessName = ConnectorReadiness.NEEDS_CREDENTIALS.name,
-            capability = "Reprendre votre journal sur un second appareil, chiffré de bout en bout.",
-            blocker = "Demande un service de stockage et une clé de chiffrement que vous seul détenez. " +
+            capability = "Reprendre ton journal sur un second appareil, chiffré de bout en bout.",
+            blocker = "Demande un service de stockage et une clé de chiffrement que tu seul détiens. " +
                 "La file de synchronisation, l'idempotence et la gestion de conflits sont en place et " +
                 "réutilisables telles quelles ; seul le transport manque.",
         ),
