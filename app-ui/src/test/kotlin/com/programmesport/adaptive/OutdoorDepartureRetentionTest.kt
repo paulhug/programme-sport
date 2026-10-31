@@ -72,7 +72,7 @@ class OutdoorDepartureRetentionTest {
             click(Offset(width * .45f, height * .5f))
         }
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Départ choisi sur la carte", substring = true)
-        compose.onNodeWithText("Choisissez votre départ", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Choisis ton départ", substring = true).assertDoesNotExist()
     }
 
     @Test fun pointToPointAndTrekKeepTheConfirmedDepartureAndTheirStage() {

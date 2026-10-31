@@ -62,19 +62,19 @@ fun ExerciseGoalForm(old:Goal?,seed:ExerciseGoalSpec?,pack:Pack,inventory:List<E
                 require(amount==null || amount>0) {"La cible doit être positive."}
                 val material=inventory.find {it.id==gear}
                 val load=if(kind==LoadKind.BODYWEIGHT) Load(kind) else {
-                    require(material!=null && material.kind==kind) {"Choisissez le matériel correspondant à la convention."}
+                    require(material!=null && material.kind==kind) {"Choisis le matériel correspondant à la convention."}
                     Load(kind,requireNotNull(decimal(kg)) {"Charge numérique attendue."},material.id,material.tare)
                 }
                 val spec=ExerciseGoalSpec(exerciseId,selectedMeasure,load,
                     if(selectedMeasure==GoalMeasure.LOAD) requireNotNull(reps.toIntOrNull()) {"Nombre de répétitions requis."} else null,
                     if(window.isBlank()) null else requireNotNull(window.toIntOrNull()) {"Fenêtre entière en secondes attendue."},exercise.unilateral)
-                require(spec.valid() && spec.acceptsTarget(amount)) {"Vérifiez les conditions, la charge et la durée."}
+                require(spec.valid() && spec.acceptsTarget(amount)) {"Vérifie les conditions, la charge et la durée."}
                 val now=System.currentTimeMillis()
                 val quality=exercise.direct.sorted().firstOrNull() ?: exercise.transfers.maxByOrNull {it.value}?.key
                 val base=old ?: Goal(UUID.randomUUID().toString(),exercise.fr,quality,"exercise_${exercise.id}_${measure.lowercase()}",null,selectedMeasure.unit,1.0,null,GoalStatus.ACTIVE,now,now)
                 save(base.copy(name=name.trim().ifBlank {exercise.fr},quality=quality,metric="exercise_${exercise.id}_${measure.lowercase()}",target=amount,unit=selectedMeasure.unit,
                     priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now,exerciseTarget=spec,lowerIsBetter=false))
-            } catch(e:Exception) {error=e.message ?: "Vérifiez l’objectif."}
+            } catch(e:Exception) {error=e.message ?: "Vérifie l’objectif."}
         }
     }) {
         SignatureSurface(SignatureTone.CALM,Modifier.testTag("exercise-goal-preview")) {

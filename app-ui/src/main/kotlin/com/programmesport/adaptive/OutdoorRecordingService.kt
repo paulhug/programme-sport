@@ -43,7 +43,7 @@ class OutdoorRecordingService : Service() {
                 val runtime=(context.applicationContext as SportApplication).outdoorRecording
                 if(!permitted(context)) {runtime.failure("Localisation non autorisée : aucun démarrage.");return}
                 try {context.startForegroundService(i)}
-                catch(_:IllegalStateException) {runtime.failure("Android a refusé le service de localisation. Reprenez depuis l’application visible.")}
+                catch(_:IllegalStateException) {runtime.failure("Android a refusé le service de localisation. Reprends depuis l’application visible.")}
             } else context.startService(i)
         }
     }
@@ -117,7 +117,7 @@ class OutdoorRecordingService : Service() {
             if(intent?.getBooleanExtra("consent",false)!=true) {fail("Consentement nécessaire : aucun démarrage de sortie.");return START_NOT_STICKY}
             if(!permitted(this)) {fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return START_NOT_STICKY}
             try {startForeground(NOTICE,notification(OutingNotification.card(OutingNotification.Facts())),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)}
-            catch(_:RuntimeException) {fail("Android a refusé le service de localisation. Reprenez depuis l’application visible.");return START_NOT_STICKY}
+            catch(_:RuntimeException) {fail("Android a refusé le service de localisation. Reprends depuis l’application visible.");return START_NOT_STICKY}
         }
         commands.trySend {
             when(action) {

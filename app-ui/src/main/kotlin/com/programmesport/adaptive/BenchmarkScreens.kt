@@ -106,9 +106,9 @@ fun BenchmarkHub(
         if (batteryId != null) Secondary("Retour à la batterie") { batteriesOpen = true; selected = null }
         if (protocol == null) {
             SignatureSurface(SignatureTone.WARM) {
-                Text("Vos repères, dans le temps", style = MaterialTheme.typography.headlineMedium)
+                Text("Tes repères, dans le temps", style = MaterialTheme.typography.headlineMedium)
                 Text("${protocols.size} protocoles guidés · ${state.tests.size} relevés dans le journal", style = MaterialTheme.typography.labelLarge)
-                Text("Préparez un test, suivez son déroulement et enregistrez votre résultat. Les séances adaptatives compatibles sont proposées séparément.")
+                Text("Prépare un test, suis son déroulement et enregistre ton résultat. Les séances adaptatives compatibles sont proposées séparément.")
                 WideButton("Programme de course adaptatif", onClick = programs)
                 Secondary("Mes objectifs de course") { goalsOpen = true }
                 WideButton("Batteries d’évaluation", modifier = Modifier.testTag("tests-batteries")) { batteriesOpen = true }
@@ -210,7 +210,7 @@ fun BenchmarkHub(
                     val reference = planning.reference(protocol, state.input(vm.pack))
                     reference?.let {
                         Empty(
-                            "Dose proposée : moitié du plus petit réalisé facile, plafonnée à 4 répétitions ou 10 secondes. Repère utilisé : ${date(it.at)}. Ce n’est pas une estimation de votre maximum."
+                            "Dose proposée : moitié du plus petit réalisé facile, plafonnée à 4 répétitions ou 10 secondes. Repère utilisé : ${date(it.at)}. Ce n’est pas une estimation de ton maximum."
                         )
                     }
                     Field(
@@ -225,7 +225,7 @@ fun BenchmarkHub(
                         { weight = it },
                         keyboardType = KeyboardType.Decimal,
                         help =
-                            "Laissez vide si vous ne l’avez pas mesuré. Aucune pesée n’est créée dans l’historique de santé.",
+                            "Laisse vide si tu ne l’as pas mesuré. Aucune pesée n’est créée dans l’historique de santé.",
                     )
                     Field(
                         if (protocol.guided!!.mode == BenchmarkMode.HOLD)
@@ -235,7 +235,7 @@ fun BenchmarkHub(
                         { dose = it },
                         keyboardType = KeyboardType.Number,
                         help =
-                            "2 séries. Vous pouvez réduire la dose proposée ; elle sera conservée dans les conditions de comparaison.",
+                            "2 séries. Tu peux réduire la dose proposée ; elle sera conservée dans les conditions de comparaison.",
                     )
                     if (protocol.guided!!.capSeconds != null)
                         BenchmarkSoundOption(sound, { sound = it })
@@ -274,7 +274,7 @@ fun BenchmarkHub(
                                 weight.isNotBlank() && (kg == null || kg !in 1.0..500.0)
                         )
                             error =
-                                "Vérifiez les conditions, la dose facile et le poids facultatif."
+                                "Vérifie les conditions, la dose facile et le poids facultatif."
                         else {
                             error = null
                             vm.startBenchmark(
@@ -319,7 +319,7 @@ fun BenchmarkHub(
                 if (results.size > visibleCount)
                     Secondary("Afficher 30 résultats plus anciens") { visibleCount += 30 }
                 if (results.isEmpty()) SignatureSurface(SignatureTone.CALM) {
-                    Text("Votre premier repère reste à relever", style = MaterialTheme.typography.titleLarge)
+                    Text("Ton premier repère reste à relever", style = MaterialTheme.typography.titleLarge)
                     Text("Aucun résultat enregistré pour ce test.")
                     Secondary("Préparer ce test") { view = "prepare" }
                 }
@@ -365,7 +365,7 @@ fun BenchmarkLiveScreen(
                         "Chronomètre de l’étape : ${stepTime?.let { clockText(it) } ?: "indisponible"}"
                     )
                     if (s.seconds != null && stepTime != null && stepTime >= s.seconds!! * 1000L)
-                        Text("Durée prévue atteinte. Confirmez ce que vous avez réellement fait.")
+                        Text("Durée prévue atteinte. Confirme ce que tu as réellement fait.")
                     Text(
                         "Temps depuis le début : ${BenchmarkReducer.elapsed(run.warmupClock, tick)?.let { clockText(it) } ?: "chronométrage à vérifier"}"
                     )
@@ -376,7 +376,7 @@ fun BenchmarkLiveScreen(
                     }
                     if (s.specific)
                         Empty(
-                            "Conservez une large marge : au moins 4 répétitions possibles en plus, ou un maintien très facile. Si l’effort est inhabituel, arrêtez la préparation du test."
+                            "Conserve une large marge : au moins 4 répétitions possibles en plus, ou un maintien très facile. Si l’effort est inhabituel, arrête la préparation du test."
                         )
                     Field(
                         if (s.reps != null) "Répétitions réalisées"
@@ -420,21 +420,21 @@ fun BenchmarkLiveScreen(
                     Text("Avant l’effort", style = MaterialTheme.typography.headlineSmall)
                     Text(run.protocol.instruction)
                     Empty(
-                        "Le chronomètre reste continu. En cas d’arrêt ou de douleur, mettez fin au test ; une reprise ne doit pas créer un faux record standardisé."
+                        "Le chronomètre reste continu. En cas d’arrêt ou de douleur, mets fin au test ; une reprise ne doit pas créer un faux record standardisé."
                     )
                     Text(
                         "Préparation écoulée : ${BenchmarkReducer.elapsed(run.warmupClock, tick)?.let { clockText(it) } ?: "inconnue"}"
                     )
                     if (run.protocol.guided!!.mode == BenchmarkMode.FIXED_REPS)
                         Empty(
-                            "Relevez le nombre de pompes à 60 s puis à 120 s. Prévoyez une personne ou un compteur externe pour les noter. Aucun nombre n’est calculé à votre place."
+                            "Relève le nombre de pompes à 60 s puis à 120 s. Prévois une personne ou un compteur externe pour les noter. Aucun nombre n’est calculé à ta place."
                         )
                     WideButton("Démarrer le test", !busy && run.warmupFacts.all { it.easy }) {
                         vm.benchmarkAction(run.id, BenchmarkActionKind.BEGIN)
                     }
                     if (run.warmupFacts.any { !it.easy })
                         Empty(
-                            "Au moins une étape n’a pas été déclarée facile. Reportez le test maximal."
+                            "Au moins une étape n’a pas été déclarée facile. Reporte le test maximal."
                         )
                 }
             BenchmarkStage.RUNNING ->
@@ -442,7 +442,7 @@ fun BenchmarkLiveScreen(
                     Text("Chronomètre continu", style = MaterialTheme.typography.titleLarge)
                     if (soundUnavailable)
                         Empty(
-                            "Un repère sonore n’a pas pu être joué. Vérifiez le volume et gardez le chronomètre visible."
+                            "Un repère sonore n’a pas pu être joué. Vérifie le volume et garde le chronomètre visible."
                         )
                     if (run.conditions.sound) Text("Repères sonores activés pour cet écran.")
                     Text(
@@ -464,7 +464,7 @@ fun BenchmarkLiveScreen(
                                 audioElapsed < ShuttleBenchmark.COUNTDOWN_MS ->
                                     "Départ au signal long dans ${((ShuttleBenchmark.COUNTDOWN_MS - audioElapsed + 999) / 1000)} s"
                                 next == null ->
-                                    "Plafond de cette version atteint : palier 21. Arrêtez l’effort."
+                                    "Plafond de cette version atteint : palier 21. Arrête l’effort."
                                 else ->
                                     "Navette demandée : palier ${next.stage}, navette ${next.shuttle}/${ShuttleBenchmark.count(next.stage)} · ${number(next.speed)} km/h"
                             }
@@ -476,7 +476,7 @@ fun BenchmarkLiveScreen(
                     val cap = run.protocol.guided!!.capSeconds
                     if (elapsed != null && cap != null && elapsed >= cap * 1000L)
                         Text(
-                            "Temps atteint : arrêtez l’effort et relevez le résultat.",
+                            "Temps atteint : arrête l’effort et relève le résultat.",
                             color = MaterialTheme.colorScheme.error,
                         )
                     else if (
@@ -492,7 +492,7 @@ fun BenchmarkLiveScreen(
                         vm.benchmarkAction(run.id, BenchmarkActionKind.STOP)
                     }
                     Empty(
-                        "Le temps seul ne valide ni répétition ni distance. Gardez cet écran visible pour les repères sonores. Après une sortie de l’écran, les sons manqués ne sont pas rejoués."
+                        "Le temps seul ne valide ni répétition ni distance. Garde cet écran visible pour les repères sonores. Après une sortie de l’écran, les sons manqués ne sont pas rejoués."
                     )
                 }
             BenchmarkStage.REVIEW ->
@@ -586,16 +586,16 @@ fun BenchmarkScoreForm(
         rememberSaveable(run.id) { mutableStateOf(run.result?.shuttle?.shuttle?.toString() ?: "") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SignatureSurface(SignatureTone.CALM) {
-            Text("Votre relevé", style = MaterialTheme.typography.labelLarge)
+            Text("Ton relevé", style = MaterialTheme.typography.labelLarge)
             Text("Résultat à confirmer", style = MaterialTheme.typography.headlineSmall)
             Text("Chronomètre relevé : ${run.elapsedMs?.let { clockText(it) } ?: "inconnu"}")
         }
         run.interruptionReason?.let { Empty(it) }
         Empty(
-            "Saisissez uniquement ce que vous avez relevé. Une valeur absente reste inconnue ; 0 signifie un résultat réellement nul."
+            "Saisis uniquement ce que tu as relevé. Une valeur absente reste inconnue ; 0 signifie un résultat réellement nul."
         )
         if (run.effortClock == null)
-            Empty("Le test n’a pas commencé. Vous pouvez terminer en conservant la préparation.")
+            Empty("Le test n’a pas commencé. Tu peux terminer en conservant la préparation.")
         else {
             if (shuttle) {
                 Field(
@@ -604,7 +604,7 @@ fun BenchmarkScoreForm(
                     { shuttleStage = it },
                     keyboardType = KeyboardType.Number,
                     help =
-                        "Exemple : palier 8, navette 3. Saisissez 8 ici et 3 ci-dessous. Une navette = un trajet de 20 m. 0 et 0 = aucune navette réussie.",
+                        "Exemple : palier 8, navette 3. Saisis 8 ici et 3 ci-dessous. Une navette = un trajet de 20 m. 0 et 0 = aucune navette réussie.",
                 )
                 Field(
                     "Dernière navette réussie dans ce palier",
@@ -612,7 +612,7 @@ fun BenchmarkScoreForm(
                     { shuttleNumber = it },
                     keyboardType = KeyboardType.Number,
                     help =
-                        "Dernière ligne atteinte à temps ; ne comptez pas les navettes en retard. Le comptage n’est pas rempli automatiquement.",
+                        "Dernière ligne atteinte à temps ; ne compte pas les navettes en retard. Le comptage n’est pas rempli automatiquement.",
                 )
                 shuttleStage
                     .toIntOrNull()
@@ -661,7 +661,7 @@ fun BenchmarkScoreForm(
                     },
                     keyboardType = KeyboardType.Decimal,
                     help =
-                        "Distance cible : ${number(run.protocol.guided!!.distanceM!!)} m. Confirmez seulement la distance réellement accomplie. Une distance différente reste un relevé libre.",
+                        "Distance cible : ${number(run.protocol.guided!!.distanceM!!)} m. Confirme seulement la distance réellement accomplie. Une distance différente reste un relevé libre.",
                 )
             if (running)
                 Field(
@@ -692,7 +692,7 @@ fun BenchmarkScoreForm(
                     error = null
                 },
                 help =
-                    "0 = aucun effort, 10 = effort maximal ressenti. Laissez vide si vous ne savez pas.",
+                    "0 = aucun effort, 10 = effort maximal ressenti. Laisse vide si tu ne sais pas.",
                 keyboardType = KeyboardType.Decimal,
             )
             Field(
@@ -714,7 +714,7 @@ fun BenchmarkScoreForm(
                         error = null
                     },
                     help =
-                        "Corrigez seulement une erreur de saisie. La valeur précédente reste dans le journal.",
+                        "Corrige seulement une erreur de saisie. La valeur précédente reste dans le journal.",
                 )
             FilterChip(
                 respected,
@@ -732,10 +732,10 @@ fun BenchmarkScoreForm(
                         if (shuttle)
                             ShuttleBenchmark.result(
                                     requireNotNull(shuttleStage.toIntOrNull()) {
-                                        "Renseignez le palier relevé."
+                                        "Renseigne le palier relevé."
                                     },
                                     requireNotNull(shuttleNumber.toIntOrNull()) {
-                                        "Renseignez la navette relevée."
+                                        "Renseigne la navette relevée."
                                     },
                                 )
                                 .total
@@ -744,7 +744,7 @@ fun BenchmarkScoreForm(
                             requireNotNull(
                                 if (runTime) RunningBenchmark.parseTime(value) else decimal(value)
                             ) {
-                                "Renseignez le résultat relevé."
+                                "Renseigne le résultat relevé."
                             }
                     val sec = optional(seconds)
                     val effort = optional(rpe)
@@ -790,7 +790,7 @@ fun BenchmarkScoreForm(
                         bpm,
                     )
                 } catch (e: IllegalArgumentException) {
-                    error = e.message ?: "Vérifiez les valeurs."
+                    error = e.message ?: "Vérifie les valeurs."
                 }
             }
         }
@@ -826,7 +826,7 @@ fun BenchmarkResultPanel(
                 it.stage == ShuttleBenchmark.STAGES &&
                     it.shuttle == ShuttleBenchmark.count(it.stage)
             )
-                Text("Plafond de cette version atteint ; il ne définit pas votre maximum.")
+                Text("Plafond de cette version atteint ; il ne définit pas ton maximum.")
             Text("Cadence audio : ${result.audio}")
         }
         result.reps60?.let { Text("À 60 secondes : $it répétitions") }

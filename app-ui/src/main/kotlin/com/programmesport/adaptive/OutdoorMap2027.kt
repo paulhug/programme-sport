@@ -527,7 +527,7 @@ internal fun OutdoorPlanBody2027(mode: RouteMode2027?, onMode: (RouteMode2027) -
                     Icon(SportIcons.Locate, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Ma position")
                 }
                 OutlinedButton(start.onPickOnMap, Modifier.heightIn(min = 48.dp).testTag("outdoor-start-map")) {
-                    Text(if (start.picking) "Touchez la carte…" else "Choisir sur la carte")
+                    Text(if (start.picking) "Touche la carte…" else "Choisir sur la carte")
                 }
             }
         }

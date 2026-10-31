@@ -60,7 +60,7 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
                 }
             }
             references = listed.getOrDefault(emptyList())
-            if (listed.isFailure) error = "Les traces précédentes ne sont pas accessibles. Votre choix enregistré reste conservé."
+            if (listed.isFailure) error = "Les traces précédentes ne sont pas accessibles. Ton choix enregistré reste conservé."
         }
     }
     LaunchedEffect(opponent, view.samples, view.phase) {
@@ -109,7 +109,7 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Duel de course", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-        if (opponent == null) Text("Choisissez une cible ou une trace antérieure. Le temps compte depuis le départ de cet enregistrement, pauses comprises.",
+        if (opponent == null) Text("Choisis une cible ou une trace antérieure. Le temps compte depuis le départ de cet enregistrement, pauses comprises.",
             style = MaterialTheme.typography.bodyMedium)
         reading?.let { r ->
             Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
@@ -132,7 +132,7 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
                 }
             }
         }
-        Text("Une cible libre est votre objectif personnel ; elle ne constitue ni une prescription du coach, ni une performance passée.",
+        Text("Une cible libre est ton objectif personnel ; elle ne constitue ni une prescription du coach, ni une performance passée.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (opponent != null) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(voice, role = androidx.compose.ui.semantics.Role.Switch) { voice = it }

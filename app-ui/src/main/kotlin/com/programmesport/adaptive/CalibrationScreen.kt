@@ -39,8 +39,8 @@ fun CalibrationForm(
 
     FormDialog("Prendre des repères", dismiss) {
         SignatureSurface(SignatureTone.WARM) {
-            Text("Un point de départ, à votre mesure", style = MaterialTheme.typography.headlineSmall)
-            Text("Choisissez un mouvement que vous savez exécuter et une difficulté facile aujourd’hui. Les anciens records ne préremplissent pas la charge.")
+            Text("Un point de départ, à ta mesure", style = MaterialTheme.typography.headlineSmall)
+            Text("Choisis un mouvement que tu sais exécuter et une difficulté facile aujourd’hui. Les anciens records ne préremplissent pas la charge.")
         }
         Text("01 · Choisir le geste", style = MaterialTheme.typography.titleMedium)
         Field("Rechercher un mouvement", query, { query = it })
@@ -70,7 +70,7 @@ fun CalibrationForm(
                 warmKg = it
             }
             Empty(
-                "La charge d’échauffement utilise le même matériel et ne dépasse pas celle du travail. Si ces charges ne sont pas faciles à contrôler, choisissez un autre mouvement ou confirmez une charge plus légère."
+                "La charge d’échauffement utilise le même matériel et ne dépasse pas celle du travail. Si ces charges ne sont pas faciles à contrôler, choisis un autre mouvement ou confirme une charge plus légère."
             )
             if (weighted.confirmed)
                 Secondary("Modifier les charges disponibles") { equipment(weighted) }
@@ -88,7 +88,7 @@ fun CalibrationForm(
             keyboardType = KeyboardType.Number,
         )
         SignatureSurface(SignatureTone.CALM) {
-            Text("Votre cadre de travail", style = MaterialTheme.typography.titleMedium)
+            Text("Ton cadre de travail", style = MaterialTheme.typography.titleMedium)
             Text("2 séries de travail · RIR cible 4 · tempo 2 / 1 / 2")
             Text(TempoInput.example(e.id), style = MaterialTheme.typography.bodySmall)
         }
@@ -117,7 +117,7 @@ fun CalibrationForm(
                         Load(
                             weighted.kind,
                             requireNotNull(decimal(value)) {
-                                "Choisissez une charge confirmée."
+                                "Choisis une charge confirmée."
                             },
                             weighted.id,
                             weighted.tare,
@@ -143,7 +143,7 @@ fun CalibrationForm(
                 error = null
                 preview(approved)
             } catch (e: IllegalArgumentException) {
-                error = e.message ?: "Vérifiez la charge et les quantités."
+                error = e.message ?: "Vérifie la charge et les quantités."
             } catch (e: IllegalStateException) {
                 error = e.message ?: "Matériel à confirmer."
             }
@@ -181,7 +181,7 @@ fun CalibrationSummary(plan: Plan, activity: Activity) {
         }
         if (review.items.isEmpty()) Empty("Aucun travail principal dans cette séance.")
         Empty(
-            "Le réalisé reste conservé même si le repère est incomplet. Corrigez uniquement une erreur de saisie ; une valeur non relevée reste inconnue."
+            "Le réalisé reste conservé même si le repère est incomplet. Corrige uniquement une erreur de saisie ; une valeur non relevée reste inconnue."
         )
     }
 }

@@ -68,10 +68,10 @@ object AquaticJourney2027 {
 
     /** Ce que dit la preuve, avec qui la porte : la personne rapporte toujours, l'application n'authentifie rien. */
     fun evidenceFr(e: AquaticEvidence) = when (e) {
-        AquaticEvidence.DECLARED -> "Déclarée par vous"
+        AquaticEvidence.DECLARED -> "Déclarée par toi"
         AquaticEvidence.PRACTICED -> "Pratiquée en séance"
-        AquaticEvidence.TEACHER_OBSERVED -> "Observée par un enseignant · rapporté par vous"
-        AquaticEvidence.TEACHER_VALIDATED -> "Validation d'un enseignant · rapportée par vous"
+        AquaticEvidence.TEACHER_OBSERVED -> "Observée par un enseignant · rapporté par toi"
+        AquaticEvidence.TEACHER_VALIDATED -> "Validation d'un enseignant · rapportée par toi"
     }
 
     fun evidenceShortFr(e: AquaticEvidence) = when (e) {
@@ -132,7 +132,7 @@ object AquaticJourney2027 {
     /** La phrase d'en-tête de la progression : des comptes, jamais un score. */
     fun summaryFr(states: List<AquaticSkillState2027>): String {
         val reports = states.sumOf { it.observations }
-        if (reports == 0) return "Aucun bilan pour l'instant. La carte se remplit après vos séances, avec vos propres constats."
+        if (reports == 0) return "Aucun bilan pour l'instant. La carte se remplit après tes séances, avec tes propres constats."
         val skills = states.count { it.observations > 0 }
         val teacher = states.count { it.strongest == AquaticEvidence.TEACHER_OBSERVED || it.strongest == AquaticEvidence.TEACHER_VALIDATED }
         return buildString {
