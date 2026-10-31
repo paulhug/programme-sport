@@ -151,3 +151,35 @@ Un même cadre pour tous est soit trop lâche pour l'un, soit trop lourd pour l'
 Ce cadre n'est pas une punition : il rend l'agent utile. Un agent passe du cadre strict au cadre autonome après **deux lots consécutifs** complets, sur la bonne base, reçus sans reprise importante. Il repasse au cadre strict s'il livre un lot à moitié.
 
 **Pour tous** : le temps passé n'est pas une preuve de travail (§7, « ne pas vider le pot »). Un lot qui dure beaucoup plus que prévu s'arrête et rend compte de ce qui bloque.
+
+## 10. Gel des fonctionnalités de la version finale (D-22, 31/10/2026)
+
+**La liste ci-dessous est la version finale.** Tout ce qui n'y figure pas va en **V2**, sans exception, quelle que soit la qualité de l'idée. Après la dernière candidate, on ne corrige plus que des défauts. Seul le propriétaire peut rouvrir ce gel.
+
+### A. L'instrument vivant (existe, à finir et à qualifier)
+
+| Univers | Contenu final |
+| --- | --- |
+| **Jour** | Orbe et séance du jour, brief, carte « Faite » (D-14), semaine sportive, geste du jour, titre de la semaine sourcé |
+| **Entraîner** | Séances (à la demande, planifiées, Studio), Programmes (course, HYROX, préhension, enchaînements, natation), Exercices (fiches, croquis), tests et batteries de repères ; parcours de référence complet (DIRECTION-CLAUDE-REPRISE §5) : aperçu, arène, ajustements, douleur, pause/reprise, bilan « Et maintenant », journal |
+| **Corps** | Corps numérique (instrument, temps, comparaison), Progrès, Santé (archive, mesures, sources Health Connect et import Samsung Health existant), états vides honnêtes |
+| **Le Fil et Chapitres** | Vie lisible, faits et projections distincts, archive Santé avant le sport (D-10) |
+| **Explorer / Outdoor** | Enregistrement d'une sortie, suivi d'un itinéraire, fond de carte avec consentement, trace et export |
+| **Assistant** | Modèle local, délai borné et repli, reprise de conversation, retour vers l'objet questionné (R-01), tutoiement |
+| **Paramètres** | Écran unique (D-15), verrouillage, sauvegarde et restauration vérifiées, sources de données |
+| **Transversal** | Tutoiement partout (D-16), 360 dp, clair et sombre, texte 200 %, TalkBack |
+
+### B. Le Chemin (à construire : plan directeur C0–C7)
+
+C0 ontologie et cartographie ; C1 corpus d'évaluation ; C2 comprendre et qualifier ; C3 situer ; C4 composer et vérifier ; C5 bibliothèque de méthodes v1 et fiches défi ; C6 expérience Ambition (entrée par l'orbe, dialogue en quatre temps, page Ambition, sceau de couverture, exigences dans le Corps, chemin sur le Fil) ; C7 boucle de révision. **Critère de fin** : la démonstration « cinq ambitions, une seule machine » sur S21+, hors ligne (plan directeur §8).
+
+### C. En V2 (hors version finale)
+
+- **Samsung Health direct**, **Strava** : dépendent d'un accord ou d'une autorisation d'un tiers, hors de notre contrôle ;
+- **IA dans le cloud** : contraire au principe hors ligne et à la confidentialité de la version finale ;
+- **variantes du widget**, **mobilité mesurée** : améliorations, pas des manques ;
+- toute **nouvelle discipline, nouveau programme ou nouvel univers** non listé en A ou B (une ambition nouvelle passe par Le Chemin, pas par du code dédié).
+
+### D. Ce qui reste permis après le gel
+
+Corriger un défaut, compléter une fonctionnalité **listée** qui ne marche qu'à moitié, du contenu de pack (méthodes, fiches, exercices) qui ne demande aucun code moteur, et la finition visuelle et des textes.
