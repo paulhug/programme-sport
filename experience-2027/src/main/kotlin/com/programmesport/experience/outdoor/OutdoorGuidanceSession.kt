@@ -247,7 +247,7 @@ object OutdoorGuidanceSession {
     const val PAUSE_FR = "Pause"
     const val STOP_FR = "Arrêter le guidage"
     const val SIGNAL_LOST_FR = "Signal GPS perdu"
-    const val ARRIVED_FR = "Tu es à destination."
+    const val ARRIVED_FR = "Tu es arrivé."
     const val STOPPED_FR = "Guidage arrêté."
     const val STOP_CONFIRM_FR = "Le guidage s'arrête, l'enregistrement continue."
     const val DONE_FR = "Parcours terminé"

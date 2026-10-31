@@ -4,7 +4,7 @@ import com.programmesport.outing.*
 
 /** CV-JOURNAL-10/11 : uniquement des faits typés, jamais le texte d'une exception interne. */
 object TraceBackupWords {
-    const val EXPLANATION = "Les positions et horaires de cette seule trace sont écrits dans un fichier protégé par ton mot de passe. Une trace très longue peut dépasser la taille permise : rien n'est alors écrit, et l'écran te le dit."
+    const val EXPLANATION = "Les positions et horaires de cette seule trace sont écrits dans un fichier protégé par ton mot de passe. Une trace très longue peut dépasser la taille permise : rien n'est alors écrit et tu es prévenu."
     const val CHANGED = "La sortie a changé depuis l'ouverture de la confirmation : rien n'a été ajouté. Rouvrez « Ajouter au journal sportif »."
     const val ADD_FAILED = "Ajout non effectué : rien n'a été écrit dans le journal. Réessayez."
 
