@@ -114,4 +114,39 @@ class OutdoorEditedRouteJourneyTest {
             assertTrue(runBlocking {vm.repo.current()}.none {it.kind=="activity"})
         } finally { controller.cancel();scope.cancel() }
     }
+    @Test fun aRetainedRouteKeepsItsOwnActionsAndAFailedReplacementLegCannotBeUsedAsTheCompleteOuting() {
+        val vm=AppModel(ApplicationProvider.getApplicationContext())
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+        val a=GeoPoint(45.0,6.0);val b=GeoPoint(45.004,6.002);val c=GeoPoint(45.008,6.004)
+        val previous=RunningRoute("SYNTHETIC-retained", "Ancien parcours synthétique", a, listOf(a,c),
+            RouteMath.distance(a,c), null, null, mode=RunMode.EASY, computedAt=1,
+            shape=RouteShape.POINT_TO_POINT, waypoints=listOf(RouteWaypoint("c","C",c)))
+        val controller=RouteController(scope,RouteService { url ->
+            val decoded=URLDecoder.decode(url,"UTF-8")
+            if ("altimetrie" in url || "start=${a.lon},${a.lat}" in decoded) throw java.io.IOException("SYNTHETIC missing leg")
+            """{"profile":"pedestrian","distance":${RouteMath.distance(b,c)},"geometry":{"type":"LineString","coordinates":[[${b.lon},${b.lat}],[${c.lon},${c.lat}]]}}"""
+        })
+        val snapshot=runBlocking { vm.repo.reset();Snapshot(vm.repo.current(),true) }
+        try {
+            compose.setContent { MaterialTheme { Surface { RoutePlannerScreen(vm,snapshot,null,"Retour",{},controller) } } }
+            compose.runOnIdle {
+                controller.showSaved(previous)
+                controller.calculate(RouteRequest(a,shape=RouteShape.ORDERED,waypoints=listOf(RouteWaypoint("b","B",b),RouteWaypoint("c","C",c))))
+            }
+            compose.waitUntil(15_000) { !controller.state.value.loading && controller.state.value.error!=null }
+            compose.waitForIdle();openOutdoorPlannerForTest(compose)
+            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextContains("Ancien tracé conservé",substring=true)
+            compose.onNodeWithTag("outdoor-action-target").performScrollTo().assertTextContains("ancien tracé conservé",substring=true)
+            compose.onNodeWithTag("outdoor-save").assertExists()
+            compose.onNodeWithTag("outdoor-export").assertExists()
+            compose.onNodeWithTag("outdoor-legs").assertDoesNotExist()
+            compose.onNode(hasClickAction() and hasText("tronçon uniquement",substring=true)).performScrollTo().performClick()
+            compose.waitForIdle();openOutdoorPlannerForTest(compose)
+            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextContains("Tronçon sélectionné",substring=true)
+            compose.onNodeWithTag("outdoor-save").assertDoesNotExist()
+            compose.onNodeWithTag("outdoor-export").assertDoesNotExist()
+            compose.onNodeWithTag("recording-start").assertIsNotEnabled()
+        } finally { controller.cancel();scope.cancel() }
+    }
+
 }
