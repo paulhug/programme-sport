@@ -63,6 +63,26 @@ class LivePresenceTest {
         assertEquals("commencée le 9 octobre", LivePresence.startedFr(d.session, START + 3 * 24 * 60 * minute, zone))
     }
 
+    @Test fun aSessionWaitingForADeferredStepIsNotBetweenTwoSteps() {
+        val d = Driver(upper)
+        // Toutes les étapes sont faites, sauf la dernière : elle est remise à plus tard.
+        while (true) {
+            when (val focus = d.scene().focus) {
+                is Focus.Work -> if (focus.step.id == "cd") {
+                    d.act(ActionKind.OCCUPIED)
+                    break
+                } else {
+                    d.validate()
+                    if (d.scene().focus is Focus.Rest) d.act(ActionKind.READY)
+                }
+                is Focus.Rest, is Focus.Transition -> d.act(ActionKind.READY)
+                else -> break
+            }
+        }
+        // La séance attend une étape reportée : elle ne se dit pas « entre deux étapes ».
+        assertEquals("Étapes remises à plus tard", LivePresence.badge(d.session, exercises, d.wall, zone).nowFr)
+    }
+
     @Test fun noTechnicalIdentifierReachesTheScreen() {
         assertEquals("Full body a", Readable.planFr("full_body_a"))
         assertEquals("Haut du corps (démonstration)", Readable.planFr("Haut du corps (démonstration)"))
