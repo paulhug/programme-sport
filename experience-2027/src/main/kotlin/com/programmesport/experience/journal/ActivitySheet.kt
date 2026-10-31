@@ -33,7 +33,7 @@ import java.util.Locale
  *    restent au diagnostic). [SourceKind2027] se lit de `Source.origin` et `Source.recordId`, jamais de `Source.name` :
  *    `recordId` « outdoor:… » → `GPS_TRACE` ; `Origin.MANUAL` → `MANUAL` ; `Origin.ASSISTANT` → `ASSISTANT` ; un import
  *    Health Connect → `HEALTH_CONNECT` avec `appFr` = nom de l'application en clair (`sourceAppFr`, « Samsung Santé ») ;
- *    sinon `UNKNOWN`. Le type d'une sortie Outdoor sans correction manuelle est `USER_CHOICE` (« Type · votre choix ») ;
+ *    sinon `UNKNOWN`. Le type d'une sortie Outdoor sans correction manuelle est `USER_CHOICE` (« Type · ton choix ») ;
  *  - `status` = [JournalStatusInput2027] (voir [JournalStatus]) ;
  *  - `trace` : `hasTrace(id)` → `true` [TraceState2027.PRESENT], `false` [TraceState2027.ABSENT], exception
  *    [TraceState2027.UNREADABLE], en attente [TraceState2027.CHECKING] ;
@@ -89,7 +89,7 @@ data class ActivitySheetScene2027(
     val dateFr: String,
     val correctedFr: String?,
     val status: JournalStatus2027,
-    /** « Distance · trace GPS », « Type · votre choix » ; vide : rien n'est venu d'ailleurs. */
+    /** « Distance · trace GPS », « Type · ton choix » ; vide : rien n'est venu d'ailleurs. */
     val provenanceFr: List<String>,
     val distanceLabelFr: String,
     val distanceFr: String,
@@ -115,7 +115,7 @@ object ActivitySheet {
 
     const val TRACE_PRESENT_FR = "Consulter la trace GPS"
     const val TRACE_ABSENT_FR = "Trace GPS absente de cet appareil"
-    const val TRACE_ABSENT_NOTE_FR = "Supprimée, ou pas encore restaurée depuis son fichier de sauvegarde. L'activité reste dans ton journal."
+    const val TRACE_ABSENT_NOTE_FR = "Supprimée, ou pas encore restaurée depuis son fichier de sauvegarde. L’activité reste dans ton journal."
     const val TRACE_RESTORE_FR = "Restaurer une trace"
     const val TRACE_UNREADABLE_FR = "Trace illisible sur cet appareil : rien n'a été modifié."
     /** Libellé de Work pendant la lecture, inchangé. */
@@ -146,7 +146,7 @@ object ActivitySheet {
         SourceKind2027.UNKNOWN -> "Source non précisée"
     }
 
-    /** Une puce : « Distance · trace GPS », « Fréquence cardiaque · Samsung Santé », « Type · votre choix » (§4). */
+    /** Une puce : « Distance · trace GPS », « Fréquence cardiaque · Samsung Santé », « Type · ton choix » (§4). */
     fun chipFr(p: FieldProvenance2027): String {
         val source = when (p.source) {
             SourceKind2027.HEALTH_CONNECT -> p.appFr?.trim()?.takeIf { it.isNotEmpty() } ?: "Health Connect"

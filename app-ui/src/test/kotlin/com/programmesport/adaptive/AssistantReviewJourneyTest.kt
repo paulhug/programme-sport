@@ -48,7 +48,7 @@ class AssistantReviewJourneyTest {
         // d'alerte, au lieu de renvoyer à « cette douleur ». Le test citait encore l'ancien.
         compose.onNodeWithText("Signal d’alerte :",substring=true).performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {it()}
-        compose.onNodeWithText("Interrompez l’effort",substring=true).performScrollTo().assertExists()
+        compose.onNodeWithText("Interromps l’effort",substring=true).performScrollTo().assertExists()
         assertNull(confirmed)
         compose.onNodeWithText("Tout enregistrer").performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {it()}

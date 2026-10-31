@@ -25,7 +25,7 @@ fun healthAutoStatus(status: HealthAutoStatus): String =
         HealthAutoStatus.READING -> "Lecture en cours"
         HealthAutoStatus.PREVIEW_READY -> "Données récupérées · aperçu à vérifier"
         HealthAutoStatus.NO_CHANGES -> "Lecture terminée · aucun nouvel élément"
-        HealthAutoStatus.NEEDS_REVIEW -> "Aperçu en attente de votre vérification"
+        HealthAutoStatus.NEEDS_REVIEW -> "Aperçu en attente de ta vérification"
         HealthAutoStatus.PERMISSION_REQUIRED -> "Autorisation absente ou retirée"
         HealthAutoStatus.UNAVAILABLE -> "Service indisponible · reprise automatique ou manuelle"
         HealthAutoStatus.RETRY -> "Lecture interrompue · reprise progressive ou manuelle"
@@ -68,7 +68,7 @@ fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
                     // `Throwable`, pas `Exception` : voir HealthAutoController.guarded.
                     if (com.programmesport.ScreenFailures.fatal(e)) throw e
                     controller.error.value =
-                        "Réglages non appliqués. Réessayez ; votre journal est conservé."
+                        "Réglages non appliqués. Réessaye ; ton journal est conservé."
                 }
             }
         },
@@ -77,7 +77,7 @@ fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
                 launcher.launch(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND))
             } catch (_: Exception) {
                 controller.error.value =
-                    "Autorisations indisponibles. Vérifiez Health Connect dans les réglages Android."
+                    "Autorisations indisponibles. Vérifie Health Connect dans les réglages Android."
             }
         },
         synchronize = { controller.readNow() },
@@ -112,9 +112,9 @@ fun HealthAutoContent(
     var invalid by rememberSaveable { mutableStateOf<String?>(null) }
     FormDialog("Lectures automatiques", dismiss) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("HEALTH CONNECT · À VOTRE RYTHME")
+            Overline("HEALTH CONNECT · À TON RYTHME")
             Text(healthAutoStatus(state.status), Modifier.testTag("health-auto-status"), style = MaterialTheme.typography.headlineSmall)
-            Text("Choisissez les données et les moments de lecture. Chaque import reste à vérifier avant enregistrement.", style = MaterialTheme.typography.bodyMedium)
+            Text("Choisis les données et les moments de lecture. Chaque import reste à vérifier avant enregistrement.", style = MaterialTheme.typography.bodyMedium)
             if (state.status == HealthAutoStatus.READING) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         state.lastAttempt?.let { Empty("Dernière tentative : ${date(it)}") }
@@ -124,13 +124,13 @@ fun HealthAutoContent(
         }
         if (state.pendingCount > 0)
             Empty(
-                "${state.pendingCount} éléments en attente. Revenez à Health Connect pour vérifier l’aperçu et confirmer l’import."
+                "${state.pendingCount} éléments en attente. Reviens à Health Connect pour vérifier l’aperçu et confirmer l’import."
             )
         error?.let { HealthSourceState("La dernière opération n’a pas abouti", it, failure = true) }
         Empty(
             "Les lectures préparent un aperçu chiffré sur cet appareil. Elles ne valident pas l’import et ne changent pas la séance en cours. Aucun envoi de données de santé à un serveur."
         )
-        SectionHeader("Votre accord")
+        SectionHeader("Ton accord")
         HealthSourceChoice("Activer les lectures automatiques", "Prépare un aperçu local ; aucune validation automatique de l’import.", enabled, { enabled = it }, tag = "auto-enabled")
         SectionHeader("Les données à relire")
         HealthCategory.entries.forEach { category ->
@@ -139,7 +139,7 @@ fun HealthAutoContent(
                 category.name in selected, { checked -> selected = if (checked) selected + category.name else selected - category.name },
                 tag = "auto-category-${category.name}")
         }
-        SectionHeader("Votre rythme")
+        SectionHeader("Ton rythme")
         Choose(
             "Période relue",
             days,
@@ -183,7 +183,7 @@ fun HealthAutoContent(
             modifier = Modifier.fillMaxWidth().testTag("auto-second"),
         )
         Empty(
-            "Exemples : 15:00 et 23:00. Effacez un horaire pour désactiver cette fenêtre. Android peut retarder une lecture pour préserver la batterie. Pas d’alarme exacte."
+            "Exemples : 15:00 et 23:00. Efface un horaire pour désactiver cette fenêtre. Android peut retarder une lecture pour préserver la batterie. Pas d’alarme exacte."
         )
         if (HealthAutoWork.allowed(state, access ?: HealthAccess(HealthAvailability.UNAVAILABLE))) {
             val now = System.currentTimeMillis()
@@ -195,7 +195,7 @@ fun HealthAutoContent(
                 }
         }
         Empty(
-            "Avec votre accord : reprise à l’ouverture, après une séance et au retour du réseau lorsque l’application est ouverte. Health Connect peut être lu hors connexion ; les nouvelles données dépendent de leur arrivée depuis les applications sources."
+            "Avec ton accord : reprise à l’ouverture, après une séance et au retour du réseau lorsque l’application est ouverte. Health Connect peut être lu hors connexion ; les nouvelles données dépendent de leur arrivée depuis les applications sources."
         )
         invalid?.let { HealthSourceState("Réglages à vérifier", it, failure = true) }
         Button(
@@ -214,7 +214,7 @@ fun HealthAutoContent(
                     save(config)
                 } catch (_: IllegalArgumentException) {
                     invalid =
-                        "Choisissez au moins une catégorie si vous activez les lectures, puis deux horaires distincts au format HH:mm, ou laissez-les vides."
+                        "Choisissez au moins une catégorie si tu actives les lectures, puis deux horaires distincts au format HH:mm, ou laisse-les vides."
                 }
             },
             modifier = Modifier.fillMaxWidth().testTag("auto-save"),
