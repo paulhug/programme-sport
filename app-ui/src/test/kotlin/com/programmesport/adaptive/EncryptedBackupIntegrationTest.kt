@@ -66,6 +66,9 @@ class EncryptedBackupIntegrationTest {
         val uri = Uri.parse("content://backup-test/portable.psbackup")
         val output = ByteArrayOutputStream()
         resolver.registerOutputStream(uri, output)
+        // The export now proves what it announces: the provider's own bytes are read back,
+        // so the stream it serves for verification must reflect what it actually kept.
+        resolver.registerInputStreamSupplier(uri) { ByteArrayInputStream(output.toByteArray()) }
         compose.runOnIdle {
             model.prepareBackupExport("Une longue phrase de test".toCharArray())
             model.exportBackup(uri)
@@ -119,6 +122,69 @@ class EncryptedBackupIntegrationTest {
         }
         assertFalse(model.busy.value)
         assertTrue(model.message.value.orEmpty().contains("Recommencez"))
+    }
+
+    @Test
+    fun truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport() {
+        val model = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val resolver = shadowOf(compose.activity.application.contentResolver)
+        // Today's automatic editorial writes must be settled before the journal is captured:
+        // the assertion compares the journal across the failed export, not across those writes.
+        compose.awaitOrDump("la phrase et le titre Today engagés avant la fixture tronquée") {
+            compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
+        }
+        val uri = Uri.parse("content://backup-test/truncated.psbackup")
+        // A provider that silently keeps only part of what was written: the write call
+        // succeeds, the file on the other side is unusable. Before the verified
+        // read-back, this journey ended with the success message.
+        val kept = ByteArrayOutputStream()
+        val truncating =
+            object : java.io.OutputStream() {
+                override fun write(b: Int) {}
+                override fun write(b: ByteArray, off: Int, len: Int) {
+                    kept.write(b, off, len / 2)
+                }
+            }
+        resolver.registerOutputStream(uri, truncating)
+        resolver.registerInputStreamSupplier(uri) { ByteArrayInputStream(kept.toByteArray()) }
+        val before = compose.repositoryFixture { model.repo.backup() }
+        compose.runOnIdle {
+            model.prepareBackupExport("Une longue phrase de test".toCharArray())
+            model.exportBackup(uri)
+        }
+        idle(model)
+        assertTrue(
+            model.message.value.orEmpty(),
+            model.message.value.orEmpty().contains("Export incomplet"),
+        )
+        assertFalse(model.message.value.orEmpty().contains("exportée"))
+        // The journal itself is untouched by the failed export.
+        assertEquals(before.entries, compose.repositoryFixture { model.repo.backup() }.entries)
+    }
+
+    @Test
+    fun truncatedCsvReadbackFailsHonestlyToo() {
+        val model = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val resolver = shadowOf(compose.activity.application.contentResolver)
+        val uri = Uri.parse("content://backup-test/truncated.csv")
+        val kept = ByteArrayOutputStream()
+        val truncating =
+            object : java.io.OutputStream() {
+                override fun write(b: Int) {}
+                override fun write(b: ByteArray, off: Int, len: Int) {
+                    kept.write(b, off, len / 2)
+                }
+            }
+        resolver.registerOutputStream(uri, truncating)
+        resolver.registerInputStreamSupplier(uri) { ByteArrayInputStream(kept.toByteArray()) }
+        compose.runOnIdle { model.exportCsv(uri) }
+        idle(model)
+        assertTrue(
+            model.message.value.orEmpty(),
+            model.message.value.orEmpty().contains("Export CSV incomplet"),
+        )
+        assertFalse(model.message.value.orEmpty().contains("exporté à votre demande"))
     }
 
     @Test

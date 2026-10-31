@@ -181,13 +181,24 @@ fun ExplainedAction(
 }
 
 @Composable
-fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, confirm: () -> Unit) {
+fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, confirm: () -> Unit) =
+    Confirm(title, text, action, dismiss, busy = false, confirm = confirm)
+
+/** [busy] : une opération longue de données (restauration, effacement complet) rend le dialogue
+ * inerte et montre une progression, au lieu d'un dialogue figé dont l'action semble disponible. */
+@Composable
+fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, busy: Boolean, confirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = dismiss,
         title = { Text(title) },
-        text = { Text(text) },
-        confirmButton = { TextButton(confirm) { Text(action) } },
-        dismissButton = { TextButton(dismiss) { Text("Annuler") } },
+        text = {
+            Column {
+                Text(text)
+                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
+            }
+        },
+        confirmButton = { TextButton(enabled = !busy, onClick = confirm) { Text(action) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = dismiss) { Text("Annuler") } },
         shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     )

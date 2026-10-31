@@ -1,3 +1,15 @@
+# GLM lot 2 — Sauvegarde vérifiée et parcours de confiance — 31 octobre 2026
+
+**Code 44242175** (export journal vérifié par relecture/déchiffrement/empreinte, CSV idem, dialogues de restauration et d'effacement occupés et inertes) et **cbf1a4a0** (TrustJourneyTest : parcours de confiance bout en bout sur modules réels), sur `glm/data-trust-20261030`, PR brouillon empilée sur le lot 1 (#244). Base d83c5da1. [Reçu complet](docs/evidence/glm-lot2-20261031/RECEPTION.md).
+
+La sauvegarde du journal n'annonce plus un succès qu'après avoir relu le fichier que le provider a réellement conservé (égalité octet à octet, re-déchiffrement, empreinte SHA-256 du clair) — la même règle que le parcours Santé, avec reproductions réelles d'un provider qui tronque : avant, message de succès mensonger ; après, « Export incomplet », journal intact. VISA CLAUDE demandé (D-08 §4) pour ces deux nouveaux messages d'échec.
+
+Chantier B mesuré au banc P5 existant (5 ans, 20 444 enregistrements) : navigations 258–509 ms, retour en cache 1,1 s, cold 15,5 s dominé par le décodage des pages brutes — dette structurelle dont le remède (cache chiffré persistant) reste réservé au propriétaire (CW-UX27-005-1) ; une micro-optimisation non démontrée au banc a été revertée. Chantier C : deuxième audit convergent des chaînes Assistant (runner borné, worker natif, archive Santé consentie, reprise), aucun défaut reproductible, rien réécrit. D-10 de Claude non retouché ; convergence 0b01dc94 et #243 non fusionnées (deltas pour l'intégrateur) ; MiniMax préservé.
+
+TrustJourneyTest (Robolectric 34, 25 s) : un an de journal + trois mois d'archive Santé → consultation par les vrais lecteurs → Assistant déterministe honnête sans modèle → recréation/reprise de conversation → sauvegarde vérifiée → écritures locales → restauration refusée honnêtement (révision locale plus récente conservée) → archive Santé séparée intacte → l'Assistant répond encore. SQLCipher/Keystore réels et parcours natifs ciblés restent à exécuter sur l'émulateur API 34 local à la reprise ; aucune campagne CI relancée (panne Actions consignée au lot 1).
+
+---
+
 # GLM lot 1 — Chapitres, jambes d'itinéraire, bande Santé — 30 octobre 2026
 
 **Code qualifié 4dc973e8** (Chapitres P10, base reçue 21e629f) puis **bbd10b88** (routes), **610d2aa9** (cache disque), **a80bf9b8** (bande Santé), **7f72d20a** (métadonnées de vérification), sur `glm/opencode-20261030` vers la convergence #209. [Reçu complet, mesures et limites](docs/evidence/glm-lot1-20261030/RECEPTION.md).
