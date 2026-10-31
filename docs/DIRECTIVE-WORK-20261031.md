@@ -133,3 +133,21 @@ Le temps gagné va aux fonctionnalités du parcours de référence.
 > **Périmètre** (≈130 textes) : `HealthSync.kt`, `Health2027.kt`, `HealthConnectScreen.kt`, `HealthConnectDataEntry.kt`, `SamsungHealthDataEntry.kt`, `HealthBackupPanel.kt`, `SyncHubScreen.kt`, `AssistantSettingsScreen.kt`, `AssistantReadiness.kt`, `DataInventory.kt` ; tests qui citent ces textes. Détecteurs bilingues. Outil : `tools/tutoiement-kotlin.py`, résultat relu (formules non genrées).
 > **Preuve** : classes de test des fichiers modifiés. **Interdits** : CI, « golden » réenregistrés, textes juridiques ou système, citations.
 > Ce lot est moyen pour GLM : le chef de chantier peut l'associer à un autre chantier de son domaine plutôt que de l'envoyer seul.
+
+## 9. Le cadre s'adapte à l'ouvrier (D-21, 31/10 au soir)
+
+Un même cadre pour tous est soit trop lâche pour l'un, soit trop lourd pour l'autre. Le chef de chantier règle le cadre sur ce que chaque agent a **prouvé**, et le revoit quand les résultats changent.
+
+**Cadre autonome** (aujourd'hui : **GLM**, Codex). L'agent a livré des lots complets, sur la bonne base, sans travail manquant. Il reçoit un but, un périmètre, des interdits et des preuves, puis travaille seul. On ne le met pas au repos tant qu'il y a un chantier utile : un agent fiable inoccupé, c'est du chantier perdu.
+
+**Cadre strict** (aujourd'hui : **MiniMax**). Constat répété : longues sessions, travail livré à moitié, temps perdu sur des détails, bases périmées (#247, branche verticale, branche de récupération). Ses prompts contiennent ces règles **mot pour mot** :
+
+1. **Base** : `main` au SHA donné. Ton premier message affiche `git log -1`. Si ce n'est pas cette base, tu t'arrêtes.
+2. **Liste fermée de livrables, numérotés.** Le compte rendu reprend chaque numéro avec « fait », « pas fait » ou « bloqué : raison ». Un livrable non mentionné compte comme pas fait.
+3. **Lance le test après chaque correction.** Jamais deux corrections sans relancer. Ne modifie pas un écran pour faire passer un test : si le test échoue, cherche d'abord dans le test.
+4. **Temps proportionné.** Une tâche simple se règle en minutes. Si un point te bloque plus de 30 minutes, note-le « bloqué » et passe au suivant. On juge le résultat, pas la durée.
+5. **Rien hors de la liste.** Ni refonte, ni rapport long, ni test ajouté pour montrer l'effort.
+
+Ce cadre n'est pas une punition : il rend l'agent utile. Un agent passe du cadre strict au cadre autonome après **deux lots consécutifs** complets, sur la bonne base, reçus sans reprise importante. Il repasse au cadre strict s'il livre un lot à moitié.
+
+**Pour tous** : le temps passé n'est pas une preuve de travail (§7, « ne pas vider le pot »). Un lot qui dure beaucoup plus que prévu s'arrête et rend compte de ce qui bloque.
