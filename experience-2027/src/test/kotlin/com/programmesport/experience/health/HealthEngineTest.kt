@@ -301,7 +301,7 @@ class HealthEngineTest {
         assertFalse("une seule source : non répétée", fc.contains(HealthDemo.WATCH_FR))
         assertFalse("jamais à la minute", fc.contains(" min"))
         assertTrue(scene.headlineFr, scene.headlineFr.startsWith("Rien de nouveau depuis le ") &&
-            scene.headlineFr.endsWith(" : un aperçu de vos sources attend votre vérification."))
+            scene.headlineFr.endsWith(" : un aperçu de tes sources attend ta vérification."))
     }
 
     /**
@@ -314,9 +314,9 @@ class HealthEngineTest {
             .compose(HealthHomeInputs(now, today.minusDays(34), stale, readStatusFr = legacy, reads = reads.toList()))
         val samsung = "Samsung direct"; val hc = "Health Connect"
         val cases = mapOf(
-            SourceReadKind.REVIEW to "un aperçu de vos sources attend votre vérification",
-            SourceReadKind.PAUSED to "la lecture de vos sources est interrompue",
-            SourceReadKind.CANCELLED to "la lecture de vos sources est interrompue",
+            SourceReadKind.REVIEW to "un aperçu de tes sources attend ta vérification",
+            SourceReadKind.PAUSED to "la lecture de tes sources est interrompue",
+            SourceReadKind.CANCELLED to "la lecture de tes sources est interrompue",
             SourceReadKind.FAILED to "la dernière lecture a échoué",
             SourceReadKind.PARTIAL to "la dernière lecture est partielle",
             SourceReadKind.READING to "une lecture est en cours",
@@ -333,11 +333,11 @@ class HealthEngineTest {
         }
         // Photo de la bêta : un aperçu Samsung à vérifier et Health Connect interrompu. La plus déterminante d'abord.
         val both = headline(SourceRead(hc, SourceReadKind.PAUSED), SourceRead(samsung, SourceReadKind.REVIEW))
-        assertTrue(both.headlineFr, both.headlineFr.endsWith(" : un aperçu de vos sources attend votre vérification, et une autre lecture est interrompue."))
+        assertTrue(both.headlineFr, both.headlineFr.endsWith(" : un aperçu de tes sources attend ta vérification, et une autre lecture est interrompue."))
         val note = both.missing.first()
         assertEquals(NoteKind.READ, note.kind)
         assertTrue(note.textFr, note.textFr.startsWith("Sources : Health Connect : lecture interrompue ; Samsung direct : aperçu lu, à vérifier."))
-        assertTrue(note.textFr, note.textFr.contains("suspendues jusqu'à votre vérification"))
+        assertTrue(note.textFr, note.textFr.contains("suspendues jusqu'à ta vérification"))
         assertFalse("sans aperçu, pas de suspension annoncée", headline(SourceRead(hc, SourceReadKind.PAUSED)).missing.first().textFr.contains("suspendues"))
         // Des mesures du jour : la tête les dit, aucune cause n'est plaquée dessus.
         val fresh = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(40), reads = listOf(SourceRead(samsung, SourceReadKind.FAILED))))
@@ -442,10 +442,10 @@ class HealthEngineTest {
         assertFalse(unread.lastMeasureFr!!.contains("15"))
         val emptySource = scene(listOf(stopped), listOf(SourceRead("Samsung direct", SourceReadKind.SOURCE_EMPTY)))
         assertTrue(emptySource.headlineFr, emptySource.headlineFr.startsWith("Rien de nouveau depuis le $day"))
-        assertTrue(emptySource.headlineFr, emptySource.headlineFr.contains("vos sources ont été lues et n’ont pas de mesure plus récente"))
+        assertTrue(emptySource.headlineFr, emptySource.headlineFr.contains("tes sources ont été lues et n’ont pas de mesure plus récente"))
         assertEquals(unread.lastMeasureFr, emptySource.lastMeasureFr)
         val waiting = scene(listOf(stopped), listOf(SourceRead("Samsung direct", SourceReadKind.REVIEW)))
-        assertTrue(waiting.headlineFr, waiting.headlineFr.endsWith(" : un aperçu de vos sources attend votre vérification."))
+        assertTrue(waiting.headlineFr, waiting.headlineFr.endsWith(" : un aperçu de tes sources attend ta vérification."))
         assertFalse(waiting.headlineFr.contains("plus récente"))
         assertEquals(unread.lastMeasureFr, waiting.lastMeasureFr)
         val samsung = HealthDemo.value("resting_heart_rate", "Cardio", "Fréquence cardiaque au repos", 61, "bpm", oct15,

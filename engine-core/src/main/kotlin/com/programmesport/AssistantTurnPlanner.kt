@@ -288,7 +288,7 @@ object AssistantTurnPlanner {
                 "Non disponible — l'application ne sait pas encore ajouter durablement un travail ciblé (foulée, mobilité, renforcement " +
                     "d'une zone) à un programme : rien n'est modifié.",
                 "Consigne — commence par dire clairement que l'application ne peut pas encore l'ajouter à son programme, sans promettre de l'avoir fait. " +
-                    "Rappelle ensuite en une phrase ce dont vous avez parlé, et propose " +
+                    "Rappelle ensuite en une phrase ce dont tu as parlé, et propose " +
                     "de le faire pour l'instant de façon libre (par exemple en fin d'échauffement), sans chiffrer de séries ni de charges.",
             ),
             emptyList(),

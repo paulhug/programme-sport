@@ -101,7 +101,8 @@ internal fun Health2027(
     review: () -> Unit = sources,
     openHistoryCatchUp: ((BackfillChannel) -> Unit)? = null,
     openProgress: (() -> Unit)? = null,
-    /** En tête de l'accueil Santé (et de son état d'échec) : le Corps vivant fourni par l'hôte. */
+    /** N'est plus affiché (D-16 : la charge sportive vit dans Jour et Corps, Santé ne montre que des
+     * mesures de santé). Le paramètre reste pour l'hôte qui le fournit encore ; l'accueil ne l'invoque plus. */
     top: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -117,6 +118,8 @@ internal fun Health2027(
     var boundsKnown by remember { mutableStateOf(false) }
     var favorites by remember { mutableStateOf<List<String>>(emptyList()) }
     var openFailed by remember { mutableStateOf(false) }
+    /** Aucune archive sur l'appareil : rien n'a encore été connecté. D-16 : ce n'est pas une erreur. */
+    var archiveAbsent by remember { mutableStateOf(false) }
     var refresh by rememberSaveable { mutableIntStateOf(0) }
     val openingChannels by produceState<HealthOpeningFacts?>(null, data, refresh) {
         value = null
@@ -141,12 +144,13 @@ internal fun Health2027(
     val now = remember(minute, refresh) { clock().atZone(zone) }
 
     // Retour dans l'app après une absence : une source a pu importer entre-temps ; on relit, sans rien garder de périmé.
+    // Archive absente : la vérification est légère (existence du fichier), elle se fait à chaque retour.
     DisposableEffect(lifecycle) {
         var pausedAt = 0L
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> pausedAt = clock().epochSecond
-                Lifecycle.Event.ON_RESUME -> if (pausedAt > 0 && clock().epochSecond - pausedAt > 120) { reads.clear(); refresh++ }
+                Lifecycle.Event.ON_RESUME -> if (pausedAt > 0 && (archiveAbsent || clock().epochSecond - pausedAt > 120)) { reads.clear(); refresh++ }
                 else -> Unit
             }
         }
@@ -156,8 +160,13 @@ internal fun Health2027(
 
     LaunchedEffect(refresh) {
         try {
-            val d = data ?: withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
+            // D-16 : l'écran lit ce qui existe, il ne crée jamais l'archive ni de clé. Une archive
+            // absente n'est pas une panne : rien n'a encore été connecté, et elle est dite honnêtement.
+            val existing = data ?: withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.openExisting(context) }
+            if (existing == null) { archiveAbsent = true; return@LaunchedEffect }
+            archiveAbsent = false
             // L'univers vit dès l'ouverture : les bornes de l'archive (seulement utiles à « Tout » et à la recherche) arrivent ensuite.
+            val d = existing
             data = d
             openFailed = false
             // Une préférence illisible est abandonnée, jamais une cause de plantage.
@@ -224,11 +233,17 @@ internal fun Health2027(
     val d = data
     if (openFailed || d == null) {
         Page("") {
-            top?.invoke()
             openProgress?.let { ProgressEntry(it) }
-            if (openFailed) {
-                EmptyState(SportIcons.Archive, "Archive santé indisponible", "Elle n'a pas pu être ouverte. Vos données sont conservées ; rien n'a été modifié.", "Réessayer") { refresh++ }
-            } else SanteLoading("Ouverture de l'archive locale…")
+            when {
+                // Vraie erreur de lecture seulement : l'archive existe mais n'a pas pu être ouverte (D-16).
+                openFailed -> EmptyState(SportIcons.Archive, "Archive santé indisponible",
+                    "Elle n'a pas pu être ouverte. Tes données sont conservées ; rien n'a été modifié.", "Réessayer") { refresh++ }
+                // Absence de données, pas une panne : une seule action réelle (D-16), ouvrir la synchronisation.
+                archiveAbsent -> EmptyState(SportIcons.Body, "Aucune donnée Santé pour l'instant",
+                    "Rien n'a encore été connecté. Samsung Health, Health Connect ou un fichier importé : " +
+                        "tes mesures apparaîtront ici, avec leur source.", "Connecter une source", sources)
+                else -> SanteLoading("Ouverture de l'archive locale…")
+            }
         }
         return
     }
@@ -284,7 +299,7 @@ internal fun Health2027(
         transitionSpec = { depthTransition(motion, if (targetState.first >= initialState.first) 1 else -1) }) { (i, p) ->
         holder.SaveableStateProvider(santePageKey(i, p)) {
             when (p) {
-                HealthNav.Place.Home -> SanteHome(env, openProgress, top)
+                HealthNav.Place.Home -> SanteHome(env, openProgress)
                 is HealthNav.Place.Family -> SanteFamily(env, p)
                 is HealthNav.Place.Metric -> SanteMetric(env, p)
                 is HealthNav.Place.Night -> SanteNight(env, p)
@@ -539,7 +554,7 @@ private fun SanteLoading(text: String) = Reading2027(text, tag = "health-loading
 
 @Composable
 private fun SanteFailure(env: SanteEnv) {
-    EmptyState(SportIcons.Archive, "Lecture indisponible", "Vos données sont conservées ; rien n'a été modifié. Vous pouvez réessayer ou ouvrir vos sources.", "Réessayer", env.retry)
+    EmptyState(SportIcons.Archive, "Lecture indisponible", "Tes données sont conservées ; rien n'a été modifié. Tu peux réessayer ou ouvrir tes sources.", "Réessayer", env.retry)
     TextButton(env.sources) { Text("Sources et imports") }
 }
 
@@ -671,11 +686,11 @@ private fun SanteSessionRow(env: SanteEnv, s: SessionView) {
 // ——— Accueil ———————————————————————————————————————————————————————————————————
 
 @Composable
-private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null, top: (@Composable () -> Unit)? = null) {
+private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
     val from = env.today.minusDays(HealthReading2027.HOME_DAYS - 1)
     val key = "home|${env.today}|${env.refresh}"
     val state = rememberSanteRead<SanteHomeRead>(env.reads, key, { it.universe.episodes }) { progress ->
-        val universe = HealthReading2027.universe(env.data, from, env.today, env.zone) { progress("Lecture de vos dernières semaines · ${SANTE_SHORT.format(it)}") }
+        val universe = HealthReading2027.universe(env.data, from, env.today, env.zone) { progress("Lecture de tes dernières semaines · ${SANTE_SHORT.format(it)}") }
         // La dernière nuit montre ses phases : une seule lecture détaillée, bornée à cette nuit.
         val latest = universe.nights.maxByOrNull { it.end }?.takeIf { ChronoUnit.DAYS.between(it.end.atZone(env.zone).toLocalDate(), env.today) <= 1 }
         val group = listOfNotNull(latest) // One resolved event; probable candidates stay separate.
@@ -697,7 +712,6 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null, top: (@
     LaunchedEffect(query) { delay(350); settled = query.trim() }
 
     Page("") {
-        top?.invoke()
         openProgress?.let { ProgressEntry(it) }
         SanteTop(env)
         val s = scene?.getOrNull()
@@ -730,7 +744,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null, top: (@
             }
         }
         OutlinedTextField(query, { query = it.take(200) }, Modifier.fillMaxWidth().testTag("health-global-search"), singleLine = true,
-            placeholder = { Text("Chercher dans votre historique") },
+            placeholder = { Text("Chercher dans ton historique") },
             leadingIcon = { Icon(SportIcons.Search, null) },
             trailingIcon = { if (query.isNotEmpty()) TextButton({ query = "" }) { Text("Effacer") } })
         if (settled.isNotEmpty()) {
@@ -738,7 +752,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null, top: (@
             return@Page
         }
         when (state) {
-            is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de vos dernières semaines…")
+            is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de tes dernières semaines…")
             SanteLoad.Unavailable, SanteLoad.TooDense -> SanteFailure(env)
             is SanteLoad.Done -> when {
                 scene == null -> SanteLoading("Mise en forme…")
@@ -818,8 +832,8 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
 }
 
 /** Dite une fois sur l'accueil (le brief ne la répète plus). */
-internal const val SANTE_BOUNDARY_FR = "Santé montre ce que vos sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : " +
-    "un écart décrit vos mesures, pas leur cause. En cas de doute sur votre santé, parlez-en à un professionnel."
+internal const val SANTE_BOUNDARY_FR = "Santé montre ce que tes sources ont mesuré et transmis. Ce n'est ni un avis médical ni un diagnostic : " +
+    "un écart décrit tes mesures, pas leur cause. En cas de doute sur ta santé, parles-en à un professionnel."
 
 private const val MISSING_SHOWN = 4
 
@@ -1788,7 +1802,8 @@ internal fun Health2027Connected(
     openMobility: (() -> Unit)? = null,
     openHistoryCatchUp: ((BackfillChannel) -> Unit)? = null,
     openProgress: (() -> Unit)? = null,
-    /** En tête de l'accueil Santé (et de son état d'échec) : le Corps vivant fourni par l'hôte. */
+    /** N'est plus affiché (D-16 : la charge sportive vit dans Jour et Corps, Santé ne montre que des
+     * mesures de santé). Le paramètre reste pour l'hôte qui le fournit encore ; l'accueil ne l'invoque plus. */
     top: (@Composable () -> Unit)? = null,
 ) {
     val importState by vm.health.state.collectAsState()
@@ -1812,7 +1827,7 @@ internal fun Health2027Connected(
 @Composable private fun ProgressEntry(open: () -> Unit) {
     SignatureSurface(SignatureTone.CALM, modifier = Modifier.testTag("health-progress-entry")) {
         Text("Progrès", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-        Text("Votre évolution dans Santé & Progrès", style = MaterialTheme.typography.titleMedium)
+        Text("Ton évolution dans Santé & Progrès", style = MaterialTheme.typography.titleMedium)
         Text("Mesures, objectifs, comparaisons et journal d’entraînement.")
         OutlinedButton(open, Modifier.fillMaxWidth()) { Text("Ouvrir Progrès") }
     }

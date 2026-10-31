@@ -40,7 +40,7 @@ object CapabilitySelection {
         val cancellations=world.activities.filter {cancellationMatches(text,it.id,world.activities)}
         if(cancellations.size==1)return CapabilityCatalog.execute(CapabilityRequest.CancelPlannedActivity(cancellations.single().id),CapabilityContext(world,CapabilityCaller.COPILOT,text,previous))
         val flat=AssistantSignals.flatten(text)
-        if(flat=="annule l activite prevue") return CapabilityResult("cancel_planned_activity",error=CapabilityError.AMBIGUOUS,message="Précisez une seule activité planifiée à annuler. Rien n’est modifié.")
+        if(flat=="annule l activite prevue") return CapabilityResult("cancel_planned_activity",error=CapabilityError.AMBIGUOUS,message="Précise une seule activité planifiée à annuler. Rien n'est modifié.")
         val opening=Regex("\\b(?:ouvre|ouvrir|affiche|afficher|accede|va)\\b").containsMatchIn(flat)
         val pausing=Regex("\\b(?:pause|suspens|suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)\\b").containsMatchIn(flat)
         if(!opening && !pausing)return null
@@ -52,7 +52,7 @@ object CapabilitySelection {
                 (if(!goalNamed)world.programs.map {CapabilityRequest.Navigate("program",it.id)} else emptyList())
         val bound=candidates.map {CapabilityCatalog.execute(it,context)}.filter {it.succeeded}
         if(bound.size==1)return bound.single()
-        if(bound.size>1)return CapabilityResult("selection",error=CapabilityError.AMBIGUOUS,message="Précisez un seul objectif ou programme. Rien n’est modifié.")
+        if(bound.size>1)return CapabilityResult("selection",error=CapabilityError.AMBIGUOUS,message="Précise un seul objectif ou programme. Rien n'est modifié.")
         if(opening) {
             val kinds=mapOf("programmes" to "programs","objectifs" to "goal-projects","progres" to "progress","corps" to "body","profil" to "profile","tests" to "tests","carte" to "routes","coach" to "coach")
             val matches=kinds.filterKeys {Regex("\\b$it\\b").containsMatchIn(flat)}.values

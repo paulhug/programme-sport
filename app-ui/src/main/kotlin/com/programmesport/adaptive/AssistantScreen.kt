@@ -385,6 +385,7 @@ private fun AssistantScreenWithSwitch(
             onResumePlan = { plan -> activeResumePlan = plan; vm.assistantResumeNote = plan.contextNoteFr },
             onViewport = { vm.assistantViewports.save(conversation, it) },
             onVisibleTurns = { visibleTurns = it },
+            onStop = vm::stopAssistant,
         ) }
     }, composer = { maxInputHeight, compact ->
         Composer(
@@ -592,6 +593,11 @@ internal fun ChatThread(
     returnToReading: String? = null,
     onResumePlan: (AssistantResume.Plan) -> Unit = {},
     header: (@Composable () -> Unit)? = null,
+    /**
+     * Arrêt du tour en cours (bouton « Arrêter » du composeur). Il sert aussi au repli de
+     * l'attente muette : jamais une bulle vide sans recours pendant que le modèle prépare.
+     */
+    onStop: (() -> Unit)? = null,
 ) {
     if (history.isEmpty() && !generating && pendingUserText == null && failedText == null) {
         Column(
@@ -757,7 +763,7 @@ internal fun ChatThread(
             }
         }
         if (pendingUserText != null) item(key = "pending-user") { UserBubble(pendingUserText) }
-        if (generating) item(key = "generating") { StreamingBubble(streamed) }
+        if (generating) item(key = "generating") { StreamingBubble(streamed, onStop) }
         if (failedText != null) item(key = "failed") {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 UserBubble(failedText)
@@ -865,22 +871,36 @@ private fun ActionRow(turn: AssistantTurn, onAction: (AssistantAction, Assistant
 }
 
 @Composable
-private fun StreamingBubble(text: String) {
+private fun StreamingBubble(text: String, onStop: (() -> Unit)? = null) {
+    // Délai borné (lot GLM 4) : au bout de STREAMING_WAIT_BOUND_MS sans le moindre fragment, la bulle
+    // muette devient un repli explicite — le modèle prépare, et l'attente reste interrompable ici,
+    // pas seulement dans le composeur. L'écran ne fige jamais : la conversation reste défilable.
     var prolonged by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(20_000); prolonged = true }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(STREAMING_WAIT_BOUND_MS); prolonged = true }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
             modifier = Modifier.widthIn(max = BubbleMax).testTag("assistant-streaming"),
         ) {
-            if (text.isBlank()) Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistantOrb2027(Modifier.size(22.dp), thinking = true, description = "Réponse en préparation")
-                if (prolonged) Text("Le modèle local prend du temps à se préparer ou à répondre. Vous pouvez interrompre l'attente et réessayer.", style = MaterialTheme.typography.bodySmall)
+            if (text.isBlank()) Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AssistantOrb2027(Modifier.size(22.dp), thinking = true, description = "Réponse en préparation")
+                    if (prolonged) Text(
+                        "Le modèle local prépare sa réponse (un premier démarrage peut être lent). " +
+                            "Tu peux arrêter l'attente et réessayer.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("assistant-streaming-bound"),
+                    )
+                }
+                if (prolonged && onStop != null) TextButton(onStop, Modifier.testTag("assistant-streaming-stop")) { Text("Arrêter l'attente") }
             } else Text(text.trimStart(), Modifier.padding(horizontal = 14.dp, vertical = 9.dp), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
+
+/** Attente muette maximale avant le repli explicite : au-delà, la personne a un recours visible. */
+internal const val STREAMING_WAIT_BOUND_MS = 20_000L
 
 @Composable
 private fun ErrorBubble(onRetry: () -> Unit) {

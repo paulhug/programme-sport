@@ -11,7 +11,7 @@ import kotlin.coroutines.startCoroutine
  * maximale, le fait attendu, et aucune proposition d'écriture.
  *
  * La longueur se compte en unités : une ligne, ou une phrase dans une ligne. La ligne
- * « … et N autres, dites « tout » pour la liste. » n'en est pas une : elle dit ce qui reste.
+ * « … et N autres, dis « tout » pour la liste. » n'en est pas une : elle dit ce qui reste.
  */
 class AssistantQuestionRegressionTest {
 
@@ -56,7 +56,7 @@ class AssistantQuestionRegressionTest {
         Case("Quels programmes j'ai ?", "Programme 1 · actif", maxUnits = 4),
         Case("Mes programmes ?", "Programmes enregistrés : 5.", maxUnits = 4),
         Case("Montre-moi mes programmes enregistrés", "Programme 2 · actif", maxUnits = 4),
-        Case("Qu'est-ce que j'ai comme programmes ?", "dites « tout »", maxUnits = 4),
+        Case("Qu'est-ce que j'ai comme programmes ?", "dis « tout »", maxUnits = 4),
         Case("Mes objectifs ?", "Objectifs enregistrés : 5.", maxUnits = 4),
         Case("Quels sont mes objectifs", "Course · 10 km en 40 min · actif", maxUnits = 4),
         Case("C'est quoi mes objectifs ?", "… et 2 autres objectifs", maxUnits = 4),
@@ -126,7 +126,7 @@ class AssistantQuestionRegressionTest {
     @Test fun shortenedListsSayHowManyRemainAndDetailShowsThem() {
         val short = AssistantTurnPlanner.plan("Mes programmes ?", world()).fallback
         assertEquals(3, short.lines().count { it.startsWith("Programme ") })
-        assertTrue(short.contains("… et 2 autres programmes, dites « tout » pour la liste."))
+        assertTrue(short.contains("… et 2 autres programmes, dis « tout » pour la liste."))
         val full = AssistantTurnPlanner.plan("Détaille mes programmes", world()).fallback
         assertEquals(5, full.lines().count { it.startsWith("Programme ") })
         assertFalse(full.contains("…"))
