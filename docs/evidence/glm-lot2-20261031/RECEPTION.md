@@ -29,7 +29,7 @@ Deux audits indépendants (lot 1 + ce lot) couvrent : reprise (AssistantResume p
 - Robolectric SDK 34+36 (JDK 21 local) : `EncryptedBackupIntegrationTest` (5 cas, dont les 2 nouvelles reproductions tronquées), `ConfirmBusyStateTest` (2), `EditorialExportRelayTest` (adapté à la relecture) — verts.
 - `TrustJourneyTest` vert (25 s).
 - Non relancés (règle « pas de campagnes générales ») : les suites massives déjà qualifiées ; aucune modification de production n'a touché les moteurs.
-- CI : cinq campagnes du lot 1 mortes en 2 s/0 étape (panne Actions consignée au reçu du lot 1) ; ce lot n'a pas relancé de campagne — à exécuter quand l'infrastructure répond, sur le SHA final.
+- CI : cinq campagnes du lot 1 mortes en 2 s/0 étape (panne Actions consignée au reçu du lot 1) ; ce lot a tenté l'unique campagne consolidée prévue par le mandat sur le SHA final — run [41163258096](https://github.com/paulhug/programme-sport/actions/runs/41163258096), mort identiquement avant toute étape. À exécuter quand l'infrastructure répond.
 
 ## Limites et frontières
 
