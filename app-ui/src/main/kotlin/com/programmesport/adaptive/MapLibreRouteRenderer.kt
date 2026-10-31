@@ -344,6 +344,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
     var loaded by remember(lifetime) { mutableStateOf(false) }
     var renderedPosition by remember(lifetime) {mutableStateOf<GeoPoint?>(null)}
+    var pointDraft by remember(lifetime) { mutableStateOf<GeoPoint?>(null) }
+    var draftOwner by remember(lifetime) { mutableStateOf<((GeoPoint) -> Unit)?>(null) }
+    var confirmPoint by remember(lifetime) { mutableStateOf(false) }
     val gestureHost = remember(context,owner) { NativeMapGestureHost(context) }
     val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
@@ -397,10 +400,38 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     if (action != null) action(point) else inspect.value(point)
                     true
                 }
+                ready.addOnMapLongClickListener { at ->
+                    val action = pick.value
+                    if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+                        action == null || confirmPoint || !gestureHost.beginSelection()) false
+                    else {
+                        draftOwner = action
+                        pointDraft = GeoPoint(at.latitude, at.longitude).takeIf { it.valid() }
+                        gesture.value()
+                        true
+                    }
+                }
             }
         }
     }
     SideEffect {
+        // Draft coordinates are private view state. No planner callback until confirmation.
+        // Replacing the caller's picking action retires a draft for an earlier editor target.
+        if (draftOwner != null && draftOwner !== pick.value) {
+            gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
+        }
+        gestureHost.onSelectionMove = { x, y ->
+            if (lifetime.alive && draftOwner != null && draftOwner === pick.value) {
+                map?.projection?.fromScreenLocation(android.graphics.PointF(x, y))?.let { at ->
+                    pointDraft = GeoPoint(at.latitude, at.longitude).takeIf { it.valid() }
+                }
+            }
+        }
+        gestureHost.onSelectionEnd = { cancelled ->
+            if (cancelled || !lifetime.alive || draftOwner !== pick.value) {
+                pointDraft = null; draftOwner = null; confirmPoint = false
+            } else confirmPoint = pointDraft != null
+        }
         positionProbe?.capture={fix->
             val current=map
             if(current==null || !lifetime.alive || !loaded)null else {
@@ -417,6 +448,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     DisposableEffect(view, owner) {
         val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
+            }
             val allowed=lifetime.alive && currentRasterOnline.value && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             // Set this view's gate before onResume can synchronously request a tile.
             resources.setOnline(allowed)
@@ -434,6 +468,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // LifecycleRegistry replays the current lifecycle to a newly added observer.
         owner.lifecycle.addObserver(observer)
         onDispose {
+            gestureHost.cancelSelection()
+            gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
             resources.close()
             owner.lifecycle.removeObserver(observer)
             context.applicationContext.unregisterComponentCallbacks(memory)
@@ -533,8 +569,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             cameraPadding.right.toDouble(), cameraPadding.bottom.toDouble()))
         paddingApplied = !cameraPadding.isZero
     }
-    LaunchedEffect(map, loaded, inspected) {
-        if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(inspected)))
+    LaunchedEffect(map, loaded, inspected, pointDraft) {
+        if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
     }
     // Même géométrie que le canevas de secours : MeasuredTrace.geoJson / anchorJson. Aucune soudure.
     LaunchedEffect(map, loaded, measured, measuredAnchors) {
@@ -564,10 +600,29 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     key(lifetime) {AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = modifier.testTag("map-gestures").semantics {
         contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
-            if (measured.any { it.size >= 2 }) " Trace mesurée." else ""
+            (if (measured.any { it.size >= 2 }) " Trace mesurée." else "") +
+            (if (onPick != null) " Maintiens un point puis déplace-le ; confirme ou annule avant de l’utiliser." else "")
+        if (onPick != null) {
+            customActions = listOf(CustomAccessibilityAction("Choisir le centre de la carte") {
+                val at = map?.cameraPosition?.target
+                val point = at?.let { GeoPoint(it.latitude, it.longitude) }?.takeIf { it.valid() }
+                if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+                    point == null || pick.value == null) false else {
+                    pointDraft = point; draftOwner = pick.value; confirmPoint = true; true
+                }
+            })
+        }
         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
             if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else if(loaded && renderedPosition==liveFix.point) "Position transmise à la carte" else "Position reçue · repère en attente"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
     })}
+    if (confirmPoint && pointDraft != null) NativeMapPointConfirmation(
+        { pointDraft = null; draftOwner = null; confirmPoint = false }) {
+        val point = pointDraft
+        val action = draftOwner
+        pointDraft = null; draftOwner = null; confirmPoint = false
+        if (lifetime.alive && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            point != null && point.valid() && action != null && action === pick.value) action(point)
+    }
 }
 
 private fun mapLabels(route:RunningRoute?,features:List<OfflineMapFeature>):List<Pair<GeoPoint,String>> {
@@ -764,3 +819,8 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
     return JsonObject(document).toString()
 }
+
+/** Same confirmation component as the planner; the renderer never commits on gesture release. */
+@Composable
+internal fun NativeMapPointConfirmation(dismiss: () -> Unit, confirm: () -> Unit) =
+    Confirm("Choisir ce point ?", "Le parcours reste inchangé si tu annules.", "Confirmer", dismiss, confirm)
