@@ -59,7 +59,7 @@ internal fun DataManagementScreen(
 
     Page(
         "Gestion des données",
-        "Tout est stocké sur cet appareil. Rien n'est envoyé ailleurs sans une action explicite de votre part.",
+        "Tout est stocké sur cet appareil. Rien n'est envoyé ailleurs sans une action explicite de ta part.",
     ) {
         Secondary("Retour", back)
 
@@ -67,7 +67,7 @@ internal fun DataManagementScreen(
             Overline("CE QUI EST ENREGISTRÉ")
             Text(total.toString(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
             Text("entrées actuelles effaçables", style = MaterialTheme.typography.titleMedium)
-            Text("Vos réglages, intégrations et préférences ne sont jamais effacés par catégorie.", style = MaterialTheme.typography.bodyMedium)
+            Text("Tes réglages, intégrations et préférences ne sont jamais effacés par catégorie.", style = MaterialTheme.typography.bodyMedium)
         }
         SectionHeader("Sauvegarder et restaurer")
         Text("Deux archives complémentaires : le journal sportif et les sources santé avec leurs corrections.",
@@ -85,7 +85,7 @@ internal fun DataManagementScreen(
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Sources santé", style = MaterialTheme.typography.titleLarge)
-                Text("Les données originales et vos corrections, dans leur propre sauvegarde.", style = MaterialTheme.typography.bodyMedium)
+                Text("Les données originales et tes corrections, dans leur propre sauvegarde.", style = MaterialTheme.typography.bodyMedium)
                 WideButton("Sauvegarde des sources santé et corrections", onClick = openHealthBackup)
             }
         }
@@ -116,9 +116,9 @@ internal fun DataManagementScreen(
             // premier lancement il n'y a aucun modèle, et la réinitialisation n'en supprime
             // pas. Le taire aurait fait passer un choix délibéré pour un oubli.
             Empty(
-                "Le modèle local installé, lui, reste : ce ne sont pas vos données, et le " +
+                "Le modèle local installé, lui, reste : ce ne sont pas tes données, et le " +
                     "retélécharger coûterait plusieurs centaines de mégaoctets. Pour le " +
-                    "supprimer, passez par Paramètres → Assistant / IA."
+                    "supprimer, passe par Paramètres → Assistant / IA."
             )
             Secondary("Réinitialiser toutes les données locales", openReset)
         }

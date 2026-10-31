@@ -81,7 +81,7 @@ enum class SyncStepState { DONE, CURRENT, WAITING, BLOCKED, UNSTATED }
 /** Mot lu par l’accessibilité. « fait » n’existe que pour [SyncStepState.DONE]. */
 fun SyncStepState.wordFr(): String = when (this) {
     SyncStepState.DONE -> "fait"
-    SyncStepState.CURRENT -> "à vous"
+    SyncStepState.CURRENT -> "à toi"
     SyncStepState.WAITING -> "en attente"
     SyncStepState.BLOCKED -> "bloqué"
     SyncStepState.UNSTATED -> "non indiqué"
@@ -151,13 +151,13 @@ object HealthSync {
      * La garantie, dite vraie (CV-SANTE-4) : deux canaux conservent seuls à l'ouverture ce que vous avez autorisé
      * (PROJECT-LAWS). Avant : « Aucun import n’est confirmé à votre place : chaque lecture passe par un aperçu. »
      */
-    const val GUARANTEE_FR = "Rien n’entre dans votre journal sans votre accord : un aperçu à confirmer, ou la synchronisation à l’ouverture " +
-        "autorisée pour une sélection précise. Une lecture incomplète attend toujours votre vérification."
+    const val GUARANTEE_FR = "Rien n’entre dans ton journal sans ton accord : un aperçu à confirmer, ou la synchronisation à l’ouverture " +
+        "autorisée pour une sélection précise. Une lecture incomplète attend toujours ta vérification."
     const val CONFIRM_FR = "demandée à chaque aperçu"
-    const val CONFIRM_OPENING_FR = "demandée à chaque aperçu, sauf pour la synchronisation à l’ouverture que vous avez autorisée"
+    const val CONFIRM_OPENING_FR = "demandée à chaque aperçu, sauf pour la synchronisation à l’ouverture que tu as autorisée"
 
     /** Sous-texte d'un bouton de rattrapage (CV-SANTE-4) : sa lecture est conservée comme celle de l'ouverture. */
-    const val CATCH_UP_NOTE_FR = "Entre dans votre journal sans nouvel aperçu, comme la synchronisation que vous avez autorisée."
+    const val CATCH_UP_NOTE_FR = "Entre dans ton journal sans nouvel aperçu, comme la synchronisation que tu as autorisée."
 
     /**
      * Un nom de catégorie dans une phrase : « Pas quotidiens » → « pas quotidiens », mais « VFC / HRV RMSSD » reste tel
@@ -242,9 +242,9 @@ object HealthSync {
                 else "${lost.joinToString(", ") { inSentence(it.titleFr) }.replaceFirstChar { it.uppercase() }} : autorisation retirée, plus lu."
             SyncStage.STALE -> staleFr?.let { "$it." } ?: "Aucune lecture n’a encore abouti."
             SyncStage.READING -> "Lecture en cours…"
-            SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} attendent votre confirmation." else "Un aperçu attend votre confirmation."
+            SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} attendent ta confirmation." else "Un aperçu attend ta confirmation."
             SyncStage.INTERRUPTED -> "Dernière lecture interrompue" + (f.nextWindow?.let { " ; nouvel essai prévu ${whenFr(it, f.now, f.zone)}" } ?: "") + "."
-            SyncStage.PAUSED -> "Lectures automatiques en pause : rien n’est relu sans vous."
+            SyncStage.PAUSED -> "Lectures automatiques en pause : rien n’est relu sans toi."
             SyncStage.UP_TO_DATE -> when {
                 f.lastAttempt == null ->
                     "Réglages enregistrés. Aucune lecture n’a abouti depuis." +
@@ -257,9 +257,9 @@ object HealthSync {
         val detail = when (stage) {
             // Le lecteur automatique ne relit rien tant qu'un aperçu attend (connectors/HealthAutoReader : NEEDS_REVIEW) :
             // bêta 0.46, 49 éléments en attente depuis des jours, et Progrès « aucun repère cardio récent ».
-            SyncStage.AWAITING_YOU -> if (f.autoEnabled) "Rien n’entre dans votre journal avant votre vérification, et les lectures automatiques attendent aussi : rien de nouveau n’est lu d’ici là."
-                else "Rien n’entre dans votre journal avant que vous ayez vérifié l’aperçu."
-            SyncStage.PAUSED -> if (granted.isNotEmpty()) "Les autorisations restent accordées ; vous pouvez lire à la main quand vous voulez." else null
+            SyncStage.AWAITING_YOU -> if (f.autoEnabled) "Rien n’entre dans ton journal avant ta vérification, et les lectures automatiques attendent aussi : rien de nouveau n’est lu d’ici là."
+                else "Rien n’entre dans ton journal avant que tu aies vérifié l’aperçu."
+            SyncStage.PAUSED -> if (granted.isNotEmpty()) "Les autorisations restent accordées ; tu peux lire à la main quand tu veux." else null
             SyncStage.UP_TO_DATE -> buildString {
                 f.nextWindow?.let {
                     append("Prochaine lecture souhaitée ${whenFr(it, f.now, f.zone)} ; Android peut la retarder pour la batterie. ")
@@ -267,7 +267,7 @@ object HealthSync {
                 append("Cette date est celle de la lecture automatique Health Connect. Elle ne date ni Samsung Health direct, ni une confirmation d’archive.")
             }
             SyncStage.INTERRUPTED -> f.error ?: "Le journal reste cohérent ; rien n’a été perdu."
-            SyncStage.PERMISSION_LOST -> "Les données déjà importées restent dans votre journal."
+            SyncStage.PERMISSION_LOST -> "Les données déjà importées restent dans ton journal."
             // Les dates sont dans les faits (`glance`), juste dessous : la phrase dit seulement ce qui se passe.
             SyncStage.STALE -> listOfNotNull(
                 if (attemptFailed) "Les lectures automatiques sont activées, mais n’aboutissent pas."
@@ -299,7 +299,7 @@ object HealthSync {
             }, if (waiting) SyncStepState.DONE else SyncStepState.WAITING),
             // CV-SANTE-4 : « toujours demandée, jamais automatique » était faux dès qu'une synchronisation à l'ouverture
             // est autorisée ; l'exception n'est dite que si elle existe.
-            SyncStep("confirm", "Votre confirmation", if (f.openingSync.isEmpty()) CONFIRM_FR else CONFIRM_OPENING_FR,
+            SyncStep("confirm", "Ta confirmation", if (f.openingSync.isEmpty()) CONFIRM_FR else CONFIRM_OPENING_FR,
                 if (waiting) SyncStepState.CURRENT else SyncStepState.WAITING),
             SyncStep("journal", "Journal", journalFact(f, waiting, lastOk), journalState(f, waiting)),
         )
@@ -327,23 +327,23 @@ object HealthSync {
         val never = listOf(
             GUARANTEE_FR,
             "Une mesure absente n’est jamais un zéro, et une absence ne vaut pas suppression.",
-            "Une correction faite à la source arrive comme une révision datée ; vos propres choix (exclure une mesure, préférer une source) la suivent.",
+            "Une correction faite à la source arrive comme une révision datée ; tes propres choix (exclure une mesure, préférer une source) la suivent.",
             "Rien n’est envoyé à un serveur, à une IA ni à un annonceur.",
         )
         val connected = granted.isNotEmpty()
         val stops = listOf(
             StopChoice(StopKind.PAUSE, "Mettre en pause", "Pause", "Arrête les lectures automatiques ; tout le reste est gardé.", listOf(
-                Consequence("Lectures automatiques", "arrêtées, reprise quand vous voulez", false),
+                Consequence("Lectures automatiques", "arrêtées, reprise quand tu veux", false),
                 Consequence("Autorisations Health Connect", "inchangées", true),
                 Consequence("Aperçu en attente", "gardé", true),
                 Consequence("Journal déjà confirmé", "gardé", true),
                 Consequence("Health Connect et l’application source", "inchangés", true),
             ), "Mettre en pause", null, f.autoEnabled),
-            StopChoice(StopKind.DISCONNECT, "Déconnecter Health Connect", "Déconnecter", "Retire l’accès de Programme Sport ; votre journal reste.", listOf(
+            StopChoice(StopKind.DISCONNECT, "Déconnecter Health Connect", "Déconnecter", "Retire l’accès de Programme Sport ; ton journal reste.", listOf(
                 Consequence("Lectures", "impossibles jusqu’à une nouvelle autorisation", false),
                 Consequence("Autorisations Health Connect", "retirées pour Programme Sport", false),
                 Consequence("Lectures automatiques", "désactivées", false),
-                Consequence("Aperçu en attente", "abandonné : il n’était pas encore dans votre journal", false),
+                Consequence("Aperçu en attente", "abandonné : il n’était pas encore dans ton journal", false),
                 Consequence("Journal déjà confirmé", "gardé, consultable et effaçable", true),
                 Consequence("Health Connect et l’application source", "inchangés", true),
             ), "Déconnecter", null, connected),
@@ -377,21 +377,21 @@ object HealthSync {
                     alert = stage == SyncStage.STALE || (f.autoEnabled && f.lastSuccess != null && f.now - f.lastSuccess > STALE_AFTER_MS)))
                 add(GlanceFact("attempt", "Dernière tentative", when {
                     stage == SyncStage.READING -> "en cours"
-                    waiting && f.lastAttempt != null -> "${agoFr(f.lastAttempt, f.now, f.zone)} · attend votre vérification"
+                    waiting && f.lastAttempt != null -> "${agoFr(f.lastAttempt, f.now, f.zone)} · attend ta vérification"
                     f.lastAttempt == null -> "aucune"
                     !attemptFailed -> "${agoFr(f.lastAttempt, f.now, f.zone)} · réussie"
                     f.error != null -> "${agoFr(f.lastAttempt, f.now, f.zone)} · échouée"
                     stage == SyncStage.INTERRUPTED -> "${agoFr(f.lastAttempt, f.now, f.zone)} · interrompue"
                     else -> "${agoFr(f.lastAttempt, f.now, f.zone)} · non aboutie"
                 }, alert = attemptFailed && stage != SyncStage.READING && !waiting))
-                add(GlanceFact("pending", "En attente de vous", when {
+                add(GlanceFact("pending", "En attente de toi", when {
                     count > 0 -> "${items(count)} à vérifier"
                     f.manualReview -> "un aperçu à vérifier"
                     else -> "rien"
                 }))
                 add(GlanceFact("auto", "Lectures automatiques", when {
                     !f.autoEnabled -> "en pause"
-                    waiting -> "suspendues jusqu’à votre vérification"
+                    waiting -> "suspendues jusqu’à ta vérification"
                     f.nextWindow != null -> "activées · prochaine ${whenFr(f.nextWindow, f.now, f.zone)}"
                     else -> "activées"
                 }))
@@ -426,9 +426,9 @@ object HealthSync {
         val recorded = f.confirmedAt?.let { whenFr(it, f.now, f.zone) }
         return when {
             waiting && recorded != null ->
-                "Confirmation enregistrée $recorded. Rien de nouveau n’y entre avant votre confirmation."
+                "Confirmation enregistrée $recorded. Rien de nouveau n’y entre avant ta confirmation."
             waiting ->
-                "Rien de nouveau n’entre avant votre confirmation. Aucune confirmation antérieure n’est indiquée ici."
+                "Rien de nouveau n’entre avant ta confirmation. Aucune confirmation antérieure n’est indiquée ici."
             recorded != null && lastOk != null ->
                 "Confirmation enregistrée $recorded. Cette lecture n’en ajoute pas."
             recorded != null ->
@@ -470,7 +470,7 @@ object HealthSync {
      */
     fun openingSyncConsentFr(from: LocalDate): String =
         "Après cette confirmation, lire à chaque ouverture de cet écran (au plus toutes les 15 min) ces familles, du ${backfillDay(from)} " +
-            "jusqu’à aujourd’hui, et les conserver sans nouvel aperçu. Une lecture incomplète attendra votre vérification."
+            "jusqu’à aujourd’hui, et les conserver sans nouvel aperçu. Une lecture incomplète attendra ta vérification."
 
     /** Le bouton d'un canal dans « Données et sources » : il dit quand ce canal lit seul à l'ouverture. */
     fun channelEntryFr(channel: BackfillChannel, openingSync: Boolean): String = when (channel) {
@@ -483,8 +483,8 @@ object HealthSync {
      * ouvert : « Cette vue ne relance aucun import » serait faux. [lastRead] : fin de la dernière lecture ; null si inconnue.
      */
     fun myDataFr(openingSync: Boolean, lastRead: Long?, now: Long, zone: ZoneId): String =
-        if (!openingSync) "Lecture locale de vos données conservées. Cette vue ne relance aucun import."
-        else "Vos données conservées. À l’ouverture, la synchronisation que vous avez autorisée lit les derniers jours" +
+        if (!openingSync) "Lecture locale de tes données conservées. Cette vue ne relance aucun import."
+        else "Tes données conservées. À l’ouverture, la synchronisation que tu as autorisée lit les derniers jours" +
             (lastRead?.let { " (dernière lecture : ${whenFr(it, now, zone)})" } ?: "") + "."
 
     // ---------------------------------------------------------------- Rattrapage, les mots (CV-SANTE-1, CV-SANTE-7)
@@ -521,13 +521,13 @@ object HealthSync {
             else -> null to null
         }
         val pending = request?.takeIf { f.pendingPartial }?.let {
-            "${spanFr(it).replaceFirstChar { c -> c.uppercase() }} : lu en partie, en attente de votre vérification ci-dessus. " +
+            "${spanFr(it).replaceFirstChar { c -> c.uppercase() }} : lu en partie, en attente de ta vérification ci-dessus. " +
                 "Confirmer conserve ce qui a été lu ; la période sera relue en entier ensuite. Annuler la relit à la prochaine ouverture."
         }
         val note = when {
             pending != null -> pending
             stopped -> "Le rattrapage s’est arrêté au ${backfillDay(edge!!)} : ${sourceFr(f.channel)} n’a pas renvoyé la période " +
-                "${spanFr(request!!, knownYear = edge.year)} (${if (f.failures == 2) "deux" else f.failures} essais). Vos données récentes continuent d’être lues."
+                "${spanFr(request!!, knownYear = edge.year)} (${if (f.failures == 2) "deux" else f.failures} essais). Tes données récentes continuent d’être lues."
             f.newSelectionFr != null -> "Nouvelle sélection (${f.newSelectionFr}) : rien n’est encore relu pour elle."
             f.lastResult != null -> resultFr(f.lastResult, sourceFr(f.channel), plan)
             else -> null

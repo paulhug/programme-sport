@@ -143,7 +143,7 @@ fun SyncHubScreen(
         }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
             FitText("Données et sources", MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() })
-            Text("Votre historique, relié à ses origines.", style = MaterialTheme.typography.bodyMedium,
+            Text("Ton historique, relié à ses origines.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
@@ -166,7 +166,7 @@ fun SyncHubScreen(
                 ListRow("", "Bibliothèque Santé", "Une mesure, sa source et son original ; corriger ou masquer une valeur", icon = SportIcons.Library,
                     modifier = Modifier.testTag("sources-library"), onClick = it)
             }
-            QuietNote("Votre journal sportif : ${plural(state.activities.size, "activité", "activités")} · " +
+            QuietNote("Ton journal sportif : ${plural(state.activities.size, "activité", "activités")} · " +
                 "${plural(state.observations.size, "relevé", "relevés")} · ${plural(state.tests.size, "test", "tests")}. " +
                 "Il complète l’archive Santé ; le calendrier montre séparément ce que chaque canal a reçu.",
                 Modifier.padding(horizontal = 12.dp).testTag("sources-journal"))
@@ -197,13 +197,13 @@ internal fun SourcesOverview2027(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
         SourcesState(hub, onAction)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionHeader("Vos sources")
+            SectionHeader("Tes sources")
             hub.sources.forEach { row ->
                 when (row.key) {
                     SourceKey.SAMSUNG_DIRECT -> SourceCard(row, onOpenSamsung)
                     SourceKey.HEALTH_CONNECT -> SourceCard(row, onOpenHealthConnect)
                     SourceKey.FILES -> SourceCard(row, null) {
-                        ListRow("", "Importer une activité", "Un fichier TCX de votre montre ou de Strava", icon = SportIcons.Archive, onClick = onOpenFileImport)
+                        ListRow("", "Importer une activité", "Un fichier TCX de ta montre ou de Strava", icon = SportIcons.Archive, onClick = onOpenFileImport)
                         ListRow("", "Importer une trace GPX", "Un parcours à suivre, pas une activité réalisée · ouvre la carte", icon = SportIcons.Routes, onClick = onOpenRoutes)
                     }
                 }
@@ -366,7 +366,7 @@ private fun ColumnScope.Diagnostics(
                     // une source qui échoue une fois sur deux doit rester lisible.
                     if (run != null) vm.recordSyncRun(SyncRuns.record(healthRun, run))
                     else vm.message.value =
-                        "Une lecture est déjà en cours. Réessayez dans un instant ; " +
+                        "Une lecture est déjà en cours. Réessaye dans un instant ; " +
                             "le dernier compte rendu est conservé."
                 } finally {
                     onSyncing(false)
@@ -377,7 +377,7 @@ private fun ColumnScope.Diagnostics(
             Secondary("Relire les ${healthRun.itemsSeen} changement(s)", onOpenHealthConnect)
         else Secondary("Ouvrir Health Connect", onOpenHealthConnect)
         Empty(
-            "Vérifier lit ce que la source expose ; rien n'entre au journal avant votre relecture."
+            "Vérifier lit ce que la source expose ; rien n'entre au journal avant ta relecture."
         )
         // « Un historique de synchro compréhensible », demandé par la recette. Une source
         // ne gardait que sa dernière tentative : une intégration qui échoue une fois sur
@@ -398,7 +398,7 @@ private fun ColumnScope.Diagnostics(
         }
     }
 
-    Panel("Ce que contient votre journal") {
+    Panel("Ce que contient ton journal") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             Metric("${state.activities.size}", label = "Activités")
             Metric("${state.observations.size}", label = "Relevés")
@@ -492,12 +492,12 @@ private suspend fun checkHealthConnect(vm: AppModel): SyncRun? {
         outcomeName = outcome.name,
         detail = when (outcome) {
             SyncRunOutcome.REFUSED ->
-                "aucune catégorie autorisée ; ouvrez Health Connect pour en accorder une"
+                "aucune catégorie autorisée ; ouvre Health Connect pour en accorder une"
             SyncRunOutcome.UNAVAILABLE -> "Health Connect n'est pas disponible sur cet appareil"
             SyncRunOutcome.FAILED ->
                 failure?.let { "la source n'a pas répondu ($it) ; le journal local n'est pas affecté" }
-                    ?: "la source n'a pas répondu ; le journal local n'est pas affecté. Réessayez ; " +
-                        "vos données restent disponibles hors connexion."
+                    ?: "la source n'a pas répondu ; le journal local n'est pas affecté. Réessaye ; " +
+                        "tes données restent disponibles hors connexion."
             else -> ""
         },
         itemsSeen = review?.let { it.records.size + it.deletions.size } ?: 0,

@@ -39,7 +39,7 @@ class SamsungDiagnosticJourneyTest {
                 SamsungHealthEntry(dataOverride=db.data,transportOverride=SyntheticSamsungTransport()) {}
             }
         } }
-        waitFor("Vos données sont organisées")
+        waitFor("Tes données sont organisées")
     }
     @Test fun zeroPageFailureShowsExactTaskAndStageWithNoFalseConfirmation() {
         val t=SyntheticSamsungTransport();t.records={ throw HealthDataException(ErrorCode.ERR_INVALID_INPUT,"SYNTHETIC PRIVATE PAYLOAD") }

@@ -31,12 +31,12 @@ fun healthSystemSettings(context: android.content.Context): android.content.Inte
 
 val healthPrivacy =
     listOf(
-        "Vous choisissez les catégories accessibles. La première lecture couvre 7, 14 ou 28 jours. Les lectures suivantes recherchent les changements ; pas et sommeil sont recalculés sur la période choisie. Les mises à jour des éléments déjà connus peuvent concerner des dates plus anciennes.",
-        "Les données sélectionnées restent dans le journal privé de Programme Sport sur cet appareil. Elles servent à consulter votre historique et à tenir compte des activités réalisées. Les mesures contextuelles ne déterminent pas seules un entraînement.",
-        "Aucune donnée Health Connect n’est envoyée à un serveur, à une IA ou à un annonceur. L’application ne demande ni écriture dans Health Connect ni route GPS. L’archive multi-sources propose séparément l’historique étendu, uniquement si vous le choisissez. Les lectures automatiques sont facultatives ; l’ancien import propose aussi un accès en arrière-plan distinct.",
-        "Les exports JSON et CSV demandés par vous peuvent contenir les données importées. Vous choisissez leur destination. Une suppression locale est exclue des calculs mais reste dans l’audit jusqu’à l’effacement complet du journal.",
-        "Vous pouvez retirer les autorisations dans Health Connect ou utiliser Déconnecter. Cela arrête l’accès ; les données déjà importées restent consultables et effaçables dans Programme Sport. La saisie manuelle reste disponible.",
-        "Les changements en attente sont conservés chiffrés sur cet appareil pour reprendre après fermeture. Les suppressions signalées par Health Connect demandent votre vérification. Une séance associée ou corrigée manuellement est conservée. Si le suivi expire, la période choisie est relue sans déduire une suppression de la seule absence d’une mesure.",
+        "Tu choisis les catégories accessibles. La première lecture couvre 7, 14 ou 28 jours. Les lectures suivantes recherchent les changements ; pas et sommeil sont recalculés sur la période choisie. Les mises à jour des éléments déjà connus peuvent concerner des dates plus anciennes.",
+        "Les données sélectionnées restent dans le journal privé de Programme Sport sur cet appareil. Elles servent à consulter ton historique et à tenir compte des activités réalisées. Les mesures contextuelles ne déterminent pas seules un entraînement.",
+        "Aucune donnée Health Connect n’est envoyée à un serveur, à une IA ou à un annonceur. L’application ne demande ni écriture dans Health Connect ni route GPS. L’archive multi-sources propose séparément l’historique étendu, uniquement si tu le choisis. Les lectures automatiques sont facultatives ; l’ancien import propose aussi un accès en arrière-plan distinct.",
+        "Les exports JSON et CSV demandés par toi peuvent contenir les données importées. Tu choisis leur destination. Une suppression locale est exclue des calculs mais reste dans l’audit jusqu’à l’effacement complet du journal.",
+        "Tu peux retirer les autorisations dans Health Connect ou utiliser Déconnecter. Cela arrête l’accès ; les données déjà importées restent consultables et effaçables dans Programme Sport. La saisie manuelle reste disponible.",
+        "Les changements en attente sont conservés chiffrés sur cet appareil pour reprendre après fermeture. Les suppressions signalées par Health Connect demandent ta vérification. Une séance associée ou corrigée manuellement est conservée. Si le suivi expire, la période choisie est relue sans déduire une suppression de la seule absence d’une mesure.",
     )
 
 class HealthPrivacyActivity : ComponentActivity() {
@@ -47,11 +47,11 @@ class HealthPrivacyActivity : ComponentActivity() {
                 Surface {
                     Page("Données Health Connect", "Confidentialité et autorisations") {
                         SignatureSurface(SignatureTone.CALM) {
-                            Overline("VOS DONNÉES, VOTRE ACCORD")
-                            Text("Vous gardez la main", style = MaterialTheme.typography.headlineSmall)
+                            Overline("TES DONNÉES, TON ACCORD")
+                            Text("Tu gardes la main", style = MaterialTheme.typography.headlineSmall)
                             Text("L’accès se choisit par catégorie. La lecture, la vérification et l’enregistrement restent des étapes distinctes.")
                         }
-                        val titles = listOf("Ce que vous autorisez", "Sur cet appareil", "Le réseau", "Vos exports", "Retirer l’accès", "Changements et reprises")
+                        val titles = listOf("Ce que tu autorises", "Sur cet appareil", "Le réseau", "Tes exports", "Retirer l’accès", "Changements et reprises")
                         healthPrivacy.forEachIndexed { index, text -> SectionHeader(titles[index]); Text(text) }
                         Button(onClick = { finish() }, modifier = Modifier.fillMaxWidth()) { Text("Fermer") }
                     }
@@ -123,7 +123,7 @@ fun HealthConnectScreen(
                 launcher.launch(HealthPermissions.forCategories(categories))
             } catch (_: Exception) {
                 openingError =
-                    "Impossible d’ouvrir les autorisations. Vérifiez la disponibilité de Health Connect dans les réglages Android."
+                    "Impossible d’ouvrir les autorisations. Vérifie la disponibilité de Health Connect dans les réglages Android."
             }
         },
         refresh = { scope.launchGuarded(report, "l'actualisation") { importer.refresh() } },
@@ -173,7 +173,7 @@ fun HealthConnectScreen(
                 context.startActivity(intent)
             } catch (_: Exception) {
                 openingError =
-                    "Ouverture impossible. Recherchez Health Connect dans les réglages Android."
+                    "Ouverture impossible. Recherche Health Connect dans les réglages Android."
             }
         },
         extraError = openingError,
@@ -215,12 +215,12 @@ fun HealthConnectContent(
     FormDialog("Health Connect", dismiss) {
         SignatureSurface(SignatureTone.CALM) {
             Overline("IMPORT MANUEL FACULTATIF")
-            Text(if (state.review == null) "Choisir, lire, vérifier" else "Votre aperçu est prêt", style = MaterialTheme.typography.headlineSmall)
+            Text(if (state.review == null) "Choisir, lire, vérifier" else "Ton aperçu est prêt", style = MaterialTheme.typography.headlineSmall)
             Text("Import manuel facultatif · aperçu avant enregistrement", style = MaterialTheme.typography.bodyMedium)
             Text(
                 when (state.access?.availability) {
                     HealthAvailability.AVAILABLE -> "Service disponible · ${granted.size} catégories autorisées"
-                    HealthAvailability.UPDATE_REQUIRED -> "Le module Health Connect du système doit être mis à jour. Vérifiez les mises à jour Android."
+                    HealthAvailability.UPDATE_REQUIRED -> "Le module Health Connect du système doit être mis à jour. Vérifie les mises à jour Android."
                     HealthAvailability.UNAVAILABLE -> "Health Connect indisponible sur cet appareil. La saisie manuelle reste disponible."
                     null -> "Vérification du service…"
                 }, style = MaterialTheme.typography.labelLarge,
@@ -292,7 +292,7 @@ fun HealthConnectContent(
             HorizontalDivider()
             SectionHeader("Aperçu de l’import")
             Empty(
-                "Samsung Health est proposé en priorité pour les copies reconnues d’une même séance ou mesure cardiaque. Le poids garde ses sources de balance. Les rapprochements incertains et vos corrections restent à vérifier."
+                "Samsung Health est proposé en priorité pour les copies reconnues d’une même séance ou mesure cardiaque. Le poids garde ses sources de balance. Les rapprochements incertains et tes corrections restent à vérifier."
             )
             Empty(
                 "Pour les pas et le sommeil, Samsung est retenu sur ses plages enregistrées ; les autres sources complètent les plages restantes via Health Connect. Les données ne sont jamais additionnées sur une même plage."
@@ -325,7 +325,7 @@ fun HealthConnectContent(
                 }
             if (conflicts > 0)
                 Empty(
-                    "$conflicts éléments ressemblent à une autre entrée : ils restent décochés tant que vous ne les choisissez pas."
+                    "$conflicts éléments ressemblent à une autre entrée : ils restent décochés tant que tu ne les choisis pas."
                 )
             val actionable =
                 review.items.filter {
@@ -503,7 +503,7 @@ fun HealthConnectContent(
                                     )
                                 }
                                 Empty(
-                                    "Une ressemblance n’est pas une certitude. Comparez les horaires et les sources, notamment si Samsung Health et une autre application transmettent la même donnée."
+                                    "Une ressemblance n’est pas une certitude. Compare les horaires et les sources, notamment si Samsung Health et une autre application transmettent la même donnée."
                                 )
                             }
                             Row {
@@ -581,7 +581,7 @@ fun HealthConnectContent(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Empty(
-                    "Seules les copies importées restées intactes peuvent être retirées ici. Les cases non cochées conservent la valeur locale. Le signalement et votre choix sont inscrits dans l’audit."
+                    "Seules les copies importées restées intactes peuvent être retirées ici. Les cases non cochées conservent la valeur locale. Le signalement et ton choix sont inscrits dans l’audit."
                 )
                 deletions.take(visibleCount).forEach { item ->
                     Panel {

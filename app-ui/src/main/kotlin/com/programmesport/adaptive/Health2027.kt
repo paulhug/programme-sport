@@ -954,28 +954,28 @@ private fun SanteLinesObject(env: SanteEnv, o: HomeObject.Lines) {
 @Composable
 private fun SanteSearch(env: SanteEnv, query: String) {
     val key = "search|$query|${env.bounds}|${env.refresh}"
-    val state: SanteLoad<HealthSearchRead> = if (!env.boundsKnown) SanteLoad.Pending("Ouverture de votre historique…")
+    val state: SanteLoad<HealthSearchRead> = if (!env.boundsKnown) SanteLoad.Pending("Ouverture de ton historique…")
     else rememberSanteRead(env.reads, key, { it.episodes }) {
         HealthReading2027.search(env.data, query, env.bounds, env.zone).takeUnless { it.limited }
     }
     var shown by rememberSaveable(query) { mutableIntStateOf(20) }
     var shownMetrics by rememberSaveable(query) { mutableIntStateOf(40) }
     when (state) {
-        is SanteLoad.Pending -> SanteLoading("Recherche dans tout votre historique…")
+        is SanteLoad.Pending -> SanteLoading("Recherche dans tout ton historique…")
         SanteLoad.TooDense -> EmptyState(SportIcons.Search, "Recherche trop large",
-            "Trop de mesures correspondent pour une réponse complète ; aucun résultat partiel n'est montré. Précisez une date : « vélo mars 2024 », « poids 2025 ».")
+            "Trop de mesures correspondent pour une réponse complète ; aucun résultat partiel n'est montré. Précise une date : « vélo mars 2024 », « poids 2025 ».")
         SanteLoad.Unavailable -> SanteFailure(env)
         is SanteLoad.Done -> {
             val r = state.value
             val series = r.series
             r.excludedScalarHeaders?.takeIf {it>0}?.let {count ->
-                SanteNote("$count mesure${if(count>1) "s" else ""} de synthèse correspondante${if(count>1) "s" else ""} exclue${if(count>1) "s" else ""} par vous ; les sources restent conservées.")
+                SanteNote("$count mesure${if(count>1) "s" else ""} de synthèse correspondante${if(count>1) "s" else ""} exclue${if(count>1) "s" else ""} par toi ; les sources restent conservées.")
             }
             val fine = remember(r) { r.descriptors.filter { it.fine }.filter { d -> series.none { it.key == SeriesKey(d.metric, d.unit, d.sourceKey) } } }
             if (series.isEmpty() && fine.isEmpty() && r.episodes.isEmpty()) {
                 EmptyState(SportIcons.Search, "Aucun résultat",
-                    if((r.excludedScalarHeaders ?: 0)>0) "Les mesures correspondantes ont été exclues par vous ; les sources restent conservées."
-                    else "Rien ne correspond à « $query » dans les données reçues. Essayez une mesure, un sport, une source, un appareil ou une date.")
+                    if((r.excludedScalarHeaders ?: 0)>0) "Les mesures correspondantes ont été exclues par toi ; les sources restent conservées."
+                    else "Rien ne correspond à « $query » dans les données reçues. Essaye une mesure, un sport, une source, un appareil ou une date.")
                 return
             }
             if (series.isNotEmpty() || fine.isNotEmpty()) SanteSectionTitle("Mesures")
@@ -1097,7 +1097,7 @@ private fun SanteFamilyDense(env: SanteEnv, family: HealthFamily, from: LocalDat
         is SanteLoad.Pending -> SanteLoading(doors.progressFr ?: "Recherche des séries de cette famille…")
         is SanteLoad.Unavailable -> SanteFailure(env)
         is SanteLoad.TooDense -> EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse sûre",
-            "Aucune synthèse partielle n'est affichée. Le résumé de la période est refusé en bloc. Vos mesures restent intactes.",
+            "Aucune synthèse partielle n'est affichée. Le résumé de la période est refusé en bloc. Tes mesures restent intactes.",
             shortenLabel, shorten)
         is SanteLoad.Done -> {
             val list = doors.value
@@ -1114,7 +1114,7 @@ private fun SanteFamilyDense(env: SanteEnv, family: HealthFamily, from: LocalDat
                             "${door.sourceFr} · échantillons fins. L'historique les résume ; aucun total n'est calculé ici."
                         } else {
                             val excluded = door.excluded?.takeIf { it > 0 }?.let { n ->
-                                " · $n exclue${if (n > 1) "s" else ""} par vous"
+                                " · $n exclue${if (n > 1) "s" else ""} par toi"
                             }.orEmpty()
                             val whenFr = door.latestAt?.let { " · dernière le ${SANTE_DAY.format(it.atZone(env.zone))}" }.orEmpty()
                             "${door.scalarCount} mesure${if (door.scalarCount > 1) "s" else ""} reçue${if (door.scalarCount > 1) "s" else ""}$whenFr · ${door.sourceFr}$excluded"
@@ -1186,7 +1186,7 @@ private fun SanteSleepSection(env: SanteEnv, s: SleepScene, inputs: List<SleepNi
         SanteSectionTitle("Durées")
         HealthNightTrendChart(t, picked, { pickedText = it.wakeDay.toString() })
         t.slots.firstOrNull { it.wakeDay == picked }?.let { slot -> SanteNightReadout(env, slot.readoutFr, slot.nightId, slot.wakeDay, "health-sleep-trend-readout") }
-            ?: SanteNote("Touchez ou glissez sur une nuit pour lire ses durées exactes.")
+            ?: SanteNote("Touche ou glisse sur une nuit pour lire ses durées exactes.")
         SanteNote(t.captionFr)
         t.unusual?.let { Text("◇ ${it.textFr}", style = MaterialTheme.typography.bodyMedium) }
     }
@@ -1290,7 +1290,7 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
     val first = env.bounds?.first
     val fine = spec.nature == MetricNature.SAMPLES || key in env.reads.fineKeys()
     val readKey = "metric|${HealthReading2027.keyText(key)}|$period|$through|${if (period == HealthPeriod.ALL) first else ""}|${env.refresh}"
-    val state: SanteLoad<HealthReading2027.MetricRead> = if (period == HealthPeriod.ALL && !env.boundsKnown) SanteLoad.Pending("Recherche du début de votre historique…")
+    val state: SanteLoad<HealthReading2027.MetricRead> = if (period == HealthPeriod.ALL && !env.boundsKnown) SanteLoad.Pending("Recherche du début de ton historique…")
     else rememberSanteRead(env.reads, readKey, { (it as? HealthReading2027.MetricRead.Values)?.episodes.orEmpty() }) {
         var read = HealthReading2027.metric(env.data, key, fine, period, through, first, env.zone)
         // Une mesure fine inconnue de cette visite (reprise, recherche) : les jours sont relus par agrégats plutôt qu'affichés vides.
@@ -1371,7 +1371,7 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
                     (v?.window?.stats?.let { " · ${it.count} mesure${if (it.count > 1) "s" else ""}" } ?: ""))
             } else v?.detail?.let { SanteNote("${it.periodFr} · ${it.observationsFr}") }
             excluded?.takeIf { it > 0 }?.let { count ->
-                SanteNote("$count mesure${if(count>1) "s" else ""} exclue${if(count>1) "s" else ""} par vous" +
+                SanteNote("$count mesure${if(count>1) "s" else ""} exclue${if(count>1) "s" else ""} par toi" +
                     if(exclusions?.scope == HealthObservationScope.SCALAR_HEADERS) " (mesures de synthèse de cette fenêtre)" else " (cette fenêtre)")
             }
         }
@@ -1414,9 +1414,9 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
         }
         when {
             dayLimited && sliceWindow == null -> EmptyState(SportIcons.Progress, "Journée trop dense pour une lecture entière",
-                "Rien de partiel n'est affiché. Lisez-la par tranche de 6 h, 1 h ou 15 min : chaque mesure reste exacte.")
+                "Rien de partiel n'est affiché. Lis-la par tranche de 6 h, 1 h ou 15 min : chaque mesure reste exacte.")
             dayLimited && slice is SanteLoad.Pending -> SanteLoading("Lecture des mesures exactes de cette tranche…")
-            dayLimited && slice is SanteLoad.TooDense -> EmptyState(SportIcons.Progress, "Tranche encore trop dense", "Choisissez 15 min ; vos mesures restent intactes.")
+            dayLimited && slice is SanteLoad.TooDense -> EmptyState(SportIcons.Progress, "Tranche encore trop dense", "Choisis 15 min ; tes mesures restent intactes.")
             dayLimited && slice is SanteLoad.Unavailable -> SanteFailure(env)
             !dayLimited && state is SanteLoad.Pending -> SanteLoading(state.progressFr ?: if (fine && period != HealthPeriod.DAY) "Calcul local des jours observés…" else "Lecture des mesures…")
             !dayLimited && state is SanteLoad.Unavailable -> SanteFailure(env)
@@ -1426,7 +1426,7 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
                     "Trop de mesures pour les tracer une à une : l'historique les résume par mois ou par années, source par source, sans rien inventer.",
                     "Voir l'historique") { history(key) }
             } ?: EmptyState(SportIcons.Progress, "Fenêtre trop dense pour une vue sûre",
-                "Rien de partiel n'est affiché. Choisissez une période plus courte ; vos mesures restent intactes.", "Voir un jour") {
+                "Rien de partiel n'est affiché. Choisis une période plus courte ; tes mesures restent intactes.", "Voir un jour") {
                 env.swap(place.copy(period = HealthPeriod.DAY, inspectedId = null))
             }
             view == null -> SanteLoading("Mise en forme…")
@@ -1489,14 +1489,14 @@ private fun SanteMetricContent(env: SanteEnv, place: HealthNav.Place.Metric, v: 
                 SanteNature(ValueNature.OBSERVED)
                 SanteBigValue(last.valueFr, null)
                 Text("Dernière mesure de la période · ${last.atFr}", Modifier.testTag("health-readout-summary"), style = MaterialTheme.typography.bodyMedium)
-                SanteNote("Touchez ou glissez sur le graphe pour lire une autre mesure ; TalkBack : actions « suivante » et « précédente ».")
+                SanteNote("Touche ou glisse sur le graphe pour lire une autre mesure ; TalkBack : actions « suivante » et « précédente ».")
             }
             days?.stats != null -> {
                 val st = days.stats!!
                 SanteNature(ValueNature.CALCULATED)
                 SanteBigValue(st.meanFr, null)
                 Text("Moyenne des ${st.daysWithValue} jour${if (st.daysWithValue > 1) "s" else ""} avec valeur", Modifier.testTag("health-readout-summary"), style = MaterialTheme.typography.bodyMedium)
-                SanteNote("Touchez un jour du graphe pour lire sa valeur reçue.")
+                SanteNote("Touche un jour du graphe pour lire sa valeur reçue.")
             }
             // Des jours reçus sans moyenne possible (sommes non vérifiées, journée en cours) : le dernier jour reçu, tel quel.
             days?.slots?.lastOrNull { it is DaySlot.Present } != null -> {
@@ -1504,7 +1504,7 @@ private fun SanteMetricContent(env: SanteEnv, place: HealthNav.Place.Metric, v: 
                 SanteNature(HealthMeasureNature.of(last.kind, last.partial))
                 SanteBigValue(last.valueFr, null)
                 Text("Dernier jour reçu · ${last.dayFr} · ${last.kind.captionFr}", Modifier.testTag("health-readout-summary"), style = MaterialTheme.typography.bodyMedium)
-                SanteNote("Aucune moyenne : ces valeurs ne sont pas des totaux vérifiés. Touchez un jour du graphe pour lire sa valeur reçue.")
+                SanteNote("Aucune moyenne : ces valeurs ne sont pas des totaux vérifiés. Touche un jour du graphe pour lire sa valeur reçue.")
             }
             else -> {
                 SanteNature(ValueNature.UNCOVERED)
@@ -1537,7 +1537,7 @@ private fun SanteMetricContent(env: SanteEnv, place: HealthNav.Place.Metric, v: 
         SanteNote("Moyenne ${st.meanFr} sur ${st.count} mesure${if (st.count > 1) "s" else ""} (calcul descriptif, non pondéré).")
         points.gapSummaryFr?.let { SanteNote(it) }
         points.usual?.let { SanteNote(it.textFr) }
-        if (points.sampledOut > 0) SanteNote("${points.sampledOut} mesures ne sont pas dessinées une à une à cette échelle : chaque tranche montre sa plus basse et sa plus haute réelles. Zoomez ou choisissez un jour pour les voir toutes.")
+        if (points.sampledOut > 0) SanteNote("${points.sampledOut} mesures ne sont pas dessinées une à une à cette échelle : chaque tranche montre sa plus basse et sa plus haute réelles. Zoome ou choisis un jour pour les voir toutes.")
     }
     days?.let { d ->
         SanteNote(d.captionFr)
@@ -1562,7 +1562,7 @@ private fun SanteMetricContent(env: SanteEnv, place: HealthNav.Place.Metric, v: 
                     else env.go(HealthNav.Place.Session(c.id, c.start.atZone(env.zone).toLocalDate()))
                 }
             } }
-            SanteNote("Un fond coloré situe ce que vos sources ont enregistré ; il ne désigne aucune cause.")
+            SanteNote("Un fond coloré situe ce que tes sources ont enregistré ; il ne désigne aucune cause.")
         }
         h.distribution?.let { dist ->
             SanteSectionTitle("Répartition des mesures de la journée")
@@ -1629,7 +1629,7 @@ private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
             state is SanteLoad.Pending -> SanteLoading("Lecture de la nuit…")
             state is SanteLoad.Unavailable || state is SanteLoad.TooDense -> SanteFailure(env)
             ready != null && input == null && place.id == HealthNav.ANY_NIGHT -> EmptyState(SportIcons.Body, "Aucune nuit reçue",
-                "Aucune nuit terminée le ${SANTE_DAY.format(place.wakeDay)} n'a été reçue de vos sources. Ce n'est pas une nuit sans sommeil : rien n'a été transmis.")
+                "Aucune nuit terminée le ${SANTE_DAY.format(place.wakeDay)} n'a été reçue de tes sources. Ce n'est pas une nuit sans sommeil : rien n'a été transmis.")
             scene == null -> SanteLoading("Mise en forme…")
             night == null -> EmptyState(SportIcons.Body, "Nuit introuvable",
                 "Elle n'apparaît plus dans les données lues : elle a pu être corrigée, rapprochée d'une autre ou retirée. Les originaux restent dans Toutes mes données.",
@@ -1650,7 +1650,7 @@ private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
                         band?.let { b ->
                             Text(b.labelFr, style = MaterialTheme.typography.bodyMedium)
                             TextButton({ env.go(HealthNav.Place.Source(b.revision)) }, Modifier.testTag("health-point-evidence")) { Text("Mesure originale de cette phase") }
-                        } ?: SanteNote("Touchez une phase pour lire ses horaires exacts.")
+                        } ?: SanteNote("Touche une phase pour lire ses horaires exacts.")
                     }
                     if (night.partialPhases) SanteNote("Chronologie partielle : les phases reçues ne couvrent pas toute la fenêtre. Rien n'est inventé dans les trous.")
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1692,7 +1692,7 @@ private fun SanteEpisodeHeart(env: SanteEnv, id: String, start: Instant, end: In
     SanteSectionTitle(titleFr)
     when {
         state is SanteLoad.Pending -> SanteLoading("Lecture des mesures de l'épisode…")
-        state is SanteLoad.TooDense -> SanteNote("Mesures trop denses pour une lecture entière : ouvrez la fréquence cardiaque par tranche.")
+        state is SanteLoad.TooDense -> SanteNote("Mesures trop denses pour une lecture entière : ouvre la fréquence cardiaque par tranche.")
         state is SanteLoad.Unavailable -> SanteNote("Mesures cardiaques indisponibles pour l'instant ; rien n'a été modifié.")
         scene == null -> Unit
         scene.points.isEmpty() -> SanteNote(scene.emptyFr ?: "Aucune fréquence cardiaque reçue pendant cet épisode.")

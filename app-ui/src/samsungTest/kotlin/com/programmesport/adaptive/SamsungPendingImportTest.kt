@@ -57,7 +57,7 @@ class SamsungPendingImportTest {
             if(hc)HealthConnectDataEntry(dataOverride=d,transportOverride=EmptyHc()) {}
             else SamsungHealthEntry(dataOverride=d,transportOverride=SyntheticSamsungTransport(),importerOverride=::factory) {}
         } }
-        waitFor(if(hc)"Samsung et Health Connect partagent" else "Vos données sont organisées");idle()
+        waitFor(if(hc)"Samsung et Health Connect partagent" else "Tes données sont organisées");idle()
     }
     private fun beginSamsung()=d.begin(choice.json(),choice.tasks()) // old run48 payload, no explicit source
     private fun page(run:HealthImportRun,done:Boolean):HealthImportRun {

@@ -456,7 +456,7 @@ class Health2027JourneyTest {
         try {
             compose.setContent { MaterialTheme { Health2027({},{},{_,context -> selected=context},data,clock=noon) } }
             waitTag("health-home-fine-heart");tap("health-home-fine-heart");waitTag("health-metric-chart")
-            waitText("1 mesure exclue par vous")
+            waitText("1 mesure exclue par toi")
             tap("health-find-min");waitText("révisé par la source")
             readout().assertTextContains("62 bpm",substring=true)
             tap("health-point-evidence");waitText("Fermer")
@@ -606,7 +606,7 @@ class Health2027JourneyTest {
             show(data)
             waitHome()
             assertTrue(textOf("health-home-headline").startsWith("Aucune donnée de santé reçue depuis le "))
-            compose.onNodeWithText("vos mesures apparaîtront ici", substring = true).assertExists()
+            compose.onNodeWithText("tes mesures apparaîtront ici", substring = true).assertExists()
             compose.onAllNodesWithText("Tout voir").assertCountEquals(0)
             compose.onAllNodesWithText("Explorer").assertCountEquals(0)
             compose.onAllNodesWithTag("health-home-trend-note").assertCountEquals(0)

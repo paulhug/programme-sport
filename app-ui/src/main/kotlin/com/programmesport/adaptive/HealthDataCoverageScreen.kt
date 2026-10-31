@@ -70,11 +70,11 @@ private data class CoverageLocalState(
         catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; failed = true }
     }
     SignatureSurface(SignatureTone.CALM, Modifier.testTag("health-coverage-entry").clickable(role = Role.Button, onClick = onOpen)) {
-        Overline("VOS SOURCES, VOTRE HISTORIQUE")
+        Overline("TES SOURCES, TON HISTORIQUE")
         Text("État de mes données", style = MaterialTheme.typography.headlineSmall)
         Text("Un calendrier pour voir ce qui est présent et ce qui reste à vérifier.", style = MaterialTheme.typography.bodyMedium)
         Text(when {
-            failed -> "Bilan local à relire · vos archives restent accessibles"
+            failed -> "Bilan local à relire · tes archives restent accessibles"
             lastRead != null -> "Fin des pages confirmées · $lastRead"
             else -> "Couverture, catégories et dernières lectures →"
         }, style = MaterialTheme.typography.labelLarge)
@@ -173,7 +173,7 @@ private data class CoverageLocalState(
                 Text("Lecture du calendrier local…", style = MaterialTheme.typography.bodyMedium)
             }
             error -> {
-                EmptyState(SportIcons.Sync, "Le bilan ne peut pas être lu", "Aucune absence de données n’est déduite de cette erreur. Vos archives sont conservées.")
+                EmptyState(SportIcons.Sync, "Le bilan ne peut pas être lu", "Aucune absence de données n’est déduite de cette erreur. Tes archives sont conservées.")
                 TextButton({ retry++ }) { Text("Réessayer") }
             }
             else -> result?.let { local ->
@@ -193,7 +193,7 @@ private data class CoverageLocalState(
                     SectionHeader("Applications productrices")
                     Text("Le canal Health Connect et l’application ayant produit chaque enregistrement sont deux informations distinctes.",style=MaterialTheme.typography.bodySmall)
                     if(!sourceChannel.producerCoverageComplete) {
-                        HealthSourceState("Classement par application incomplet", if(local.windows.limited) "Ce mois dépasse le plafond du bilan. Les comptes et la provenance ne peuvent pas être établis dans cette vue ; ouvrez toutes les données."
+                        HealthSourceState("Classement par application incomplet", if(local.windows.limited) "Ce mois dépasse le plafond du bilan. Les comptes et la provenance ne peuvent pas être établis dans cette vue ; ouvre toutes les données."
                             else "${coverageRecords(sourceChannel.producerRecordsUnclassified)} ne ${if(sourceChannel.producerRecordsUnclassified==1) "peut" else "peuvent"} pas être ${if(sourceChannel.producerRecordsUnclassified==1) "classé" else "classés"} dans cette vue. ${if(sourceChannel.producerRecordsUnreadable>0) "La source locale de ${coverageRecords(sourceChannel.producerRecordsUnreadable)} ne peut pas être relue. Les enregistrements lisibles restent pris en compte. " else ""}Le calendrier du canal reste consultable ; aucune provenance manquante n’est attribuée à Samsung.",
                             retry=if(local.windows.limited)archive else ({retry++; Unit}),retryLabel=if(local.windows.limited)"Explorer l’archive" else if(sourceChannel.producerRecordsUnreadable>0)"Réessayer la lecture locale" else "Reprendre le classement",modifier=Modifier.testTag("coverage-producer-incomplete"))
                     } else {
@@ -234,7 +234,7 @@ private data class CoverageLocalState(
                     Text(readState.label, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("coverage-read-state"))
                     if (local.windows.limited) {
                         Text("Mois trop dense pour ce bilan", style = MaterialTheme.typography.titleLarge)
-                        Text("Le plafond de lecture est atteint. Les totaux et les jours absents ne peuvent pas être établis ici ; ouvrez toutes les données.", style = MaterialTheme.typography.bodyMedium)
+                        Text("Le plafond de lecture est atteint. Les totaux et les jours absents ne peuvent pas être établis ici ; ouvre toutes les données.", style = MaterialTheme.typography.bodyMedium)
                     } else {
                         Text("${channel.days.size} / ${local.windows.through.dayOfMonth}", style = MaterialTheme.typography.displayMedium, modifier = Modifier.testTag("coverage-days-present"))
                         Text("jours avec au moins un enregistrement source", style = MaterialTheme.typography.bodyMedium)
@@ -256,7 +256,7 @@ private data class CoverageLocalState(
                     else if (pendingProblem) Text("Un import en attente demande un examen dans Sources et diagnostic.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 }
                 if (otherPending.isNotEmpty()) {
-                    Text("${otherPending.size} ${if (latest != null) if (otherPending.size == 1) "autre " else "autres " else ""}${if (otherPending.size == 1) "import en attente conservé" else "imports en attente conservés"}. ${if (otherPending.any { it.problem != null }) "Un import en attente ne peut pas être vérifié ; examinez-le dans Sources et diagnostic." else "Ils restent consultables dans Sources et diagnostic."}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-other-pending"))
+                    Text("${otherPending.size} ${if (latest != null) if (otherPending.size == 1) "autre " else "autres " else ""}${if (otherPending.size == 1) "import en attente conservé" else "imports en attente conservés"}. ${if (otherPending.any { it.problem != null }) "Un import en attente ne peut pas être vérifié ; examine-le dans Sources et diagnostic." else "Ils restent consultables dans Sources et diagnostic."}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-other-pending"))
                 }
                 val archiveFrom = channel.archiveFrom
                 val archiveUntil = channel.archiveUntil
@@ -265,7 +265,7 @@ private data class CoverageLocalState(
                     Text("Ces bornes ne prouvent pas une présence continue entre les deux dates.", style = MaterialTheme.typography.bodySmall)
                 }
 
-                SectionHeader("Le calendrier de vos données")
+                SectionHeader("Le calendrier de tes données")
                 if (local.windows.limited) Text("Calendrier non vérifiable pour ce mois : aucun jour n’est présenté comme manquant.", style = MaterialTheme.typography.bodyMedium)
                 else {
                     val categories = listOf("Tout") + channel.categories.keys.sorted()
@@ -301,7 +301,7 @@ private data class CoverageLocalState(
                 TextButton({ information = !information }) { Text(if (information) "Masquer les explications" else "Comment lire ce bilan ?") }
                 if (information) {
                     Text("La dernière lecture est datée par le compte rendu d’import, le calendrier par les dates des enregistrements confirmés. Les données en attente, annulées, supprimées par la source ou remplacées par une révision ne gonflent pas ces comptes.", style = MaterialTheme.typography.bodyMedium)
-                    Text("« Fenêtre demandée parcourue » signifie que les tâches enregistrées sont terminées. Cela ne démontre ni la totalité des données Samsung sur votre compte, ni le port permanent de la montre. Les jours vides demandent une comparaison avec votre historique réel.", style = MaterialTheme.typography.bodyMedium)
+                    Text("« Fenêtre demandée parcourue » signifie que les tâches enregistrées sont terminées. Cela ne démontre ni la totalité des données Samsung sur ton compte, ni le port permanent de la montre. Les jours vides demandent une comparaison avec ton historique réel.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
