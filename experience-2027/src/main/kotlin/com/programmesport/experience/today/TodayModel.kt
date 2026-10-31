@@ -108,6 +108,11 @@ data class TodayInputs(
     /** Objectifs actifs (le cap) ; [activeGoalsFr] reste lu quand cette liste est vide. */
     val goals: List<TodayGoal> = emptyList(),
     val live: LiveNote? = null,
+    /**
+     * La carte « Faite » : la séance du jour close et sa phrase d'explication (D-14). null quand
+     * aucune séance du jour n'est close — rien n'est alors affirmé.
+     */
+    val doneSession: DoneSessionCard? = null,
 )
 
 // ---------------------------------------------------------------------------------------------
@@ -163,6 +168,12 @@ sealed interface DayPage {
         val hero: Hero,
         /** Ce qui est déjà enregistré aujourd'hui. */
         val doneToday: List<ActivityLine>,
+        /**
+         * La carte « Faite » : la séance du jour close, et la phrase qui dit ce qu'elle change.
+         * D-14 — la même phrase que celle du bilan, pour la même séance et le même état des données
+         * (source unique : `NextAfterSessionBinding`).
+         */
+        val doneSession: DoneSessionCard? = null,
     ) : DayPage { override val key = "today" }
 
     /** Les séances suivantes de la trajectoire, sans date inventée. */
@@ -178,7 +189,24 @@ sealed interface DayPage {
 
 data class ActivityLine(val id: String, val sportFr: String, val detailFr: String, val needsReview: Boolean)
 
-data class SessionTeaser(val planId: String, val nameFr: String, val durationFr: String, val intensityFr: String, val rank: Int)
+/**
+ * La carte « Faite » du jour : la séance close, et la phrase déterministe qui dit ce que cette
+ * séance change (ou ce qu'elle ne change pas). D-14 — cette phrase est celle du bilan, sans
+ * deuxième rédaction : [com.programmesport.experience.training.NextAfterSessionBinding].
+ */
+data class DoneSessionCard(
+    /** La séance close : elle reste son identité, son titre et son journal. */
+    val sessionId: String,
+    val titleFr: String,
+    /** La phrase d'explication, mot pour mot celle du bilan. */
+    val changeFr: String,
+    /** Sa nature : changé, inchangé, inconnu, en calcul, ou rien de prévu. */
+    val change: com.programmesport.experience.training.NextChange,
+)
+
+data class SessionTeaser(val planId: String, val nameFr: String, val durationFr: String, val intensityFr: String, val rank: Int,
+    /** La justification du Coach, mot pour mot : une proposition garde son identité ET sa raison. */
+    val whyFr: List<String> = emptyList())
 
 sealed interface Hero {
     /** La prochaine séance proposée : l'objet principal de l'écran. */

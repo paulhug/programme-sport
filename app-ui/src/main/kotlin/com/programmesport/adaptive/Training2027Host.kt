@@ -211,20 +211,10 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching {
                 val now = System.currentTimeMillis()
-                val world = host.world
-                val upcoming = world?.future
-                    ?.filter { (it.nature == com.programmesport.experience.timeline.Nature.PLANNED || it.nature == com.programmesport.experience.timeline.Nature.PROPOSED) && it.at >= now }
-                    ?.minByOrNull { it.at }
-                    ?.let { e -> Upcoming(e.titleFr, e.at, when (val ref = e.ref) {
-                        is com.programmesport.experience.timeline.TimelineRef.ProposalRef -> ref.planId
-                        is com.programmesport.experience.timeline.TimelineRef.ActivityRef -> ref.id.takeIf { it in host.plans }
-                        else -> null
-                    }) }
-                val dates = state.activities.associate { it.id to it.at }
-                val first = state.activities.none { it.id != s.id && ActivityFacts.isObserved(it) && it.at < s.started }
                 val debrief = if (s.finished == null) null else runCatching { SelfKnowledgeBinding.debrief(state, vm.pack, now, zone, s.id) }.getOrNull()
-                NextAfterSession.of(s.id, first, world == null, upcoming, upcoming?.planId?.let(host.plans::get),
-                    { id -> exercises[id]?.fr ?: id }, zone, now, { dates[it] }, debrief)
+                // D-14 — source unique : la carte « Faite » de Jour appelle ce même raccord, donc la
+                // phrase est identique pour la même séance et le même état des données.
+                NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief)
             }.getOrNull()
         }
     }
