@@ -39,21 +39,21 @@ object TraceDeletion {
         JournalLink2027.NOT_IN_JOURNAL -> TraceDeletion2027(
             buttonFr = "Supprimer la sortie", noteFr = null,
             titleFr = "Supprimer cette sortie ?",
-            bodyFr = "Elle n'est pas dans votre journal sportif : distance, durée et trace GPS seront effacées de ce téléphone. " +
+            bodyFr = "Elle n'est pas dans ton journal sportif : distance, durée et trace GPS seront effacées de ce téléphone. " +
                 "Seul un fichier de sauvegarde de cette trace permettrait de la restaurer.",
             confirmFr = "Supprimer la sortie", cancelFr = CANCEL_FR,
             addFirstFr = "Ajouter d'abord au journal sportif",
         )
         JournalLink2027.IN_JOURNAL -> TraceDeletion2027(
-            buttonFr = "Supprimer la trace GPS", noteFr = "L'activité reste dans votre journal.",
+            buttonFr = "Supprimer la trace GPS", noteFr = "L'activité reste dans ton journal.",
             titleFr = "Supprimer la trace GPS ?",
-            bodyFr = "Seuls les points GPS sont effacés de ce téléphone. Votre activité reste au journal ; sa fiche dira « $TRACE_ABSENT_FR ».",
+            bodyFr = "Seuls les points GPS sont effacés de ce téléphone. Ton activité reste au journal ; sa fiche dira « $TRACE_ABSENT_FR ».",
             confirmFr = "Supprimer la trace", cancelFr = CANCEL_FR, addFirstFr = null,
         )
         JournalLink2027.REMOVED -> TraceDeletion2027(
             buttonFr = "Supprimer la trace GPS", noteFr = null,
             titleFr = "Supprimer la trace GPS ?",
-            bodyFr = "Cette sortie n'est plus dans votre journal : supprimer la trace efface tout ce qu'il en reste sur ce téléphone.",
+            bodyFr = "Cette sortie n'est plus dans ton journal : supprimer la trace efface tout ce qu'il en reste sur ce téléphone.",
             confirmFr = "Supprimer la trace", cancelFr = CANCEL_FR, addFirstFr = null,
         )
     }

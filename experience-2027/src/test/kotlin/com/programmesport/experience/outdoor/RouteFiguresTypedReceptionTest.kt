@@ -34,7 +34,7 @@ class RouteFiguresTypedReceptionTest {
         val (walk,_)=walk();val q=RouteRequest(walk.origin,mode=RunMode.ROAD,travel=TravelMode.BIKE,speedKmh=15.0)
         val r=RouteDuration.apply(walk.copy(travel=TravelMode.BIKE,mode=RunMode.ROAD),q)
         val (route,prep)=scene(r,q)
-        assertEquals("d'après votre allure, sans la montée",route.facts.single { it.labelFr=="Durée" }.noteFr)
+        assertEquals("d'après ton allure, sans la montée",route.facts.single { it.labelFr=="Durée" }.noteFr)
         assertTrue(prep.detailFr.contains("impossible de dire à quelle heure vous finirez"))
         assertFalse(prep.detailFr.contains("partez avant"))
         assertEquals(PrepState.ATTENTION,prep.state)

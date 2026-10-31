@@ -84,7 +84,7 @@ fun AdaptiveRoadmapScreen(
 
         // Chapters & Milestones
         SectionHeader("Progression par chapitres & jalons")
-        Text("Les jalons relient vos repères à la prochaine étape.", style = MaterialTheme.typography.bodyMedium,
+        Text("Les jalons relient tes repères à la prochaine étape.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         roadmap.chapters.forEachIndexed { index, chapter ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -98,7 +98,7 @@ fun AdaptiveRoadmapScreen(
         // Upcoming 4-5 Probable Sessions
         if (roadmap.upcomingProbableSessions.isNotEmpty()) {
             Panel("Prochaines séances probables") {
-                Empty("Aperçu prévisionnel ajusté en continu par le moteur selon votre récupération réelle.")
+                Empty("Aperçu prévisionnel ajusté en continu par le moteur selon ta récupération réelle.")
                 roadmap.upcomingProbableSessions.forEach { session ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),

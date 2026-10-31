@@ -115,7 +115,7 @@ object ActivitySheet {
 
     const val TRACE_PRESENT_FR = "Consulter la trace GPS"
     const val TRACE_ABSENT_FR = "Trace GPS absente de cet appareil"
-    const val TRACE_ABSENT_NOTE_FR = "Supprimée, ou pas encore restaurée depuis son fichier de sauvegarde. L'activité reste dans votre journal."
+    const val TRACE_ABSENT_NOTE_FR = "Supprimée, ou pas encore restaurée depuis son fichier de sauvegarde. L'activité reste dans ton journal."
     const val TRACE_RESTORE_FR = "Restaurer une trace"
     const val TRACE_UNREADABLE_FR = "Trace illisible sur cet appareil : rien n'a été modifié."
     /** Libellé de Work pendant la lecture, inchangé. */
@@ -142,7 +142,7 @@ object ActivitySheet {
         SourceKind2027.WATCH -> "Montre"
         SourceKind2027.MANUAL -> "Saisie manuelle"
         SourceKind2027.ASSISTANT -> "Déclaré via l'Assistant"
-        SourceKind2027.USER_CHOICE -> "Votre choix"
+        SourceKind2027.USER_CHOICE -> "Ton choix"
         SourceKind2027.UNKNOWN -> "Source non précisée"
     }
 

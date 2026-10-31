@@ -74,13 +74,13 @@ object JournalStatus {
 
     const val GAPS_FR = "Trace incomplète · hors comparaison"
     const val GPS_FR = "Mesure GPS insuffisante · hors comparaison"
-    const val GPS_SENTENCE_FR = "Positions trop imprécises pour mesurer la distance : la sortie reste dans votre journal, sans servir de repère."
+    const val GPS_SENTENCE_FR = "Positions trop imprécises pour mesurer la distance : la sortie reste dans ton journal, sans servir de repère."
     const val OTHER_FR = "Hors comparaison"
     /** Phrase décidée en CW-OUTDOOR-005 §2, gardée pour le cas sans cause conservée. */
     const val OTHER_SENTENCE_FR = "Consultable dans le journal ; ne sert ni de repère de progression ni de référence pour le Coach."
 
     /** Sous « Reprise après interruption », au Coach, quand de telles sorties existent sur 28 jours. */
-    const val COACH_INCOMPLETE_FR = "Sorties Outdoor incomplètes : visibles dans votre journal, non comptées par le Coach."
+    const val COACH_INCOMPLETE_FR = "Sorties Outdoor incomplètes : visibles dans ton journal, non comptées par le Coach."
 
     /** La seule fonction de statut. Un conflit l'emporte : il demande un geste ; sinon, la première cause dans l'ordre de l'énumération. */
     fun of(input: JournalStatusInput2027): JournalStatus2027 {

@@ -54,7 +54,7 @@ fun OverviewProgressScreen(
         Page(goal.name, "Progression observée · chaque source garde sa propre série") {
             Secondary("Revenir aux objectifs et mesures") { opened = null }
             SignatureSurface(SignatureTone.CALM) {
-                Overline("Votre objectif · ${goalLabel(goal.status)}")
+                Overline("Ton objectif · ${goalLabel(goal.status)}")
                 Text(goal.name, style=MaterialTheme.typography.headlineLarge)
                 Text(goal.target?.let { "Cible : ${number(it)} ${goal.unit}" } ?: "Sans cible chiffrée", style=MaterialTheme.typography.titleMedium)
                 goal.deadline?.let { Empty("Échéance choisie : ${GoalDates.display(it)}") }
@@ -76,7 +76,7 @@ fun OverviewProgressScreen(
         }
         return
     }
-    Page("Votre progression", "Les mesures observées restent distinctes des estimations.") {
+    Page("Ta progression", "Les mesures observées restent distinctes des estimations.") {
         SignatureSurface(SignatureTone.CALM) {
             Overline("Objectifs et mesures")
             Text("Des repères pour avancer.",style=MaterialTheme.typography.displaySmall)
@@ -105,7 +105,7 @@ fun OverviewProgressScreen(
         }
         WideButton("Ajouter un objectif",onClick=newGoal)
         ListRow("","Équilibre des qualités","Contributions des activités · résultats par mouvement · indices du modèle",icon=SportIcons.Progress,onClick=openQualities)
-        Empty("Les indices du modèle expliquent la sélection des séances ; ils ne mesurent pas votre état de santé.")
+        Empty("Les indices du modèle expliquent la sélection des séances ; ils ne mesurent pas ton état de santé.")
     }
 }
 
@@ -154,15 +154,15 @@ fun HistoryScreen(
     var deleting by remember { mutableStateOf<Activity?>(null) }
     var inspectedActivity by rememberSaveable { mutableStateOf<String?>(null) }
     var correctingBenchmark by rememberSaveable { mutableStateOf<String?>(null) }
-    Page("Journal", "Votre histoire sportive, activité par activité.") {
+    Page("Journal", "Ton histoire sportive, activité par activité.") {
         Secondary("Revenir à la progression", back)
         SignatureSurface(SignatureTone.CALM) {
             Overline("LE JOURNAL SPORTIF")
             Text("${state.activities.size}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
             Text("activités enregistrées", style = MaterialTheme.typography.titleMedium)
-            Text("Recherchez une séance, retrouvez ses résultats, corrigez vos repères.", style = MaterialTheme.typography.bodyMedium)
+            Text("Recherche une séance, retrouve ses résultats, corrige tes repères.", style = MaterialTheme.typography.bodyMedium)
         }
-        if (state.activities.isEmpty()) EmptyState(SportIcons.Archive, "Aucune activité enregistrée", "Vos séances réalisées ou prévues apparaîtront ici.")
+        if (state.activities.isEmpty()) EmptyState(SportIcons.Archive, "Aucune activité enregistrée", "Tes séances réalisées ou prévues apparaîtront ici.")
         OutlinedTextField(query, { query = it; count = 30 }, label = { Text("Sport, exercice, date, source ou note…") }, modifier = Modifier.fillMaxWidth().testTag("activity-history-search"))
         Choose("Sport", sport, linkedMapOf("all" to "Tous les sports") + state.activities.map { it.sport }.distinct().associateWith { sportName(it) }) { sport = it; count = 30 }
         Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge)
@@ -318,7 +318,7 @@ fun EquipmentScreen(vm: AppModel, state: Snapshot, edit: (Equipment) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var onlyConfirmed by rememberSaveable { mutableStateOf(false) }
     val equipment = state.input(vm.pack).equipment
-    Page("Matériel disponible", "Votre terrain de jeu, vos réglages, vos charges.") {
+    Page("Matériel disponible", "Ton terrain de jeu, tes réglages, tes charges.") {
         SignatureSurface(SignatureTone.CALM) {
             Overline("VOTRE ÉQUIPEMENT")
             Text("${equipment.count { it.confirmed }}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)

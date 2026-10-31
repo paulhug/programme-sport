@@ -98,7 +98,7 @@ object OutdoorStart {
     const val TITLE_FR = "Commencer la sortie"
     const val KINDS_FR = "Type de sortie"
     const val CONSENT_TITLE_FR = "Enregistrer cette sortie ?"
-    const val CONSENT_FR = "Vos positions sont gardées dans la trace de cette sortie, chiffrée sur ce téléphone. " +
+    const val CONSENT_FR = "Tes positions sont gardées dans la trace de cette sortie, chiffrée sur ce téléphone. " +
         "L'enregistrement continue écran éteint, avec une notification. Android peut l'arrêter : ce qui manque n'est " +
         "jamais inventé. Pause et fin à tout moment."
     const val CANCEL_FR = "Annuler"
@@ -242,7 +242,7 @@ object OutingRecording {
     const val RECORDING_FR = "Enregistrement"
     const val NOT_MEASURED_YET_FR = "distance pas encore mesurée"
     const val PAUSED_FR = "En pause · rien n'est mesuré"
-    const val PAUSED_DETAIL_FR = "La position n'est plus lue. À la reprise, la trace repart d'où vous serez, sans ligne droite."
+    const val PAUSED_DETAIL_FR = "La position n'est plus lue. À la reprise, la trace repart d'où tu seras, sans ligne droite."
     const val INTERRUPTED_FR = "Enregistrement interrompu"
     const val INTERRUPTED_DETAIL_FR = "Le téléphone a arrêté l'enregistrement. Ce qui a été mesuré est gardé ; la période sans mesure restera un trou."
     const val NO_MEASURE_FR = "aucune mesure gardée"
@@ -336,7 +336,7 @@ object OutingRecording {
 
     /** Terminer : « Continuer » garde la sortie ouverte. */
     fun finishConfirm(): OutingConfirm2027 = OutingConfirm2027("Terminer la sortie ?",
-        "Ce qui a été mesuré est gardé. Une sortie terminée ne peut plus être reprise. Ensuite, vous pourrez l'ajouter à votre journal sportif.",
+        "Ce qui a été mesuré est gardé. Une sortie terminée ne peut plus être reprise. Ensuite, tu pourras l'ajouter à ton journal sportif.",
         FINISH_FR, "Continuer")
 
     /** La barre de reprise et l'avis de la carte ; null : aucune sortie à reprendre (rien, ou terminée). */

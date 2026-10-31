@@ -102,7 +102,7 @@ object OutdoorScenes {
         val r = i.route
         val statuses = statuses(i)
         val legs = i.legs.map { leg(it) }
-        if (r == null) return OutdoorRouteScene("Choisissez votre horizon.", "Une boucle près de vous, une traversée ou un trek par étapes.",
+        if (r == null) return OutdoorRouteScene("Choisis ton horizon.", "Une boucle près de toi, une traversée ou un trek par étapes.",
             emptyList(), statuses, legs, null, live(i), null, CAUTION)
         val reading = i.planReading
         val presented=RouteFigures.fromEngine(reading,i.geographicReading)

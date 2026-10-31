@@ -108,7 +108,7 @@ object OutdoorPreparation {
                 val away = RouteMath.distance(r.origin, end)
                 if (away > 200) add(PrepItem("return", PrepState.TODO, "Retour", "L’arrivée est à ${OutdoorScenes.km(away)} du départ à vol d’oiseau : prévoyez comment revenir."))
             }
-            add(PrepItem("share", PrepState.TODO, "Prévenir un proche", "Laissez-lui le tracé et votre heure de retour prévue.", PrepAction.EXPORT_GPX, "Exporter le GPX"))
+            add(PrepItem("share", PrepState.TODO, "Prévenir un proche", "Laisse-lui le tracé et ton heure de retour prévue.", PrepAction.EXPORT_GPX, "Exporter le GPX"))
         }
         val toLook = items.count { it.state == PrepState.ATTENTION || it.state == PrepState.TODO }
         val attention = items.count { it.state == PrepState.ATTENTION }
@@ -144,7 +144,7 @@ object OutdoorPreparation {
         val figure = RouteFigures.durationFr(d.kind, d.seconds, d.cause, d.basisFr)
         val seconds = d.seconds
         if (figure.kind == FigureKind2027.NOT_CALCULABLE || seconds == null) return when (d.cause) {
-            FigureCause2027.PACE_MISSING -> item(PrepState.TODO, "Durée non estimée : renseignez votre allure.$todayFr", PrepAction.SET_PACE, "Renseigner l’allure")
+            FigureCause2027.PACE_MISSING -> item(PrepState.TODO, "Durée non estimée : renseigne ton allure.$todayFr", PrepAction.SET_PACE, "Renseigner l’allure")
             FigureCause2027.CLIMB_TOO_STEEP -> item(PrepState.TODO, "Durée non estimée : la montée compte trop pour une allure de plat.$todayFr",
                 PrepAction.ESTIMATE_AS_WALK, "Estimer en marche")
             FigureCause2027.RELIEF_UNKNOWN, FigureCause2027.DISCONTINUOUS -> item(PrepState.UNKNOWN, "Durée non estimée : relief inconnu sur ce tracé.$todayFr")
@@ -158,7 +158,7 @@ object OutdoorPreparation {
                 now.isAfter(sunset.toInstant()) -> "Le soleil est couché (${HOUR.format(sunset)}) : sortie de nuit — lampe et vêtements visibles."
                 else -> "Coucher du soleil à ${HOUR.format(sunset)}."
             }
-            return item(PrepState.ATTENTION, "Durée approximative (${figure.valueFr}$why) : impossible de dire à quelle heure vous finirez. $light")
+            return item(PrepState.ATTENTION, "Durée approximative (${figure.valueFr}$why) : impossible de dire à quelle heure tu finiras. $light")
         }
         // Mesurée ou justifiée : l'heure limite se calcule sur la valeur exacte, la durée se dit arrondie (« ≈ 3 h 10 »).
         val duration = (if (figure.kind == FigureKind2027.MEASURED) "Durée " else "Durée estimée ") + figure.valueFr

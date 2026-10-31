@@ -153,7 +153,7 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                     Text("Pages de référence externes, en anglais. Leur ouverture utilise le navigateur ; aucun extrait vidéo n’est intégré.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            Text("Fiche ${e.version} · illustrations originales Programme Sport. Adaptez l’amplitude à votre contrôle et à votre confort.",
+            Text("Fiche ${e.version} · illustrations originales Programme Sport. Adapte l’amplitude à ton contrôle et à ton confort.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -544,7 +544,7 @@ fun SketchCard(sketch: ExerciseSketch?, exerciseId: String? = null, nameFr: Stri
             if (side) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.weight(1f)) }
             else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.fillMaxWidth()) }
         }
-        if (!motion && pictured) Text("Animations réduites : choisissez chaque position à votre rythme.", style = MaterialTheme.typography.bodySmall)
+        if (!motion && pictured) Text("Animations réduites : choisis chaque position à ton rythme.", style = MaterialTheme.typography.bodySmall)
     }
     SignatureSurface(SignatureTone.CALM) {
         Text(if (pictured) "L’atelier du mouvement" else "Les étapes du mouvement", style = MaterialTheme.typography.titleLarge)

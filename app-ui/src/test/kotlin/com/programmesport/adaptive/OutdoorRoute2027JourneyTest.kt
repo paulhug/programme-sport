@@ -218,7 +218,7 @@ class OutdoorRoute2027JourneyTest {
 
     @Test fun withoutACalculatedRouteNothingIsDrawn() {
         show(OutdoorInputs(null))
-        compose.onNodeWithText("Choisissez votre horizon.").assertExists()
+        compose.onNodeWithText("Choisis ton horizon.").assertExists()
         compose.onNodeWithText("0 km").assertDoesNotExist()
         compose.onNodeWithTag("outdoor-profile").assertDoesNotExist()
     }

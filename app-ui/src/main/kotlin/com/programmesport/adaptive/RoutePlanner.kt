@@ -878,7 +878,7 @@ internal fun RoutePlannerScreen(
             Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else if(shape=="GENERATED_LOOP") "1 · Choisir le départ" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
-                        "Choisissez votre départ ; aucune adresse n’est présumée."
+                        "Choisis ton départ ; aucune adresse n’est présumée."
                     else startLabel
                 )
                 if (searchingVenue || searchingStop!=null) Secondary("Revenir au point de départ") {
@@ -895,7 +895,7 @@ internal fun RoutePlannerScreen(
                     "Ex. : Lac Sainte-Anne, Ceillac",
                 )
                 Empty(
-                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si vous la lancez, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
+                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si tu la lances, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
                 )
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
@@ -1076,10 +1076,10 @@ internal fun RoutePlannerScreen(
                     if (doseMode == "time" && !special && shape=="GENERATED_LOOP")
                         "Nécessaire pour convertir la durée en distance."
                     else if (travel == "WALK") "Facultative : sans allure saisie, base indicative de 4 km/h lorsque le dénivelé est disponible."
-                    else "Facultative : repère de durée à partir de votre allure ou vitesse."
+                    else "Facultative : repère de durée à partir de ton allure ou vitesse."
                 )
                 Empty(
-                    if (travel == "RUN") "L’allure préremplie vient de votre allure facile enregistrée ; vous pouvez la modifier. Elle ne constitue pas une estimation de trek."
+                    if (travel == "RUN") "L’allure préremplie vient de ton allure facile enregistrée ; tu peux la modifier. Elle ne constitue pas une estimation de trek."
                     else if (travel == "WALK") "La montée est prise en compte de façon indicative ; descente, difficulté, météo, charge et pauses restent à évaluer."
                     else "Le repère de durée ne modélise pas le relief, les pauses ou la circulation."
                 )
@@ -1117,7 +1117,7 @@ internal fun RoutePlannerScreen(
                             "Repérez une piste ou une portion régulière permettant les répétitions prévues, sans interruption fréquente. Vérifiez l’accès et l’état du sol sur place."
                         )
                     Text(if (venueLabel.isBlank()) "Aucun terrain choisi" else venueLabel)
-                    Empty("Pas besoin de connaître un parc : choisissez d’abord votre adresse ou votre commune comme départ, puis recherchez les équipements alentour.")
+                    Empty("Pas besoin de connaître un parc : choisis d’abord ton adresse ou ta commune comme départ, puis recherche les équipements alentour.")
                     WideButton("Trouver des terrains autour du départ", !state.loading && origin != null) {
                         searchingVenue = true
                         pickOnMap = false
@@ -1125,7 +1125,7 @@ internal fun RoutePlannerScreen(
                         placeLookup = true
                         controller.nearbyVenues(origin!!)
                     }
-                    Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à votre demande.")
+                    Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à ta demande.")
                     if (searchingVenue && (placeLookup || state.places.isNotEmpty())) {
                         PlannerPlaceResults(
                             query, placePhase, state.places, pendingIndex,
@@ -1523,7 +1523,7 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
         )
         if (state.routes.isNotEmpty())
             Text(
-                "Vous pouvez déjà consulter les parcours ci-dessous ou arrêter la recherche pour les conserver."
+                "Tu peux déjà consulter les parcours ci-dessous ou arrêter la recherche pour les conserver."
             )
         Secondary("Arrêter la recherche", onCancel)
     }
@@ -1564,7 +1564,7 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
     if(open) {
         Text("Trace enregistrée / GPX : consultable localement, segments conservés.")
         Text("Fond cartographique de la zone téléchargée : carte vectorielle IGN, courbes et POI dans la couverture affichée, détails conservés au zoom. Les tuiles déjà consultées hors de cette zone restent un simple cache sans garantie.")
-        Text("Position GPS et guidage : Ma position fonctionne localement lorsque vous l’activez et que la localisation Android est disponible. Position approximative, ancienne ou peu précise : progression fiable indisponible. Écran fermé ou en pause : acquisition arrêtée. Aucune navigation vocale ni recalcul automatique.")
+        Text("Position GPS et guidage : Ma position fonctionne localement lorsque tu l’actives et que la localisation Android est disponible. Position approximative, ancienne ou peu précise : progression fiable indisponible. Écran fermé ou en pause : acquisition arrêtée. Aucune navigation vocale ni recalcul automatique.")
         Text("Calcul ou recalcul : services distants, réseau requis. Un parcours enregistré reste consultable sans recalcul.")
         Text("Altitude : profil déjà conservé consultable ; ajout d’altitudes manquantes via service distant.")
     }
