@@ -99,7 +99,7 @@ object RunTrainingZones {
         // Un Luc Léger complet (mesure de palier) prime sur un Cooper (estimation).
         val ref = legerRef ?: cooperRef
         return ref to if (ref == null)
-            "Aucun test de course valide dans les $WINDOW_DAYS derniers jours : aucune zone ni allure spécifique ne peut être prescrite ; passez un Luc Léger complet. La conversion Cooper en zones n’est pas qualifiée et ne prescrit aucune allure."
+            "Aucun test de course valide dans les $WINDOW_DAYS derniers jours : aucune zone ni allure spécifique ne peut être prescrite ; passe un Luc Léger complet. La conversion Cooper en zones n’est pas qualifiée et ne prescrit aucune allure."
         else null
     }
 

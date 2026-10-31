@@ -90,7 +90,9 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                 }
             } else onNodeWithText(label).performScrollTo().performClick()
             if (id == "programs") awaitOrDump("le hub Programmes") {
-                onAllNodesWithTag("programs-back").fetchSemanticsNodes().isNotEmpty() ||
+                // Programmes est un sous-onglet de l'espace Entraîner : pas de bouton « Retour »,
+                // la barre d'onglets de l'espace est le repère de présence.
+                onAllNodesWithTag("space-tab-programs").fetchSemanticsNodes().isNotEmpty() ||
                     onAllNodesWithTag("programs-reading").fetchSemanticsNodes().isNotEmpty() ||
                     onAllNodesWithTag("programs-unavailable").fetchSemanticsNodes().isNotEmpty()
             }

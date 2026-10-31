@@ -74,31 +74,31 @@ object PedagogyContracts {
         ), listOf(
             fault("HIPS_OFF_BENCH", "err-hips"), fault("ELBOWS_FLARED", null), fault("BAR_TOO_HIGH", "err-bar-high"),
             fault("BAR_TOO_LOW", "err-bar-low"), fault("FEET_UNSTABLE", "err-feet"), fault("HEAD_LIFTED", "err-head"),
-        ), listOf("Sécurités réglées un ou deux crans sous la poitrine en position, testées avec la barre à vide.", "Avec sécurités : redescendez la barre sous contrôle jusqu'à la poitrine, relâchez la cambrure pour qu'elle se pose sur les sécurités, puis glissez vers la tête pour sortir."), geometric = false),
+        ), listOf("Sécurités réglées un ou deux crans sous la poitrine en position, testées avec la barre à vide.", "Avec sécurités : redescends la barre sous contrôle jusqu'à la poitrine, relâche la cambrure pour qu'elle se pose sur les sécurités, puis glis vers la tête pour sortir."), geometric = false),
         prior("pullup", "Traction à la barre, prise pronation.", PedagogyLoad.BODYWEIGHT, listOf(
             phase("ph-setup", "Installation"), phase("ph-hang", "Suspension"), phase("ph-pull", "Tirage"),
             phase("ph-top", "Menton au-dessus"), phase("ph-lower", "Descente"), phase("ph-rack", "Fin de série"),
         ), listOf(
             fault("KIPPING", "err-kipping"), fault("HALF_REP_PULL", "err-half"), fault("HEAD_FORWARD_CHIN", "err-chin"), fault("GRIP_TOO_WIDE", null),
-        ), listOf("Barre fixée pour supporter le poids du corps en mouvement, sans jeu.", "Si vous ne pouvez plus monter : redescendez lentement jusqu'aux bras tendus, puis reprenez appui sur la marche."), geometric = false),
+        ), listOf("Barre fixée pour supporter le poids du corps en mouvement, sans jeu.", "Si tu ne peux plus monter : redescends lentement jusqu'aux bras tendus, puis reprends appui sur la marche."), geometric = false),
         prior("back_squat", "Squat arrière à la barre.", PedagogyLoad.KILOGRAMS_BAR, listOf(
             phase("ph-setup", "Installation"), phase("ph-start", "Debout"), phase("ph-down", "Descente"),
             phase("ph-bottom", "Bas"), phase("ph-up", "Montée"), phase("ph-lock", "Debout"), phase("ph-rack", "Fin de série"),
         ), listOf(
             fault("HEELS_UP", "err-heels"), fault("TORSO_COLLAPSE", "err-collapse"), fault("KNEES_IN", null),
-        ), listOf("Sécurités réglées quelques centimètres sous la barre au bas du squat, testées à vide.", "Avec sécurités : descendez sous contrôle jusqu'à poser la barre sur les sécurités, puis sortez de dessous."), geometric = false),
+        ), listOf("Sécurités réglées quelques centimètres sous la barre au bas du squat, testées à vide.", "Avec sécurités : descends sous contrôle jusqu'à poser la barre sur les sécurités, puis sors de dessous."), geometric = false),
         prior("pushup", "Pompes au sol, poids du corps.", PedagogyLoad.BODYWEIGHT, listOf(
             phase("ph-setup", "Installation"), phase("ph-top", "Planche"), phase("ph-down", "Descente"),
             phase("ph-bottom", "Bas"), phase("ph-up", "Poussée"), phase("ph-lock", "Bras tendus"), phase("ph-end", "Fin de série"),
         ), listOf(
             fault("SAGGING_HIPS", "err-sag"), fault("PIKED_HIPS", "err-pike"), fault("HEAD_DROPPED", "err-head"), fault("ELBOWS_FLARED", null),
-        ), listOf("Sol non glissant ; tapis pour les genoux en version sur les genoux.", "Si vous ne pouvez plus remonter : posez la poitrine au sol, puis les genoux, et relevez-vous."), geometric = false),
+        ), listOf("Sol non glissant ; tapis pour les genoux en version sur les genoux.", "Si tu ne peux plus remonter : pose la poitrine au sol, puis les genoux, et relève-toi."), geometric = false),
         prior("deadlift", "Soulevé de terre à la barre.", PedagogyLoad.KILOGRAMS_BAR, listOf(
             phase("ph-setup", "Installation"), phase("ph-start", "Départ au sol"), phase("ph-pull", "Montée"),
             phase("ph-lockout", "Verrouillage"), phase("ph-lower", "Retour au sol"), phase("ph-rack", "Fin de série"),
         ), listOf(
             fault("HIPS_SHOOT_UP", "err-hips-up"), fault("BAR_AWAY_FROM_LEGS", "err-bar-away"), fault("LOCKOUT_HYPEREXTENSION", "err-lockout"),
-        ), listOf("Barre à environ 22 cm du sol : disques de 45 cm ou cales.", "Si la barre ne décolle pas dos plat : reposez-la, la série est terminée."), geometric = false),
+        ), listOf("Barre à environ 22 cm du sol : disques de 45 cm ou cales.", "Si la barre ne décolle pas dos plat : repose-la, la série est terminée."), geometric = false),
         prior("bar_row", "Rowing barre buste penché.", PedagogyLoad.KILOGRAMS_BAR, listOf(
             phase("ph-setup", "Installation"), phase("ph-start", "Bras allongés"), phase("ph-up", "Tirage"),
             phase("ph-top", "Haut"), phase("ph-down", "Descente"), phase("ph-lock", "Bras tendus"), phase("ph-end", "Fin"),

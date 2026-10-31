@@ -38,7 +38,7 @@ object SpecificWarmup {
                     "Préparation spécifique de l’exercice ajouté ; exclue des références et du volume de travail.",
             )
         require(sameOrLighter(load, main.load)) {
-            "Choisissez le même matériel et une charge d’échauffement au plus égale à celle du travail."
+            "Choisis le même matériel et une charge d’échauffement au plus égale à celle du travail."
         }
         val errors = Validator(pack).stepErrors(result, inventory)
         require(errors.isEmpty()) { errors.joinToString(" · ") }

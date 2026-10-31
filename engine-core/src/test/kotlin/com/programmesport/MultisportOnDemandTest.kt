@@ -72,7 +72,7 @@ class MultisportOnDemandTest {
         assertTrue(p.blockers.isEmpty())
         // 60 × 1,25 = 75 → plafonné par le budget (90 - 12 = 78) → 75.
         assertEquals(75 * 60, mains(p).single().seconds!!)
-        assertTrue(p.notices.any { it.contains("borné par votre dernier walk démontré (60 min × 1.25)") })
+        assertTrue(p.notices.any { it.contains("borné par ton dernier walk démontré (60 min × 1.25)") })
     }
 
     // — Ruck : charge démontrée reprise, charge inconnue dite, jamais 0 kg —
@@ -86,8 +86,8 @@ class MultisportOnDemandTest {
         // une donnée d'activité carriedKg — EnduranceProgress exige la même charge
         // déclarée pour la comparabilité ruck ; le step reste au poids du corps).
         assertEquals(LoadKind.BODYWEIGHT, main.load.kind)
-        assertTrue(main.instruction.contains("Poids porté : 15.0 kg, repris de votre dernier ruck démontré"))
-        assertTrue(p.notices.any { it.contains("reprise de votre dernier ruck démontré") })
+        assertTrue(main.instruction.contains("Poids porté : 15.0 kg, repris de ton dernier ruck démontré"))
+        assertTrue(p.notices.any { it.contains("reprise de ton dernier ruck démontré") })
         // Volume borné par le démontré : 45 × 1,25 = 56,25 → budget (60 - 12 = 48).
         assertEquals(48 * 60, main.seconds!!)
     }
@@ -101,7 +101,7 @@ class MultisportOnDemandTest {
         // Sans démonstration : la charge portée est INCONNUE, méthode de choix
         // prudente DITE, saisie réelle exigée — jamais 0 kg ni une charge inventée.
         assertTrue(main.instruction.contains("Poids porté INCONNU"))
-        assertTrue(main.instruction.contains("saisissez le poids réellement porté"))
+        assertTrue(main.instruction.contains("saisis le poids réellement porté"))
         assertTrue(p.notices.any { it.contains("Charge portée inconnue") })
     }
 

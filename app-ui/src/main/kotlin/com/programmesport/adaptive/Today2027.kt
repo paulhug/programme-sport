@@ -86,6 +86,7 @@ import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.discovery.FirstUseScreen
 import com.programmesport.experience.today.*
 import com.programmesport.experience.training.LivePresence
+import com.programmesport.experience.training.NextAfterSessionBinding
 import com.programmesport.healtharchive.HealthDataFiles
 import java.time.Clock
 import java.time.Instant
@@ -219,6 +220,22 @@ internal fun Today2027(
     }
     val exercisesById = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val live = state.live?.let { s -> LivePresence.badge(s, exercisesById, tick, zone) }?.let { LiveNote(it.titleFr, it.nowFr) }
+    // D-14 — la carte « Faite » : la séance du jour close, et la MÊME phrase que celle du bilan.
+    // Source unique : `NextAfterSessionBinding` — aucune deuxième rédaction de l'explication.
+    val selfHost = rememberSelfHost(vm, state)
+    val doneSession by produceState<DoneSessionCard?>(null, selfHost, state.sessions, tick) {
+        value = withContext(Dispatchers.Default) {
+            val day = Instant.ofEpochMilli(tick).atZone(zone).toLocalDate()
+            state.sessions
+                .filter { it.finished != null }
+                .filter { Instant.ofEpochMilli(it.finished!!).atZone(zone).toLocalDate() == day }
+                .maxByOrNull { it.finished!! }
+                ?.let { closed ->
+                    val next = NextAfterSessionBinding.of(selfHost.world, closed, { id -> names[id] ?: id }, zone, tick)
+                    DoneSessionCard(closed.id, closed.plan.name, next.changeFr, next.change)
+                }
+        }
+    }
     // Same effective goals as the existing planner: paused/archived parents are not active caps,
     // and inherited deadlines retain their adopted program semantics.
     val activeGoals = remember(state.goalPrograms, state.goals) {
@@ -231,6 +248,7 @@ internal fun Today2027(
         sections = state.settings.homeSections.toSet(), exerciseNames = names, pastDays = 2,
         goals = activeGoals.map { g -> TodayGoal(g.id, g.name, g.deadline?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }) },
         live = live,
+        doneSession = doneSession,
     )
     val composer = remember(anatomy, gestureFacts) { TodayComposer(anatomy?.catalog, GestureSource { gestureFacts[it] }) }
     val scene = remember(inputs, composer) { composer.compose(inputs) }
@@ -530,6 +548,24 @@ private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui
             Overline("Déjà fait aujourd'hui")
             page.doneToday.forEach { ActivityRow(it) { dispatch(TodayEvent.OpenActivity(it.id)) } }
         }
+        page.doneSession?.let { DoneSessionCard2027(it) }
+    }
+}
+
+/**
+ * La carte « Faite » (D-14) : la séance du jour close et la phrase qui dit ce qu'elle change.
+ * La phrase est celle du bilan, mot pour mot : la source unique est `NextAfterSessionBinding`.
+ */
+@Composable
+private fun DoneSessionCard2027(card: DoneSessionCard) {
+    Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().testTag("today-done-session")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Overline("Faite")
+            Text(card.titleFr, style = MaterialTheme.typography.titleMedium)
+            Text(card.changeFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("today-done-session-change"))
+        }
     }
 }
 
@@ -573,6 +609,11 @@ private fun TeaserCard(teaser: SessionTeaser, open: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(teaser.nameFr, style = MaterialTheme.typography.titleMedium)
                 Text("${teaser.durationFr} · ${teaser.intensityFr}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Chantier F — la justification du Coach, mot pour mot.
+                teaser.whyFr.firstOrNull()?.let { why ->
+                    Text(why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("today-teaser-why-${teaser.rank}"))
+                }
             }
             Text("→", style = MaterialTheme.typography.titleLarge)
         }

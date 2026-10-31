@@ -80,10 +80,10 @@ object BrickPrograms {
         }
         val blockers = mutableListOf<String>()
         if (goal == null) {
-            blockers += "Définissez un objectif actif de course ou d'endurance pour enchaîner les disciplines."
+            blockers += "Définis un objectif actif de course ou d'endurance pour enchaîner les disciplines."
             return Report(null, null, null, blockers, emptyList())
         }
-        if (input.live) blockers += "Terminez ou interrompez explicitement la séance en cours avant d'en préparer une autre."
+        if (input.live) blockers += "Termine ou interromps explicitement la séance en cours avant d'en préparer une autre."
         val disciplines = composition(kind, customPhases)
         if (disciplines.distinct().size < 2) {
             blockers += "Un enchaînement exige au moins deux disciplines distinctes ; la composition fournie n'en contient pas."
@@ -101,17 +101,17 @@ object BrickPrograms {
                 return Report(goal, null, null, blockers, emptyList())
             }
             if (input.equipment.none { it.id == "pool" && it.confirmed })
-                blockers += "Natation : confirmez l'accès à un bassin de natation dans Exercices → Matériel pour prescrire la phase natation."
+                blockers += "Natation : confirme l'accès à un bassin de natation dans Exercices → Matériel pour prescrire la phase natation."
         }
         if (disciplines.contains("bike") && input.equipment.none { it.id == "bike" && it.confirmed })
-            blockers += "Vélo : confirmez un vélo (stationnaire) dans Exercices → Matériel pour prescrire la phase vélo."
+            blockers += "Vélo : confirme un vélo (stationnaire) dans Exercices → Matériel pour prescrire la phase vélo."
         if (input.settings.availability["run"]?.let { it != "active" } == true)
-            blockers += "La course est en pause ou indisponible dans vos préférences."
+            blockers += "La course est en pause ou indisponible dans tes préférences."
         if (disciplines.contains("bike") && input.settings.availability["bike"]?.let { it != "active" } == true)
-            blockers += "Le vélo est en pause ou indisponible dans vos préférences."
+            blockers += "Le vélo est en pause ou indisponible dans tes préférences."
         val easy = input.settings.easyPace
         if (disciplines.contains("run") && easy == null)
-            blockers += "Renseignez une allure facile actuelle dans Profil → Préférences : les phases de course exigent une allure chiffrée."
+            blockers += "Renseigne une allure facile actuelle dans Paramètres → Préférences et disponibilités : les phases de course exigent une allure chiffrée."
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag }) blockers += "Un signal d'alerte actif interdit toute proposition d'effort."
         if (disciplines.contains("run") && activePain.any { "no_run" in it.rules || "no_impact" in it.rules })
@@ -152,7 +152,7 @@ object BrickPrograms {
                 "bike" -> {
                     val (refMetrics, refReason) = BikeReferences.metricsOrReason(declaredRides, now)
                     val paceNote = if (refMetrics?.speedKmh != null)
-                        " Rester autour de ${number(refMetrics.speedKmh)} km/h (vitesse de votre ${refNote(declaredRides, now)}) ; ne pas dépasser : c'est une séance d'endurance, pas un test."
+                        " Rester autour de ${number(refMetrics.speedKmh)} km/h (vitesse de ta ${refNote(declaredRides, now)}) ; ne pas dépasser : c'est une séance d'endurance, pas un test."
                     else
                         " Rester en endurance ; aucune vitesse ou puissance n'est prescrite sans référence vélo mesurée."
                     if (refReason != null && disciplines.contains("bike")) notesRef += refReason

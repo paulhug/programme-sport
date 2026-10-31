@@ -88,8 +88,8 @@ object RunningGoals {
             BenchmarkMode.RUN_TIME -> requireNotNull(RunningBenchmark.parseTime(text)) { "Temps attendu : h:mm:ss, mm:ss ou secondes." }
             BenchmarkMode.RUN_DISTANCE -> requireNotNull(text.trim().replace(',', '.').toDoubleOrNull()) { "Distance attendue en mètres." }
             BenchmarkMode.SHUTTLE -> ShuttleBenchmark.result(
-                requireNotNull(text.trim().toIntOrNull()) { "Indiquez un palier entier et sa navette." },
-                requireNotNull(shuttle.trim().toIntOrNull()) { "Indiquez la dernière navette entièrement réussie dans ce palier." },
+                requireNotNull(text.trim().toIntOrNull()) { "Indique un palier entier et sa navette." },
+                requireNotNull(shuttle.trim().toIntOrNull()) { "Indique la dernière navette entièrement réussie dans ce palier." },
             ).total.toDouble()
             else -> error("Épreuve de course requise")
         }

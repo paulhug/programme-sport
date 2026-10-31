@@ -29,7 +29,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
             weekTitle = input.weekTitle?.let { line(it) },
         )
         val hero = hero(input)
-        val todayPage = DayPage.Today("Aujourd'hui", input.daily?.let(::epigraph), hero, lines(input.activities.filter { it.date == today }))
+        val todayPage = DayPage.Today("Aujourd'hui", input.daily?.let(::epigraph), hero, lines(input.activities.filter { it.date == today }), input.doneSession)
         val past = (input.pastDays downTo 1).map { k -> pastPage(input, today.minusDays(k.toLong()), k) }
         val next = (input.trajectory as? Trajectory.Ready)?.sessions?.drop(1)?.take(4)?.mapIndexed { i, s -> teaser(s, i + 2) }
             ?.takeIf { it.isNotEmpty() && !input.declined }
@@ -107,7 +107,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
     }
 
     private fun teaser(s: PlannedSession, rank: Int) =
-        SessionTeaser(s.plan.id, s.plan.name, HumanDuration.minutes(com.programmesport.experience.training.PlanDurations.minutes(s.plan).toLong()), s.intensityFr, rank)
+        SessionTeaser(s.plan.id, s.plan.name, HumanDuration.minutes(com.programmesport.experience.training.PlanDurations.minutes(s.plan).toLong()), s.intensityFr, rank, s.plan.reasons)
 
     // ------------------------------------------------------------------ Jours passés
 

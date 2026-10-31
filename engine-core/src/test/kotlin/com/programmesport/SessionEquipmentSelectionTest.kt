@@ -214,7 +214,7 @@ class SessionEquipmentSelectionTest {
         equipped.forEach { s ->
             assertEquals(null, s.load.kg)
             assertFalse(s.load.label().contains("0"))
-            assertTrue(s.instruction.contains("saisissez"))
+            assertTrue(s.instruction.contains("saisis"))
         }
     }
 
@@ -246,7 +246,7 @@ class SessionEquipmentSelectionTest {
         floor.forEach { s ->
             assertEquals(LoadKind.PAIR, s.load.kind)
             assertEquals(22.5, s.load.kg!!, 0.0)
-            assertTrue(s.instruction.contains("reprise de votre dernière exposition"))
+            assertTrue(s.instruction.contains("reprise de ta dernière exposition"))
         }
     }
 

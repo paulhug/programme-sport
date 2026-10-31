@@ -17,7 +17,7 @@ class SessionVoicePolicy {
         // « Relire » coupe la voix et ne dit rien. L'annonce automatique de la pause
         // reste silencieuse : la personne vient de la demander à l'écran.
         if (s.stage == Stage.PAUSED) {
-            return if (explicit) Update(true, "Séance en pause. Reprenez quand vous êtes prêt.")
+            return if (explicit) Update(true, "Séance en pause. Reprends quand tu veux.")
             else Update(changed)
         }
         val timer = s.timer ?: s.workTimer
@@ -44,8 +44,8 @@ class SessionVoicePolicy {
             announcedTimer = timer
             val lateBy = now.mono - timer.mono - (timer.durationMillis ?: timer.seconds.toLong() * 1000)
             if (lateBy in 0..5000)
-                return Update(true, if (s.stage == Stage.REST) "Temps de repos prévu écoulé. Reprenez quand vous êtes prêt."
-                    else "Durée prévue écoulée. Confirmez uniquement l’effort réellement effectué.")
+                return Update(true, if (s.stage == Stage.REST) "Temps de repos prévu écoulé. Reprends quand tu veux."
+                    else "Durée prévue écoulée. Confirme uniquement l’effort réellement effectué.")
         }
         return Update(false)
     }
@@ -57,7 +57,7 @@ class SessionVoicePolicy {
             fun available(step: Step) = step.id !in s.done + s.pending + s.skipped && s.done.containsAll(step.dependsOn)
             current?.takeIf(::available) ?: s.plan.steps.firstOrNull(::available)
         } else current
-        if (step == null) return "Consultez la séance à l’écran pour choisir la suite ou terminer."
+        if (step == null) return "Consulte la séance à l’écran pour choisir la suite ou terminer."
         val intro = if (s.stage == Stage.TRANSITION) "Prochaine étape." else when (step.block) {
             Block.WARMUP -> "Échauffement."
             Block.COOLDOWN -> "Retour au calme."

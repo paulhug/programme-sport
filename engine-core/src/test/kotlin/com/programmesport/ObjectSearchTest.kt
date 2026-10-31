@@ -35,6 +35,9 @@ class ObjectSearchTest {
         assertEquals(listOf("file"),ObjectSearch.find("run",input,scope).hits.filter {it.kind==ObjectKind.ACTIVITY}.map {it.id})
         assertNull(ObjectSearch.resolve(ObjectHit(ObjectKind.ACTIVITY,"health","x"),input,scope))
         assertEquals(3,ObjectSearch.find("run",input.copy(healthActivitiesAllowed=true),scope).hits.count {it.kind==ObjectKind.ACTIVITY})
-        assertTrue(ObjectSearch.find("CONFIDENTIAL",input.copy(healthActivitiesAllowed=true),scope).hits.isEmpty())
+        // L'accès privé et les catégories recherchées sont deux frontières distinctes :
+        // une destination publique peut correspondre à « confidentialité », sans lire les notes.
+        assertTrue(ObjectSearch.find("CONFIDENTIAL",input.copy(healthActivitiesAllowed=true),scope,
+            kinds=setOf(ObjectKind.ACTIVITY)).hits.isEmpty())
     }
 }

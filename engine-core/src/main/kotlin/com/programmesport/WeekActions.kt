@@ -22,7 +22,7 @@ object WeekActions {
 
     fun prepare(world: AssistantWorld): WeekAdoption {
         require(world.journalRevisions.isNotEmpty()) { "Un instantané courant du journal est nécessaire." }
-        require(!world.input.live && world.input.sessions.none { it.finished == null }) { "Terminez la séance active avant de modifier la semaine." }
+        require(!world.input.live && world.input.sessions.none { it.finished == null }) { "Termine la séance active avant de modifier la semaine." }
         val chapter = review(world)
         val zone = java.time.ZoneId.of(chapter.zoneId)
         val start = maxOf(world.now, chapter.proposal.periodFrom)

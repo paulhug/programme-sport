@@ -104,10 +104,10 @@ object GoalLifecycle {
     fun deletionConsequences(goal: Goal, programs: List<GoalProgram>): String {
         val program = programs.firstOrNull { it.id == goal.programId }
         return buildString {
-            append("« ${goal.name} » disparaît de vos objectifs et des propositions à venir.")
+            append("« ${goal.name} » disparaît de tes objectifs et des propositions à venir.")
             if (program != null) append(" Il est aussi retiré du programme « ${program.title} », qui reste.")
             append(" Les séances, mesures et résultats déjà enregistrés sont conservés :")
-            append(" ils appartiennent à votre journal, pas à cet objectif.")
+            append(" ils appartiennent à ton journal, pas à cet objectif.")
             append(" Cette action ne peut pas être annulée depuis l'application.")
         }
     }

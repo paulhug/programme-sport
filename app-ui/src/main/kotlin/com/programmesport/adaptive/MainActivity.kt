@@ -1183,7 +1183,7 @@ fun SportApp(
                     // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
                     Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "programs") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
-                    ProgramsHost(vm, state, { programsHubOpen = false; leaveSearchIfClear() },
+                    ProgramsHost(vm, state,
                         openTests = { id -> testRequest = id; testsOpen = true },
                         createGoal = { coachRoadmapId = null; coachOpen = true }) { entry ->
                         when (entry.destination) {
@@ -1587,6 +1587,7 @@ fun SportApp(
                 "Sans sauvegarde, ces données ne pourront pas être récupérées. Cette action efface aussi les corrections et les séances en cours. Les traces GPS restent dans Outdoor, où elles se suppriment séparément.",
                 "Effacer",
                 { modal = null },
+                busy = busy,
             ) {
                 protectedAction.request("Effacer le journal local et ses révisions") {vm.reset();modal=null}
             }
@@ -1603,6 +1604,7 @@ fun SportApp(
             "${b.entries.size} événements valides, format ${b.schema}. Remplacer le journal actuel par cette sauvegarde ? Exportez d’abord le journal actuel si vous souhaitez le conserver.",
             "Remplacer le journal",
             { vm.prepared.value = null },
+            busy = busy,
         ) {
             protectedAction.request("Remplacer le journal par la sauvegarde vérifiée") {vm.restore()}
         }

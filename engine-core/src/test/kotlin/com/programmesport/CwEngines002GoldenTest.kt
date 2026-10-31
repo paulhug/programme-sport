@@ -102,7 +102,7 @@ class CwEngines002GoldenTest {
     object Corrections {
         private const val NO_TEMPLATE = "B|Aucun template de référence ne permet de construire cette séance dans le pack actuel. La demande est conservée telle quelle ; rien n'est inventé."
         private const val OLD_INVALID = "B|Durée demandée invalide : le budget doit rester entre 10 et 180 minutes."
-        private const val NEW_CONTRADICTION = "B|Demande contradictoire : « sans matériel » et « salle équipée » ne peuvent pas être demandés ensemble. Choisissez l'un des deux."
+        private const val NEW_CONTRADICTION = "B|Demande contradictoire : « sans matériel » et « salle équipée » ne peuvent pas être demandés ensemble. Choisis l'un des deux."
 
         /**
          * (g) Neutralise UNIQUEMENT ce que le correctif d'unité VMA peut changer : les allures
@@ -145,7 +145,7 @@ class CwEngines002GoldenTest {
                     "propose/paused-run-bike/run-45", "propose/paused-run-bike/run-90",
                     "propose/paused-run-bike/run-EASY-30", "propose/paused-run-bike/run-EASY-60")) {
                 lines = listOf(key, "state=PROPOSED acceptable=false",
-                    "B|La course est en pause ou indisponible dans vos préférences.")
+                    "B|La course est en pause ou indisponible dans tes préférences.")
                 applied += "j-run-paused-131"
             }
             var text = lines.joinToString("\n")

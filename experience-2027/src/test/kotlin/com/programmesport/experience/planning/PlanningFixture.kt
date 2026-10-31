@@ -40,7 +40,7 @@ object PlanningFixture {
 
     val run = ProposedSession2027(fixtureSlot(day(date(10, 21)), 17 * 60, 30),
         SessionProposal2027("Footing facile", 45, "Course", "run", "plan-footing"),
-        "Séance complémentaire pour l'objectif 10 km en 50 min, placée le 2026-10-21 à 17:00 : créneau libre en dehors de vos engagements.")
+        "Séance complémentaire pour l'objectif 10 km en 50 min, placée le 2026-10-21 à 17:00 : créneau libre en dehors de tes engagements.")
 
     const val UNSERVED = "Objectif Endurance générale : aucune discipline de séance à la demande ne le sert directement — aucune proposition inventée."
 
@@ -73,7 +73,7 @@ object PlanningFixture {
     )
     val strength = ProposedSession2027(fixtureSlot(day(date(10, 26)), 17 * 60, 60),
         SessionProposal2027("Force haut du corps", 45, "Musculation", "strength", "plan-force", goalsServed = listOf("g-pull")),
-        "Séance complémentaire pour l'objectif Tractions : 10 répétitions, placée le 2026-10-26 à 17:00 : créneau libre en dehors de vos engagements.")
+        "Séance complémentaire pour l'objectif Tractions : 10 répétitions, placée le 2026-10-26 à 17:00 : créneau libre en dehors de tes engagements.")
     val withGoals = input.copy(
         proposals = listOf(run.copy(proposal = run.proposal.copy(goalsServed = listOf("g-10k"))), strength),
         goals = goals,

@@ -41,7 +41,7 @@ object SpokenPrescription {
     fun detailed(step: Step): String = buildString {
         append(short(step))
         step.tempo?.takeIf { it.isNotBlank() }?.let { append(" Tempo : ").append(it.replace("/", " puis ")).append(".") }
-        step.rir?.let { append(" Gardez ").append(it).append(" répétitions en réserve.") }
+        step.rir?.let { append(" Garde ").append(it).append(" répétitions en réserve.") }
         append(" ").append(step.instruction)
     }
 }

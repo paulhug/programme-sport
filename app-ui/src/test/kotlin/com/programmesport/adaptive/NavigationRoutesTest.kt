@@ -105,7 +105,7 @@ class NavigationRoutesTest {
     /** Le sous-titre, pas le titre : « Programmes » ouvre un écran du même nom, donc vérifier
      *  le titre passerait même si l'entrée n'ouvrait rien. */
     @Test fun `the product hub opens the programmes hub`() =
-        assertDestinationOpens("programs", "Ce que vous suivez, ce que vous pouvez commencer.")
+        assertDestinationOpens("programs", "Ce que tu suis, ce que tu peux commencer.")
 
     @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Protocoles internes · repères datés, sans échéance obligatoire")
 

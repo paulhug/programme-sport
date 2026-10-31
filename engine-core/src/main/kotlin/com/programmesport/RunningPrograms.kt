@@ -23,13 +23,13 @@ object RunningPrograms {
                 .thenBy { it.first.deadline ?: Long.MAX_VALUE }.thenBy { it.first.id })
         val selected = if (goalId == null) goals.firstOrNull() else goals.find { it.first.id == goalId }
         val blockers = mutableListOf<String>()
-        if (selected == null) blockers += "Définissez au moins un objectif de course actif ou en entretien."
+        if (selected == null) blockers += "Définis au moins un objectif de course actif ou en entretien."
         val days = selected?.first?.deadline?.let { GoalDates.days(it,now) }
-        if (days != null && days < 0) blockers += "Échéance dépassée : modifiez-la, retirez-la ou archivez l’objectif pour reprendre les propositions."
+        if (days != null && days < 0) blockers += "Échéance dépassée : modifie-la, retire-la ou archive l’objectif pour reprendre les propositions."
         if (input.declined) blockers += "Repos choisi. Aucune séance à rattraper."
-        if (input.live) blockers += "Terminez ou interrompez explicitement la séance en cours avant d’en préparer une autre."
-        if (input.settings.availability["run"]?.let { it != "active" } == true) blockers += "La course est en pause ou indisponible dans vos préférences."
-        if (input.settings.easyPace == null) blockers += "Renseignez une allure facile actuelle dans Profil → Préférences."
+        if (input.live) blockers += "Termine ou interromps explicitement la séance en cours avant d’en préparer une autre."
+        if (input.settings.availability["run"]?.let { it != "active" } == true) blockers += "La course est en pause ou indisponible dans tes préférences."
+        if (input.settings.easyPace == null) blockers += "Renseigne une allure facile actuelle dans Paramètres → Préférences et disponibilités."
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag }) blockers += "Un signal d’alerte actif interdit toute proposition d’effort."
         if (activePain.any { "no_run" in it.rules || "no_impact" in it.rules || "zone" in it.rules && BodyLocation.affects(it.zone, setOf("hanche", "genou", "cheville")) })

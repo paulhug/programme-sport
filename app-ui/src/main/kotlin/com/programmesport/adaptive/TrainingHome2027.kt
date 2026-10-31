@@ -333,6 +333,12 @@ private fun TrajectoryDeck(items: List<TrajectoryItem>, preview: (String) -> Uni
                                     if (isTop) Text("ENSUITE", style = SportType.overline, color = u.onHeroMuted)
                                     Text(item.nameFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     Text(item.metaFr, style = MaterialTheme.typography.bodySmall, color = if (isTop) u.onHeroMuted else u.onTint.copy(alpha = .75f))
+                                    // Chantier F — la justification du Coach, mot pour mot : on sait ce qui est
+                                    // proposé, et pourquoi.
+                                    if (isTop) item.whyFr.firstOrNull()?.let { why ->
+                                        Text(why, style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted,
+                                            modifier = Modifier.testTag("training-home-trajectory-why"))
+                                    }
                                 }
                             }
                         }

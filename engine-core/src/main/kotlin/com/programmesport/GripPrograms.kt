@@ -73,8 +73,8 @@ object GripPrograms {
             return Report(goal, null, blockers, emptyList())
         }
         if (input.settings.availability["strength"]?.let { it != "active" } == true)
-            blockers += "La musculation est en pause ou indisponible dans vos pr\u00e9f\u00e9rences."
-        if (input.live) blockers += "Terminez ou interrompez explicitement la s\u00e9ance en cours avant d\u2019en pr\u00e9parer une autre."
+            blockers += "La musculation est en pause ou indisponible dans tes pr\u00e9f\u00e9rences."
+        if (input.live) blockers += "Termine ou interromps explicitement la s\u00e9ance en cours avant d\u2019en pr\u00e9parer une autre."
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag }) blockers += "Un signal d\u2019alerte actif interdit toute proposition d\u2019effort."
         if (activePain.any { p ->
@@ -82,7 +82,7 @@ object GripPrograms {
             }
         ) blockers += "Une restriction active concerne le poignet, le coude ou l\u2019\u00e9paule : la suspension n\u2019est pas proposable."
         if (input.equipment.none { it.id == "pullbar" && it.confirmed })
-            blockers += "Confirmez une barre de traction dans Exercices \u2192 Mat\u00e9riel : la suspension en exige une."
+            blockers += "Confirme une barre de traction dans Exercices \u2192 Mat\u00e9riel : la suspension en exige une."
         if (blockers.isNotEmpty()) return Report(goal, null, blockers.distinct(), emptyList())
 
         // Dernier test standardisé éligible du protocole hang_max.

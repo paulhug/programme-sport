@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TodayFunctionalConvergenceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-31T10:09:25.898Z" hostname="307fb7d058d1" time="6.994">
+  <properties/>
+  <testcase name="todayResumesTheSameOpenSessionWithoutCreatingAProposalOrResult" classname="com.programmesport.adaptive.TodayFunctionalConvergenceTest" time="5.255"/>
+  <testcase name="realGestureGoalTrajectoryAndWeekRemainLinkedToCurrentProgramAndCompletedFacts" classname="com.programmesport.adaptive.TodayFunctionalConvergenceTest" time="0.967"/>
+  <testcase name="anOldOpenSessionWaitsInTheBarUntilExplicitlyResumed" classname="com.programmesport.adaptive.TodayFunctionalConvergenceTest" time="0.316"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

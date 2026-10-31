@@ -205,7 +205,7 @@ class TrainingEngineTest {
         skipped.act(ActionKind.ABORT)
         val skippedReport = TrainingReports.of(skipped.session, exercises, DurationView.Elapsed(60_000L), zone)
         assertEquals(LineStatus.SKIPPED, skippedReport.lines.first { it.stepId == skippedId }.status)
-        assertEquals("Ignoré · aucune série faite",
+        assertEquals("Sauté · aucune série faite",
             skippedReport.lines.first { it.stepId == skippedId }.statusFr)
 
         // 2. Une étape jamais atteinte parce que la séance s'est arrêtée : interrompue.
@@ -219,7 +219,7 @@ class TrainingEngineTest {
         deferred.act(ActionKind.ABORT)
         val deferredReport = TrainingReports.of(deferred.session, exercises, DurationView.Elapsed(60_000L), zone)
         assertEquals(LineStatus.DEFERRED, deferredReport.lines.first { it.stepId == deferredId }.status)
-        assertEquals("Remis à plus tard, non fait", deferredReport.lines.first { it.stepId == deferredId }.statusFr)
+        assertEquals("Remis à plus tard · non fait", deferredReport.lines.first { it.stepId == deferredId }.statusFr)
 
         // 4. Une séance menée à son terme garde « Non fait » pour ce qui n'a pas été fait.
         val finished = Driver(upper)
