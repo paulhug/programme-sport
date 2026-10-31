@@ -28,11 +28,16 @@ import com.programmesport.experience.programs.*
  * Programmes 2027 : ce qu'on suit (jauge départ → dernière mesure → cible, seulement avec des mesures
  * réelles), ce qu'on peut commencer (tous les programmes de référence, toujours visibles), ce qu'on a
  * mis de côté, et les séances libres. Contrat : PROGRAMS-2027.
+ *
+ * Programmes est un SOUS-ONGLET de l'espace Entraîner (Séances · Programmes · Exercices) : ce n'est
+ * pas une page de premier niveau, donc aucun bouton « Retour » n'est rendu ici. La navigation est
+ * déjà portée par la barre d'onglets de l'espace et par le retour système, qui ferment le hub
+ * exactement comme le faisait l'ancien bouton. Un « Retour » supplémentaire serait un second
+ * chemin artificiel vers la même sortie.
  */
 @Composable
 internal fun Programs2027(
     scene: ProgramsScene,
-    back: () -> Unit,
     open: (destination: String, id: String?) -> Unit,
     aim: (protocolId: String) -> Unit,
     test: (protocolId: String) -> Unit,
@@ -42,8 +47,7 @@ internal fun Programs2027(
     var showResting by rememberSaveable { mutableStateOf(false) }
     // P1-5 : une ligne par test ; une seule fiche ouverte à la fois, gardée au retour d'un protocole.
     var openTest by rememberSaveable { mutableStateOf<String?>(null) }
-    Page("Programmes", "Ce que vous suivez, ce que vous pouvez commencer.") {
-        TextButton(back, Modifier.testTag("programs-back")) { Text("Retour") }
+    Page("Programmes", "Ce que tu suis, ce que tu peux commencer.") {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Nouvel objectif") } })
             scene.active.forEachIndexed { i, card -> PlanCardView(card, open, featured = i == 0) }

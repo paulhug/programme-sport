@@ -48,7 +48,8 @@ class FinishingPassCaptureTest {
         // La fiche porte les deux choix volontaires (aucun objectif ne suit ce test dans un journal vide).
         compose.onNodeWithTag("program-aim-pullup_max").performScrollTo().assertExists()
         capture("$prefix-04-programmes-fiche")
-        compose.onNodeWithTag("programs-back").performScrollTo().performClick()
+        // Sous-onglet de l'espace Entraîner : le retour système ferme le hub (plus de bouton « Retour »).
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
         compose.awaitOrDump("entraînement", 20_000) { compose.onAllNodesWithText("OUTILS").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("OUTILS").performScrollTo()
         capture("$prefix-05-entrainement-acces")
