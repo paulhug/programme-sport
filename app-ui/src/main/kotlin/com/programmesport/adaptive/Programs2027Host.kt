@@ -19,7 +19,6 @@ import kotlinx.serialization.encodeToString
 internal fun ProgramsHost(
     vm: AppModel,
     state: Snapshot,
-    dismiss: () -> Unit,
     /** Ouvre les tests guidés, sur le protocole demandé quand il y en a un. */
     openTests: (protocolId: String?) -> Unit,
     createGoal: () -> Unit,
@@ -53,7 +52,9 @@ internal fun ProgramsHost(
         }
         return
     }
-    Programs2027(scene, dismiss,
+    // Sous-onglet de l'espace Entraîner : aucun bouton « Retour » ici — la barre d'onglets et le
+    // retour système (MainActivity) ferment déjà le hub.
+    Programs2027(scene,
         open = { destination, id -> navigate(ProgramEntry(ProgramFamily.ADAPTIVE_PLAN, id ?: destination, "", "", destination, id)) },
         aim = { aiming = it }, test = { openTests(it) }, createGoal = createGoal, batteries = {
             val journal by vm.sportState.collectAsState()
