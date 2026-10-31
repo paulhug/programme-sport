@@ -120,8 +120,17 @@ class TodayFunctionalConvergenceTest {
         waitTag("today-goal-${goal.id}")
         assertEquals(program.defaultDeadline,vm.state.value.input(vm.pack).goals.single().deadline)
         compose.onNodeWithTag("today-week-details").performScrollTo().performClick()
-        // Progrès est une section de l'espace Corps (coque 2027).
+        // La navigation et son contenu sont publiés par recomposition après le clic.
+        // Progrès doit réellement être sélectionné dans Corps, avec ses commandes de période.
+        compose.awaitOrDump("Progrès sélectionné dans Corps", 20_000) {
+            compose.onAllNodes(hasTestTag("nav-health") and isSelected()).fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodes(hasTestTag("space-tab-progress") and isSelected()).fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("progress-periods").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("nav-health").assertIsSelected()
+        compose.onNodeWithTag("space-tab-progress").assertIsSelected()
+        compose.onNodeWithTag("progress-periods").assertExists()
+        compose.onNodeWithText("Lire le chemin parcouru. Choisir la suite.").assertExists()
         assertEquals(listOf(activity),vm.state.value.activities)
         assertTrue(vm.state.value.sessions.isEmpty())
     }
