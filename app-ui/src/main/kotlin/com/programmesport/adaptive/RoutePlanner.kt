@@ -212,6 +212,7 @@ internal fun RoutePlannerScreen(
     var editingStopId by rememberSaveable { mutableStateOf<String?>(null) }
     var undoStopsJson by rememberSaveable { mutableStateOf<String?>(null) }
     var undoRoute by remember { mutableStateOf<RunningRoute?>(null) }
+    var undoMode by remember { mutableStateOf<String?>(null) }
     var originWaypointId by rememberSaveable { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var suggestions by rememberSaveable { mutableStateOf(false) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
@@ -293,6 +294,7 @@ internal fun RoutePlannerScreen(
     }
     fun commitStops(change: RouteWaypointChange) {
         if (change.before == change.after) return
+        undoMode = mode
         undoRoute = state.selected?.takeIf { route -> origin != null && RouteFreshness.publishable(route,
             RouteFreshness.Request(origin, change.before, RouteShape.valueOf(shape), TravelMode.valueOf(travel))) != null }
         stopsJson = Codec.json.encodeToString(change.after)
@@ -904,7 +906,7 @@ internal fun RoutePlannerScreen(
                         undoStopsJson=null
                         restored.fold(onSuccess={ stopsJson=Codec.json.encodeToString(it)
                             searchingStop=null;editingStopId=null;pickOnMap=false
-                            val previous = undoRoute?.takeIf { route -> origin != null && route.mode == RunMode.valueOf(mode) && RouteFreshness.publishable(route,
+                            val previous = undoRoute?.takeIf { route -> origin != null && undoMode == mode && RouteFreshness.publishable(route,
                                 RouteFreshness.Request(origin, it, RouteShape.valueOf(shape), TravelMode.valueOf(travel))) != null }
                             invalidate(); previous?.let(controller::showSaved); undoRoute=null },
                             onFailure={ vm.message.value="Cette annulation n’est plus disponible ; les étapes sont conservées." }) }
