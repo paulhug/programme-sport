@@ -74,7 +74,7 @@ internal fun outdoorPositionMeasurement(state:OutdoorLocationState,nowNanos:Long
         Surface {Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("Diagnostic de position local",style=MaterialTheme.typography.titleLarge)
             Text("Mesure volontaire, sans fichier, journal ni transmission. Les coordonnées disparaissent à la fermeture ou en quittant Outdoor.")
-            Text("Référence facultative : coordonnées d’un point connu ou relevées dans une autre application au même endroit. Une caméra libre peut être éloignée de votre position.")
+            Text("Référence facultative : coordonnées d’un point connu ou relevées dans une autre application au même endroit. Une caméra libre peut être éloignée de ta position.")
             OutlinedTextField(latitude,{latitude=it.take(32)},label={Text("Latitude de référence")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(longitude,{longitude=it.take(32)},label={Text("Longitude de référence")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth())
             val validReference=latitude.isBlank() && longitude.isBlank() || point()!=null

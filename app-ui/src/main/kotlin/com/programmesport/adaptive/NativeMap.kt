@@ -599,7 +599,7 @@ internal fun NativeRouteMap(
             Text("Point bleu : position Android. Le disque indique la précision fournie, pas une zone garantie.",style=MaterialTheme.typography.bodySmall)
         }
         if(confirmExternalMap)AlertDialog(onDismissRequest={confirmExternalMap=false},title={Text("Ouvrir la zone chez IGN ?")},
-            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à votre position actuelle. Cette ouverture est facultative.")},
+            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à ta position actuelle. Cette ouverture est facultative.")},
             confirmButton={TextButton({confirmExternalMap=false;uri.openUri(topo25ViewerUrl(GeoPoint(lat,lon),zoom))}) {Text("Ouvrir chez IGN")}},
             dismissButton={TextButton({confirmExternalMap=false}) {Text("Rester sur l’appareil")}})
         selectedPlace?.let {place->
@@ -656,7 +656,7 @@ internal fun NativeRouteMap(
         if (contours && zoom < 6) Empty("Zoomez avec + pour les courbes de niveau.")
         if (slopes)
             Empty(
-                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de votre parcours ni d’une prévision d’avalanche."
+                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de ton parcours ni d’une prévision d’avalanche."
             )
         if (winter)
             Empty(

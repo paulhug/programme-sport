@@ -83,7 +83,7 @@ class OutdoorMap2027JourneyTest {
             "outdoor-gps", "outdoor-attribution", "outdoor-primary").forEach { compose.onNodeWithTag(it).assertIsDisplayed() }
         compose.onAllNodesWithTag("outdoor-sheet").assertCountEquals(0)
         // Plus de fonds en puces au-dessus de la carte, de phrase qui décrit le panneau, ni de carte encadrée.
-        listOf("Choisissez votre horizon", "sont dans ce panneau", "Agrandir", "Plan IGN", "Carte et parcours", "La carte est affichée derrière")
+        listOf("Choisis ton horizon", "sont dans ce panneau", "Agrandir", "Plan IGN", "Carte et parcours", "La carte est affichée derrière")
             .forEach { compose.onAllNodesWithText(it, substring = true).assertCountEquals(0) }
         compose.onNodeWithTag("outdoor-back").assertContentDescriptionEquals("Retour vers Entraînement")
         compose.onNodeWithTag("outdoor-gps").assertContentDescriptionContains("± 8 m", substring = true)

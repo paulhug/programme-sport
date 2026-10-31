@@ -217,7 +217,7 @@ object OutdoorConfidence {
         EvidenceSource.WORK_TERRAIN -> "le résumé de terrain reçu avec l’itinéraire"
         EvidenceSource.OFFLINE_MAP -> "la carte hors ligne IGN (tronçon voisin)"
         EvidenceSource.ELEVATION -> "le relief"
-        EvidenceSource.USER -> "vos signalements"
+        EvidenceSource.USER -> "tes signalements"
         EvidenceSource.GEOMETRY -> "la géométrie"
     }
 
@@ -228,20 +228,20 @@ object OutdoorConfidence {
 
     /** Ce qu'il faut regarder sur place, quand la raison le permet. */
     private fun check(code: String): String? = when {
-        code == "ford" -> "renoncez au gué si l’eau est haute ou rapide."
-        code.startsWith("barrier") -> "vérifiez que le passage est ouvert."
+        code == "ford" -> "renonce au gué si l’eau est haute ou rapide."
+        code.startsWith("barrier") -> "vérifie que le passage est ouvert."
         code == "ign_access" || code.endsWith("_no") || code == "osm_access_no" || code == "user_closed" || code == "user_private" ->
-            "la signalisation fait foi ; prévoyez un autre passage."
-        code == "slope_steep" -> "prévoyez de marcher ; appuis prudents en descente."
-        code in setOf("sac_t3", "sac_t4", "sac_t56", "osm_via_ferrata", "mtb_hard", "mtb_medium") -> "vérifiez votre niveau et votre équipement."
-        code == "osm_main_road_no_sidewalk" || code == "osm_traffic" -> "soyez visible ; à pied, marchez face aux voitures."
-        code == "surface_soft" -> "comptez une allure plus lente."
-        code == "trail_visibility" -> "gardez la carte hors ligne à portée."
+            "la signalisation fait foi ; prévois un autre passage."
+        code == "slope_steep" -> "prévois de marcher ; appuis prudents en descente."
+        code in setOf("sac_t3", "sac_t4", "sac_t56", "osm_via_ferrata", "mtb_hard", "mtb_medium") -> "vérifie ton niveau et ton équipement."
+        code == "osm_main_road_no_sidewalk" || code == "osm_traffic" -> "sois visible ; à pied, marche face aux voitures."
+        code == "surface_soft" -> "compte une allure plus lente."
+        code == "trail_visibility" -> "garde la carte hors ligne à portée."
         code.startsWith("smoothness") -> "attention aux appuis."
-        code in setOf("ign_motorway", "osm_motorway", "ign_ferry") -> "ce tronçon n’est pas praticable dans ce mode : modifiez les étapes ou recalculez."
+        code in setOf("ign_motorway", "osm_motorway", "ign_ferry") -> "ce tronçon n’est pas praticable dans ce mode : modifie les étapes ou recalcule."
         code in setOf("ign_steps", "osm_steps") -> "vélo à porter."
-        code.endsWith("road_run") || code.endsWith("road_bike") || code == "surface_unpaved_road_bike" -> "adaptez allure et matériel au revêtement."
-        code.startsWith("user_") -> "vérifiez si votre signalement est toujours d’actualité."
+        code.endsWith("road_run") || code.endsWith("road_bike") || code == "surface_unpaved_road_bike" -> "adapte allure et matériel au revêtement."
+        code.startsWith("user_") -> "vérifie si ton signalement est toujours d’actualité."
         else -> null
     }
 }

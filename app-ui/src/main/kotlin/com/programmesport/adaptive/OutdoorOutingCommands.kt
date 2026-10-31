@@ -20,7 +20,7 @@ internal fun rememberOutingCommand(runtime:OutdoorRecordingRuntime,onPrivate:()-
         val metadata=current.metadata
         if(metadata?.id!=id) {failed("La sortie ouverte a changé ; aucune commande n’a été envoyée.");return}
         try {OutdoorRecordingService.command(context,action,metadata.kind,metadata.title,metadata.plannedM,metadata.routeId)}
-        catch(_:RuntimeException) {failed("Commande non confirmée par Android ; vérifiez la sortie avant de réessayer.")}
+        catch(_:RuntimeException) {failed("Commande non confirmée par Android ; vérifie la sortie avant de réessayer.")}
     }
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         val id=resumeId;resumeId=null
