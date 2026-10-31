@@ -48,7 +48,7 @@ class OutingNoticeCoherenceTest {
         val line = OutingRecording.line(perm, now, zone)!!
         assertEquals("Enregistrement interrompu · Autorisation de localisation retirée · dernière mesure à 10:42", line.textFr)
         assertEquals("Réglages de localisation", line.actionFr)
-        assertTrue(line.detailFr!!.contains("reprenez ou terminez"))
+        assertTrue(line.detailFr!!.contains("reprends ou termine"))
         assertEquals("Sortie interrompue · autorisation retirée · dernière mesure à 10:42 · reprendre ou terminer", OutingRecording.badge(perm, now, zone)!!.lineFr)
         val service = rec(OutdoorRecordingPhase2027.INTERRUPTED, OutingNoticeKind2027.SERVICE_INTERRUPTED)
         assertEquals(OutingRecording.INTERRUPTED_DETAIL_FR, OutingRecording.line(service, now, zone)!!.detailFr)

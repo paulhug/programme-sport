@@ -36,14 +36,14 @@ class OutdoorReceptionTest {
         assertFalse(reading.deadlineAllowed)
         assertTrue(reading.duration.causes.contains(GeoCause.RELIEF_EXCLUDED))
         val scene = scene(route, OfflineCoverage.CURRENT,reading)
-        assertFalse(scene.items.single { it.key == "daylight" }.detailFr.contains("partez avant"))
+        assertFalse(scene.items.single { it.key == "daylight" }.detailFr.contains("pars avant"))
         assertEquals(PrepState.READY, scene.items.single { it.key == "offline" }.state)
         val legacy=scene.copy(items=scene.items.map { if(it.key=="daylight") it.copy(state=PrepState.READY,
-            detailFr="Durée estimée 30 min ; coucher du soleil à 20:00 — partez avant 19:30 pour finir de jour.") else it })
-        assertFalse(OutdoorReception.present(legacy,reading).items.single {it.key=="daylight"}.detailFr.contains("partez avant"))
+            detailFr="Durée estimée 30 min ; coucher du soleil à 20:00 — pars avant 19:30 pour finir de jour.") else it })
+        assertFalse(OutdoorReception.present(legacy,reading).items.single {it.key=="daylight"}.detailFr.contains("pars avant"))
         val shown = OutdoorReception.present(scene, reading)
         val daylight = shown.items.single { it.key == "daylight" }
-        assertFalse(daylight.detailFr.contains("partez avant"))
+        assertFalse(daylight.detailFr.contains("pars avant"))
         assertTrue(daylight.detailFr.contains("pas une heure d’arrivée"))
         assertEquals(PrepState.UNKNOWN, daylight.state)
         assertEquals(PrepAction.NONE, daylight.action)
@@ -70,7 +70,7 @@ class OutdoorReceptionTest {
         val scene = scene(route, OfflineCoverage.CURRENT,reading)
         val shown = OutdoorReception.present(scene, reading)
         assertEquals(scene, shown)
-        assertTrue(shown.items.single { it.key == "daylight" }.detailFr.contains("partez avant"))
+        assertTrue(shown.items.single { it.key == "daylight" }.detailFr.contains("pars avant"))
         assertEquals(PrepState.READY, shown.items.single { it.key == "offline" }.state)
     }
 
