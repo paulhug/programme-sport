@@ -12,7 +12,7 @@ object CombatTraining {
             "Boxe sans contact : 1 à 12 rounds de 15 à 180 secondes, 30 à 600 secondes de repos, au poids du corps uniquement."
         }
         require(rounds.sumOf { it.sets * (it.seconds ?: 0) } <= 1800) {
-            "Limite de ce parcours personnel : 30 minutes de travail sans contact. Réduisez ou séparez les séances."
+            "Limite de ce parcours personnel : 30 minutes de travail sans contact. Réduis ou sépare les séances."
         }
     }
 }

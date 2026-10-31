@@ -21,7 +21,7 @@ object GoalDrafts {
                 val due = Regex("\\s+avant(?: le)? (\\d{2}/\\d{2}/\\d{4})$").find(body)
                 val deadline = due?.let { GoalDates.parse(it.groupValues[1]) }
                 if(due!=null) body=body.removeRange(due.range).trim()
-                require(!body.contains("avant")) {"Indiquez une échéance complète JJ/MM/AAAA, ou retirez-la."}
+                require(!body.contains("avant")) {"Indique une échéance complète JJ/MM/AAAA, ou retire-la."}
                 val id=UUID.nameUUIDFromBytes("$now:$index:$original".toByteArray()).toString()
                 fun make(name:String,quality:String,metric:String,target:Double?,unit:String,spec:ExerciseGoalSpec?=null,lower:Boolean?=null)=
                     Goal(id,name,quality,metric,target,unit,1.0,deadline,GoalStatus.ACTIVE,now,now,exerciseTarget=spec,lowerIsBetter=lower)
@@ -53,7 +53,7 @@ object GoalDrafts {
                     else -> {
                         val label=body.removePrefix("ameliorer ").removePrefix("mon ").removePrefix("ma ").removePrefix("l'").trim()
                         val quality=mapOf("grip" to "grip","endurance" to "aerobic","mobilite" to "mobility","tronc" to "core")[label]
-                        requireNotNull(quality) {"Formulation non reconnue. Utilisez le formulaire pour conserver toutes vos précisions."}
+                        requireNotNull(quality) {"Formulation non reconnue. Utilisez le formulaire pour conserver toutes tes précisions."}
                         make("Améliorer ${pack.qualities.first {it.id==quality}.name}",quality,"general_$quality",null,"qualité")
                     }
                 }

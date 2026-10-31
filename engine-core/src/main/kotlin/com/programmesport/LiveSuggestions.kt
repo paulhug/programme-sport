@@ -43,7 +43,7 @@ class LiveSuggestions(private val pack: Pack, private val now: Long) {
             }
         )
             return unavailable(
-                "Le retour au calme a commencé : terminez cette séance avant d’ajouter du travail."
+                "Le retour au calme a commencé : termine cette séance avant d’ajouter du travail."
             )
         val engine = Engine(pack, Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC))
         val fatigueInput =
@@ -169,7 +169,7 @@ class LiveSuggestions(private val pack: Pack, private val now: Long) {
                     return LiveSuggestion(
                         explanation =
                             notes +
-                                "Aucun repère complet ni protocole de dose disponible pour ce mouvement. Une dose automatique ne serait pas suffisamment étayée ; choisissez un exercice disposant de repères ou renseignez une proposition manuelle."
+                                "Aucun repère complet ni protocole de dose disponible pour ce mouvement. Une dose automatique ne serait pas suffisamment étayée ; choisis un exercice disposant de repères ou renseigne une proposition manuelle."
                     )
                 referenceSets = base.sets
                 knownLoad =
@@ -178,12 +178,12 @@ class LiveSuggestions(private val pack: Pack, private val now: Long) {
                     }
                 if (!knownLoad)
                     missing +=
-                        "Choisissez une charge facile à contrôler sur votre matériel confirmé ; aucune charge n’est déduite d’un autre mouvement."
+                        "Choisissez une charge facile à contrôler sur ton matériel confirmé ; aucune charge n’est déduite d’un autre mouvement."
             }
         }
         if (base.perSide != e.unilateral)
             return unavailable(
-                "Le repère ne précise pas correctement la dose par côté : vérifiez ce mouvement avant de le réutiliser."
+                "Le repère ne précise pas correctement la dose par côté : vérifie ce mouvement avant de le réutiliser."
             )
         val counts = session.actual.filter { it.block in blocks }.groupingBy { it.step }.eachCount()
         val allocated =
@@ -208,7 +208,7 @@ class LiveSuggestions(private val pack: Pack, private val now: Long) {
             return LiveSuggestion(
                 explanation =
                     notes +
-                        "La dose de référence de cet exercice est déjà réalisée ou prévue dans cette séance. Aucun volume supplémentaire n’est proposé ; vous pouvez réordonner ou remplacer une étape existante."
+                        "La dose de référence de cet exercice est déjà réalisée ou prévue dans cette séance. Aucun volume supplémentaire n’est proposé ; tu peux réordonner ou remplacer une étape existante."
             )
         if (sets != base.sets)
             notes +=
@@ -241,10 +241,10 @@ class LiveSuggestions(private val pack: Pack, private val now: Long) {
         val low = if (e.type == "run") base.paceLow ?: input.settings.easyPace else null
         val high = if (e.type == "run") base.paceHigh ?: low else null
         if (e.type == "run" && low == null)
-            missing += "Renseignez votre allure facile en minutes/km ; elle est inconnue."
+            missing += "Renseignez ton allure facile en minutes/km ; elle est inconnue."
         if (e.type == "run" && base.paceLow == null && low != null)
             notes +=
-                "Allure facile déclarée dans vos préférences ; aucune vitesse calculée à partir d’un ancien record."
+                "Allure facile déclarée dans tes préférences ; aucune vitesse calculée à partir d’un ancien record."
         var load = if (knownLoad) base.load else null
         if (
             load != null &&
@@ -253,7 +253,7 @@ class LiveSuggestions(private val pack: Pack, private val now: Long) {
         ) {
             load = null
             missing +=
-                "La charge du repère n’est pas confirmée sur le matériel disponible ; choisissez-la explicitement."
+                "La charge du repère n’est pas confirmée sur le matériel disponible ; choisis-la explicitement."
         }
         val equipmentMissing =
             e.equipment.filter { id -> input.equipment.none { it.id == id && it.confirmed } }

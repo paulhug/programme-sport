@@ -115,7 +115,7 @@ object LiveSessionEditing {
                             (it.id in s.done || s.actual.any { r -> r.step == it.id })
                     }
                 ) {
-                    "Le retour au calme a déjà commencé ; terminez cette séance avant d’en préparer une autre."
+                    "Le retour au calme a déjà commencé ; termine cette séance avant d’en préparer une autre."
                 }
                 if (edit.kind == PlanEditKind.REPLACE) {
                     require(
@@ -279,7 +279,7 @@ object LiveSessionEditing {
 
     fun undo(s: Session, a: Action): Session {
         require(canUndo(s) && validUndo(s)) {
-            "Une autre action a suivi : adaptez à nouveau la suite sans effacer le réalisé."
+            "Une autre action a suivi : adapte à nouveau la suite sans effacer le réalisé."
         }
         val previous = requireNotNull(s.planUndo)
         return s.copy(

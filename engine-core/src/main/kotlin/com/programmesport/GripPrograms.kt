@@ -73,8 +73,8 @@ object GripPrograms {
             return Report(goal, null, blockers, emptyList())
         }
         if (input.settings.availability["strength"]?.let { it != "active" } == true)
-            blockers += "La musculation est en pause ou indisponible dans vos pr\u00e9f\u00e9rences."
-        if (input.live) blockers += "Terminez ou interrompez explicitement la s\u00e9ance en cours avant d\u2019en pr\u00e9parer une autre."
+            blockers += "La musculation est en pause ou indisponible dans tes pr\u00e9f\u00e9rences."
+        if (input.live) blockers += "Termine ou interromps explicitement la s\u00e9ance en cours avant d\u2019en pr\u00e9parer une autre."
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag }) blockers += "Un signal d\u2019alerte actif interdit toute proposition d\u2019effort."
         if (activePain.any { p ->
