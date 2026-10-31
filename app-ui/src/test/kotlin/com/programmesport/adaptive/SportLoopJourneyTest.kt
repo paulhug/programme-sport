@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
-import androidx.compose.ui.platform.testTag
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
@@ -15,6 +16,15 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.SQLiteMode
+
+private const val SPORT_LOOP_JOURNEY_DB = "SYNTHETIC-sport-loop-journey.db"
+
+/** File-backed SQLite fixture only; production SQLCipher/Keystore remain a native proof. */
+class SportLoopFileTestApplication : TestSportApplication() {
+    override fun createDatabase(): LocalDatabase =
+        Room.databaseBuilder(this, LocalDatabase::class.java, SPORT_LOOP_JOURNEY_DB).build()
+}
 
 /**
  * Le parcours de référence de la boucle sportive, de bout en bout
@@ -30,8 +40,9 @@ import org.robolectric.annotation.GraphicsMode
  * regarde (nœud hors écran, menu qui ne s'ouvre pas, fenêtre à part, libellé mal recopié).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = SportLoopFileTestApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
 class SportLoopJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
@@ -40,50 +51,18 @@ class SportLoopJourneyTest {
     private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { has(tag) }
     private fun tap(tag: String) {
         await(tag)
-        // Pendant un enregistrement, le geste est avalé : on attend que l'application soit libre.
         compose.awaitOrDump("l'application est disponible", 20_000) { !vm().busy.value }
-        // La scène peut changer entre le contrôle et le toucher (une écriture se termine) :
-        // le nœud peut disparaître. Le geste est retenté, jamais doublé.
-        var attempt = 0
-        while (attempt++ < 4) {
-            if (runCatching { compose.onNodeWithTag(tag).fetchSemanticsNode() }.isSuccess) {
-                runCatching { compose.onNodeWithTag(tag).performScrollTo() }
-                if (runCatching { compose.onNodeWithTag(tag).performClick() }.isSuccess) {
-                    compose.waitForIdle()
-                    return
-                }
-            }
-            compose.waitForIdle()
-            compose.awaitOrDump("l'application est disponible", 20_000) { !vm().busy.value }
-        }
-        throw AssertionError("$tag : le toucher n'a pas pu être injecté.\n${compose.screen()}")
+        val node = compose.onNodeWithTag(tag)
+        if (!node.isDisplayed()) node.performScrollTo()
+        // Invoke exactly once. A missing effect fails; it must never replay a mutation.
+        node.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.waitForIdle()
     }
 
-    /**
-     * Un geste dont on attend l'effet : si le premier toucher est avalé (application en cours
-     * d'écriture), le geste est retenté jusqu'à ce que l'effet soit visible.
-     */
     private fun tapUntil(tag: String, what: String, ms: Long = 30_000, done: () -> Boolean) {
-        try {
-            compose.awaitOrDump(what, ms) {
-                if (done()) return@awaitOrDump true
-                if (has(tag)) {
-                    runCatching { compose.onNodeWithTag(tag).performScrollTo() }
-                    // Le nœud peut disparaître entre le contrôle et le toucher : le geste est
-                    // sans effet, l'effet attendu est recontrôlé au tour suivant.
-                    runCatching { compose.onNodeWithTag(tag).performClick() }
-                    compose.waitForIdle()
-                }
-                false
-            }
-        } catch (refusal: AssertionError) {
-            throw AssertionError(
-                "$what : ${refusal.message}\nétat : busy=${vm().busy.value} " +
-                    "stage=${vm().state.value.live?.stage} " +
-                    "actions=${vm().state.value.live?.actions?.size}",
-                refusal,
-            )
-        }
+        assertFalse("précondition : $what n'a pas encore eu lieu", done())
+        tap(tag)
+        compose.awaitOrDump(what, ms, done)
     }
     private fun textOf(tag: String) =
         compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.Text]
@@ -109,19 +88,12 @@ class SportLoopJourneyTest {
     /** Cliquer un bouton qui n'a pas d'étiquette propre : le bilan et le formulaire de douleur. */
     private fun clickInDialog(text: String) {
         compose.awaitOrDump("l'application est disponible", 20_000) { !vm().busy.value }
-        var attempt = 0
-        while (attempt++ < 4) {
-            val node = compose.onAllNodes(hasText(text) and hasClickAction() and hasAnyAncestor(isDialog()))
-            if (node.fetchSemanticsNodes().isNotEmpty()) {
-                runCatching { node.onFirst().performScrollTo() }
-                if (runCatching { node.onFirst().performClick() }.isSuccess) {
-                    compose.waitForIdle()
-                    return
-                }
-            }
-            compose.waitForIdle()
-        }
-        throw AssertionError("« $text » : le toucher n'a pas pu être injecté.\n${compose.screen()}")
+        val nodes = compose.onAllNodes(hasText(text) and hasClickAction() and hasAnyAncestor(isDialog()))
+        nodes.assertCountEquals(1)
+        val node = nodes.onFirst()
+        if (!node.isDisplayed()) node.performScrollTo()
+        node.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.waitForIdle()
     }
 
     @Test
@@ -160,17 +132,33 @@ class SportLoopJourneyTest {
             model.state.value.live?.stage == Stage.PAUSED
         }
 
+        val restrictedSteps = trainingRestrictions(requireNotNull(model.state.value.live),
+            model.state.value.pain, model.pack, System.currentTimeMillis()).keys
+        assertTrue("au moins un exercice de la séance est réellement concerné par la douleur", restrictedSteps.isNotEmpty())
+        assertTrue("les étapes concernées chargent l'épaule", requireNotNull(model.state.value.live).plan.steps
+            .filter { it.id in restrictedSteps }.all { step ->
+                BodyLocation.affects("epaule", model.pack.exercises.first { it.id == step.exercise }.zones)
+            })
+
         // 5 — On reprend, on met en pause à la main, on passe en arrière-plan, on reprend encore :
         // la séance doit être la même, avec les mêmes séries.
         tapUntil("training-resume", "la séance reprend") { model.state.value.live?.stage != Stage.PAUSED }
         await("training-validate")
         tapUntil("training-pause", "la séance se met en pause") { model.state.value.live?.stage == Stage.PAUSED }
+        val beforeBackground = requireNotNull(model.state.value.live)
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         compose.waitForIdle()
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
         await("training-paused")
         assertEquals("la séance survit à l'arrière-plan", sessionId, model.state.value.live?.id)
+        assertEquals(beforeBackground.actual, model.state.value.live?.actual)
+        // Activity recreation retains the ViewModel; this is not OS process death.
+        compose.activityRule.scenario.recreate()
+        await("training-paused")
+        assertSame(model, vm())
+        assertEquals(sessionId, model.state.value.live?.id)
+        assertEquals(beforeBackground.actual, model.state.value.live?.actual)
         tapUntil("training-resume", "la séance reprend après l'arrière-plan") {
             model.state.value.live?.stage != Stage.PAUSED
         }
@@ -195,6 +183,8 @@ class SportLoopJourneyTest {
                 else -> compose.waitForIdle()
             }
         }
+        assertTrue("une étape restreinte a réellement été passée", passedUnderRestriction.isNotEmpty())
+        assertTrue("toutes les étapes restreintes ont été rencontrées", passedUnderRestriction.containsAll(restrictedSteps))
         await("training-all-done-finish")
         tap("training-all-done-finish")
         await("training-finish-confirm")
@@ -211,6 +201,7 @@ class SportLoopJourneyTest {
         val recorded = model.state.value.activities.filter { it.id == sessionId }
         assertEquals("la séance est au journal une seule fois", 1, recorded.size)
         assertEquals("séance guidée", recorded.single().sources.single().name)
+        assertTrue("du travail réalisé est présent", recorded.single().sets.isNotEmpty())
         // Aucune réalisation inventée : aucune série validée sur une étape sous restriction.
         assertTrue(
             "aucune série sur une étape sous restriction : ${recorded.single().sets.map { it.step }}",
@@ -229,6 +220,22 @@ class SportLoopJourneyTest {
             "la semaine compte la séance : ${textOf("training-home-week")}",
             textOf("training-home-week").contains("1 séance guidée"),
         )
+        // Read committed rows through an independent file-backed Room connection, not vm.state.
+        // This proves SQLite persistence, not SQLCipher/Keystore, process death or a physical reboot.
+        val app = ApplicationProvider.getApplicationContext<SportLoopFileTestApplication>()
+        assertTrue(app.getDatabasePath(SPORT_LOOP_JOURNEY_DB).isFile)
+        compose.repositoryFixture {
+            val reopened = Room.databaseBuilder(app, LocalDatabase::class.java, SPORT_LOOP_JOURNEY_DB).build()
+            try {
+                val facts = Snapshot(Repository(reopened).current(), true)
+                assertNull(facts.live)
+                assertEquals(listOf(recorded.single()), facts.activities.filter { it.id == sessionId })
+                val saved = facts.sessions.single { it.id == sessionId }
+                assertNotNull(saved.finished)
+                assertTrue(saved.actual.none { it.step in restrictedSteps })
+                assertEquals(1, facts.pain.count { it.context == "Test du parcours" })
+            } finally { reopened.close() }
+        }
     }
 
     /**
