@@ -131,7 +131,7 @@ class NavigationRoutesTest {
         val previous = cache.get(HealthDataFiles)
         try {
             cache.set(HealthDataFiles, HealthDataStore(helper.writableDatabase))
-            assertDestinationOpens("health", "Santé montre ce que vos sources ont mesuré et transmis.")
+            assertDestinationOpens("health", "Santé montre ce que tes sources ont mesuré et transmis.")
             compose.onAllNodesWithText("Lire toute la période").assertCountEquals(0)
             compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
             awaitText("Votre historique, relié à ses origines.")

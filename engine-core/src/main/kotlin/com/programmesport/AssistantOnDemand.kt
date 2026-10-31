@@ -47,7 +47,7 @@ object AssistantOnDemand {
             is OnDemandConversationTurn.Offered -> {
                 facts = turn.facts
                 answer = turn.summary + "\n\n" + turn.facts.joinToString("\n") +
-                    "\n\nLa proposition n'enregistre aucun entraînement. Vérifiez le matériel puis choisissez Commencer."
+                    "\n\nLa proposition n'enregistre aucun entraînement. Vérifie le matériel puis choisis Commencer."
             }
         }
         return AssistantTurnPlan(AssistantTopic.ADAPT_SESSION, AssistantProposal(text, emptyList(), emptyList()),

@@ -133,8 +133,8 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val now = input.now.withZoneSameInstant(zone)
         val today = now.toLocalDate()
         val dateFr = DATE.format(now).replaceFirstChar { it.uppercase(Locale.FRENCH) }
-        if (input.limited) return HealthHomeScene(dateFr, "Vos données de ces dernières semaines sont trop denses pour une synthèse sûre.", null,
-            emptyList(), emptyList(), listOf(HomeNote(NoteKind.READ, null, "Aucune synthèse partielle n'est affichée : ouvrez une famille ou toutes vos données, période par période.")),
+        if (input.limited) return HealthHomeScene(dateFr, "Tes données de ces dernières semaines sont trop denses pour une synthèse sûre.", null,
+            emptyList(), emptyList(), listOf(HomeNote(NoteKind.READ, null, "Aucune synthèse partielle n'est affichée : ouvre une famille ou toutes tes données, période par période.")),
             emptyList(), null, "Lecture limitée", "Santé : lecture limitée, aucune synthèse partielle.")
 
         val values = input.values.filter { it.at.atZone(zone).toLocalDate() in input.from..today && !it.at.isAfter(now.toInstant()) }.distinctBy { it.id }
@@ -240,8 +240,8 @@ class HealthHomeComposer(private val zone: ZoneId) {
         readFr?.let {
             val review = input.reads.any { r -> r.kind == SourceReadKind.REVIEW }
             missing += HomeNote(NoteKind.READ, null, "Sources : $it." +
-                (if (review) " Les lectures automatiques sont suspendues jusqu'à votre vérification." else "") +
-                " Les absences récentes peuvent venir de la lecture, pas de vos journées.")
+                (if (review) " Les lectures automatiques sont suspendues jusqu'à ta vérification." else "") +
+                " Les absences récentes peuvent venir de la lecture, pas de tes journées.")
         }
         silences.forEach { (metric, key, last) ->
             val spec = HealthCatalog.spec(metric, last.family, last.label)
@@ -294,7 +294,7 @@ class HealthHomeComposer(private val zone: ZoneId) {
             if (missing.isNotEmpty()) append(" Manques : ${missing.joinToString(" ") { it.textFr }}")
         }
         return HealthHomeScene(dateFr, headline, latestAt?.let { "Dernière mesure ${age(it, now)}" }, objects, changes, missing, families,
-            if (empty) "Rien n'a encore été reçu. Connectez une source (Samsung Health, Health Connect) ou importez un fichier : vos mesures apparaîtront ici, avec leur source." else null,
+            if (empty) "Rien n'a encore été reçu. Connecte une source (Samsung Health, Health Connect) ou importe un fichier : tes mesures apparaîtront ici, avec leur source." else null,
             null, description)
     }
 
@@ -337,13 +337,13 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val kinds = reads.map { it.kind }.filter { it != SourceReadKind.UNKNOWN }.distinct().sortedBy { CAUSE_ORDER.indexOf(it) }
         if (kinds.isEmpty()) return null
         fun clause(k: SourceReadKind, other: Boolean) = when (k) {
-            SourceReadKind.REVIEW -> if (other) "un autre aperçu attend votre vérification" else "un aperçu de vos sources attend votre vérification"
+            SourceReadKind.REVIEW -> if (other) "un autre aperçu attend ta vérification" else "un aperçu de tes sources attend ta vérification"
             SourceReadKind.READING -> if (other) "une autre lecture est en cours" else "une lecture est en cours"
-            SourceReadKind.PAUSED, SourceReadKind.CANCELLED -> if (other) "une autre lecture est interrompue" else "la lecture de vos sources est interrompue"
+            SourceReadKind.PAUSED, SourceReadKind.CANCELLED -> if (other) "une autre lecture est interrompue" else "la lecture de tes sources est interrompue"
             SourceReadKind.PARTIAL -> if (other) "une autre lecture est partielle" else "la dernière lecture est partielle"
             SourceReadKind.FAILED -> if (other) "une autre lecture a échoué" else "la dernière lecture a échoué"
             SourceReadKind.PERMISSION -> if (other) "une autre autorisation de lecture est retirée" else "une autorisation de lecture est retirée"
-            SourceReadKind.SOURCE_EMPTY -> if (other) "une autre source a été lue et n’a pas de mesure plus récente" else "vos sources ont été lues et n’ont pas de mesure plus récente"
+            SourceReadKind.SOURCE_EMPTY -> if (other) "une autre source a été lue et n’a pas de mesure plus récente" else "tes sources ont été lues et n’ont pas de mesure plus récente"
             SourceReadKind.UNKNOWN -> error("UNKNOWN")
         }
         return clause(kinds[0], false) + (kinds.getOrNull(1)?.let { ", et ${clause(it, true)}" } ?: "")

@@ -83,7 +83,7 @@ object AssistantPromptBudget {
         if (fits(budget, systemCharacters)) return null
         // Texte affiché : les accents sont obligatoires ici, contrairement aux commentaires.
         return "Le profil « ${budget.title} » réserve une fenêtre de ${budget.maxNumTokens} jetons, " +
-            "trop courte pour les instructions de l'assistant et votre message. " +
-            "Choisissez un profil plus large dans Paramètres → Assistant local."
+            "trop courte pour les instructions de l'assistant et ton message. " +
+            "Choisis un profil plus large dans Paramètres → Assistant local."
     }
 }

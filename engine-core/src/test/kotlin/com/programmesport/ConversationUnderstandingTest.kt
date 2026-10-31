@@ -56,9 +56,11 @@ class ConversationUnderstandingTest {
         val pause = AssistantTurnPlanner.plan("Mettre cet objectif en pause", world)
         assertNull(pause.accepted)
         assertTrue(
+            // D-16 : le message tutoie (« Précise… ») ; l'ancienne forme « Précisez… » reste acceptée
+            // pour les conversations enregistrées avant la conversion.
             pause.capability?.error != null ||
-                pause.fallback.contains("Précisez") ||
-                pause.facts.any { it.contains("Précisez") } ||
+                pause.fallback.contains("Précise") ||
+                pause.facts.any { it.contains("Précise") } ||
                 pause.capability?.message?.contains("modifi") == true,
         )
         val cancel = AssistantTurnPlanner.plan("Annule la séance prévue demain", world)
@@ -147,7 +149,7 @@ class ConversationUnderstandingTest {
         assertTrue(two.proposal.intents.isEmpty())
         val vague = AssistantTurnPlanner.plan("Compare avec la précédente", world)
         assertNull(vague.capability?.value)
-        assertTrue(vague.fallback.contains("Précisez") || vague.facts.any { it.contains("Précisez") })
+        assertTrue(vague.fallback.contains("Précise") || vague.facts.any { it.contains("Précise") })
     }
 
     @Test fun unContextePerimeNePrepareRien() {

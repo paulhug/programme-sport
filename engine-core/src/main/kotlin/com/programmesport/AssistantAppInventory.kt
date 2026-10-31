@@ -3,7 +3,7 @@ package com.programmesport
 /**
  * Read-only answers from the current journal snapshot, never from conversation memory.
  *
- * Three rows by default, active ones first, then « … et N autres, dites « tout » pour la liste ».
+ * Three rows by default, active ones first, then « … et N autres, dis « tout » pour la liste ».
  * The whole list (up to [FULL_ROWS]) only when the person asks for it, in the same message
  * (« tous mes objectifs », « détaille mes programmes ») or right after (« tout »).
  */
