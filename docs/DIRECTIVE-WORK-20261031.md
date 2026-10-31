@@ -100,3 +100,26 @@ Interdits :
 - **Ajouter des tests qui testent des tests** (contre-épreuves de l'outillage de preuve, vérifications de reçus) sans défaut réel constaté.
 
 Le temps gagné va aux fonctionnalités du parcours de référence.
+
+## 7. Amendement du 31/10 (soir) — base, ampleur des prompts, pas d'initiative
+
+**Base mise à jour.** La candidate bêta 1 est reçue dans `main` (PR #252, `adeb8861`). **Toute branche part de `main`**, pas de la branche de Codex citée au §4–§5. Une branche par lot, supprimée à la réception.
+
+**Ampleur.** Un prompt est un **lot complet** qui change visiblement ce que la personne voit ou peut faire. L'avancée se mesure en mètres, pas en centimètres :
+- les six rubriques du §2 servent à rendre le lot **clair**, jamais à le rendre **petit** ;
+- un prompt jugé incohérent ou trop ambitieux se corrige en le rendant cohérent, **pas en l'amputant** en micro-tâches ;
+- le budget de preuve (§6) limite les tests, pas l'ambition des fonctionnalités.
+
+**Pas d'initiative sur le fond.** Work transmet les prompts de Claude **tels quels**. Il ne les reformule pas, ne les réduit pas, n'ajoute ni ne retire de travail, et ne crée aucun chantier que Claude ou le propriétaire n'ont pas décidé. S'il voit une contradiction ou un lot trop gros, il le signale à Claude **en une ligne** avant l'envoi ; si Claude confirme, il l'envoie entier.
+
+**Doublons.** Les commits de GLM sur la sauvegarde et le parcours de confiance sont dans `main` ; le lot « Santé / Assistant » de GLM (`glm/health-assistant-tu-20261031`) est reçu par Codex, pas poursuivi par GLM.
+
+## 8. Prompt suivant de GLM — tutoiement des écrans de données et de réglages
+
+> **Base** : `main` (SHA courant, au moins `adeb8861` + la réception du lot précédent). Branche `glm/tu-donnees-20261031…`.
+> **Livrable** : tous les écrans que tu possèdes (Santé, synchronisation, sauvegarde, Assistant et ses réglages, inventaire des données) tutoient, sans un seul « vous / votre / vos » affiché, et les parcours qui les traversent passent.
+> **À faire, en un seul lot** : convertir les textes affichés (environ 130) de : `HealthSync.kt` (26), `Health2027.kt` (12), `HealthConnectScreen.kt` (12), `HealthConnectDataEntry.kt` (9), `SamsungHealthDataEntry.kt`, `HealthBackupPanel.kt` (7), `SyncHubScreen.kt` (7), `AssistantSettingsScreen.kt` (8), `AssistantReadiness.kt` (6), `DataInventory.kt` (8, `engine-core`). Mettre à jour les tests qui citent ces textes. Un détecteur qui reconnaît une phrase doit accepter les deux formes. Outil de conversion à ta disposition : `build/claude-work/tu.py` ; relire le résultat, ne pas l'appliquer à l'aveugle (formules genrées : « Reprends quand tu veux », pas « quand tu es prêt »).
+> **Fichiers à toi** : ceux ci-dessus, et seulement eux.
+> **Preuve** : les classes de test des fichiers modifiés.
+> **Interdits** : CI, reçu de CI, réenregistrement de « golden » (appliquer les mêmes remplacements de texte), textes juridiques ou de consentement imposés par la plateforme, citations éditoriales.
+> **Ambition** : si en convertissant tu trouves un autre défaut de texte (faute, formulation fausse, message qui renvoie à un écran supprimé) dans ces mêmes fichiers, corrige-le dans le même lot.
