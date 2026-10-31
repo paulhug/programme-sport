@@ -319,6 +319,24 @@ internal fun Today2027(
         Column(Modifier.fillMaxWidth().testTag("today-2027").semantics { contentDescription = scene.contentDescriptionFr },
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
+            // Les jours et leur contenu viennent EN PREMIER : la page est un défilement vertical, et un
+            // carrousel (composition paresseuse) qui sort de la fenêtre n'est jamais mesuré — donc jamais
+            // dessiné, donc jamais touchable. L'orbe du jour est l'objet principal de cet écran (§5 du
+            // parcours de référence) : il doit être là, pas sous la ligne de flottaison.
+            DayTabs(scene.pages, pagerState.currentPage, selectPage)
+            HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
+                when (val page = scene.pages[index]) {
+                    is DayPage.Today -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        batteryLine?.let { Text(it, Modifier.testTag("today-battery-line"), style = MaterialTheme.typography.bodyMedium) }
+                        TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, live, resumeLive, ::dispatch) {
+                        demandGear = withoutEquipment
+                        sessionChangeOpen = true
+                        }
+                    }
+                    is DayPage.Past -> PastPageContent(page, favorites, ::dispatch)
+                    is DayPage.Next -> NextPageContent(page, ::dispatch)
+                }
+            }
             // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
             MorningBrief2027(motion)
             WeekReviewEntry()
@@ -334,20 +352,6 @@ internal fun Today2027(
                 ),
             )
             FirstUseHint2027(firstHint, closeFirstHint)
-            DayTabs(scene.pages, pagerState.currentPage, selectPage)
-            HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
-                when (val page = scene.pages[index]) {
-                    is DayPage.Today -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                        batteryLine?.let { Text(it, Modifier.testTag("today-battery-line"), style = MaterialTheme.typography.bodyMedium) }
-                        TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, live, resumeLive, ::dispatch) {
-                        demandGear = withoutEquipment
-                        sessionChangeOpen = true
-                        }
-                    }
-                    is DayPage.Past -> PastPageContent(page, favorites, ::dispatch)
-                    is DayPage.Next -> NextPageContent(page, ::dispatch)
-                }
-            }
             // Bas de page 2027 (recette 0.46 : « trop plat, parfois vide ») : quatre modules utiles, chacun sa forme.
             scene.rhythm?.let { WeekModule(it, ui.rhythmFocus, motion, ::dispatch) }
             scene.gesture?.let { GestureCard(it, { id -> ExerciseSketchPreview(id, Modifier.fillMaxSize().padding(6.dp)) }, ::dispatch) }

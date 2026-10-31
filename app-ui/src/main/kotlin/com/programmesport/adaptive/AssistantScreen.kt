@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import com.programmesport.experience.assistant.AssistantResume
@@ -390,12 +391,11 @@ private fun AssistantScreenWithSwitch(
         Composer(
             maxInputHeight = maxInputHeight,
             compact = compact,
-            // The short viewport scrolls its header. Keep the source action in the
-            // existing composer row, using width rather than another line of height.
+            // R-01 (D-11) : dans une navigation défilante, le retour vers l'objet d'origine reste
+            // épinglé hors de la liste. Il prend la largeur de la rangée du composer — jamais une
+            // ligne de hauteur de plus, dans un paysage court.
             leadingAction = if (compact && origin != null) ({
-                IconButton(origin.back, Modifier.testTag("assistant-origin-back")) {
-                    Icon(SportIcons.Back, contentDescription = "Revenir à ${origin.titleFr}")
-                }
+                AssistantOriginReturnChip(origin)
             }) else null,
             text = text,
             onTextChange = { text = it.take(4000) },
@@ -893,6 +893,24 @@ private fun ErrorBubble(onRetry: () -> Unit) {
                 TextButton(onRetry, modifier = Modifier.testTag("assistant-retry")) { Text("Réessayer") }
             }
         }
+    }
+}
+
+/**
+ * R-01 (D-11) : le retour vers l'objet d'origine reste atteignable quand la conversation défile.
+ * Une puce d'une ligne, cible de 48 dp, avec le même testTag que le bouton du bandeau.
+ */
+@Composable
+private fun AssistantOriginReturnChip(origin: AssistantOrigin) {
+    TextButton(
+        onClick = origin.back,
+        modifier = Modifier.heightIn(min = 48.dp).widthIn(max = 220.dp).testTag("assistant-origin-back"),
+    ) {
+        Text(
+            "← Revenir à ${origin.titleFr}",
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
