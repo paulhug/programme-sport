@@ -194,10 +194,19 @@ object LiveSessions {
             else -> Focus.AllDone(rail.filter { it.status == StepStatus.PENDING })
         }
 
-        val remaining = s.plan.steps.filter { it.id !in s.done + s.skipped }
+        // Une étape « remise à plus tard » n'a pas été faite, mais elle n'a pas été écartée par la
+        // personne : elle a été reportée. Elle ne compte donc pas parmi les étapes qui restent à
+        // faire. Sinon, une séance dont il ne reste qu'une étape reportée ne pourrait plus se clore
+        // normalement : elle serait enregistrée comme interrompue au lieu d'être une séance close,
+        // et son étape reportée deviendrait une étape « non faite ».
+        val remaining = s.plan.steps.filter { it.id !in s.done + s.skipped + s.pending }
         val finish = when {
             remaining.isEmpty() -> FinishChoice(ActionKind.FINISH, "Terminer la séance ?",
-                "Toutes les étapes sont faites ou volontairement passées. ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} enregistrée${if (s.actual.size > 1) "s" else ""}.",
+                (if (s.pending.isEmpty())
+                    "Toutes les étapes sont faites ou volontairement passées."
+                else
+                    "Les étapes remises à plus tard ne sont pas déclarées réalisées : elles restent à faire.")
+                    + " ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} enregistrée${if (s.actual.size > 1) "s" else ""}.",
                 "Terminer")
             // Sans série, l'abandon reste une ligne de l'historique (ActivityOutcome) : on le dit, sans rien compter.
             s.actual.isEmpty() -> FinishChoice(ActionKind.ABORT, "Arrêter sans aucune série ?",
