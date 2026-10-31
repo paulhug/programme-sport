@@ -70,7 +70,7 @@ object JournalStatus {
     const val TO_REVIEW_FR = "À relire"
     const val TO_REVIEW_SENTENCE_FR = "Certaines valeurs diffèrent d'une autre source."
     /** Action d'arbitrage existante (`AssistantScreen.kt`), inchangée. */
-    const val ARBITRATE_FR = "Choisissez la mesure à conserver"
+    const val ARBITRATE_FR = "Choisis la mesure à conserver"
 
     const val GAPS_FR = "Trace incomplète · hors comparaison"
     const val GPS_FR = "Mesure GPS insuffisante · hors comparaison"

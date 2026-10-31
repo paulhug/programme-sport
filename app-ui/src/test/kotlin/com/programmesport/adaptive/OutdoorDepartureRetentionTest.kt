@@ -57,7 +57,7 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("12 rue de la Gare", substring = true)
         compose.onNodeWithTag("route-departure-line").performScrollTo().assertTextContains("12 rue de la Gare", substring = true)
         compose.onNodeWithText("3 · Générer la boucle").performScrollTo().performClick()
-        compose.onNodeWithText("Renseignez une distance en kilomètres").assertExists()
+        compose.onNodeWithText("Renseigne une distance en kilomètres").assertExists()
         assertTrue(urls.none { it.contains("itineraire") })
         compose.onNode(hasSetTextAction() and hasText("Distance souhaitée (km)")).performScrollTo().performTextReplacement("5")
         compose.onNodeWithText("3 · Générer la boucle").performScrollTo().performClick()

@@ -104,7 +104,7 @@ object OutdoorStart {
     const val CANCEL_FR = "Annuler"
     const val FOLLOW_FR = "Suivre sans enregistrer"
     const val RECORD_FR = "Enregistrer"
-    const val CHOOSE_KIND_FR = "Choisissez le type de sortie."
+    const val CHOOSE_KIND_FR = "Choisis le type de sortie."
     const val START_FR = "Commencer"
     const val START_FREE_FR = "Démarrer une sortie"
     const val BACK_TO_OUTING_FR = "Revenir à la sortie"
@@ -252,11 +252,11 @@ object OutingRecording {
     /** Mêmes mots que la notification (`OutingNotification.TEXT_ACCURACY`). */
     const val LOW_ACCURACY_FR = "Précision insuffisante : ces positions ne sont pas ajoutées à la trace."
     const val PERMISSION_INTERRUPTED_FR = "Autorisation de localisation retirée"
-    const val PERMISSION_DETAIL_FR = "Le suivi s'est arrêté. Ce qui a été mesuré est gardé ; réautorisez la localisation, puis reprenez ou terminez."
+    const val PERMISSION_DETAIL_FR = "Le suivi s'est arrêté. Ce qui a été mesuré est gardé ; réautorise la localisation, puis reprends ou termine."
     const val BAR_LOST_FR = "signal GPS perdu"
     const val BAR_ACCURACY_FR = "précision GPS insuffisante"
     const val BAR_PERMISSION_FR = "autorisation retirée"
-    const val LOCATION_OFF_FR = "Localisation désactivée sur le téléphone : réactivez-la pour continuer."
+    const val LOCATION_OFF_FR = "Localisation désactivée sur le téléphone : réactive-la pour continuer."
     const val LOCATION_SETTINGS_FR = "Réglages de localisation"
     /**
      * Au-delà, le signal est perdu (PLANNING-GUIDANCE §B.2, D3 §4). Strictement au-delà, comme le guidage
@@ -270,13 +270,13 @@ object OutingRecording {
 
     const val BAR_RECORDING_FR = "Sortie en cours"
     const val BAR_PAUSED_FR = "Sortie en pause"
-    const val BAR_PAUSED_HINT_FR = "touchez pour reprendre"
+    const val BAR_PAUSED_HINT_FR = "touche pour reprendre"
     const val BAR_INTERRUPTED_FR = "Sortie interrompue"
     const val BAR_INTERRUPTED_HINT_FR = "reprendre ou terminer"
     const val OPEN_FR = "Ouvrir"
     const val OPEN_SPOKEN_FR = "Ouvre la page de la sortie."
     const val STOPPED_BY_PHONE_FR = "Enregistrement arrêté par le téléphone"
-    const val STOPPED_HINT_FR = "Ouvrez pour reprendre ou terminer."
+    const val STOPPED_HINT_FR = "Ouvre pour reprendre ou terminer."
 
     private val CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
     private val DAY = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)

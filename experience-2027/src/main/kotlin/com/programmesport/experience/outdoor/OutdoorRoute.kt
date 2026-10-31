@@ -129,7 +129,7 @@ object OutdoorScenes {
             "${r.source}${r.sourceVersion?.let { " $it" } ?: ""} · calcul du ${DATE.format(Instant.ofEpochMilli(r.computedAt).atZone(i.zone))}", CAUTION)
     }
 
-    const val CAUTION = "Vérifiez accès, traversées et conditions sur place : un tracé calculé ne garantit ni un passage libre ni un terrain praticable aujourd’hui."
+    const val CAUTION = "Vérifie accès, traversées et conditions sur place : un tracé calculé ne garantit ni un passage libre ni un terrain praticable aujourd’hui."
 
     private fun ascentFact(r: RunningRoute, p: RouteProfileScene?): RouteFact {
         if (p == null || p.runs.isEmpty())
@@ -169,7 +169,7 @@ object OutdoorScenes {
     fun live(i: OutdoorInputs): LiveLine? {
         if (!i.tracking) return null
         when (i.location.status) {
-            OutdoorLocationStatus.DENIED -> return LiveLine("Position refusée : le suivi ne peut pas commencer.", "Autorisez la position dans les réglages, ou consultez le tracé sans suivi.", false)
+            OutdoorLocationStatus.DENIED -> return LiveLine("Position refusée : le suivi ne peut pas commencer.", "Autorise la position dans les réglages, ou consulte le tracé sans suivi.", false)
             OutdoorLocationStatus.DISABLED -> return LiveLine("Localisation désactivée sur le téléphone.", null, false)
             OutdoorLocationStatus.UNAVAILABLE -> return LiveLine("Position indisponible sur cet appareil.", null, false)
             else -> {}

@@ -18,8 +18,8 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
     var remove by remember { mutableStateOf<String?>(null) }
     SignatureSurface(SignatureTone.CALM) {
         Text("Zones hors ligne",style=MaterialTheme.typography.titleLarge)
-        Text(if(state.manifest!=null)"Emportez le terrain avec vous." else "Votre carte, même sans réseau.",style=MaterialTheme.typography.headlineSmall)
-        Text("Préparez une zone depuis le parcours sélectionné, puis retrouvez-la ici après fermeture.")
+        Text(if(state.manifest!=null)"Emporte le terrain avec toi." else "Ta carte, même sans réseau.",style=MaterialTheme.typography.headlineSmall)
+        Text("Prépare une zone depuis le parcours sélectionné, puis retrouve-la ici après fermeture.")
         state.route?.let { route->
             Text(route.name,style=MaterialTheme.typography.titleMedium)
             Text("Parcours prévu : le tracé ne constitue pas une sortie réalisée. La carte sera préparée autour de ses portions réelles ; les coupures du parcours restent séparées.")
@@ -33,7 +33,7 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
         }
         state.estimate?.let { e->
             Text("À télécharger : environ ${mapSize(e.estimatedBytes)} · ${e.sections.size.coerceAtLeast(1)} zone(s) le long du parcours",Modifier.testTag("offline-estimate-size"))
-            Text("Place estimée sur le téléphone : ${mapSize(e.estimatedStoredBytes)}. La taille réelle peut varier. Si la zone est trop volumineuse, la carte précédente est conservée : réduisez la marge ou préparez une portion du parcours.")
+            Text("Place estimée sur le téléphone : ${mapSize(e.estimatedStoredBytes)}. La taille réelle peut varier. Si la zone est trop volumineuse, la carte précédente est conservée : réduis la marge ou prépare une portion du parcours.")
             Text("Marge choisie : ${e.marginM} m autour du tracé. Au-delà des limites affichées et entre les zones séparées, la carte peut manquer sans réseau.")
             TextButton({layers=!layers}) { Text(if(layers)"Masquer les couches" else "Voir les couches et leur couverture") }
             if(layers) {
@@ -50,7 +50,7 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
         state.error?.let { error->
             Text(error,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("offline-error"))
             if(error.contains("trop d’objets",ignoreCase=true) || error.contains("trop d’extraits",ignoreCase=true)) {
-                Text("La marge choisie est trop large pour une seule carte. Le parcours reste intact ; essayez une couverture plus proche du tracé.")
+                Text("La marge choisie est trop large pour une seule carte. Le parcours reste intact ; essaye une couverture plus proche du tracé.")
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(margin>2000)TextButton({margin=2000;controller.estimate(2000)},enabled=!state.busy) { Text("Réessayer à 2 km") }
                     if(margin>1000)TextButton({margin=1000;controller.estimate(1000)},enabled=!state.busy) { Text("Réessayer à 1 km") }
@@ -61,7 +61,7 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
         state.manifest?.let { m->
             val verified = !state.integrityFailure && m.pages.isNotEmpty() && state.verifiedPages == m.pages.size
             if (verified) Text("Carte locale vérifiée · ${mapSize(m.storedBytes)} · ${date(m.downloadedAt)}",Modifier.testTag("offline-ready"))
-            else Text("Carte non disponible : sa lecture complète n’est pas vérifiée. Préparez de nouveau la zone avec une connexion.", Modifier.testTag("offline-unverified"))
+            else Text("Carte non disponible : sa lecture complète n’est pas vérifiée. Prépare de nouveau la zone avec une connexion.", Modifier.testTag("offline-unverified"))
             if (verified) Text("${OfflineMapGeometry.coverage(m).size} zone(s) conservée(s), marge ${m.marginM} m. Seules les limites dessinées correspondent à la couverture téléchargée.", Modifier.testTag("offline-coverage"))
             state.viewport?.takeIf { !it.insideCoverage }?.let {
                 Text("Couverture partielle dans la vue affichée : hors des zones conservées, des détails de carte manquent sans réseau.", Modifier.testTag("offline-partial"))
@@ -74,11 +74,11 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
             Text("Tracé du parcours prévu : inclus, avec ses coupures. Ce n’est pas la trace d’une sortie enregistrée. Altitudes : profil conservé et courbes de niveau. Calculer ou recalculer un parcours demande une connexion ; consulter la carte conservée n’en demande pas.")
             Text("${m.licence}. Données cartographiques datées ; accès, eau potable, ouverture et sécurité ne sont pas garantis.")
             if(state.outdated) {
-                Text("Le parcours a changé : cette carte correspond à l’ancien tracé. Sa couverture n’est pas validée pour le parcours sélectionné. Estimez puis téléchargez sa nouvelle zone, ou consultez le tracé conservé.")
+                Text("Le parcours a changé : cette carte correspond à l’ancien tracé. Sa couverture n’est pas validée pour le parcours sélectionné. Estime puis télécharge sa nouvelle zone, ou consulte le tracé conservé.")
                 TextButton({controller.openSaved(m.route.id,onOpen)}, enabled=!state.busy, modifier=Modifier.testTag("offline-open-original")) { Text("Ouvrir le tracé de cette zone") }
                 OutlinedButton({controller.estimate(margin)}, enabled=!state.busy, modifier=Modifier.testTag("offline-update")) { Text("Préparer la carte du parcours modifié") }
             }
-            Text("Avant le départ : fermez l’app, activez le mode avion, rouvrez cette zone et vérifiez les détails au zoom.")
+            Text("Avant le départ : ferme l’app, active le mode avion, rouvre cette zone et vérifie les détails au zoom.")
         }
         if(state.summaries.isNotEmpty()) {
             Text("Mes zones enregistrées",style=MaterialTheme.typography.titleMedium)
@@ -106,7 +106,7 @@ internal val offlinePoiLayers=setOf(OfflineMapLayer.WATER,OfflineMapLayer.HYDRO_
     LaunchedEffect(view) { offset=0 }
     TextButton({open=!open}) { Text("${if(open)"Masquer" else "Voir"} les lieux de la zone affichée (${points.size})") }
     if(open) {
-        if(points.isEmpty())Text("Aucun lieu fourni dans la vue affichée. Déplacez ou zoomez la carte pour explorer une autre zone.",style=MaterialTheme.typography.bodySmall)
+        if(points.isEmpty())Text("Aucun lieu fourni dans la vue affichée. Déplace ou zoome la carte pour explorer une autre zone.",style=MaterialTheme.typography.bodySmall)
         points.drop(offset).take(10).forEach { p->
             Surface(onClick={onSelect(p)},shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier=Modifier.fillMaxWidth().testTag("offline-poi-${p.id}")) {
@@ -121,7 +121,7 @@ internal val offlinePoiLayers=setOf(OfflineMapLayer.WATER,OfflineMapLayer.HYDRO_
         }
         if(offset>0)TextButton({offset=(offset-10).coerceAtLeast(0)}) {Text("Lieux précédents")}
         if(offset+10<points.size)TextButton({offset+=10}) {Text("Lieux suivants")}
-        Text("Eau : potabilité non renseignée. Refuges, passages et transports : disponibilité à vérifier. Zoomez ou déplacez la carte pour voir d’autres lieux.")
+        Text("Eau : potabilité non renseignée. Refuges, passages et transports : disponibilité à vérifier. Zoome ou déplace la carte pour voir d’autres lieux.")
         TextButton({diagnostic=!diagnostic}) {Text(if(diagnostic)"Masquer les sources des lieux" else "Sources et diagnostic des lieux")}
     }
 }

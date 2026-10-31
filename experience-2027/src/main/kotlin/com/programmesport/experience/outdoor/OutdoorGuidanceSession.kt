@@ -236,8 +236,8 @@ data class GuidanceScene2027(
 )
 
 object OutdoorGuidanceSession {
-    const val WAITING_FR = "Rejoignez le tracé pour lancer le guidage."
-    const val STRAIGHT_FR = "Suivez le tracé."
+    const val WAITING_FR = "Rejoins le tracé pour lancer le guidage."
+    const val STRAIGHT_FR = "Suis le tracé."
     const val IMPRECISE_FR = "Position imprécise : la manœuvre sera annoncée quand elle sera fiable."
     const val OFF_ROUTE_FR = "Tu t’éloignes du parcours"
     const val BACK_ON_ROUTE_FR = "Tu as retrouvé ton itinéraire."

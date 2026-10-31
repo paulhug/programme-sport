@@ -5,8 +5,8 @@ import com.programmesport.outing.*
 /** CV-JOURNAL-10/11 : uniquement des faits typés, jamais le texte d'une exception interne. */
 object TraceBackupWords {
     const val EXPLANATION = "Les positions et horaires de cette seule trace sont écrits dans un fichier protégé par ton mot de passe. Une trace très longue peut dépasser la taille permise : rien n'est alors écrit et tu es prévenu."
-    const val CHANGED = "La sortie a changé depuis l'ouverture de la confirmation : rien n'a été ajouté. Rouvrez « Ajouter au journal sportif »."
-    const val ADD_FAILED = "Ajout non effectué : rien n'a été écrit dans le journal. Réessayez."
+    const val CHANGED = "La sortie a changé depuis l'ouverture de la confirmation : rien n'a été ajouté. Rouvre « Ajouter au journal sportif »."
+    const val ADD_FAILED = "Ajout non effectué : rien n'a été écrit dans le journal. Réessaye."
 
     fun restored(result: OutdoorTraceRestoreResult): String = when {
         !result.inserted -> "Cette trace est déjà sur cet appareil : rien n'a été ajouté."
@@ -24,6 +24,6 @@ object TraceBackupWords {
         OutdoorTraceProblem.UNVERIFIABLE_LINK -> "L'association au journal n'a pas pu être vérifiée : restauration refusée, données conservées."
         OutdoorTraceProblem.TOO_LARGE -> if (exporting) "Trace trop longue pour une sauvegarde : rien n'a été écrit."
             else "Sauvegarde de trace trop volumineuse : rien n'a été restauré."
-        null -> "Opération non confirmée. Les données existantes sont conservées ; vérifiez la trace sur cet appareil avant de réessayer."
+        null -> "Opération non confirmée. Les données existantes sont conservées ; vérifie la trace sur cet appareil avant de réessayer."
     }
 }

@@ -52,7 +52,7 @@ object OutdoorOuting {
             else -> live.textFr
         }
         val detail = when {
-            r == null -> "Choisissez ou importez un parcours avant de démarrer le suivi."
+            r == null -> "Choisis ou importe un parcours avant de démarrer le suivi."
             p != null -> if(recording) null else "Position projetée sur le tracé ; distance parcourue non mesurée."
             else -> live.detailFr
         }

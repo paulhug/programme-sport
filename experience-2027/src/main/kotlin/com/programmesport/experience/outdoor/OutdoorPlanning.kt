@@ -76,8 +76,8 @@ object OutdoorPlanning {
             phase == PlanningPhase.READING -> if (asked.isEmpty()) "Recherche des lieux." else "Recherche de «\u00A0$asked\u00A0»."
             phase == PlanningPhase.FAILED -> "La recherche n’a pas abouti. Les lieux déjà affichés, s’il y en a, restent. Rien n’est choisi à ta place."
             asked.isEmpty() -> "Écris un nom. S’il existe à plusieurs endroits, tu choisiras."
-            lines.isEmpty() -> "Rien n’est proposé pour «\u00A0$asked\u00A0». Essayez un autre nom."
-            lines.size > 1 && lines.any { "Même nom ailleurs" in it.subtitleFr } -> "Choisissez l’endroit. Le premier de la liste n’est pas retenu tout seul."
+            lines.isEmpty() -> "Rien n’est proposé pour «\u00A0$asked\u00A0». Essaye un autre nom."
+            lines.size > 1 && lines.any { "Même nom ailleurs" in it.subtitleFr } -> "Choisis l’endroit. Le premier de la liste n’est pas retenu tout seul."
             lines.size > 1 -> "Choisis le lieu. Aucun n’est retenu sans ton geste."
             else -> "Un seul lieu reçu pour cette recherche."
         }
@@ -87,7 +87,7 @@ object OutdoorPlanning {
     fun route(stages: List<RouteStageInput>): LongRouteScene {
         if (stages.isEmpty()) return LongRouteScene(
             "Itinéraire à composer",
-            "Ajoutez une liaison, une boucle ou un aller-retour. Aucune distance n’est inventée.",
+            "Ajoute une liaison, une boucle ou un aller-retour. Aucune distance n’est inventée.",
             null,
             emptyList(),
         )

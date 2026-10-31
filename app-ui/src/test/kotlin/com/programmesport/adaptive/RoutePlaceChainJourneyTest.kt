@@ -84,7 +84,7 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("place-on-map").performScrollTo().performClick()
-        compose.onNodeWithText("Touchez la carte pour placer", substring = true).assertExists()
+        compose.onNodeWithText("Touche la carte pour placer", substring = true).assertExists()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Annuler", substring=false).performClick()
         compose.onNodeWithTag("place-cancel").assertDoesNotExist()

@@ -64,7 +64,7 @@ object OutdoorPreparation {
         val items = buildList {
             add(when (i.outdoor.offline) {
                 OfflineCoverage.CURRENT -> PrepItem("offline", PrepState.READY, "Carte sans réseau", "La zone de ce tracé est téléchargée sur le téléphone.")
-                OfflineCoverage.OUTDATED -> PrepItem("offline", PrepState.ATTENTION, "Carte sans réseau", "Le paquet couvre l’ancien tracé : téléchargez la zone du tracé actuel.",
+                OfflineCoverage.OUTDATED -> PrepItem("offline", PrepState.ATTENTION, "Carte sans réseau", "Le paquet couvre l’ancien tracé : télécharge la zone du tracé actuel.",
                     PrepAction.DOWNLOAD_OFFLINE, "Préparer la carte")
                 OfflineCoverage.DOWNLOADING -> PrepItem("offline", PrepState.UNKNOWN, "Carte sans réseau", "Téléchargement en cours.")
                 OfflineCoverage.FAILED -> PrepItem("offline", PrepState.ATTENTION, "Carte sans réseau", "Le téléchargement a échoué ; l’ancien paquet, s’il existe, est conservé.",
@@ -102,11 +102,11 @@ object OutdoorPreparation {
             })
             add(daylight(RouteFigures.planDuration(r, i.planReading), r.origin.lat, r.origin.lon, i.now, zone))
             add(PrepItem("conditions", PrepState.UNKNOWN, "Conditions du jour",
-                "Météo, neige, crue, travaux, fermetures : l’application ne les consulte pas. Vérifiez-les avant de partir."))
+                "Météo, neige, crue, travaux, fermetures : l’application ne les consulte pas. Vérifie-les avant de partir."))
             val end = RouteMath.segments(r).lastOrNull()?.lastOrNull() ?: r.points.lastOrNull()
             if (!r.closed && end != null && r.shape != RouteShape.OUT_AND_BACK) {
                 val away = RouteMath.distance(r.origin, end)
-                if (away > 200) add(PrepItem("return", PrepState.TODO, "Retour", "L’arrivée est à ${OutdoorScenes.km(away)} du départ à vol d’oiseau : prévoyez comment revenir."))
+                if (away > 200) add(PrepItem("return", PrepState.TODO, "Retour", "L’arrivée est à ${OutdoorScenes.km(away)} du départ à vol d’oiseau : prévois comment revenir."))
             }
             add(PrepItem("share", PrepState.TODO, "Prévenir un proche", "Laisse-lui le tracé et ton heure de retour prévue.", PrepAction.EXPORT_GPX, "Exporter le GPX"))
         }
@@ -170,7 +170,7 @@ object OutdoorPreparation {
                 "$duration. Le soleil est couché (${HOUR.format(sunset)}) : sortie de nuit — lampe et vêtements visibles. $caveat")
             end.isAfter(sunset.toInstant()) -> item(PrepState.ATTENTION,
                 "$duration : partie maintenant, la sortie finirait après le $sunsetFr. Lampe, ou parcours plus court. $caveat")
-            else -> item(PrepState.READY, "$duration ; $sunsetFr — partez avant ${HOUR.format(latest.atZone(zone))} pour finir de jour. $caveat")
+            else -> item(PrepState.READY, "$duration ; $sunsetFr — pars avant ${HOUR.format(latest.atZone(zone))} pour finir de jour. $caveat")
         }
     }
 }

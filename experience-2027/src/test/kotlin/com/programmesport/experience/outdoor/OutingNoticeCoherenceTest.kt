@@ -59,8 +59,8 @@ class OutingNoticeCoherenceTest {
 
     @Test fun pauseReadsTheSameAndTalkBackHearsOneSentence() {
         val paused = OutingRecording.badge(rec(OutdoorRecordingPhase2027.PAUSED, OutingNoticeKind2027.PAUSED), now, zone)!!
-        assertEquals("Sortie en pause · touchez pour reprendre", paused.lineFr)
-        assertEquals("Sortie en pause, touchez pour reprendre. Ouvre la page de la sortie.", paused.accessibilityFr)
+        assertEquals("Sortie en pause · touche pour reprendre", paused.lineFr)
+        assertEquals("Sortie en pause, touche pour reprendre. Ouvre la page de la sortie.", paused.accessibilityFr)
         val lost = OutingRecording.badge(rec(OutdoorRecordingPhase2027.RECORDING, OutingNoticeKind2027.SIGNAL_LOST), now, zone)!!
         assertFalse(".." in lost.accessibilityFr)
         assertEquals("Sortie en cours, 2,4 km, signal GPS perdu. Ouvre la page de la sortie.", lost.accessibilityFr)
