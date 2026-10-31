@@ -48,6 +48,10 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "candidate-beta1-sport":
+        base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
+        return [("beta1-session", base + ["com.programmesport.adaptive.NativeFunctionalConvergenceTest#sessionNavigationNotificationActivityRecreationAndActualFinish"], 600, False),
+                ("beta1-week", base + ["com.programmesport.adaptive.NativeFunctionalConvergenceTest#weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity"], 720, False)]
     if campaign == "experience-batch":
         base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
         return [("batch-origin-return", base + ["com.programmesport.adaptive.NativeFunctionalConvergenceTest#originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme"], 600, False),
@@ -368,7 +372,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("experience-batch", "cross-integration", "outdoor-reliability", "p6-functional", "p5-continuity", "health-performance", "health-performance-baseline", "functional-health-followup", "functional-convergence", "experience-week-review", "experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
+    parser.add_argument("--campaign", choices=("candidate-beta1-sport", "experience-batch", "cross-integration", "outdoor-reliability", "p6-functional", "p5-continuity", "health-performance", "health-performance-baseline", "functional-health-followup", "functional-convergence", "experience-week-review", "experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()
