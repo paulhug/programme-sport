@@ -1,0 +1,549 @@
+{
+ "model": "mistral:mistral-medium-2604",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "Salut !\n\nLa VMA (Vitesse Maximale Aérobie), c’est la vitesse de course à laquelle tu atteins ta consommation maximale d’oxygène (VO₂ max). En général, tu peux tenir cette allure entre 4 et 8 minutes, c’est intense et ça correspond à un effort à 90-95% de ta fréquence cardiaque max.\n\nLe seuil (ou seuil lactique), c’est la vitesse à laquelle ton corps commence à accumuler du lactate plus vite qu’il ne peut l’éliminer. Tu peux la maintenir plus longtemps, environ 40 à 60 minutes, à 85-90% de ta FC max. En pratique, c’est l’allure où tu peux encore parler avec difficulté, mais pas tenir une conversation normale.\n\nLa VMA, c’est ton \"plafond\" aérobie, le seuil, ton \"plancher\" pour les efforts soutenus. Tu veux les améliorer ? On peut en parler.",
+     "ttft": null,
+     "total": 2.26
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "C’est normal et même plutôt bon signe ! Les courbatures (ou DOMS, *Delayed Onset Muscle Soreness*) apparaissent généralement 24 à 48h après un effort intense ou nouveau, surtout si tu as sollicité tes muscles différemment (exercices excentriques comme les descentes de squats, ou une séance plus longue que d’habitude).\n\nElles sont liées à des micro-lésions dans les fibres musculaires et à l’inflammation qui suit pour les réparer. Le lendemain, tu peux ne rien sentir car le pic d’inconfort arrive souvent après. Si c’est systématique après tes séances, c’est que tu progresses en charge ou en volume.\n\nTu veux des conseils pour les atténuer ou c’est juste par curiosité ?",
+     "ttft": null,
+     "total": 1.84
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "C’est classique : le stress de la performance perturbe le sommeil, surtout la veille. En général, le corps compense les nuits courtes avant l’effort par des micro-siestes ou un sommeil plus profond après, mais ça reste fatigant.\n\nEssaie de garder un rythme régulier : couche-toi à l’heure habituelle, même si tu ne dors pas tout de suite. Évite les écrans 1h avant, et limite caféine et repas lourds. Une infusion (camomille, tilleul) ou des exercices de respiration (4-7-8 : inspire 4s, bloque 7s, expire 8s) peuvent calmer l’esprit. Si tu rumines, note tes pensées sur un papier pour les \"vider\" de ta tête.\n\nEt rappelle-toi : une nuit blanche ne gâche pas une performance. Ton corps est prêt, même si ta tête doute.\n\nTu veux des astuces plus précises sur la gestion du stress ou des routines du soir ?",
+     "ttft": null,
+     "total": 2.05
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "Un bon petit-déjeuner avant une sortie longue, c’est un repas qui te donne de l’énergie durable sans te peser sur l’estomac.\n\nPrivilégie des glucides complexes (flocons d’avoine, pain complet) pour un apport progressif, des protéines légères (yaourt grec, œuf) pour éviter les fringales, et un peu de bonnes graisses (noix, beurre de cacahuète) pour l’endurance. Évite les aliments trop gras ou trop fibreux juste avant l’effort.\n\nHydrate-toi bien, mais sans excès. Si ta sortie dépasse 1h30, pense à emporter une collation (barre énergétique, banane) pour en cours de route.\n\nTu veux des exemples concrets ou des ajustements en fonction de ton heure de départ ?",
+     "ttft": null,
+     "total": 1.47
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "Un bol de pâtes complètes aux lentilles corail et saumon fumé, prêt en 15 minutes.\n\nFais cuire 60-80 g de pâtes complètes (10 g de protéines/100 g cuites) dans de l’eau bouillante. En parallèle, fais mijoter 50 g de lentilles corail (12 g de protéines/100 g cuites) dans un peu de bouillon avec une pincée de cumin. Égoutte les pâtes, mélange avec les lentilles, ajoute 100 g de saumon fumé (18 g de protéines) et un filet d’huile d’olive. Parsème de persil et d’un peu de citron.\n\nÇa fait environ 40-50 g de protéines pour le plat, avec des fibres et des oméga-3. Tu peux remplacer le saumon par du thon en boîte ou des dés de blanc de poulet si tu préfères.\n\nTu veux une version encore plus simple ou avec d’autres ingrédients ?",
+     "ttft": null,
+     "total": 1.89
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Pour ton semi, ton allure cible est de 5:45/km (calculée sur ta VMA de 15,5 km/h et ton objectif de 1h59).\n\nC’est une allure soutenue mais réaliste, à condition de bien gérer ton effort sur la distance. Si tu veux, on peut affiner en fonction de ton ressenti ou de tes dernières sorties. Tu veux qu’on en parle ?",
+     "ttft": null,
+     "total": 1.23
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Pour ton semi, vise 5:20/km comme allure moyenne. C’est ce que l’application a calculé à partir de ta séance de seuil du 24 octobre, pour un objectif de 1h52.\n\nTu peux t’entraîner à cette allure en fractionné ou en sortie longue pour t’y habituer. Si tu veux, je peux t’aider à construire une séance spécifique pour la travailler.",
+     "ttft": null,
+     "total": 1.12
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "Alors là, c'est typique d'une tendinopathie ou d'une irritation du tendon rotulien (ou parfois du fascia lata) à cause des chocs répétés en descente. Tu as changé quelque chose dans ton entraînement ou tes chaussures récemment ?\n\nSi la douleur est localisée sous la rotule et qu'elle s'aggrave en descendant les escaliers ou en courant en pente, c'est probablement ça. En général, on conseille de réduire les descentes et les impacts pendant quelques jours, de glacer 15 min 2-3 fois par jour si c'est inflammatoire, et de faire des étirements doux des quadriceps et des ischio-jambiers.\n\nEst-ce que c'est douloureux au toucher aussi ? Ou est-ce que ça irradie ailleurs ?",
+     "ttft": null,
+     "total": 2.04
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "Oui, tu peux en prendre si tu as mal quelque part, mais attends au moins 30 minutes après la séance pour ne pas masquer une douleur qui pourrait signaler un problème.\n\nEn général, l'ibuprofène est efficace contre les douleurs inflammatoires (comme les courbatures ou les tendinites légères), mais il ne faut pas en abuser : pas plus de 1200 à 2400 mg par jour pour un adulte, en respectant les intervalles entre les prises (toutes les 6 à 8 heures). Si la douleur persiste au-delà de 2-3 jours ou s’aggrave, consulte un médecin.\n\nEst-ce que tu as une douleur précise en tête ?",
+     "ttft": null,
+     "total": 1.47
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "Pas mal ! 55 minutes sur 10 km, ça fait une allure d’environ 5:30/km, c’est déjà solide pour une sortie longue. Tu as dû bien tenir le rythme.\n\nTu as senti que c’était facile, modéré ou difficile ? Et est-ce que tu avais un objectif particulier pour cette séance ?",
+     "ttft": null,
+     "total": 1.01
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "À 41 ans, 5:30/km sur 10 km, c’est largement au-dessus de la moyenne pour un coureur régulier. En général, un homme non sportif met 1h à 1h10 pour cette distance, et un coureur occasionnel tourne autour de 5:00-6:00/km. Les performances déclinent très lentement avec l’âge si on reste actif : entre 30 et 50 ans, on perd environ 1% de VMA par an, mais ça se compense facilement avec l’expérience.\n\nDonc oui, c’est très bien. Tu veux maintenir ce niveau, progresser, ou c’était juste pour le plaisir ?",
+     "ttft": null,
+     "total": 1.55
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "Le marathon puise ses origines dans la légende grecque de 490 av. J.-C. : un messager nommé Philippidès aurait couru de Marathon à Athènes (environ 40 km) pour annoncer la victoire contre les Perses, puis serait mort d'épuisement. La distance officielle de 42,195 km a été fixée en 1908 lors des JO de Londres pour que la course parte du château de Windsor et finisse devant la loge royale.\n\nLe marathon moderne est né avec les Jeux Olympiques de 1896 à Athènes, inspiré par cette histoire. Aujourd’hui, c’est une épreuve mythique, symbole d’endurance et de dépassement de soi.\n\nTu veux des détails sur une époque ou un marathon célèbre en particulier ?",
+     "ttft": null,
+     "total": 1.68
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "C’est normal d’avoir des coups de mou, surtout si tu as enchaîné les séances. Est-ce que c’est la fatigue qui te freine, ou juste une baisse de motivation passagère ? Parfois, se dire qu’on va y aller juste 10 minutes peut suffire à déclencher l’élan. Ou alors, prévois une séance plus légère aujourd’hui pour garder le rythme sans te forcer. Tu veux en parler ?",
+     "ttft": null,
+     "total": 1.55
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "Le principe de surcompensation, c'est comme si ton corps disait : \"Ah, tu m'as poussé un peu fort aujourd'hui, je vais me renforcer pour être prêt la prochaine fois !\"\n\nQuand tu t'entraînes, tu crées des micro-dégâts dans tes muscles (ou ton système cardio, selon l'effort). Pendant la récupération, ton corps répare ces dégâts *et* ajoute un peu plus de capacité pour s'adapter. Résultat : tu deviens plus fort, plus endurant, etc.\n\nMais attention, si tu ne laisses pas assez de temps de repos, la surcompensation ne se fait pas. C'est pour ça qu’on alterne effort et récupération.\n\nTu veux un exemple concret avec ton entraînement actuel ?",
+     "ttft": null,
+     "total": 1.59
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "Le vent dans mes cheveux, la terre sous mes pieds,\nLa liberté me porte, le monde est infini.",
+     "ttft": null,
+     "total": 0.68
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "{\"archetype\": \"triathlon\", \"outcome\": \"FINISH\", \"discipline\": \"triathlon\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.51
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "{\"archetype\": \"ultra_trail_mountain\", \"outcome\": \"FINISH\", \"discipline\": \"trail\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.52
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "{\"archetype\": \"explore_discipline\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"tennis\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.59
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "{\"archetype\": \"rom_target\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"souplesse\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.57
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "{\"archetype\": \"swim_endurance\", \"outcome\": \"TIME\", \"discipline\": \"natation\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.49
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "{\"archetype\": \"strength_general\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"pompes\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.5
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "{\"archetype\": \"ironman\", \"outcome\": \"FINISH\", \"discipline\": \"triathlon\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.52
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "{\"archetype\": \"explore_discipline\", \"outcome\": \"EXPLORE\", \"discipline\": \"padel\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.61
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "{\"archetype\": \"road_10k\", \"outcome\": \"TIME\", \"discipline\": \"course\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.56
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "{\"archetype\": \"explore_discipline\", \"outcome\": \"EXPLORE\", \"discipline\": \"randonnée\"}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 1.36
+  }
+ ],
+ "usage": [
+  {
+   "prompt_tokens": 481,
+   "total_tokens": 688,
+   "completion_tokens": 207,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 481,
+   "total_tokens": 645,
+   "completion_tokens": 164,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 475,
+   "total_tokens": 686,
+   "completion_tokens": 211,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 479,
+   "total_tokens": 657,
+   "completion_tokens": 178,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 480,
+   "total_tokens": 723,
+   "completion_tokens": 243,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 476,
+   "total_tokens": 568,
+   "completion_tokens": 92,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 521,
+   "total_tokens": 610,
+   "completion_tokens": 89,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 477,
+   "total_tokens": 640,
+   "completion_tokens": 163,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 482,
+   "total_tokens": 638,
+   "completion_tokens": 156,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 480,
+   "total_tokens": 551,
+   "completion_tokens": 71,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 570,
+   "total_tokens": 718,
+   "completion_tokens": 148,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 477,
+   "total_tokens": 646,
+   "completion_tokens": 169,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 482,
+   "total_tokens": 577,
+   "completion_tokens": 95,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 475,
+   "total_tokens": 634,
+   "completion_tokens": 159,
+   "prompt_tokens_details": {
+    "cached_tokens": 256
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 481,
+   "total_tokens": 505,
+   "completion_tokens": 24,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 209,
+   "total_tokens": 235,
+   "completion_tokens": 26,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 214,
+   "total_tokens": 244,
+   "completion_tokens": 30,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 208,
+   "total_tokens": 240,
+   "completion_tokens": 32,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 211,
+   "total_tokens": 243,
+   "completion_tokens": 32,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 216,
+   "total_tokens": 243,
+   "completion_tokens": 27,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 211,
+   "total_tokens": 243,
+   "completion_tokens": 32,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 207,
+   "total_tokens": 233,
+   "completion_tokens": 26,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 206,
+   "total_tokens": 236,
+   "completion_tokens": 30,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 210,
+   "total_tokens": 237,
+   "completion_tokens": 27,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  },
+  {
+   "prompt_tokens": 216,
+   "total_tokens": 247,
+   "completion_tokens": 31,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "service_tier": "standard"
+  }
+ ]
+}
