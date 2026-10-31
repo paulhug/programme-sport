@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import com.programmesport.experience.assistant.AssistantResume
@@ -388,22 +389,28 @@ private fun AssistantScreenWithSwitch(
             onStop = vm::stopAssistant,
         ) }
     }, composer = { maxInputHeight, compact ->
-        Composer(
-            maxInputHeight = maxInputHeight,
-            compact = compact,
-            // The short viewport scrolls its header. Keep the source action in the
-            // existing composer row, using width rather than another line of height.
-            leadingAction = if (compact && origin != null) ({
-                IconButton(origin.back, Modifier.testTag("assistant-origin-back")) {
-                    Icon(SportIcons.Back, contentDescription = "Revenir à ${origin.titleFr}")
-                }
-            }) else null,
-            text = text,
-            onTextChange = { text = it.take(4000) },
-            generating = generating,
-            onSend = { val toSend = text.trim(); if (toSend.isNotBlank()) { text = ""; send(toSend) } },
-            onStop = vm::stopAssistant,
-        )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // Keep the named return outside the transcript without taking the input's width.
+            // Very low viewports retain the compact navigation target and room for a draft.
+            val separateReturn = compact && origin != null && maxHeight >= 200.dp
+            Column {
+                if (separateReturn) AssistantOriginReturnChip(requireNotNull(origin))
+                Composer(
+                    maxInputHeight = maxInputHeight,
+                    compact = compact,
+                    leadingAction = if (compact && origin != null && !separateReturn) ({
+                        IconButton(origin.back, Modifier.testTag("assistant-origin-back")) {
+                            Icon(SportIcons.Back, contentDescription = "Revenir à ${origin.titleFr}")
+                        }
+                    }) else null,
+                    text = text,
+                    onTextChange = { text = it.take(4000) },
+                    generating = generating,
+                    onSend = { val toSend = text.trim(); if (toSend.isNotBlank()) { text = ""; send(toSend) } },
+                    onStop = vm::stopAssistant,
+                )
+            }
+        }
     })
 
     if(choosingContext) AssistantContextPicker(state,{choosingContext=false}) { contextJson=Codec.json.encodeToString(it);choosingContext=false }
@@ -913,6 +920,24 @@ private fun ErrorBubble(onRetry: () -> Unit) {
                 TextButton(onRetry, modifier = Modifier.testTag("assistant-retry")) { Text("Réessayer") }
             }
         }
+    }
+}
+
+/**
+ * R-01 (D-11) : le retour vers l'objet d'origine reste atteignable quand la conversation défile.
+ * Une puce d'une ligne, cible de 48 dp, avec le même testTag que le bouton du bandeau.
+ */
+@Composable
+private fun AssistantOriginReturnChip(origin: AssistantOrigin) {
+    TextButton(
+        onClick = origin.back,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 48.dp).testTag("assistant-origin-back"),
+    ) {
+        Text(
+            "← Revenir à ${origin.titleFr}",
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
