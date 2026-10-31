@@ -17,7 +17,7 @@ class SessionVoicePolicy {
         // « Relire » coupe la voix et ne dit rien. L'annonce automatique de la pause
         // reste silencieuse : la personne vient de la demander à l'écran.
         if (s.stage == Stage.PAUSED) {
-            return if (explicit) Update(true, "Séance en pause. Reprenez quand vous êtes prêt.")
+            return if (explicit) Update(true, "Séance en pause. Reprends quand tu es prêt.")
             else Update(changed)
         }
         val timer = s.timer ?: s.workTimer
@@ -44,7 +44,7 @@ class SessionVoicePolicy {
             announcedTimer = timer
             val lateBy = now.mono - timer.mono - (timer.durationMillis ?: timer.seconds.toLong() * 1000)
             if (lateBy in 0..5000)
-                return Update(true, if (s.stage == Stage.REST) "Temps de repos prévu écoulé. Reprenez quand vous êtes prêt."
+                return Update(true, if (s.stage == Stage.REST) "Temps de repos prévu écoulé. Reprends quand tu es prêt."
                     else "Durée prévue écoulée. Confirmez uniquement l’effort réellement effectué.")
         }
         return Update(false)

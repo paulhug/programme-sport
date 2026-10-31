@@ -54,7 +54,7 @@ object RouteMath {
                         "Durée souhaitée : 1 à ${maxTargetDurationSeconds(request.travel) / 60} minutes"
                     }
                     require(pace != null) {
-                        "Une durée nécessite votre allure ou votre vitesse prévue"
+                        "Une durée nécessite ton allure ou ta vitesse prévue"
                     }
                     request.durationSeconds!!.toDouble() / pace!! * 1000
                 }
@@ -68,13 +68,13 @@ object RouteMath {
     fun pace(request: RouteRequest): Double? {
         if (request.travel == TravelMode.BIKE) {
             val speed = request.speedKmh
-            require(request.paceSecondsPerKm == null) { "À vélo, renseignez une vitesse en km/h" }
+            require(request.paceSecondsPerKm == null) { "À vélo, renseigne une vitesse en km/h" }
             require(speed == null || speed.isFinite() && speed in 3.0..60.0) {
                 "Vitesse prévue : 3 à 60 km/h"
             }
             return speed?.let { 3600 / it }
         }
-        require(request.speedKmh == null) { "À pied, renseignez une allure en minutes par km" }
+        require(request.speedKmh == null) { "À pied, renseigne une allure en minutes par km" }
         val range = PaceInput.range(request.travel)
         require(request.paceSecondsPerKm == null || request.paceSecondsPerKm in range) {
             PaceInput.rangeLabel(request.travel)

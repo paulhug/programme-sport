@@ -41,8 +41,8 @@ object ScreenFailures {
      * vérification », « l'import » — jamais un nom de fonction.
      */
     fun sentence(action: String, error: Throwable): String =
-        "Échec de $action. Rien n'a été modifié dans votre journal. " +
-            "Vous pouvez réessayer ; les autres écrans restent utilisables. (${label(error)})"
+        "Échec de $action. Rien n'a été modifié dans ton journal. " +
+            "Tu peux réessayer ; les autres écrans restent utilisables. (${label(error)})"
 
     /** Le type de l'erreur, sans son message : un message peut porter une donnée. */
     fun label(error: Throwable): String =

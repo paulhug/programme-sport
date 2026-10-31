@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 /** User input is in minutes/km. Stored values remain whole seconds/km for compatibility. */
 object PaceInput {
     fun range(travel: TravelMode): IntRange {
-        require(travel != TravelMode.BIKE) { "À vélo, renseignez une vitesse en km/h" }
+        require(travel != TravelMode.BIKE) { "À vélo, renseigne une vitesse en km/h" }
         return if (travel == TravelMode.WALK) 240..3600 else 120..1800
     }
 

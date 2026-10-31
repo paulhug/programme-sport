@@ -386,8 +386,8 @@ object SessionOnDemandConversation {
     private fun loadProvenance(step: Step): String = when {
         step.load.kind == LoadKind.EQUIPMENT_UNKNOWN ->
             "charge inconnue typée par l'équipement — aucune donnée initiale ; la charge réellement utilisée sera saisie, jamais estimée ni remplacée par 0 kg"
-        step.instruction.contains("reprise de votre dernière exposition") ->
-            "reprise de votre dernière exposition réalisée comparable, aucune extrapolation"
+        step.instruction.contains("reprise de ta dernière exposition") ->
+            "reprise de ta dernière exposition réalisée comparable, aucune extrapolation"
         else -> "méthode de choix explicite (marge en réserve), aucune charge inventée"
     }
 
