@@ -27,13 +27,13 @@ fun RunningProgramsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, goals
     val report = calculation.value
     LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); tick=System.currentTimeMillis() } }
     if (report == null) {
-        Page("Programme de course adaptatif", "Votre course, étape par étape. Sans dette de séance.") {
+        Page("Programme de course adaptatif", "Ta course, étape par étape. Sans dette de séance.") {
             Secondary("Retour", back)
             if (calculation.error != null) Text(calculation.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
         }
         return
     }
-    Page("Programme de course adaptatif", "Votre course, étape par étape. Sans dette de séance.") {
+    Page("Programme de course adaptatif", "Ta course, étape par étape. Sans dette de séance.") {
         Secondary("Retour",back)
         if(candidates.isEmpty()) {
             Empty("Aucun objectif de course actif ou en entretien.")
@@ -42,7 +42,7 @@ fun RunningProgramsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, goals
             Choose("Objectif utilisé",selected!!,candidates.associate { it.id to it.name }) { selected=it }
             report.goal?.deadline?.let { due ->
                 val days=GoalDates.days(due,tick)
-                Empty("Échéance : ${GoalDates.display(due)} · " + when { days<0 -> "dépassée : modifiez-la ou archivez l’objectif"; days==0L -> "aujourd’hui"; else -> "dans $days jours" })
+                Empty("Échéance : ${GoalDates.display(due)} · " + when { days<0 -> "dépassée : modifie-la ou archive l’objectif"; days==0L -> "aujourd’hui"; else -> "dans $days jours" })
             }
             report.reference?.let { Empty("Référence spécifique : ${report.protocol?.name} · ${date(it.at)}. Les allures rapides viennent de ce résultat, jamais de la cible future.") }
             report.blockers.forEach { Empty(it) }

@@ -62,19 +62,19 @@ fun ExerciseGoalForm(old:Goal?,seed:ExerciseGoalSpec?,pack:Pack,inventory:List<E
                 require(amount==null || amount>0) {"La cible doit être positive."}
                 val material=inventory.find {it.id==gear}
                 val load=if(kind==LoadKind.BODYWEIGHT) Load(kind) else {
-                    require(material!=null && material.kind==kind) {"Choisissez le matériel correspondant à la convention."}
+                    require(material!=null && material.kind==kind) {"Choisis le matériel correspondant à la convention."}
                     Load(kind,requireNotNull(decimal(kg)) {"Charge numérique attendue."},material.id,material.tare)
                 }
                 val spec=ExerciseGoalSpec(exerciseId,selectedMeasure,load,
                     if(selectedMeasure==GoalMeasure.LOAD) requireNotNull(reps.toIntOrNull()) {"Nombre de répétitions requis."} else null,
                     if(window.isBlank()) null else requireNotNull(window.toIntOrNull()) {"Fenêtre entière en secondes attendue."},exercise.unilateral)
-                require(spec.valid() && spec.acceptsTarget(amount)) {"Vérifiez les conditions, la charge et la durée."}
+                require(spec.valid() && spec.acceptsTarget(amount)) {"Vérifie les conditions, la charge et la durée."}
                 val now=System.currentTimeMillis()
                 val quality=exercise.direct.sorted().firstOrNull() ?: exercise.transfers.maxByOrNull {it.value}?.key
                 val base=old ?: Goal(UUID.randomUUID().toString(),exercise.fr,quality,"exercise_${exercise.id}_${measure.lowercase()}",null,selectedMeasure.unit,1.0,null,GoalStatus.ACTIVE,now,now)
                 save(base.copy(name=name.trim().ifBlank {exercise.fr},quality=quality,metric="exercise_${exercise.id}_${measure.lowercase()}",target=amount,unit=selectedMeasure.unit,
                     priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now,exerciseTarget=spec,lowerIsBetter=false))
-            } catch(e:Exception) {error=e.message ?: "Vérifiez l’objectif."}
+            } catch(e:Exception) {error=e.message ?: "Vérifie l’objectif."}
         }
     }) {
         SignatureSurface(SignatureTone.CALM,Modifier.testTag("exercise-goal-preview")) {
@@ -89,7 +89,7 @@ fun ExerciseGoalForm(old:Goal?,seed:ExerciseGoalSpec?,pack:Pack,inventory:List<E
             }
             Text(if(target.isBlank()) "Cible libre · sans valeur imposée" else "Cible saisie · $target ${selectedMeasure.unit}",
                 style=MaterialTheme.typography.titleMedium)
-            Text("Le suivi compare vos séries réellement enregistrées. Cette cible ne devient pas une charge prescrite.",
+            Text("Le suivi compare tes séries réellement enregistrées. Cette cible ne devient pas une charge prescrite.",
                 style=MaterialTheme.typography.bodySmall)
         }
         SectionHeader("Choisir le mouvement")
@@ -102,7 +102,7 @@ fun ExerciseGoalForm(old:Goal?,seed:ExerciseGoalSpec?,pack:Pack,inventory:List<E
             gear=required?.id ?: "";loadKind=required?.kind?.name ?: "BODYWEIGHT";kg=""
         }
         SignatureSurface(SignatureTone.WARM) {
-            SectionHeader("Votre cible")
+            SectionHeader("Ta cible")
             Field("Nom de l’objectif",name,{name=it},exercise.fr)
             Choose("Performance suivie",measure,GoalMeasure.entries.associate {it.name to it.label}) {measure=it;window=""}
             Field("Cible · ${selectedMeasure.unit} · facultatif",target,{target=it},keyboardType=KeyboardType.Decimal)
@@ -122,11 +122,11 @@ fun ExerciseGoalForm(old:Goal?,seed:ExerciseGoalSpec?,pack:Pack,inventory:List<E
                 if(exercise.unilateral) Empty("Les quantités sont exprimées par côté ; elles ne sont pas doublées dans l’objectif.")
             }
         }
-        SectionHeader("Place dans vos programmes")
+        SectionHeader("Place dans tes programmes")
         Choose("Priorité",priority,priorityChoices) {priority=it}
         Field("Échéance facultative",due,{due=it},"JJ/MM/AAAA")
         Choose("Statut",status,GoalStatus.entries.associate {it.name to goalLabel(it)}) {status=it}
-        Empty("Le suivi utilise les séries réellement enregistrées avec les mêmes conditions. Un objectif ne mesure pas votre maximum.")
+        Empty("Le suivi utilise les séries réellement enregistrées avec les mêmes conditions. Un objectif ne mesure pas ton maximum.")
     }
     if(discard) Confirm("Abandonner les saisies ?","Les saisies de ce formulaire seront abandonnées. Les objectifs déjà enregistrés restent inchangés.",
         "Abandonner",{discard=false},dismiss)

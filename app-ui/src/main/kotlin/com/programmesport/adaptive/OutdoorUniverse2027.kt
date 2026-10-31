@@ -181,7 +181,7 @@ internal fun OutdoorUniverseHost(
     fun writeDocument(action: () -> Unit): Boolean = try {
         action(); error = null; refresh(); true
     } catch (_: Exception) {
-        error = "Écriture interrompue. Le brouillon reste affiché ; relisez les données conservées avant de réessayer."
+        error = "Écriture interrompue. Le brouillon reste affiché ; relis les données conservées avant de réessayer."
         false
     }
     fun saveExpedition(value: Expedition, after: () -> Unit = {}) {
@@ -227,7 +227,7 @@ internal fun OutdoorUniverseHost(
         if (uri == null || bytes == null) {
             bytes?.fill(0)
             backupMessage = if (uri == null) "Copie annulée. Rien n'a été écrit."
-                else "Copie interrompue après la fermeture de l’application. Préparez une nouvelle copie."
+                else "Copie interrompue après la fermeture de l’application. Prépare une nouvelle copie."
             return@rememberLauncherForActivityResult
         }
         documents.viewModelScope.launch {
@@ -236,7 +236,7 @@ internal fun OutdoorUniverseHost(
                     runCatching { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes); it.flush() } != null }.getOrDefault(false)
                 }
             } finally { bytes.fill(0) }
-            backupMessage = if (written) "Copie chiffrée écrite à l'endroit choisi. Le mot de passe n'est pas conservé." else "Écriture interrompue : la destination peut contenir une copie incomplète. Réessayez avant de l’utiliser."
+            backupMessage = if (written) "Copie chiffrée écrite à l'endroit choisi. Le mot de passe n'est pas conservé." else "Écriture interrompue : la destination peut contenir une copie incomplète. Réessaye avant de l’utiliser."
         }
     }
     val importDoc = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -245,7 +245,7 @@ internal fun OutdoorUniverseHost(
         if (uri == null || password.isEmpty()) {
             password.fill('\u0000')
             backupMessage = if (uri == null) "Restauration annulée. Rien n'a été écrit."
-                else "Restauration interrompue après la fermeture de l’application. Saisissez à nouveau le mot de passe."
+                else "Restauration interrompue après la fermeture de l’application. Saisis à nouveau le mot de passe."
             return@rememberLauncherForActivityResult
         }
         documents.viewModelScope.launch {
@@ -259,7 +259,7 @@ internal fun OutdoorUniverseHost(
                         } finally {
                             bytes.fill(0)
                         }
-                    }.getOrElse { "Restauration interrompue ou refusée. L’existant est conservé ; certains ajouts ont pu être enregistrés. Réessayez avec le même fichier : ils ne seront pas ajoutés en double." }
+                    }.getOrElse { "Restauration interrompue ou refusée. L’existant est conservé ; certains ajouts ont pu être enregistrés. Réessaye avec le même fichier : ils ne seront pas ajoutés en double." }
                 }
             } finally { password.fill('\u0000') }
             backupMessage = message
@@ -270,7 +270,7 @@ internal fun OutdoorUniverseHost(
         val chars = password.toCharArray()
         if (chars.size !in 12..256) {
             chars.fill('\u0000')
-            backupMessage = "Choisissez un mot de passe de 12 à 256 caractères."
+            backupMessage = "Choisis un mot de passe de 12 à 256 caractères."
             return
         }
         scope.launch {
@@ -290,7 +290,7 @@ internal fun OutdoorUniverseHost(
         val chars = password.toCharArray()
         if (chars.size !in 12..256) {
             chars.fill('\u0000')
-            backupMessage = "Choisissez un mot de passe de 12 à 256 caractères."
+            backupMessage = "Choisis un mot de passe de 12 à 256 caractères."
             return
         }
         pendingBackupPassword.fill('\u0000')
@@ -465,7 +465,7 @@ private fun ColumnScope.HomePage(
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
         )
-        QuietNote("La copie contient les expéditions, les notes et les photos du carnet. Elle ne contient pas les traces GPS. Vous choisissez l'endroit du fichier. Un document différent déjà présent n'est pas écrasé.")
+        QuietNote("La copie contient les expéditions, les notes et les photos du carnet. Elle ne contient pas les traces GPS. Tu choisis l'endroit du fichier. Un document différent déjà présent n'est pas écrasé.")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton({
                 val typed = password
@@ -514,7 +514,7 @@ private fun NewExpedition(startOpen: Boolean, onCreate: (String, ExpeditionKind,
     var kind by rememberSaveable { mutableStateOf(ExpeditionKind.RANDONNEE) }
     var days by rememberSaveable { mutableStateOf("5") }
     UniverseCard {
-        Text(if (startOpen) "Votre première expédition" else "Nouvelle expédition", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(if (startOpen) "Ta première expédition" else "Nouvelle expédition", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         if (startOpen) QuietNote("Une expédition rassemble des journées : leurs parcours déjà obtenus, leurs arrêts, le matériel, puis les sorties vécues.")
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().testTag("ou-name"), label = { Text("Nom de l'expédition") }, singleLine = true)
         Text("Nature", style = MaterialTheme.typography.labelLarge)
@@ -585,7 +585,7 @@ private fun ColumnScope.ExpeditionPage(
         }
     }
     UniverseSection("Organiser les journées") {
-        Text("Vos parcours déjà obtenus vont, dans l'ordre, aux étapes qui n'en ont pas encore. Rien d'autre n'est ajouté.",
+        Text("Tes parcours déjà obtenus vont, dans l'ordre, aux étapes qui n'en ont pas encore. Rien d'autre n'est ajouté.",
             style = MaterialTheme.typography.bodyMedium)
         routeChoicesControls()
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -719,14 +719,14 @@ private fun ColumnScope.DayPage(
                 }
             }
         } else {
-            Text(if (day.routeId == null) "Aucun parcours associé. Choisissez-en un parmi ceux déjà obtenus : aucun n'est calculé ici."
+            Text(if (day.routeId == null) "Aucun parcours associé. Choisis-en un parmi ceux déjà obtenus : aucun n'est calculé ici."
                 else "Parcours introuvable. Il n'est pas recréé.", style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onTerrain, Modifier.heightIn(min = 48.dp).testTag("ou-day-terrain")) { Text("Relief de cette journée") }
         }
         Disclosure(if (route != null) "Changer de parcours" else "Choisir un parcours", "ou-route-choose", initiallyOpen = route == null,
             detailFr = "Parcours déjà obtenus") {
             routeChoicesControls()
-            if (routes.isEmpty()) QuietNote("Aucun parcours enregistré pour l'instant. Composez-en un dans le planificateur.")
+            if (routes.isEmpty()) QuietNote("Aucun parcours enregistré pour l'instant. Composes-en un dans le planificateur.")
             routes.forEach { item ->
                 val on = item.id == day.routeId
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).heightIn(min = 52.dp)
@@ -912,7 +912,7 @@ private fun OsmSearchBlock(
             Text("Lieux OpenStreetMap", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
         Text(
-            "Lieux utiles OpenStreetMap : la recherche part seulement si vous la lancez, et n'envoie que la boîte du parcours prévu. Aucune note, photo ou trace enregistrée n'est envoyée. Un échec ne prouve pas qu'un lieu n'existe pas.",
+            "Lieux utiles OpenStreetMap : la recherche part seulement si tu la lances, et n'envoie que la boîte du parcours prévu. Aucune note, photo ou trace enregistrée n'est envoyée. Un échec ne prouve pas qu'un lieu n'existe pas.",
             modifier = Modifier.testTag("ou-osm-consent"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         when (decision) {

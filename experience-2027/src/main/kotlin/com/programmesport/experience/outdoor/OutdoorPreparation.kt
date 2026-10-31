@@ -64,7 +64,7 @@ object OutdoorPreparation {
         val items = buildList {
             add(when (i.outdoor.offline) {
                 OfflineCoverage.CURRENT -> PrepItem("offline", PrepState.READY, "Carte sans réseau", "La zone de ce tracé est téléchargée sur le téléphone.")
-                OfflineCoverage.OUTDATED -> PrepItem("offline", PrepState.ATTENTION, "Carte sans réseau", "Le paquet couvre l’ancien tracé : téléchargez la zone du tracé actuel.",
+                OfflineCoverage.OUTDATED -> PrepItem("offline", PrepState.ATTENTION, "Carte sans réseau", "Le paquet couvre l’ancien tracé : télécharge la zone du tracé actuel.",
                     PrepAction.DOWNLOAD_OFFLINE, "Préparer la carte")
                 OfflineCoverage.DOWNLOADING -> PrepItem("offline", PrepState.UNKNOWN, "Carte sans réseau", "Téléchargement en cours.")
                 OfflineCoverage.FAILED -> PrepItem("offline", PrepState.ATTENTION, "Carte sans réseau", "Le téléchargement a échoué ; l’ancien paquet, s’il existe, est conservé.",
@@ -102,13 +102,13 @@ object OutdoorPreparation {
             })
             add(daylight(RouteFigures.planDuration(r, i.planReading), r.origin.lat, r.origin.lon, i.now, zone))
             add(PrepItem("conditions", PrepState.UNKNOWN, "Conditions du jour",
-                "Météo, neige, crue, travaux, fermetures : l’application ne les consulte pas. Vérifiez-les avant de partir."))
+                "Météo, neige, crue, travaux, fermetures : l’application ne les consulte pas. Vérifie-les avant de partir."))
             val end = RouteMath.segments(r).lastOrNull()?.lastOrNull() ?: r.points.lastOrNull()
             if (!r.closed && end != null && r.shape != RouteShape.OUT_AND_BACK) {
                 val away = RouteMath.distance(r.origin, end)
-                if (away > 200) add(PrepItem("return", PrepState.TODO, "Retour", "L’arrivée est à ${OutdoorScenes.km(away)} du départ à vol d’oiseau : prévoyez comment revenir."))
+                if (away > 200) add(PrepItem("return", PrepState.TODO, "Retour", "L’arrivée est à ${OutdoorScenes.km(away)} du départ à vol d’oiseau : prévois comment revenir."))
             }
-            add(PrepItem("share", PrepState.TODO, "Prévenir un proche", "Laissez-lui le tracé et votre heure de retour prévue.", PrepAction.EXPORT_GPX, "Exporter le GPX"))
+            add(PrepItem("share", PrepState.TODO, "Prévenir un proche", "Laisse-lui le tracé et ton heure de retour prévue.", PrepAction.EXPORT_GPX, "Exporter le GPX"))
         }
         val toLook = items.count { it.state == PrepState.ATTENTION || it.state == PrepState.TODO }
         val attention = items.count { it.state == PrepState.ATTENTION }
@@ -144,7 +144,7 @@ object OutdoorPreparation {
         val figure = RouteFigures.durationFr(d.kind, d.seconds, d.cause, d.basisFr)
         val seconds = d.seconds
         if (figure.kind == FigureKind2027.NOT_CALCULABLE || seconds == null) return when (d.cause) {
-            FigureCause2027.PACE_MISSING -> item(PrepState.TODO, "Durée non estimée : renseignez votre allure.$todayFr", PrepAction.SET_PACE, "Renseigner l’allure")
+            FigureCause2027.PACE_MISSING -> item(PrepState.TODO, "Durée non estimée : renseigne ton allure.$todayFr", PrepAction.SET_PACE, "Renseigner l’allure")
             FigureCause2027.CLIMB_TOO_STEEP -> item(PrepState.TODO, "Durée non estimée : la montée compte trop pour une allure de plat.$todayFr",
                 PrepAction.ESTIMATE_AS_WALK, "Estimer en marche")
             FigureCause2027.RELIEF_UNKNOWN, FigureCause2027.DISCONTINUOUS -> item(PrepState.UNKNOWN, "Durée non estimée : relief inconnu sur ce tracé.$todayFr")
@@ -158,7 +158,7 @@ object OutdoorPreparation {
                 now.isAfter(sunset.toInstant()) -> "Le soleil est couché (${HOUR.format(sunset)}) : sortie de nuit — lampe et vêtements visibles."
                 else -> "Coucher du soleil à ${HOUR.format(sunset)}."
             }
-            return item(PrepState.ATTENTION, "Durée approximative (${figure.valueFr}$why) : impossible de dire à quelle heure vous finirez. $light")
+            return item(PrepState.ATTENTION, "Durée approximative (${figure.valueFr}$why) : impossible de dire à quelle heure tu finiras. $light")
         }
         // Mesurée ou justifiée : l'heure limite se calcule sur la valeur exacte, la durée se dit arrondie (« ≈ 3 h 10 »).
         val duration = (if (figure.kind == FigureKind2027.MEASURED) "Durée " else "Durée estimée ") + figure.valueFr
@@ -170,7 +170,7 @@ object OutdoorPreparation {
                 "$duration. Le soleil est couché (${HOUR.format(sunset)}) : sortie de nuit — lampe et vêtements visibles. $caveat")
             end.isAfter(sunset.toInstant()) -> item(PrepState.ATTENTION,
                 "$duration : partie maintenant, la sortie finirait après le $sunsetFr. Lampe, ou parcours plus court. $caveat")
-            else -> item(PrepState.READY, "$duration ; $sunsetFr — partez avant ${HOUR.format(latest.atZone(zone))} pour finir de jour. $caveat")
+            else -> item(PrepState.READY, "$duration ; $sunsetFr — pars avant ${HOUR.format(latest.atZone(zone))} pour finir de jour. $caveat")
         }
     }
 }

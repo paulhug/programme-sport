@@ -88,8 +88,8 @@ internal fun RoutePlannerScreen(
         val held = recordingRuntime.state.value
         if (held.metadata?.id == id && held.phase != OutdoorRecordingPhase.EMPTY) return@LaunchedEffect
         if (recordingRuntime.serviceAttached || held.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
-            recordingOpenError = if (held.metadata == null) "Un enregistrement est en cours d'ouverture. Réessayez lorsque ses commandes sont disponibles ; aucune autre sortie n'a été ouverte."
-                else "Une autre sortie est ouverte. Ses commandes restent ci-dessous ; terminez-la avant d'ouvrir cette ancienne notification."
+            recordingOpenError = if (held.metadata == null) "Un enregistrement est en cours d'ouverture. Réessaye lorsque ses commandes sont disponibles ; aucune autre sortie n'a été ouverte."
+                else "Une autre sortie est ouverte. Ses commandes restent ci-dessous ; termine-la avant d'ouvrir cette ancienne notification."
             return@LaunchedEffect
         }
         try {
@@ -97,8 +97,8 @@ internal fun RoutePlannerScreen(
             val current = recordingRuntime.state.value
             if (current.metadata?.id != id) {
                 if (recordingRuntime.serviceAttached || current.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
-                    recordingOpenError = if (current.metadata == null) "Un enregistrement est en cours d'ouverture. Réessayez lorsque ses commandes sont disponibles ; aucune autre sortie n'a été ouverte."
-                else "Une autre sortie est ouverte. Ses commandes restent ci-dessous ; terminez-la avant d'ouvrir cette ancienne notification."
+                    recordingOpenError = if (current.metadata == null) "Un enregistrement est en cours d'ouverture. Réessaye lorsque ses commandes sont disponibles ; aucune autre sortie n'a été ouverte."
+                else "Une autre sortie est ouverte. Ses commandes restent ci-dessous ; termine-la avant d'ouvrir cette ancienne notification."
                     return@LaunchedEffect
                 }
                 recordingRuntime.inspect(id)
@@ -106,7 +106,7 @@ internal fun RoutePlannerScreen(
         } catch (c: kotlinx.coroutines.CancellationException) { throw c }
           catch (t: Throwable) {
               if (com.programmesport.ScreenFailures.fatal(t)) throw t
-              recordingOpenError = "Cette sortie n'a pas pu être ouverte. Aucune trace n'a été remplacée ; ouvrez l'historique pour la retrouver."
+              recordingOpenError = "Cette sortie n'a pas pu être ouverte. Aucune trace n'a été remplacée ; ouvre l'historique pour la retrouver."
           }
     }
     val recordingOwnsPosition=recordingState.phase==OutdoorRecordingPhase.RECORDING
@@ -614,7 +614,7 @@ internal fun RoutePlannerScreen(
                     )
                 }
                 Text(
-                    "Pour un parcours en plusieurs fichiers, sélectionnez toutes les parties du même lot. Une partie manquante, en double ou d’un autre lot n’est pas un parcours complet.",
+                    "Pour un parcours en plusieurs fichiers, sélectionne toutes les parties du même lot. Une partie manquante, en double ou d’un autre lot n’est pas un parcours complet.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -633,7 +633,7 @@ internal fun RoutePlannerScreen(
                 }
                 if (pickOnMap)
                     Text(
-                        "Touchez la carte pour placer ${if(searchingStop!=null) "l’étape" else if(searchingVenue) "le terrain" else "le départ"}. Glissez pour déplacer ; pincez à deux doigts ou utilisez + et − pour zoomer."
+                        "Touche la carte pour placer ${if(searchingStop!=null) "l’étape" else if(searchingVenue) "le terrain" else "le départ"}. Fais glisser pour déplacer ; pince à deux doigts ou utilise + et − pour zoomer."
                     )
                 Text(
                     if (origin == null) "Aucun départ retenu"
@@ -705,12 +705,12 @@ internal fun RoutePlannerScreen(
                                 "« retenu » est le choix de l'analyse. Le coche est le parcours de la carte et de la sortie."
                             atlasPublication!=null ->
                                 "Aperçu des parcours reçus. Tant qu'un parcours n'est pas retenu, il n'est pas un itinéraire complet. Le coche part avec la sortie."
-                            else -> "Touchez un parcours pour l'afficher sur la carte et le prendre au départ."
+                            else -> "Touche un parcours pour l'afficher sur la carte et le prendre au départ."
                         },
                         style=MaterialTheme.typography.bodySmall,
                     )
                     Empty(
-                        "${state.routes.size} parcours disponibles. Une boucle automatique essaie 5 orientations ; un parcours par étapes respecte leur ordre. Les tracés distincts des relances s’ajoutent à la liste. Ils restent proposés tant que les paramètres ne changent pas. Enregistrez ceux à conserver après fermeture."
+                        "${state.routes.size} parcours disponibles. Une boucle automatique essaie 5 orientations ; un parcours par étapes respecte leur ordre. Les tracés distincts des relances s’ajoutent à la liste. Ils restent proposés tant que les paramètres ne changent pas. Enregistre ceux à conserver après fermeture."
                     )
                     TextButton({ controller.invalidate() }) {
                         Text("Effacer les propositions")
@@ -766,7 +766,7 @@ internal fun RoutePlannerScreen(
                         activityEffort.duration.value?.let { Text("Durée indicative : ${kotlin.math.round(it / 60).toInt()} min · ${activityEffort.duration.kind}") }
                         activityEffort.relativeCostM.value?.let { Text("Coût relatif : ${kotlin.math.round(it).toInt()} mètres équivalents de planification") }
                         Text(activityEffort.relativeCostM.formulaFr)
-                        Text("${effort.segments.size} tronçon(s). Touchez le profil pour consulter le tronçon correspondant.")
+                        Text("${effort.segments.size} tronçon(s). Touche le profil pour consulter le tronçon correspondant.")
                         val selectedEffort=cursor?.distanceM?.let { distance -> effort.segments.firstOrNull {distance>=it.fromM && distance<=it.toM} } ?: effort.segments.firstOrNull()
                         listOfNotNull(selectedEffort).forEach { segment ->
                             Text("Tronçon ${segment.index+1} · référence de marche uniquement : " + (segment.effortSeconds?.let { "${kotlin.math.round(it/60).toInt()} min estimées" } ?: "indisponible — ${segment.gapFr.orEmpty()}"))
@@ -878,7 +878,7 @@ internal fun RoutePlannerScreen(
             Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else if(shape=="GENERATED_LOOP") "1 · Choisir le départ" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
-                        "Choisissez votre départ ; aucune adresse n’est présumée."
+                        "Choisis ton départ ; aucune adresse n’est présumée."
                     else startLabel
                 )
                 if (searchingVenue || searchingStop!=null) Secondary("Revenir au point de départ") {
@@ -895,7 +895,7 @@ internal fun RoutePlannerScreen(
                     "Ex. : Lac Sainte-Anne, Ceillac",
                 )
                 Empty(
-                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si vous la lancez, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
+                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si tu la lances, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
                 )
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
@@ -1076,10 +1076,10 @@ internal fun RoutePlannerScreen(
                     if (doseMode == "time" && !special && shape=="GENERATED_LOOP")
                         "Nécessaire pour convertir la durée en distance."
                     else if (travel == "WALK") "Facultative : sans allure saisie, base indicative de 4 km/h lorsque le dénivelé est disponible."
-                    else "Facultative : repère de durée à partir de votre allure ou vitesse."
+                    else "Facultative : repère de durée à partir de ton allure ou vitesse."
                 )
                 Empty(
-                    if (travel == "RUN") "L’allure préremplie vient de votre allure facile enregistrée ; vous pouvez la modifier. Elle ne constitue pas une estimation de trek."
+                    if (travel == "RUN") "L’allure préremplie vient de ton allure facile enregistrée ; tu peux la modifier. Elle ne constitue pas une estimation de trek."
                     else if (travel == "WALK") "La montée est prise en compte de façon indicative ; descente, difficulté, météo, charge et pauses restent à évaluer."
                     else "Le repère de durée ne modélise pas le relief, les pauses ou la circulation."
                 )
@@ -1110,14 +1110,14 @@ internal fun RoutePlannerScreen(
                 ) {
                     if (mode == "SHUTTLE")
                         Text(
-                            "Choisissez une surface plane, régulière et dégagée. Mesurez deux lignes espacées de 20 m avec un outil adapté et prévoyez de la place au-delà. Une carte ou le GPS ne certifie pas cette mesure."
+                            "Choisis une surface plane, régulière et dégagée. Mesure deux lignes espacées de 20 m avec un outil adapté et prévois de la place au-delà. Une carte ou le GPS ne certifie pas cette mesure."
                         )
                     else
                         Text(
-                            "Repérez une piste ou une portion régulière permettant les répétitions prévues, sans interruption fréquente. Vérifiez l’accès et l’état du sol sur place."
+                            "Repère une piste ou une portion régulière permettant les répétitions prévues, sans interruption fréquente. Vérifie l’accès et l’état du sol sur place."
                         )
                     Text(if (venueLabel.isBlank()) "Aucun terrain choisi" else venueLabel)
-                    Empty("Pas besoin de connaître un parc : choisissez d’abord votre adresse ou votre commune comme départ, puis recherchez les équipements alentour.")
+                    Empty("Pas besoin de connaître un parc : choisis d’abord ton adresse ou ta commune comme départ, puis recherche les équipements alentour.")
                     WideButton("Trouver des terrains autour du départ", !state.loading && origin != null) {
                         searchingVenue = true
                         pickOnMap = false
@@ -1125,7 +1125,7 @@ internal fun RoutePlannerScreen(
                         placeLookup = true
                         controller.nearbyVenues(origin!!)
                     }
-                    Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à votre demande.")
+                    Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à ta demande.")
                     if (searchingVenue && (placeLookup || state.places.isNotEmpty())) {
                         PlannerPlaceResults(
                             query, placePhase, state.places, pendingIndex,
@@ -1177,14 +1177,14 @@ internal fun RoutePlannerScreen(
                 !state.loading,
             ) {
                 try {
-                    val start = requireNotNull(origin) { "Choisissez le départ avant le calcul" }
+                    val start = requireNotNull(origin) { "Choisis le départ avant le calcul" }
                     val inputPace = if (travel == "WALK") walkPace else paceText
                     val pace =
                         if (travel == "BIKE" || inputPace.isBlank()) null
                         else PaceInput.parseMinutes(inputPace, TravelMode.valueOf(travel))
                     val chosenVenue =
                         if (special)
-                            requireNotNull(venue) { "Choisissez aussi le terrain d’entraînement" }
+                            requireNotNull(venue) { "Choisis aussi le terrain d’entraînement" }
                         else null
                     val request =
                         RouteRequest(
@@ -1193,13 +1193,13 @@ internal fun RoutePlannerScreen(
                             distanceM =
                                 if (!special && shape=="GENERATED_LOOP" && doseMode == "distance")
                                     requireNotNull(decimal(kilometres)) {
-                                        "Renseignez une distance en kilomètres"
+                                        "Renseigne une distance en kilomètres"
                                     } * 1000
                                 else null,
                             durationSeconds =
                                 if (!special && shape=="GENERATED_LOOP" && doseMode == "time")
                                     (requireNotNull(decimal(minutes)) {
-                                            "Renseignez une durée en minutes"
+                                            "Renseigne une durée en minutes"
                                         } * 60)
                                         .roundToInt()
                                 else null,
@@ -1243,7 +1243,7 @@ internal fun RoutePlannerScreen(
                             !it.startsWith("Failed requirement") &&
                                 !it.startsWith("For input string") &&
                                 !it.startsWith("Required value")
-                        } ?: "Vérifiez les nombres ; l’allure se renseigne en minutes par km."
+                        } ?: "Vérifie les nombres ; l’allure se renseigne en minutes par km."
                 }
             }
             if (savedRoutes.isNotEmpty() || savedOffset>0)
@@ -1297,7 +1297,7 @@ internal fun RoutePlannerScreen(
                 secondaryFr=if(pickOnMap) null else if(state.selected!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
                 onSecondary={if(state.selected!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
                 notice=if(pickOnMap || !online || privateViewport && !liveTilesConsent) ({
-                    if(pickOnMap) OutdoorNotice2027("Touchez la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
+                    if(pickOnMap) OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
                     else if(privateViewport && !liveTilesConsent) OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
                     else OutdoorNotice2027("Fond de carte désactivé", "Afficher", {online=true})
                 }) else null,
@@ -1450,7 +1450,7 @@ private fun PlannerPlaceResults(
     )
     if (com.programmesport.experience.outdoor.PlaceAdmission.sharesAName(places)) {
         Text(
-            "Plusieurs lieux portent exactement ce nom : choisissez une ligne. Aucune n’est retenue.",
+            "Plusieurs lieux portent exactement ce nom : choisis une ligne. Aucune n’est retenue.",
             modifier = Modifier.testTag("place-homonyms"),
         )
     }
@@ -1474,7 +1474,7 @@ private fun PlaceConfirmation(
     val confirmable = admission.providerPointConfirmable(place)
     Text(
         when {
-            confirmable -> "Confirmez ce point pour l’utiliser. Un simple choix ne crée pas d’étape."
+            confirmable -> "Confirme ce point pour l’utiliser. Un simple choix ne crée pas d’étape."
             admission.waterExtent(place) ->
                 "Ce lieu est un lac, un étang ou un cours d’eau. Le point reçu n’est pas une position exacte."
             else -> "Ce résultat est imprécis. Il n’est pas retenu comme position exacte."
@@ -1523,7 +1523,7 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
         )
         if (state.routes.isNotEmpty())
             Text(
-                "Vous pouvez déjà consulter les parcours ci-dessous ou arrêter la recherche pour les conserver."
+                "Tu peux déjà consulter les parcours ci-dessous ou arrêter la recherche pour les conserver."
             )
         Secondary("Arrêter la recherche", onCancel)
     }
@@ -1564,7 +1564,7 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
     if(open) {
         Text("Trace enregistrée / GPX : consultable localement, segments conservés.")
         Text("Fond cartographique de la zone téléchargée : carte vectorielle IGN, courbes et POI dans la couverture affichée, détails conservés au zoom. Les tuiles déjà consultées hors de cette zone restent un simple cache sans garantie.")
-        Text("Position GPS et guidage : Ma position fonctionne localement lorsque vous l’activez et que la localisation Android est disponible. Position approximative, ancienne ou peu précise : progression fiable indisponible. Écran fermé ou en pause : acquisition arrêtée. Aucune navigation vocale ni recalcul automatique.")
+        Text("Position GPS et guidage : Ma position fonctionne localement lorsque tu l’actives et que la localisation Android est disponible. Position approximative, ancienne ou peu précise : progression fiable indisponible. Écran fermé ou en pause : acquisition arrêtée. Aucune navigation vocale ni recalcul automatique.")
         Text("Calcul ou recalcul : services distants, réseau requis. Un parcours enregistré reste consultable sans recalcul.")
         Text("Altitude : profil déjà conservé consultable ; ajout d’altitudes manquantes via service distant.")
     }

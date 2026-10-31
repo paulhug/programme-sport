@@ -23,7 +23,7 @@ class MapLoadStatusTest {
             val state by MapLoadCenter.state.collectAsState()
             MaterialTheme {MapLoadStatus(true,true,false,state) {MapLoadCenter.retry()}}
         }
-        compose.onNodeWithText("Le serveur limite les demandes (429). Réessayez dans un instant.").assertIsDisplayed()
+        compose.onNodeWithText("Le serveur limite les demandes (429). Réessaye dans un instant.").assertIsDisplayed()
         compose.onNodeWithTag("map-retry").performClick()
         compose.onNodeWithText("Chargement des détails de la carte…").assertIsDisplayed()
         assertEquals(1,MapLoadCenter.retries.value)

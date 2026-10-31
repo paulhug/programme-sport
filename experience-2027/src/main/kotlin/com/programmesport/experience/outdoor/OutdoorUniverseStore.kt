@@ -72,7 +72,7 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
         val output = object : java.io.ByteArrayOutputStream() {
             private fun room(length: Int) {
                 check(length >= 0 && size() <= com.programmesport.InputLimits.BACKUP_BYTES - length) {
-                    "La copie dépasserait 50 Mio. Rien n'a été écrit. Retirez des photos avant une nouvelle copie."
+                    "La copie dépasserait 50 Mio. Rien n'a été écrit. Retire des photos avant une nouvelle copie."
                 }
             }
             override fun write(value: Int) { room(1); super.write(value) }

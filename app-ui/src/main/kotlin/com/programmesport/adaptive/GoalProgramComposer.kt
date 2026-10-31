@@ -82,32 +82,32 @@ internal fun GoalProgramComposer(
         WideButton("Créer le programme et ses objectifs", !busy) {
             try {
                 val program = draft.copy(defaultDeadline = GoalDates.parse(deadline), modified = System.currentTimeMillis())
-                require(GoalPrograms.valid(program)) { "Vérifiez le titre et les valeurs communes." }
-                require(goals.isNotEmpty()) { "Ajoutez au moins un objectif." }
+                require(GoalPrograms.valid(program)) { "Vérifie le titre et les valeurs communes." }
+                require(goals.isNotEmpty()) { "Ajoute au moins un objectif." }
                 val current = state.goals.associateBy { it.id }
                 require(goals.none { current[it.id]?.programId?.let { p -> p != id } == true }) {
-                    "Un objectif appartient maintenant à un autre programme. Retirez-le du brouillon."
+                    "Un objectif appartient maintenant à un autre programme. Retire-le du brouillon."
                 }
                 save(program, goals, goals.associate { goal -> goal.id to baseline.find { it.id == goal.id } })
-            } catch (e: IllegalArgumentException) { error = e.message ?: "Vérifiez les valeurs." }
+            } catch (e: IllegalArgumentException) { error = e.message ?: "Vérifie les valeurs." }
         }
     }) {
         SignatureSurface(SignatureTone.WARM, Modifier.testTag("program-composer-v2")) {
-            Overline("Votre prochain cap · brouillon")
+            Overline("Ton prochain cap · brouillon")
             Text(title.trim().ifBlank { "Plusieurs objectifs. Une direction." }, style = MaterialTheme.typography.headlineLarge)
             Text("${goals.size} objectifs choisis", style = MaterialTheme.typography.titleLarge)
             Text("${goals.size - attachedCount} à créer · $attachedCount à rattacher")
-            Text("Définissez le cap, rassemblez vos objectifs puis vérifiez leurs valeurs. Le programme sera enregistré avec votre confirmation.",
+            Text("Définis le cap, rassemble tes objectifs puis vérifie leurs valeurs. Le programme sera enregistré avec ta confirmation.",
                 style = MaterialTheme.typography.bodyMedium)
         }
 
         SectionHeader("1 · Le cap")
         Field("Titre du programme", title, { title = it; error = null }, "Ex. : retrouver mon aisance en course")
         Field("Description facultative", description, { description = it; error = null },
-            "Ce qui compte pour vous, les étapes et les contraintes", singleLine = false, maxLines = 8)
+            "Ce qui compte pour toi, les étapes et les contraintes", singleLine = false, maxLines = 8)
         SignatureSurface(SignatureTone.CALM) {
             Overline("Valeurs communes")
-            Text("Un cadre pour vos objectifs", style = MaterialTheme.typography.titleLarge)
+            Text("Un cadre pour tes objectifs", style = MaterialTheme.typography.titleLarge)
             Choose("Priorité commune", priority, priorityChoices) { priority = it; error = null }
             ProgramDateField("Échéance commune facultative", deadline, { deadline = it; error = null })
             Text("Chaque objectif peut suivre ce cadre ou conserver ses propres valeurs. La priorité et l’échéance effectivement utilisées figurent dans la revue ci-dessous.",
@@ -116,7 +116,7 @@ internal fun GoalProgramComposer(
 
         SectionHeader("2 · Les objectifs")
         Panel("Créer pour ce programme") {
-            Text("Choisissez ce que vous voulez suivre. Les cibles restent distinctes de vos performances enregistrées.",
+            Text("Choisis ce que tu veux suivre. Les cibles restent distinctes de tes performances enregistrées.",
                 style = MaterialTheme.typography.bodyMedium)
             Secondary("Sport ou compétence libre") { editingId = null; editor = "custom" }
             Secondary("Performance sur un exercice") { editingId = null; editor = "exercise" }
@@ -153,7 +153,7 @@ internal fun GoalProgramComposer(
 
         SectionHeader("3 · Ordre et valeurs à confirmer")
         if (goals.isEmpty()) EmptyState(SportIcons.Goals, "Le programme prend forme ici",
-            "Créez un objectif ou rattachez un objectif existant. Vous pourrez ensuite modifier l’ordre et les valeurs communes.")
+            "Crée un objectif ou rattache un objectif existant. Tu pourras ensuite modifier l’ordre et les valeurs communes.")
         else {
             Secondary("Sélectionner tous les objectifs") { selection = goals.map { it.id }.toSet() }
             if (selection.isNotEmpty()) SignatureSurface(SignatureTone.CALM) {
@@ -197,7 +197,7 @@ internal fun GoalProgramComposer(
             }
         }
         if (goals.isNotEmpty()) SignatureSurface(SignatureTone.CALM) {
-            Overline("Votre confirmation")
+            Overline("Ta confirmation")
             Text(title.trim().ifBlank { "Le titre reste à renseigner" }, style = MaterialTheme.typography.titleLarge)
             draft.description?.let { Text(it) }
             Text("Priorité commune : ${ProgrammingPriority.from(draft.defaultPriority ?: 1.0).label}")
@@ -300,7 +300,7 @@ private fun FreeGoalForm(old: Goal?, dismiss: () -> Unit, save: (Goal) -> Unit) 
         WideButton(if (old == null) "Ajouter au brouillon" else "Mettre à jour le brouillon") {
             val value = target.replace(',', '.').toDoubleOrNull()
             if (name.isBlank() || target.isNotBlank() && (value == null || !value.isFinite() || value < 0 || unit.isBlank())) {
-                error = "Indiquez un nom et, pour une cible chiffrée, une valeur positive et son unité."
+                error = "Indique un nom et, pour une cible chiffrée, une valeur positive et son unité."
             } else {
                 val now = System.currentTimeMillis()
                 val goal = old ?: Goal(UUID.randomUUID().toString(), name.trim(), null, "custom_progress", null, "", 1.0, null, GoalStatus.ACTIVE, now, now)
@@ -310,10 +310,10 @@ private fun FreeGoalForm(old: Goal?, dismiss: () -> Unit, save: (Goal) -> Unit) 
     }) {
         SignatureSurface(SignatureTone.CALM) {
             Overline("Une intention personnelle")
-            Text(name.trim().ifBlank { "Ce que vous voulez développer" }, style = MaterialTheme.typography.headlineSmall)
-            Text("Une activité, un sport ou une compétence. Définissez votre propre repère, ou conservez une intention qualitative.")
+            Text(name.trim().ifBlank { "Ce que tu veux développer" }, style = MaterialTheme.typography.headlineSmall)
+            Text("Une activité, un sport ou une compétence. Définis ton propre repère, ou conserve une intention qualitative.")
         }
-        SectionHeader("Votre objectif")
+        SectionHeader("Ton objectif")
         Field("Sport, activité ou compétence", name, { name = it; error = null })
         Field("Cible facultative", target, { target = it; error = null }, keyboardType = KeyboardType.Decimal)
         Field("Unité libre", unit, { unit = it; error = null }, "Ex. : répétitions, minutes, sorties")

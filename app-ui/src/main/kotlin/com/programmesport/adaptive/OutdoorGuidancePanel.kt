@@ -119,12 +119,12 @@ internal fun RoadbookSection(guidance: OutdoorGuidanceRuntime, view: OutdoorGuid
 
 internal fun headline(u: LiveGuidance.Update?): String = when {
     u == null -> "En attente d’une position sur le tracé…"
-    u.state == LiveGuidance.State.WAITING_START -> "Rejoignez le départ du tracé"
+    u.state == LiveGuidance.State.WAITING_START -> "Rejoins le départ du tracé"
     u.state == LiveGuidance.State.OFF_ROUTE -> "Hors du tracé" + (u.offsetM?.let { " · écart ${OutdoorPresentation.distance(it)}" } ?: "")
     u.state == LiveGuidance.State.PAUSED -> "Guidage en pause"
     u.state == LiveGuidance.State.FINISHED -> "Arrivée"
     u.next != null && u.toNextM != null -> "${maneuver(u.next!!.kind)} dans ${OutdoorPresentation.distance(u.toNextM!!)}"
-    else -> "Continuez sur le tracé"
+    else -> "Continue sur le tracé"
 }
 
 internal fun maneuver(k: LiveGuidance.ManeuverKind): String = when (k) {

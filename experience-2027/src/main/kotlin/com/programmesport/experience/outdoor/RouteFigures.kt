@@ -93,7 +93,7 @@ object RouteFigures {
 
     /** Ce qui rend une durée incertaine ; la cause inconnue reste « durée approximative », sans promesse. */
     fun uncertainFr(cause: FigureCause2027): String = when (cause) {
-        FigureCause2027.CLIMB_NOT_COUNTED -> "d'après votre allure, sans la montée"
+        FigureCause2027.CLIMB_NOT_COUNTED -> "d'après ton allure, sans la montée"
         FigureCause2027.STRAIGHT_SEGMENT -> "une portion est tracée en ligne droite"
         FigureCause2027.RELIEF_UNKNOWN, FigureCause2027.DISCONTINUOUS -> "relief inconnu sur une partie du tracé"
         else -> "durée approximative"

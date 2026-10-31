@@ -590,7 +590,7 @@ internal fun NativeRouteMap(
     @Composable fun MapOptionsBottom() {
         if(locationEnabled) {
             if (positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) TextButton({positionDiagnostic=true},Modifier.heightIn(min=48.dp).testTag("outdoor-position-diagnostic")) {Text("Diagnostic de position local")}
-            Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
+            Text(if(following) "Caméra en suivi · fais glisser la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick={recenter()},enabled=liveFix!=null,modifier=Modifier.weight(1f).testTag("outdoor-recenter")) {Text("Recentrer sur moi")}
                 FilterChip(selected=following,onClick={toggleFollowing();feedback()},enabled=liveFix!=null,
@@ -599,7 +599,7 @@ internal fun NativeRouteMap(
             Text("Point bleu : position Android. Le disque indique la précision fournie, pas une zone garantie.",style=MaterialTheme.typography.bodySmall)
         }
         if(confirmExternalMap)AlertDialog(onDismissRequest={confirmExternalMap=false},title={Text("Ouvrir la zone chez IGN ?")},
-            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à votre position actuelle. Cette ouverture est facultative.")},
+            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à ta position actuelle. Cette ouverture est facultative.")},
             confirmButton={TextButton({confirmExternalMap=false;uri.openUri(topo25ViewerUrl(GeoPoint(lat,lon),zoom))}) {Text("Ouvrir chez IGN")}},
             dismissButton={TextButton({confirmExternalMap=false}) {Text("Rester sur l’appareil")}})
         selectedPlace?.let {place->
@@ -622,7 +622,7 @@ internal fun NativeRouteMap(
             }
         }
         Text(
-            "Glissez, pincez pour zoomer. Touchez le tracé pour retrouver un point dans son profil.",
+            "Fais glisser, pince pour zoomer. Touche le tracé pour retrouver un point dans son profil.",
             style = MaterialTheme.typography.labelSmall,
         )
         if(!local && !regionalOn) {
@@ -653,24 +653,24 @@ internal fun NativeRouteMap(
                 modifier = Modifier.heightIn(min = 48.dp).testTag("layer-winter"),
             )
         }
-        if (contours && zoom < 6) Empty("Zoomez avec + pour les courbes de niveau.")
+        if (contours && zoom < 6) Empty("Zoome avec + pour les courbes de niveau.")
         if (slopes)
             Empty(
-                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de votre parcours ni d’une prévision d’avalanche."
+                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de ton parcours ni d’une prévision d’avalanche."
             )
         if (winter)
             Empty(
-                "Traces de ski et de raquette publiées dans certaines zones alpines. Ailleurs, leur absence est normale. Vérifiez les conditions et l’accès sur place."
+                "Traces de ski et de raquette publiées dans certaines zones alpines. Ailleurs, leur absence est normale. Vérifie les conditions et l’accès sur place."
             )
-        if (winter && zoom < 6) Empty("Zoomez avec + pour les traces hivernales.")
+        if (winter && zoom < 6) Empty("Zoome avec + pour les traces hivernales.")
         }
         if (showAll && alternatives.size > 1)
             Empty(
-                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez un parcours dans la liste pour la mettre en avant."
+                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionne un parcours dans la liste pour la mettre en avant."
             )
         if(regionalOn) {
             if(!native)Text("Le rendu régional MapLibre n’est pas disponible dans cet environnement. L’archive reste conservée.")
-            if(regionalPath==null) Text(if(atlas.opened==null) "Aucune région prête sélectionnée. Importez ou choisissez une archive."
+            if(regionalPath==null) Text(if(atlas.opened==null) "Aucune région prête sélectionnée. Importe ou choisis une archive."
                 else "Zone non téléchargée dans la région sélectionnée. Aucun chemin n’est inventé.",Modifier.testTag("regional-map-absent"))
             else {
                 Text("${regional?.card?.titleFr} · hors ligne",Modifier.testTag("regional-map-active"))
@@ -683,8 +683,8 @@ internal fun NativeRouteMap(
         if(local) {
             Text("Carte locale détaillée · zoom jusqu’à 18 · aucune requête réseau",Modifier.testTag("offline-map-active"))
             if(offlineView==null)Text("Chargement des détails locaux…")
-            if(offlineView?.insideCoverage==false)Text("Une partie de la vue est hors de la zone téléchargée. Revenez à l’intérieur de la bordure ou zoomez.",Modifier.testTag("offline-coverage"))
-            if(offlineView?.limited==true)Text("Vue dense : certains objets ne sont pas affichés. Zoomez pour charger leur détail.",Modifier.testTag("offline-view-limit"))
+            if(offlineView?.insideCoverage==false)Text("Une partie de la vue est hors de la zone téléchargée. Reviens à l’intérieur de la bordure ou zoome.",Modifier.testTag("offline-coverage"))
+            if(offlineView?.limited==true)Text("Vue dense : certains objets ne sont pas affichés. Zoome pour charger leur détail.",Modifier.testTag("offline-view-limit"))
             offlineView?.message?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             OfflinePoiDetails(offlineView) { place->
                 freeCamera()
@@ -699,7 +699,7 @@ internal fun NativeRouteMap(
             )
         else if (failed || native && nativeFailures>0)
             Empty(
-                "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessayez avec une connexion."
+                "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessaye avec une connexion."
             )
         Text(
             "Point plein : départ" +

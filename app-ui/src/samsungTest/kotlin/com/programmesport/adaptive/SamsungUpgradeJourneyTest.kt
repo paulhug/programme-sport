@@ -119,7 +119,7 @@ class SamsungUpgradeJourneyTest {
         // Dispatchers.IO is not a Compose idling resource. An existing episode count
         // can be visible before refresh has finished; wait for its real busy state.
         compose.waitUntil(20000) { compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty() &&
-            compose.onAllNodesWithText("Ouverture de vos données locales…").fetchSemanticsNodes().isEmpty() }
+            compose.onAllNodesWithText("Ouverture de tes données locales…").fetchSemanticsNodes().isEmpty() }
     }
     private fun period() {
         click("Sources et imports")

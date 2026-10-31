@@ -110,9 +110,9 @@ object AdventureBook2027 {
 
     fun addNote(adventure: Adventure, text: String, anchor: NoteAnchor, now: Long): AdventureResult {
         val clean = text.trim()
-        if (clean.isEmpty() || clean.length > MAX_NOTE) return AdventureResult.Rejected("Écrivez une note de 1 à 4 000 caractères.")
+        if (clean.isEmpty() || clean.length > MAX_NOTE) return AdventureResult.Rejected("Écris une note de 1 à 4 000 caractères.")
         if (anchor.kind != NoteAnchorKind.ADVENTURE && anchor.label.isBlank() && anchor.stageId.isNullOrBlank()) {
-            return AdventureResult.Rejected("Nommez l'étape ou le lieu. Aucune position n'est devinée.")
+            return AdventureResult.Rejected("Nomme l'étape ou le lieu. Aucune position n'est devinée.")
         }
         val note = AdventureNote(freshId(), clean, anchor.copy(label = anchor.label.trim().take(80)), now, now)
         return AdventureResult.Ok(adventure.copy(notes = adventure.notes + note))
@@ -120,7 +120,7 @@ object AdventureBook2027 {
 
     fun editNote(adventure: Adventure, noteId: String, text: String, now: Long): AdventureResult {
         val clean = text.trim()
-        if (clean.isEmpty() || clean.length > MAX_NOTE) return AdventureResult.Rejected("Écrivez une note de 1 à 4 000 caractères.")
+        if (clean.isEmpty() || clean.length > MAX_NOTE) return AdventureResult.Rejected("Écris une note de 1 à 4 000 caractères.")
         if (adventure.notes.none { it.id == noteId }) return AdventureResult.Rejected("Note introuvable.")
         return AdventureResult.Ok(
             adventure.copy(notes = adventure.notes.map { if (it.id == noteId) it.copy(text = clean, updatedAt = now) else it }),

@@ -35,7 +35,7 @@ class TraceBackupWordsTest {
         }.exceptionOrNull()
         assertTrue(error is OutdoorPublicationChanged)
         assertFalse(written)
-        assertTrue(TraceBackupWords.CHANGED.contains("Rouvrez"))
+        assertTrue(TraceBackupWords.CHANGED.contains("Rouvre"))
         requireSameOutdoorPublication("same","same")
     }
 }

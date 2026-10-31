@@ -107,13 +107,13 @@ object ProgramsHub {
         val protocols = input.protocols.associateBy { it.id }
         val active = ArrayList<PlanCard>()
         active += PlanCard("adaptive", PlanKind.ADAPTIVE, "Ma progression générale",
-            if (input.activitiesRecorded == 0) "Se construit dès vos premières séances ou vos premiers repères."
-            else "Séances proposées au jour le jour selon vos objectifs, votre forme et vos contraintes.",
+            if (input.activitiesRecorded == 0) "Se construit dès tes premières séances ou tes premiers repères."
+            else "Séances proposées au jour le jour selon tes objectifs, ta forme et tes contraintes.",
             null, if (input.activitiesRecorded == 0) "À construire" else "Actif",
             null, null, null, emptyList(), "coach", null)
         if (input.goals.any { it.status in LIVE && it.metric.startsWith("run_") })
             active += PlanCard("running", PlanKind.RUNNING, "Prochaines séances de course",
-                "Endurance, spécifique, appuis et mobilité, dérivés de votre objectif de course", null, "Actif",
+                "Endurance, spécifique, appuis et mobilité, dérivés de ton objectif de course", null, "Actif",
                 null, null, null, emptyList(), "running-program", null)
         val livePrograms = input.programs.filter { it.status == GoalProgramStatus.ACTIVE }.sortedBy { it.title }
         val grouped = livePrograms.map { it.id }.toSet()
@@ -142,7 +142,7 @@ object ProgramsHub {
                 input.goals.any { it.status in LIVE && it.metric == p.metric }, p.guided?.mode?.let { it in setOf(BenchmarkMode.RUN_TIME, BenchmarkMode.RUN_DISTANCE, BenchmarkMode.SHUTTLE) } == true)
         }
         val catalog = listOf(
-            CatalogGroup("Course et tests de terrain", "Du Luc Léger au marathon : un test mesure, un objectif oriente vos séances de course.",
+            CatalogGroup("Course et tests de terrain", "Du Luc Léger au marathon : un test mesure, un objectif oriente tes séances de course.",
                 RUNNING.mapNotNull(::item)),
             CatalogGroup("Force, tractions et préhension", "Tests maximaux ou chronométrés, toujours dans les mêmes conditions décrites.",
                 STRENGTH.mapNotNull(::item)),
@@ -154,8 +154,8 @@ object ProgramsHub {
             FreeEntry("planned:${a.id}", "Séance prévue · " + when (a.sport) { "run" -> "course"; "bike" -> "vélo"; "walk" -> "marche"; "strength" -> "musculation"; else -> a.sport },
                 when_(a.at, runCatching { ZoneId.of(a.zone) }.getOrDefault(input.zone)), "activity", a.id)
         } + listOf(
-            FreeEntry("builder", "Composer une séance", "Choisir les exercices, les séries et les charges vous-même", "builder"),
-            FreeEntry("ask", "Demander une séance", "Décrire ce que vous voulez faire aujourd'hui, ou ce qui vous en empêche", "assistant"),
+            FreeEntry("builder", "Composer une séance", "Choisir les exercices, les séries et les charges toi-même", "builder"),
+            FreeEntry("ask", "Demander une séance", "Décrire ce que tu veux faire aujourd'hui, ou ce qui t’en empêche", "assistant"),
         )
         return ProgramsScene(active, resting, catalog, free)
     }

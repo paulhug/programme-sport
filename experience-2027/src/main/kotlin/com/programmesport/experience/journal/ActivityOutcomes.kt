@@ -45,7 +45,7 @@ enum class ActivityOutcome(
         PROPOSED -> "Séance proposée : une proposition n'est pas une réalisation."
         STARTED -> "Séance commencée sans fin enregistrée : rien n'est compté au-delà de ce qui a été validé."
         COMPLETED -> "Séance réalisée."
-        PARTIAL -> "Séance arrêtée avec des séries faites : elles comptent dans vos volumes ; la séance ne compte pas comme réalisée."
+        PARTIAL -> "Séance arrêtée avec des séries faites : elles comptent dans tes volumes ; la séance ne compte pas comme réalisée."
         ABANDONED -> "Séance arrêtée sans série faite : rien n'est compté, rien n'est à rattraper."
         CANCELLED -> "Séance annulée : elle ne compte dans aucun total."
     }

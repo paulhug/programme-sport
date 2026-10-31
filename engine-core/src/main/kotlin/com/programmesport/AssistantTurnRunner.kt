@@ -96,6 +96,11 @@ interface LocalChatBackend {
  * elles ne dépendent pas de la réussite du modèle.
  */
 object AssistantTurnRunner {
+    /** D-24 : les tours où les chiffres adressés à la personne appartiennent au moteur. */
+    internal val COACHING_TOPICS = setOf(AssistantTopic.PLAN_REQUEST, AssistantTopic.TODAY_ADVICE, AssistantTopic.ADAPT_SESSION,
+        AssistantTopic.RUNNING_GOAL, AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.RECALIBRATION, AssistantTopic.PACE_CALC,
+        AssistantTopic.INTEGRATE, AssistantTopic.COMEBACK, AssistantTopic.PAIN)
+
 
     data class Outcome(
         val answer: String,
@@ -223,7 +228,8 @@ object AssistantTurnRunner {
         val grounding = AssistantConversationPrompt.grounding(preface, permittedPrevious, text, plan) + reply.searches.joinToString("\n", "\n")
         val searched = if (reply.searches.isEmpty()) plan else plan.copy(facts = plan.facts + reply.searches.map { "Recherche du modèle — $it" })
         val health = permittedHealthAnswer!=null || plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
-        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label }, health)
+        val coaching = plan.topic in COACHING_TOPICS
+        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label }, health, coaching)
         onReview?.invoke(reply.text, grounding, review)
         val stats = reply.stats
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(

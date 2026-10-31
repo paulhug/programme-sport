@@ -82,7 +82,7 @@ private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experienc
     val start = period.days?.let { today.minusDays(it - 1) } ?: first
     val completed = all.filter { it.at >= start.atStartOfDay(zone).toInstant().toEpochMilli() }
     if (completed.isEmpty()) return
-    SectionHeader("Vos sports sur la période")
+    SectionHeader("Tes sports sur la période")
     ProductSportDistribution(completed)
     SectionHeader("Activités par semaine")
     val byWeek = completed.groupBy { com.programmesport.ActivityCivilTime.day(it, zone).with(java.time.DayOfWeek.MONDAY) }
@@ -158,7 +158,7 @@ fun ExerciseProgressScreen(
             SignatureSurface(SignatureTone.CALM) {
                 Overline("REPÈRES PAR EXERCICE")
                 Text(exercise.fr, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-                Text("Retrouvez vos séances, comparez vos résultats et relisez la technique du geste.", style = MaterialTheme.typography.bodyLarge)
+                Text("Retrouve tes séances, compare tes résultats et relis la technique du geste.", style = MaterialTheme.typography.bodyLarge)
                 ExerciseDetailsTag { openExercise(exercise) }
             }
             val all = ExerciseProgress.exposures(state.activities, exercise.id, now)

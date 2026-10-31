@@ -19,28 +19,28 @@ internal fun simulationHypothesis(choice:SimulationChoice,snapshot:SportJournalS
     val n=amount.toIntOrNull()
     val h:TrajectoryHypothesis=when(choice) {
         SimulationChoice.UNCHANGED->UnchangedHypothesis("unchanged","Sans modification")
-        SimulationChoice.SESSION->{if(n==null || n !in 5..360)return no("Indiquez un plafond de séance de 5 à 360 minutes.")
+        SimulationChoice.SESSION->{if(n==null || n !in 5..360)return no("Indique un plafond de séance de 5 à 360 minutes.")
             SessionBudgetHypothesis("session-$n","Propositions plafonnées à $n min",n)}
         SimulationChoice.SUSPEND->{val e=snapshot.engagements.singleOrNull {it.id==target && it.status==SportEngagement.Status.ACTIVE}
-            ?:return no("Choisissez un engagement actif réellement déclaré.")
+            ?:return no("Choisis un engagement actif réellement déclaré.")
             SuspendEngagementHypothesis("suspend-${e.id}","Sans ${e.label}",e.id)}
         SimulationChoice.DEADLINE->{val g=snapshot.input.goals.singleOrNull {it.id==target && it.deadline!=null && it.status==GoalStatus.ACTIVE}
-            ?:return no("Choisissez un objectif actif dont l'échéance est déclarée.")
-            if(n==null || n !in -3650..3650)return no("Indiquez le décalage en jours civils, de −3 650 à 3 650.")
+            ?:return no("Choisis un objectif actif dont l'échéance est déclarée.")
+            if(n==null || n !in -3650..3650)return no("Indique le décalage en jours civils, de −3 650 à 3 650.")
             ShiftDeadlineHypothesis("deadline-${g.id}-$n","${g.name} : échéance ${if(n>=0)"+" else ""}$n jours",g.id,n.toLong())}
-        SimulationChoice.TRAVEL->{if(n==null || n !in 1..31)return no("Indiquez de 1 à 31 jours d'indisponibilité.")
+        SimulationChoice.TRAVEL->{if(n==null || n !in 1..31)return no("Indique de 1 à 31 jours d'indisponibilité.")
             val zone=ZoneId.of(snapshot.input.settings.timeZoneId ?: ZoneId.systemDefault().id)
             val today=Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
-            val from=PlanningForm.parseDate(date,today) ?:return no("Indiquez la date de début (JJ/MM/AAAA).")
+            val from=PlanningForm.parseDate(date,today) ?:return no("Indique la date de début (JJ/MM/AAAA).")
             if(from<today)return no("Cette simulation d'indisponibilité commence aujourd'hui ou plus tard.")
             TravelWeekHypothesis("travel-$from-$n","Indisponible $n jours dès le $date",CivilInstant.startOfDay(from,zone),n)}
         SimulationChoice.PAUSE_SPORT->{val known=snapshot.input.activities.map {it.sport}+snapshot.engagements.map {it.sport}
-            if(target !in known)return no("Choisissez une discipline de votre journal ou de vos engagements.")
+            if(target !in known)return no("Choisis une discipline de ton journal ou de tes engagements.")
             PauseDisciplineHypothesis("pause-$target","Discipline déclarée en pause : ${SportNames.fr(target)}",target)}
         SimulationChoice.WITHOUT_EQUIPMENT->WithoutEquipmentHypothesis("without-equipment","Sans matériel")
-        SimulationChoice.FEWER->{if(n==null || n !in 1..5)return no("Indiquez de 1 à 5 propositions conditionnelles à retirer.")
+        SimulationChoice.FEWER->{if(n==null || n !in 1..5)return no("Indique de 1 à 5 propositions conditionnelles à retirer.")
             FewerConditionalProposalsHypothesis("fewer-$n",if(n==1)"Une proposition conditionnelle de moins" else "$n propositions conditionnelles de moins",n)}
-        SimulationChoice.WEEKLY->return no("Choisissez explicitement les jours et leurs minutes dans l'éditeur de temps disponible.")
+        SimulationChoice.WEEKLY->return no("Choisis explicitement les jours et leurs minutes dans l'éditeur de temps disponible.")
     }
     return HypothesisBuild(h,null)
 }
