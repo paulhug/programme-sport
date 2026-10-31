@@ -98,7 +98,7 @@ object BatteryForm {
         val rest = draft.trials.withIndex().filter { (i, t) ->
             i > 0 && byId[t.protocolId]?.let(Batteries::isMaximal) == true && t.restMinutes < MAX_REST &&
                 draft.trials.take(i).any { byId[it.protocolId]?.let(Batteries::isMaximal) == true }
-        }.associate { (i, _) -> i to "Après un effort maximal, prévoyez au moins 4 h de repos : choisissez « 4 h » ou « Le lendemain »." }
+        }.associate { (i, _) -> i to "Après un effort maximal, prévois au moins 4 h de repos : choisis « 4 h » ou « Le lendemain »." }
         val targets = draft.trials.withIndex().filter { (_, t) -> t.targetText.isNotBlank() && byId[t.protocolId]?.let { parseTarget(it, t.targetText) } == null }
             .associate { (i, t) -> i to if (byId[t.protocolId]?.guided?.mode == BenchmarkMode.RUN_TIME) "Indiquez un temps comme 25:00, ou laissez vide."
                 else "Indiquez un nombre positif, ou laissez vide." }

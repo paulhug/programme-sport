@@ -178,7 +178,7 @@ object CoachDecisions {
             t.startsWith("Définissez au moins un objectif") -> BlockerKind.NO_GOAL
             t.startsWith("Échéance dépassée") -> BlockerKind.DEADLINE_PASSED
             t.startsWith("Repos choisi") -> BlockerKind.REST_CHOSEN
-            t.startsWith("Terminez ou interrompez") -> BlockerKind.SESSION_LIVE
+            t.startsWith("Termine ou interromps") -> BlockerKind.SESSION_LIVE
             t.contains("en pause ou indisponible") -> BlockerKind.SPORT_PAUSED
             t.startsWith("Renseignez une allure") -> BlockerKind.PACE_MISSING
             t.startsWith("Un signal d'alerte") -> BlockerKind.RED_FLAG

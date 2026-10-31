@@ -163,7 +163,7 @@ object GlobalSearch {
               expanded: Set<SearchKind> = emptySet(), checkActive: () -> Unit = {}): SearchScene {
         val q = tokens(query)
         val whole = normalize(query)
-        val scopeFr = if (scope.personal) "Bibliothèque et vos données d'entraînement, sur ce téléphone. Les mesures de santé et les conversations ne sont jamais parcourues."
+        val scopeFr = if (scope.personal) "Bibliothèque et tes données d'entraînement, sur ce téléphone. Les mesures de santé et les conversations ne sont jamais parcourues."
             else "Bibliothèque seulement. Vos objectifs, séances, activités et parcours ne sont pas parcourus."
         if (q.isEmpty()) return SearchScene(query, emptyList(), 0, "Tapez un exercice, un matériel, un objectif, une fonction…", scopeFr, null)
         val hits = hits(query, items, scope, checkActive)

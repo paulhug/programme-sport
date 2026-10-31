@@ -431,7 +431,7 @@ object SportPlanner {
                 val bEnd = b.startAt + b.minutes * 60_000L
                 if (a.startAt < bEnd && b.startAt < aEnd) {
                     val dayLabel = Instant.ofEpochMilli(minOf(a.startAt, b.startAt)).atZone(zone).toLocalDate()
-                    conflicts += "Conflit de créneaux le $dayLabel : ${a.label} et ${b.label} se chevauchent — ajustez les engagements ; aucun placement automatique arbitraire."
+                    conflicts += "Conflit de créneaux le $dayLabel : ${a.label} et ${b.label} se chevauchent — ajuste les engagements ; aucun placement automatique arbitraire."
                     conflictRefusals += PlanningRefusal(
                         goalId = null,
                         code = PlanningRefusal.Code.OTHER,
@@ -581,9 +581,9 @@ object SportPlanner {
             if (candidates.isEmpty()) {
                 discarded += if (pastSlotsSkipped)
                     // Refus honnête : une partie des créneaux de l'horizon est déjà passée.
-                    "Objectif ${goal.name} : aucun créneau libre restant dans l'horizon pour une séance complémentaire — les créneaux de vos fenêtres horaires sont déjà passés ou couverts par vos engagements ; élargissez l'horizon ou les fenêtres."
+                    "Objectif ${goal.name} : aucun créneau libre restant dans l'horizon pour une séance complémentaire — les créneaux de tes fenêtres horaires sont déjà passés ou couverts par tes engagements ; élargis l'horizon ou les fenêtres."
                 else
-                    "Objectif ${goal.name} : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et vos fenêtres horaires couvrent les disponibilités ; suspendez un engagement ou élargissez les fenêtres."
+                    "Objectif ${goal.name} : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et tes fenêtres horaires couvrent les disponibilités ; suspends un engagement ou élargis les fenêtres."
                 slotAbsenceRefusal(goal.id, slotCensus, freeSlots, usedDays, heldBy, zone)?.let { goalRefusals += it }
                 continue
             }
@@ -611,7 +611,7 @@ object SportPlanner {
                 if (minutes > slot.minutes) {
                     minutes = slot.minutes
                     if (minutes < 20) {
-                        discarded += "Objectif ${goal.name} : le seul créneau libre fait ${slot.minutes} min — trop court pour une séance complémentaire utile ; suspendez un engagement ou élargissez les fenêtres."
+                        discarded += "Objectif ${goal.name} : le seul créneau libre fait ${slot.minutes} min — trop court pour une séance complémentaire utile ; suspends un engagement ou élargis les fenêtres."
                         goalRefusals += PlanningRefusal(
                             goal.id, PlanningRefusal.Code.SLOT_TOO_SHORT, terminal = true,
                             facts = PlanningRefusal.Facts(
@@ -679,11 +679,11 @@ object SportPlanner {
             if (chosen == null) {
                 if (!historicStop) {
                     discarded += if (budgetRefusals.isNotEmpty())
-                        "Objectif ${goal.name} : aucune séance complète ne tient dans vos budgets déclarés sur les créneaux libres de l'horizon — ${budgetRefusals.joinToString(" ; ")}. Aucune séance au-delà de votre budget, aucune séance inventée."
+                        "Objectif ${goal.name} : aucune séance complète ne tient dans tes budgets déclarés sur les créneaux libres de l'horizon — ${budgetRefusals.joinToString(" ; ")}. Aucune séance au-delà de ton budget, aucune séance inventée."
                     else if (pastSlotsSkipped)
-                        "Objectif ${goal.name} : aucun créneau libre restant dans l'horizon pour une séance complémentaire — les créneaux de vos fenêtres horaires sont déjà passés ou couverts par vos engagements ; élargissez l'horizon ou les fenêtres."
+                        "Objectif ${goal.name} : aucun créneau libre restant dans l'horizon pour une séance complémentaire — les créneaux de tes fenêtres horaires sont déjà passés ou couverts par tes engagements ; élargis l'horizon ou les fenêtres."
                     else
-                        "Objectif ${goal.name} : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et vos fenêtres horaires couvrent les disponibilités ; suspendez un engagement ou élargissez les fenêtres."
+                        "Objectif ${goal.name} : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et tes fenêtres horaires couvrent les disponibilités ; suspends un engagement ou élargis les fenêtres."
                     if (budgetRefusals.isEmpty()) {
                         slotAbsenceRefusal(goal.id, slotCensus, freeSlots, usedDays, heldBy, zone)?.let { goalRefusals += it }
                     }
@@ -700,17 +700,17 @@ object SportPlanner {
             val reason = buildString {
                 append("Séance complémentaire pour l'objectif ${goal.name}, placée le $day à ")
                 append(formatHm(slot.startMinute))
-                append(" : créneau libre en dehors de vos engagements")
+                append(" : créneau libre en dehors de tes engagements")
                 if (applied != null) {
                     val iso = day.dayOfWeek.value
-                    append(", sur un jour que votre historique de réalisation privilégie (")
+                    append(", sur un jour que ton historique de réalisation privilégie (")
                     append("${applied.sessionsByWeekday[iso]} séances pertinentes réalisées le ${weekdayFr(iso)} sur les ${applied.windowDays} derniers jours)")
                 }
                 if (budgetApplied) {
-                    append(", ajustée à votre budget déclaré de $dayBudget min pour le ${weekdayFr(day.dayOfWeek.value)}")
+                    append(", ajustée à ton budget déclaré de $dayBudget min pour le ${weekdayFr(day.dayOfWeek.value)}")
                 }
                 if (budgetRefusals.isNotEmpty()) {
-                    append(" ; non placée plus tôt car aucune séance complète ne tenait dans votre budget déclaré ")
+                    append(" ; non placée plus tôt car aucune séance complète ne tenait dans ton budget déclaré ")
                     append(budgetRefusedDays.joinToString(", "))
                 }
                 append(".")
@@ -967,8 +967,8 @@ object SportPlanner {
                 " (exception $ids)"
         }
         val reason = "Exceptions contradictoires pour ${e.label} le $date à ${formatHm(e.startMinute)} (${eZone.id}) : $readingsFr. " +
-            "Aucune n'est retenue : l'ordre de vos modifications n'est pas connu du moteur. Aucune séance n'est proposée sur le créneau d'origine " +
-            "ni sur les créneaux de déplacement. Rétablissez cette date puis annulez-la ou déplacez-la à nouveau."
+            "Aucune n'est retenue : l'ordre de tes modifications n'est pas connu du moteur. Aucune séance n'est proposée sur le créneau d'origine " +
+            "ni sur les créneaux de déplacement. Rétablis cette date puis annule-la ou déplace-la à nouveau."
         out += ContradictoryOccurrence(
             e.id, e.label, e.sport, eZone.id, date, e.startMinute, e.minutes,
             (origin as? CivilInstant.Resolution.Exact)?.at, candidates.map { it.first }, blocked, reason,
@@ -984,9 +984,9 @@ object SportPlanner {
         val hm = formatHm(minute)
         val reason = when (issue) {
             CivilInstant.Issue.NONEXISTENT ->
-                "Changement d'heure : $what de ${e.label} le $date à $hm (${eZone.id}) n'existe pas (heure sautée) — aucun horaire inventé ; confirmez l'heure réelle du cours."
+                "Changement d'heure : $what de ${e.label} le $date à $hm (${eZone.id}) n'existe pas (heure sautée) — aucun horaire inventé ; confirme l'heure réelle du cours."
             CivilInstant.Issue.AMBIGUOUS ->
-                "Changement d'heure : $what de ${e.label} le $date à $hm (${eZone.id}) est ambiguë (heure répétée deux fois) — aucun des deux horaires n'est choisi ; confirmez l'heure réelle du cours."
+                "Changement d'heure : $what de ${e.label} le $date à $hm (${eZone.id}) est ambiguë (heure répétée deux fois) — aucun des deux horaires n'est choisi ; confirme l'heure réelle du cours."
         }
         val candidates = (r as? CivilInstant.Resolution.Ambiguous)?.let { listOf(it.earlier, it.later) } ?: emptyList()
         return UnresolvedOccurrence(

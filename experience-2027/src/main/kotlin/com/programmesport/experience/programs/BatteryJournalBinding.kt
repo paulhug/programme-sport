@@ -43,11 +43,11 @@ object BatteryJournalBinding {
             BatteryBlocker(kind, text, label, BatteryIntent.Open(place))
         return when (c.code) {
             BatteryCauseCode.SESSION_OPEN -> open(BatteryBlock.LIVE, "Une séance ou un test est en cours : terminez-le d'abord.", "Reprendre la séance", BatteryPlace.CURRENT_SESSION)
-            BatteryCauseCode.DISCIPLINE_PAUSED -> open(BatteryBlock.SPORT_PAUSED, "Cette discipline est en pause dans vos réglages.", "Ouvrir les réglages", BatteryPlace.SETTINGS)
+            BatteryCauseCode.DISCIPLINE_PAUSED -> open(BatteryBlock.SPORT_PAUSED, "Cette discipline est en pause dans tes réglages.", "Ouvrir les réglages", BatteryPlace.SETTINGS)
             BatteryCauseCode.RUN_REFERENCE_MISSING -> open(BatteryBlock.RUN_REFERENCE,
                 "Il faut d'abord une course facile récente, avec sa durée, sa distance et votre effort notés." +
                     (f.minimumDistanceM?.let { " Distance minimale : ${number(it)} m." } ?: ""), "Voir les séances de course", BatteryPlace.RUN_SESSIONS)
-            BatteryCauseCode.EASY_PACE_MISSING -> open(BatteryBlock.EASY_PACE, "Indiquez votre allure facile actuelle : l'échauffement couru en dépend.", "Renseigner mon allure", BatteryPlace.EASY_PACE)
+            BatteryCauseCode.EASY_PACE_MISSING -> open(BatteryBlock.EASY_PACE, "Indique ton allure facile actuelle : l'échauffement couru en dépend.", "Renseigner mon allure", BatteryPlace.EASY_PACE)
             BatteryCauseCode.EASY_MARKER_MISSING, BatteryCauseCode.SPECIFIC_REFERENCE_MISSING ->
                 if (protocol.id == "pullup_max") BatteryBlocker(BatteryBlock.EASY_MARKER,
                     "Il faut d'abord un repère facile de moins de 7 jours : deux séries faciles, sans aller à l'échec.",

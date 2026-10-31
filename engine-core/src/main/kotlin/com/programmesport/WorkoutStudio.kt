@@ -121,7 +121,7 @@ object WorkoutStudio {
 
     fun template(d: WorkoutDraft, id: String): WorkoutTemplate =
         WorkoutTemplate(id, d.name.trim(), d.calibration, d.steps, blocks = d.blocks, guided = d.guided).also {
-            require(valid(it)) { "Nommez la séance et ajoutez au moins un exercice valide." }
+            require(valid(it)) { "Nomme la séance et ajoute au moins un exercice valide." }
         }
 
     /** Reuses ordinary prescription planning, warm-up, recovery and safety rules. */
@@ -186,7 +186,7 @@ object WorkoutStudio {
         val sport = if (disciplines.size == 1) disciplines.single().takeIf { it in MultisportContract.DISCIPLINES } ?: "strength" else "multisport"
         val full = before + expanded + after
         CombatTraining.check(full, confirmation.nonContactCombat)
-        require(full.size <= 200) { "La séance préparée dépasse 200 étapes. Réduisez les passages ou séparez les séances." }
+        require(full.size <= 200) { "La séance préparée dépasse 200 étapes. Réduis les passages ou sépare les séances." }
         val plan = Plan("custom-studio-${t.id}", t.name, sport, full,
             calibration = t.calibration)
         val rec = Engine(pack.copy(templates = listOf(plan)), Clock.fixed(java.time.Instant.ofEpochMilli(now), java.time.ZoneOffset.UTC))
