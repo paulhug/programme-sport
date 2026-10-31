@@ -48,7 +48,9 @@ sealed interface TrainingHero {
     data class Empty(val messageFr: String, val actionFr: String) : TrainingHero
 }
 
-data class TrajectoryItem(val rank: Int, val planId: String, val nameFr: String, val metaFr: String)
+data class TrajectoryItem(val rank: Int, val planId: String, val nameFr: String, val metaFr: String,
+    /** La justification du Coach, mot pour mot : une proposition garde son identité ET sa raison. */
+    val whyFr: List<String> = emptyList())
 
 data class RecentItem(
     val sessionId: String,
@@ -88,7 +90,13 @@ object TrainingHome {
                 val first = t.sessions.firstOrNull()
                 hero = first?.let { next(it, input.exercises) }
                     ?: TrainingHero.Empty("Choisis un objectif ou prends des repères : tes premières séances en découlent.", "Choisir mes objectifs")
-                items = t.sessions.drop(1).take(4).mapIndexed { i, p -> TrajectoryItem(i + 2, p.plan.id, p.plan.name, meta(p) + stabilityFr(p)) }
+                // Chantier F — la semaine vivante : chaque proposition garde son identité ET sa
+                // justification, et la semaine ne crée aucune dette (SportWeek2027).
+                val week = SportWeek2027.scene(SportWeekInputs(t, null, input.sessions, input.now, input.zone))
+                items = t.sessions.drop(1).take(4).mapIndexed { i, p ->
+                    TrajectoryItem(i + 2, p.plan.id, p.plan.name, meta(p) + stabilityFr(p),
+                        week.proposals.firstOrNull { it.planId == p.plan.id }?.whyFr.orEmpty())
+                }
             }
         }
         val done = input.sessions.filter { it.finished != null }.sortedByDescending { it.started }
@@ -104,8 +112,13 @@ object TrainingHome {
         }
         val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val thisWeek = done.filter { !Instant.ofEpochMilli(it.started).atZone(input.zone).toLocalDate().isBefore(monday) }.map(::outcome)
+        // Chantier F — la note de la semaine : l'ordre n'est pas un calendrier, et rien n'est à rattraper.
+        val noDebt = SportWeek2027.scene(SportWeekInputs(input.trajectory, null, input.sessions, input.now, input.zone)).noDebtFr
         return TrainingHomeScene(live, hero, items,
-            if (items.isNotEmpty()) "L'ordre évolue avec le réalisé et la récupération ; ce n'est pas un calendrier." else null,
+            if (items.isNotEmpty()) listOfNotNull(
+                "L'ordre évolue avec le réalisé et la récupération ; ce n'est pas un calendrier.",
+                noDebt,
+            ).joinToString(" ") else null,
             recent,
             ActivityOutcome.countFr(thisWeek, "cette semaine", "séance guidée", "séances guidées"))
     }
