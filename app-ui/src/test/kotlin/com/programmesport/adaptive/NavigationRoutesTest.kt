@@ -134,7 +134,7 @@ class NavigationRoutesTest {
             assertDestinationOpens("health", "Santé montre ce que tes sources ont mesuré et transmis.")
             compose.onAllNodesWithText("Lire toute la période").assertCountEquals(0)
             compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
-            awaitText("Votre historique, relié à ses origines.")
+            awaitText("Ton historique, relié à ses origines.")
         } finally { cache.set(HealthDataFiles, previous); helper.close() }
     }
 
@@ -154,7 +154,7 @@ class NavigationRoutesTest {
 
     /** Le sous-titre propre à la destination, comme au-dessus. */
     @Test fun `the product hub opens synchronisation`() =
-        assertDestinationOpens("sync", "Votre historique, relié à ses origines.")
+        assertDestinationOpens("sync", "Ton historique, relié à ses origines.")
 
     /**
      * Le chercheur de fonctions est la seconde porte vers les mêmes écrans. Une refonte qui
@@ -198,7 +198,7 @@ class NavigationRoutesTest {
     private fun openSyncHub() {
         ready()
         compose.openProductDestination("sync")
-        awaitText("Votre historique, relié à ses origines.")
+        awaitText("Ton historique, relié à ses origines.")
     }
 
     @Test fun `the sync hub actually opens Health Connect`() {

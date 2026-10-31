@@ -43,7 +43,7 @@ import kotlinx.serialization.json.*
     var openingAttempt by remember { mutableIntStateOf(-1) }
     var localIssue by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
-    var message by remember { mutableStateOf("Ouverture de vos données locales…") }
+    var message by remember { mutableStateOf("Ouverture de tes données locales…") }
     var completionMessage by remember { mutableStateOf<String?>(null) }
     var resolution by remember { mutableStateOf<ResolvablePlatformException?>(null) }
     var viewFrom by remember { mutableStateOf<String?>(null) }
@@ -111,7 +111,7 @@ import kotlinx.serialization.json.*
         } catch(t: Exception) {
             if(t is CancellationException)throw t
             pendingState=null;activeRun=null
-            pendingIssue="Impossible de vérifier les imports Samsung en attente. Réessayez ; aucune donnée n’a été effacée."
+            pendingIssue="Impossible de vérifier les imports Samsung en attente. Réessaye ; aucune donnée n’a été effacée."
         }
     }
     fun action(block: suspend ()->Unit) {
@@ -124,8 +124,8 @@ import kotlinx.serialization.json.*
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
                 resolution=(t as? ResolvablePlatformException)?.takeIf { it.hasResolution }
                 completionMessage=when(t.message) {
-                    "HEALTH_CONTEXT_POINT_LIMIT"->"Trop de mesures pour cette vue. Réduisez la période ; toutes les données source restent conservées."
-                    "HEALTH_IMPORT_TASK_LIMIT","HEALTH_IMPORT_PAGE_LIMIT","HEALTH_IMPORT_STORAGE_LIMIT"->"Limite locale atteinte. Import en pause, sans troncature ; réduisez la période ou libérez de l’espace."
+                    "HEALTH_CONTEXT_POINT_LIMIT"->"Trop de mesures pour cette vue. Réduis la période ; toutes les données source restent conservées."
+                    "HEALTH_IMPORT_TASK_LIMIT","HEALTH_IMPORT_PAGE_LIMIT","HEALTH_IMPORT_STORAGE_LIMIT"->"Limite locale atteinte. Import en pause, sans troncature ; réduis la période ou libère de l’espace."
                     "SAMSUNG_PERMISSION_REQUIRED","SAMSUNG_PERMISSION_REVOKED"->"Autorisation absente ou retirée. Import en pause ; données déjà conservées inchangées."
                     else->samsungError(t)
                 }
@@ -177,7 +177,7 @@ import kotlinx.serialization.json.*
     }
     suspend fun finish(run: HealthImportRun, automaticConfirmation: Boolean) {
         activeRun=run
-        completionMessage=if(run.partial)"Lecture partielle : ${run.records} enregistrements et ${run.pages} pages conservées. Consultez les tâches en échec ; aucune confirmation automatique."
+        completionMessage=if(run.partial)"Lecture partielle : ${run.records} enregistrements et ${run.pages} pages conservées. Consulte les tâches en échec ; aucune confirmation automatique."
             else "${run.records} enregistrements · ${run.pages} pages conservées. Une confirmation pour l’ensemble."
         if(automaticConfirmation && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(run.partial) && requireNotNull(data).backfillConsentCurrent(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,run.request)) {
             val receipt=importer().confirm(run.id)
@@ -252,8 +252,8 @@ import kotlinx.serialization.json.*
         } catch(c: CancellationException) { throw c }
         catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
-            localIssue="Stockage des imports indisponible (HEALTH_LOCAL_OPEN). Vos archives confirmées et le lecteur direct restent accessibles. Aucune donnée ni clé n’a été réinitialisée."
-            completionMessage="Utilisez Importer / choisir la période pour ouvrir le lecteur direct."
+            localIssue="Stockage des imports indisponible (HEALTH_LOCAL_OPEN). Tes archives confirmées et le lecteur direct restent accessibles. Aucune donnée ni clé n’a été réinitialisée."
+            completionMessage="Utilise Importer / choisir la période pour ouvrir le lecteur direct."
             return
         }
         try {
@@ -284,7 +284,7 @@ import kotlinx.serialization.json.*
         else if(!initialSurfaceChosen) manage=archiveBounds==null
         // Preserve the user's data/source surface across Activity recreation. Recovery still wins.
         initialSurfaceChosen=true
-        completionMessage="Vos données sont organisées par épisodes. Les sources originales restent disponibles dans chaque fiche."
+        completionMessage="Tes données sont organisées par épisodes. Les sources originales restent disponibles dans chaque fiche."
     }
     // onStop may cancel the FIRST opening too. A return must retry that opening,
     // not leave data=null and the reader permanently disabled until navigation away.
@@ -372,7 +372,7 @@ import kotlinx.serialization.json.*
                     val ledgerKey=com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT)
                     withContext(Dispatchers.IO) {
                         check(confirmedStore.setting("auto_choice") == displayedCatchUpChoice && confirmedStore.setting(ledgerKey) == displayedCatchUpCursor) {
-                            "Le rattrapage ou la sélection a changé. Relisez les sources avant de continuer."
+                            "Le rattrapage ou la sélection a changé. Relis les sources avant de continuer."
                         }
                     }
                     when(wanted) {
@@ -421,7 +421,7 @@ import kotlinx.serialization.json.*
 
         if(data!=null && !manage) {
             Text(
-                "Lecture locale de vos données conservées. Cette vue ne relance aucun import.",
+                "Lecture locale de tes données conservées. Cette vue ne relance aucun import.",
                 style=MaterialTheme.typography.bodySmall,
             )
             archiveBounds?.let { bounds->
@@ -490,7 +490,7 @@ import kotlinx.serialization.json.*
             Text("${episodes.size} épisodes sur la période · ${sportCount} activités · ${sleepCount} sommeils")
             if(visible.size!=episodes.size)Text("${visible.size} résultat(s)",style=MaterialTheme.typography.bodySmall)
             if(viewFrom!=null && visible.isEmpty() && !limited)
-                Text(if(query.isBlank())"Aucune donnée dans cette période. Changez de période ou vérifiez les sources."
+                Text(if(query.isBlank())"Aucune donnée dans cette période. Change de période ou vérifie les sources."
                     else "Aucun résultat pour « $query » dans cette période.")
             visible.drop(page*20).take(20).forEach { episode->
                 OutlinedButton(
@@ -520,7 +520,7 @@ import kotlinx.serialization.json.*
                 "Gestion des sources. Les archives restent chiffrées sur cet appareil ; les captures et l’aperçu des applications récentes sont protégés sur cet écran.",
                 style=MaterialTheme.typography.bodySmall,
             )
-            Text("La lecture Samsung s’arrête si vous quittez cet écran. Restez ici pendant la lecture ; les pages conservées permettent de reprendre. L’accord Health Connect en arrière-plan ne couvre pas cette source.")
+            Text("La lecture Samsung s’arrête si tu quittes cet écran. Reste ici pendant la lecture ; les pages conservées permettent de reprendre. L’accord Health Connect en arrière-plan ne couvre pas cette source.")
             TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
             pendingIssue?.let {
                 Text(it,color=MaterialTheme.colorScheme.error)
@@ -591,12 +591,12 @@ import kotlinx.serialization.json.*
                     Checkbox(automatic,{automatic=it},enabled=!busy)
                     Text("Après confirmation, autoriser la synchronisation automatique de cette sélection à l’ouverture de cet écran (au plus toutes les 15 min).",Modifier.weight(1f))
                 }
-                Text("Les lectures intermédiaires sont conservées chiffrées pour reprendre. Elles restent séparées de vos données confirmées. Une seule confirmation à la fin.",style=MaterialTheme.typography.bodySmall)
+                Text("Les lectures intermédiaires sont conservées chiffrées pour reprendre. Elles restent séparées de tes données confirmées. Une seule confirmation à la fin.",style=MaterialTheme.typography.bodySmall)
                 Button(enabled=!busy && activity!=null,onClick={action {
                     val requested=choice().permissions()
                     val granted=sdk.value.requestPermissions(requested,requireNotNull(activity))
                     completionMessage=if(granted.containsAll(requested))
-                        "Sélection autorisée. Vous pouvez lire la période."
+                        "Sélection autorisée. Tu peux lire la période."
                     else "Autorisation partielle. Les familles autorisées pourront être lues ; les autres seront indiquées comme permission absente."
                 }}) { Text("Autoriser la sélection") }
                 Button(
@@ -604,12 +604,12 @@ import kotlinx.serialization.json.*
                     onClick={action { val run=importer().begin(choice());activeRun=run;collect(run.id) }},
                 ) { Text("Lire toute la période") }
                 when {
-                    busy->Text("Une opération locale est en cours ; attendez sa fin ou mettez la lecture en pause.")
-                    pendingIssue!=null->Text("La lecture attend la vérification des imports en attente : utilisez Réessayer ci-dessus.")
+                    busy->Text("Une opération locale est en cours ; attends sa fin ou mets la lecture en pause.")
+                    pendingIssue!=null->Text("La lecture attend la vérification des imports en attente : utilise Réessayer ci-dessus.")
                     pendingState==null->Text("Vérification des imports Samsung en attente…")
                     pendingState?.item!=null->Text("Un import Samsung est en attente : son état et les actions Reprendre, Confirmer ou Annuler sont affichés au-dessus.")
-                    families.isEmpty()->Text("Choisissez au moins une famille de mesures avant de lire la période.")
-                    else->Text("Aucun import Samsung en attente. Vous pouvez lire toute la période.")
+                    families.isEmpty()->Text("Choisis au moins une famille de mesures avant de lire la période.")
+                    else->Text("Aucun import Samsung en attente. Tu peux lire toute la période.")
                 }
             }
             if(autoEnabled) {

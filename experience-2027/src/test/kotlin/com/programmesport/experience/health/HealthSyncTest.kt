@@ -38,7 +38,7 @@ class HealthSyncTest {
             "Prochaine lecture souhaitée aujourd’hui à 15:00 ; Android peut la retarder pour la batterie. Cette date est celle de la lecture automatique Health Connect. Elle ne date ni Samsung Health direct, ni une confirmation d’archive.",
             s.detailFr,
         )
-        assertEquals(listOf("Lecture", "Aperçu", "Votre confirmation", "Journal"), s.steps.map { it.titleFr })
+        assertEquals(listOf("Lecture", "Aperçu", "Ta confirmation", "Journal"), s.steps.map { it.titleFr })
         val journal = s.steps.last()
         assertEquals(SyncStepState.UNSTATED, journal.state)
         assertEquals("non indiqué", journal.state.wordFr())
@@ -51,7 +51,7 @@ class HealthSyncTest {
     @Test fun pendingItemsWaitForYouNeverForAnAutomaticConfirmation() {
         val s = HealthSync.scene(facts(status = HealthAutoStatus.NEEDS_REVIEW, pending = 12))
         assertEquals(SyncStage.AWAITING_YOU, s.stage)
-        assertEquals("12 éléments attendent votre confirmation.", s.headlineFr)
+        assertEquals("12 éléments attendent ta confirmation.", s.headlineFr)
         assertEquals(SyncStepState.CURRENT, s.steps.single { it.key == "confirm" }.state)
         assertEquals("demandée à chaque aperçu", s.steps.single { it.key == "confirm" }.factFr)
         assertEquals(SyncStepState.WAITING, s.steps.single { it.key == "journal" }.state)
@@ -59,11 +59,11 @@ class HealthSyncTest {
         assertFalse(s.steps.single { it.key == "journal" }.factFr.contains("Confirmation enregistrée"))
         assertEquals(SyncAction.REVIEW, s.primary)
         assertEquals(
-            "Rien n’entre dans votre journal sans votre accord : un aperçu à confirmer, ou la synchronisation à l’ouverture " +
-                "autorisée pour une sélection précise. Une lecture incomplète attend toujours votre vérification.",
+            "Rien n’entre dans ton journal sans ton accord : un aperçu à confirmer, ou la synchronisation à l’ouverture " +
+                "autorisée pour une sélection précise. Une lecture incomplète attend toujours ta vérification.",
             s.neverFr.first(),
         )
-        assertEquals("Un aperçu attend votre confirmation.", HealthSync.scene(facts(manual = true)).headlineFr)
+        assertEquals("Un aperçu attend ta confirmation.", HealthSync.scene(facts(manual = true)).headlineFr)
     }
 
     @Test fun pauseDisconnectAndEraseAreThreeDifferentThings() {
@@ -89,9 +89,9 @@ class HealthSyncTest {
         val lost = HealthSync.scene(facts(categories = listOf(SyncCategory("Pas quotidiens", true, true), SyncCategory("Sommeil quotidien", true, false))))
         assertEquals(SyncStage.PERMISSION_LOST, lost.stage)
         assertEquals("Sommeil quotidien : autorisation retirée, plus lu.", lost.headlineFr)
-        assertEquals("Les données déjà importées restent dans votre journal.", lost.detailFr)
+        assertEquals("Les données déjà importées restent dans ton journal.", lost.detailFr)
         val paused = HealthSync.scene(facts(enabled = false))
-        assertEquals("Lectures automatiques en pause : rien n’est relu sans vous.", paused.headlineFr)
+        assertEquals("Lectures automatiques en pause : rien n’est relu sans toi.", paused.headlineFr)
         assertEquals(SyncAction.RESUME, paused.primary)
         val none = HealthSync.scene(facts(categories = cats.map { it.copy(granted = false) }, lastSuccess = null, enabled = false))
         assertEquals(SyncStage.NOT_CONNECTED, none.stage)
@@ -192,7 +192,7 @@ class HealthSyncTest {
         assertEquals(SyncStepState.WAITING, journal.state)
         assertEquals("en attente", journal.state.wordFr())
         assertEquals(
-            "Confirmation enregistrée lundi 5 octobre à 09:12. Rien de nouveau n’y entre avant votre confirmation.",
+            "Confirmation enregistrée lundi 5 octobre à 09:12. Rien de nouveau n’y entre avant ta confirmation.",
             journal.factFr,
         )
         assertNotEquals(SyncStepState.DONE, journal.state)
@@ -265,7 +265,7 @@ class HealthSyncTest {
         assertEquals(SyncTone.ACTION, waiting.glance.tone)
         assertEquals("aucune", waiting.glance.facts.single { it.key == "success" }.valueFr)
         assertTrue(waiting.glance.facts.single { it.key == "pending" }.valueFr.contains("à vérifier"))
-        assertTrue(waiting.glance.facts.single { it.key == "attempt" }.valueFr.contains("attend votre vérification"))
+        assertTrue(waiting.glance.facts.single { it.key == "attempt" }.valueFr.contains("attend ta vérification"))
         assertFalse(waiting.glance.facts.any { it.key == "confirmed" })
         assertFalse(waiting.glance.titleFr.contains("confirm"))
         val dated = HealthSync.scene(facts(confirmedAt = at("2026-10-09T08:00:00")))

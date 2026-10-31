@@ -35,7 +35,7 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
             // Compose idle does not await that IO. Wait for the destination itself,
             // not the toolbar label that existed before the click (Run56).
             val marker = if (id == "settings") "Ton application, tes repères, tes données."
-                else "Votre historique, relié à ses origines."
+                else "Ton historique, relié à ses origines."
             awaitOrDump("la destination $id rendue après le chargement du journal") {
                 onAllNodesWithText(marker).fetchSemanticsNodes().isNotEmpty()
             }
