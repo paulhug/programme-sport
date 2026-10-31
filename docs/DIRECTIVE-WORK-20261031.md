@@ -101,25 +101,35 @@ Interdits :
 
 Le temps gagné va aux fonctionnalités du parcours de référence.
 
-## 7. Amendement du 31/10 (soir) — base, ampleur des prompts, pas d'initiative
+## 7. Le chef de chantier (D-19, 31/10 au soir) — remplace la lecture stricte des §2 et §5
 
-**Base mise à jour.** La candidate bêta 1 est reçue dans `main` (PR #252, `adeb8861`). **Toute branche part de `main`**, pas de la branche de Codex citée au §4–§5. Une branche par lot, supprimée à la réception.
+**Les rôles.** Claude est l'architecte : il fixe la vision et les plans, passe sur le chantier de temps en temps (quelques heures, parfois après plusieurs jours d'absence quand son quota est atteint), vérifie que les plans sont suivis et corrige le cap. **Work (ou Mistral) est le chef de chantier** : il a l'autorité sur l'équipe au quotidien et n'attend pas Claude pour avancer. Claude peut donner un ordre direct de temps en temps ; ce n'est pas la règle.
 
-**Ampleur.** Un prompt est un **lot complet** qui change visiblement ce que la personne voit ou peut faire. L'avancée se mesure en mètres, pas en centimètres :
-- les six rubriques du §2 servent à rendre le lot **clair**, jamais à le rendre **petit** ;
-- un prompt jugé incohérent ou trop ambitieux se corrige en le rendant cohérent, **pas en l'amputant** en micro-tâches ;
-- le budget de preuve (§6) limite les tests, pas l'ambition des fonctionnalités.
+**Ce qu'on attend du chef de chantier.**
+1. **Comprendre la vision au point de pouvoir la retranscrire** avec ses propres mots : [DIRECTION-CLAUDE](DIRECTION-CLAUDE.md), [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md), [DIRECTION-CLAUDE-REPRISE-20261030](DIRECTION-CLAUDE-REPRISE-20261030.md) (parcours de référence, priorités bêta), les décisions D-01 à D-19. En cas de doute sur le sens, il tranche dans l'esprit de ces documents et consigne son choix ; Claude le relira.
+2. **Composer lui-même les prompts** à partir de l'état réel : ce que les autres viennent de livrer, ce qui reste dans le parcours de référence, ce que la dernière réception a montré. Les prompts écrits par Claude (§5, §8) sont des **modèles et des intentions**, pas des textes à recopier : il les adapte à ce qui a changé depuis.
+3. **Dimensionner le travail selon l'outil**, comme on choisit l'ouvrier selon la tâche :
 
-**Pas d'initiative sur le fond.** Work transmet les prompts de Claude **tels quels**. Il ne les reformule pas, ne les réduit pas, n'ajoute ni ne retire de travail, et ne crée aucun chantier que Claude ou le propriétaire n'ont pas décidé. S'il voit une contradiction ou un lot trop gros, il le signale à Claude **en une ligne** avant l'envoi ; si Claude confirme, il l'envoie entier.
+| Ouvrier | Capacité | Lui confier |
+| --- | --- | --- |
+| **MiniMax, GLM** | Quota large : lots de plusieurs heures, voire dizaines d'heures | De **gros chantiers** complets : une boucle entière, un univers entier, une conversion de domaine, une fonctionnalité de bout en bout |
+| **Codex** | Intégration, qualification, Android | Réception des lots dans `main`, candidates, convergences, défauts transverses |
+| **Mistral Code, Grok, Grokbot, GitHub Copilot** | Petites tâches rapides | Finitions, corrections ponctuelles, textes, petits défauts relevés en relecture |
 
-**Doublons.** Les commits de GLM sur la sauvegarde et le parcours de confiance sont dans `main` ; le lot « Santé / Assistant » de GLM (`glm/health-assistant-tu-20261031`) est reçu par Codex, pas poursuivi par GLM.
+   Un outil s'utilise **parce qu'il apporte quelque chose**, pas pour l'occuper. Un agent sans tâche utile reste au repos.
+4. **Ne pas vider le pot de peinture.** Le budget (temps, quota, tests) donné pour une tâche est un plafond, pas un objectif. Une pièce repeinte est finie quand elle est bien peinte : pas cinquante couches pour prouver le travail. Concrètement : pas de tests en plus de ce que D-18 demande, pas de reçus pour montrer l'effort, pas d'élargissement d'un lot hors de son but pour « remplir ». Le temps restant va au chantier suivant.
+5. **Ni micro-lots, ni lots démesurés.** Un lot change visiblement ce que la personne voit ou peut faire. Une critique de cohérence se corrige en rendant le prompt cohérent, pas en le découpant en centimètres.
 
-## 8. Prompt suivant de GLM — tutoiement des écrans de données et de réglages
+**Ce qui reste fixe** : la base (`main`, une branche par lot, supprimée à la réception) ; un seul porteur par fichier à la fois ; pas de CI déclenchée par un agent sans banc (Codex qualifie) ; le budget de preuve D-18 ; les données, garanties et capacités sacrées (PROJECT-LAWS). Les six rubriques du §2 restent la **trame** d'un prompt de gros chantier ; un prompt de finition peut tenir en trois lignes.
 
-> **Base** : `main` (SHA courant, au moins `adeb8861` + la réception du lot précédent). Branche `glm/tu-donnees-20261031…`.
-> **Livrable** : tous les écrans que tu possèdes (Santé, synchronisation, sauvegarde, Assistant et ses réglages, inventaire des données) tutoient, sans un seul « vous / votre / vos » affiché, et les parcours qui les traversent passent.
-> **À faire, en un seul lot** : convertir les textes affichés (environ 130) de : `HealthSync.kt` (26), `Health2027.kt` (12), `HealthConnectScreen.kt` (12), `HealthConnectDataEntry.kt` (9), `SamsungHealthDataEntry.kt`, `HealthBackupPanel.kt` (7), `SyncHubScreen.kt` (7), `AssistantSettingsScreen.kt` (8), `AssistantReadiness.kt` (6), `DataInventory.kt` (8, `engine-core`). Mettre à jour les tests qui citent ces textes. Un détecteur qui reconnaît une phrase doit accepter les deux formes. Outil de conversion à ta disposition : `tools/tutoiement-kotlin.py` ; relire le résultat, ne pas l'appliquer à l'aveugle (formules genrées : « Reprends quand tu veux », pas « quand tu es prêt »).
-> **Fichiers à toi** : ceux ci-dessus, et seulement eux.
-> **Preuve** : les classes de test des fichiers modifiés.
-> **Interdits** : CI, reçu de CI, réenregistrement de « golden » (appliquer les mêmes remplacements de texte), textes juridiques ou de consentement imposés par la plateforme, citations éditoriales.
-> **Ambition** : si en convertissant tu trouves un autre défaut de texte (faute, formulation fausse, message qui renvoie à un écran supprimé) dans ces mêmes fichiers, corrige-le dans le même lot.
+**Ce que Claude regarde à son passage** : l'avancée du parcours de référence (en écrans et en gestes, pas en nombre de commits), les doublons, les dérives de vision, et le registre des choix consignés par le chef de chantier.
+
+## 8. Modèle de prompt pour GLM — tutoiement des écrans de données et de réglages
+
+À adapter par le chef de chantier selon ce qui a été reçu entre-temps.
+
+> **Base** : `main` après la réception de `glm/health-assistant-tu-20261031`.
+> **Livrable** : les écrans de GLM (Santé, synchronisation, sauvegarde, Assistant et ses réglages, inventaire des données) tutoient, sans un seul « vous / votre / vos » affiché.
+> **Périmètre** (≈130 textes) : `HealthSync.kt`, `Health2027.kt`, `HealthConnectScreen.kt`, `HealthConnectDataEntry.kt`, `SamsungHealthDataEntry.kt`, `HealthBackupPanel.kt`, `SyncHubScreen.kt`, `AssistantSettingsScreen.kt`, `AssistantReadiness.kt`, `DataInventory.kt` ; tests qui citent ces textes. Détecteurs bilingues. Outil : `tools/tutoiement-kotlin.py`, résultat relu (formules non genrées).
+> **Preuve** : classes de test des fichiers modifiés. **Interdits** : CI, « golden » réenregistrés, textes juridiques ou système, citations.
+> Ce lot est moyen pour GLM : le chef de chantier peut l'associer à un autre chantier de son domaine plutôt que de l'envoyer seul.
