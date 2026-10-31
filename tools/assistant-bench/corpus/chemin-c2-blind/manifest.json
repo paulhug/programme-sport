@@ -1,0 +1,19 @@
+{
+  "corpus": "chemin-c2-blind",
+  "ambitionCount": 120,
+  "adverseCount": 40,
+  "sealModel": "D-06-calculated-at-replay",
+  "m4Published": false,
+  "corpusForbidsPrecomputedSeal": true,
+  "blindIndependent": true,
+  "authorAgent": "GLM",
+  "baseMain": "69292b2abf855d94b018e322a4419f9a8e41793b",
+  "c1ExamplesRead": false,
+  "c2EngineRead": false,
+  "schemaSource": "../chemin-c1/schema.json (contrat historique, contraintes d'identifiant respectees)",
+  "idNamespace": "c1-* impose par le schema ; identite propre portee par le repertoire chemin-c2-blind",
+  "ambitionsSha256": "fd5cbbc53740c253d144a3e4484fc4e07c01329d8797243c54479ffe8d78fe4f",
+  "adversesSha256": "073a004d38c8c766025959f7d7065dc87184df9a009b6f34b4167f0281dcfbbe",
+  "updated": "2026-11-01",
+  "noteFr": "Corpus aveugle redige sans lecture du moteur C2, des exemples C1 ni des tests C2. Ids c1-* contraints par le schema json partagé ; les fichiers vivent dans chemin-c2-blind/ et ne constituent PAS le meme jeu que C1."
+}
