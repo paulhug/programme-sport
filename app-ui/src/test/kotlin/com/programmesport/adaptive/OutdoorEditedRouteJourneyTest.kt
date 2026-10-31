@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import android.os.Looper
+import org.robolectric.Shadows.shadowOf
 import androidx.compose.material3.*
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -105,8 +107,22 @@ class OutdoorEditedRouteJourneyTest {
             compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextContains("Nouveau parcours complet sélectionné",substring=true)
             compose.onNodeWithTag("outdoor-save").performScrollTo().performClick()
             compose.waitUntil(15_000) { runBlocking(Dispatchers.IO) {vm.repo.route(updated.id)}!=null }
-            tap("${updated.name} · ${number(updated.distanceM/1000)} km")
-            compose.waitUntil(15_000) { !controller.state.value.loading && controller.state.value.selected==updated && !controller.state.value.requestActive }
+            val savedLabel="${updated.name} · ${number(updated.distanceM/1000)} km"
+            compose.awaitOrDump("saved route published in the actual list",15_000) {
+                compose.onAllNodesWithText(savedLabel).fetchSemanticsNodes().isNotEmpty()
+            }
+            tap(savedLabel)
+            try {
+                compose.waitUntil(15_000) {
+                    // Room resumes the real Main dispatcher, outside Compose's frame clock.
+                    // The existing OutdoorUserJourneyTest uses the same paused-looper pump.
+                    shadowOf(Looper.getMainLooper()).idle()
+                    !controller.state.value.loading && controller.state.value.selected==updated && !controller.state.value.requestActive
+                }
+            } catch (t: Throwable) {
+                val held=controller.state.value
+                throw AssertionError("Reopen: loading=${held.loading}, error=${held.error}, id=${held.selected?.id}, same=${held.selected==updated}, requestActive=${held.requestActive}, persisted=${runBlocking(Dispatchers.IO) { vm.repo.route(updated.id)==updated }}, startSheet=${compose.onAllNodesWithTag("outing-start").fetchSemanticsNodes().isNotEmpty()}",t)
+            }
             compose.onNodeWithTag("recording-start").performClick()
             compose.onNodeWithTag("outing-start-follow").performScrollTo().performClick()
             compose.onNodeWithTag("outing").assertExists()
