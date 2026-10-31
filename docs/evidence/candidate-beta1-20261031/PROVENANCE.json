@@ -1,0 +1,86 @@
+{
+  "base": "d63746faa7f91de4060b53b785496aa98a1814c7",
+  "sources": [
+    {
+      "sha": "742cd356ee51a9bea6490d061f41e15f23e1b116",
+      "subject": "feat(registre): le moteur sportif tutoie, ses détecteurs reconnaissent les deux formes (D-16)"
+    },
+    {
+      "sha": "dd124ce0b1807c42f3420483fe192a812a1eb35e",
+      "subject": "CW-UX27-018 — Programmes : tutoiement et suppression du « Retour » en sous-onglet"
+    },
+    {
+      "sha": "53cc95971e3e703cd58e63b065dbc68015640a68",
+      "subject": "D-14 — la carte « Faite » de Jour porte la MÊME phrase que le bilan"
+    },
+    {
+      "sha": "8d6b62803561da31fd65e07f9a9167ac68c821db",
+      "subject": "Chantier F — la semaine sportive vivante : identité, justification, et pas de dette"
+    },
+    {
+      "sha": "44242175aa97bf857ce8a0ae93142faf55777091",
+      "subject": "fix(donnees): la sauvegarde journal n'annonce un succes qu'apres relecture verifiee"
+    },
+    {
+      "sha": "cbf1a4a04acc52d7cde01ae9793e661a4a945d30",
+      "subject": "test(donnees): parcours de confiance bout en bout - consultation, Assistant, sauvegarde verify, restauration"
+    }
+  ],
+  "pr248_already_received_in_base": "202c059d972d81082bc48b58e48aaac7368b14bb",
+  "pr248_source": "fe9526ece8650408aad55f8673df2ff18fadcb3c",
+  "remaining_pr248_correction": "deeca59c5ee7e73124e56397e4e5402630704784",
+  "excluded": [
+    {
+      "sha": "7e481bf36daa75339a2034be7eb0c00b1f89bac9",
+      "ancestor_of_candidate": false
+    },
+    {
+      "sha": "afea54aad7bf3240266351492871780666c09a5a",
+      "ancestor_of_candidate": false
+    },
+    {
+      "sha": "8d170648f0511d34ec48cf61b965fb78d4ad7dda",
+      "ancestor_of_candidate": false
+    },
+    {
+      "sha": "547286c16ec2c7d8a519f4a719c50b281c26354d",
+      "ancestor_of_candidate": false
+    },
+    {
+      "sha": "d5921e58575ac0c7b8a5d8f698eb0a3656ceb6b3",
+      "ancestor_of_candidate": false
+    }
+  ],
+  "no_pr247": true,
+  "tested_product_source": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+  "native_source": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+  "conflict_checks": {
+    "engine-core/src/main": true,
+    "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt": true,
+    "experience-2027/src/main/kotlin/com/programmesport/experience/engines/TrajectoryExplainer.kt": true
+  },
+  "native_workflow_only_after_tested_source": [
+    ".github/workflows/candidate-beta1-native.yml",
+    "tools/native-durability/accelerated.py"
+  ],
+  "reception_order": [
+    "742cd356",
+    [
+      "dd124ce0",
+      "53cc9597",
+      "8d6b6280"
+    ],
+    {
+      "pr248": "already received in base; remaining labels corrected in deeca59c5"
+    },
+    [
+      "44242175",
+      "cbf1a4a0"
+    ]
+  ],
+  "future_lots": {
+    "base": "codex/candidate-beta1-20261031",
+    "receipt_granularity": "one per lot, not per commit",
+    "conflict_rules": "docs/DIRECTIVE-WORK-20261031.md §4"
+  }
+}

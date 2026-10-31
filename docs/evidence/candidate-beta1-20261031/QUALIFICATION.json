@@ -1,0 +1,462 @@
+{
+  "tested_product_source": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+  "native_source": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+  "host_exit_code": 1,
+  "modules": {
+    "engine-core": {
+      "reports": 231,
+      "cases": 1951,
+      "passed": 1950,
+      "failed": 1
+    },
+    "experience-2027": {
+      "reports": 86,
+      "cases": 502,
+      "passed": 502
+    },
+    "app-ui": {
+      "reports": 387,
+      "cases": 1763,
+      "passed": 1760,
+      "skipped": 2,
+      "failed": 1
+    }
+  },
+  "lint": {
+    "completed": true,
+    "issues_by_severity": {
+      "Warning": 74,
+      "Hint": 7
+    },
+    "errors": []
+  },
+  "command": "#!/usr/bin/env bash\nset -euo pipefail\ncd /workspace/programme-sport\nexport JAVA_HOME=/workspace/sport-toolchain/java17\nexport SPORT_TEST_JAVA_HOME=/workspace/sport-toolchain/java21\nexport ANDROID_HOME=/workspace/sport-sdk/android-sdk\nexport GRADLE_USER_HOME=/workspace/sport-build/gradle-home\nexport ANDROID_USER_HOME=/workspace/sport-android-user\nexport PATH=\"$JAVA_HOME/bin:$PATH\"\nprintf 'sdk.dir=%s\\n' \"$ANDROID_HOME\" > local.properties\nexec /workspace/sport-toolchain/gradle-9.6.0/bin/gradle :engine-core:test :experience-2027:test :app-ui:testDebugUnitTest :app-ui:lintDebug :app-ui:compileDebugAndroidTestKotlin --continue --dependency-verification=strict --no-daemon --console=plain --max-workers=2 -Dorg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21\n",
+  "app_retry_command": "#!/usr/bin/env bash\nset -euo pipefail\ncd /workspace/programme-sport\nexport JAVA_HOME=/workspace/sport-toolchain/java17\nexport SPORT_TEST_JAVA_HOME=/workspace/sport-toolchain/java21\nexport ANDROID_HOME=/workspace/sport-sdk/android-sdk\nexport GRADLE_USER_HOME=/workspace/sport-build/gradle-home\nexport ANDROID_USER_HOME=/workspace/sport-android-user\nexport PATH=\"$JAVA_HOME/bin:$PATH\"\nexec /workspace/sport-toolchain/gradle-9.6.0/bin/gradle :app-ui:testDebugUnitTest --init-script /tmp/candidate-beta1-test-home.init.gradle --dependency-verification=strict --no-daemon --console=plain --max-workers=2 -Dorg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21\n",
+  "app_retry_init": "allprojects {\n    tasks.withType(Test).configureEach {\n        systemProperty 'user.home', '/workspace/sport-test-home'\n    }\n}\n",
+  "app_retry_exit_code": 1,
+  "full_suite_failures_before_targeted_text_correction": [
+    {
+      "module": "engine-core",
+      "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+      "classname": "com.programmesport.ObjectSearchTest",
+      "name": "healthAndLegacyImportsRequireSeparateAccessWhileTypedUserFilesRemainSearchable",
+      "status": "failed",
+      "seconds": "0.03",
+      "problems": [
+        {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError",
+          "trace": "java.lang.AssertionError\n\tat org.junit.Assert.fail(Assert.java:87)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat org.junit.Assert.assertTrue(Assert.java:53)\n\tat com.programmesport.ObjectSearchTest.healthAndLegacyImportsRequireSeparateAccessWhileTypedUserFilesRemainSearchable(ObjectSearchTest.kt:38)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\tat java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)\n\tat org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)\n\tat org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)\n\tat org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)\n\tat org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)\n\tat org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)\n\tat org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)\n\tat org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)\n\tat org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.junit.runners.ParentRunner.run(ParentRunner.java:413)\n\tat org.junit.runner.JUnitCore.run(JUnitCore.java:137)\n\tat org.junit.runner.JUnitCore.run(JUnitCore.java:115)\n\tat org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)\n\tat org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)\n\tat org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)\n\tat org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)\n\tat org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)\n\tat jdk.internal.reflect.GeneratedMethodAccessor5.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)\n\tat org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)\n\tat org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)\n\tat org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)\n\tat org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)\n\tat jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)\n\tat org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)\n\tat org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)\n\tat org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)\n\tat org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)\n\tat org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)\n\tat org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)\n\tat org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)\n\tat worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)\n\tat worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)\n"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens the programmes hub",
+      "status": "failed",
+      "seconds": "20.227",
+      "problems": [
+        {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: « Ce que vous suivez, ce que vous pouvez commencer. » affiché : toujours faux après 20000 ms.\n— fenêtre 1 sur 1 —\nText = '[Séances]'\nText = '[Programmes]'\nText = '[Exercices]'\nText = '[Programmes]'\nText = '[Ce que tu suis, ce que tu peux commencer.]'\nText = '[En cours]'\nText = '[Nouvel objectif]'\nText = '[PLAN ADAPTATIF · À CONSTRUIRE, Ma progression générale, Se construit dès vos premières séances ou vos premiers repères.]'\nText = '[Batteries de tests]'\nText = '[Composer une batterie]'\nText = '[Plusieurs tests dans un ordre choisi, avec un repos avant chacun. Chaque test garde son propre résultat.]'\nText = '[Course et tests de terrain]'\nText = '[Du Luc Léger au marathon : un test mesure, un objectif oriente vos séances de course.]'\nText = '[Luc Léger · navettes de 20 m, Pas encore de résultat]'\nText = '[Cooper · 12 minutes, Pas encore de résultat]'\nText = '[Course · 5 km, Pas encore de résultat]'\nText = '[Course · 10 km, Pas encore de résultat]'\nText = '[Course · 15 km, Pas encore de résultat]'\nText = '[Course · 21 km, Pas encore de résultat]'\nText = '[Course · 30 km, Pas encore de résultat]'\nText = '[Course · 42 km, Pas encore de résultat]'\nText = '[Force, tractions et préhension]'\nText = '[Tests maximaux ou chronométrés, toujours dans les mêmes conditions décrites.]'\nText = '[Tractions strictes MAX, Pas encore de résultat]'\nText = '[Pompes MAX continu, Pas encore de résultat]'\nText = '[Pompes · 2 minutes, Pas encore de résultat]'\n… 12 autre(s).",
+          "trace": "java.lang.AssertionError: « Ce que vous suivez, ce que vous pouvez commencer. » affiché : toujours faux après 20000 ms.\n— fenêtre 1 sur 1 —\nText = '[Séances]'\nText = '[Programmes]'\nText = '[Exercices]'\nText = '[Programmes]'\nText = '[Ce que tu suis, ce que tu peux commencer.]'\nText = '[En cours]'\nText = '[Nouvel objectif]'\nText = '[PLAN ADAPTATIF · À CONSTRUIRE, Ma progression générale, Se construit dès vos premières séances ou vos premiers repères.]'\nText = '[Batteries de tests]'\nText = '[Composer une batterie]'\nText = '[Plusieurs tests dans un ordre choisi, avec un repos avant chacun. Chaque test garde son propre résultat.]'\nText = '[Course et tests de terrain]'\nText = '[Du Luc Léger au marathon : un test mesure, un objectif oriente vos séances de course.]'\nText = '[Luc Léger · navettes de 20 m, Pas encore de résultat]'\nText = '[Cooper · 12 minutes, Pas encore de résultat]'\nText = '[Course · 5 km, Pas encore de résultat]'\nText = '[Course · 10 km, Pas encore de résultat]'\nText = '[Course · 15 km, Pas encore de résultat]'\nText = '[Course · 21 km, Pas encore de résultat]'\nText = '[Course · 30 km, Pas encore de résultat]'\nText = '[Course · 42 km, Pas encore de résultat]'\nText = '[Force, tractions et préhension]'\nText = '[Tests maximaux ou chronométrés, toujours dans les mêmes conditions décrites.]'\nText = '[Tractions strictes MAX, Pas encore de résultat]'\nText = '[Pompes MAX continu, Pas encore de résultat]'\nText = '[Pompes · 2 minutes, Pas encore de résultat]'\n… 12 autre(s).\n\tat com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)\n\tat com.programmesport.adaptive.NavigationRoutesTest.awaitText(NavigationRoutesTest.kt:57)\n\tat com.programmesport.adaptive.NavigationRoutesTest.assertDestinationOpens(NavigationRoutesTest.kt:64)\n\tat com.programmesport.adaptive.NavigationRoutesTest.the product hub opens the programmes hub(NavigationRoutesTest.kt:108)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)\n\tat org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)\n\tat androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)\n\tat androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)\n\tat kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)\n\tat org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)\n\tat org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)\n\tat org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)\n\tat org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)\n\tat org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)\n\tat org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)\n\tat org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)\n\tat org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)\n\tat org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)\n\tat org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)\n\tat org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)\n\tat java.base/java.lang.Thread.run(Thread.java:1583)\nCaused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)\n\tat com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)\n\t... 61 more\n"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+      "classname": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "name": "realGestureGoalTrajectoryAndWeekRemainLinkedToCurrentProgramAndCompletedFacts",
+      "status": "failed",
+      "seconds": "0.542",
+      "problems": [
+        {
+          "type": "java.lang.AssertionError",
+          "message": "java.lang.AssertionError: Failed to assert the following: (Selected = 'true')\nSemantics of the node:\nNode #14369 at (l=317.0, t=823.0, r=393.0, b=879.0)px, Tag: 'nav-health'\nContentDescription = '[Corps]'\nFocused = 'false'\nRole = 'Tab'\nSelected = 'false'\nShape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'\nText = '[Corps]'\nActions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]\nMergeDescendants = 'true'\nHas 3 siblings\nSelector used: (TestTag = 'nav-health')\n",
+          "trace": "java.lang.AssertionError: Failed to assert the following: (Selected = 'true')\nSemantics of the node:\nNode #14369 at (l=317.0, t=823.0, r=393.0, b=879.0)px, Tag: 'nav-health'\nContentDescription = '[Corps]'\nFocused = 'false'\nRole = 'Tab'\nSelected = 'false'\nShape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'\nText = '[Corps]'\nActions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]\nMergeDescendants = 'true'\nHas 3 siblings\nSelector used: (TestTag = 'nav-health')\n\n\tat androidx.compose.ui.test.AssertionsKt.assert(Assertions.kt:293)\n\tat androidx.compose.ui.test.AssertionsKt.assert$default(Assertions.kt:283)\n\tat androidx.compose.ui.test.AssertionsKt.assertIsSelected(Assertions.kt:88)\n\tat com.programmesport.adaptive.TodayFunctionalConvergenceTest.realGestureGoalTrajectoryAndWeekRemainLinkedToCurrentProgramAndCompletedFacts(TodayFunctionalConvergenceTest.kt:124)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)\n\tat org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)\n\tat androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)\n\tat androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)\n\tat kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)\n\tat kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)\n\tat org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)\n\tat org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)\n\tat org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)\n\tat org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)\n\tat org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)\n\tat org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)\n\tat org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)\n\tat org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)\n\tat org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)\n\tat org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)\n\tat org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)\n\tat java.base/java.lang.Thread.run(Thread.java:1583)\n"
+        }
+      ]
+    }
+  ],
+  "targeted_command": "#!/usr/bin/env bash\nset -euo pipefail\ncd /workspace/programme-sport\nexport JAVA_HOME=/workspace/sport-toolchain/java17\nexport SPORT_TEST_JAVA_HOME=/workspace/sport-toolchain/java21\nexport ANDROID_HOME=/workspace/sport-sdk/android-sdk\nexport GRADLE_USER_HOME=/workspace/sport-build/gradle-home\nexport ANDROID_USER_HOME=/workspace/sport-android-user\nexport PATH=\"$JAVA_HOME/bin:$PATH\"\nexec /workspace/sport-toolchain/gradle-9.6.0/bin/gradle :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.NavigationRoutesTest --init-script /tmp/candidate-beta1-test-home.init.gradle --dependency-verification=strict --no-daemon --console=plain --max-workers=2 -Dorg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21\n",
+  "targeted_source": "205a36306b635abddd7db027a70d741baa8e02ea",
+  "targeted_exit_code": 0,
+  "targeted_cases": [
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens the profile",
+      "status": "passed",
+      "seconds": "5.305"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens synchronisation",
+      "status": "passed",
+      "seconds": "0.33"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the bottom bar opens Today",
+      "status": "passed",
+      "seconds": "0.537"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the sync hub actually opens the file import",
+      "status": "passed",
+      "seconds": "0.247"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the bottom bar opens the goals trajectory",
+      "status": "passed",
+      "seconds": "0.41"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens the body map and not the route planner",
+      "status": "passed",
+      "seconds": "0.283"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens the programmes hub",
+      "status": "passed",
+      "seconds": "0.248"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens the local health destination and keeps imports in the source hub",
+      "status": "passed",
+      "seconds": "0.307"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens the exercise library",
+      "status": "passed",
+      "seconds": "0.47"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the quick access shortcut for tests opens the tests screen",
+      "status": "passed",
+      "seconds": "0.245"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the sync hub does not claim a synchronisation that never happened",
+      "status": "passed",
+      "seconds": "0.234"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the bottom bar opens the assistant",
+      "status": "passed",
+      "seconds": "0.199"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the sync hub actually opens Health Connect",
+      "status": "passed",
+      "seconds": "0.304"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens routes",
+      "status": "passed",
+      "seconds": "0.343"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the feature finder opens the body map",
+      "status": "passed",
+      "seconds": "0.77"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens settings",
+      "status": "passed",
+      "seconds": "0.136"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the product hub opens guided tests",
+      "status": "passed",
+      "seconds": "0.17"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the bottom bar opens progress",
+      "status": "passed",
+      "seconds": "0.168"
+    },
+    {
+      "module": "app-ui",
+      "source_sha": "205a36306b635abddd7db027a70d741baa8e02ea",
+      "classname": "com.programmesport.adaptive.NavigationRoutesTest",
+      "name": "the sync hub actually opens Samsung Health",
+      "status": "passed",
+      "seconds": "0.14"
+    }
+  ],
+  "targeted_delta_from_full_app_source": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NavigationRoutesTest.kt"
+  ],
+  "app_retry_source": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+  "initial_app_environment_failures": {
+    "java.lang.IllegalStateException: Couldn't create lock file /home/agent/.robolectric-download-lock": 336
+  },
+  "android_test_kotlin_compiled": true,
+  "native_status": "NOT_EXECUTED",
+  "qualified": false,
+  "xml_inventory": "TESTS.json.gz",
+  "extraction_gates": {
+    "Training2027JourneyTest": [
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap",
+        "status": "passed",
+        "seconds": "0.07"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown",
+        "status": "passed",
+        "seconds": "0.139"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "pauseLeavesOnlyResume",
+        "status": "passed",
+        "seconds": "0.085"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "thePreviewSaysWhyAnAdjustedDoseChangedAndDatesItFromTheJournal",
+        "status": "passed",
+        "seconds": "0.032"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "busyEquipmentWaitsAndComesBackFromTheRail",
+        "status": "passed",
+        "seconds": "0.106"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "stoppingWithoutAnySetSaysTheSessionStaysInTheHistory",
+        "status": "passed",
+        "seconds": "0.051"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "stoppingAfterASetAndAnEquipmentDeferralKeepsThePerformedSetInTheReport",
+        "status": "passed",
+        "seconds": "0.139"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone",
+        "status": "passed",
+        "seconds": "0.133"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "restNeverAdvancesByItselfAndUndoRemovesTheSet",
+        "status": "passed",
+        "seconds": "0.086"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry",
+        "status": "passed",
+        "seconds": "0.146"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "theReportEndsWithWhatComesNextAndOpensItsPreview",
+        "status": "passed",
+        "seconds": "0.09"
+      },
+      {
+        "module": "app-ui",
+        "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+        "classname": "com.programmesport.adaptive.Training2027JourneyTest",
+        "name": "aResultPhraseOnlyPreparesTheDraftUntilTheExistingValidation",
+        "status": "passed",
+        "seconds": "0.097"
+      }
+    ],
+    "NextAfterSessionTest": [
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.NextAfterSessionTest",
+        "name": "aDoseThatCitesThisSessionIsSaidAsComingFromIt",
+        "status": "passed",
+        "seconds": "0.0"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.NextAfterSessionTest",
+        "name": "anAdjustmentFromAnotherSessionIsNotAttributedToThisOne",
+        "status": "passed",
+        "seconds": "0.0"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.NextAfterSessionTest",
+        "name": "onlyTwoEstablishedFindingsAreLearnedAndTheSessionDescriptionIsNotOne",
+        "status": "passed",
+        "seconds": "0.002"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.NextAfterSessionTest",
+        "name": "nothingPlannedPendingOrUnreadableIsSaidWithoutAnyInvention",
+        "status": "passed",
+        "seconds": "0.0"
+      }
+    ],
+    "NextAfterSessionBindingTest": [
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.NextAfterSessionBindingTest",
+        "name": "aPlanningStillRecomputingNeverServesAnOldProposalAsNew",
+        "status": "passed",
+        "seconds": "0.001"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.NextAfterSessionBindingTest",
+        "name": "aSessionWithNothingPlannedSaysSoWithoutInventingADebt",
+        "status": "passed",
+        "seconds": "0.0"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.NextAfterSessionBindingTest",
+        "name": "theFirstSessionIsSaidAsSuchAndNotAsAnUnchangedPlan",
+        "status": "passed",
+        "seconds": "0.0"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.NextAfterSessionBindingTest",
+        "name": "theBindingAndTheBilanSayTheSameThingForTheSameSession",
+        "status": "passed",
+        "seconds": "0.001"
+      }
+    ],
+    "SportWeek2027Test": [
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.SportWeek2027Test",
+        "name": "whatIsNotPlacedIsSaidWithItsReason",
+        "status": "passed",
+        "seconds": "0.001"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.SportWeek2027Test",
+        "name": "anUnfinishedSessionIsNeverADebt",
+        "status": "passed",
+        "seconds": "0.0"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.SportWeek2027Test",
+        "name": "everyProposalKeepsItsIdentityAndItsJustification",
+        "status": "passed",
+        "seconds": "0.0"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.SportWeek2027Test",
+        "name": "aCompletedWeekCarriesNoDebtLine",
+        "status": "passed",
+        "seconds": "0.0"
+      },
+      {
+        "module": "experience-2027",
+        "source_sha": "676d4dc07db2cd97c150eee252b9c27aff3ec26c",
+        "classname": "com.programmesport.experience.training.SportWeek2027Test",
+        "name": "theSameProposalIsNeverCountedTwice",
+        "status": "passed",
+        "seconds": "0.0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "source_sha": "26dc9f9a5e9d5932a4cb16edbad5ccc071628656",
+  "run_id": 41186971723,
+  "url": "https://github.com/paulhug/programme-sport/actions/runs/41186971723",
+  "attempt": 1,
+  "status": "NOT_EXECUTED",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 124495759205,
+      "status": "completed",
+      "conclusion": "failure",
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": []
+    }
+  ],
+  "executed_cases": 0,
+  "cause": "No runner assigned; no steps. Root cause not established.",
+  "local_kvm": false,
+  "retried": false
+}
