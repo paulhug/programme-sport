@@ -57,6 +57,7 @@ internal fun OutdoorRoute2027(
     onPrepare: (PrepItem) -> Unit = {},
     /** Montrer une distance quand le profil manque : l'hôte place le point sur la carte. */
     onShowAt: (Double) -> Unit = {},
+    actionTargetFr: String? = null,
 ) {
     var window by remember(scene.profile) { mutableStateOf<ClosedFloatingPointRange<Double>?>(null) }
     // Un passage ou une montée montrés : même point sur le profil et sur la carte (curseur partagé).
@@ -154,6 +155,7 @@ internal fun OutdoorRoute2027(
         }
         terrain()
         Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onSave != null || onExport != null) actionTargetFr?.let { Text(it, Modifier.testTag("outdoor-action-target"), style=MaterialTheme.typography.bodySmall) }
         if (onSave != null || onExport != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             onSave?.let { Button(it, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-save")) { Text("Enregistrer") } }
             onExport?.let { OutlinedButton(it, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-export")) { Text("Exporter le tracé GPX") } }

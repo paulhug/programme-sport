@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -219,6 +221,9 @@ internal fun NativeRouteMap(
     frameMeasured: Boolean = false,
     optionsExtra: @Composable ColumnScope.() -> Unit = {},
     regionalMaps: RegionalMapController? = null,
+    pickTarget: String = "point",
+    editableWaypoints: List<RouteWaypoint> = emptyList(),
+    onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -362,6 +367,33 @@ internal fun NativeRouteMap(
             (if (winter) listOf(MapLayer.WINTER) else emptyList())
     var failed by remember { mutableStateOf(false) }
     val selected = rememberUpdatedState(onPick)
+    val targetKey = rememberUpdatedState(pickTarget)
+    val editTargets = rememberUpdatedState(editableWaypoints)
+    val moveTarget = rememberUpdatedState(onMoveWaypoint)
+    var tappedPoint by remember(pickTarget, onPick != null) { mutableStateOf<GeoPoint?>(null) }
+    var tappedOwner by remember(pickTarget, onPick != null) { mutableStateOf<MapPointOwner?>(null) }
+    SideEffect {
+        if (tappedOwner?.available(pickTarget, onPick != null, editableWaypoints, onMoveWaypoint != null) == false) {
+            tappedOwner = null; tappedPoint = null
+        }
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE || event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                tappedPoint = null; tappedOwner = null
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    tappedPoint?.let { point -> NativeMapPointConfirmation({ tappedPoint = null; tappedOwner = null }, label=tappedOwner?.waypoint?.let { "${editableWaypoints.indexOf(it) + 1}. ${it.label}" }) {
+        val held = tappedOwner
+        tappedPoint = null; tappedOwner = null
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && held?.available(pickTarget, selected.value != null, editTargets.value, moveTarget.value != null) == true) {
+            if (held.waypoint != null) moveTarget.value?.invoke(held.waypoint.id, point)
+            else selected.value?.invoke(point)
+        }
+    } }
     val center = GeoPoint(lat, lon)
     val (wx, wy) = world(center)
     val tileZoom = floor(zoom).toInt()
@@ -749,6 +781,7 @@ internal fun NativeRouteMap(
                     cameraTarget.rendererIdle(at,z,following && liveFix != null) { zoom=it }
                 },
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
+                pickTarget=pickTarget,editableWaypoints=editableWaypoints,onMoveWaypoint=onMoveWaypoint,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
@@ -764,6 +797,11 @@ internal fun NativeRouteMap(
                         contentDescription =
                             "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés." +
                                 if (measured.any { it.size >= 2 }) " Trace mesurée." else ""
+                        customActions = if (onPick == null && onMoveWaypoint != null) editableWaypoints.map { stop ->
+                            CustomAccessibilityAction("Déplacer ${stop.label} au centre de la carte") {
+                                tappedOwner = MapPointOwner(pickTarget, stop); tappedPoint = GeoPoint(lat, lon); true
+                            }
+                        } else emptyList()
                         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
                             if(locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
                     }
@@ -800,7 +838,7 @@ internal fun NativeRouteMap(
                                             w.first + (off.x - inset.focalX(pixels.width)) / s,
                                             w.second + (off.y - inset.focalY(pixels.height)) / s,
                                         )
-                                    if(pick!=null)pick(p) else inspect(p)
+                                    if(pick!=null) { tappedOwner=MapPointOwner(targetKey.value); tappedPoint=p } else inspect(p)
                                 }
                             }
                         )
@@ -902,11 +940,11 @@ internal fun NativeRouteMap(
                             drawCircle(Color(0xFF0E7C66), 5 * density, position(point))
                         }
                     }
-                    inspectedPoint?.let { point->
+                    (tappedPoint ?: inspectedPoint)?.let { point->
                         drawCircle(Color(0xFF7051CA).copy(alpha=.22f),15*density,position(point))
                         drawCircle(Color.White,9*density,position(point));drawCircle(Color(0xFF7051CA),6*density,position(point))
                     }
-                    route?.waypoints.orEmpty().forEach {point->drawCircle(Color.White,5*density,position(point.point));drawCircle(Color(0xFF7051CA),3*density,position(point.point))}
+                    (if(onMoveWaypoint != null) editableWaypoints else route?.waypoints.orEmpty()).forEach {point->drawCircle(Color.White,5*density,position(point.point));drawCircle(Color(0xFF7051CA),3*density,position(point.point))}
                     origin?.let {
                         drawCircle(Color.White, 10 * density, position(it))
                         drawCircle(ink, 7 * density, position(it))

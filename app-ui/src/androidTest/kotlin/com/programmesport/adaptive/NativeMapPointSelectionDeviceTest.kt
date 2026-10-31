@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.geometry.Offset
@@ -36,7 +37,10 @@ class NativeMapPointSelectionDeviceTest {
     }
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
-    @Test fun longPressDragCancelAndConfirmEditOnlyTheStableWaypoint() {
+    @Test fun longPressDragCancelAndConfirmEditOnlyTheStableWaypoint() = exerciseSelection(false)
+    @Test fun aMarkerCanBeMovedDirectlyWithItsStableIdAndAPrivatePreview() = exerciseSelection(true)
+
+    private fun exerciseSelection(directMarker: Boolean) {
         val origin = GeoPoint(45.0, 6.0)
         val initial = listOf(RouteWaypoint("SYNTHETIC-arrival", "Arrivée", origin.copy(lat = 45.005)))
         val current = AtomicReference(initial)
@@ -45,15 +49,24 @@ class NativeMapPointSelectionDeviceTest {
         val route = RunningRoute("SYNTHETIC-map-edit", "Parcours synthétique", origin,
             listOf(origin, initial.single().point), RouteMath.distance(origin, initial.single().point), null, null,
             mode = RunMode.EASY, computedAt = 1, shape = RouteShape.POINT_TO_POINT, waypoints = initial)
+        var recomposition by mutableIntStateOf(0)
+        var commands = 0
         val pick: (GeoPoint) -> Unit = { point ->
             val edit = RouteWaypointEdits.replace(current.get(), initial.single().id, initial.single().label, point)
-            change.set(edit); current.set(edit.after)
+            commands++; change.set(edit); current.set(edit.after)
         }
+        val desiredCenter = if (directMarker) initial.single().point else origin
         compose.runOnIdle { assertTrue("MapLibre must initialise on the native device", nativeMapSupported(compose.activity)) }
         compose.activityRule.scenario.onActivity { activity -> activity.setContent { MaterialTheme {
-            MapLibreRouteRenderer(origin, 16.0, emptyList(), false, route, emptyList(), false,
+            val currentEpoch = recomposition
+            MapLibreRouteRenderer(desiredCenter, 16.0, emptyList(), false, route, emptyList(), false,
                 origin, null, false, null, null, null,
-                onCamera = { _, _ -> cameraReady.set(true) }, onViewport = {}, onPick = pick,
+                onCamera = { at, _ -> if (RouteMath.distance(at, desiredCenter) < 1) cameraReady.set(true) }, onViewport = {},
+                pickTarget = initial.single().id, onPick = if (directMarker) null else { point -> currentEpoch.let { pick(point) } },
+                editableWaypoints = if (directMarker) initial else emptyList(),
+                onMoveWaypoint = if (!directMarker) null else { id, point ->
+                    assertEquals(initial.single().id, id); currentEpoch.let { pick(point) }
+                },
                 onInspect = {}, modifier = Modifier.fillMaxSize())
         } } }
         compose.waitUntil(30_000) { cameraReady.get() }
@@ -62,6 +75,7 @@ class NativeMapPointSelectionDeviceTest {
             map.performTouchInput { down(center) }
             // MapLibre's real Android long-press timer, not a simulated GPS clock.
             Thread.sleep(android.view.ViewConfiguration.getLongPressTimeout().toLong() + 150)
+            compose.runOnIdle { recomposition++ }
             map.performTouchInput { moveBy(Offset(60f, 35f), delayMillis = 200); up() }
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Confirmer").fetchSemanticsNodes().isNotEmpty() }
             assertEquals(initial, current.get())
@@ -73,6 +87,7 @@ class NativeMapPointSelectionDeviceTest {
         select()
         compose.onNodeWithText("Confirmer").performClick()
         compose.waitUntil(10_000) { change.get() != null }
+        assertEquals(1, commands)
         assertEquals(initial.single().id, current.get().single().id)
         assertTrue(current.get().single().point.valid())
         assertNotEquals(initial.single().point, current.get().single().point)

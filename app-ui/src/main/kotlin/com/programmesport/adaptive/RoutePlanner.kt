@@ -62,6 +62,7 @@ internal fun RoutePlannerScreen(
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val atlasPublication by controller.atlasPublication.collectAsStateWithLifecycle()
+    val usableSelection = state.selected?.takeIf { RouteMath.valid(it) && state.kind(it) != RouteProposalKind.PARTIAL }
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
         value = controller.selectedPlanReading()
     }
@@ -163,8 +164,9 @@ internal fun RoutePlannerScreen(
         onPrivate={privateViewport=true;liveTilesConsent=false;location.stop()},
         onFailure={recordingOpenError=it})
     val outingActive=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
-    val startEntry=com.programmesport.experience.outdoor.OutdoorStart.entry(state.selected!=null,outingActive || trackingRoute)
+    val startEntry=com.programmesport.experience.outdoor.OutdoorStart.entry(usableSelection!=null,outingActive || trackingRoute)
     fun enterOuting() {
+        if (state.selected != null && usableSelection == null && !outingActive && !trackingRoute) return
         if(!startEntry.opensSheet) showingOuting=true
         else {plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}
     }
@@ -209,6 +211,7 @@ internal fun RoutePlannerScreen(
     var searchingStop by rememberSaveable { mutableStateOf<Int?>(null) }
     var editingStopId by rememberSaveable { mutableStateOf<String?>(null) }
     var undoStopsJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var undoRoute by remember { mutableStateOf<RunningRoute?>(null) }
     var originWaypointId by rememberSaveable { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var suggestions by rememberSaveable { mutableStateOf(false) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
@@ -290,6 +293,8 @@ internal fun RoutePlannerScreen(
     }
     fun commitStops(change: RouteWaypointChange) {
         if (change.before == change.after) return
+        undoRoute = state.selected?.takeIf { route -> origin != null && RouteFreshness.publishable(route,
+            RouteFreshness.Request(origin, change.before, RouteShape.valueOf(shape), TravelMode.valueOf(travel))) != null }
         stopsJson = Codec.json.encodeToString(change.after)
         undoStopsJson = Codec.json.encodeToString(change)
         searchingStop = null; editingStopId = null
@@ -469,6 +474,18 @@ internal fun RoutePlannerScreen(
                             )
                         }
                     else null,
+                    pickTarget = when {
+                        editingStopId != null -> "waypoint:$editingStopId"
+                        searchingStop != null -> "insert:$searchingStop:${stops.joinToString { it.id }}"
+                        searchingVenue -> "venue"
+                        else -> "departure"
+                    },
+                    editableWaypoints = if (!special && !outingVisible) stops else emptyList(),
+                    onMoveWaypoint = if (!special && !outingVisible && !pickOnMap) { id, point ->
+                        stops.firstOrNull { it.id == id }?.let { stop ->
+                            commitStops(RouteWaypointEdits.replace(stops, id, stop.label, point))
+                        }
+                    } else null,
                     alternatives = state.routes,
                     offlineManifest = offline.manifest?.takeUnless { offline.outdated },
                     offlineView = offline.viewport,
@@ -622,6 +639,7 @@ internal fun RoutePlannerScreen(
                         {
                             searchingVenue = false
                             searchingStop = null
+                            editingStopId = null
                             pickOnMap = true
                             online = true
                         },
@@ -674,6 +692,19 @@ internal fun RoutePlannerScreen(
                 mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
                 controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
             }
+            Text(when {
+                state.loading && state.requestActive -> "Nouveau tracé en cours de calcul."
+                state.currentRouteIds.isNotEmpty() -> "Nouveau parcours complet disponible."
+                state.segments.any { it.route != null } -> "Nouvelle proposition partielle : seuls les tronçons reçus sont consultables."
+                state.routes.any { RouteMath.valid(it) } -> "Aucun nouveau parcours complet. Un tracé conservé reste consultable."
+                else -> "Aucun parcours exploitable. Choisis un départ et des étapes."
+            }, Modifier.testTag("route-request-status"))
+            state.selected?.let { route -> Text(when (state.kind(route)) {
+                RouteProposalKind.RETAINED -> "Ancien tracé conservé : ${route.name}. Les actions concernent ce tracé, pas la nouvelle demande."
+                RouteProposalKind.PARTIAL -> "Tronçon sélectionné : ${route.name}. Il ne constitue pas le parcours complet."
+                RouteProposalKind.CURRENT -> "Nouveau parcours complet sélectionné : ${route.name}."
+                RouteProposalKind.STORED -> "Parcours sélectionné : ${route.name}."
+            }, Modifier.testTag("route-selection-identity")) }
             if (state.routes.isNotEmpty())
                 Panel(
                     if (state.routes.any { it.imported }) "Traces du fichier GPX"
@@ -684,6 +715,13 @@ internal fun RoutePlannerScreen(
                         val inSearch=publication?.routes?.any { it.id==r.id }==true
                         val retained=publication!=null && publication.finished && publication.phase==AtlasRun.Phase.PUBLISHED && publication.selectedId==r.id
                         val onMap=state.selected?.id==r.id
+                        val kind = state.kind(r)
+                        val qualifier = when (kind) {
+                            RouteProposalKind.RETAINED -> "ancien tracé conservé · "
+                            RouteProposalKind.PARTIAL -> "tronçon uniquement · "
+                            RouteProposalKind.CURRENT -> "nouveau parcours complet · "
+                            RouteProposalKind.STORED -> "parcours conservé · "
+                        }
                         val mark=when {
                             onMap && retained -> "✓ retenu · "
                             retained -> "retenu · "
@@ -696,7 +734,7 @@ internal fun RoutePlannerScreen(
                             { controller.select(r) },
                             Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
-                            Text("$mark${r.name} · ${number(r.distanceM/1000)} km")
+                            Text("$mark$qualifier${r.name} · ${number(r.distanceM/1000)} km")
                         }
                     }
                     Text(
@@ -800,8 +838,8 @@ internal fun RoutePlannerScreen(
                     onCursor = { inspectedRoutePoint = it.point },
                     onSelectLeg = { controller.selectSegment(it) },
                     onRevisitSteps = { uiScope.launch { pageScroll.animateScrollTo(planY) } },
-                    onSave = state.selected?.let { r -> { vm.save("route", r.id, Codec.json.encodeToString(r), r.computedAt) } },
-                    onExport = state.selected?.let { r -> { startExport(r) } },
+                    onSave = usableSelection?.let { r -> { vm.save("route", r.id, Codec.json.encodeToString(r), r.computedAt) } },
+                    onExport = usableSelection?.let { r -> { startExport(r) } },
                     terrain = {
                         state.selected?.let { r ->
                             // Les montées et la pente la plus raide sont lues par le relief 2027 ; l'ancien résumé ne sert qu'à défaut.
@@ -820,6 +858,14 @@ internal fun RoutePlannerScreen(
                         }
                     },
                     confidence = confidence, relief = relief, preparation = preparation,
+                    actionTargetFr = state.selected?.let { route ->
+                        "Actions pour ${route.name} · " + when(state.kind(route)) {
+                            RouteProposalKind.RETAINED -> "ancien tracé conservé"
+                            RouteProposalKind.PARTIAL -> "tronçon uniquement"
+                            RouteProposalKind.CURRENT -> "nouveau parcours complet"
+                            RouteProposalKind.STORED -> "parcours conservé"
+                        }
+                    },
                     onPrepare = { item ->
                         when (item.action) {
                             com.programmesport.experience.outdoor.PrepAction.DOWNLOAD_OFFLINE -> uiScope.launch { pageScroll.animateScrollTo(offlineY) }
@@ -855,7 +901,10 @@ internal fun RoutePlannerScreen(
                     { val restored=runCatching { Codec.json.decodeFromString<RouteWaypointChange>(undoStopsJson!!).undo(stops) }
                         undoStopsJson=null
                         restored.fold(onSuccess={ stopsJson=Codec.json.encodeToString(it)
-                            searchingStop=null;editingStopId=null;pickOnMap=false;invalidate() },
+                            searchingStop=null;editingStopId=null;pickOnMap=false
+                            val previous = undoRoute?.takeIf { route -> origin != null && RouteFreshness.publishable(route,
+                                RouteFreshness.Request(origin, it, RouteShape.valueOf(shape), TravelMode.valueOf(travel))) != null }
+                            invalidate(); previous?.let(controller::showSaved); undoRoute=null },
                             onFailure={ vm.message.value="Cette annulation n’est plus disponible ; les étapes sont conservées." }) }
                 },onReverse=if(origin==null || stops.isEmpty())null else {
                     {
@@ -1292,10 +1341,10 @@ internal fun RoutePlannerScreen(
                 bearing=mapControls.bearing, onResetNorth={mapControls.resetNorth()},
                 onZoomIn={mapControls.zoomIn()}, onZoomOut={mapControls.zoomOut()},
                 tracking=mapControls.following,
-                onPrimary={if(state.selected!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF}},
-                primaryFr=if(pickOnMap) null else if(state.selected!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
-                secondaryFr=if(pickOnMap) null else if(state.selected!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
-                onSecondary={if(state.selected!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
+                onPrimary={if(usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF}},
+                primaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
+                secondaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
+                onSecondary={if(usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
                 notice=if(pickOnMap || !online || privateViewport && !liveTilesConsent) ({
                     if(pickOnMap) OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
                     else if(privateViewport && !liveTilesConsent) OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
@@ -1306,7 +1355,7 @@ internal fun RoutePlannerScreen(
                     body={PlannerBody()},
                     actions={Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         state.selected?.let { OutlinedButton({outdoorSheet=OutdoorSheet.FULL;uiScope.launch {pageScroll.animateScrollTo(offlineY)}},Modifier.weight(1f).heightIn(min=48.dp)) {Text("Carte sans réseau")} }
-                        Button({enterOuting()},Modifier.weight(1f).heightIn(min=48.dp).testTag("recording-start")) {Text(startEntry.labelFr)}
+                        Button({enterOuting()},Modifier.weight(1f).heightIn(min=48.dp).testTag("recording-start"), enabled=state.selected==null || usableSelection!=null || outingActive || trackingRoute) {Text(startEntry.labelFr)}
                     }},
                     onDismiss={plannerOpen=false}, scrollState=pageScroll,actionsWhenPeek=true) else null,
             )

@@ -71,6 +71,7 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithTag("map-gestures").performTouchInput {
             click(Offset(width * .45f, height * .5f))
         }
+        compose.onNodeWithText("Confirmer").performClick()
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Départ choisi sur la carte", substring = true)
         compose.onNodeWithText("Choisis ton départ", substring = true).assertDoesNotExist()
     }

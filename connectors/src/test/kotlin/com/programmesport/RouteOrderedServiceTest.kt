@@ -153,10 +153,13 @@ class RouteOrderedServiceTest {
             val result = controller.state.value
             assertNotNull(result.error)
             assertEquals(retained, result.selected)
+            assertEquals(RouteProposalKind.RETAINED, result.kind(retained))
+            assertTrue(result.currentRouteIds.isEmpty())
             assertTrue(result.routes.any { it.id == retained.id })
             assertEquals(listOf(b, c), result.segments[1].route!!.points)
             assertNull("the previous route is not the new request", controller.plannedRequest())
             controller.selectSegment(1)
+            assertEquals(RouteProposalKind.PARTIAL, controller.state.value.kind(controller.state.value.selected!!))
             assertEquals(listOf(b, c), controller.state.value.selected!!.points)
             controller.invalidate()
             assertNull(controller.state.value.selected)

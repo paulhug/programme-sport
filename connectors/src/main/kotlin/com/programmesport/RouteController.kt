@@ -7,6 +7,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+enum class RouteProposalKind { STORED, RETAINED, PARTIAL, CURRENT }
+
 data class PlannerState(
     val loading: Boolean = false,
     val progress: String? = null,
@@ -21,7 +23,16 @@ data class PlannerState(
     val attempts: List<RouteAttempt> = emptyList(),
     val segments: List<RouteSegmentResult> = emptyList(),
     val alternativesRemoved: Int = 0,
-)
+    val requestActive: Boolean = false,
+    val currentRouteIds: Set<String> = emptySet(),
+) {
+    fun kind(route: RunningRoute): RouteProposalKind = when {
+        route.id in currentRouteIds -> RouteProposalKind.CURRENT
+        segments.any { it.route?.id == route.id } -> RouteProposalKind.PARTIAL
+        requestActive -> RouteProposalKind.RETAINED
+        else -> RouteProposalKind.STORED
+    }
+}
 
 /** Owned by the screen's model. No journal or activity is written by a search. */
 class RouteController(private val scope: CoroutineScope, private val service: RouteService) {
@@ -196,6 +207,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             currentRequestRoutes.addAll(routes.map { it.id })
             currentRequestRoutes.retainAll(available.map { it.id }.toSet())
             s.copy(
+                currentRouteIds = available.filter { it.id in currentRequestRoutes && RouteFreshness.publishable(it, current) != null }.map { it.id }.toSet(),
                 routes = available,
                 selected = (if (explicitSelection) available.firstOrNull { it.id == s.selected?.id } else null)
                     ?: previous?.let { old -> available.firstOrNull { it.id == old.id } }
@@ -347,6 +359,8 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             var latest: List<RunningRoute> = emptyList()
             update(token) {
                 it.copy(
+                    requestActive = true,
+                    currentRouteIds = if (keepPrevious) it.currentRouteIds else emptySet(),
                     routes = if (keepPrevious) it.routes else listOfNotNull(retained),
                     alternativesRemoved = if (keepPrevious) it.alternativesRemoved else 0,
                     selected = retained,
