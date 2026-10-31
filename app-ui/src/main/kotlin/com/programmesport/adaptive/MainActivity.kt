@@ -1183,7 +1183,7 @@ fun SportApp(
                     // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
                     Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "programs") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
-                    ProgramsHost(vm, state, { programsHubOpen = false; leaveSearchIfClear() },
+                    ProgramsHost(vm, state,
                         openTests = { id -> testRequest = id; testsOpen = true },
                         createGoal = { coachRoadmapId = null; coachOpen = true }) { entry ->
                         when (entry.destination) {
