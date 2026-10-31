@@ -146,7 +146,7 @@ class SportPlannerWeeklyBudgetsTest {
         assertEquals("2026-11-17 15:00", local(s.proposal.request.at))
         assertEquals(20, s.proposal.request.minutes)
         assertWithinDeclaredBudgets(p, b)
-        assertTrue(s.reason, s.reason.contains("ajustée à votre budget déclaré de 20 min"))
+        assertTrue(s.reason, s.reason.contains("ajustée à ton budget déclaré de 20 min"))
     }
 
     // B4b — Séance NON RACCOURCISSABLE à 20 min (course : le moteur refuse) : aucune séance
@@ -156,7 +156,7 @@ class SportPlannerWeeklyBudgetsTest {
         val b = budgets(2 to 20)
         val p = plan(input(listOf(runGoal(tue))), tue, b, horizon = 1)
         assertTrue(p.proposals.toString(), of(p, "run").isEmpty())
-        assertTrue(p.discarded.toString(), p.discarded.any { it.contains("aucune séance complète ne tient dans vos budgets déclarés") && it.contains("Budget de 20 minutes insuffisant") })
+        assertTrue(p.discarded.toString(), p.discarded.any { it.contains("aucune séance complète ne tient dans tes budgets déclarés") && it.contains("Budget de 20 minutes insuffisant") })
     }
 
     private fun club(id: String, iso: Int, startMinute: Int, minutes: Int, exceptions: List<EngagementException> = emptyList()) =

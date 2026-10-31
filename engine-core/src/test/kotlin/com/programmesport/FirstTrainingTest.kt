@@ -81,7 +81,7 @@ class FirstTrainingTest {
             assertFalse(s.load.equipment.isNullOrBlank())
             assertTrue(s.load.valid())
             assertTrue("l'instruction doit dire l'inconnue et la saisie : ${s.instruction}",
-                s.instruction.contains("inconnue") && s.instruction.contains("saisissez"))
+                s.instruction.contains("inconnue") && s.instruction.contains("saisis"))
         }
         assertTrue(proposal.notices.any { it.contains("charge INCONNUE") && it.contains("jamais estimée") })
     }
@@ -121,7 +121,7 @@ class FirstTrainingTest {
         assertTrue(chest.isNotEmpty())
         // La charge démontrée prime : 40 kg repris, plus d'inconnue sur ce mouvement.
         chest.forEach { assertEquals(LoadKind.MACHINE, it.load.kind); assertEquals(40.0, it.load.kg!!, 0.0) }
-        assertTrue(proposal.notices.any { it.contains("reprise de votre dernière exposition") })
+        assertTrue(proposal.notices.any { it.contains("reprise de ta dernière exposition") })
         // Les mouvements SANS exposition gardent leur charge inconnue typée.
         val unknown = proposal.plan!!.plan.steps.filter { it.block == Block.MAIN && it.load.kind == LoadKind.EQUIPMENT_UNKNOWN }
         assertTrue(unknown.isNotEmpty())
@@ -171,7 +171,7 @@ class FirstTrainingTest {
         val gate = FirstAssessment.StrictTestGate.review(pack, input(), now)
         assertFalse(gate.allowed)
         // …mais la réponse explique la marche suivante au lieu de boucler.
-        assertTrue(gate.nextStep.contains("commencez par la première prise de repères"))
+        assertTrue(gate.nextStep.contains("commence par la première prise de repères"))
         // Avec une référence MAIN récente, le test standardisé devient abordable —
         // ses conditions de sécurité restent celles du pack, rien n'est affaibli.
         val withReference = listOf(

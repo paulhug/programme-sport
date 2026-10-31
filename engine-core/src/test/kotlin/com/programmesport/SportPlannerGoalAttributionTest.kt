@@ -156,7 +156,8 @@ class SportPlannerGoalAttributionTest {
         // CW-ENGINES-002, déjà sur #112 : « Aucun template » ne s'ajoute plus après une cause réelle.
         // L'empreinte de d22c283a portait encore cette phrase après le refus d'escalade.
         val expected = javaClass.getResource("/sportplanner-decisions-d22c283a.txt")!!.readText()
-        assertEquals(expected, capturedText())
+        // La trace historique n'est pas réécrite : la correction (k) remplace les phrases converties.
+        assertEquals(Tutoiement.apply(expected), capturedText())
     }
 
     @Test
@@ -348,5 +349,37 @@ class SportPlannerGoalAttributionTest {
         assertEquals(fingerprint(fresh), fingerprint(without))
         assertEquals(fresh.examinedGoalIds, without.examinedGoalIds)
         assertEquals(fresh.refusals, without.refusals)
+    }
+
+    /**
+     * (k) Tutoiement des phrases moteur (CW-UX27-019) — la trace d22c283a est une base
+     * HISTORIQUE : elle n'est pas réécrite. Chaque phrase convertie par le moteur est
+     * remplacée explicitement, une à une ; rien d'autre n'est touché.
+     */
+    private object Tutoiement {
+        private val REPLACEMENTS: List<Pair<String, String>> = listOf(
+            "déplacement. Rétablissez cette" to "déplacement. Rétablis cette",
+            "; élargissez l'horizon" to "; élargis l'horizon",
+            "de vos modifications" to "de tes modifications",
+            "que votre historique" to "que ton historique",
+            "; confirmez l'heure" to "; confirme l'heure",
+            "de vos engagements," to "de tes engagements,",
+            "de vos engagements." to "de tes engagements.",
+            "par vos engagements" to "par tes engagements",
+            "de vos engagements" to "de tes engagements",
+            "puis annulez-la ou" to "puis annule-la ou",
+            "dans votre budget" to "dans ton budget",
+            "ou élargissez les" to "ou élargis les",
+            "ou déplacez-la à" to "ou déplace-la à",
+            "de vos fenêtres" to "de tes fenêtres",
+            "et vos fenêtres" to "et tes fenêtres",
+            "; suspendez un" to "; suspends un",
+        )
+
+        fun apply(text: String): String {
+            var out = text
+            for ((from, to) in REPLACEMENTS) if (from in out) out = out.replace(from, to)
+            return out
+        }
     }
 }
