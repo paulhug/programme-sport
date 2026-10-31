@@ -81,3 +81,22 @@ Quand l'étape 1 est verte : le propriétaire décide de la **recette physique G
 ### 5.3 Codex
 
 > L'étape 1 du §4, telle qu'écrite. Puis, à chaque lot MiniMax ou GLM : une réception **par lot**, pas par commit, sur la candidate, avec la même règle des conflits.
+
+## 6. Budget de preuve (D-18) — chiffré, non négociable
+
+Le nombre de tests n'est pas un indicateur d'avancement. À partir de maintenant :
+
+| Situation | Preuve **maximale** autorisée |
+| --- | --- |
+| Correction limitée | Le test qui reproduit le défaut + les tests de la classe touchée. Rien d'autre. |
+| Fonctionnalité | Un test de parcours nouveau + les classes de test des fichiers modifiés. |
+| Réception d'un lot par Codex | Les classes de test des fichiers modifiés par le lot. **Pas** de suite complète. |
+| Candidate (une par bêta) | **Une** suite complète JVM + Robolectric, **une** campagne native ciblée, Lint. Une seule fois. |
+
+Interdits :
+- **Requalifier un SHA déjà qualifié.** Une preuve obtenue sur un commit reste valable tant que ses fichiers ne changent pas.
+- **Relancer une campagne sans hypothèse nouvelle** (« pour être sûr » n'est pas une hypothèse).
+- **Écrire un reçu de plus de 30 lignes**, ou un reçu par commit. Un reçu par lot : ce qui a été pris, ce qui a été écarté, les échecs. C'est tout.
+- **Ajouter des tests qui testent des tests** (contre-épreuves de l'outillage de preuve, vérifications de reçus) sans défaut réel constaté.
+
+Le temps gagné va aux fonctionnalités du parcours de référence.
