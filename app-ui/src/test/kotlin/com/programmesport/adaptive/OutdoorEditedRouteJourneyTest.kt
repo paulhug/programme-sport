@@ -64,6 +64,8 @@ class OutdoorEditedRouteJourneyTest {
             compose.waitUntil(15_000) { !controller.state.value.loading && controller.state.value.selected!=null }
             val result=controller.state.value
             assertNull(result.error);assertEquals(RouteProposalKind.CURRENT,result.kind(result.selected!!))
+            compose.waitForIdle()
+            openOutdoorPlannerForTest(compose)
             return result.selected!!
         }
         try {

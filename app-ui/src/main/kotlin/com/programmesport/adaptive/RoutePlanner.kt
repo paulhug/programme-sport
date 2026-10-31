@@ -403,8 +403,10 @@ internal fun RoutePlannerScreen(
     }
     val coverage = offline.coverage2027()
     val profileCalc = computed(state.selected) { state.selected?.let(com.programmesport.experience.outdoor.OutdoorScenes::profile) }
-    val outdoorInputs = remember(state.selected, state.segments, state.loading, coverage, trackingRoute, progress, visiblePosition) {
-        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments,
+    // A retained route is not made partial by legs belonging to the replacement request.
+    val selectedSegments = state.segments.takeUnless { state.selected?.let { state.kind(it) == RouteProposalKind.RETAINED } == true }.orEmpty()
+    val outdoorInputs = remember(state.selected, selectedSegments, state.loading, coverage, trackingRoute, progress, visiblePosition) {
+        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, selectedSegments,
             computing = state.loading, offline = coverage, location = visiblePosition, tracking = trackingRoute, progress = progress)
     }
     val effortReading = computed(state.selected,paceText,walkPace,bikeSpeed) { state.selected?.let { route ->
@@ -824,7 +826,7 @@ internal fun RoutePlannerScreen(
                 val planned = controller.plannedRequest()?.takeIf { state.selected?.travel == it.travel }
                 val preparation = remember(outdoorScene, planReading, geographicReading, relief, confidence, profileCalc.value, tilesRead, planned, state.selected) {
                     val scene = com.programmesport.experience.outdoor.OutdoorPreparation.scene(com.programmesport.experience.outdoor.PrepInputs(
-                        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments, offline = coverage, planReading=planReading, geographicReading=geographicReading),
+                        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, selectedSegments, offline = coverage, planReading=planReading, geographicReading=geographicReading),
                         profileCalc.value, relief, confidence, java.time.Instant.now()))
                     val route = state.selected
                     if (scene == null || route == null) scene
@@ -875,7 +877,7 @@ internal fun RoutePlannerScreen(
                                 travel=TravelMode.WALK.name;mode=RunMode.TRAIL.name;invalidate()
                                 uiScope.launch { pageScroll.animateScrollTo(planY) }
                             }
-                            com.programmesport.experience.outdoor.PrepAction.EXPORT_GPX -> state.selected?.let { r -> startExport(r) }
+                            com.programmesport.experience.outdoor.PrepAction.EXPORT_GPX -> usableSelection?.let { r -> startExport(r) }
                             else -> {}
                         }
                     },
@@ -902,7 +904,7 @@ internal fun RoutePlannerScreen(
                         undoStopsJson=null
                         restored.fold(onSuccess={ stopsJson=Codec.json.encodeToString(it)
                             searchingStop=null;editingStopId=null;pickOnMap=false
-                            val previous = undoRoute?.takeIf { route -> origin != null && RouteFreshness.publishable(route,
+                            val previous = undoRoute?.takeIf { route -> origin != null && route.mode == RunMode.valueOf(mode) && RouteFreshness.publishable(route,
                                 RouteFreshness.Request(origin, it, RouteShape.valueOf(shape), TravelMode.valueOf(travel))) != null }
                             invalidate(); previous?.let(controller::showSaved); undoRoute=null },
                             onFailure={ vm.message.value="Cette annulation n’est plus disponible ; les étapes sont conservées." }) }

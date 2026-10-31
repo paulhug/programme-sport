@@ -370,8 +370,8 @@ internal fun NativeRouteMap(
     val targetKey = rememberUpdatedState(pickTarget)
     val editTargets = rememberUpdatedState(editableWaypoints)
     val moveTarget = rememberUpdatedState(onMoveWaypoint)
-    var tappedPoint by remember(pickTarget, onPick != null) { mutableStateOf<GeoPoint?>(null) }
-    var tappedOwner by remember(pickTarget, onPick != null) { mutableStateOf<MapPointOwner?>(null) }
+    var tappedPoint by remember { mutableStateOf<GeoPoint?>(null) }
+    var tappedOwner by remember { mutableStateOf<MapPointOwner?>(null) }
     SideEffect {
         if (tappedOwner?.available(pickTarget, onPick != null, editableWaypoints, onMoveWaypoint != null) == false) {
             tappedOwner = null; tappedPoint = null
@@ -384,7 +384,7 @@ internal fun NativeRouteMap(
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer); tappedPoint=null; tappedOwner=null }
     }
     tappedPoint?.let { point -> NativeMapPointConfirmation({ tappedPoint = null; tappedOwner = null }, label=tappedOwner?.waypoint?.let { "${editableWaypoints.indexOf(it) + 1}. ${it.label}" }) {
         val held = tappedOwner
