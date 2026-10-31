@@ -94,7 +94,7 @@ class SyncCrashRegressionTest {
         val vm = ready()
         compose.openProductDestination("sync")
         compose.awaitOrDump("le centre Données et sources ouvert") {
-            compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true)
+            compose.onAllNodesWithText("Ton historique, relié à ses origines.", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         openDiagnostics()
@@ -172,7 +172,7 @@ class SyncCrashRegressionTest {
     private fun assertStillAlive() {
         compose.awaitOrDump("l'écran toujours vivant après la vérification") {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty() &&
-                compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true)
+                compose.onAllNodesWithText("Ton historique, relié à ses origines.", substring = true)
                     .fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -331,12 +331,12 @@ class SyncCrashRegressionTest {
         // partagé par une dizaine d'écrans.
         compose.onNodeWithTag("nav-today").performClick()
         compose.awaitOrDump("le centre refermé") {
-            compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true)
+            compose.onAllNodesWithText("Ton historique, relié à ses origines.", substring = true)
                 .fetchSemanticsNodes().isEmpty()
         }
         compose.openProductDestination("sync")
         compose.awaitOrDump("le centre rouvert") {
-            compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true)
+            compose.onAllNodesWithText("Ton historique, relié à ses origines.", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         openDiagnostics()

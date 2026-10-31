@@ -89,8 +89,8 @@ internal fun HealthArchiveChannel.sourcesFacts():com.programmesport.experience.h
     val error=read.error
     SignatureSurface(SignatureTone.AURORA) {
         Text("Archives santé",style=MaterialTheme.typography.labelLarge)
-        Text("Vos sources, en clair.",style=MaterialTheme.typography.headlineLarge)
-        Text("Retrouvez la dernière lecture, les données confirmées et les imports à examiner.",style=MaterialTheme.typography.bodyLarge)
+        Text("Tes sources, en clair.",style=MaterialTheme.typography.headlineLarge)
+        Text("Retrouve la dernière lecture, les données confirmées et les imports à examiner.",style=MaterialTheme.typography.bodyLarge)
     }
     // Keep navigation at the same composition slot and position during metadata IO.
     // A slow/failed overview must never block the historical reader or lose a tap
@@ -147,7 +147,7 @@ internal fun HealthArchiveChannel.sourcesFacts():com.programmesport.experience.h
             run.report?.let { Text("${it.newRecords} nouveaux · ${it.alreadyKnown} déjà connus dans ce canal · ${it.updates} révisions · ${it.conflicts} conflits · ${it.deletions} suppressions source.",style=MaterialTheme.typography.bodySmall) }
         }
         if(channel.pending.size>1)Text("${channel.pending.size} imports en attente pour ce canal.")
-        if(pending!=null)Text("Ouvrez $title avec le bouton en haut pour examiner ou reprendre cet import.",style=MaterialTheme.typography.bodySmall)
+        if(pending!=null)Text("Ouvre $title avec le bouton en haut pour examiner ou reprendre cet import.",style=MaterialTheme.typography.bodySmall)
         if(latest!=null)TextButton({diagnostic=!diagnostic}) {Text(if(diagnostic)"Masquer le diagnostic $title" else "Sources et diagnostic · $title")}
         if(diagnostic)latest?.let {run->
             Text("Dernier essai (ISO) : ${run.startedAt}",style=MaterialTheme.typography.bodySmall)

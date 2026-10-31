@@ -51,7 +51,7 @@ internal fun AssistantSettingsScreen(
 
     Page(
         "Assistant / IA",
-        "Votre conversation, sur votre téléphone.",
+        "Ta conversation, sur ton téléphone.",
     ) {
         Secondary("Retour", back)
 
@@ -103,7 +103,7 @@ internal fun AssistantSettingsScreen(
                 Switch(settings.assistantHealthAccess,{ checked->update { copy(assistantHealthAccess=checked) } },
                     modifier=Modifier.testTag("assistant-settings-health-access"))
             }
-            Empty("Uniquement à votre demande : période et familles utiles, calculées sur ce téléphone. Le modèle reçoit un résumé et ses références, jamais la base brute, les coordonnées GPS ou les commentaires source. Aucun envoi distant.")
+            Empty("Uniquement à ta demande : période et familles utiles, calculées sur ce téléphone. Le modèle reçoit un résumé et ses références, jamais la base brute, les coordonnées GPS ou les commentaires source. Aucun envoi distant.")
         }
 
         ModelManagerCard(
@@ -114,7 +114,7 @@ internal fun AssistantSettingsScreen(
 
         Panel("Performance sur cet appareil") {
             Text("Ajuster la fluidité", style=MaterialTheme.typography.headlineSmall)
-            Text("Le choix automatique garde un repli CPU si le GPU ne répond pas correctement. Ces réglages ne changent pas vos données.", style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Le choix automatique garde un repli CPU si le GPU ne répond pas correctement. Ces réglages ne changent pas tes données.", style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Panel("Processeur", elevated=true) {
             Choose(
@@ -129,7 +129,7 @@ internal fun AssistantSettingsScreen(
             Empty(
                 "Automatique essaie le GPU et le vérifie par une vraie réponse avant de s'en servir ; " +
                     "s'il échoue, le processeur central prend le relais, et ce GPU n'est plus retenté " +
-                    "sur cet appareil tant que vous ne le demandez pas."
+                    "sur cet appareil tant que tu ne le demandes pas."
             )
             if (activeBackend.isNotBlank()) Empty("Dernière réponse servie par : $activeBackend")
             if (backendNote.isNotBlank()) Empty(backendNote)
@@ -288,7 +288,7 @@ fun ModelManagerCard(
                 // avoir vérifié cette empreinte : elle l'a calculée et vous demande de la
                 // comparer. Rien n'est activé avant.
                 Text(
-                    "Fichier reçu, non activé. Comparez cette empreinte à celle publiée par " +
+                    "Fichier reçu, non activé. Compare cette empreinte à celle publiée par " +
                         "${model.repository} avant de l'accepter.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -311,7 +311,7 @@ fun ModelManagerCard(
                             if (runtime.confirmPendingDigest()) {
                                 onInstallChange(runtime.installed())
                                 vm.message.value = "${model.title} activé."
-                            } else vm.message.value = "Le fichier en attente est absent ou altéré. Vérifiez ou reprenez son installation."
+                            } else vm.message.value = "Le fichier en attente est absent ou altéré. Vérifie ou reprends son installation."
                         } finally { confirming = false }
                     }
                 }
@@ -351,7 +351,7 @@ fun ModelManagerCard(
                     }
                 }
                 Text(evidence.statusFr(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("model-runtime-evidence"))
-                Empty("Inférence 100 % sur l'appareil. Vos messages et journaux ne quittent jamais ce téléphone.")
+                Empty("Inférence 100 % sur l'appareil. Tes messages et journaux ne quittent jamais ce téléphone.")
                 if (busy) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(if (downloadStage == "verifying") "Vérification du fichier…" else "Réparation de l'installation…")
@@ -389,7 +389,7 @@ fun ModelManagerCard(
                         color = MaterialTheme.colorScheme.errorContainer
                     ) {
                         Text(
-                            "Espace insuffisant pour installer le modèle. Libérez au moins " +
+                            "Espace insuffisant pour installer le modèle. Libère au moins " +
                                 "${humanBytes((requiredSpace - availableSpace).coerceAtLeast(0L) + 300L * 1024 * 1024)}.",
                             modifier = Modifier.padding(16.dp),
                             style = MaterialTheme.typography.bodySmall,
@@ -464,7 +464,7 @@ fun ModelManagerCard(
                 }
 
                 Empty(
-                    "Le téléchargement continue si vous quittez cet écran, et reprend là où il " +
+                    "Le téléchargement continue si tu quittes cet écran, et reprend là où il " +
                         "s'est arrêté s'il est interrompu."
                 )
 
@@ -476,7 +476,7 @@ fun ModelManagerCard(
                         "Empreinte SHA-256 épinglée dans l'application : ${model.sha256?.take(10)}… " +
                             "Un fichier différent est refusé. Aucun compte requis."
                     else
-                        "Empreinte non épinglée : elle sera calculée à la réception et vous sera " +
+                        "Empreinte non épinglée : elle sera calculée à la réception et te sera " +
                             "montrée pour comparaison avec celle publiée par ${model.repository}. " +
                             "Aucun compte requis."
                 )
@@ -519,7 +519,7 @@ private fun CloudBudgetPanel(showDiagnostics: Boolean) {
             }
         }
         Empty(
-            "Vos messages, votre journal et vos mesures ne quittent jamais ce téléphone. " +
+            "Tes messages, ton journal et tes mesures ne quittent jamais ce téléphone. " +
                 "La synchronisation santé n'active jamais de relais distant."
         )
         if (showDiagnostics) {

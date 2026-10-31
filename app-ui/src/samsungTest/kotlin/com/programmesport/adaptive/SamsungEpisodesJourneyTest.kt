@@ -79,7 +79,7 @@ class SamsungEpisodesJourneyTest {
                 activity=LocalContext.current.samsungActivity();life=LocalLifecycleOwner.current.lifecycle
                 SamsungHealthEntry(dataOverride=d,transportOverride=SyntheticSamsungTransport()) {}
             } }
-            waitFor("Vos données sont organisées")
+            waitFor("Tes données sont organisées")
             compose.onNodeWithTag("health-tab-data").assertIsSelected()
             compose.onAllNodesWithText("Mode recette / diagnostic").assertCountEquals(0)
             click("Sources et imports")
@@ -139,7 +139,7 @@ class SamsungEpisodesJourneyTest {
             } to "test"
         } }
         compose.setContent { MaterialTheme { SamsungHealthEntry(dataOverride=d,transportOverride=transport,importerOverride=factory) {} } }
-        waitFor("Vos données sont organisées");click("Importer / choisir la période");click("Lire toute la période")
+        waitFor("Tes données sont organisées");click("Importer / choisir la période");click("Lire toute la période")
         waitFor("Importer et conserver")
         // Three selected families × three pages. Zero per-page confirmation.
         assertEquals(9,calls);assertTrue(d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.isEmpty())

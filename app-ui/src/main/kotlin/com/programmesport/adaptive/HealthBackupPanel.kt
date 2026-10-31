@@ -24,8 +24,8 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
     "HEALTH_BACKUP_VERSION"->"Format de sauvegarde santé non reconnu. Une ancienne sauvegarde du journal s’ouvre depuis Gestion des données → Vérifier et restaurer une sauvegarde."
     "HEALTH_BACKUP_SPACE","HEALTH_BACKUP_SIZE","HEALTH_BACKUP_ROW_LIMIT","HEALTH_IMPORT_STORAGE_LIMIT","HEALTH_STORAGE_QUOTA_ERROR"->"Espace ou limite de ressources atteint. Aucun historique existant supprimé ; aucune sauvegarde tronquée n’est annoncée comme terminée."
     "HEALTH_CORRECTION_LIMIT","HEALTH_CORRECTION_ID_CONFLICT"->"Les décisions personnelles ne peuvent pas être réunies sans conflit ou dépassement de limite. Restauration annulée, données existantes conservées."
-    "HEALTH_BACKUP_CLEANUP"->"Le nettoyage du fichier chiffré temporaire n’a pas abouti. Rouvrez ce parcours pour réessayer ; aucune copie en clair n’est créée."
-    else->"Opération non terminée. Vérifiez le fichier, la phrase de récupération et l’espace disponible. Les données déjà présentes restent conservées."
+    "HEALTH_BACKUP_CLEANUP"->"Le nettoyage du fichier chiffré temporaire n’a pas abouti. Rouvre ce parcours pour réessayer ; aucune copie en clair n’est créée."
+    else->"Opération non terminée. Vérifie le fichier, la phrase de récupération et l’espace disponible. Les données déjà présentes restent conservées."
 }
 
 @Composable internal fun HealthBackupReview(report:HealthRestoreReport,busy:Boolean,confirm:()->Unit,cancel:()->Unit) {
@@ -33,11 +33,11 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
         Overline("VÉRIFICATION AVANT RESTAURATION")
         Text("Archive vérifiée",style=MaterialTheme.typography.headlineSmall)
         Text("Ajouts prévus : ${report.addedRevisions} révisions, ${report.addedHeads} identités absentes et ${report.addedCorrections} décisions.",style=MaterialTheme.typography.bodyLarge)
-        Text("Rien n’est ajouté avant votre confirmation et l’authentification Android.",style=MaterialTheme.typography.bodyMedium)
+        Text("Rien n’est ajouté avant ta confirmation et l’authentification Android.",style=MaterialTheme.typography.bodyMedium)
     }
     SectionHeader("Ce que contient le fichier")
     Text("Créée le ${TrustedHealthDisplay.localTime(report.inventory.createdAt,ZoneId.systemDefault())}. ${report.inventory.revisions} révisions source, ${report.inventory.heads-report.inventory.deleted} identités actives, ${report.inventory.deleted} suppressions conservées et ${report.inventory.corrections} décisions personnelles.")
-    SectionHeader("Vos données actuelles gardent la priorité")
+    SectionHeader("Tes données actuelles gardent la priorité")
     Text("${report.alreadyKnownRevisions} révisions déjà connues. ${report.retainedLocalHeads} différences : la version actuelle de cet appareil sera conservée ; les autres révisions restent consultables dans les sources.")
     Text("Les préférences personnelles déjà présentes gardent la priorité. Aucune autorisation Samsung/Health Connect, synchronisation automatique ou clé Android n’est réinstallée.")
     Button(enabled=!busy,onClick=confirm,modifier=Modifier.fillMaxWidth().testTag("health-backup-restore-confirm")) { Text("Ajouter à mes données, sans remplacer l’existant") }
@@ -73,7 +73,7 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
     val authentication=rememberProtectedAction { message->externalChoice=false;discard();operationFailed=true;status=message }
     LaunchedEffect(Unit) {
         if(interruptedPreparation && password==null && staged==null && job==null && !externalChoice) {
-            interruptedPreparation=false;status="La préparation précédente a été interrompue. Choisissez à nouveau le fichier ou la phrase ; aucun secret n’a été restauré."
+            interruptedPreparation=false;status="La préparation précédente a été interrompue. Choisis à nouveau le fichier ou la phrase ; aucun secret n’a été restauré."
         }
     }
     DisposableEffect(Unit) { onDispose { job?.cancel();password?.fill('\u0000');password=null
@@ -105,8 +105,8 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
                         exported
                     } finally { HealthBackupFiles.remove(spool) }
                 }
-                status="Sauvegarde santé terminée : ${inventory.revisions} révisions et ${inventory.corrections} décisions personnelles. Conservez aussi la sauvegarde du journal sportif."
-            } catch(c:CancellationException) { operationFailed=true;status="Export interrompu. Le fichier choisi peut être incomplet ; relancez l’export avant de vous y fier.";throw c }
+                status="Sauvegarde santé terminée : ${inventory.revisions} révisions et ${inventory.corrections} décisions personnelles. Conserve aussi la sauvegarde du journal sportif."
+            } catch(c:CancellationException) { operationFailed=true;status="Export interrompu. Le fichier choisi peut être incomplet ; relance l’export avant de t’y fier.";throw c }
             catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;operationFailed=true;status=healthBackupFailure(t) }
             finally { secret.fill('\u0000');interruptedPreparation=false;job=null }
         }
@@ -114,7 +114,7 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
     val createFile=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri->
         externalChoice=false
         if(uri==null)discard()
-        else if(password==null) { discard();operationFailed=true;status="La phrase n’est plus en mémoire après la réouverture. Relancez l’export ; le fichier choisi n’a pas été écrit." }
+        else if(password==null) { discard();operationFailed=true;status="La phrase n’est plus en mémoire après la réouverture. Relance l’export ; le fichier choisi n’a pas été écrit." }
         else authentication.request("Exporter l’archive santé chiffrée") { export(uri) }
     }
     val openFile=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
@@ -142,7 +142,7 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
                 review=withContext(Dispatchers.IO) { val active=currentCoroutineContext()
                     file.inputStream().use { HealthPortableStore.restore(data,it,workingSecret,false) { active.ensureActive() } }
                 }
-                status="Vérification terminée. Aucune modification validée avant votre confirmation."
+                status="Vérification terminée. Aucune modification validée avant ta confirmation."
             } catch(c:CancellationException) { discard();status="Vérification annulée ; données existantes conservées.";throw c }
             catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;discard();operationFailed=true;status=healthBackupFailure(t) }
             finally { workingSecret.fill('\u0000');job=null }
@@ -161,7 +161,7 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
                 status="Restauration enregistrée : ${report.addedRevisions} révisions ajoutées, ${report.addedCorrections} décisions ajoutées ; données existantes conservées."
                 try { onRestored() }
                 catch(c:CancellationException) { throw c }
-                catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;operationFailed=true;status="Restauration enregistrée. Rouvrez la vue pour actualiser son affichage ; aucun nouvel import nécessaire." }
+                catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;operationFailed=true;status="Restauration enregistrée. Rouvre la vue pour actualiser son affichage ; aucun nouvel import nécessaire." }
             } catch(c:CancellationException) {
                 status=if(committed.get()!=null)"Restauration enregistrée ; le reçu local reste consultable en rouvrant ce parcours."
                     else "Restauration annulée avant validation ; données existantes conservées."
@@ -179,9 +179,9 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
     }
     if(open) {
         SectionHeader("Sources santé et corrections")
-        Text("Cette archive couvre les révisions Samsung/Health Connect confirmées, les suppressions source, les relations et vos corrections. L’historique sportif, les programmes, objectifs et parcours personnels se sauvegardent séparément avec le journal dans Gestion des données.")
-        Text("La perte de votre phrase rend le fichier inutilisable. Choisissez une phrase que vous pourrez retrouver ; elle n’est jamais enregistrée par l’application.",style=MaterialTheme.typography.bodyMedium)
-        Text("Destination choisie par vous, fichier chiffré. Aucune sauvegarde cloud automatique. Une restauration ajoute les sources absentes et garde les versions déjà présentes. Quitter ce parcours annule la préparation ; le mot de passe n’est pas enregistré.",style=MaterialTheme.typography.bodySmall)
+        Text("Cette archive couvre les révisions Samsung/Health Connect confirmées, les suppressions source, les relations et tes corrections. L’historique sportif, les programmes, objectifs et parcours personnels se sauvegardent séparément avec le journal dans Gestion des données.")
+        Text("La perte de ta phrase rend le fichier inutilisable. Choisis une phrase que tu pourras retrouver ; elle n’est jamais enregistrée par l’application.",style=MaterialTheme.typography.bodyMedium)
+        Text("Destination choisie par toi, fichier chiffré. Aucune sauvegarde cloud automatique. Une restauration ajoute les sources absentes et garde les versions déjà présentes. Quitter ce parcours annule la préparation ; le mot de passe n’est pas enregistré.",style=MaterialTheme.typography.bodySmall)
         status?.let { HealthSourceState("État de l’opération",it,failure=operationFailed,modifier=Modifier.testTag("health-backup-status")) }
         if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());if(job!=null)TextButton(onClick={job?.cancel()}) { Text("Annuler l’opération en cours") } }
         if(review==null) {
@@ -205,5 +205,5 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
             passwordDialog=null
             if(create) { password?.fill('\u0000');password=chars;externalChoice=true;createFile.launch("Programme-Sport-Sante-${LocalDate.now()}.pshealth") }
             else verify(chars)
-        },restoreExplanation="Saisissez la phrase de cette archive santé. Toutes les parties et les ajouts seront vérifiés avant confirmation. Les données existantes seront conservées.") }
+        },restoreExplanation="Saisis la phrase de cette archive santé. Toutes les parties et les ajouts seront vérifiés avant confirmation. Les données existantes seront conservées.") }
 }

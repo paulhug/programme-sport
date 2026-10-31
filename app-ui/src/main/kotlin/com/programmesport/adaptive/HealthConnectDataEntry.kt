@@ -117,7 +117,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         } catch(t: Exception) {
             if(t is CancellationException)throw t
             pendingState=null;run=null
-            pendingIssue="Impossible de vérifier les imports Health Connect en attente. Réessayez ; les données restent conservées."
+            pendingIssue="Impossible de vérifier les imports Health Connect en attente. Réessaye ; les données restent conservées."
         }
     }
     /** Null : la permission n’a pas pu être lue. Ce n’est pas un refus d’historique. */
@@ -187,12 +187,12 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
                 actionFailure=true
                 completionStatus=when(t.message) {
-                    "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation absente, retirée ou famille non disponible. Ajustez la sélection ; les données existantes restent conservées."
-                    "HEALTH_HISTORY_PERMISSION_REQUIRED"->"Pour cette période ancienne, activez l’autorisation d’historique étendu. La date du premier accord n’étant pas exposée, l’application n’annonce pas une lecture ancienne complète sans cette permission."
-                    "HEALTH_CHANGE_TOKEN_EXPIRED"->"Le suivi des changements a expiré. Annulez l’import en attente puis choisissez Relire après expiration. Aucune absence ne sera interprétée comme une suppression."
-                    "HEALTH_VIEW_LIMIT","HEALTH_VIEW_BYTE_LIMIT","HEALTH_CONTEXT_POINT_LIMIT","HEALTH_IDENTITY_COMPARISON_LIMIT"->"Vue trop volumineuse : réduisez la période. Aucune donnée n’est tronquée ni supprimée."
-                    "HEALTH_CHANGE_CHECKPOINT_CONFLICT"->"Le suivi a changé depuis cette lecture. Données conservées ; annulez cet import en attente et relisez la période."
-                    else->if(browseOnly)"Archive locale indisponible. Données conservées, aucune réinitialisation. Réessayez ou ouvrez les sources et imports." else "Lecture ou stockage indisponible. Données conservées, aucune réinitialisation. Vérifiez les dates et les autorisations Health Connect."
+                    "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation absente, retirée ou famille non disponible. Ajuste la sélection ; les données existantes restent conservées."
+                    "HEALTH_HISTORY_PERMISSION_REQUIRED"->"Pour cette période ancienne, active l’autorisation d’historique étendu. La date du premier accord n’étant pas exposée, l’application n’annonce pas une lecture ancienne complète sans cette permission."
+                    "HEALTH_CHANGE_TOKEN_EXPIRED"->"Le suivi des changements a expiré. Annule l’import en attente puis choisis Relire après expiration. Aucune absence ne sera interprétée comme une suppression."
+                    "HEALTH_VIEW_LIMIT","HEALTH_VIEW_BYTE_LIMIT","HEALTH_CONTEXT_POINT_LIMIT","HEALTH_IDENTITY_COMPARISON_LIMIT"->"Vue trop volumineuse : réduis la période. Aucune donnée n’est tronquée ni supprimée."
+                    "HEALTH_CHANGE_CHECKPOINT_CONFLICT"->"Le suivi a changé depuis cette lecture. Données conservées ; annule cet import en attente et relis la période."
+                    else->if(browseOnly)"Archive locale indisponible. Données conservées, aucune réinitialisation. Réessaye ou ouvre les sources et imports." else "Lecture ou stockage indisponible. Données conservées, aucune réinitialisation. Vérifie les dates et les autorisations Health Connect."
                 }
             } finally {
                 withContext(NonCancellable) { refreshPending() }
@@ -215,9 +215,9 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             refresh();completionStatus="Synchronisation autorisée : ${saved.newRecords} nouveaux, ${saved.updates} mises à jour, ${saved.alreadyKnown} déjà connus."
         } else if(auto) {
             showBackfill(false)
-            completionStatus=if(completed.partial) "Lecture partielle : ${completed.records} enregistrements conservés en attente. Aucune confirmation automatique." else "Lecture conservée en attente : l’autorisation automatique a changé. Confirmez cet import explicitement."
+            completionStatus=if(completed.partial) "Lecture partielle : ${completed.records} enregistrements conservés en attente. Aucune confirmation automatique." else "Lecture conservée en attente : l’autorisation automatique a changé. Confirme cet import explicitement."
         }
-        else completionStatus="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
+        else completionStatus="Toutes les pages ont été lues. Vérifie le bilan puis confirme une seule fois."
     }
     suspend fun delegateHistory(): Boolean {
         if(dataOverride!=null || transportOverride!=null)return false
@@ -332,7 +332,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                 backgroundTicket=withContext(Dispatchers.IO) {
                     HealthArchiveBackfill.ticket(store)?.let {
                         if(it.active && (!backgroundAllowed || it.generation!=autoController?.preferences?.load()?.generation || it.choice!=store.setting("hc_auto_choice")))
-                            it.copy(state="PAUSED",message="Lecture suspendue : les accords ou la sélection ont changé. Vérifiez les réglages avant de reprendre.") else it
+                            it.copy(state="PAUSED",message="Lecture suspendue : les accords ou la sélection ont changé. Vérifie les réglages avant de reprendre.") else it
                     }
                 }
                 backgroundTicket?.takeIf { it.active && it.token!=restoredBackgroundToken && backgroundAllowed }?.let { ticket ->
@@ -359,16 +359,16 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     Page(if(browseOnly)"Santé" else "Health Connect","Activités, nuits et mesures · dates de réalisation et sources conservées") {
         Secondary("Retour",dismiss)
         if(!browseOnly) {
-            Text(if(backgroundAllowed && autoEnabled) "Votre sélection confirmée peut continuer écran fermé, par tranches, avec les accords déjà donnés. Pour une nouvelle sélection manuelle, restez sur cet écran jusqu’à l’aperçu puis confirmez-la."
-                else "La lecture s’arrête si vous quittez cet écran. Les pages conservées permettent de reprendre.", Modifier.testTag("health-background-explanation"))
+            Text(if(backgroundAllowed && autoEnabled) "Ta sélection confirmée peut continuer écran fermé, par tranches, avec les accords déjà donnés. Pour une nouvelle sélection manuelle, reste sur cet écran jusqu’à l’aperçu puis confirme-la."
+                else "La lecture s’arrête si tu quittes cet écran. Les pages conservées permettent de reprendre.", Modifier.testTag("health-background-explanation"))
             autoController?.let { TextButton({backgroundSettings=true},Modifier.testTag("health-background-settings")) {Text("Réglages de synchronisation en arrière-plan")} }
             backgroundTicket?.let { ticket ->
-                Text(when(ticket.state) {"QUEUED"->"Tranche programmée : Android la lancera lorsque les conditions le permettent.";"READING"->"Lecture en arrière-plan en cours ; vous pouvez fermer cet écran.";"DONE"->ticket.message ?: "Tranches demandées confirmées.";else->ticket.message ?: "Rattrapage en pause."},Modifier.testTag("health-background-status"))
+                Text(when(ticket.state) {"QUEUED"->"Tranche programmée : Android la lancera lorsque les conditions le permettent.";"READING"->"Lecture en arrière-plan en cours ; tu peux fermer cet écran.";"DONE"->ticket.message ?: "Tranches demandées confirmées.";else->ticket.message ?: "Rattrapage en pause."},Modifier.testTag("health-background-status"))
                 if(!ticket.active && ticket.state!="DONE")TextButton(enabled=!busy,onClick={action {delegateHistory()}}) {Text("Reprendre le rattrapage en arrière-plan")}
             }
         }
         if(browseOnly) {
-            Text("Consultez les données déjà archivées, toutes sources réunies. Les imports et sauvegardes sont accessibles depuis leurs espaces dédiés.")
+            Text("Consulte les données déjà archivées, toutes sources réunies. Les imports et sauvegardes sont accessibles depuis leurs espaces dédiés.")
             onSources?.let { Secondary("Gérer les sources et imports",it) }
             onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
         }
@@ -389,7 +389,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                     val ledgerKey=com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT)
                     withContext(Dispatchers.IO) {
                         check(confirmedStore.setting("hc_auto_choice") == displayedCatchUpChoice && confirmedStore.setting(ledgerKey) == displayedCatchUpCursor) {
-                            "Le rattrapage ou la sélection a changé. Relisez les sources avant de continuer."
+                            "Le rattrapage ou la sélection a changé. Relis les sources avant de continuer."
                         }
                     }
                     when(wanted) {
@@ -429,12 +429,12 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                 refresh()
             } }) { Text("Arrêter le rattrapage au ${failed.untilExclusive}") }
         }
-        HealthSourceState(if(browseOnly)"Votre archive locale" else "État de la lecture",status,busy=busy,failure=actionFailure,
+        HealthSourceState(if(browseOnly)"Ton archive locale" else "État de la lecture",status,busy=busy,failure=actionFailure,
             retry=if(!busy && actionFailure && (browseOnly || data==null))({action {
                 if(data==null)data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
                 refresh();completionStatus="Archive locale relue ; sources et dates conservées."
             }}) else null,modifier=Modifier.testTag("hc-data-status"))
-        Text("Stockage chiffré sur cet appareil. Sauvegarde santé distincte du journal sportif. L’Assistant local peut expliquer les résumés utiles à vos questions santé. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
+        Text("Stockage chiffré sur cet appareil. Sauvegarde santé distincte du journal sportif. L’Assistant local peut expliquer les résumés utiles à tes questions santé. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
         if(!browseOnly) {
         HealthDataCoverageEntry({coverageOpen=true},dataOverride=data)
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
@@ -489,18 +489,18 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             }},modifier=Modifier.fillMaxWidth()) { Text("Autoriser la sélection Health Connect") }
             Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice());run=started;collect(started.id) }},modifier=Modifier.fillMaxWidth()) { Text("Lire toute la période") }
             when {
-                busy -> Text("Une opération locale est en cours ; attendez sa fin ou mettez la lecture en pause.")
-                data==null || pendingIssue!=null -> Text("Stockage ou imports en attente indisponibles. Réessayez avant de lire la période.")
+                busy -> Text("Une opération locale est en cours ; attends sa fin ou mets la lecture en pause.")
+                data==null || pendingIssue!=null -> Text("Stockage ou imports en attente indisponibles. Réessaye avant de lire la période.")
                 pendingState==null -> Text("Vérification des imports Health Connect en attente…")
                 pendingState?.item!=null -> Text("Un import Health Connect est en attente : état et actions affichés au-dessus des réglages.")
-                types.isEmpty() -> Text("Choisissez au moins une famille de mesures avant de lire la période.")
-                else -> Text("Aucun import Health Connect en attente. Vous pouvez lire toute la période.")
+                types.isEmpty() -> Text("Choisis au moins une famille de mesures avant de lire la période.")
+                else -> Text("Aucun import Health Connect en attente. Tu peux lire toute la période.")
             }
             TextButton(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice(),true);run=started;collect(started.id) }}) { Text("Relire après expiration du suivi") }
             Text("Cette relecture réserve un suivi neuf, conserve les anciennes données et signale une lacune possible dans les suppressions passées. Elle ne réinitialise pas la base.",style=MaterialTheme.typography.bodySmall)
         }
         if(autoEnabled) {
-            Text(if(backgroundAllowed) "La sélection déjà confirmée se synchronise par tranches d’au plus 28 jours. Android enchaîne les tranches autorisées, même écran fermé. Sans droit d’historique, les périodes anciennes restent indisponibles." else "La sélection confirmée se synchronise à l’ouverture de cet écran. Restez sur cet écran pour poursuivre ; les pages sont conservées si vous partez.",style=MaterialTheme.typography.bodySmall)
+            Text(if(backgroundAllowed) "La sélection déjà confirmée se synchronise par tranches d’au plus 28 jours. Android enchaîne les tranches autorisées, même écran fermé. Sans droit d’historique, les périodes anciennes restent indisponibles." else "La sélection confirmée se synchronise à l’ouverture de cet écran. Reste sur cet écran pour poursuivre ; les pages sont conservées si tu pars.",style=MaterialTheme.typography.bodySmall)
             if(backfillFrom!=null) TextButton(
                 enabled=!busy && pendingState?.item==null && pendingIssue==null,
                 onClick={action { launchAutomatic(true) }},
@@ -513,7 +513,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                 last.startedAt, last.finishedAt, autoAnchor, System.currentTimeMillis(), ZoneId.systemDefault(),
             ).forEach { Text(it, style=MaterialTheme.typography.bodySmall, modifier=Modifier.testTag("hc-sync-moment")) }
         }
-        SectionHeader("Vos épisodes multi-sources")
+        SectionHeader("Tes épisodes multi-sources")
         HealthArchiveNavigation(com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes),archiveBounds,busy,limited) { window->
             action { browseDay=window.day;browseDays=window.days;browseOffset=window.offsetMinutes;browseMinutes=window.minutes;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
         }
@@ -523,7 +523,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             listOf("ALL" to "Tous","SPORT" to "Activités","SLEEP" to "Nuits").forEach { (id,label)->FilterChip(filter==id,onClick={filter=id;page=0},label={Text(label)}) }
         }
         val visible=episodes.filter { when(filter) { "SLEEP"->it.kind==HealthEpisodeKind.SLEEP;"SPORT"->it.seeds.any { r->r.raw.key.type in setOf("ExerciseType","ExerciseSessionRecord") };else->true } }
-        if(viewFrom!=null && visible.isEmpty() && !busy && !limited)EmptyState(SportIcons.Archive,"Aucun épisode reçu dans cette période", "Cela ne signifie pas absence d’activité. Changez la période pour explorer votre historique.")
+        if(viewFrom!=null && visible.isEmpty() && !busy && !limited)EmptyState(SportIcons.Archive,"Aucun épisode reçu dans cette période", "Cela ne signifie pas absence d’activité. Change la période pour explorer ton historique.")
         visible.drop(page*20).take(20).forEach { e->ListRow("",e.title,
             "${e.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm",Locale.FRENCH))} · ${e.seeds.size} observation(s)",
             modifier=Modifier.testTag("hc-episode-${e.kind}"),icon=SportIcons.Archive,

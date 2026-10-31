@@ -24,7 +24,7 @@ import java.time.ZoneId
 
 /**
  * Synchronisation lisible (WC-G46-SYNC-01) et brief Santé (WC-G46-HEALTH-01) : faits SYNTHÉTIQUES,
- * horloge fixée. Prouvé : l'étape « votre confirmation » est dite et mène à l'aperçu ; les trois
+ * horloge fixée. Prouvé : l'étape « ta confirmation » est dite et mène à l'aperçu ; les trois
  * arrêts s'ouvrent un à un avec ce qu'ils changent et gardent ; effacer n'a pas de bouton ici ; le
  * brief est daté et son ouverture est transmise.
  */
@@ -48,13 +48,13 @@ class HealthSync2027JourneyTest {
 
     @Test fun waitingItemsLeadToTheirPreviewAndTheThreeStopsAreDistinct() {
         show(HealthSync.scene(facts(HealthAutoStatus.NEEDS_REVIEW, pending = 12)))
-        compose.onNodeWithTag("health-sync-headline").assertTextEquals("12 éléments attendent votre confirmation.")
-        compose.onNodeWithTag("health-sync-step-confirm").assertContentDescriptionContains("Votre confirmation, à vous", substring = true)
+        compose.onNodeWithTag("health-sync-headline").assertTextEquals("12 éléments attendent ta confirmation.")
+        compose.onNodeWithTag("health-sync-step-confirm").assertContentDescriptionContains("Ta confirmation, à toi", substring = true)
         compose.onNodeWithTag("health-sync-primary").performScrollTo().performClick()
         assertEquals(listOf(SyncAction.REVIEW), actions)
         compose.onAllNodesWithTag("health-sync-consequences").assertCountEquals(0)
         compose.onNodeWithTag("health-sync-stop-disconnect").performScrollTo().performClick()
-        compose.onNodeWithText("abandonné : il n’était pas encore dans votre journal").performScrollTo().assertExists()
+        compose.onNodeWithText("abandonné : il n’était pas encore dans ton journal").performScrollTo().assertExists()
         compose.onNodeWithTag("health-sync-stop-action").performScrollTo().performClick()
         assertEquals(listOf(StopKind.DISCONNECT), stops)
         // Effacer : ce qui change et ce qui reste, et où cela se fait — aucun bouton ici.
@@ -65,7 +65,7 @@ class HealthSync2027JourneyTest {
 
     @Test fun nothingToPauseWhenAlreadyPaused() {
         show(HealthSync.scene(facts(HealthAutoStatus.READY, enabled = false)))
-        compose.onNodeWithTag("health-sync-headline").assertTextEquals("Lectures automatiques en pause : rien n’est relu sans vous.")
+        compose.onNodeWithTag("health-sync-headline").assertTextEquals("Lectures automatiques en pause : rien n’est relu sans toi.")
         compose.onNodeWithTag("health-sync-stop-pause").performScrollTo().performClick()
         compose.onNodeWithTag("health-sync-stop-action").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("health-sync-primary").performScrollTo().performClick()
