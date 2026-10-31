@@ -564,7 +564,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         require(!fresh.input.live) { "Termine la séance ou le test en cours avant de commencer." }
         val current = SportPlanningBinding.input(pack, fresh, clock.wall, fresh.input.settings.timeZoneId ?: "UTC").second.proposals
             .singleOrNull { it.slot == slot }?.proposal
-        require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consultez la nouvelle proposition." }
+        require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consulte la nouvelle proposition." }
         val plan = requireNotNull(current.plan).plan
         val session = SessionReducer.start(UUID.randomUUID().toString(), plan, clock.wall, clock)
         repo.start(session, Decision(UUID.randomUUID().toString(), clock.wall, plan.id,
@@ -1050,7 +1050,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun deferCoach(plan: Plan) = run {
         val snapshot=Snapshot(repo.current(),true)
         val now=System.currentTimeMillis()
-        require(Coach.build(pack,snapshot.input(pack),snapshot.tests,now).candidates.any { it.id==plan.id }) { "La trajectoire a changé ; consultez la nouvelle proposition." }
+        require(Coach.build(pack,snapshot.input(pack),snapshot.tests,now).candidates.any { it.id==plan.id }) { "La trajectoire a changé ; consulte la nouvelle proposition." }
         val decision=Decision(UUID.randomUUID().toString(),now,null,listOf("Pas aujourd’hui : besoins recalculés sans dette."),deferredPlan=plan.id)
         repo.put("decision",decision.id,Codec.json.encodeToString(decision),now)
         message.value="Proposition écartée pour aujourd’hui ; aucune séance à rattraper."
@@ -1451,7 +1451,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         exportPassword = null
         if (uri == null || password == null || busy.value) {
             password?.fill('\u0000')
-            if (uri != null) message.value = "Recommence l’export et saisissez le mot de passe."
+            if (uri != null) message.value = "Recommence l'export et saisis le mot de passe."
             return
         }
         run {

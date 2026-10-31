@@ -761,7 +761,7 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
             )
         if (error)
             Text(
-                "Vérifiez la zone, le côté, l’intensité (0 à 10), les dates et le contexte. Respecte les limites de longueur des précisions.",
+                "Vérifie la zone, le côté, l'intensité (0 à 10), les dates et le contexte. Respecte les limites de longueur des précisions.",
                 color = MaterialTheme.colorScheme.error,
             )
         WideButton("Enregistrer") {

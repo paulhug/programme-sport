@@ -207,7 +207,7 @@ object Batteries {
             val p = protocols.getValue(item.protocolId)
             val stage = stages[item.id]
             val blockers = stage?.typedBlockers.orEmpty().distinctBy { it.textFr }
-                .let { list -> if (input.live && list.none { it.kind == BatteryBlock.LIVE }) listOf(BatteryBlocker(BatteryBlock.LIVE, "Une séance ou un test est en cours : terminez-le d’abord.", "Reprendre la séance", BatteryIntent.Open(BatteryPlace.CURRENT_SESSION))) + list else list }
+                .let { list -> if (input.live && list.none { it.kind == BatteryBlock.LIVE }) listOf(BatteryBlocker(BatteryBlock.LIVE, "Une séance ou un test est en cours : termine-le d'abord.", "Reprendre la séance", BatteryIntent.Open(BatteryPlace.CURRENT_SESSION))) + list else list }
             val previousAt = items.filter { it.order < item.order && it.id in done }
                 .mapNotNull { reviews[it.id]?.completedAt ?: done[it.id] }.maxOrNull()
             NextTrial(item.id, p.id, "Épreuve ${position(item.id)} sur $total", p.name, ProgramsHub.measures(p),

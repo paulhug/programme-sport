@@ -214,7 +214,7 @@ fun HealthAutoContent(
                     save(config)
                 } catch (_: IllegalArgumentException) {
                     invalid =
-                        "Choisissez au moins une catégorie si tu actives les lectures, puis deux horaires distincts au format HH:mm, ou laisse-les vides."
+                        "Choisis au moins une catégorie si tu actives les lectures, puis deux horaires distincts au format HH:mm, ou laisse-les vides."
                 }
             },
             modifier = Modifier.fillMaxWidth().testTag("auto-save"),
