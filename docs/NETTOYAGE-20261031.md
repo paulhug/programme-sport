@@ -135,3 +135,18 @@ Conservées : `beta/*` (références des bêtas), branches portant une PR ouvert
 | #250 | 2026-10-31 | 80 | 80 | 26 |
 
 Règle de tri proposée : une PR antérieure au 25/10 dont le domaine a été refondu depuis (Experience 2027) est dépassée ; une PR récente du Chemin (#225-#239) attend la décision de Claude ; une PR d'agent actif (#242, #244, #245, #248, #250, #251) suit la directive D-17.
+
+## Tri des PR avec code (31/10, second passage)
+
+Méthode : fusion à blanc de chaque PR sur `main` (`git merge-tree`), puis part des lignes ajoutées déjà présentes dans `main`.
+
+**Fermées (43), avec commentaire, réouvrables :**
+- reçus, qualifications, documents de campagne (22) : #57, 66, 83, 98, 100, 110, 111, 113, 116, 117, 120, 123, 129, 131, 145, 146, 160, 162, 164, 165, 172, 240 ;
+- code déjà dans `main` (≥ 90 % des lignes, ou correctif vérifié à la main) (15) : #91, 108, 109, 114, 118, 119, 121, 122, 126, 127, 130, 133, 134, 142, 241 ;
+- croquis entièrement contenus dans #217 (6) : #173, 178, 182, 188, 197, 211.
+
+**Gardées, à décider par leur porteur :**
+- #105 (90 % dans `main`) et #138 (86 %) : reste réel mais en conflit, à reprendre seulement si utile ;
+- croquis #150, 151, 154, 163, 217, 232 : chaîne visuelle encore non intégrée (#232 : 0 % dans `main`) ;
+- #161 : test natif de retour système, absent de `main` (Codex) ;
+- Le Chemin (#225–#239, dont #230) et agents actifs (#242, 244, 245, 248, 250, 251).
