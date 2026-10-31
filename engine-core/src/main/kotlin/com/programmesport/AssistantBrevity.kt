@@ -16,7 +16,7 @@ object AssistantBrevity {
     const val MAX_ITEMS = 3
 
     /** Ajouté quand une réponse a été raccourcie : la suite existe, il suffit de la demander. */
-    const val MORE_HINT = "Dites « détaille » pour la suite."
+    const val MORE_HINT = "Dis « détaille » pour la suite."
 
     private val DETAIL = Regex(
         "\\b(?:detaille|detailles|detailler|detaillez|en detail|le detail|les details|plus de details|" +
@@ -44,7 +44,7 @@ object AssistantBrevity {
     fun items(items: List<String>, detail: Boolean, noun: String): List<String> {
         if (detail || items.size <= MAX_ITEMS) return items
         val rest = items.size - MAX_ITEMS
-        return items.take(MAX_ITEMS) + "… et $rest ${if (rest > 1) "autres" else "autre"} $noun, dites « tout » pour la liste."
+        return items.take(MAX_ITEMS) + "… et $rest ${if (rest > 1) "autres" else "autre"} $noun, dis « tout » pour la liste."
     }
 
     /**

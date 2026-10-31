@@ -141,7 +141,7 @@ object AssistantOrchestrator {
                             val explicit=nameWords.isNotEmpty() && nameWords.all {it in MemoryQuery.tokens(text,4000)} &&
                                 names.count {MemoryQuery.tokens(it.second)==MemoryQuery.tokens(name)}==1
                             if(!explicit && (id !in references || references.size!=1)) {
-                                questions+="Quel ${if(kind=="program") "programme" else "objectif"} souhaitez-vous ouvrir ? Indiquez son nom."
+                                questions+="Quel ${if(kind=="program") "programme" else "objectif"} souhaites-tu ouvrir ? Indique son nom."
                                 return@forEach
                             }
                         }
@@ -176,9 +176,9 @@ object AssistantOrchestrator {
                         val request=RunningGoalRequest(distance,seconds)
                         if(request.implausiblyFast) issues+=
                             "Le chrono proposé donne une allure de ${RunningGoals.paceLabel(request.secondsPerKm!!)}, " +
-                                "plus rapide que tout record du monde : vérifiez le temps saisi."
+                                "plus rapide que tout record du monde : vérifie le temps saisi."
                         if(seconds==null) issues+=
-                            "Temps cible non précisé : indiquez un chrono pour obtenir une allure et un plan chiffrés."
+                            "Temps cible non précisé : indique un chrono pour obtenir une allure et un plan chiffrés."
                         intents+=AssistantIntent.RunningGoal(request,wantsPlan)
                         specialists+=setOf(AssistantSpecialist.PROGRAMS,AssistantSpecialist.SPORT)
                     }
@@ -194,8 +194,8 @@ object AssistantOrchestrator {
                             nameWords.isNotEmpty() && nameWords.all {it in textWords} &&
                                 goals.count {MemoryQuery.tokens(it.name)==MemoryQuery.tokens(goal.name)}==1
                         }
-                        if(!grounded) questions+="Quels objectifs existants souhaitez-vous rattacher ? Indiquez leurs noms."
-                        else if(selected.any {it.programId!=null}) questions+="Un objectif appartient déjà à un programme. Utilisez le compositeur pour choisir explicitement son rattachement."
+                        if(!grounded) questions+="Quels objectifs existants souhaites-tu rattacher ? Indique leurs noms."
+                        else if(selected.any {it.programId!=null}) questions+="Un objectif appartient déjà à un programme. Utilise le compositeur pour choisir explicitement son rattachement."
                         else intents+=AssistantIntent.ProgramCreate(title,value("description"),newGoals,selected)
                         specialists+=AssistantSpecialist.PROGRAMS
                     }
@@ -208,7 +208,7 @@ object AssistantOrchestrator {
                                 previous.asReversed().firstNotNullOfOrNull {turn -> referencedNames(turn.userText,names).takeIf {it.isNotEmpty()}}.orEmpty()
                             else emptySet()
                         }
-                        if(references!=setOf(program.id)) questions+="Quel programme souhaitez-vous mettre en pause ? Indiquez son nom."
+                        if(references!=setOf(program.id)) questions+="Quel programme souhaites-tu mettre en pause ? Indique son nom."
                         else intents+=AssistantIntent.ProgramIdUpdate(program.id,GoalProgramStatus.PAUSED,program)
                         specialists+=AssistantSpecialist.PROGRAMS
                     }
@@ -224,7 +224,7 @@ object AssistantOrchestrator {
                             else emptySet()
                         }
                         if(!explicit && (goal.id !in references || references.size!=1)) {
-                            questions+="Quel objectif souhaitez-vous mettre en pause ? Indiquez son nom."
+                            questions+="Quel objectif souhaites-tu mettre en pause ? Indique son nom."
                         } else intents += AssistantIntent.GoalIdUpdate(goal.id, GoalStatus.PAUSED,goal)
                         specialists += AssistantSpecialist.PROGRAMS
                     }
@@ -276,7 +276,7 @@ object AssistantOrchestrator {
                         val matches = activities.filter { a -> ActivityFacts.isObserved(a) && a.sport == sport && day != null &&
                             java.time.Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate() == day &&
                             (distance == null || a.distanceM?.let { kotlin.math.abs(it-distance) <= distance*.05 } == true) }
-                        if (matches.size > 1) questions += "Plusieurs activités correspondent : choisissez celle à compléter."
+                        if (matches.size > 1) questions += "Plusieurs activités correspondent : choisis celle à compléter."
                         else if (matches.size == 1) {
                             val a = matches.single()
                             intents += AssistantIntent.CompletedActivity(sport, distance, effort, a.at, a.id)

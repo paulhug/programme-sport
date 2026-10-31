@@ -118,14 +118,14 @@ object CapabilityCatalog {
             }
             CapabilityRequest.AdoptWeek -> {
                 if(context.caller==CapabilityCaller.COPILOT && context.userText !in setOf("Prépare ma semaine proposée","Adopte ma semaine proposée"))
-                    return fail(CapabilityError.AMBIGUOUS,"Demandez explicitement de préparer la semaine proposée ; rien n’est écrit.")
+                    return fail(CapabilityError.AMBIGUOUS,"Demande explicitement de préparer la semaine proposée ; rien n'est écrit.")
                 val prepared=try { WeekActions.prepare(world) } catch(e:IllegalArgumentException) { return fail(CapabilityError.UNAVAILABLE,e.message ?: "Proposition indisponible.") }
                 success(CapabilityValue.WeekPlan(prepared),"${prepared.activities.size} séance(s) prévue(s) à vérifier. Rien n’est encore enregistré.",
                     prepared.activities.map { "activity:${it.id}" }, prepared.reasons, listOf(AssistantActions.review("Vérifier la semaine")))
             }
             is CapabilityRequest.ReplaceWeeklyBudget -> {
                 if(WeeklyBudgets.issues(request.minutes).isNotEmpty())
-                    return fail(CapabilityError.INVALID_ARGUMENTS,"Choisissez des jours et de 10 à 180 minutes par jour.")
+                    return fail(CapabilityError.INVALID_ARGUMENTS,"Choisis des jours et de 10 à 180 minutes par jour.")
                 if(context.caller==CapabilityCaller.COPILOT && !WeekActions.budgetMatches(context.userText,request.minutes))
                     return fail(CapabilityError.AMBIGUOUS,"Les jours et durées doivent être explicitement choisis.")
                 val change=WeeklyBudgets.replace(world.settings,request.minutes)
@@ -149,7 +149,7 @@ object CapabilityCatalog {
                     else -> error("closed request")
                 }
                 if(context.caller==CapabilityCaller.COPILOT && !CapabilitySelection.goalChangeMatches(context.userText,request,world.zone))
-                    return fail(CapabilityError.AMBIGUOUS,"Nommez l’identifiant exact et la modification souhaitée. Rien n’est écrit.")
+                    return fail(CapabilityError.AMBIGUOUS,"Nomme l'identifiant exact et la modification souhaitée. Rien n'est écrit.")
                 success(CapabilityValue.GoalChange(goal,after,id),"Modification préparée pour ${goal.name}. Rien n’est écrit avant validation.",listOf("goal:${goal.id}"),actions=listOf(AssistantActions.review("Vérifier la modification")))
             }
             is CapabilityRequest.ReadObject -> {
@@ -201,7 +201,7 @@ object CapabilityCatalog {
                 val nav=AssistantNavigation(request.kind,request.id)
                 if(context.caller==CapabilityCaller.COPILOT) {
                     val bound=bind("navigate",buildJsonObject {put("kind",request.kind);request.id?.let {put("id",it)}},context)
-                    if(bound.navigation.singleOrNull()!=nav && !CapabilitySelection.exactOpening(context.userText,request)) return fail(CapabilityError.AMBIGUOUS,"Précisez la destination à ouvrir.")
+                    if(bound.navigation.singleOrNull()!=nav && !CapabilitySelection.exactOpening(context.userText,request)) return fail(CapabilityError.AMBIGUOUS,"Précise la destination à ouvrir.")
                 }
                 success(CapabilityValue.Destination(nav),"Destination disponible : ${request.kind}.",listOfNotNull(request.id?.let {"${request.kind}:$it"}))
             }
@@ -209,7 +209,7 @@ object CapabilityCatalog {
                 val activity=world.activities.singleOrNull {it.id==request.id} ?: return fail(CapabilityError.NOT_FOUND,"Activité introuvable.")
                 if(activity.state!=ActivityState.PLANNED)return fail(CapabilityError.UNAVAILABLE,"Cette activité n’est plus planifiée.")
                 if(context.caller==CapabilityCaller.COPILOT && !CapabilitySelection.cancellationMatches(context.userText,request.id,world.activities))
-                    return fail(CapabilityError.AMBIGUOUS,"Précisez l’identifiant de l’activité à annuler.")
+                    return fail(CapabilityError.AMBIGUOUS,"Précise l'identifiant de l'activité à annuler.")
                 success(CapabilityValue.PlannedCancellation(activity),"Annulation proposée : ${activity.sport} · ${activity.at}. Rien n’est modifié avant validation.",listOf("activity:${activity.id}"),actions=listOf(AssistantActions.review("Vérifier l’annulation")))
             }
             is CapabilityRequest.PauseGoal -> {
@@ -218,7 +218,7 @@ object CapabilityCatalog {
                 val bindingContext=if(context.caller==CapabilityCaller.INTERFACE) context.copy(userText="Mets en pause l’objectif ${goal.name}") else context
                 val bound=bind("pause_goal",buildJsonObject {put("id",request.id)},bindingContext)
                 if(bound.proposal.intents.singleOrNull() !is AssistantIntent.GoalIdUpdate || bound.proposal.issues.isNotEmpty())
-                    return fail(CapabilityError.AMBIGUOUS,"Précisez l’objectif à mettre en pause. Rien n’est modifié.")
+                    return fail(CapabilityError.AMBIGUOUS,"Précise l'objectif à mettre en pause. Rien n'est modifié.")
                 success(CapabilityValue.Draft(bound.proposal),"Mise en pause proposée pour ${goal.name}. Rien n’est modifié avant validation.",
                     listOf("goal:${goal.id}"),actions=listOf(AssistantActions.review("Vérifier la mise en pause")))
             }

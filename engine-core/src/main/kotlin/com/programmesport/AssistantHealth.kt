@@ -87,7 +87,7 @@ object AssistantHealthAnalysis {
         "Je peux consulter et comparer les données santé locales. $reason Aucun chiffre n’est supposé.",listOf("État de lecture — $reason","Règle — $VERSION ; aucune donnée brute transmise au modèle."))
     fun answer(scope:AssistantHealthScope,episodes:List<HealthEpisode>,limited:Boolean=false):AssistantHealthAnswer {
         require(episodes.size<=4000)
-        if(limited)return unavailable("La fenêtre dépasse la capacité de cette analyse ; demandez un mois précis ou consultez l’archive par fenêtres.")
+        if(limited)return unavailable("La fenêtre dépasse la capacité de cette analyse ; demande un mois précis ou consulte l'archive par fenêtres.")
         val distinct=episodes.distinctBy { it.id }.filter { scope.need==AssistantHealthNeed.RESTING_TREND || it.start>=scope.from && it.start<scope.until }.sortedByDescending { it.start }
         val facts=mutableListOf("Calcul local — $VERSION ; dates de mesure, jamais dates d’import ou de mise à jour.",
             "Période — ${scope.from.atZone(scope.zone).toLocalDate()} au ${scope.until.atZone(scope.zone).toLocalDate()} exclu ; fuseau ${scope.zone.id}.")
@@ -95,12 +95,12 @@ object AssistantHealthAnalysis {
             val refs=used.take(32).map { ref(it,scope.zone) }
             return AssistantHealthAnswer(text,(facts+extra+refs+if(used.size>32)listOf("Références affichées — 32 sur ${used.size}, toutes conservées dans l’archive.") else emptyList()).take(80),choices)
         }
-        fun empty(what:String)=result("Je peux $what. Aucune donnée importée exploitable ne correspond à cette recherche. Cela ne signifie pas absence d’activité : vérifiez la période et les sources dans Santé.",emptyList())
+        fun empty(what:String)=result("Je peux $what. Aucune donnée importée exploitable ne correspond à cette recherche. Cela ne signifie pas absence d'activité : vérifie la période et les sources dans Santé.",emptyList())
         return when(scope.need) {
             AssistantHealthNeed.METRIC -> unavailable("La métrique choisie doit être relue par son adaptateur local dédié.")
             AssistantHealthNeed.RUN_DISTANCE->{
                 val runs=distinct.filter { it.kind in running && it.start>=scope.from && it.start<scope.until }
-                if(runs.isEmpty())return empty("additionner vos distances de course")
+                if(runs.isEmpty())return empty("additionner tes distances de course")
                 val accepted=runs.filter(::reliable)
                 val measured=accepted.mapNotNull { e->value(e,"distance")?.let { e to it } }
                 if(measured.isEmpty())return result("${runs.size} activité(s) de course reçue(s), mais aucune distance fiable pour calculer le total. Les dates, rapprochements ou distances doivent être vérifiés dans les sources.",runs)
@@ -114,14 +114,14 @@ object AssistantHealthAnalysis {
             }
             AssistantHealthNeed.RECENT_BIKE->{
                 val bikes=distinct.filter { it.kind==HealthEpisodeKind.BIKE }.take(5)
-                if(bikes.isEmpty())return empty("retrouver vos dernières sorties vélo")
+                if(bikes.isEmpty())return empty("retrouver tes dernières sorties vélo")
                 val rows=bikes.map { e->"${date(e,scope.zone)} · ${value(e,"distance")?.let(::km) ?: "distance non disponible"} · ${provider(e)}${if(!reliable(e))" · source à vérifier" else ""}" }
                 result("Dernières activités vélo reçues :\n"+rows.joinToString("\n"),bikes,rows,
                     bikes.map { e->"Examiner le ${e.start.atZone(scope.zone).toLocalDate()}" to difficultyQuestion(e,scope.zone) })
             }
             AssistantHealthNeed.COMPARE_5K->{
                 val selected=distinct.filter(::fiveKm).take(2)
-                if(selected.size<2)return result("Je peux comparer vos deux derniers 5 km. ${selected.size} sortie(s) reçue(s) répond(ent) au critère explicite de 4,9 à 5,1 km avec dates et distance fiables ; il en faut deux. Aucun chrono manquant n’est inventé.",selected)
+                if(selected.size<2)return result("Je peux comparer tes deux derniers 5 km. ${selected.size} sortie(s) reçue(s) répond(ent) au critère explicite de 4,9 à 5,1 km avec dates et distance fiables ; il en faut deux. Aucun chrono manquant n'est inventé.",selected)
                 val latest=selected[0];val previous=selected[1]
                 val delta=Duration.between(latest.start,latest.end).seconds-Duration.between(previous.start,previous.end).seconds
                 val rows=selected.map { e->"${date(e,scope.zone)} : ${km(value(e,"distance")!!)}, ${Duration.between(e.start,e.end).seconds} s écoulées (pauses comprises)${value(e,"heart_rate")?.let { "; FC moyenne source ${n(it)} bpm" }.orEmpty()}." }
@@ -134,8 +134,8 @@ object AssistantHealthAnalysis {
                 if(activities.isEmpty())return empty("examiner les indices disponibles d’une séance plus difficile")
                 val chosen=scope.reference?.let { id->activities.firstOrNull { it.id==id || it.seeds.any { s->HealthEpisodes.stableId(s.raw.key)==id } } }
                     ?: if(scope.latestSession)activities.first() else null
-                if(chosen==null)return result("Quelle séance voulez-vous examiner ? Choisissez une activité ci-dessous. Je comparerai les observations disponibles sans transformer une corrélation en cause.",activities.take(5),choices=activities.take(5).map { e->date(e,scope.zone) to difficultyQuestion(e,scope.zone) })
-                if(!reliable(chosen))return result("Les dates ou l’identité de cette séance sont contradictoires. Vérifiez sa source avant une interprétation de difficulté ; aucune date ni cause n’est devinée.",listOf(chosen))
+                if(chosen==null)return result("Quelle séance veux-tu examiner ? Choisis une activité ci-dessous. Je comparerai les observations disponibles sans transformer une corrélation en cause.",activities.take(5),choices=activities.take(5).map { e->date(e,scope.zone) to difficultyQuestion(e,scope.zone) })
+                if(!reliable(chosen))return result("Les dates ou l'identité de cette séance sont contradictoires. Vérifie sa source avant une interprétation de difficulté ; aucune date ni cause n'est devinée.",listOf(chosen))
                 val earlier=activities.firstOrNull { it.start<chosen.start && it.kind==chosen.kind && reliable(it) }
                 val metrics=listOf("distance" to "Distance","heart_rate" to "FC moyenne source","speed" to "Vitesse moyenne source","elevation" to "Dénivelé positif")
                 val rows=metrics.mapNotNull { (metric,label)->value(chosen,metric)?.let { v->
@@ -152,13 +152,13 @@ object AssistantHealthAnalysis {
     private fun resting(scope:AssistantHealthScope,episodes:List<HealthEpisode>,facts:List<String>):AssistantHealthAnswer {
         val points=episodes.flatMap { it.attachments }.map { it.point }.distinctBy { it.id }
             .filter { it.metric=="resting_heart_rate" && !it.excludedByUser && it.start>=scope.from && it.start<scope.until && it.evidence.normalizedValue?.signum()==1 && it.evidence.normalizedUnit=="bpm" }
-        if(points.isEmpty())return AssistantHealthAnswer("Je peux suivre l’évolution de votre FC au repos. Aucune mesure explicitement identifiée au repos n’a été reçue dans cette période ; une FC basse ou une absence de mouvement n’est pas utilisée comme substitut.",facts)
-        if(points.size>10000)return unavailable("Trop de mesures au repos dans cette fenêtre ; demandez un mois précis.")
+        if(points.isEmpty())return AssistantHealthAnswer("Je peux suivre l'évolution de ta FC au repos. Aucune mesure explicitement identifiée au repos n'a été reçue dans cette période ; une FC basse ou une absence de mouvement n'est pas utilisée comme substitut.",facts)
+        if(points.size>10000)return unavailable("Trop de mesures au repos dans cette fenêtre ; demande un mois précis.")
         fun median(values:List<BigDecimal>):BigDecimal {
             val s=values.sorted();return if(s.size%2==1)s[s.size/2] else (s[s.size/2-1]+s[s.size/2]).divide(BigDecimal(2),3,RoundingMode.HALF_UP)
         }
         val groups=points.groupBy { MeasurementComparability.key(it.key,it.evidence.provenance,it.evidence.mapperVersion,it.evidence.rule) }
-        if(groups.size>8)return unavailable("Plus de huit méthodes de mesure concurrentes ; ouvrez les sources de la période pour les distinguer.")
+        if(groups.size>8)return unavailable("Plus de huit méthodes de mesure concurrentes ; ouvre les sources de la période pour les distinguer.")
         val split=scope.from.plus(Duration.between(scope.from,scope.until).dividedBy(2))
         val rows=groups.entries.mapIndexed { index,(_,group)->
             val daily=group.groupBy { it.start.atZone(scope.zone).toLocalDate() }.map { (date,p)->date to median(p.map { it.evidence.normalizedValue!! }) }

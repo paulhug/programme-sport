@@ -61,13 +61,13 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.LOCAL_MODEL_DISABLED ->
             "L'IA locale est désactivée dans Paramètres. Le moteur déterministe répond seul, sans solliciter le modèle."
         AssistantFallbackReason.SYSTEM_MEMORY_LOW ->
-            "La mémoire disponible était insuffisante au moment de la demande. Fermez quelques applications puis réessayez."
+            "La mémoire disponible était insuffisante au moment de la demande. Ferme quelques applications puis réessaie."
         AssistantFallbackReason.DEVICE_TOO_HOT ->
             "L'appareil était en surchauffe : l'inférence locale est suspendue le temps qu'il refroidisse."
         AssistantFallbackReason.MODEL_FILE_ALTERED ->
             "L'empreinte du fichier de modèle ne correspond plus : réinstalle-le depuis Paramètres → Assistant / IA."
         AssistantFallbackReason.ENGINE_START_FAILED ->
-            "Le moteur local n'a pas pu démarrer. Si un chargement est encore en cours, attendez-le : ce n'est pas un fichier absent. Sinon, réessayez."
+            "Le moteur local n'a pas pu démarrer. Si un chargement est encore en cours, attends-le : ce n'est pas un fichier absent. Sinon, réessaie."
         AssistantFallbackReason.ENGINE_PROCESS_LOST ->
             "Le moteur local s'est arrêté pendant la génération (mémoire ou système). L'application n'a pas été affectée."
         AssistantFallbackReason.TIMEOUT ->
@@ -77,7 +77,7 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.GREETING_FAST_PATH ->
             "Réponse directe, sans solliciter le modèle local."
         AssistantFallbackReason.FOLLOW_UP_FAST_PATH ->
-            "Question résolue directement par le moteur déterministe, à partir de vos objectifs enregistrés."
+            "Question résolue directement par le moteur déterministe, à partir de tes objectifs enregistrés."
         AssistantFallbackReason.COMPUTED_ANSWER ->
             "Conversion entre distance, durée et allure, calculée exactement par le moteur. Ce " +
                 "genre de calcul n'est jamais laissé au modèle : une phrase bien formée qui se " +
@@ -85,7 +85,7 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.CONTEXT_TOO_SMALL ->
             "Le profil de mémoire choisi réserve une fenêtre trop courte pour les instructions " +
                 "d'extraction : le modèle a rédigé la réponse, et la lecture des données à " +
-                "enregistrer a été faite par le moteur déterministe. Choisissez un profil plus " +
+                "enregistrer a été faite par le moteur déterministe. Choisis un profil plus " +
                 "large dans Paramètres pour que le modèle fasse les deux."
         AssistantFallbackReason.UNKNOWN ->
             "Le modèle local n'a pas pu être utilisé pour ce message."

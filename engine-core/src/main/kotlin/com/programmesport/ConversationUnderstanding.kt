@@ -29,7 +29,7 @@ object ConversationUnderstanding {
                 listOf(
                     "Modalité — hypothèse. Ce n'est pas une mutation. Cible ${reading.target ?: "non précisée"}, temps ${reading.time ?: "non précisé"}.",
                     "Limite — une hypothèse ne déplace, n'annule ni n'écrit rien.",
-                    "Suivi — pour un déplacement réel, nommez l'activité prévue et le jour, puis validez à l'écran.",
+                    "Suivi - pour un déplacement réel, nomme l'activité prévue et le jour, puis valide à l'écran.",
                 ),
                 "C'est une hypothèse : rien n'est déplacé ni annulé.",
             )
@@ -52,7 +52,7 @@ object ConversationUnderstanding {
                         "Manque — aucune conclusion précédente à sourcer dans cette conversation.",
                         "Limite — aucun identifiant n'est inventé ; aucune preuve n'est fabriquée.",
                     ),
-                    "Je n'ai pas de conclusion précédente à sourcer. Posez d'abord la question d'analyse.",
+                    "Je n'ai pas de conclusion précédente à sourcer. Pose d'abord la question d'analyse.",
                     topic = AssistantTopic.WHY,
                 )
             }
@@ -190,18 +190,18 @@ object ConversationUnderstanding {
         if (Regex("\\bannule\\b").containsMatchIn(flat))
             return Triple(null, "L'annulation exige une seule activité prévue identifiée. Rien n'est annulé.", null)
         if (Regex("\\bpause\\b").containsMatchIn(flat) && Regex("\\bobjectif\\b").containsMatchIn(flat))
-            return Triple(null, "Précisez l'objectif à mettre en pause. Aucun identifiant n'est deviné.", null)
+            return Triple(null, "Précise l'objectif à mettre en pause. Aucun identifiant n'est deviné.", null)
         // Ouverture d'exercices seulement : ne pas masquer INTEGRATE.
         if (Regex("\\bexercices\\b").containsMatchIn(flat) &&
             Regex("\\b(montre|ouvrir?|affiche|ses)\\b").containsMatchIn(flat))
             return Triple(null, "Il manque l'identifiant de la séance. Rien n'est ouvert.", null)
         if (Regex("\\bcompare\\b").containsMatchIn(flat) && !JournalLookup.namesPeriod(flat)) {
             if (target == null)
-                return Triple(null, "La cible de la comparaison n'est pas unique. Précisez l'objet. Aucun identifiant n'est deviné.", null)
+                return Triple(null, "La cible de la comparaison n'est pas unique. Précise l'objet. Aucun identifiant n'est deviné.", null)
             return Triple(CapabilityRequest.History(flat), null, "Comparaison en lecture. Aucune séance n'est modifiée.")
         }
         if (anaphoric && target == null)
-            return Triple(null, "La cible n'est pas unique. Précisez l'objet. Aucun identifiant n'est deviné.", null)
+            return Triple(null, "La cible n'est pas unique. Précise l'objet. Aucun identifiant n'est deviné.", null)
         if (intent == UtteranceIntent.HISTORY || time == "three_months" || time == "recent_days")
             return Triple(CapabilityRequest.History(flat), null, null)
         val weekWork = (target == "week" || time == "this_week") &&

@@ -160,7 +160,7 @@ object AssistantIntake {
         runDistance.find(text)?.let { m ->
             val distance=m.groupValues[1].replace(',', '.').toDouble() * 1000.0
             val effort=rpe.find(text)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
-            if(!distance.isFinite() || distance<=0) issues += "Précisez une distance positive."
+            if(!distance.isFinite() || distance<=0) issues += "Précise une distance positive."
             if(effort!=null && (!effort.isFinite() || effort !in 0.0..10.0)) issues += "Le RPE doit être compris entre 0 et 10."
             intents += AssistantIntent.CompletedActivity("run",distance,effort)
         }
@@ -172,9 +172,9 @@ object AssistantIntake {
         if (runningGoal != null) {
             intents += AssistantIntent.RunningGoal(runningGoal, planRequested = wantsPlan.containsMatchIn(flattened))
             if (runningGoal.targetSeconds == null)
-                issues += "Temps cible non précisé : indiquez un chrono (par exemple « en 1 h 45 ») pour obtenir une allure et un plan chiffrés."
+                issues += "Temps cible non précisé : indique un chrono (par exemple « en 1 h 45 ») pour obtenir une allure et un plan chiffrés."
             else if (runningGoal.implausiblyFast) issues +=
-                "Le chrono indiqué donne une allure de ${RunningGoals.paceLabel(runningGoal.secondsPerKm!!)}, plus rapide que tout record du monde : vérifiez le temps saisi."
+                "Le chrono indiqué donne une allure de ${RunningGoals.paceLabel(runningGoal.secondsPerKm!!)}, plus rapide que tout record du monde : vérifie le temps saisi."
         }
         val future = text.contains("je compte", true) || text.contains("prévu", true) || text.contains("vais faire", true) ||
             text.contains("besoin d", true) || text.contains("souhaite", true) || text.contains("aimerais", true) || text.contains("séance", true)
@@ -188,7 +188,7 @@ object AssistantIntake {
                 val h=m.groupValues[1].toInt()
                 val minute=m.groupValues[2].ifBlank { "0" }.toInt()
                 if(h !in 0..23 || minute !in 0..59) {
-                    issues += "Heure invalide : précisez une heure entre 00 h 00 et 23 h 59."
+                    issues += "Heure invalide : précise une heure entre 00 h 00 et 23 h 59."
                     return@let null
                 }
                 val local = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone)
@@ -220,7 +220,7 @@ object AssistantIntake {
             val matches=matchingGoals(update.query,goals)
             if(matches.size!=1) issues += if(matches.isEmpty())
                 "Objectif « ${update.query} » introuvable : aucune modification ne sera appliquée."
-            else "Objectif « ${update.query} » ambigu : précisez son nom."
+            else "Objectif « ${update.query} » ambigu : précise son nom."
             matches.size!=1
         }
         intents.removeAll(invalidUpdates.toSet())
@@ -230,7 +230,7 @@ object AssistantIntake {
     }
 
     fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, pack: Pack? = null, goals: List<Goal> = emptyList(), programs:List<GoalProgram> = emptyList(), id: () -> String = { UUID.randomUUID().toString() }): List<Any> {
-        require(proposal.issues.isEmpty()) { "Corrigez les informations à préciser avant enregistrement." }
+        require(proposal.issues.isEmpty()) { "Corrige les informations à préciser avant enregistrement." }
         val currentGoals=goals.associateBy {it.id}.toMutableMap()
         val currentPrograms=programs.associateBy {it.id}.toMutableMap()
         return proposal.intents.flatMap { intent ->
@@ -238,7 +238,7 @@ object AssistantIntake {
                 require(intent.newGoals.size+intent.existingGoals.size in 1..30)
                 require(intent.existingGoals.map {it.id}.distinct().size==intent.existingGoals.size)
                 intent.existingGoals.forEach {expected ->
-                    require(currentGoals[expected.id]==expected && expected.programId==null) {"Un objectif a changé ou appartient déjà à un programme : relancez l’analyse."}
+                    require(currentGoals[expected.id]==expected && expected.programId==null) {"Un objectif a changé ou appartient déjà à un programme : relance l'analyse."}
                 }
                 val children=intent.existingGoals+intent.newGoals.map {name ->
                     require(name.isNotBlank() && name.length<=200)
@@ -278,11 +278,11 @@ object AssistantIntake {
                         inheritProgramPriority=if(intent.priority!=null) false else goal.inheritProgramPriority,modified=now).also {currentGoals[it.id]=it}
                 }
                 is AssistantIntent.ProgramIdUpdate -> requireNotNull(currentPrograms[intent.id]).let {current ->
-                    require(current==intent.expected) {"Le programme a changé depuis l’aperçu : relancez l’analyse."}
+                    require(current==intent.expected) {"Le programme a changé depuis l'aperçu : relance l'analyse."}
                     current.copy(status=intent.status,modified=now).also {currentPrograms[it.id]=it}
                 }
                 is AssistantIntent.GoalIdUpdate -> requireNotNull(currentGoals[intent.id]).let { current ->
-                    require(intent.expected==null || current==intent.expected) {"L’objectif a changé depuis l’aperçu : relancez l’analyse."}
+                    require(intent.expected==null || current==intent.expected) {"L'objectif a changé depuis l'aperçu : relance l'analyse."}
                     current.copy(status=intent.status,modified=now).also {currentGoals[it.id]=it}
                 }
             })

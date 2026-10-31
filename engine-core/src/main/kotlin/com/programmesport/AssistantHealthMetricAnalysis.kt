@@ -32,13 +32,13 @@ object AssistantHealthMetricAnalysis {
     const val VERSION="assistant-selected-metric-1"
     fun answer(context:AssistantHealthMetricContext,zone:ZoneId,evidence:AssistantHealthMetricEvidence?,
         limited:Boolean=false):AssistantHealthAnswer {
-        if(limited)return AssistantHealthAnalysis.unavailable("La lecture de la métrique choisie est limitée ou non vérifiable. Réduisez la période dans Santé ; aucun bilan partiel n’est présenté.")
+        if(limited)return AssistantHealthAnalysis.unavailable("La lecture de la métrique choisie est limitée ou non vérifiable. Réduis la période dans Santé ; aucun bilan partiel n'est présenté.")
         fun date(at:Instant)=at.atZone(zone).format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss.SSSSSSSSS",Locale.FRENCH))
         val from=Instant.ofEpochMilli(context.from);val until=Instant.ofEpochMilli(context.until)
         val identity="${context.label} · ${context.sourceLabel} · unité ${context.unit}."
         val period="Fenêtre source : ${date(from)} → ${date(until)} (fin exclue), fuseau ${zone.id}."
         val method="Calcul local — $VERSION ; source, appareil et unité choisis séparément ; dates de mesure, jamais dates d’import."
-        if(evidence==null)return AssistantHealthAnswer("$identity\n$period\nAucune observation exploitable reçue dans cette fenêtre après corrections. Une mesure absente n’est pas un zéro ; vérifiez la période et les sources dans Santé.",listOf(identity,period,method,"Observations — absentes ; aucune valeur supposée."))
+        if(evidence==null)return AssistantHealthAnswer("$identity\n$period\nAucune observation exploitable reçue dans cette fenêtre après corrections. Une mesure absente n'est pas un zéro ; vérifie la période et les sources dans Santé.",listOf(identity,period,method,"Observations - absentes ; aucune valeur supposée."))
         require(listOf(evidence.minimumAt,evidence.maximumAt,evidence.latestAt).all { it>=from && it<until }) { "ASSISTANT_METRIC_SOURCE_TIME" }
         require(evidence.daysObserved<=java.time.temporal.ChronoUnit.DAYS.between(from.atZone(zone).toLocalDate(),until.minusNanos(1).atZone(zone).toLocalDate())+1) {
             "ASSISTANT_METRIC_OBSERVED_DAYS"

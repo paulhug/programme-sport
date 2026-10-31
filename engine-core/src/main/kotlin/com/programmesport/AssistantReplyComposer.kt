@@ -164,7 +164,7 @@ object AssistantReplyComposer {
         if (interpretation.retrieval.isNotEmpty()) parts += "$evidenceCount fait(s) retrouvé(s) ; pages supplémentaires consultables."
         if (interpretation.analyses.isNotEmpty()) parts +=
             if (analysisAvailable) "Analyse du moteur local disponible."
-            else "Confirmez les déclarations avant de recalculer la séance."
+            else "Confirme les déclarations avant de recalculer la séance."
         return parts.joinToString(" ")
     }
 }
