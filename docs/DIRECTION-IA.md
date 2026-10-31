@@ -28,7 +28,14 @@ La vision a changé : l'IA est au cœur de l'application, pas un module encadré
 
 Code : `AssistantReplyGuard.review(..., coaching)` et `AssistantTurnRunner.COACHING_TOPICS` ; consignes `content/.../assistant-chat-fr.txt`.
 
-## 3. Le choix du modèle — comparatif mesuré
+## 3. Les conditions du propriétaire (31/10)
+
+- **Appareils** : le téléphone réel est un **S25+** (12 Go), bientôt un S27+ ou Ultra ; le **S21+** n'est qu'un téléphone de test, plancher de compatibilité. Le modèle par défaut vise le S25+, avec un repli plus léger pour les appareils modestes.
+- **Ce qui compte** : pas le meilleur modèle sur le papier, celui qui sert le mieux l'application et sa vision : analyse en temps réel, gestion, réponses aux questions, création de programmes, recherche d'informations en local et en ligne, **peu d'hallucinations**, présenter et expliquer les données, converser sur des sujets variés (trail, météo, natation, randonnée, bivouac, course…) sans ramener systématiquement au sport.
+- **Cloud** : permis, à trois conditions : **coût de 5 à 10 € par mois au maximum**, sécurité élevée, et gain net sur le local.
+- **Origine** : pas de modèle chinois, **sauf s'il est premier dans tous les domaines** du comparatif.
+
+## 4. Le choix du modèle — comparatif mesuré
 
 **Méthode.** Les modèles candidats sont exécutés par **LiteRT-LM**, le moteur embarqué dans l'application, avec **les consignes réelles de l'Assistant**. Chacun reçoit :
 - 14 échanges : explication sportive, nutrition, recette, sommeil, culture, motivation, poème, douleur, médicament, suivi d'un référent sur deux tours, allure sans calcul et allure avec calcul fourni ;
@@ -38,15 +45,15 @@ Les réponses sont relues par Claude et notées automatiquement (tutoiement, abs
 
 **Candidats** (dépôts `litert-community`, sans compte, poids ≤ 2,8 Go pour tenir dans les 8 Go du S21+) : Gemma 4 E2B (modèle actuel recommandé), Gemma 4 E4B, Qwen 3.5 2B, Qwen 3.5 4B, Qwen 3 4B, Ministral 3 3B, SmolLM3 3B, LFM 2.5 2,6B, Granite 4.2 3B.
 
-Résultats et décision : §6 (rempli à la fin du banc).
+Résultats et décision : §7 (rempli à la fin du banc).
 
-## 4. Le moteur embarqué
+## 5. Le moteur embarqué
 
 L'application utilise LiteRT-LM **0.16.0** ; la version **0.19.0** est publiée. La montée de version est nécessaire pour deux raisons :
 1. Les conversions récentes (Qwen 3.5, Granite 4.2, LFM 2.5…) sont publiées pour les moteurs récents.
 2. Le **décodage contraint** (`ConstrainedDecodingConfig`, fournisseur LL_GUIDANCE) garantit un JSON conforme à un schéma : c'est ce qui rend C2.1 fiable sans analyseur fragile.
 
-## 5. Feuille de route IA (porteur : Claude ; intégration et appareil : Codex, banc D-20)
+## 6. Feuille de route IA (porteur : Claude ; intégration et appareil : Codex, banc D-20)
 
 1. **D-24** (fait) : garde-fous allégés.
 2. **Comparatif** (en cours) puis choix du modèle par défaut (D-25).
@@ -55,6 +62,6 @@ L'application utilise LiteRT-LM **0.16.0** ; la version **0.19.0** est publiée.
 5. **Mesure sur le S21+** : latence du premier mot, réponse entière, mémoire résidente, chauffe sur 10 échanges. Critère : premier mot en moins de 2 s, réponse courte en moins de 8 s.
 6. **Évaluation continue** : `tools/ai-bench/` (prompts et grille) rejouable à chaque changement de modèle ou de consignes.
 
-## 6. Résultats du comparatif
+## 7. Résultats du comparatif
 
 *(rempli à la fin du banc)*
