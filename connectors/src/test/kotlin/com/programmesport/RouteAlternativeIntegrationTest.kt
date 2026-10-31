@@ -79,6 +79,43 @@ class RouteAlternativeIntegrationTest {
         assertTrue(budget.stopped)
     }
 
+    /**
+     * A hostile answer closes the alternative search for the whole compute, but it never refuses
+     * another leg's own primary request: the partial itinerary keeps the leg it can compute, and no
+     * follow-up request is sent after the hostile answer. A refused geometry is never published,
+     * and the reason stays the refusal, not an interruption.
+     */
+    @Test fun aHostileLegClosesTheAlternativeSearchWithoutRefusingTheNextLegPrimaryRequest() = runBlocking {
+        val before = GeoPoint(50.638075, 3.050895)
+        val urls = mutableListOf<String>()
+        val service = RouteService(
+            get = { url ->
+                val decoded = java.net.URLDecoder.decode(url, "UTF-8")
+                urls += decoded
+                if ("lonlats=${before.lon},${before.lat}" in decoded)
+                    throw java.io.IOException("SYNTHETIC first leg unavailable")
+                banned
+            },
+        )
+        val itinerary = RouteRequest(
+            before, travel = TravelMode.BIKE, shape = RouteShape.ORDERED,
+            waypoints = listOf(RouteWaypoint("lille", "Lille", a), RouteWaypoint("amiens", "Amiens", b)),
+        )
+        var publishedSegments: List<RouteSegmentResult> = emptyList()
+        val failure = runCatching {
+            service.compute(itinerary, onSegments = { publishedSegments = it })
+        }.exceptionOrNull()
+        // The second leg attempted its own primary request: the first leg's unavailable answer
+        // did not refuse it.
+        assertTrue(urls.any { "lonlats=${a.lon},${a.lat}" in it })
+        // The hostile answer closed the alternative search: no follow-up request was sent.
+        assertTrue(urls.none { "alternativeidx=1" in it || "nogos=" in it })
+        assertEquals(RouteSegmentStatus.FAILED, publishedSegments[0].status)
+        // The refused geometry of the second leg is not published either.
+        assertEquals(RouteSegmentStatus.FAILED, publishedSegments[1].status)
+        assertTrue(failure?.message.orEmpty().contains("84 m"))
+    }
+
     @Test fun threeAdditionalRequestsAreSharedAcrossLegs() = runBlocking {
         var calls = 0
         val service = RouteService { calls++; banned }

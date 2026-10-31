@@ -335,6 +335,7 @@ private fun AssistantScreenWithSwitch(
         )
         // Returning to the source is navigation, not conversation content. Keep the
         // existing action available when a long answer disposes the lazy header.
+        origin?.let { AssistantOriginBanner(it) }
         if (initialContext?.healthMetric != null) TextButton(dismiss, Modifier.testTag("assistant-return-health")) {
             Text("Retour à la mesure et à sa source")
         }
@@ -361,7 +362,6 @@ private fun AssistantScreenWithSwitch(
             header = {
                 if (scrollingNavigation) navigation()
                 WeekReviewEntry()
-                origin?.let { AssistantOriginBanner(it) }
                 if (readiness.banner) ReadinessBanner(readiness, { navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = true }
                 activeResumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->
                     Text(listOfNotNull(plan.dayMarkerFr, plan.gapFr).joinToString(" · "),
