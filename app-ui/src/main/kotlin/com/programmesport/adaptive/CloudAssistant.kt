@@ -120,7 +120,7 @@ internal class MistralChatBackend(
         val started = System.currentTimeMillis()
         var first = 0L; var input: Int? = null; var output: Int? = null; var finish: String? = null
         val text = StringBuilder()
-        var sent = false; var acknowledged = false
+        var sent = false; var refused = false
         try {
             val connection = connect(URL(MistralProtocol.ENDPOINT)).apply {
                 requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
@@ -132,8 +132,9 @@ internal class MistralChatBackend(
             connection.outputStream.use { it.write(body.toByteArray()); it.flush() }
             sent = true
             val status = connection.responseCode
-            acknowledged = true
             if (status != 200) {
+                // Le fournisseur a accusé réception et rejeté la requête sans l'exécuter : aucun coût.
+                refused = true
                 val reason = if (status == 401 || status == 403) "Clé Mistral refusée." else "Mistral a répondu $status."
                 throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, reason)
             }
@@ -147,7 +148,7 @@ internal class MistralChatBackend(
                 }
             }
         } catch (e: LocalInferenceUnavailable) {
-            ledger.settle(reservation, if (acknowledged) maximum else 0); throw e
+            ledger.settle(reservation, if (!sent || refused) 0 else maximum); throw e
         } catch (e: Exception) {
             // Après l'envoi, l'issue est inconnue : on garde prudemment le maximum réservé. Avant l'envoi, aucun coût.
             ledger.settle(reservation, if (sent) maximum else 0)
@@ -181,7 +182,7 @@ internal class AnthropicChatBackend(
         }
         val started = System.currentTimeMillis()
         var first = 0L; var input = 0; var cacheRead = 0; var cacheWrite = 0; var output: Int? = null; var stop: String? = null; var searches = 0
-        val text = StringBuilder(); var sent = false; var acknowledged = false
+        val text = StringBuilder(); var sent = false; var refused = false
         try {
             val connection = connect(URL(AnthropicProtocol.ENDPOINT)).apply {
                 requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
@@ -193,9 +194,12 @@ internal class AnthropicChatBackend(
             connection.outputStream.use { it.write(body.toByteArray()); it.flush() }
             sent = true
             val status = connection.responseCode
-            acknowledged = true
-            if (status != 200) throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED,
-                if (status == 401 || status == 403) "Clé Claude refusée." else "Claude a répondu $status.")
+            if (status != 200) {
+                // Le fournisseur a accusé réception et rejeté la requête sans l'exécuter : aucun coût.
+                refused = true
+                throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED,
+                    if (status == 401 || status == 403) "Clé Claude refusée." else "Claude a répondu $status.")
+            }
             connection.inputStream.bufferedReader().useLines { lines ->
                 for (line in lines) {
                     currentCoroutineContext().ensureActive()
@@ -208,8 +212,8 @@ internal class AnthropicChatBackend(
                 }
             }
         } catch (e: LocalInferenceUnavailable) {
-            // Après l'envoi (même un usage reçu avant une erreur SSE), l'issue est inconnue : maximum retenu.
-            ledger.settle(reservation, if (sent) maximum else 0); throw e
+            // Un refus HTTP ne coûte rien ; après l'envoi (même un usage reçu avant une erreur SSE), maximum retenu.
+            ledger.settle(reservation, if (!sent || refused) 0 else maximum); throw e
         } catch (e: Exception) {
             ledger.settle(reservation, if (sent) maximum else 0)
             throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Claude injoignable.", e)
