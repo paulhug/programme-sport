@@ -99,6 +99,8 @@ class AssistantOriginReturnPinnedTest {
             inputBounds.right.value - inputBounds.left.value >= 200f)
         input.performTextInput("Pourquoi cet exercice ?")
         input.assertTextContains("Pourquoi cet exercice ?")
+        val readingPosition = compose.onNodeWithTag("assistant-thread").fetchSemanticsNode()
+            .config[SemanticsProperties.VerticalScrollAxisRange].value()
         val turnsBeforeSend = vm.assistantTurns.value
         send.assertIsEnabled().performClick()
         compose.awaitOrDump("le nouveau tour est engagé et le fil relu", 20_000) {
@@ -110,15 +112,18 @@ class AssistantOriginReturnPinnedTest {
         assertEquals(16, storedTurns.size)
         assertEquals(initialTurnIds, storedTurns.take(15).map { it.id })
         assertEquals("Pourquoi cet exercice ?", storedTurns.last().userText)
-        compose.awaitOrDump("le tour envoyé est rendu dans le fil", 20_000) {
-            compose.onAllNodesWithText("Pourquoi cet exercice ?", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
+        assertEquals("l'envoi conserve la position de lecture", readingPosition,
+            compose.onNodeWithTag("assistant-thread").fetchSemanticsNode()
+                .config[SemanticsProperties.VerticalScrollAxisRange].value(), 0f)
         for (i in 0..14) {
             compose.onNodeWithTag("assistant-thread")
                 .performScrollToNode(hasText("FIN-${i.toString().padStart(2, '0')}", substring = true))
+            chip.assertIsDisplayed()
         }
         compose.onNodeWithTag("assistant-thread")
             .performScrollToNode(hasText("Pourquoi cet exercice ?", substring = true))
+        compose.onNodeWithText("Pourquoi cet exercice ?").assertIsDisplayed()
+        chip.assertIsDisplayed()
         val chipBounds = chip.getUnclippedBoundsInRoot()
         assertTrue("cible de 48 dp", chipBounds.bottom.value - chipBounds.top.value >= 48f)
         // Et elle reste affichée quand la liste a défilé jusqu'au bout : elle est hors de la liste.
