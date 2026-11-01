@@ -107,3 +107,11 @@ Défauts relevés : Opus utilise du gras et une fois le vouvoiement ; Sonnet et 
 - le **repli local** au plafond.
 
 **Mistral Large 4** reste prêt (client déjà écrit), comme fournisseur européen de rechange au choix du propriétaire. Gemma 4 E4B reste le repli hors ligne.
+
+**D-28 (01/11, remplace la répartition de D-27)** : deux fournisseurs.
+- **Mistral Large 4** répond à la conversation courante. Il puise dans les crédits de l'abonnement Mistral du propriétaire (environ 25 € par mois) ; plafond par défaut 25 €.
+- **Claude Sonnet 5.5** répond aux tours exigeants : santé, plan, analyse des données, objectif, historique, reprise, information actuelle avec recherche web. **Claude Haiku 5.5** prend le relais au-delà de 80 % du plafond Claude (par défaut 10 €, seul budget payant hors abonnement).
+- Au plafond ou sans réseau : l'autre fournisseur, puis le modèle local (Gemma 4 E4B).
+- **Arbitre en ligne** (Mistral Small, sinon Haiku) : il lit la phrase avant l'aiguillage par mots-clés. Il ne peut que retirer un aiguillage d'action devenu faux, jamais toucher à la santé, aux écritures ni aux calculs.
+
+**État de livraison** : en cours de stabilisation sur `ccr-2063f853-zxv9rl`, avec des tests JVM et Robolectric verts contre de faux serveurs. Le banc en direct de l'arbitre et de la recherche web est en cours. **Claude annoncera explicitement le lot stabilisé avant sa réception par Codex.**
