@@ -85,9 +85,14 @@ class LifeThreadJourneyTest {
         await("timeline-lens-past")
         compose.onNodeWithTag("timeline-lens").performScrollTo(); capture("$prefix-fil-semaine-passee")
         compose.onAllNodes(hasTestTag("timeline-event-act-run-1")).fetchSemanticsNodes().isNotEmpty().let { assertTrue("la course de la semaine dernière est sur le fil", it) }
-        // La période lue garde sa date : la semaine dernière tombe dans le mois en cours.
+        // La période lue garde sa date : l'échelle des années montre le mois de la semaine dernière. C'est le mois en cours,
+        // sauf en début de mois (la semaine dernière tombe alors dans le mois précédent) : le test ne dépend pas du jour.
         scale("YEARS"); compose.waitForIdle()
-        await("timeline-lens-now")
+        val today = java.time.LocalDate.now(ZoneId.systemDefault())
+        val lastWeek = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).minusWeeks(1)
+        await(if (java.time.YearMonth.from(lastWeek) == java.time.YearMonth.from(today)) "timeline-lens-now" else "timeline-lens-past")
+        compose.onNodeWithTag("timeline-lens-title").assertTextEquals(
+            java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH).format(lastWeek).replaceFirstChar { it.uppercase() })
         compose.onNodeWithTag("timeline-river").performScrollTo(); capture("$prefix-fil-annees")
         scale("MONTHS"); compose.waitForIdle()
         river("Revenir à maintenant"); await("timeline-lens-now")
