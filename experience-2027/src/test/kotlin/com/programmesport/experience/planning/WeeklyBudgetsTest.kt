@@ -75,7 +75,7 @@ class WeeklyBudgetsTest {
         val p = PlanningFixture.run.copy(declaredDayBudgetMinutes = 45)
         val scene = PlanningAgenda.scene(input.copy(proposals = listOf(p), weeklyBudget = WeeklyBudget2027(mapOf(3 to 45))))
         val row = scene.days.flatMap { it.rows }.filterIsInstance<ProposedRow>().single()
-        assertEquals("Tient dans vos 45 min du mercredi", row.budgetFr)
+        assertEquals("Tient dans tes 45 min du mercredi", row.budgetFr)
         assertEquals(row.budgetFr, PlanningAgenda.proposalSheet(row, input).budgetFr)
         // Jour non renseigné : rien n'est dit, rien n'est supposé.
         assertNull(PlanningAgenda.scene(input).days.flatMap { it.rows }.filterIsInstance<ProposedRow>().single().budgetFr)
