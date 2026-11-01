@@ -23,3 +23,21 @@ internal object HealthReadCache {
     }
     override fun toString() = "HealthReadCache(REDACTED)"
 }
+
+/** Bounded memory of whole-window refusals, keyed by the same exact receipt as successful reads.
+ * A remembered refusal only replays while the archive state is bit-for-bit the one that produced
+ * it: import, deletion, correction, link or producer change alters the receipt, and a different
+ * window is a different key — both force a real re-attempt. Only window keys are stored, never a
+ * health value; the cache dies with its store and stays bounded however dense the archive is. */
+internal object HealthReadRefusals {
+    private var owner = WeakReference<HealthDataStore>(null)
+    private val keys = LinkedHashMap<String, Unit>(8, .75f, true)
+    @Synchronized fun known(data: HealthDataStore, key: String): Boolean =
+        owner.get() === data && keys.containsKey(key)
+    @Synchronized fun remember(data: HealthDataStore, key: String) {
+        if (owner.get() !== data) { keys.clear(); owner = WeakReference(data) }
+        keys[key] = Unit
+        while (keys.size > 8) keys.remove(keys.keys.first())
+    }
+    override fun toString() = "HealthReadRefusals(REDACTED)"
+}
