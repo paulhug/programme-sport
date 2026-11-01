@@ -1,0 +1,59 @@
+[
+ {
+  "text": "Pour courir 10 km en 50 minutes, il te faut une allure de 5:00 min/km. C'est une allure régulière et confortable, bravo si tu y arrives !",
+  "calls": [
+   "calculer_allure"
+  ],
+  "model": "mistral-large-4",
+  "question": "Quelle allure pour 10 km en 50 minutes ?",
+  "s": 2.4
+ },
+ {
+  "text": "Pour faire 10 km en 50 minutes, tu dois courir à 5:00 par km. Cela correspond à une vitesse de 12 km/h.",
+  "calls": [
+   "calculer_allure"
+  ],
+  "thinking_resent": false,
+  "model": "claude-sonnet-5-5",
+  "question": "Quelle allure pour 10 km en 50 minutes ?",
+  "s": 2.1
+ },
+ {
+  "text": "Ton objectif principal, c'est de courir un semi-marathon en 1 h 50. Il est actif et son échéance est fixée au 12 avril 2027.",
+  "calls": [
+   "lire_objectifs"
+  ],
+  "model": "mistral-large-4",
+  "question": "Où en est mon objectif principal et quelle est son échéance ?",
+  "s": 2.3
+ },
+ {
+  "text": "Ton objectif principal est de courir un semi-marathon en 1 h 50. Il est actif, et son échéance est le 12 avril 2027.\n\nJe n'ai pas de données sur ta progression. L'outil me donne seulement l'objectif, son statut et sa date limite. Pour tenir 1 h 50 sur 21,1 km, il faut courir à environ 5 min 13 s par kilomètre. Si tu me donnes une sortie récente, je peux la comparer à cette allure.",
+  "calls": [
+   "lire_objectifs"
+  ],
+  "thinking_resent": false,
+  "model": "claude-sonnet-5-5",
+  "question": "Où en est mon objectif principal et quelle est son échéance ?",
+  "s": 2.9
+ },
+ {
+  "text": "Bonne nouvelle, demain matin à Chamonix il fera beau ! Ciel clair, pas de pluie, avec des températures entre -5 et 2 °C. Par contre, ça caille bien, surtout en début de matinée, donc prévois des gants et une bonne couche chaude. Bonne course !",
+  "calls": [
+   "meteo"
+  ],
+  "model": "mistral-large-4",
+  "question": "Je peux aller courir à Chamonix demain matin, il fera quel temps ?",
+  "s": 7.5
+ },
+ {
+  "text": "Demain à Chamonix, le ciel sera clair et il n'y aura pas de pluie. Les températures iront de -5 à 2 °C. Le matin sera donc très froid, surtout au lever du jour.\n\nPour courir, je te conseille :\n- plusieurs couches, avec des gants et un bonnet ou un bandeau\n- un échauffement un peu plus long que d'habitude\n- de la prudence sur les sentiers ombragés, car il peut y avoir du verglas ou du gel\n\nSi tu veux, je peux aussi calculer l'allure pour ta sortie.",
+  "calls": [
+   "meteo"
+  ],
+  "thinking_resent": false,
+  "model": "claude-sonnet-5-5",
+  "question": "Je peux aller courir à Chamonix demain matin, il fera quel temps ?",
+  "s": 3.6
+ }
+]
