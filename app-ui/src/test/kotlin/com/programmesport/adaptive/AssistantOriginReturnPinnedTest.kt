@@ -46,10 +46,14 @@ class AssistantOriginReturnPinnedTest {
             vm.repo.reset()
             repeat(15) { i ->
                 val turn = AssistantTurn("SYNTHETIC-sport-loop-$i", thread, 1000L + i, "Question $i",
-                    "Réponse synthétique conservée. ".repeat(120) + " FIN-$i", "fixture")
+                    "Réponse synthétique conservée. ".repeat(120) + " FIN-${i.toString().padStart(2, '0')}", "fixture")
                 vm.repo.put("assistant_turn", turn.id, Codec.json.encodeToString(turn), turn.at)
             }
         }
+        val initialTurnIds = compose.repositoryFixture {
+            vm.repo.conversation(thread, limit = 100).map { it.id }
+        }
+        assertEquals(15, initialTurnIds.size)
         compose.runOnIdle { vm.openAssistantConversation(thread) }
         val exercise = vm.pack.exercises.first { it.id == "bench" }
         var returned: String? = null
@@ -95,11 +99,26 @@ class AssistantOriginReturnPinnedTest {
             inputBounds.right.value - inputBounds.left.value >= 200f)
         input.performTextInput("Pourquoi cet exercice ?")
         input.assertTextContains("Pourquoi cet exercice ?")
+        val turnsBeforeSend = vm.assistantTurns.value
         send.assertIsEnabled().performClick()
-        compose.awaitOrDump("le brouillon a été envoyé") {
-            compose.onNodeWithTag("assistant-input").fetchSemanticsNode()
-                .config[SemanticsProperties.EditableText].text.isEmpty()
+        compose.awaitOrDump("le nouveau tour est engagé et le fil relu", 20_000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            vm.assistantPending.value == null && vm.assistantTurns.value > turnsBeforeSend
         }
+        assertEquals("", input.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        val storedTurns = compose.repositoryFixture { vm.repo.conversation(thread, limit = 100) }
+        assertEquals(16, storedTurns.size)
+        assertEquals(initialTurnIds, storedTurns.take(15).map { it.id })
+        assertEquals("Pourquoi cet exercice ?", storedTurns.last().userText)
+        compose.awaitOrDump("le tour envoyé est rendu dans le fil", 20_000) {
+            compose.onAllNodesWithText("Pourquoi cet exercice ?", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        for (i in 0..14) {
+            compose.onNodeWithTag("assistant-thread")
+                .performScrollToNode(hasText("FIN-${i.toString().padStart(2, '0')}", substring = true))
+        }
+        compose.onNodeWithTag("assistant-thread")
+            .performScrollToNode(hasText("Pourquoi cet exercice ?", substring = true))
         val chipBounds = chip.getUnclippedBoundsInRoot()
         assertTrue("cible de 48 dp", chipBounds.bottom.value - chipBounds.top.value >= 48f)
         // Et elle reste affichée quand la liste a défilé jusqu'au bout : elle est hors de la liste.

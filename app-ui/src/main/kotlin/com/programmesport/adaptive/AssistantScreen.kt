@@ -706,10 +706,15 @@ internal fun ChatThread(
         onDispose { checkpoint(); owner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(listState) {
-        var userScroll = false; var lastCheckpoint = 0L
+        var observedScroll = false; var lastCheckpoint = 0L
         snapshotFlow { Triple(listState.layoutInfo, listState.isScrollInProgress, currentDragged) }.collect { (info, scrolling, dragging) ->
-            if (dragging) { followLatest = false; userScroll = true }
-            if (userScroll && !scrolling && !dragging) { followLatest = !listState.canScrollForward; userScroll = false }
+            val moving = scrolling || dragging
+            if (dragging) followLatest = false
+            if (moving) observedScroll = true
+            if (observedScroll && !moving) {
+                followLatest = !listState.canScrollForward
+                observedScroll = false
+            }
             if (info.visibleItemsInfo.isNotEmpty()) {
                 reportVisible(info.visibleItemsInfo.mapNotNull { item -> (item.key as? String)?.takeIf { id -> currentHistory.any { it.id == id } } }.toSet())
                 val at = clock()
