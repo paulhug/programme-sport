@@ -1,0 +1,140 @@
+{
+  "distinctTests": 22,
+  "passed": 22,
+  "nativeExecuted": false,
+  "methods": [
+    {
+      "className": "com.programmesport.adaptive.PlanningLiveContinuityJourneyTest",
+      "method": "aRecurringCourseIsAddedMovedAndConfirmedOnlyWhereItHappened",
+      "passed": true,
+      "report": "xml/first-app/TEST-com.programmesport.adaptive.PlanningLiveContinuityJourneyTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.PlanningLiveContinuityJourneyTest",
+      "method": "anActivityOfAnotherDisciplineDoesNotConfirmTheCourse",
+      "passed": true,
+      "report": "xml/first-app/TEST-com.programmesport.adaptive.PlanningLiveContinuityJourneyTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.PlanningJournalCourseJourneyTest",
+      "method": "explicitCourseChoicePersistsThenCorrectionAndDeletionRestoreBothCourses",
+      "passed": true,
+      "report": "xml/final-journey/TEST-com.programmesport.adaptive.PlanningJournalCourseJourneyTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityFormIntegrityJourneyTest",
+      "method": "noteOnlyEditKeepsSourcePrecisionActiveDurationContinuityAndProvenance",
+      "passed": true,
+      "report": "xml/first-app/TEST-com.programmesport.adaptive.ActivityFormIntegrityJourneyTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityFormIntegrityJourneyTest",
+      "method": "unchangedOutdoorFormDisablesSaveAndDoesNotCallTheWriter",
+      "passed": true,
+      "report": "xml/first-app/TEST-com.programmesport.adaptive.ActivityFormIntegrityJourneyTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "method": "twoSimultaneousCoursesRemainUnconfirmedWithoutAVoluntaryAssociation",
+      "passed": true,
+      "report": "xml/data-and-journal/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "method": "aDuplicateRealizationOrAStaleCourseIsRefusedAtomically",
+      "passed": true,
+      "report": "xml/data-and-journal/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "method": "explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion",
+      "passed": true,
+      "report": "xml/final-journey/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "method": "historicalActivityWithoutTheFieldStaysReadableAndUnconfirmed",
+      "passed": true,
+      "report": "xml/data-and-journal/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml"
+    },
+    {
+      "className": "com.programmesport.experience.planning.PlanningAgendaTest",
+      "method": "aCourseMovedAwayIsNotAnnouncedForToday",
+      "passed": true,
+      "report": "xml/experience/TEST-com.programmesport.experience.planning.PlanningAgendaTest.xml"
+    },
+    {
+      "className": "com.programmesport.experience.planning.PlanningAgendaTest",
+      "method": "thePlanningShowsAnHonestEmptyStateWhenTheHorizonIsEmpty",
+      "passed": true,
+      "report": "xml/experience/TEST-com.programmesport.experience.planning.PlanningAgendaTest.xml"
+    },
+    {
+      "className": "com.programmesport.experience.planning.PlanningAgendaTest",
+      "method": "aCourseHappeningTodayIsAnnounced",
+      "passed": true,
+      "report": "xml/experience/TEST-com.programmesport.experience.planning.PlanningAgendaTest.xml"
+    },
+    {
+      "className": "com.programmesport.experience.planning.PlanningAgendaTest",
+      "method": "aRecurringCourseIsConfirmedOnlyByItsOwnOccurrence",
+      "passed": true,
+      "report": "xml/experience/TEST-com.programmesport.experience.planning.PlanningAgendaTest.xml"
+    },
+    {
+      "className": "com.programmesport.experience.planning.PlanningAgendaTest",
+      "method": "anActivityOfAnotherDisciplineDoesNotConfirmTheCourse",
+      "passed": true,
+      "report": "xml/experience/TEST-com.programmesport.experience.planning.PlanningAgendaTest.xml"
+    },
+    {
+      "className": "com.programmesport.experience.planning.PlanningAgendaTest",
+      "method": "anUnlinkedHistoricalActivityNeverConfirmsTheCourseOfItsDay",
+      "passed": true,
+      "report": "xml/experience/TEST-com.programmesport.experience.planning.PlanningAgendaTest.xml"
+    },
+    {
+      "className": "com.programmesport.ActivityCourseCorrectionTest",
+      "method": "aManualAssociationAndItsRemovalPreserveSourceFactsAndSurviveReimport",
+      "passed": true,
+      "report": "xml/core/TEST-com.programmesport.ActivityCourseCorrectionTest.xml"
+    },
+    {
+      "className": "com.programmesport.ActivityCourseCorrectionTest",
+      "method": "rawImportedReferencesNeverBecomeAVoluntaryAssociation",
+      "passed": true,
+      "report": "xml/core/TEST-com.programmesport.ActivityCourseCorrectionTest.xml"
+    },
+    {
+      "className": "com.programmesport.ActivityCourseCorrectionTest",
+      "method": "theCurrentCanonicalRemovalWinsOverAnOlderObservationEvenAfterClockRollback",
+      "passed": true,
+      "report": "xml/core/TEST-com.programmesport.ActivityCourseCorrectionTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.PlanningJournalCourseJourneyTest",
+      "method": "journalDetailsReadTheCanonicalCourseName",
+      "passed": true,
+      "report": "xml/data-and-journal/TEST-com.programmesport.adaptive.PlanningJournalCourseJourneyTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "method": "recordingAnImportedActivityAsACourseKeepsOneCanonicalIdentity",
+      "passed": true,
+      "report": "xml/data-and-journal/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityFormIntegrityJourneyTest",
+      "method": "editingFromAContextWithoutACalendarPreservesTheExistingAssociation",
+      "passed": true,
+      "report": "xml/form-context/TEST-com.programmesport.adaptive.ActivityFormIntegrityJourneyTest.xml"
+    },
+    {
+      "className": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "method": "aMovedCourseKeepsItsOriginalOccurrenceIdentity",
+      "passed": true,
+      "report": "xml/moved/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml"
+    }
+  ],
+  "rule": "Last completed result per class/method; unchanged scopes reused, reruns not added."
+}

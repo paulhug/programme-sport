@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActivityFormIntegrityJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-01T17:42:24.873Z" hostname="307fb7d058d1" time="4.919">
+  <properties/>
+  <testcase name="editingFromAContextWithoutACalendarPreservesTheExistingAssociation" classname="com.programmesport.adaptive.ActivityFormIntegrityJourneyTest" time="4.546"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

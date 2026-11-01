@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActivityCourseBindingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T17:29:08.837Z" hostname="307fb7d058d1" time="3.555">
+  <properties/>
+  <testcase name="twoSimultaneousCoursesRemainUnconfirmedWithoutAVoluntaryAssociation" classname="com.programmesport.adaptive.ActivityCourseBindingTest" time="2.25"/>
+  <testcase name="aDuplicateRealizationOrAStaleCourseIsRefusedAtomically" classname="com.programmesport.adaptive.ActivityCourseBindingTest" time="0.088"/>
+  <testcase name="explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion" classname="com.programmesport.adaptive.ActivityCourseBindingTest" time="0.709"/>
+  <testcase name="historicalActivityWithoutTheFieldStaysReadableAndUnconfirmed" classname="com.programmesport.adaptive.ActivityCourseBindingTest" time="0.034"/>
+  <testcase name="recordingAnImportedActivityAsACourseKeepsOneCanonicalIdentity" classname="com.programmesport.adaptive.ActivityCourseBindingTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

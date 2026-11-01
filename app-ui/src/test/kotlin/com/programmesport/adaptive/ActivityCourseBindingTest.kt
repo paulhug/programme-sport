@@ -139,4 +139,24 @@ class ActivityCourseBindingTest {
             assertEquals(before, repo.backup().entries)
         } finally { db.close() }
     }
+
+    @Test fun aMovedCourseKeepsItsOriginalOccurrenceIdentity() = runBlocking {
+        val movedDate = day.plusDays(8)
+        val movedDay = movedDate.atStartOfDay(zone).toInstant().toEpochMilli()
+        val at = movedDate.atTime(20, 5).atZone(zone).toInstant().toEpochMilli()
+        val declared = course("moved").copy(exceptions = listOf(EngagementException("move", now,
+            EngagementException.Kind.MOVED, movedStartMinute = 1200, movedDay = movedDay)))
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db); repo.saveSportEngagement(declared)
+            val snapshot = repo.sportSnapshot(pack)
+            val option = ActivityCourses.choices(pack, snapshot.input, snapshot.engagements, "swim", at).single()
+            assertEquals(ActivityCourseRef(declared.id, now), option.ref)
+            repo.saveActivity(activity("moved-realization", option.ref).copy(at = at), pack)
+            val scene = PlanningAgenda.scene(SportPlanningBinding.input(pack, repo.sportSnapshot(pack),
+                day.plusDays(5).atStartOfDay(zone).toInstant().toEpochMilli(), zone.id).first)
+            assertEquals(declared.id, scene.days.single { it.date == movedDate }.rows.filterIsInstance<DoneRow>().single().engagementId)
+            assertTrue(scene.days.single { it.date == day.plusWeeks(1) }.rows.filterIsInstance<PlannedRow>().any { it.engagementId == declared.id })
+        } finally { db.close() }
+    }
 }
