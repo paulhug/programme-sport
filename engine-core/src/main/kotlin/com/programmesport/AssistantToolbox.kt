@@ -93,6 +93,12 @@ class AssistantToolbox(
             "comprendre_ambition" -> ToolOutput(ambition(str(a, "phrase") ?: return ToolOutput("Donne la phrase de l'ambition."),
                 (a["archetypes"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
                 str(a, "issue")?.let { runCatching { com.programmesport.chemin.AmbitionOutcome.valueOf(it.uppercase()) }.getOrNull() }))
+            "lire_fiche_terrain" -> {
+                val subject = str(a, "sujet") ?: return ToolOutput("Donne le sujet (eau, feu, orientation, orage, froid, chaleur, bivouac, tiques, ampoules, urgence).")
+                val found = FieldGuides.search(subject)
+                if (found.isEmpty()) ToolOutput("Aucune fiche terrain sur « ${subject.take(60)} ». Fiches disponibles : " + FieldGuides.all.joinToString(", ") { it.titleFr } + ".")
+                else ToolOutput(FieldGuides.textFr(found.first()) + if (found.size > 1) "\nAutres fiches proches : " + found.drop(1).joinToString(", ") { it.titleFr } + "." else "")
+            }
             else -> external.firstOrNull { it.spec.name == name }?.run(a) ?: ToolOutput("Outil inconnu : $name.")
         }
     }
@@ -165,6 +171,9 @@ class AssistantToolbox(
             ToolSpec("preparer_annulation_activite", "Prépare l'annulation d'une activité prévue, à valider. Seulement si elle le demande.",
                 obj("id" to string("Identifiant de l'activité prévue."), required = listOf("id"))),
             ToolSpec("preparer_semaine", "Prépare la semaine proposée par le moteur, à valider. Seulement si elle le demande explicitement.", obj()),
+            ToolSpec("lire_fiche_terrain", "Fiches terrain vérifiées de l'application (eau buvable, feu, orientation, orage, froid, chaleur, bivouac, tiques, ampoules, alerter les secours). " +
+                "Sur ces sujets de sécurité, lis la fiche et appuie-toi dessus plutôt que sur ta mémoire ; dis que la fiche est dans Fiches terrain, consultable hors ligne.",
+                obj("sujet" to string("Le sujet ou la question, en français."), required = listOf("sujet"))),
             ToolSpec("comprendre_ambition", "Le Chemin : comprend une ambition libre (issue, archétype, capacités à développer, garde de sécurité). " +
                 "Donne aussi ta propre lecture (archetypes, issue) : l'application ne s'en sert que si sa table ne reconnaît pas la pratique ; la sécurité et les chiffres restent les siens.",
                 obj("phrase" to string("L'ambition telle que dite."),

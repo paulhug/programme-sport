@@ -260,3 +260,14 @@ Une zone de code qui touche deux leads se traite ainsi : le lead du contenu déc
 **Tests de cette section :**
 - `AssistantRoutingTest` : la matrice « qui répond » ;
 - `CloudAssistantTest` : repli avec ses propres consignes, pas de seconde réponse par-dessus une réponse commencée, ordre Mistral → Claude → téléphone.
+
+## 11. D-30 — Hors ligne : le moteur, les fiches terrain, puis Gemini Nano (01/11)
+
+| Situation | Qui répond |
+| --- | --- |
+| En ligne | Mistral, puis Claude (§10) |
+| Sans réseau, par défaut | Le moteur de l'application, sans modèle, et les **Fiches terrain** (`FieldGuides`) : 10 fiches sourcées, recherche sans modèle, favoris |
+| Sans réseau, modèle disponible | Gemini Nano (AICore), visé : intégré au S25+, aucun téléchargement. À défaut, Gemma 4 E4B en « pack voyage » facultatif |
+
+En ligne, l'outil `lire_fiche_terrain` donne la fiche à l'Assistant, qui s'appuie dessus pour les sujets de sécurité au lieu de sa mémoire.
+

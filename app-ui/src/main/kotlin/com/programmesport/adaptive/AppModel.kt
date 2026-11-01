@@ -319,6 +319,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             dayWeatherState.value = readDayWeather()
         }
     }
+    private val fieldGuidePrefs = app.getSharedPreferences("field-guides", 0)
+    /** D-30 : les fiches terrain mises en favori, sur l'appareil seulement. */
+    internal val fieldGuideFavorites = MutableStateFlow(fieldGuidePrefs.getStringSet("favorites", emptySet())!!.toSet())
+    internal fun toggleFieldGuideFavorite(id: String) {
+        val next = fieldGuideFavorites.value.let { if (id in it) it - id else it + id }
+        fieldGuidePrefs.edit().putStringSet("favorites", next).apply()
+        fieldGuideFavorites.value = next
+    }
     private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0)
     private val narrationLock = kotlinx.coroutines.sync.Mutex()
     /**

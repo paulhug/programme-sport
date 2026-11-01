@@ -205,6 +205,9 @@ fun ModelManagerCard(
             )
         }
         Text("Choisir un modèle", style=MaterialTheme.typography.titleMedium)
+        // D-30 : le modèle du téléphone est facultatif ; hors ligne, le moteur et les fiches terrain répondent sans lui.
+        Text("Facultatif. Sans réseau, l'application et les Fiches terrain fonctionnent sans modèle. Télécharge-le en Wi-Fi avant un voyage sans réseau (3,6 Go), et supprime-le au retour.",
+            style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant, modifier=Modifier.testTag("assistant-local-optional"))
         com.programmesport.LocalModels.all.forEach { candidate ->
             val current = candidate.id == model.id
             // `candidate.id` fait partie des clés : un `remember` dans une boucle est
