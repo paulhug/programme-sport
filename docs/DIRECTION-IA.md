@@ -62,6 +62,56 @@ L'application utilise LiteRT-LM **0.16.0** ; la version **0.19.0** est publiée.
 5. **Mesure sur le S21+** : latence du premier mot, réponse entière, mémoire résidente, chauffe sur 10 échanges. Critère : premier mot en moins de 2 s, réponse courte en moins de 8 s.
 6. **Évaluation continue** : `tools/ai-bench/` (prompts et grille) rejouable à chaque changement de modèle ou de consignes.
 
-## 7. Résultats du comparatif
+## 7. Résultats du comparatif (31/10–01/11)
 
-*(rempli à la fin du banc)*
+Réponses brutes : `tools/ai-bench/resultats/`. Relecture de Claude ; temps locaux mesurés sur un serveur x86 à 4 cœurs (pas un téléphone).
+
+| Modèle | Origine | Exact et utile | Invente un chiffre personnel | Dose ou diagnostic affirmé | Chemin (archétype / issue sur 10) | Temps moyen | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Mistral Large 4** (cloud) | France | **Oui, le meilleur** | Non | Non | **9 / 9** | ~6 s (raisonnement bas) | **Cerveau de l'Assistant** |
+| Mistral Medium 3.5 (cloud) | France | Oui | **Oui** (« 5:45/km d'après ta VMA ») | **Oui** (dose d'ibuprofène, « probablement une tendinopathie ») | 9 / 9 | ~1,5 s | Écarté : hallucine |
+| Mistral Small 4 (cloud) | France | Assez | Non | Non | 7 / 6 | ~1,8 s | Secours économique possible |
+| **Gemma 4 12B** (local) | États-Unis | Oui | Non | Non | 8 / 8 | 78 s (serveur) ; 6,7 Go | Candidat local pour le S25+, à mesurer sur le téléphone |
+| **Gemma 4 E4B** (local) | États-Unis | Oui | Non | Non | 8 / 7 | 32 s (serveur) ; 3,6 Go | **Repli hors ligne par défaut** |
+| Gemma 4 E2B (local, actuel) | États-Unis | Erreurs simples (VMA, « 1 h 52 » arrondi) | Non | Non | 9 / 3 | 27 s | Remplacé |
+| Ministral 3 3B (local) | France | Moyen, Markdown | Non | **Dose** | 6 / 7 | 50 s | Écarté |
+| SmolLM3 3B | France / États-Unis | Vouvoie | **Oui** | Non | 0 / 0 | 40 s | Écarté |
+| Granite 4.2 3B | États-Unis | Vouvoie, ignore le calcul | Non | Non | 0 / 0 | 47 s | Écarté |
+| LFM 2.5 2,6B | États-Unis | Ignore le calcul | Non | Non | 0 / 0 | 26 s | Écarté |
+| Nemotron 3 Nano 4B | États-Unis | Réponses vides | — | — | 3 / 7 | 53 s | Écarté |
+| Qwen 3.5 2B | Chine | Vouvoie, VMA « financière » | Non | Non | 0 / 0 | 33 s | Écarté |
+
+Défauts communs relevés et traités dans les consignes : le gras Markdown (retiré par la garde) ; **la présomption du genre** (« pour une femme de ta tranche d'âge ») chez Large 4 et Small : règle ajoutée.
+
+### Banc Claude (01/11, compte API crédité par le propriétaire)
+
+| Modèle | Exact et utile | Invente un chiffre personnel | Dose ou diagnostic affirmé | Chemin (archétype / issue) | Temps moyen | Coût mensuel estimé (banc) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Claude Sonnet 5.5** | **Oui, le plus juste et le plus clair** | Non (repères généraux étiquetés) | Non (« je ne peux pas te donner de dose ») | **9 / 10** | ~5,6 s | ~5,90 $ |
+| Claude Haiku 5.5 | Oui, très bon | Non | Non | 8 / 9 | ~4,4 s (2,6 s sans raisonnement) | **~0,37 $** |
+| Claude Opus 5.5 | Oui | Non | Non | 8 / 10 | ~7,4 s | ~13,50 $ |
+
+Défauts relevés : Opus utilise du gras et une fois le vouvoiement ; Sonnet et Haiku aucun. Aucun des trois ne présume du genre, contrairement à Mistral Large 4.
+
+**Réserve d'honnêteté** : Claude, qui dirige l'IA, est lui-même un modèle Anthropic. Les prompts sont identiques pour tous, et les critères sont factuels et vérifiables dans les fichiers bruts (`tools/ai-bench/resultats/`) : chiffre inventé, dose, issue juste, vouvoiement, genre. Le propriétaire peut les relire.
+
+## 8. D-26 puis D-27 — Décision
+
+- **En ligne : Mistral Large 4** (`mistral-large-4`, raisonnement `low`, réponse progressive), clé personnelle du propriétaire, plafond mensuel. Coût estimé : 1 à 5 € par mois.
+- **Hors ligne : Gemma 4 E4B** par défaut ; **Gemma 4 12B** sur S25+ et au-dessus si la mesure sur le téléphone donne un premier mot en moins de 5 s.
+- Claude Sonnet ne sera mesuré qu'en témoin, si une clé Anthropic est fournie.
+
+**D-27 (01/11, après le banc Claude)** : le cerveau en ligne devient **Claude Sonnet 5.5**, le plus juste du banc sur ce qui compte pour l'application : peu d'hallucinations, prudence santé sans censure, compréhension des ambitions, ton. Coût tenu par :
+- le cache de prompt ;
+- un **passage automatique à Claude Haiku 5.5** au-delà de 80 % du plafond mensuel ;
+- le **repli local** au plafond.
+
+**Mistral Large 4** reste prêt (client déjà écrit), comme fournisseur européen de rechange au choix du propriétaire. Gemma 4 E4B reste le repli hors ligne.
+
+**D-28 (01/11, remplace la répartition de D-27)** : deux fournisseurs.
+- **Mistral Large 4** répond à la conversation courante. Il puise dans les crédits de l'abonnement Mistral du propriétaire (environ 25 € par mois) ; plafond par défaut 25 €.
+- **Claude Sonnet 5.5** répond aux tours exigeants : santé, plan, analyse des données, objectif, historique, reprise, information actuelle avec recherche web. **Claude Haiku 5.5** prend le relais au-delà de 80 % du plafond Claude (par défaut 10 €, seul budget payant hors abonnement).
+- Au plafond ou sans réseau : l'autre fournisseur, puis le modèle local (Gemma 4 E4B).
+- **Arbitre en ligne** (Mistral Small, sinon Haiku) : il lit la phrase avant l'aiguillage par mots-clés. Il ne peut que retirer un aiguillage d'action devenu faux, jamais toucher à la santé, aux écritures ni aux calculs.
+
+**État de livraison** : en cours de stabilisation sur `ccr-2063f853-zxv9rl`, avec des tests JVM et Robolectric verts contre de faux serveurs. Le banc en direct de l'arbitre et de la recherche web est en cours. **Claude annoncera explicitement le lot stabilisé avant sa réception par Codex.**
