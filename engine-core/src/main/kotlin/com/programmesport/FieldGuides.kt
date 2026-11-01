@@ -172,18 +172,42 @@ object FieldGuides {
 
     private fun fold(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
 
+    /** Mots trop courants pour désigner un sujet (« Quelle est la capitale… » ne doit appeler aucune fiche). */
+    private val COMMON = setOf("est", "une", "des", "les", "pour", "avec", "dans", "sur", "par", "que", "qui", "quoi", "quel", "quelle",
+        "quels", "quelles", "comment", "pourquoi", "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses", "elle", "il", "nous", "vous",
+        "faire", "fait", "peux", "peut", "dois", "doit", "veux", "suis", "sont", "ete", "etre", "avoir", "plus", "moins", "tres", "bien")
+
+    private fun words(query: String) = fold(query).split(Regex("[^a-z0-9]+")).filter { it.length >= 3 && it !in COMMON }
+    private fun keywordHit(g: Guide, w: String) = g.keywords.map(::fold).any { k -> k == w || k.startsWith(w) && w.length >= 4 || w.startsWith(k) && k.length >= 4 }
+
     /** Les fiches les plus proches d'une question ou d'un mot, sans modèle. */
     fun search(query: String, limit: Int = 3): List<Guide> {
-        val words = fold(query).split(Regex("[^a-z0-9]+")).filter { it.length >= 3 }
-        if (words.isEmpty()) return emptyList()
+        val ws = words(query)
+        if (ws.isEmpty()) return emptyList()
         return all.map { g ->
-            val keys = g.keywords.map(::fold)
             val text = fold(g.titleFr + " " + g.summaryFr)
-            g to words.sumOf { w -> (if (keys.any { k -> k == w || k.startsWith(w) || w.startsWith(k) && k.length >= 4 }) 3 else 0) + (if (text.contains(w)) 1 else 0) }
+            g to ws.sumOf { w -> (if (keywordHit(g, w)) 3 else 0) + (if (text.contains(w)) 1 else 0) }
         }.filter { it.second > 0 }.sortedByDescending { it.second }.take(limit).map { it.first }
     }
 
     fun byId(id: String): Guide? = all.firstOrNull { it.id == id }
+
+    /**
+     * D-30 — la fiche donnée au modèle du téléphone (Gemini Nano, Gemma), sans outils : bornée pour tenir dans un petit
+     * contexte (Gemini Nano : moins de 4 000 jetons d'entrée), sections entières tant qu'elles tiennent.
+     */
+    fun excerptFr(g: Guide, maxChars: Int = 1400): String {
+        val out = StringBuilder("Fiche terrain vérifiée « ${g.titleFr} » : ${g.summaryFr}\n")
+        for (s in g.sections) {
+            val block = "${s.titleFr} : " + s.points.joinToString(" ") + "\n"
+            if (out.length + block.length > maxChars - 60) break
+            out.append(block)
+        }
+        return out.append("En cas d'urgence : 112.").toString()
+    }
+
+    /** La fiche à donner hors ligne pour une phrase, seulement si elle est clairement pertinente (mot-clé de la fiche). */
+    fun forOfflineQuestion(text: String): Guide? = search(text, limit = 1).firstOrNull()?.takeIf { g -> words(text).any { keywordHit(g, it) } }
 
     /** Le texte complet, tel que l'Assistant le reçoit et le cite. */
     fun textFr(g: Guide): String = buildString {

@@ -63,3 +63,37 @@ Auteur : Claude (porteur de l'IA, D-24). Branche `ccr-2063f853-zxv9rl`. Ce docum
 
 1. **Codex** : recevoir ce lot (fichiers IA). Brancher Gemini Nano (AICore) selon ses règles de dépendances. Faire la campagne S25+.
 2. **Claude** : corriger à partir du tableau de campagne.
+
+## 6. Revue du raccord Gemini Nano écrit par Codex (`764de863`, branche `codex/ia-d30-nano-20261101`)
+
+**Ce qui est juste et reste tel quel :**
+- statut AICore réel (`checkStatus`), jamais déduit du nom de l'appareil ;
+- aucun téléchargement ni préchauffage à l'insu de la personne ;
+- arrêt volontaire distinct de l'annulation, fragments tardifs écartés ;
+- historique reconstruit à chaque tour ;
+- priorité cloud, puis Nano, puis le pack Gemma ;
+- Gemma libéré quand Nano ou le cloud répond ;
+- gardes de réponse inchangées.
+
+**À corriger avant l'essai sur téléphone (demandes à Codex, relais CW-UX27-028) :**
+
+1. **Taille d'entrée.** Gemini Nano accepte moins de 4 000 jetons d'entrée (documentation ML Kit Prompt API). Le raccord envoie le préambule et **tout** l'historique visible, sans limite. Un fil un peu long échouera, et l'Assistant retombera sur le moteur seul. Il faut borner :
+   - mesurer avec `countTokens` si l'API l'offre, sinon compter 3 caractères par jeton ;
+   - garder le préambule et la question ;
+   - retirer d'abord les échanges les plus anciens ;
+   - viser 3 000 jetons au plus, pour laisser la place à la réponse.
+2. **Taille de sortie.** `maxOutputTokens` va jusqu'à 512. La documentation ne donne pas de plafond clair, et une version ancienne évoque 256. Il faut mesurer sur le S25+ et, à défaut, plafonner à 256.
+3. **Statut « à télécharger ».** Le raccord n'en sort jamais, par principe. Nano peut donc rester indisponible indéfiniment. Il faut un geste explicite dans Paramètres → Assistant : « Préparer Gemini Nano » (`download()`), en Wi-Fi, avec la progression, jamais automatique.
+4. **Fiches terrain.** Rien à faire côté Codex. Depuis ce lot, le moteur de conversation donne la fiche vérifiée au modèle du téléphone, sur un sujet de terrain (voir §7).
+
+## 7. Fiches terrain dans les réponses hors ligne (01/11)
+
+Sans outils, Gemini Nano et Gemma reçoivent la fiche pertinente :
+- un extrait de 1 400 caractères au plus ;
+- avec la consigne de s'appuyer dessus ;
+- ses chiffres sont permis à la garde de réponse.
+
+En ligne, le modèle a l'outil `lire_fiche_terrain`. Son repli local transporte la même fiche. La recherche ignore désormais les mots courants : « Quelle est la capitale… » n'appelle plus aucune fiche.
+
+Tests : `OfflineFieldGuideTest` (3), `FieldGuidesTest` (4). Lot Assistant et Chemin du moteur : 290 tests, 0 échec.
+
