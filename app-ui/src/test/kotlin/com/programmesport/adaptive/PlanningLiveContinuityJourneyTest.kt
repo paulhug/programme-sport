@@ -43,15 +43,9 @@ import java.time.ZoneId
  *
  * ## Frontière transmise à Codex (raccord Android restant)
  *
- * Le lien « cette activité a réalisé ce cours » n'existe **pas encore dans les données canoniques** :
- * `Activity` (domain-model) n'a aucun champ d'engagement, et `SportPlanningBinding` construit
- * `DoneActivity2027` sans `engagementId`. La correspondance se fait donc aujourd'hui par discipline, jour
- * et fenêtre horaire — la seule chose que le moteur peut déduire de faits.
- *
- * Ce test n'invente aucun identifiant : il n'écrit que des `Activity` canoniques et lit ce que l'écran
- * montre. Pour que le lien **explicite** existe, il faudra un champ d'engagement canonique sur
- * `Activity` (avec migration et compatibilité) puis son passage dans `SportPlanningBinding` — c'est le
- * raccord qui reste à faire côté Android, pas ici.
+ * Les cas positifs ci-dessous portent maintenant le lien canonique explicite ActivityCourseRef.
+ * Les activités sans lien restent indépendantes ; le choix humain dans le formulaire est exercé par
+ * PlanningJournalCourseJourneyTest. Aucun rapprochement temporel ne vaut confirmation.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
@@ -153,7 +147,7 @@ class PlanningLiveContinuityJourneyTest {
         assertEquals("le premier mercredi est prévu", "Prévu", natureOf(first))
 
         // 3. Une activité réellement faite le premier mercredi : seule cette occurrence est réalisée.
-        val activity = syntheticActivity("act-synth-1", "swim", wednesday + 18 * 3600_000L + 35 * 60_000L, 55)
+        val activity = syntheticActivity("act-synth-1", "swim", wednesday + 18 * 3600_000L + 35 * 60_000L, 55).copy(course = ActivityCourseRef(id, wednesday))
         recordActivity(vm, activity)
 
         // 3a. La réalisation porte le libellé du cours : elle est attachée à ce cours, pas à une autre ligne.
@@ -229,7 +223,7 @@ class PlanningLiveContinuityJourneyTest {
         compose.onNodeWithTag("planning-row-$first").assertExists()
 
         // L'activité de la discipline du cours, le même jour, confirme cette occurrence-là.
-        val swim = syntheticActivity("act-synth-2", "swim", wednesday + 18 * 3600_000L + 35 * 60_000L, 55)
+        val swim = syntheticActivity("act-synth-2", "swim", wednesday + 18 * 3600_000L + 35 * 60_000L, 55).copy(course = ActivityCourseRef(id, wednesday))
         recordActivity(vm, swim)
         assertTrue("la réalisation porte le nom du cours : ${titleOf("done-${swim.id}")}",
             titleOf("done-${swim.id}").contains("CLUB SYNTHETIQUE"))

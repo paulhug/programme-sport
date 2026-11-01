@@ -27,12 +27,31 @@ import java.io.File
  * historique n'est pas réécrite ; chaque scénario enregistré doit, en plus, ne différer de
  * l'historique corrigé QUE par les allures dérivées de la VMA et la mention d'unité du palier
  * (voir docs/evidence/cw-engines-002/golden-vma-units.md).
+ *
+ * Lot B — durées crédibles des séances à la demande : c'est un CHANGEMENT DE PRODUIT
+ * assumé, pas une dérive. Il suit exactement le précédent de la correction (g) : les
+ * scénarios dont la sortie change sont enregistrés À PART (`golden-on-demand-duration-after.b64`,
+ * `CWENGINES_RECORD_DURATION=true`, commit dédié). La base historique n'est PAS réécrite ;
+ * tous les autres scénarios (la très grande majorité) restent comparés ligne à ligne à
+ * l'historique, et chaque scénario enregistré doit RÉELLEMENT différer de l'historique.
+ *
+ * Le fichier « après » est stocké en base64 d'un gzip : la sortie rendue de 678 scénarios
+ * fait 5,8 Mo en clair, 279 Ko compressés. Le format est celui de la base VMA (blocs de
+ * rendu joints par « === »), seul le transport change.
  */
 class CwEngines002GoldenTest {
     private val goldenPath = "src/test/resources/cw-engines-002/golden-android-82461af4.txt.gz"
     private val vmaPath = "src/test/resources/cw-engines-002/golden-vma-units-after.txt.gz"
+    private val durationPath = "src/test/resources/cw-engines-002/golden-on-demand-duration-after.b64"
 
     private fun gz(path: String) = java.util.zip.GZIPInputStream(File(path).inputStream()).bufferedReader(Charsets.UTF_8).use { it.readText() }
+
+    /** Base « après » : base64 d'un gzip — le contenu clair fait plusieurs Mo. */
+    private fun unpack(encoded: String): String {
+        val bytes = java.util.Base64.getMimeDecoder().decode(encoded.trim())
+        return java.util.zip.GZIPInputStream(java.io.ByteArrayInputStream(bytes)).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    }
+
     private fun scenarios(text: String) = text.split("\n=== ").associateBy { it.substringBefore('\n').removePrefix("=== ") }
 
     @Test
@@ -55,12 +74,46 @@ class CwEngines002GoldenTest {
             }
             return
         }
+        // Lot B — enregistrement de la base « après » : seuls les scénarios dont la sortie
+        // change LÉGITIMEMENT sont enregistrés, à part. La base historique reste intacte.
+        if (System.getenv("CWENGINES_RECORD_DURATION") == "true") {
+            val changed = LinkedHashMap<String, String>()
+            e.forEach { (k, v) ->
+                val (corrected, _) = Corrections.apply(k.removePrefix("=== "), v)
+                val actualValue = a.getValue(k)
+                if (corrected != actualValue) changed[k.removePrefix("=== ")] = actualValue
+            }
+            // Même format que la base VMA : les blocs de rendu sont joints par « === ».
+            // Transport : gzip + base64 (la sortie rendue fait plusieurs Mo en clair).
+            val raw = changed.entries.joinToString("\n=== ") { it.value }.toByteArray(Charsets.UTF_8)
+            val packed = java.io.ByteArrayOutputStream().use { out ->
+                java.util.zip.GZIPOutputStream(out).use { it.write(raw) }
+                out.toByteArray()
+            }
+            File(durationPath).parentFile.mkdirs()
+            File(durationPath).writeText(java.util.Base64.getMimeEncoder(76, "\n".toByteArray()).encodeToString(packed))
+            return
+        }
         val vma = if (File(vmaPath).exists()) scenarios(gz(vmaPath)) else emptyMap()
+        val duration = if (File(durationPath).exists()) scenarios(unpack(File(durationPath).readText())) else emptyMap()
+        assertTrue(
+            "les scénarios enregistrés après le lot B doivent tous appartenir à la matrice historique",
+            duration.keys.all { key -> e.keys.any { it.removePrefix("=== ") == key } },
+        )
         val touched = mutableMapOf<String, Int>()
         e.forEach { (k, v) ->
             val (corrected, applied) = Corrections.apply(k.removePrefix("=== "), v)
             applied.forEach { touched[it] = (touched[it] ?: 0) + 1 }
             val after = vma[k.removePrefix("=== ")]
+            val lotB = duration[k.removePrefix("=== ")]
+            if (lotB != null) {
+                // Scénario réellement changé par le lot B : la sortie enregistrée fait foi,
+                // et elle doit DIFFERER de l'historique — rien n'est ajouté sans raison.
+                assertTrue("scénario $k : le lot B change réellement la sortie", corrected != lotB)
+                assertEquals("scénario $k (lot B durée)", lotB, a.getValue(k))
+                touched["k-on-demand-duration"] = (touched["k-on-demand-duration"] ?: 0) + 1
+                return@forEach
+            }
             if (after == null) assertEquals("scénario $k", corrected, a.getValue(k))
             else {
                 assertEquals("scénario $k : seules les allures VMA diffèrent", Corrections.vmaNeutral(corrected), Corrections.vmaNeutral(after))
@@ -70,9 +123,10 @@ class CwEngines002GoldenTest {
             }
         }
         assertEquals("six demandes null/EASY seulement, réception #131", 6, touched["j-run-paused-131"])
+        assertEquals("scénarios « propose » réellement changés par le lot B durée", 678, touched["k-on-demand-duration"])
         File("build/cw-engines-002").mkdirs()
         File("build/cw-engines-002/golden-deltas.txt").writeText(
-            "scenarios=${e.size} unchanged=${e.size - e.count { (k, v) -> Corrections.apply(k.removePrefix("=== "), v).second.isNotEmpty() || k.removePrefix("=== ") in vma }}\n" +
+            "scenarios=${e.size} unchanged=${e.size - e.count { (k, v) -> Corrections.apply(k.removePrefix("=== "), v).second.isNotEmpty() || k.removePrefix("=== ") in vma || k.removePrefix("=== ") in duration }}\n" +
                 touched.toSortedMap().entries.joinToString("\n") { "${it.key}=${it.value}" } + "\n",
         )
     }

@@ -76,7 +76,7 @@ internal object SportPlanningBinding {
             }, planning.discarded,
             snapshot.input.activities.filter { ActivityFacts.isCompleted(it) }.map {
                 DoneActivity2027(it.id, it.sport, sports[it.sport] ?: it.sport,
-                    it.at, it.duration, ActiveDuration.admissibleSeconds(it))
+                    it.at, it.duration, ActiveDuration.admissibleSeconds(it), it.course?.engagementId, it.course?.occurrenceDay)
             }, now, zoneId, planning.horizonDays,
             weeklyBudget = WeeklyBudget2027(input.settings.weeklyMinutes.orEmpty()),
             examinedGoalIds = planning.examinedGoalIds, goalNames = input.goals.associate { it.id to it.name },

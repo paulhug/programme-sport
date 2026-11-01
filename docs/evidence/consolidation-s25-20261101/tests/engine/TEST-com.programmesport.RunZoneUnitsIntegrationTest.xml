@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RunZoneUnitsIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:19.832Z" hostname="307fb7d058d1" time="0.0">
+  <properties/>
+  <testcase name="stageEightIsTwelveKmhAndFiveMinutesPerKmBeforeAnyFractionIsApplied" classname="com.programmesport.RunZoneUnitsIntegrationTest" time="0.0"/>
+  <testcase name="unqualifiedCooperConversionAndMissingReferenceProduceNoZone" classname="com.programmesport.RunZoneUnitsIntegrationTest" time="0.0"/>
+  <testcase name="anIncompleteStageUsesOnlyThePreviousEntirelyCompletedStage" classname="com.programmesport.RunZoneUnitsIntegrationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SpecificWarmupTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:12.626Z" hostname="307fb7d058d1" time="0.02">
+  <properties/>
+  <testcase name="CompletedPreparationKeepsItsResultButDoesNotBreakTheNextPlan" classname="com.programmesport.SpecificWarmupTest" time="0.003"/>
+  <testcase name="ReplacingAgainRetiresOnlyUnperformedPreparationAndPreservesActual" classname="com.programmesport.SpecificWarmupTest" time="0.003"/>
+  <testcase name="ExactMachineWarmupNeedsItsOwnChosenLoadWithinRangeAndBelowWork" classname="com.programmesport.SpecificWarmupTest" time="0.003"/>
+  <testcase name="PreparationComesFirstAndRestSurvivesWithNoWorkCredit" classname="com.programmesport.SpecificWarmupTest" time="0.007"/>
+  <testcase name="InvalidLinksOrMovingWorkAheadOfItsPreparationAreRejected" classname="com.programmesport.SpecificWarmupTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

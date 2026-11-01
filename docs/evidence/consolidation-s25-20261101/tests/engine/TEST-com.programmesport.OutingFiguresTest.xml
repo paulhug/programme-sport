@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutingFiguresTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:11.636Z" hostname="307fb7d058d1" time="0.0">
+  <properties/>
+  <testcase name="easyMountainHasNoDurationToMisread" classname="com.programmesport.OutingFiguresTest" time="0.0"/>
+  <testcase name="denseProfileWalkIsAJustifiedEstimate" classname="com.programmesport.OutingFiguresTest" time="0.0"/>
+  <testcase name="importedJumpIsNotAMeasuredPath" classname="com.programmesport.OutingFiguresTest" time="0.0"/>
+  <testcase name="betaMountainWalkIsAnEstimateNotAMeasurement" classname="com.programmesport.OutingFiguresTest" time="0.0"/>
+  <testcase name="missingElevationIsNotZero" classname="com.programmesport.OutingFiguresTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

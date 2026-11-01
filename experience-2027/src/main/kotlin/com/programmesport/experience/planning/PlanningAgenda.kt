@@ -155,7 +155,7 @@ object PlanningAgenda {
     const val CONTRADICTORY = "Deux changements contradictoires · aucun n'est appliqué"
     const val CONTRADICTORY_HELP = "Rétablis la date, puis annule-la ou déplace-la."
 
-    /** Une activité confirme un cours si elle commence au plus une heure avant lui, et avant sa fin. */
+    /** Ancienne fenêtre de rapprochement, conservée pour compatibilité ; elle ne confirme plus un cours. */
     const val CONFIRM_BEFORE_MS = 60 * 60_000L
 
     fun scene(input: PlanningInput2027): PlanningScene {
@@ -184,14 +184,12 @@ object PlanningAgenda {
                 else -> PlannedState.ON
             }
             if (state != PlannedState.CANCELLED) {
-                // Une activité liée à un cours ne vaut que pour ce cours-là : deux cours ne se valident pas
-                // l'un l'autre, et un cours récurrent a plusieurs occurrences (mardi, jeudi…). La
-                // correspondance explicite passe avant la correspondance par discipline : une activité
-                // qui dit son cours ne peut pas être prise par un autre cours.
-                val linked = unused.filter { it.engagementId == o.engagementId }
-                val spontaneous = unused.filter { it.engagementId == null }
-                val proof = linked.firstOrNull { a -> confirms(a, o.engagementId, o.sport, effective.startAt, effective.minutes, zone) }
-                    ?: spontaneous.firstOrNull { a -> confirms(a, o.engagementId, o.sport, effective.startAt, effective.minutes, zone) }
+                // Only a voluntary canonical link confirms an occurrence. Legacy/imported proximity is not evidence.
+                val proof = unused.filter { a ->
+                    a.engagementId == o.engagementId && a.occurrenceDay == dayKey && a.sport == o.sport &&
+                        PlanningWords.localDate(a.at, eZone) in
+                        PlanningWords.localDate(effective.startAt, eZone)..PlanningWords.localDate(effective.startAt + effective.minutes * 60_000L - 1, eZone)
+                }.singleOrNull()
                 if (proof != null) {
                     unused -= proof
                     placed += PlanningWords.localDate(proof.at, zone) to done(proof, o.label, o.engagementId, zone)
@@ -371,15 +369,6 @@ object PlanningAgenda {
         if (discarded.isEmpty()) return null
         val count = if (discarded.size == 1) "1 séance non placée" else "${discarded.size} séances non placées"
         return UnplacedLine(count, "Pourquoi ?", discarded.map(PlanningWords::humanizeDates))
-    }
-
-    private fun confirms(a: DoneActivity2027, engagementId: String, sport: String, start: Long, minutes: Int, zone: ZoneId): Boolean {
-        // L'activité porte son cours : c'est le même cours, pas forcément la même occurrence. Elle ne
-        // confirme que l'occurrence qui a réellement lieu ce jour-là (le cours déplacé au bon endroit).
-        if (a.engagementId != null && a.engagementId != engagementId) return false
-        if (a.engagementId == null && a.sport != sport) return false
-        if (PlanningWords.localDate(a.at, zone) != PlanningWords.localDate(start, zone)) return false
-        return a.at >= start - CONFIRM_BEFORE_MS && a.at < start + minutes * 60_000L
     }
 
     private fun done(a: DoneActivity2027, title: String, engagementId: String?, zone: ZoneId): DoneRow {

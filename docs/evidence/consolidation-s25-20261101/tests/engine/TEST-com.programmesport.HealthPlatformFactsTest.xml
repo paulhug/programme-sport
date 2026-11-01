@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthPlatformFactsTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:08.852Z" hostname="307fb7d058d1" time="0.076">
+  <properties/>
+  <testcase name="intervalRelationsAreSymmetricAndIncludeAdjacentAndInclusion" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="midnightCrossingIsNotProratedOrAssignedToOneDay" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="identityReferenceExposesExistingDecisionsWithoutFiftyPercentHeuristic" classname="com.programmesport.HealthPlatformFactsTest" time="0.002"/>
+  <testcase name="changedSourceValueDoesNotSilentlyInheritAnOldFingerprintExclusion" classname="com.programmesport.HealthPlatformFactsTest" time="0.001"/>
+  <testcase name="dstDaysHaveTwentyThreeAndTwentyFiveActualHours" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="disjointAndAdjacentSumExactlyAndRealZeroRemainsZero" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="oneFiftyAndHundredPercentOverlapsNeverYieldATotal" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="scalarProjectionOldFactsAreExactlyUnchangedByMetadata" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="largeDisjointSyntheticWindowIsBoundedAndExact" classname="com.programmesport.HealthPlatformFactsTest" time="0.059"/>
+  <testcase name="collidingIdsAndOldVersionsAreExplicit" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="sleepSummaryKeepsOtherChronologiesWithoutSummingSources" classname="com.programmesport.HealthPlatformFactsTest" time="0.008"/>
+  <testcase name="unknownProducerAndLimitedReadingAreNotVerified" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="producersUnitsAndTransportChannelsStaySeparate" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="partialAndOverlappingPhasesRemainExplicitWithoutInflatingCoverage" classname="com.programmesport.HealthPlatformFactsTest" time="0.001"/>
+  <testcase name="onlyExactTransportReplayIsDeduplicatedNotTwoRecordKeys" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="oversizedDecimalAndCachedExponentCannotCauseUnboundedArithmetic" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="exclusionsAreCountedOnceAcrossMetadataRevisionAndReplay" classname="com.programmesport.HealthPlatformFactsTest" time="0.001"/>
+  <testcase name="restoringAnExcludedObservationCountsOnlyCurrentDecision" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="historicalVersionIsNotACurrentTotalAndExplicitDistinctIsExposed" classname="com.programmesport.HealthPlatformFactsTest" time="0.001"/>
+  <testcase name="nestingDoesNotHideAnOverlapAfterAnAdjacentSmallInterval" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="incompleteCountIsUnknownAndDoesNotExposeCorrectionContents" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="corruptMissingAndNegativeIntervalsCannotBecomeZero" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="unknownStagesStayNamedAndCorruptCompactSchemaFailsClosed" classname="com.programmesport.HealthPlatformFactsTest" time="0.001"/>
+  <testcase name="unreadIsNotAbsentAndMalformedIsNotAnEmptyNight" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="lateImportUsesMeasurementIntervalAndRetainsRecordKeyAndRevisionEvidence" classname="com.programmesport.HealthPlatformFactsTest" time="0.0"/>
+  <testcase name="compactSleepContainsExactTotalsButNoPhaseArray" classname="com.programmesport.HealthPlatformFactsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

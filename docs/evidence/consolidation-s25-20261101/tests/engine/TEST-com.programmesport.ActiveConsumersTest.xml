@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ActiveConsumersTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:58.493Z" hostname="307fb7d058d1" time="0.157">
+  <properties/>
+  <testcase name="historical outings without new fields keep their exact previous accounting" classname="com.programmesport.ActiveConsumersTest" time="0.086"/>
+  <testcase name="strength exposure proven by sets keeps working without duration" classname="com.programmesport.ActiveConsumersTest" time="0.021"/>
+  <testcase name="goal progress reads only admissible multisport facts" classname="com.programmesport.ActiveConsumersTest" time="0.023"/>
+  <testcase name="bike outing with pauses attributes measured effort only never elapsed time" classname="com.programmesport.ActiveConsumersTest" time="0.007"/>
+  <testcase name="correcting one phase leaves the other phases untouched" classname="com.programmesport.ActiveConsumersTest" time="0.008"/>
+  <testcase name="data gaps outing stays out of trends and progressions" classname="com.programmesport.ActiveConsumersTest" time="0.005"/>
+  <testcase name="rejected endurance outing does not credit recovery as exposure" classname="com.programmesport.ActiveConsumersTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

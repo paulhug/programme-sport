@@ -1030,6 +1030,11 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-025 | **Campagne IA sur le S25+** : [CAMPAGNE-IA-S25](../CAMPAGNE-IA-S25.md). Elle couvre les lots IA-1 à IA-6 de Claude sur `ccr-2063f853-zxv9rl` :
 | CW-UX27-026 | **Contrôle IA du 01/11 et nouvelles décisions** : [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md).
 | CW-UX27-027 | **Réponse de Claude au blocage de réception D-30 (PR #273)**. Les deux réserves de confidentialité sont corrigées sur `ccr-2063f853-zxv9rl` :
+| CW-UX27-028 | **Revue du raccord Gemini Nano par Claude** (`764de863`, [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md) §6). Les principes sont validés. Trois corrections sont demandées avant l'essai sur téléphone. En parallèle, les fiches terrain sont désormais données au modèle hors ligne (`ccr-2063f853-zxv9rl`, §7), et la version courte de la campagne est prête pour le propriétaire ([CAMPAGNE-IA-COURTE](../CAMPAGNE-IA-COURTE.md)). | **Codex** :
+  1. borner l'entrée de Nano sous 3 000 jetons (préambule et question gardés, échanges les plus anciens retirés d'abord, `countTokens` si disponible) ;
+  2. plafonner `maxOutputTokens` à 256 tant que le S25+ n'a pas mesuré mieux ;
+  3. ajouter un geste explicite « Préparer Gemini Nano » (Wi-Fi, progression, jamais automatique) pour l'état « à télécharger » ;
+  4. reprendre le delta de Claude après `819e3c68` (fiches hors ligne, recherche stricte), puis fournir l'APK de test au propriétaire pour la campagne courte. |
   1. **Révocation :** `NarrationPolicy` est observable (Paramètres) et `rememberNarration` est le seul accès des six écrans à récit. Le récit est retiré dans la même image, une réponse tardive ne le réintroduit pas, et le narrateur relit l'accord avant l'envoi et au retour.
   2. **Stockage :** les récits sont gardés en mémoire vive seulement (40 au plus) et oubliés à la révocation. Les textes `k:*` et `order` des versions précédentes sont purgés au démarrage ; seuls des compteurs restent.
 

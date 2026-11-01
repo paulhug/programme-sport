@@ -625,25 +625,37 @@ class SessionOnDemandTest {
     }
 
     @Test
-    fun `partial exposures boost only the demonstrated exercises and keep rounds at one`() {
-        // Expositions sur pompes/tractions/squat mais pas pont/mollets : seuls les
-        // exercices démontrés voient leurs séries plafonnées plus haut ; aucun passage
-        // multiple tant qu'un exercice principal reste de capacité inconnue.
+    fun `partial exposures repeat only the demonstrated exercises and keep the others at the catalog dose`() {
+        // Expositions sur pompes/tractions/squat mais pas pont/mollets : les passages
+        // supplémentaires concernent UNIQUEMENT les exercices à capacité DÉMONTRÉE — répéter
+        // un exercice est justifié par SA propre exposition. Les autres restent à la dose
+        // EXACTE du catalogue, en un seul passage : aucune donnée n'est une permission.
+        //
+        // Lot B — la règle précédente (« aucun passage multiple tant qu'un exercice principal
+        // reste de capacité inconnue ») était une limitation ARTIFICIELLE de composition :
+        // elle écartait le budget alors même que les expositions permettaient de le servir.
         val history = listOf(
             exposureActivity("h-push", "pushup", 3, 6),
             exposureActivity("h-pull", "pullup", 3, 3),
             exposureActivity("h-squat", "squat", 3, 8),
         )
+        val demonstrated = setOf("pushup", "pullup", "squat")
         val proposal = SessionOnDemand.propose(
             pack, input(activities = history), now, request(SessionKind.STRENGTH, 90),
         )
         assertStrengthInvariant(proposal, 90, history = true)
         val mains = proposal.plan!!.plan.steps.filter { it.block == Block.MAIN }
-        assertTrue(mains.none { it.id.startsWith("od-r") })
-        val squatSets = mains.filter { it.exercise == "squat" }.sumOf { it.sets }
-        val bridgeSets = mains.filter { it.exercise == "bridge" }.sumOf { it.sets }
-        assertTrue("squat démontré peut dépasser le catalogue : $squatSets", squatSets >= 2)
-        assertTrue("bridge non démontré reste au catalogue : $bridgeSets", bridgeSets == 2)
+        // Un passage supplémentaire ne concerne QUE les exercices démontrés.
+        mains.filter { it.id.startsWith("od-r") }.forEach { step ->
+            assertTrue("passage sur un exercice non démontré : ${step.exercise}", step.exercise in demonstrated)
+        }
+        // Les exercices NON démontrés : dose catalogue exacte, un seul passage.
+        val bridgeSteps = mains.filter { it.exercise == "bridge" }
+        assertEquals("bridge non démontré : un seul passage", 1, bridgeSteps.size)
+        assertEquals("bridge non démontré reste au catalogue", 2, bridgeSteps.sumOf { it.sets })
+        // Le squat démontré peut dépasser le catalogue — et être répété.
+        val squatSteps = mains.filter { it.exercise == "squat" }
+        assertTrue("squat démontré peut dépasser le catalogue : ${squatSteps.sumOf { it.sets }}", squatSteps.sumOf { it.sets } >= 2)
     }
 
     @Test

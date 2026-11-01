@@ -233,11 +233,14 @@ object AssistantTurnRunner {
                 "La sélection de capacité ne tient pas dans le contexte local ; aucune demande tronquée ni action exécutée.",0)
         } else ""
         val head = capabilityPrompt + AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "")
+        // D-30 : le modèle du téléphone n'a pas d'outils ; sur un sujet de terrain, il reçoit la fiche vérifiée et s'appuie dessus.
+        val offlineGuide = if (permittedHealthAnswer == null) FieldGuides.forOfflineQuestion(text)?.let { FieldGuides.excerptFr(it) } else null
+        val guideNote = offlineGuide?.let { "\n\n$it\nAppuie-toi sur cette fiche plutôt que sur ta mémoire, et dis qu'elle est dans Fiches terrain." }.orEmpty()
         val healthTail = if(permittedHealthAnswer!=null)
             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
-        val message = head + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
-        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + "\n\n" + AssistantBrevity.instruction(detail) else null
+        val message = head + (if (backend.supportsTools) "" else guideNote) + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
+        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + guideNote + "\n\n" + AssistantBrevity.instruction(detail) else null
         val started = clock()
         val requestedModelId = backend.modelId
         val reply = try {
@@ -264,7 +267,7 @@ object AssistantTurnRunner {
         // Ce que le modèle a lui-même cherché fait partie de ce qu'il avait le droit de citer, et de
         // ce que « Voir pourquoi » doit montrer.
         val toolResults = toolbox?.results.orEmpty()
-        val grounding = AssistantConversationPrompt.grounding(preface, permittedPrevious, text, plan) + (reply.searches + toolResults).joinToString("\n", "\n")
+        val grounding = AssistantConversationPrompt.grounding(preface, permittedPrevious, text, plan) + (reply.searches + toolResults + listOfNotNull(offlineGuide)).joinToString("\n", "\n")
         // Les cartes et la navigation choisies par l'IA via les outils rejoignent celles du moteur, sous la réponse.
         val withTools = if (toolbox == null) plan else plan.copy(actions = (plan.actions + toolbox.actions).distinctBy { it.kind to it.target },
             navigation = toolbox.navigation ?: plan.navigation)

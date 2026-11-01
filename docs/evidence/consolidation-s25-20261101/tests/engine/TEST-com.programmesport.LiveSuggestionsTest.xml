@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LiveSuggestionsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:09.149Z" hostname="307fb7d058d1" time="0.038">
+  <properties/>
+  <testcase name="runningUsesDeclaredPaceAndUnsupportedMovementsRemainUnspecified" classname="com.programmesport.LiveSuggestionsTest" time="0.005"/>
+  <testcase name="protocolIsExplicitAndDoesNotDuplicateAlreadyPlannedVolume" classname="com.programmesport.LiveSuggestionsTest" time="0.003"/>
+  <testcase name="recentCompleteHistorySuppliesOnlyThisExercisesConfirmedLoad" classname="com.programmesport.LiveSuggestionsTest" time="0.003"/>
+  <testcase name="recoveryDoseIsAppliedAndCannotBeIncreasedByLiveBlockChoice" classname="com.programmesport.LiveSuggestionsTest" time="0.004"/>
+  <testcase name="unknownLatestMarginStaleHistoryAndMissingEquipmentCannotSupplyACharge" classname="com.programmesport.LiveSuggestionsTest" time="0.003"/>
+  <testcase name="proposalTraceKeepsOriginalOfferWhenAcceptedValuesChangeAndSurvivesJournalRestore" classname="com.programmesport.LiveSuggestionsTest" time="0.005"/>
+  <testcase name="sameMovementKeepsOnlyRemainingWorkAndIsDeterministic" classname="com.programmesport.LiveSuggestionsTest" time="0.004"/>
+  <testcase name="tempoAcceptsExistingConventionsAndRejectsIncompleteOrInvalidNumericPhases" classname="com.programmesport.LiveSuggestionsTest" time="0.003"/>
+  <testcase name="addingTwiceDoesNotProposeTheSameDoseAgain" classname="com.programmesport.LiveSuggestionsTest" time="0.005"/>
+  <testcase name="painOrDifficultActualWorkStopsSuggestions" classname="com.programmesport.LiveSuggestionsTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

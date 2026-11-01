@@ -88,6 +88,13 @@ object SportReasons {
         BODYWEIGHT_ONLY_STEP_REMOVED(Kind.ADJUSTMENT),
         HARD_STEP_REMOVED_FOR_RECOVERY(Kind.ADJUSTMENT),
         DURATION_BELOW_BUDGET(Kind.ADJUSTMENT),
+        /**
+         * Écart de durée EXPLIQUÉ : les deux nombres (demandé, proposé), la cause PRÉCISE du
+         * plafonnement et ce qu'il faut mesurer ou confirmer pour obtenir une séance plus
+         * complète. Une prise de repères courte n'est jamais présentée comme une séance de la
+         * durée demandée.
+         */
+        CALIBRATION_DURATION_SHORT(Kind.ADJUSTMENT),
         LONG_RUN_CAPPED(Kind.ADJUSTMENT),
         HYBRID_RECOVERY_NO_LOADED_STATION(Kind.ADJUSTMENT),
         HYBRID_VOLUME_CAPPED(Kind.ADJUSTMENT),
@@ -102,6 +109,16 @@ object SportReasons {
         SESSION_EQUIPMENT_CONFIRMED(Kind.INFORMATION),
         SESSION_EQUIPMENT_NOT_PERMANENT(Kind.INFORMATION),
         VOLUME_FROM_DEMONSTRATED_CAPACITY(Kind.INFORMATION),
+        /**
+         * Des mouvements RÉELS du catalogue ont été ajoutés pour servir le budget demandé :
+         * la séance est plus complète sans qu'aucune série n'ait été gonflée.
+         */
+        CATALOGUE_MOVEMENTS_ADDED(Kind.INFORMATION),
+        /**
+         * DISCLOSURE du squelette de référence (ex. « aucune allure enregistrée ») : la
+         * précision du moteur remonte telle quelle, jamais effacée par la composition.
+         */
+        SKELETON_DISCLOSURE(Kind.INFORMATION),
         LOAD_UNKNOWN_EQUIPMENT(Kind.INFORMATION),
         LOAD_BODYWEIGHT_NO_REFERENCE(Kind.INFORMATION),
         LOAD_FROM_REFERENCE(Kind.INFORMATION),

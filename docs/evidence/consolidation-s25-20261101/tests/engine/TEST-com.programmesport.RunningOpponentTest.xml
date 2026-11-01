@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RunningOpponentTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:19.993Z" hostname="307fb7d058d1" time="0.007">
+  <properties/>
+  <testcase name="aDenseStationaryReferenceIsAmbiguousInsteadOfRepeatedlyScanningThousandsOfPoints" classname="com.programmesport.RunningOpponentTest" time="0.004"/>
+  <testcase name="pauseInterruptionAndStaleLocationNeverAnnounceALead" classname="com.programmesport.RunningOpponentTest" time="0.0"/>
+  <testcase name="regularTargetUsesMeasuredDistanceAndElapsedTimeAndKeepsItsFinishedReading" classname="com.programmesport.RunningOpponentTest" time="0.001"/>
+  <testcase name="previousPerformanceNeedsTheSameMeasuredCourseAndAdmissibleSamples" classname="com.programmesport.RunningOpponentTest" time="0.0"/>
+  <testcase name="resumedRecordingIgnoresPausedPositionsButStillCountsThePauseInElapsedTime" classname="com.programmesport.RunningOpponentTest" time="0.0"/>
+  <testcase name="kilometrePassagesUseRealSamplesAndFinishingNeverInterpolatesTheExactTargetTime" classname="com.programmesport.RunningOpponentTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

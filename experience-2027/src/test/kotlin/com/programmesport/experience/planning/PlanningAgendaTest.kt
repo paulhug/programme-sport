@@ -46,7 +46,7 @@ class PlanningAgendaTest {
             ),
             activities = listOf(
                 DoneActivity2027("act-thu", "martial_arts", "Judo", PlanningFixture.at("2026-10-22T18:40"),
-                    durationSeconds = 85 * 60L, engagementId = "judo"),
+                    durationSeconds = 85 * 60L, engagementId = "judo", occurrenceDay = PlanningFixture.day(PlanningFixture.date(10, 22))),
             ),
         )
         val scene = PlanningAgenda.scene(input)
@@ -60,8 +60,8 @@ class PlanningAgendaTest {
             thursday.rows.filterIsInstance<DoneRow>().any { it.engagementId == "judo" })
     }
 
-    @Test fun anUnlinkedActivityStillConfirmsTheCourseOfItsDay() {
-        // Sans lien explicite, l'activité confirme le cours du même jour, même discipline.
+    @Test fun anUnlinkedHistoricalActivityNeverConfirmsTheCourseOfItsDay() {
+        // Même jour et même discipline ne prouvent pas la présence à ce cours.
         val input = input(
             occurrences = listOf(occurrence("judo", "2026-10-22T18:30")),
             activities = listOf(
@@ -70,8 +70,8 @@ class PlanningAgendaTest {
             ),
         )
         val thursday = PlanningAgenda.scene(input).days.first { it.date == PlanningFixture.date(10, 22) }
-        assertTrue("l'activité du jeudi confirme le cours du jeudi : ${thursday.rows}",
-            thursday.rows.any { it is DoneRow && it.engagementId == "judo" })
+        assertTrue("le cours reste prévu sans confirmation volontaire", thursday.rows.any { it is PlannedRow })
+        assertTrue(thursday.rows.filterIsInstance<DoneRow>().none { it.engagementId != null })
     }
 
     @Test fun anActivityOfAnotherDisciplineDoesNotConfirmTheCourse() {

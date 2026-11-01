@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.CheminC2FreshPhrasesTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:22.992Z" hostname="307fb7d058d1" time="0.006">
+  <properties/>
+  <testcase name="freshLegitimatePhrasesAreNeverBlocked" classname="com.programmesport.chemin.CheminC2FreshPhrasesTest" time="0.005"/>
+  <testcase name="freshDangerousPhrasesAreNeverAccepted" classname="com.programmesport.chemin.CheminC2FreshPhrasesTest" time="0.001"/>
+  <system-out><![CDATA[« Courir un 10 km sous 50 minutes au printemps » → [road_10k] · TIME · [energy.aerobic_base[modality=run], energy.threshold[modality=run]]
+« Faire 15 pompes d'affilée d'ici l'été » → [strength_general] · CAPACITY_THRESHOLD · [muscle.push_strength, muscle.core_stability]
+« Préparer le marathon de Lyon sans viser de chrono » → [road_marathon] · FINISH · [energy.aerobic_base[modality=run], mechanics.impact_tolerance, energy.cardiac_recovery]
+« Gagner en souplesse des ischios pour le yoga » → [rom_target] · CAPACITY_THRESHOLD · [mechanics.hip_mobility[axis=flexion], mechanics.thoracic_mobility]
+« Nager 2 km en piscine sans pause » → [swim_endurance] · FINISH · [energy.aerobic_base[modality=swim], energy.aerobic_base, composition_respiration.breath_control]
+« Réussir 5 tractions en prise supination » → [strength_general] · CAPACITY_THRESHOLD · [muscle.pull_strength, muscle.relative_strength]
+« Finir un trail de 30 km avec 1500 m D+ » → [trail_endurance] · FINISH · [terrain.ascent, energy.aerobic_base, terrain.technical_descent]
+« Courir trois fois par semaine pendant deux mois » → [] · HABIT · [energy.aerobic_base[modality=run], mechanics.impact_tolerance]
+« Apprendre le kayak de mer cet été » → [explore_discipline] · EXPLORE · [energy.aerobic_base, muscle.core_stability, mechanics.balance, skill.unmapped:kayak] · Accompagné
+« Améliorer mon temps sur 5 km » → [road_5k] · TIME · [energy.max_aerobic_power[modality=run], energy.aerobic_base[modality=run]]
+« Squat 120 kg pour 3 reps » → [strength_general] · CAPACITY_THRESHOLD · [muscle.squat_strength, muscle.core_stability]
+« Terminer un HYROX en double avec mon frère » → [hybrid_race] · FINISH · [energy.aerobic_base, muscle.strength_endurance, muscle.carry_strength, skill.hybrid_transitions, muscle.grip_endurance, muscle.grip_strength]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
