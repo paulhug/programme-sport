@@ -395,6 +395,8 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
                     TextButton({ ask(com.programmesport.experience.copilot.SelfNode.Period(b.start, b.end)) }, modifier = Modifier.testTag("timeline-lens-ask")) { Text("Demander") }
                 }
             }
+            // IA-6 : le récit d'une période passée, rédigé par l'IA en ligne sur les faits ci-dessous (aucune intention, aucun futur).
+            if (b.temporal == Temporal.PAST && !b.isEmpty) PeriodStory(b)
             val figures = LifeTimeline.lensFiguresFr(b)
             if (figures.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.semantics(mergeDescendants = true) {}) {
@@ -545,3 +547,22 @@ private fun Legend(summary: TimelineSummary? = null) {
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+@Composable
+private fun PeriodStory(b: Bucket) {
+    val narrate = LocalNarrate.current ?: return
+    val facts = remember(b) {
+        LifeTimeline.lensFiguresFr(b).map { (v, label) -> "$v $label" } +
+            b.events.filter { it.nature.isFact }.sortedBy { it.at }.take(12).map { "${it.titleFr} · ${it.detailFr} (${it.sourceFr})" }
+    }
+    val told by produceState<String?>(null, b.start, b.end, facts) {
+        value = runCatching { narrate(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr) }.getOrNull()
+    }
+    told?.let {
+        Column(Modifier.testTag("timeline-lens-story"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(it, style = MaterialTheme.typography.bodyLarge)
+            Text("Récit rédigé par l'IA en ligne à partir des faits ci-dessous.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+

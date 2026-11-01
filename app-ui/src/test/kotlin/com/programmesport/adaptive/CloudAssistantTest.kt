@@ -231,5 +231,28 @@ class CloudAssistantTest {
         assertFalse("aucune coordonnée rendue au modèle", out.text.contains("48.8"))
         assertEquals(AssistantActions.OPEN_ROUTES, out.actions.single().kind)
     }
+
+    // IA-6 — commenter une sortie enregistrée.
+    private class MemoryOutings : com.programmesport.outing.OutingPersistence {
+        val data = linkedMapOf<String, MutableList<String>>()
+        override fun append(id: String, line: String) { data.getOrPut(id) { mutableListOf() } += line }
+        override fun lines(id: String) = data[id].orEmpty()
+        override fun ids() = data.keys.toList()
+        override fun delete(id: String) = data.remove(id) != null
+    }
+
+    @Test fun aRecordedRunIsCommentedFromItsMeasuredTraceOnly() = runBlocking {
+        val store = com.programmesport.outing.OutingStore(MemoryOutings())
+        store.create(com.programmesport.outing.OutingMetadata("o1", com.programmesport.outing.OutdoorKind.RUN, "Footing du soir", consentedAt = 0, plannedM = 2000.0))
+        (0..20).forEach { i -> store.appendJournal("o1", com.programmesport.outing.GpsSample(45.0 + i * 0.0009, 6.0, 1_790_000_000_000 + i * 30_000L, 5.0, null,
+            com.programmesport.outing.SampleUse.ACCEPTED)) }
+        val out = TraceTool({ store }, java.time.ZoneId.of("Europe/Paris")).run(args("{}"))
+        assertTrue(out.text, out.text.startsWith("Sortie « Footing du soir » (run)"))
+        assertTrue(out.text, out.text.contains("Allure par kilomètre : km 1 "))
+        assertTrue(out.text, out.text.contains("Prévu : 2,00 km"))
+        assertFalse("aucune position rendue au modèle", out.text.contains("45.0") || out.text.contains("45,0"))
+        assertTrue(TraceTool({ store }).run(args("""{"date":"2001-01-01"}""")).text.startsWith("Aucune sortie enregistrée le"))
+        assertTrue(TraceTool({ null }).run(args("{}")).text.startsWith("Enregistrements de sorties indisponibles"))
+    }
 }
 

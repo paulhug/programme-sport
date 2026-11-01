@@ -152,10 +152,24 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 
   Aucune coordonnée n'est rendue au modèle. Commentaire de la trace après la sortie : à venir. | IA-4 / IA-6 |
 | **Corps et Santé** | Brief Santé : une **lecture** rédigée par l'IA en ligne (Claude d'abord) qui relie les lignes de faits. Il faut le consentement Santé en ligne, sinon rien ne part et rien d'ancien ne s'affiche. Tout vocabulaire de diagnostic (maladie, syndrome, surentraînement, insomnie, anormal…) fait écarter la phrase. | IA-6 (livré le 01/11) |
-| **Fil et Chapitres** | Revue de semaine : **récit de la semaine** (deux ou trois phrases). Chapitres : **récit du mois et de l'année**, rédigé sur la phrase, la comparaison, les moments et les périodes du chapitre ; la phrase de l'application reste dessous. Les mêmes règles s'appliquent (aucun chiffre hors des faits). Le narrateur garde les 40 dernières phrases : un chapitre rouvert ne repaie pas d'appel. | IA-6 (livré le 01/11) |
+| **Fil et Chapitres** | Fil : **récit d'une période passée** (jour, semaine ou mois) au-dessus de ses faits. Revue de semaine : **récit de la semaine** (deux ou trois phrases). Chapitres : **récit du mois et de l'année**, rédigé sur la phrase, la comparaison, les moments et les périodes du chapitre ; la phrase de l'application reste dessous. Les mêmes règles s'appliquent (aucun chiffre hors des faits). Le narrateur garde les 40 dernières phrases : un chapitre rouvert ne repaie pas d'appel. | IA-6 (livré le 01/11) |
 | **Recherche globale** | Une recherche formulée comme une question (« quand ai-je couru plus de 20 km ? », « mes records de traction cette année ») propose « Demander à l'Assistant ». L'Assistant s'ouvre avec la question préremplie et lit le journal par ses connecteurs. Un mot-clé reste une recherche ordinaire (`SearchQuestion`). | IA-6 (livré le 01/11) |
 | **Le Chemin** | Composition et négociation d'un chemin (C4 et C6) | C4 |
 | **Paramètres** | « As-tu accès à mes données ? » : réponse exacte depuis l'inventaire et les consentements | IA-5 |
+
+### Plafonds des récits (`FactNarrator`)
+
+| Écran | Appels par jour | Fournisseur |
+| --- | --- | --- |
+| Brief du matin | 4 | Mistral |
+| Bilan | 6 | Mistral |
+| Santé | 4 | Claude, avec le consentement Santé en ligne |
+| Semaine | 3 | Claude |
+| Fil | 8 | Mistral |
+| Chapitres | 5 | Mistral |
+
+- **Total :** 30 appels par jour au plus. Le plafond mensuel en euros de chaque fournisseur reste la dernière barrière.
+- **Mémoire :** les 40 dernières phrases sont gardées. Mêmes faits, pas de nouvel appel.
 
 ### Banc en direct de la boucle d'outils (01/11)
 

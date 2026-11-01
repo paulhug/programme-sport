@@ -323,7 +323,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val narrationLock = kotlinx.coroutines.sync.Mutex()
     /**
      * IA-5 — une phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur (brief, bilan).
-     * Une seule phrase gardée par scène ; même faits = aucun nouvel appel ; 12 appels par jour au plus ;
+     * Les 40 dernières phrases sont gardées ; même faits = aucun nouvel appel ; plafond par scène et 30 appels par jour au plus ;
      * jamais le modèle du téléphone (pas de chauffe pour une phrase). null = le texte du moteur reste.
      */
     internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
@@ -337,9 +337,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return narrationLock.withLock {
             cached()?.let { return@withLock it }
             val today = java.time.LocalDate.now().toString()
-            val count = if (narrationPrefs.getString("day", null) == today) narrationPrefs.getInt("count", 0) else 0
-            if (count >= 12) return@withLock null
-            narrationPrefs.edit().putString("day", today).putInt("count", count + 1).apply()
+            val sameDay = narrationPrefs.getString("day", null) == today
+            val count = if (sameDay) narrationPrefs.getInt("count", 0) else 0
+            val sceneCount = if (sameDay) narrationPrefs.getInt("count-${scene.name}", 0) else 0
+            if (count >= FactNarrator.DAILY_CALLS || sceneCount >= scene.dailyCalls) return@withLock null
+            val counter = narrationPrefs.edit()
+            if (!sameDay) FactNarrator.Scene.entries.forEach { counter.remove("count-${it.name}") }
+            counter.putString("day", today).putInt("count", count + 1).putInt("count-${scene.name}", sceneCount + 1).apply()
             val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
             val reply = runCatching {
                 kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
@@ -433,6 +437,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                        TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
                         OutingTool(routeController,
                             water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
                             get = { url -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {

@@ -57,5 +57,11 @@ class FactNarratorTest {
         assertNotNull(FactNarrator.accept(long, week + "4 séances", "Semaine revue", FactNarrator.Scene.WEEK))
         assertNull(FactNarrator.accept("Bravo pour tes 25 km cette semaine.", week, "Semaine revue", FactNarrator.Scene.WEEK))
     }
+
+    @Test fun dailyCapsLeaveRoomForTheMorningBrief() {
+        val scenes = FactNarrator.Scene.entries
+        assertTrue(scenes.sumOf { it.dailyCalls } <= FactNarrator.DAILY_CALLS)
+        assertFalse("le Fil et les chapitres passent par Mistral", FactNarrator.Scene.PERIOD.demanding || FactNarrator.Scene.CHAPTER.demanding)
+    }
 }
 

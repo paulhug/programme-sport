@@ -604,6 +604,41 @@ internal class OutingTool(
     }
 }
 
+/**
+ * IA-6 — commenter une sortie enregistrée : la trace mesurée, lue sur le téléphone ([com.programmesport.outing.TraceCommentary]).
+ * Seuls les faits calculés partent au modèle, jamais une position.
+ */
+internal class TraceTool(private val store: () -> com.programmesport.outing.OutingStore?,
+                         private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("commenter_sortie",
+        "Analyse une sortie enregistrée avec le GPS de l'application (la dernière par défaut, ou celle d'une date) : allure par kilomètre, " +
+            "kilomètres les plus rapides et les plus lents, première et seconde moitié, dénivelé mesuré, prévu contre réalisé, coupures.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("date", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Date de la sortie AAAA-MM-JJ ; la dernière sortie si absent")) })
+            })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput = withContext(Dispatchers.IO) {
+        val outings = store() ?: return@withContext com.programmesport.ToolOutput("Enregistrements de sorties indisponibles sur cet appareil.")
+        val wanted = (arguments["date"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.let { runCatching { java.time.LocalDate.parse(it.trim()) }.getOrNull() }
+        val dated = outings.ids().mapNotNull { id ->
+            runCatching { val samples = outings.readJournal(id); samples.firstOrNull()?.let { Triple(id, it.timeMs, samples) } }.getOrNull()
+        }.sortedByDescending { it.second }
+        val pick = (if (wanted == null) dated.firstOrNull() else dated.firstOrNull { java.time.Instant.ofEpochMilli(it.second).atZone(zone).toLocalDate() == wanted })
+            ?: return@withContext com.programmesport.ToolOutput(if (wanted == null) "Aucune sortie enregistrée avec le GPS de l'application." else "Aucune sortie enregistrée le $wanted.")
+        val (id, start, samples) = pick
+        val meta = runCatching { outings.metadata(id) }.getOrNull()
+        val facts = com.programmesport.outing.TraceCommentary.facts(samples, runCatching { outings.readMarks(id) }.getOrDefault(emptyList()), meta?.plannedM)
+            ?: return@withContext com.programmesport.ToolOutput("La trace de cette sortie ne contient aucun tronçon mesurable.")
+        val day = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM 'à' HH:mm", java.util.Locale.FRENCH).format(java.time.Instant.ofEpochMilli(start).atZone(zone))
+        com.programmesport.ToolOutput("Sortie « ${meta?.title?.take(60) ?: "sans titre"} » (${meta?.kind?.name?.lowercase() ?: "type inconnu"}), $day — trace mesurée par le téléphone :\n" +
+            com.programmesport.outing.TraceCommentary.linesFr(facts).joinToString("\n"))
+    }
+}
+
 /** Les règles chiffrées de l'itinéraire composé, pures et testées (DIRECTION-IA §10). */
 internal object RouteComposition {
     /** Vitesses prudentes, en km/h, pour convertir une durée en distance (randonnée : 4 km/h hors pauses). */

@@ -9,17 +9,22 @@ package com.programmesport
 object FactNarrator {
     const val MAX_CHARS = 240
     const val OUTPUT_TOKENS = 120
+    /** Plafond quotidien de tous les récits réunis (le plafond mensuel en euros reste celui de chaque fournisseur). */
+    const val DAILY_CALLS = 30
 
-    enum class Scene(val brief: String, val demanding: Boolean = false, val health: Boolean = false, val maxChars: Int = MAX_CHARS) {
+    /** [dailyCalls] : appels par jour pour cette scène ; le total reste plafonné par [DAILY_CALLS]. */
+    enum class Scene(val brief: String, val demanding: Boolean = false, val health: Boolean = false, val maxChars: Int = MAX_CHARS, val dailyCalls: Int = 4) {
         MORNING("la phrase d'ouverture du brief du matin, affichée en tête de l'écran Jour"),
-        SESSION_REVIEW("la phrase qui résume une séance qui vient de se terminer, affichée en tête du bilan"),
+        SESSION_REVIEW("la phrase qui résume une séance qui vient de se terminer, affichée en tête du bilan", dailyCalls = 6),
         /** Santé : Claude d'abord (D-28) et seulement avec le consentement Santé en ligne (vérifié par l'application). */
         HEALTH("la phrase de lecture en tête du brief Santé (sommeil, cœur, mouvement), qui relie les lignes entre elles sans rien diagnostiquer",
             demanding = true, health = true),
         /** Fil et revue de semaine : un court récit (deux ou trois phrases) de la semaine écoulée. */
-        WEEK("le court récit de la semaine écoulée, en deux ou trois phrases, affiché en tête de la revue de semaine", demanding = true, maxChars = 400),
+        WEEK("le court récit de la semaine écoulée, en deux ou trois phrases, affiché en tête de la revue de semaine", demanding = true, maxChars = 400, dailyCalls = 3),
         /** Chapitres : le récit d'un mois ou d'une année, sur les chiffres et moments du chapitre. */
-        CHAPTER("le récit d'un chapitre (un mois ou une année) d'un journal d'entraînement, en deux ou trois phrases, affiché sous son titre", demanding = true, maxChars = 400),
+        /** Le Fil : le récit d'un jour, d'une semaine ou d'un mois passé, sur les faits affichés. */
+        PERIOD("le récit d'une période passée du Fil (un jour, une semaine ou un mois), en une ou deux phrases, affiché au-dessus de ses faits", dailyCalls = 8),
+        CHAPTER("le récit d'un chapitre (un mois ou une année) d'un journal d'entraînement, en deux ou trois phrases, affiché sous son titre", maxChars = 400, dailyCalls = 5),
     }
 
     fun system(scene: Scene): String =
