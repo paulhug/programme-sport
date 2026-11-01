@@ -54,3 +54,19 @@ La vraie mesure de C2 exige des phrases que Claude n'a jamais vues. À confier �
 - **C2.1 (Claude)** : brancher le complément par le modèle local derrière la garde, lancé seulement quand la table ne reconnaît rien, avec un délai borné.
 - **C3 (situer)** : `CapacityState` sur `SelfModel`, à partir des `capacities` de la spec.
 - **C6** : l'entrée par l'orbe consommera `AmbitionSpec` (refus ou clarification dits avec leur raison, plafond « Accompagné » visible).
+
+## C2.1 — Complément par l'IA en ligne (01/11)
+
+- **Principe.** Quand l'Assistant en ligne appelle `comprendre_ambition`, il passe sa propre lecture : au plus deux archétypes du vocabulaire fermé, et l'issue visée.
+- **Quand elle sert.** `AmbitionUnderstanding.understand(phrase, proposedArchetypes, proposedOutcome)` ne s'en sert que si deux conditions sont réunies :
+  - la table ne reconnaît aucune pratique ;
+  - la phrase n'est pas un objectif d'hygiène générale.
+- **Ce qui ne change jamais.** La garde, les grandeurs et l'échéance restent lues dans la phrase par l'application. Le plafond « Accompagné » est recalculé avec la pratique proposée, et ne peut que se durcir.
+- **Transparence.** La spec le dit en tête des points à préciser : « Pratique reconnue par l'IA en ligne […] : à confirmer avec toi ».
+- **Test.** `CheminC21CompletionTest` couvre cinq cas :
+  - complément d'une pratique inconnue (Patrouille des Glaciers) ;
+  - phrase déjà reconnue, inchangée ;
+  - vocabulaire hors liste écarté ;
+  - garde jamais ouverte ;
+  - une seule pratique par famille.
+

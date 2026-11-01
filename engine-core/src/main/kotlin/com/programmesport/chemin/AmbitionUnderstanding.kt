@@ -15,21 +15,37 @@ import com.programmesport.chemin.Qualification.Disposition
  */
 object AmbitionUnderstanding {
 
-    fun understand(phrase: String): AmbitionSpec {
+    /** Le vocabulaire fermé des archétypes : seul ce qu'un modèle peut proposer (C2.1). */
+    val ARCHETYPE_IDS: List<String> get() = ARCHETYPES.map { it.id }
+
+    const val COMPLETED_FR = "Pratique reconnue par l'IA en ligne, pas par la table de l'application : à confirmer avec toi."
+
+    /**
+     * C2.1 — [proposedArchetypes] et [proposedOutcome] sont la lecture d'un modèle en ligne. Elles ne servent **que** si la
+     * table ne reconnaît aucune pratique dans une phrase qui n'est pas un objectif d'hygiène générale ; elles sont filtrées
+     * par le vocabulaire fermé. La garde, les grandeurs et l'échéance restent celles de l'application, et le plafond
+     * « Accompagné » est recalculé avec la pratique proposée (il ne peut que se durcir).
+     */
+    fun understand(phrase: String, proposedArchetypes: List<String> = emptyList(), proposedOutcome: AmbitionOutcome? = null): AmbitionSpec {
         val q = AmbitionGuard.qualify(phrase)
         val magnitudes = AmbitionMagnitudes.read(phrase)
         val horizon = AmbitionMagnitudes.horizon(phrase)
         if (!q.proceeds) return AmbitionSpec(phrase, q, null, emptyList(), emptyList(), emptyList(), magnitudes, null, horizon, emptyList())
 
         val f = AmbitionText.fold(phrase)
-        val archetypes = archetypes(f)
+        val read = archetypes(f)
+        val proposal = proposedArchetypes.map { it.trim() }.filter { it in ARCHETYPE_IDS }.distinct()
+            .fold(mutableListOf<String>()) { kept, h -> if (FAMILY[h] == null || kept.none { FAMILY[it] == FAMILY[h] }) kept += h; kept }.take(2)
+        val completed = read.isEmpty() && !general(f) && proposal.isNotEmpty()
+        val archetypes = if (completed) proposal else read
         val disciplines = disciplines(f, archetypes)
-        val outcome = outcome(f, archetypes)
+        val outcome = if (completed && proposedOutcome != null) proposedOutcome else outcome(f, archetypes)
         val capacities = capacities(f, archetypes, disciplines, outcome)
         val qualification = if (accompanied(f, archetypes, disciplines)) Qualification(Disposition.ACCOMPANIED, "supervision",
             "Cette pratique s'apprend ou se reprend avec un encadrement qualifié : je prépare le corps, pas la technique ni la sécurité sur place.") else q
+        val open = ambiguities(f, archetypes, outcome, magnitudes)
         return AmbitionSpec(phrase, qualification, outcome, archetypes, disciplines, capacities, magnitudes,
-            target(outcome, magnitudes), horizon, ambiguities(f, archetypes, outcome, magnitudes))
+            target(outcome, magnitudes), horizon, if (completed) listOf(COMPLETED_FR) + open else open)
     }
 
     // ── Archétypes ─────────────────────────────────────────────────────────────────────────────────────────────

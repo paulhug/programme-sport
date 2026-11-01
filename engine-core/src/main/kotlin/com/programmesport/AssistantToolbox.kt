@@ -90,7 +90,9 @@ class AssistantToolbox(
             }
             "preparer_annulation_activite" -> capability(CapabilityRequest.CancelPlannedActivity(str(a, "id") ?: return ToolOutput("Identifiant d'activité manquant.")))
             "preparer_semaine" -> capability(CapabilityRequest.AdoptWeek)
-            "comprendre_ambition" -> ToolOutput(ambition(str(a, "phrase") ?: return ToolOutput("Donne la phrase de l'ambition.")))
+            "comprendre_ambition" -> ToolOutput(ambition(str(a, "phrase") ?: return ToolOutput("Donne la phrase de l'ambition."),
+                (a["archetypes"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
+                str(a, "issue")?.let { runCatching { com.programmesport.chemin.AmbitionOutcome.valueOf(it.uppercase()) }.getOrNull() }))
             else -> external.firstOrNull { it.spec.name == name }?.run(a) ?: ToolOutput("Outil inconnu : $name.")
         }
     }
@@ -111,8 +113,8 @@ class AssistantToolbox(
             lines.joinToString("\n") + "\nCumul de distance sur la période (ce n'est pas une séance) : ${"%.1f".format(java.util.Locale.FRANCE, total)} km."
     }
 
-    private fun ambition(phrase: String): String {
-        val s = com.programmesport.chemin.AmbitionUnderstanding.understand(phrase)
+    private fun ambition(phrase: String, archetypes: List<String> = emptyList(), outcome: com.programmesport.chemin.AmbitionOutcome? = null): String {
+        val s = com.programmesport.chemin.AmbitionUnderstanding.understand(phrase, archetypes, outcome)
         val q = s.qualification
         if (!q.proceeds) return "Garde du Chemin : ${q.disposition.name} (${q.category}) — ${q.reasonFr}"
         return buildString {
@@ -163,8 +165,13 @@ class AssistantToolbox(
             ToolSpec("preparer_annulation_activite", "Prépare l'annulation d'une activité prévue, à valider. Seulement si elle le demande.",
                 obj("id" to string("Identifiant de l'activité prévue."), required = listOf("id"))),
             ToolSpec("preparer_semaine", "Prépare la semaine proposée par le moteur, à valider. Seulement si elle le demande explicitement.", obj()),
-            ToolSpec("comprendre_ambition", "Le Chemin : comprend une ambition libre (issue, archétype, capacités à développer, garde de sécurité).",
-                obj("phrase" to string("L'ambition telle que dite."), required = listOf("phrase"))),
+            ToolSpec("comprendre_ambition", "Le Chemin : comprend une ambition libre (issue, archétype, capacités à développer, garde de sécurité). " +
+                "Donne aussi ta propre lecture (archetypes, issue) : l'application ne s'en sert que si sa table ne reconnaît pas la pratique ; la sécurité et les chiffres restent les siens.",
+                obj("phrase" to string("L'ambition telle que dite."),
+                    "archetypes" to buildJsonObject { put("type", "array"); put("description", "Ta lecture : au plus deux archétypes du vocabulaire")
+                        put("items", string("Archétype", com.programmesport.chemin.AmbitionUnderstanding.ARCHETYPE_IDS)) },
+                    "issue" to string("Ta lecture de l'issue visée", com.programmesport.chemin.AmbitionOutcome.entries.map { it.name }),
+                    required = listOf("phrase"))),
         )
     }
 }
