@@ -1,0 +1,292 @@
+[
+  {
+    "group": "com.google.ai.edge.litertlm",
+    "name": "litertlm-android",
+    "version": "0.19.0",
+    "artifact": "litertlm-android-0.19.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/ai/edge/litertlm/litertlm-android/0.19.0/litertlm-android-0.19.0.pom",
+    "sha256": "9f4e78a67f31a7f94c9527b623f21a7810fac286270e09b2fb78acfab35a5b06",
+    "officialDigest": "sha256",
+    "bytes": 1543
+  },
+  {
+    "group": "com.google.ai.edge.litertlm",
+    "name": "litertlm-android",
+    "version": "0.19.0",
+    "artifact": "litertlm-android-0.19.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/ai/edge/litertlm/litertlm-android/0.19.0/litertlm-android-0.19.0.aar",
+    "sha256": "e5c7a86048225efba8ab6d35fcd91f5870c86c65ca2538c07c3c1f63d02efa2b",
+    "officialDigest": "sha256",
+    "bytes": 21197249
+  },
+  {
+    "group": "com.google.code.gson",
+    "name": "gson",
+    "version": "2.14.0",
+    "artifact": "gson-2.14.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.14.0/gson-2.14.0.pom",
+    "sha256": "1fa0122c0e3733192642861c36be4c6f799a795327a23bdd2922691b6e9ba480",
+    "officialDigest": "sha256",
+    "bytes": 22768
+  },
+  {
+    "group": "com.google.code.gson",
+    "name": "gson",
+    "version": "2.14.0",
+    "artifact": "gson-2.14.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar",
+    "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f",
+    "officialDigest": "sha256",
+    "bytes": 313604
+  },
+  {
+    "group": "com.google.code.gson",
+    "name": "gson-parent",
+    "version": "2.14.0",
+    "artifact": "gson-parent-2.14.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.14.0/gson-parent-2.14.0.pom",
+    "sha256": "82b0f6694c5758ab8bb07e05630208d50f589d4b5e04fd0a046d59cdf7ba3d1d",
+    "officialDigest": "sha256",
+    "bytes": 27361
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "name": "kotlin-reflect",
+    "version": "2.4.0",
+    "artifact": "kotlin-reflect-2.4.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.4.0/kotlin-reflect-2.4.0.pom",
+    "sha256": "9e181ee4f21d49c5c8550c3cfca7199c17590a8df3d1ea293e396798e4f10842",
+    "officialDigest": "sha1 plus byte-identical official Central mirror; SHA-256 pinned locally",
+    "bytes": 1349
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "name": "kotlin-reflect",
+    "version": "2.4.0",
+    "artifact": "kotlin-reflect-2.4.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.4.0/kotlin-reflect-2.4.0.jar",
+    "sha256": "f0d8e8908624eb4478bb131e9f887366680d2e239741195e548fa5c906963b90",
+    "officialDigest": "sha1 plus byte-identical official Central mirror; SHA-256 pinned locally",
+    "bytes": 3750099
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-android",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-android-1.11.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.pom",
+    "sha256": "224567420d3e0ed5fef40f789fded45dfd51b162319e28d77d3c9a8dec4821b8",
+    "officialDigest": "sha256",
+    "bytes": 2194
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-android",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-android-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.module",
+    "sha256": "7b7d1dddf188817deaad738e92e11faa5abdf937c87120cdf036102566ad4be3",
+    "officialDigest": "sha256",
+    "bytes": 4387
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-android",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-android-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.jar",
+    "sha256": "c2cb206d27017c7d1bf5ff179787397543d13748dbabb0d7237e1585e0b29044",
+    "officialDigest": "sha256",
+    "bytes": 17819
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-core",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-core-1.11.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.11.0/kotlinx-coroutines-core-1.11.0.pom",
+    "sha256": "41b6e78c1b0d11bc99de795390df9e4ece64dc113f482d6e308f1b7a421c1d30",
+    "officialDigest": "sha256",
+    "bytes": 2030
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-core",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-core-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.11.0/kotlinx-coroutines-core-1.11.0.module",
+    "sha256": "1e19785d34728b7525d7a77ff32ead4547d51cc7a45d4ac44d4de608169b0c0d",
+    "officialDigest": "sha256",
+    "bytes": 47152
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-core",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-core-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.11.0/kotlinx-coroutines-core-1.11.0.jar",
+    "sha256": "04e7737fb15cf5f3aed83a91141a5303a0b2acd886f5bbc35cdbe791ad63dfee",
+    "officialDigest": "sha256",
+    "bytes": 145895
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-core-jvm",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-core-jvm-1.11.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.pom",
+    "sha256": "dd54b97aa3fab91fc24f5df2916c22be9429a339d2f45b7ff092332f6c19dc39",
+    "officialDigest": "sha256",
+    "bytes": 2168
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-core-jvm",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-core-jvm-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.module",
+    "sha256": "5b255653ad6b1f21e0c46108605f129e3aa56ed9414849cc9f5b436441517528",
+    "officialDigest": "sha256",
+    "bytes": 4454
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-core-jvm",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-core-jvm-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.jar",
+    "sha256": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
+    "officialDigest": "sha256",
+    "bytes": 1577052
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-bom",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-bom-1.11.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.11.0/kotlinx-coroutines-bom-1.11.0.pom",
+    "sha256": "f65860bce58a2bfadf05fdc516d38333421f0e387fef87e24449c0394c80d254",
+    "officialDigest": "sha256",
+    "bytes": 4279
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-guava",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-guava-1.11.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-guava/1.11.0/kotlinx-coroutines-guava-1.11.0.pom",
+    "sha256": "8c87fe6cc8b3278f2162ee0451dbda9835bedd7cfb8dae555dfe92f77debbeef",
+    "officialDigest": "sha256",
+    "bytes": 2369
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-guava",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-guava-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-guava/1.11.0/kotlinx-coroutines-guava-1.11.0.module",
+    "sha256": "fbde57ced0efc93c82183754741c2e10efc75a24c9561227eefee8a18b24c3a4",
+    "officialDigest": "sha256",
+    "bytes": 4695
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-guava",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-guava-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-guava/1.11.0/kotlinx-coroutines-guava-1.11.0.jar",
+    "sha256": "82d3993130a494d6fab8b64705c8e10a61decd8af3d2e9274cfd8a3a5d80591f",
+    "officialDigest": "sha256",
+    "bytes": 18340
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-test",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-test-1.11.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test/1.11.0/kotlinx-coroutines-test-1.11.0.pom",
+    "sha256": "9fe5cd4c606c785cc14fc4692ed1ec6cb4053c1f5e67fa8b3fa3adf1c71af9aa",
+    "officialDigest": "sha256",
+    "bytes": 2030
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-test",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-test-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test/1.11.0/kotlinx-coroutines-test-1.11.0.module",
+    "sha256": "ba1e78c5397aa934a74b9e799d290e6b769f604daadb30640f91ae6fcaf81d6d",
+    "officialDigest": "sha256",
+    "bytes": 47330
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-test",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-test-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test/1.11.0/kotlinx-coroutines-test-1.11.0.jar",
+    "sha256": "8567a0ef58da0d4355b73f708371e84fb39bd28e07788004a8764e3706eb7780",
+    "officialDigest": "sha256",
+    "bytes": 15097
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-test-jvm",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-test-jvm-1.11.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test-jvm/1.11.0/kotlinx-coroutines-test-jvm-1.11.0.pom",
+    "sha256": "84d119326de6496b8f20a985abe33d18e2d262b0cf2045305a91ebc57fb1f5b6",
+    "officialDigest": "sha256",
+    "bytes": 2370
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-test-jvm",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-test-jvm-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test-jvm/1.11.0/kotlinx-coroutines-test-jvm-1.11.0.module",
+    "sha256": "83553592a446adf922dc66afb7565a3b00c52958708c210c284e7761d31d0f86",
+    "officialDigest": "sha256",
+    "bytes": 4811
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "name": "kotlinx-coroutines-test-jvm",
+    "version": "1.11.0",
+    "artifact": "kotlinx-coroutines-test-jvm-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test-jvm/1.11.0/kotlinx-coroutines-test-jvm-1.11.0.jar",
+    "sha256": "d4f7ee71da708af4719dceb6d3200c8f9dc5146ea1a812cb628ed53c64196f96",
+    "officialDigest": "sha256",
+    "bytes": 105295
+  },
+  {
+    "group": "com.google.errorprone",
+    "name": "error_prone_annotations",
+    "version": "2.48.0",
+    "artifact": "error_prone_annotations-2.48.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.pom",
+    "sha256": "189e09ad0489c325e90daaa9d5c8f406330602fa366609bca07cbcdad03ab9da",
+    "officialDigest": "sha256",
+    "bytes": 4252
+  },
+  {
+    "group": "com.google.errorprone",
+    "name": "error_prone_annotations",
+    "version": "2.48.0",
+    "artifact": "error_prone_annotations-2.48.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar",
+    "sha256": "b49c5c958316ed67a09c699dda9aa749caf434d51d863dea599ef36a49b9c855",
+    "officialDigest": "sha256",
+    "bytes": 20255
+  },
+  {
+    "group": "com.google.errorprone",
+    "name": "error_prone_parent",
+    "version": "2.48.0",
+    "artifact": "error_prone_parent-2.48.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_parent/2.48.0/error_prone_parent-2.48.0.pom",
+    "sha256": "b33fa8a45c9f1794a5008c0b2d83a84eb28b5d0117a6d156f003f9f09be7410f",
+    "officialDigest": "sha256",
+    "bytes": 15882
+  }
+]

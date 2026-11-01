@@ -107,7 +107,7 @@ android {
 }
 dependencies {
  implementation("org.maplibre.gl:android-sdk:13.6.1")
- implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.0")
+ implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.0")
  implementation("androidx.work:work-runtime-ktx:2.11.2")
  testImplementation("androidx.work:work-testing:2.11.2")
  implementation(project(":engine-core")); implementation(project(":content")); implementation(project(":data-local")); implementation(project(":connectors"))
@@ -124,6 +124,6 @@ dependencies {
  implementation("org.jetbrains.kotlin:kotlin-parcelize-runtime:2.4.20")
  if (samsungAar != null) {
   implementation(files(samsungAar))
-  implementation("com.google.code.gson:gson:2.13.2")
+  implementation("com.google.code.gson:gson:2.14.0")
  }
 }
