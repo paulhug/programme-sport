@@ -166,7 +166,12 @@ object AssistantTurnRunner {
         val verdict = if (arbiter == null || permittedHealthAnswer != null || selectedContext != null) null
             else runCatching { arbiter(text, permittedPrevious.lastOrNull()?.answer) }.getOrNull()
         val plan = AssistantConversationPrompt.contextualize(text,
-            AssistantSelectedContext.attach(IntentArbiter.arbitrate(basePlan, verdict),selectedContext,permittedWorld), permittedWorld)
+            AssistantSelectedContext.attach(IntentArbiter.arbitrate(basePlan, verdict),selectedContext,permittedWorld), permittedWorld).let { p ->
+            // Run51 : « As-tu accès à mes données ? » doit dire exactement ce qui est vrai, en ligne comme hors ligne.
+            if (backend?.supportsTools == true && AssistantSignals.asksDataAccess(text))
+                DataAccessAnswer.online(p, healthOffered = externalTools.any { it.spec.name == "lire_sante" })
+            else p
+        }
         val intent = plan.topic.label
         val detail = AssistantBrevity.detailRequested(text)
 
@@ -327,5 +332,25 @@ object AssistantTurnRunner {
         AssistantCheckCause.EMPTY_OUTPUT -> "sortie vide"
         AssistantCheckCause.PARSER_TOO_STRICT -> "analyseur trop strict"
         AssistantCheckCause.PROMPT_INADEQUATE -> "prompt inadéquat"
+    }
+}
+
+
+/** Run51 — la réponse exacte à « As-tu accès à mes données ? » quand l'IA répond en ligne (D-25 à D-28). */
+object DataAccessAnswer {
+    fun online(plan: AssistantTurnPlan, healthOffered: Boolean): AssistantTurnPlan {
+        val health = if (healthOffered) "Santé : tes mesures (sommeil, fréquence cardiaque, poids…) sont lues sur le téléphone à ta demande, " +
+            "et seul le résumé utile part en ligne, parce que tu as activé l'accès Santé de l'Assistant et la Santé en ligne."
+        else "Santé : je n'y ai pas accès en ligne. Il faut l'accès Santé de l'Assistant ET le consentement « Santé avec l'Assistant en ligne »."
+        val facts = listOf(
+            "Capacité en ligne — je réponds via Mistral (conversation courante) et Claude (questions exigeantes) ; seuls ton message, la conversation et ce que je lis pour te répondre partent, chiffrés.",
+            "Capacité par outils — objectifs, programmes, semaine, journal (séance par séance), parcours enregistrés, calculs du moteur, séance à la demande, Le Chemin, météo publique d'un lieu nommé, recherche web pour l'information actuelle.",
+            "Capacité santé — $health",
+            "Limite — jamais la base brute, le GPS brut, les notes des fournisseurs ni ta position ; aucune écriture sans ta validation ; tes clés restent chiffrées sur le téléphone.",
+            "Consigne — réponds directement et exactement à partir de ces lignes, en quelques phrases. Ne propose ni programme ni séance.",
+        )
+        val fallback = "Oui, en partie. En ligne, je lis à ta demande tes objectifs, ton journal, tes parcours et les calculs du moteur. " +
+            health + " Je ne vois jamais la base brute, le GPS brut ni ta position, et je n'enregistre rien sans ta validation."
+        return plan.copy(facts = facts, actions = emptyList(), fallback = fallback)
     }
 }

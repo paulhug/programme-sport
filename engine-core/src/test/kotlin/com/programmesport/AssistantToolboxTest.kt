@@ -88,3 +88,14 @@ class AssistantToolboxTest {
         assertTrue(asked.plan.navigation?.kind in setOf("progress", null))
     }
 }
+
+class DataAccessAnswerTest {
+    @Test fun onlineTheAnswerSaysWhatLeavesThePhoneAndWhatNever() {
+        val p = AssistantTurnPlan(AssistantTopic.ANALYSIS, AssistantProposal("x", emptyList(), emptyList()), listOf("rien n'est envoyé dans le cloud"), emptyList(), "ancien")
+        val without = DataAccessAnswer.online(p, healthOffered = false)
+        assertTrue(without.facts.none { it.contains("rien n'est envoyé dans le cloud") })
+        assertTrue(without.fallback, without.fallback.contains("je n'y ai pas accès en ligne"))
+        assertTrue(DataAccessAnswer.online(p, healthOffered = true).fallback.contains("Santé en ligne"))
+        assertTrue(without.facts.any { it.contains("Mistral") && it.contains("Claude") })
+    }
+}
