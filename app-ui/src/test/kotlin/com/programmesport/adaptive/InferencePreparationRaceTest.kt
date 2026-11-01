@@ -55,4 +55,28 @@ class InferencePreparationRaceTest {
         assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED,(request.await() as LocalInferenceUnavailable).reason)
     }
 
+    @Test fun voluntaryStopBeforeEntryReturnsEmptyInterruptedResultWithoutOpeningAModel()=runBlocking {
+        val engine=NativeInferenceEngine(ApplicationProvider.getApplicationContext<Context>())
+        try {
+            val stop=NativeChatStop().apply {request()}
+            val reply=engine.chat(ChatConversation("SYNTHETIC","",emptyList(),0),"Question",InferenceBudgets.PRUDENT,"cpu",32,stop=stop) {}
+            assertTrue(reply.stopped);assertTrue(reply.text.isEmpty());assertTrue(reply.stats.backend.isEmpty())
+            val failure=runCatching {engine.chat(ChatConversation("SYNTHETIC","",emptyList(),0),"Question",InferenceBudgets.PRUDENT,"cpu",32) {}}.exceptionOrNull()
+            assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED,(failure as LocalInferenceUnavailable).reason)
+        } finally {engine.close()}
+    }
+
+    @Test fun queuedVoluntaryStopDoesNotCancelThePreparationOwner()=runBlocking {
+        val engine=NativeInferenceEngine(ApplicationProvider.getApplicationContext<Context>())
+        val field=NativeInferenceEngine::class.java.getDeclaredField("mutex").apply {isAccessible=true}
+        val gate=field.get(engine) as Mutex;gate.lock()
+        val stop=NativeChatStop()
+        val request=async(start=CoroutineStart.UNDISPATCHED) {engine.chat(
+            ChatConversation("SYNTHETIC","",emptyList(),0),"Question",InferenceBudgets.PRUDENT,"cpu",32,stop=stop) {}}
+        try {
+            stop.request();assertTrue(gate.isLocked);assertFalse(request.isCompleted)
+            gate.unlock();assertTrue(request.await().stopped)
+        } finally {if(gate.isLocked)gate.unlock();engine.close()}
+    }
+
 }

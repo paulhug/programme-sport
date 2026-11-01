@@ -255,13 +255,16 @@ internal class NativeInferenceEngine(private val context: Context) {
         maxOutput: Int,
         expected: InferenceModelIdentity? = null,
         onEntered: () -> Unit = {},
+        stop: NativeChatStop = NativeChatStop(),
         onChunk: (String) -> Unit,
     ): ChatReply {
         // Preparation may still hold the gate while the first message arrives. Wait
         // cancellably inside the client's bounded request instead of reporting a fake
         // unavailable model. Unlock only after this request actually acquired the gate.
+        if (stop.requested) return ChatReply("", stopped = true, modelId = expected?.modelId)
         mutex.lock()
         try {
+            if (stop.requested) return ChatReply("", stopped = true, modelId = expected?.modelId)
             onEntered()
             guard()
             require(conversation.preface.length <= 12_000 && message.length <= 16_000)
@@ -281,7 +284,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", true).commit()
             val reply = try {
                 runNative(budget.turnTimeoutMs + LiteRtChat.CANCEL_GRACE_MS) {
-                    opened.send(conversation.copy(outputTokens=chatOutputLimit(conversation,budget,maxOutput)), message, budget.turnTimeoutMs, onChunk)
+                    opened.send(conversation.copy(outputTokens=chatOutputLimit(conversation,budget,maxOutput)), message, budget.turnTimeoutMs, onChunk, stop)
                 } ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
                     "Le modèle local n'a pas répondu dans le délai imparti. Le fichier est toujours installé.",

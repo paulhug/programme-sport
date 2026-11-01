@@ -18,8 +18,6 @@ import com.programmesport.ChatReply
 import com.programmesport.ChatStats
 import com.programmesport.JournalLookup
 import com.programmesport.LocalInferenceUnavailable
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
  * La conversation PERSISTANTE avec le moteur LiteRT-LM.
@@ -124,7 +122,11 @@ internal class LiteRtChat(
      * interrompue et la conversation abandonnée plutôt que réutilisée dans un état inconnu.
      */
     @OptIn(ExperimentalApi::class)
-    fun send(described: ChatConversation, message: String, timeoutMs: Long, onChunk: (String) -> Unit): ChatReply {
+    fun send(described: ChatConversation, message: String, timeoutMs: Long, onChunk: (String) -> Unit, stop: NativeChatStop = NativeChatStop()): ChatReply {
+        if (stop.requested) {
+            invalidate()
+            return ChatReply("", ChatStats(backend = backend), stopped = true)
+        }
         val started = System.nanoTime()
         val timing = com.programmesport.AssistantStreamTiming { (System.nanoTime()-started)/1_000_000L }
         val live: Conversation
@@ -133,11 +135,12 @@ internal class LiteRtChat(
             reused = ensure(described, prefill = false)
             live = checkNotNull(conversation)
         }
-        val done = CountDownLatch(1)
-        val text = StringBuilder()
         var firstNs = 0L
-        var failure: Throwable? = null
-        var stopped = false
+        val stream = NativeChatStream(stop) { piece ->
+            if (firstNs == 0L) firstNs = System.nanoTime()
+            timing.accept(piece)
+            onChunk(piece)
+        }
         // Une conversation reprise a encore en mémoire ce que le modèle a écrit au tour précédent ;
         // si la personne a lu autre chose (phrase retirée, réponse remplacée), la note le lui dit.
         // Une conversation reconstruite rejoue déjà les réponses telles qu'affichées.
@@ -145,30 +148,22 @@ internal class LiteRtChat(
         synchronized(searches) { searches.clear() }
         active = live
         try {
+            if (stop.requested) {
+                synchronized(lock) { closeLocked() }
+                return ChatReply("", ChatStats(backend = backend), stopped = true)
+            }
             live.sendMessageAsync(sent, object : MessageCallback {
-                override fun onMessage(message: Message) {
-                    val piece = message.toString()
-                    if (piece.isEmpty()) return
-                    synchronized(text) {
-                        if (firstNs == 0L) firstNs = System.nanoTime()
-                        text.append(piece)
-                        timing.accept(piece)
-                    }
-                    onChunk(piece)
-                }
-
-                override fun onDone() {
-                    done.countDown()
-                }
-
-                override fun onError(throwable: Throwable) {
-                    if (throwable is java.util.concurrent.CancellationException) stopped = true else failure = throwable
-                    done.countDown()
-                }
+                override fun onMessage(message: Message) { stream.accept(message.toString()) }
+                override fun onDone() { stream.complete() }
+                override fun onError(throwable: Throwable) { stream.complete(throwable) }
             })
-            if (!done.await(timeoutMs, TimeUnit.MILLISECONDS)) {
+            stop.attach { live.cancelProcess() }
+            if (!stream.await(timeoutMs)) {
+                stream.closePublication()
                 runCatching { live.cancelProcess() }
-                done.await(CANCEL_GRACE_MS, TimeUnit.MILLISECONDS)
+                // Existing NativeTaskWorker deadline returns TIMEOUT and quarantines this owner.
+                // Do not close/release a conversation whose asynchronous native call is still live.
+                stream.awaitQuiescence()
                 synchronized(lock) { closeLocked() }
                 throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
@@ -176,9 +171,11 @@ internal class LiteRtChat(
                 )
             }
         } finally {
+            stream.closePublication()
+            stop.finish()
             active = null
         }
-        failure?.let {
+        stream.failure?.let {
             synchronized(lock) { closeLocked() }
             throw LocalInferenceUnavailable(
                 AssistantFallbackReason.UNKNOWN,
@@ -186,20 +183,21 @@ internal class LiteRtChat(
                 it,
             )
         }
+        val stopped = stream.stopped
         // Une génération interrompue laisse la conversation du moteur dans un état partiel
         // (b/450903294 : pas encore de retour arrière natif). Elle est donc reconstruite au tour
         // suivant, depuis l'historique que l'application conserve.
         synchronized(lock) { if (stopped) closeLocked() else seenTurns += 1 }
         val info = if (stopped) null else runCatching { live.getBenchmarkInfo() }.getOrNull()
         val context = if (stopped) 0 else runCatching { live.getTokenCount() }.getOrDefault(0)
-        synchronized(text) { timing.finish() }
+        timing.finish()
         val totalMs = (System.nanoTime() - started) / 1_000_000L
         val decoded = info?.lastDecodeTokenCount ?: 0
         return ChatReply(
-            text = synchronized(text) { text.toString() },
+            text = stream.text(),
             stats = ChatStats(
                 backend = backend,
-                firstTokenMs = if (firstNs == 0L) totalMs else (firstNs - started) / 1_000_000L,
+                firstTokenMs = if (firstNs == 0L) 0 else (firstNs - started) / 1_000_000L,
                 totalMs = totalMs,
                 prefillTokens = info?.lastPrefillTokenCount ?: 0,
                 prefillTokensPerSecond = info?.lastPrefillTokensPerSecond ?: 0.0,

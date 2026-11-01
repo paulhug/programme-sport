@@ -869,7 +869,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     if (engineGeneration.get() == generation) onChunk(it)
                 }
                 currentCoroutineContext().ensureActive()
-                if (!recordSuccess(generation,wire.backend,wire.backendNote,true))
+                if (wire.stopped && wire.backend.isBlank()) {
+                    // Stop before native entry is not evidence of a loaded/operational model.
+                    if (engineGeneration.get() != generation) throw CancellationException("Local inference retired")
+                } else if (!recordSuccess(generation,wire.backend,wire.backendNote,!wire.stopped && wire.text.isNotBlank()))
                     throw CancellationException("Local inference retired")
                 wire.toDomain()
             } catch (failure: kotlinx.coroutines.TimeoutCancellationException) {
