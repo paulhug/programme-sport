@@ -4,9 +4,11 @@ import com.programmesport.Session
 import com.programmesport.SportPlanner
 import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.today.Trajectory
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 /**
@@ -96,14 +98,19 @@ object SportWeek2027 {
         }.distinct()
 
         // 4. La dette : ce qui a été interrompu ou écourté n'est jamais à rattraper.
+        //    Le périmètre est la semaine (lundi → aujourd'hui), comme le compte des séances
+        //    réalisées juste au-dessus : dire « cette semaine » et ne regarder que la journée
+        //    du jour, c'est dire deux choses différentes à la même personne.
+        val monday = input.now.atZone(input.zone).toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val unfinished = input.sessions
             .filter { it.finished != null }
-            .filter { Instant.ofEpochMilli(it.finished!!).atZone(input.zone).toLocalDate() == input.now.atZone(input.zone).toLocalDate() }
+            .filter { !Instant.ofEpochMilli(it.started).atZone(input.zone).toLocalDate().isBefore(monday) }
             .map { ActivityOutcome.ofGuidedSession(it.stage == com.programmesport.Stage.COMPLETE, it.actual.size) }
             .filter { it != ActivityOutcome.COMPLETED }
         val noDebt = when {
             unfinished.isEmpty() -> null
-            else -> "Une séance de cette semaine n'a pas été menée jusqu'au bout : elle n'est pas à rattraper."
+            unfinished.size == 1 -> "Une séance de cette semaine n'a pas été menée jusqu'au bout : elle n'est pas à rattraper."
+            else -> "${unfinished.size} séances de cette semaine n'ont pas été menées jusqu'au bout : elles ne sont pas à rattraper."
         }
         return SportWeekScene(proposals, notPlaced, noDebt)
     }

@@ -116,4 +116,18 @@ class SportWeek2027Test {
         ))
         assertNull(scene.noDebtFr)
     }
+
+    @Test fun anUnfinishedSessionFromEarlierInTheWeekStillCarriesNoDebt() {
+        // La séance a été interrompue le jeudi 29 octobre ; on est le vendredi 30 octobre : la
+        // semaine la contient. Elle n'a pas à être rattrapée — et le compteur voisin compte la
+        // semaine entière, pas la journée.
+        val stopped = Session("s1", plan("p", "Haut du corps", emptyList()),
+            Instant.parse("2026-10-29T17:00:00Z").toEpochMilli(), null,
+            stage = Stage.ABORTED, actual = listOf(), finished = Instant.parse("2026-10-29T17:10:00Z").toEpochMilli())
+        val scene = SportWeek2027.scene(SportWeekInputs(
+            trajectory = trajectory(), sessions = listOf(stopped), now = now, zone = zone,
+        ))
+        assertTrue("la séance interrompue de la semaine ne crée pas de dette : ${scene.noDebtFr}",
+            scene.noDebtFr != null && scene.noDebtFr!!.contains("pas à rattraper"))
+    }
 }
