@@ -14,6 +14,8 @@ import com.programmesport.CloudBudgetLedger
 import com.programmesport.LocalChatBackend
 import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.MistralProtocol
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -106,8 +108,19 @@ internal class CloudAssistantPreferences(context: Context) {
  * Un tour en ligne, avec ses appels d'outils (D-25, IA-2). Chaque relance réserve puis règle son propre coût ;
  * au plus [com.programmesport.AssistantToolbox.MAX_ROUNDS] relances. Le texte visible part au fil de l'écriture.
  */
+/** A possible charge must neither be released nor silently replayed at another provider. */
+private class CloudReplayBlocked(cause: Throwable) : IOException("Traitement fournisseur possible ; aucun nouvel envoi automatique.", cause)
+private class CloudAttempt {
+    var transmissionPossible = false
+    var status: Int? = null
+    val free: Boolean get() = !transmissionPossible || status == 401 || status == 403
+}
+private fun unavailable(message: String, cause: Throwable, replayBlocked: Boolean): LocalInferenceUnavailable =
+    LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, message,
+        if (replayBlocked) CloudReplayBlocked(cause) else cause)
+
 private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: String, headers: Map<String, String>, body: String,
-                               onConnection: (HttpURLConnection?) -> Unit, onLine: (String) -> Unit): Int {
+                               attempt: CloudAttempt, onConnection: (HttpURLConnection?) -> Unit, onLine: (String) -> Unit): Int {
     val connection = connect(URL(endpoint)).apply {
         requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
         setRequestProperty("Content-Type", "application/json")
@@ -115,14 +128,20 @@ private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: St
     }
     onConnection(connection)
     try {
-        connection.outputStream.use { it.write(body.toByteArray()) }
-        val status = connection.responseCode
+        currentCoroutineContext().ensureActive()
+        connection.outputStream.use {
+            // Set BEFORE write: even a partial write can reach the provider.
+            attempt.transmissionPossible = true
+            it.write(body.toByteArray(Charsets.UTF_8))
+        }
+        currentCoroutineContext().ensureActive()
+        val status = connection.responseCode.also { attempt.status = it }
         if (status != 200) return status
         connection.inputStream.bufferedReader().useLines { lines ->
             for (line in lines) { currentCoroutineContext().ensureActive(); onLine(line) }
         }
         return status
-    } finally { onConnection(null) }
+    } finally { connection.disconnect(); onConnection(null) }
 }
 
 /** Le transport Mistral : réponse progressive, outils de l'application, coût réservé puis réglé, aucune clé dans les journaux. */
@@ -134,10 +153,13 @@ internal class MistralChatBackend(
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) : LocalChatBackend {
     @Volatile private var current: HttpURLConnection? = null
+    @Volatile private var stopped = false
     override val supportsTools: Boolean get() = true
-    fun cancel() { current?.disconnect() }
+    fun cancel() { stopped = true; current?.disconnect() }
 
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
+        currentCoroutineContext().ensureActive()
+        stopped = false
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Mistral enregistrée.")
         val tools = conversation.toolbox
         val started = System.currentTimeMillis()
@@ -145,29 +167,39 @@ internal class MistralChatBackend(
         val visible = StringBuilder()
         var extra = kotlinx.serialization.json.JsonArray(emptyList())
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
+            currentCoroutineContext().ensureActive()
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
             val body = MistralProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
             val maximum = MistralProtocol.maximumCostMicros(modelId, body.length, outputTokens)
+            currentCoroutineContext().ensureActive()
             val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
-                throw LocalInferenceUnavailable(AssistantFallbackReason.LOCAL_MODEL_DISABLED, "Plafond mensuel de Mistral atteint.", it)
+                throw unavailable("Plafond mensuel de Mistral atteint.", it, round > 0)
             }
             val acc = MistralProtocol.Accumulator()
+            val attempt = CloudAttempt()
             val status = try {
-                streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, { current = it }) { line ->
+                streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt, { current = it }) { line ->
                     val t = acc.feed(line)
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
                 }
+            } catch (e: CancellationException) {
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw e
             } catch (e: Exception) {
-                ledger.settle(reservation, if (visible.isEmpty() && acc.text.isEmpty()) 0 else maximum)
-                throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Assistant en ligne injoignable.", e)
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw unavailable("Assistant en ligne injoignable ; coût éventuellement réservé.", e, !attempt.free || round > 0)
             }
             if (status != 200) {
-                ledger.settle(reservation, 0)
-                throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, if (status == 401 || status == 403) "Clé Mistral refusée." else "Mistral a répondu $status.")
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw unavailable(if (attempt.free) "Clé Mistral refusée." else "Mistral a répondu $status ; coût incertain.",
+                    IOException("HTTP $status"), !attempt.free || round > 0)
             }
+            if (!acc.done) throw unavailable("Flux Mistral interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
             val cost = if (acc.inputTokens != null && acc.outputTokens != null) MistralProtocol.costMicros(modelId, acc.inputTokens!!, acc.outputTokens!!).coerceAtMost(maximum) else maximum
             ledger.settle(reservation, cost)
             input += acc.inputTokens ?: 0; output += acc.outputTokens ?: 0; finish = acc.finishReason
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val calls = acc.toolCalls
             if (calls.isEmpty() || tools == null) break
             val results = calls.map { (id, name, args) -> MistralProtocol.Accumulator.toolResult(id, name, tools.execute(name, args)) }
@@ -187,10 +219,13 @@ internal class AnthropicChatBackend(
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) : LocalChatBackend {
     @Volatile private var current: HttpURLConnection? = null
+    @Volatile private var stopped = false
     override val supportsTools: Boolean get() = true
-    fun cancel() { current?.disconnect() }
+    fun cancel() { stopped = true; current?.disconnect() }
 
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
+        currentCoroutineContext().ensureActive()
+        stopped = false
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Claude enregistrée.")
         val tools = conversation.toolbox
         val started = System.currentTimeMillis()
@@ -199,31 +234,41 @@ internal class AnthropicChatBackend(
         var extra = kotlinx.serialization.json.JsonArray(emptyList())
         val headers = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
+            currentCoroutineContext().ensureActive()
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
             val body = AnthropicProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
             val maximum = AnthropicProtocol.maximumCostMicros(modelId, body.length, outputTokens, conversation.webSearch)
+            currentCoroutineContext().ensureActive()
             val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
-                throw LocalInferenceUnavailable(AssistantFallbackReason.LOCAL_MODEL_DISABLED, "Plafond mensuel de Claude atteint.", it)
+                throw unavailable("Plafond mensuel de Claude atteint.", it, round > 0)
             }
             val acc = AnthropicProtocol.Accumulator()
+            val attempt = CloudAttempt()
             val status = try {
-                streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, { current = it }) { line ->
+                streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt, { current = it }) { line ->
                     val t = acc.feed(line)
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
                 }
+            } catch (e: CancellationException) {
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw e
             } catch (e: Exception) {
-                ledger.settle(reservation, if (visible.isEmpty() && acc.text.isEmpty()) 0 else maximum)
-                throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Claude injoignable.", e)
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw unavailable("Claude injoignable ; coût éventuellement réservé.", e, !attempt.free || round > 0)
             }
             if (status != 200) {
-                ledger.settle(reservation, 0)
-                throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, if (status == 401 || status == 403) "Clé Claude refusée." else "Claude a répondu $status.")
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw unavailable(if (attempt.free) "Clé Claude refusée." else "Claude a répondu $status ; coût incertain.",
+                    IOException("HTTP $status"), !attempt.free || round > 0)
             }
-            acc.error?.let { ledger.settle(reservation, if (acc.text.isEmpty()) 0 else maximum); throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Claude : $it") }
+            acc.error?.let { throw unavailable("Claude : $it ; coût incertain.", IOException("SSE error"), true) }
+            if (!acc.done) throw unavailable("Flux Claude interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
             val cost = acc.outputTokens?.let { (AnthropicProtocol.costMicros(modelId, acc.inputTokens, it, acc.cacheRead, acc.cacheWrite) +
                 acc.searches * AnthropicProtocol.SEARCH_MICROS).coerceAtMost(maximum) } ?: maximum
             ledger.settle(reservation, cost)
             input += acc.inputTokens + acc.cacheRead + acc.cacheWrite; output += acc.outputTokens ?: 0; stop = acc.stopReason
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val uses = acc.toolUses
             if (acc.stopReason != "tool_use" || uses.isEmpty() || tools == null) break
             val results = uses.map { (id, name, args) -> id to tools.execute(name, args) }
@@ -258,7 +303,7 @@ internal class DualCloudBackend(
             try {
                 return backend.chat(conversation, message) { emitted = true; onChunk(it) }.also { lastModel = backend.modelId }
             } catch (e: LocalInferenceUnavailable) {
-                if (emitted) throw e
+                if (emitted || e.cause is CloudReplayBlocked) throw e
             }
         }
         val fallback = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
@@ -284,7 +329,7 @@ internal class RoutedChatBackend(private val cloud: MistralChatBackend?, private
             try {
                 return cloud.chat(conversation, message) { emitted = true; onChunk(it) }.also { lastModel = cloud.modelId }
             } catch (e: LocalInferenceUnavailable) {
-                if (emitted || local == null) throw e
+                if (emitted || local == null || e.cause is CloudReplayBlocked) throw e
             }
         }
         val backend = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
@@ -308,8 +353,12 @@ internal class CloudArbiter(
     suspend fun verdict(text: String, previousAnswer: String?): com.programmesport.IntentVerdict? =
         kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { withContext(Dispatchers.IO) {
             val user = com.programmesport.IntentArbiter.request(text, previousAnswer)
-            runCatching { mistralKey()?.let { ask(it, mistralLedger, mistral(user), true) } }.getOrNull()
-                ?: runCatching { claudeKey()?.let { ask(it, claudeLedger, claude(user), false) } }.getOrNull()
+            try {
+                mistralKey()?.let { ask(it, mistralLedger, mistral(user), true) }
+                    ?: claudeKey()?.let { ask(it, claudeLedger, claude(user), false) }
+            } catch (e: CancellationException) { throw e }
+              catch (_: CloudReplayBlocked) { null }
+              catch (_: Exception) { null }
         } }
 
     private fun mistral(user: String) = kotlinx.serialization.json.buildJsonObject {
@@ -332,26 +381,43 @@ internal class CloudArbiter(
         put("thinking", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("disabled")) })
     }.toString()
 
-    private fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean): com.programmesport.IntentVerdict? {
+    private suspend fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean): com.programmesport.IntentVerdict? {
         val reservation = ledger.reserve(ARBITER_MAX_MICROS)
-        var spent = 0L
+        val attempt = CloudAttempt()
+        var settled = false
+        var connection: HttpURLConnection? = null
         try {
+            currentCoroutineContext().ensureActive()
             val c = connect(URL(if (isMistral) MistralProtocol.ENDPOINT else AnthropicProtocol.ENDPOINT)).apply {
                 requestMethod = "POST"; doOutput = true; connectTimeout = 4_000; readTimeout = 5_000
                 setRequestProperty("Content-Type", "application/json")
                 if (isMistral) setRequestProperty("Authorization", "Bearer $key")
                 else { setRequestProperty("x-api-key", key); setRequestProperty("anthropic-version", "2023-06-01") }
             }
-            c.outputStream.use { it.write(body.toByteArray()) }
-            if (c.responseCode != 200) return null
-            spent = ARBITER_MAX_MICROS
+            connection = c
+            c.outputStream.use { attempt.transmissionPossible = true; it.write(body.toByteArray(Charsets.UTF_8)) }
+            currentCoroutineContext().ensureActive()
+            val status = c.responseCode.also { attempt.status = it }
+            if (status != 200) {
+                if (!attempt.free) throw IOException("HTTP $status")
+                return null
+            }
             val raw = c.inputStream.bufferedReader().readText()
             val o = kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject
             val text = if (isMistral) MistralProtocol.parseLine("data: $raw")?.text.orEmpty()
                 else (o["content"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { b ->
                     ((b as? kotlinx.serialization.json.JsonObject)?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty() }.orEmpty()
+            currentCoroutineContext().ensureActive()
+            ledger.settle(reservation, ARBITER_MAX_MICROS)
+            settled = true
             return com.programmesport.IntentArbiter.parse(text)
-        } finally { ledger.settle(reservation, spent) }
+                ?: throw CloudReplayBlocked(IOException("Arbitrage reçu mais non interprétable."))
+        } catch (e: CancellationException) { throw e }
+          catch (e: Exception) { if (!attempt.free) throw CloudReplayBlocked(e) else return null }
+        finally {
+            if (!settled && attempt.free) ledger.settle(reservation, 0)
+            connection?.disconnect()
+        }
     }
 
     private companion object {
@@ -409,11 +475,11 @@ internal class WeatherTool(private val get: (URL) -> String = { u -> (u.openConn
 /** D-25 (IA-2) — connecteur Santé : l'archive locale, lue par le code de confiance ; offert seulement avec les deux consentements. */
 internal class HealthTool(private val port: com.programmesport.AssistantHealthPort, private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) : com.programmesport.ExternalTool {
     override val spec = com.programmesport.ToolSpec("lire_sante",
-        "Lit les mesures de santé de la personne (sommeil, fréquence cardiaque au repos, VFC, poids, pas…) sur une période, calculées sur le téléphone.",
+        "Analyses locales prises en charge : distance courue par mois, sorties vélo récentes, évolution de la FC au repos, comparaison de 5 km et difficulté d’une séance. Les autres métriques libres ne sont pas prises en charge ; les consulter dans Santé.",
         kotlinx.serialization.json.buildJsonObject {
             put("type", kotlinx.serialization.json.JsonPrimitive("object"))
             put("properties", kotlinx.serialization.json.buildJsonObject {
-                put("question", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string")); put("description", kotlinx.serialization.json.JsonPrimitive("La mesure et la période, par ex. « mon sommeil des 30 derniers jours »")) })
+                put("question", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string")); put("description", kotlinx.serialization.json.JsonPrimitive("La question prise en charge et la période, par ex. « comment a évolué ma FC au repos ce mois ? »")) })
             })
             put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("question")) })
         })
@@ -421,7 +487,7 @@ internal class HealthTool(private val port: com.programmesport.AssistantHealthPo
     override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
         val q = (arguments["question"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.take(500) ?: return com.programmesport.ToolOutput("Question manquante.")
         val scope = com.programmesport.AssistantHealthRequests.parse(q, java.time.Instant.now(), zone)
-            ?: return com.programmesport.ToolOutput("Précise la mesure de santé et la période (par ex. « fréquence cardiaque au repos sur 3 mois »).")
+            ?: return com.programmesport.ToolOutput("Cette demande n’est pas prise en charge par ce connecteur. Consulte la mesure et sa période dans Santé ; je peux lire la distance courue par mois, les sorties vélo récentes, l’évolution de la FC au repos, comparer des 5 km ou examiner la difficulté d’une séance.")
         val answer = port.read(scope)
         return com.programmesport.ToolOutput((listOf(answer.text) + answer.facts.take(20)).joinToString("\n"))
     }

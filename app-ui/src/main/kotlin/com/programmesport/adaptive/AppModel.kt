@@ -270,21 +270,34 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * activée, qu'une clé existe, que le réseau répond et qu'un plafond laisse de la marge. Sinon, le modèle du téléphone
      * répond d'emblée, avec ses propres consignes, sans attendre un délai réseau ni recevoir des consignes d'outils.
      */
-    internal fun cloudUsable(): Boolean = AssistantRouting.decide(AssistantRouting.Facts(
+    internal fun assistantRouting(phoneModelInstalled: Boolean): AssistantRouting.Decision = AssistantRouting.decide(AssistantRouting.Facts(
         onlineEnabled = cloudPreferences.enabled, mistralKey = mistralOn(), claudeKey = claudeOn(),
         network = cloudPreferences.enabled && networkAvailable(),
         mistralBudget = budgetOf(cloudBudget, mistralOn()), claudeBudget = budgetOf(claudeBudget, claudeOn()),
-        phoneModelInstalled = false,
-    )).responder == AssistantRouting.Responder.ONLINE
-    private fun networkAvailable(): Boolean = runCatching {
+        phoneModelInstalled = phoneModelInstalled,
+    ))
+    internal fun cloudUsable(): Boolean = assistantRouting(false).responder == AssistantRouting.Responder.ONLINE
+    /** A context read started before Send cannot later warm a second responder. */
+    internal fun shouldPrewarmAssistant(phoneModelInstalled: Boolean): Boolean =
+        assistantPending.value == null && assistantRouting(phoneModelInstalled).prewarmPhone
+    internal fun networkAvailable(): Boolean = runCatching {
         val cm = getApplication<android.app.Application>().getSystemService(android.net.ConnectivityManager::class.java)
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return@runCatching false
         caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }.getOrDefault(false)
+    internal fun pauseCloudProvider(provider: String, paused: Boolean) {
+        require(provider in setOf("mistral", "anthropic"))
+        cloudPreferences.setPaused(provider, paused)
+        if (paused) {
+            if (provider == "mistral") cloudAssistant.cancel()
+            else synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
+        }
+    }
     private fun budgetOf(ledger: CloudBudgetLedger, keyPresent: Boolean): CloudRouting.Budget = runCatching {
         val s = ledger.snapshot()
-        val used = if (s.ceilingMicros <= 0) 1.0 else s.spentMicros.toDouble() / s.ceilingMicros
-        CloudRouting.Budget(keyPresent && s.ceilingMicros > s.spentMicros, used)
+        val committed = s.spentMicros + s.reservations.values.sumOf { it.maximumMicros }
+        val used = if (s.ceilingMicros <= 0) 1.0 else committed.toDouble() / s.ceilingMicros
+        CloudRouting.Budget(keyPresent && s.ceilingMicros > committed, used)
     }.getOrDefault(CloudRouting.Budget(false, 1.0))
     private val weatherPrefs = app.getSharedPreferences("day-weather", 0)
     private val dayWeatherState = MutableStateFlow(readDayWeather())
@@ -414,6 +427,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Transient structured result for future cards; cleared with the conversation/consent lease. */
     internal val assistantCapabilityResult = MutableStateFlow<CapabilityResult?>(null)
     private var assistantJob: Job? = null
+    private var assistantResponder: AssistantRouting.Responder? = null
     private var assistantLease: AssistantCommitLease? = null
     private var assistantGeneration = 0L
 
@@ -433,11 +447,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
+                val routing = assistantRouting(localAssistant.filePresent() && state.settings.localAssistantEnabled)
+                assistantResponder = routing.responder
+                val cloud = routing.responder == AssistantRouting.Responder.ONLINE
+                // Retire a prewarm already in progress before starting the sole cloud owner.
+                if (cloud) localAssistant.releaseEngine()
                 val before = repo.conversation(conversation, 2)
-                val present = localAssistant.filePresent()
                 if (generation != assistantGeneration) return@launch
-                val cloud = cloudUsable()
-                val backend = if (cloud) onlineBackend(if (present) localAssistant else null) else if (present) localAssistant else null
+                val backend = when (routing.responder) {
+                    AssistantRouting.Responder.ONLINE -> onlineBackend(if (routing.phoneAsSafetyNet) localAssistant else null)
+                    AssistantRouting.Responder.PHONE -> localAssistant
+                    AssistantRouting.Responder.ENGINE_ONLY -> null
+                }
                 // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
                 val forbidHealth = cloud && !cloudPreferences.healthConsent
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
@@ -453,7 +474,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                     connectTimeout = 5_000; readTimeout = 8_000; try { inputStream.bufferedReader().readText() } finally { disconnect() } }
                             }.getOrNull() } }),
                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
-                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { true }) else null),
+                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null),
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
@@ -488,6 +509,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 repo.closeAssistantCommit(lease)
                 if (assistantLease === lease) assistantLease = null
                 if (generation == assistantGeneration) {
+                    assistantResponder = null
                     assistantPending.value = null
                     assistantPendingContext.value = null
                     assistantStreamed.value = ""
@@ -538,7 +560,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         localAssistant.stop()
         cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
         val job = assistantJob
-        viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
+        // Cloud cancellation must also stop the gaps between HTTP/tool rounds.
+        if (assistantResponder != AssistantRouting.Responder.PHONE) job?.cancel()
+        else viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
     }
 
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)

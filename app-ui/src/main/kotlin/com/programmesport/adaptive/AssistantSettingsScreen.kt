@@ -513,9 +513,9 @@ private fun CloudAssistantPanel(vm: AppModel) {
                 modifier = Modifier.testTag("assistant-cloud-enabled"))
         }
         Empty("La conversation courante passe par Mistral Large 4 (entreprise française, hébergement en Europe). Les questions qui demandent le plus de justesse (santé, plan, analyse de tes données, objectifs) passent par Claude Sonnet, puis Claude Haiku près du plafond. Les échanges partent en direct et chiffrés ; tes clés restent chiffrées sur ce téléphone.")
-        ProviderBlock("Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(10, 25, 50), 25) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock("Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(10, 25, 50), 25, { vm.pauseCloudProvider("mistral", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ProviderBlock("Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(5, 10, 20), 10) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock("Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(5, 10, 20), 10, { vm.pauseCloudProvider("anthropic", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -538,7 +538,7 @@ private fun CloudAssistantPanel(vm: AppModel) {
 }
 
 @Composable
-private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStore, prefs: CloudAssistantPreferences, ledger: CloudBudgetLedger, caps: List<Int>, defaultCap: Int, changed: () -> Unit) {
+private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStore, prefs: CloudAssistantPreferences, ledger: CloudBudgetLedger, caps: List<Int>, defaultCap: Int, pause: (Boolean) -> Unit, changed: () -> Unit) {
     var hasKey by remember { mutableStateOf(keys.present()) }
     var draft by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -563,7 +563,7 @@ private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStor
         // L'arrêt d'un seul fournisseur : sa clé reste, l'autre puis le téléphone répondent à sa place.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (running) "$name répond" else "$name à l'arrêt", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Switch(running, { on -> prefs.setPaused(tag, !on); running = on; changed() }, modifier = Modifier.testTag("assistant-cloud-run-$tag"))
+            Switch(running, { on -> pause(!on); running = on; changed() }, modifier = Modifier.testTag("assistant-cloud-run-$tag"))
         }
         Secondary("Retirer la clé $name") { keys.clear(); hasKey = false; changed() }
     }

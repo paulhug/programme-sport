@@ -96,6 +96,7 @@ class DataAccessAnswerTest {
         assertTrue(without.facts.none { it.contains("rien n'est envoyé dans le cloud") })
         assertTrue(without.fallback, without.fallback.contains("je n'y ai pas accès en ligne"))
         assertTrue(DataAccessAnswer.online(p, healthOffered = true).fallback.contains("Santé en ligne"))
+        assertTrue(DataAccessAnswer.online(p, healthOffered = true).fallback.contains("métriques libres ne sont pas prises en charge"))
         assertTrue(without.facts.any { it.contains("Mistral") && it.contains("Claude") })
     }
 }

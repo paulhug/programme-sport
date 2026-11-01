@@ -216,9 +216,12 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
    Un fournisseur sans clé ou au plafond est sauté.
 4. **Outils.** Le modèle en ligne appelle les connecteurs, au plus 4 tours d'outils. Les chiffres viennent des outils, et le modèle les cite.
 5. **Contrôle.** La garde de réponse vérifie les chiffres personnels. Si la réponse est écartée, la réponse du moteur s'affiche.
-6. **Échec en cours de route.**
-   - Si un fournisseur échoue **avant d'avoir écrit**, le suivant prend le tour, puis le téléphone, avec le message prévu pour lui : consigne de longueur locale, sans outils ni web.
-   - Si un fournisseur échoue **après avoir commencé à écrire**, personne ne répond par-dessus. Le tour s'arrête proprement et la réponse du moteur prend le relais.
+6. **Échec en cours de route** (règle durcie à la réception par Codex, adoptée le 01/11) :
+   - si la requête **n'a pas pu partir**, ou si la clé est refusée (401 ou 403), la réservation est rendue à coût nul. Le fournisseur suivant prend le tour, puis le téléphone, avec le message prévu pour lui : consigne locale, sans outils ni web ;
+   - si la requête **a pu atteindre le fournisseur** (envoi commencé, réponse perdue, flux incomplet, erreur après un tour d'outils), la réservation est gardée, car un coût est possible. Le tour **n'est rejoué nulle part**, et la réponse du moteur s'affiche ;
+   - si un fournisseur a **commencé à écrire**, personne n'écrit par-dessus ;
+   - un flux interrompu n'est jamais pris pour une réponse complète ;
+   - l'arrêt (« Arrêter », ou l'interrupteur d'un fournisseur) coupe aussi entre deux tours d'outils.
 
 ### 10.3 Les zones croisées : qui a le lead
 

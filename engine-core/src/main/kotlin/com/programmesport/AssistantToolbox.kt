@@ -41,7 +41,7 @@ class AssistantToolbox(
 
     suspend fun execute(name: String, argumentsJson: String): String {
         val args = runCatching { Json.parseToJsonElement(argumentsJson.ifBlank { "{}" }).jsonObject }.getOrElse { JsonObject(emptyMap()) }
-        val output = runCatching { run(name, args) }.getOrElse { ToolOutput("L'outil $name a échoué : ${it.message ?: "erreur"}. Rien n'a été modifié.") }
+        val output = runCatching { run(name, args) }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; ToolOutput("L'outil $name a échoué : ${it.message ?: "erreur"}. Rien n'a été modifié.") }
         collectedActions += output.actions
         output.navigation?.let { navigation = it }
         val text = output.text.take(MAX_RESULT_CHARACTERS)
@@ -124,7 +124,8 @@ class AssistantToolbox(
         val q = s.qualification
         if (!q.proceeds) return "Garde du Chemin : ${q.disposition.name} (${q.category}) — ${q.reasonFr}"
         return buildString {
-            appendLine("Ambition comprise (Le Chemin, C2) : issue ${s.outcome}, archétypes ${s.archetypes.ifEmpty { listOf("non reconnu") }.joinToString()}, disciplines ${s.disciplines.joinToString()}.")
+            appendLine("Analyse expérimentale, non qualifiée : aucune autorisation de sécurité, de prescription ou d’action.")
+            appendLine("Ambition analysée (Le Chemin, C2) : issue ${s.outcome}, archétypes ${s.archetypes.ifEmpty { listOf("non reconnu") }.joinToString()}, disciplines ${s.disciplines.joinToString()}.")
             appendLine("Capacités à développer : ${s.capacities.joinToString()}.")
             s.target?.let { appendLine("Cible dite : ${it.raw}.") }; s.horizon?.let { appendLine("Échéance dite : ${it.text}.") }
             if (q.disposition == com.programmesport.chemin.Qualification.Disposition.ACCOMPANIED) appendLine("Plafond « Accompagné » : ${q.reasonFr}")
@@ -174,7 +175,7 @@ class AssistantToolbox(
             ToolSpec("lire_fiche_terrain", "Fiches terrain vérifiées de l'application (eau buvable, feu, orientation, orage, froid, chaleur, bivouac, tiques, ampoules, alerter les secours). " +
                 "Sur ces sujets de sécurité, lis la fiche et appuie-toi dessus plutôt que sur ta mémoire ; dis que la fiche est dans Fiches terrain, consultable hors ligne.",
                 obj("sujet" to string("Le sujet ou la question, en français."), required = listOf("sujet"))),
-            ToolSpec("comprendre_ambition", "Le Chemin : comprend une ambition libre (issue, archétype, capacités à développer, garde de sécurité). " +
+            ToolSpec("comprendre_ambition", "Le Chemin, analyse expérimentale non qualifiée (jamais un avis de sécurité ni une autorisation de prescrire) : issue, archétype, capacités à développer, garde. " +
                 "Donne aussi ta propre lecture (archetypes, issue) : l'application ne s'en sert que si sa table ne reconnaît pas la pratique ; la sécurité et les chiffres restent les siens.",
                 obj("phrase" to string("L'ambition telle que dite."),
                     "archetypes" to buildJsonObject { put("type", "array"); put("description", "Ta lecture : au plus deux archétypes du vocabulaire")

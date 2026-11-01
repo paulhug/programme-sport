@@ -169,7 +169,7 @@ object AssistantTurnRunner {
             } ?: AssistantTurnPlanner.plan(text, permittedWorld, permittedPrevious)
         // L'arbitre ne s'applique ni à une réponse santé, ni à un objet choisi à l'écran : ce sont des demandes explicites.
         val verdict = if (arbiter == null || permittedHealthAnswer != null || selectedContext != null) null
-            else runCatching { arbiter(text, permittedPrevious.lastOrNull()?.answer) }.getOrNull()
+            else runCatching { arbiter(text, permittedPrevious.lastOrNull()?.answer) }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; null }
         val plan = AssistantConversationPrompt.contextualize(text,
             AssistantSelectedContext.attach(IntentArbiter.arbitrate(basePlan, verdict),selectedContext,permittedWorld), permittedWorld).let { p ->
             // Run51 : « As-tu accès à mes données ? » doit dire exactement ce qui est vrai, en ligne comme hors ligne.
@@ -346,8 +346,8 @@ object AssistantTurnRunner {
 /** Run51 — la réponse exacte à « As-tu accès à mes données ? » quand l'IA répond en ligne (D-25 à D-28). */
 object DataAccessAnswer {
     fun online(plan: AssistantTurnPlan, healthOffered: Boolean): AssistantTurnPlan {
-        val health = if (healthOffered) "Santé : tes mesures (sommeil, fréquence cardiaque, poids…) sont lues sur le téléphone à ta demande, " +
-            "et seul le résumé utile part en ligne, parce que tu as activé l'accès Santé de l'Assistant et la Santé en ligne."
+        val health = if (healthOffered) "Santé : je peux lire les analyses locales prises en charge (distance courue, vélo, FC au repos, comparaison de 5 km, difficulté de séance) et les mesures que tu sélectionnes dans Santé. Les autres demandes de métriques libres ne sont pas prises en charge. " +
+            "Seul le résumé utile part en ligne, parce que tu as activé l'accès Santé de l'Assistant et la Santé en ligne."
         else "Santé : je n'y ai pas accès en ligne. Il faut l'accès Santé de l'Assistant ET le consentement « Santé avec l'Assistant en ligne »."
         val facts = listOf(
             "Capacité en ligne — je réponds via Mistral (conversation courante) et Claude (questions exigeantes) ; seuls ton message, la conversation et ce que je lis pour te répondre partent, chiffrés.",
