@@ -34,6 +34,8 @@ Preuves GLM réutilisées dans leur périmètre ; les six dernières retouches s
 
 ## Réserve Android D-20
 
+> État historique du reçu initial ci-dessous. La preuve Windows / GLM_API34 (2 gestes + 1 recalcul) est désormais reçue : voir [le statut D-20 actualisé](finalisation/RECEPTION.md#android-d-20--preuve-native-reçue-via-267). Réseau réel et Galaxy restent hors preuve.
+
 `NativeMapPointSelectionDeviceTest` : deux scénarios compilés, non exécutés (choix de point et déplacement direct de marqueur ; recomposition pendant le geste ; annulation puis une confirmation canonique).
 Les six tests Robolectric de NativeMapGestureHost couvrent séparément pan/pince, capture du déplacement, second doigt et retrait du geste. Ils ne qualifient pas MapLibre sur appareil.
 À exécuter par Codex test local sur le SHA final publié, clone Windows isolé et émulateur `GLM_API34`, avec le sélecteur de périphérique du banc :

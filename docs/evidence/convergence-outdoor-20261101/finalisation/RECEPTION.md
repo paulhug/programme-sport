@@ -44,7 +44,18 @@ Arbre C2 inchangé : `ba3dc1373b7f3077e8cb4ae70090ca2f3232ff1f` ; empreinte calc
 [Les 160 résultats](../c2-blind-first/cases.jsonl) gardent attentes, résultats et tous les écarts. Les clés sont `chemin-c2-blind:c1-*` ; l'identifiant hérité est séparé dans `sourceId`. Aucune comparaison ou fusion implicite avec les résultats C1 d'apprentissage ; aucune réussite sémantique déclarée sur un seuil artificiel. Le succès technique du rejeu signifie mesure terminée, pas garde C2 qualifiée.
 Les empreintes des deux JSONL et du manifeste sont enregistrées. La tâche `:engine-core:replayCheminC2Blind` refuse d'écraser une sortie existante ; le premier dossier n'a pas été rejoué. Aucun message ni phrase envoyé à Claude avant le gel.
 
-## Android D-20
+## Android D-20 — preuve native reçue via #267
 
-**NativeMapPointSelectionDeviceTest : non exécuté.** Cette session cloud ne dispose pas du clone Windows isolé ni de GLM_API34. La demande de recette et la commande du [reçu initial](../RECEPTION.md#réserve-android-d-20) sont maintenues. Compilation et Robolectric ne qualifient pas MapLibre/GPU, l'émulateur local ou un Galaxy.
+**Qualification sur émulateur reçue**, d'après les résultats transmis par Codex Test local et confirmés par le propriétaire le 01/11/2026. Production exécutée : `9544c9f6b09105183bb7068adc38d689c4ca9e13` ; banc Windows DOMDOM, clone isolé D-20, `GLM_API34`, Android 14 / API 34.
+
+| Scénario | Résultat transmis | Périmètre |
+| --- | --- | --- |
+| `NativeMapPointSelectionDeviceTest` | 2 réussis, 0 échec | Gestes MapLibre réels : choix et déplacement direct du marqueur, recomposition, aperçu privé, annulation puis confirmation unique avec ID stable. |
+| `NativeMapRecalculationDeviceTest#confirmedPointMoveRecalculatesOnlyTheChangedLeg` | 1 réussi, 0 échec ; 49,688 s selon la PR | Déplacement par action d'accessibilité de la carte, annulation, invalidation après confirmation, undo, recalcul conservant les IDs et demandant uniquement le tronçon affecté (4 requêtes cumulées contre 3 initiales). Fournisseur synthétique. |
+
+La [PR #267](https://github.com/paulhug/programme-sport/pull/267), source `6e754d1fe55565b16a85b45cb40319be672629f6`, n'ajoute que `app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapRecalculationDeviceTest.kt`. Elle est fusionnée dans la candidate par `ad1d6f0c06dde63cbf7cee1db0737865748ffc73`, sans changement de production.
+Le SHA-256 du fichier reçu est `346976ca1a83a821ee9b3b82bd0552121c00c08aad5f43df8c9afcaeb5c7b477`, identique à l'empreinte du fichier exécuté déclarée dans la PR. Le test exige le paquet Debug, `nativePlatformFixture=true` et le marqueur `fixture-only` avant le reset du dépôt synthétique.
+Sources de preuve disponibles ici : compte rendu du propriétaire (2 + 1 réussis) et description de #267 (recalcul, environnement, durée, empreinte). Les XML bruts du banc Windows n'ont pas été consultés par cette session cloud. Aucun de ces tests n'a été relancé ici ; aucun workflow CI n'a été déclenché volontairement.
+**Réserves conservées : réseau cartographique / fournisseur de routage réels non qualifiés par ce scénario synthétique ; Galaxy non qualifié.** Les trois succès ne constituent pas une campagne générale ni une preuve sur appareil physique. Le troisième test ne remplace pas la preuve gestuelle des deux premiers.
+
 Aucun appel payant réel, aucun secret ajouté, aucune Release ni APK utilisateur. Les PR #260 et #264 et les sources Claude sont conservées ouvertes ; leur fermeture attend la réception effective de la candidate.
