@@ -116,3 +116,7 @@ Voir [DIRECTION-IA](DIRECTION-IA.md) §7.
    - un itinéraire demandé en langage naturel (« boucle de 10 km depuis Annecy ») qui apparaît dans Explorer ;
    - une question météo ;
    - une question de données (« mes séances de la semaine »).
+
+## 9. Campagne physique — remplace §6 et §8.3 (01/11)
+
+La campagne complète est dans [CAMPAGNE-IA-S25](CAMPAGNE-IA-S25.md), relais CW-UX27-025. Elle compte 18 lignes et couvre tous les lots IA-1 à IA-6.

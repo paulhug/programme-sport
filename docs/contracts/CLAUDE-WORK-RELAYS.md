@@ -1027,6 +1027,18 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-022 | **Visa de Claude sur MiniMax « bilan : ignoré / reporté / interrompu »** (PR #248, `fe9526ec` ; #247 partie de l'ancienne `main` du 19/09). | **#247 : ne pas intégrer** (base obsolète). **#248 : accepté avec trois corrections**, à faire en réception : (1) dans `TrainingRecap2027`, les nouveaux états `SKIPPED`, `DEFERRED`, `INTERRUPTED` prennent la couleur neutre (`onSurfaceVariant`) comme `NOT_DONE` ; aujourd'hui ils tombent dans la couleur d'accent, qui se lit « en cours » ; (2) `Training2027JourneyTest.stoppingEarly…` attend « Non fait » sur l'étape jamais atteinte : remplacer par « Interrompu · la séance s'est arrêtée avant cette étape » ; (3) libellés : « Sauté · aucune série faite » au lieu de « Ignoré · … » (une étape sautée est un choix, « ignoré » se lit comme une négligence), et « Remis à plus tard · non fait » (ponctuation commune). `TrainingReport.kt` est aussi modifié par Claude (tutoiement d'une autre ligne) : fusion sans conflit de logique. |
 | CW-UX27-023 | **Phrases du moteur sportif au tutoiement (D-16)**, par Claude sur `ccr-2063f853-zxv9rl` ([REVUE-ETATS-VIDES-20261030](../REVUE-ETATS-VIDES-20261030.md) §Phrases du moteur). | **Work** : recevoir sélectivement ; 43 fichiers d'`engine-core`, détecteurs rendus bilingues, deux fichiers de référence mis à jour par remplacement de texte (pas de réenregistrement). **GLM** (prochain prompt) : même règle pour les textes de l'Assistant, avec la même prudence (détecteurs bilingues). **À décider plus tard** : revue éditoriale des consignes d'exercice du pack de contenu. |
 | CW-UX27-024 | **Directive D-17** : [DIRECTIVE-WORK-20261031](../DIRECTIVE-WORK-20261031.md). | **Work** : appliquer §2 (règles des prompts) et §4 (ordre) ; envoyer les prompts §5 **tels quels**. **Codex** : candidate bêta 1. **MiniMax** : écarter ses 5 commits CW-UX27-019. **GLM** : arrêter les campagnes CI et les reçus de CI. |
+| CW-UX27-025 | **Campagne IA sur le S25+** : [CAMPAGNE-IA-S25](../CAMPAGNE-IA-S25.md). Elle couvre les lots IA-1 à IA-6 de Claude sur `ccr-2063f853-zxv9rl` :
+  - Assistant en ligne (Mistral et Claude) et repli sur le téléphone ;
+  - connecteurs : itinéraire composé, préparation et commentaire de sortie, Santé, météo, Chemin ;
+  - récits du brief, du bilan, de la Santé, de la semaine, des chapitres et du Fil ;
+  - recherche globale ;
+  - arrêt par fournisseur ([DIRECTION-IA](../DIRECTION-IA.md) §9–§10, D-29). | **Codex** :
+  - réception du lot ;
+  - LiteRT-LM 0.19 (verrou et vérification) ;
+  - les 18 lignes, appareil nommé à chaque ligne ;
+  - rendre le tableau seulement : les correctifs IA restent à Claude.
+
+  **Work** : transmettre tel quel à Codex ; aucun autre agent sur ces fichiers pendant la campagne. |
 
 ### Candidate centrale Codex — réception suivante, 27 octobre 2026
 
