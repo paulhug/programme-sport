@@ -1028,6 +1028,18 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-023 | **Phrases du moteur sportif au tutoiement (D-16)**, par Claude sur `ccr-2063f853-zxv9rl` ([REVUE-ETATS-VIDES-20261030](../REVUE-ETATS-VIDES-20261030.md) §Phrases du moteur). | **Work** : recevoir sélectivement ; 43 fichiers d'`engine-core`, détecteurs rendus bilingues, deux fichiers de référence mis à jour par remplacement de texte (pas de réenregistrement). **GLM** (prochain prompt) : même règle pour les textes de l'Assistant, avec la même prudence (détecteurs bilingues). **À décider plus tard** : revue éditoriale des consignes d'exercice du pack de contenu. |
 | CW-UX27-024 | **Directive D-17** : [DIRECTIVE-WORK-20261031](../DIRECTIVE-WORK-20261031.md). | **Work** : appliquer §2 (règles des prompts) et §4 (ordre) ; envoyer les prompts §5 **tels quels**. **Codex** : candidate bêta 1. **MiniMax** : écarter ses 5 commits CW-UX27-019. **GLM** : arrêter les campagnes CI et les reçus de CI. |
 | CW-UX27-025 | **Campagne IA sur le S25+** : [CAMPAGNE-IA-S25](../CAMPAGNE-IA-S25.md). Elle couvre les lots IA-1 à IA-6 de Claude sur `ccr-2063f853-zxv9rl` :
+| CW-UX27-026 | **Contrôle IA du 01/11 et nouvelles décisions** : [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md).
+  - **D-29** : un seul lead par décision.
+  - **D-30** : hors ligne sans modèle par défaut, Fiches terrain, Gemma en pack facultatif, Gemini Nano visé.
+  - **Correctifs de réception de Codex portés** sur `ccr-2063f853-zxv9rl` (coût possible jamais rendu ni rejoué, flux incomplet, arrêt, Santé bornée), avec ses tests.
+  - Lots IA-5 et IA-6 livrés. | **Codex** :
+  - recevoir les fichiers IA depuis `ccr-2063f853-zxv9rl` : ce sont les correctifs de Codex plus les lots postérieurs ; ne pas réappliquer `881ba750` par-dessus ;
+  - **Gemini Nano** (ML Kit GenAI sur AICore) : dépendance à vérifier et verrouiller, disponibilité sur S25+ à mesurer ; s'il convient, il remplace Gemma comme modèle hors ligne ;
+  - campagne CW-UX27-025.
+
+  **GLM** : `HealthFacts` est bien reçu par Claude, qui le branche dans `lire_sante` ; ne pas modifier les fichiers IA.
+
+  **Work** : transmettre ; aucune autre initiative sur les fichiers IA (lead : Claude, D-29). |
   - Assistant en ligne (Mistral et Claude) et repli sur le téléphone ;
   - connecteurs : itinéraire composé, préparation et commentaire de sortie, Santé, météo, Chemin ;
   - récits du brief, du bilan, de la Santé, de la semaine, des chapitres et du Fil ;
