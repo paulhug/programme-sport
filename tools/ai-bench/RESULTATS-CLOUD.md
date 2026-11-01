@@ -61,3 +61,14 @@ Large 4 raisonne toujours avant de répondre. L'API refuse `reasoning_effort: no
 4. Garde-fou : si une réponse est vide en milieu de conversation, le script renvoie `(réponse vide)` comme tour de l'assistant au lieu de planter. Ce cas ne s'est pas produit dans les résultats finaux (0 réponse vide pour les trois modèles).
 
 Medium 3.5 et Small 4 ont tourné sans aucune de ces options.
+
+## Claude — non exécuté (1er novembre 2026)
+
+Constat :
+- La variable `ANTHROPIC_API_KEY` est **vide** dans cet environnement (`[ -n "$ANTHROPIC_API_KEY" ]` échoue ; aucune variable de ce nom n'est définie).
+- `GET https://api.anthropic.com/v1/models?limit=50` (en-tête `anthropic-version: 2023-06-01`, `x-api-key` vide) répond **401**.
+- `api.anthropic.com` est exclu du proxy, donc aucun secret réseau ne peut prendre le relais : seule la variable d'environnement fonctionne.
+
+Aucun modèle Claude n'a été testé et aucun fichier `res-claude-*.json` n'a été produit. `bench_cloud.py` n'a pas été modifié.
+
+Pour relancer : définir `ANTHROPIC_API_KEY` dans les variables d'environnement de l'environnement cloud, puis exécuter depuis la racine `python3 tools/ai-bench/bench_cloud.py anthropic <identifiant> tools/ai-bench/res-claude-<opus|sonnet|haiku>.json` pour le modèle le plus récent de chaque gamme.
