@@ -97,6 +97,9 @@ internal class CloudAssistantPreferences(context: Context) {
     var healthConsent: Boolean
         get() = prefs.getBoolean("health", false)
         set(value) { prefs.edit().putBoolean("health", value).apply() }
+    /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
+    fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
+    fun setPaused(provider: String, value: Boolean) { prefs.edit().putBoolean("paused-$provider", value).apply() }
 }
 
 /**
@@ -260,7 +263,7 @@ internal class DualCloudBackend(
         }
         val fallback = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
         // Le modèle du téléphone n'a ni outils ni recherche web.
-        return fallback.chat(conversation.copy(toolbox = null, webSearch = false), message, onChunk).also { lastModel = fallback.modelId }
+        return fallback.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk).also { lastModel = fallback.modelId }
     }
 
     override fun forget() { local?.forget() }
@@ -285,7 +288,7 @@ internal class RoutedChatBackend(private val cloud: MistralChatBackend?, private
             }
         }
         val backend = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
-        return backend.chat(conversation.copy(toolbox = null, webSearch = false), message, onChunk).also { lastModel = backend.modelId }
+        return backend.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk).also { lastModel = backend.modelId }
     }
 
     override fun forget() { local?.forget() }
@@ -432,36 +435,69 @@ internal class HealthTool(private val port: com.programmesport.AssistantHealthPo
 internal class RouteTool(
     private val controller: RouteController,
     private val geocode: suspend (String) -> Pair<String, com.programmesport.GeoPoint>? = ::openMeteoGeocode,
+    /** La position du téléphone, seulement si la localisation est déjà autorisée ; jamais envoyée au modèle. */
+    private val locate: suspend () -> com.programmesport.GeoPoint? = { null },
+    /** Recherche d'un lieu nommé autour d'un point (géocodeur IGN, index des lieux). */
+    private val searchNear: suspend (String, com.programmesport.GeoPoint) -> List<com.programmesport.PlaceResult> = { _, _ -> emptyList() },
     private val timeoutMs: Long = 45_000,
 ) : com.programmesport.ExternalTool {
     override val spec = com.programmesport.ToolSpec("calculer_itineraire",
-        "Calcule de vrais parcours en boucle avec le planificateur de la carte (IGN, OpenStreetMap) depuis un lieu nommé : distance, dénivelé, pratique. Rend les propositions et une carte pour les voir.",
+        "Calcule de vrais parcours (IGN, OpenStreetMap) et les montre sur la carte d'Explorer. Départ : un lieu nommé, ou « ma position » " +
+            "(position du téléphone si la localisation est autorisée). Longueur : distance OU durée. Étapes : des lieux à traverser dans l'ordre " +
+            "(« Calanque de Sugiton », « boulangerie », « point d'eau »…), cherchés près du départ ; choisis-les avec tes connaissances ou la " +
+            "recherche web quand la personne veut des coins remarquables. Rend les propositions, les étapes trouvées ou non, et une carte à ouvrir.",
         kotlinx.serialization.json.buildJsonObject {
             fun prop(type: String, d: String, enum: List<String>? = null) = kotlinx.serialization.json.buildJsonObject {
                 put("type", kotlinx.serialization.json.JsonPrimitive(type)); put("description", kotlinx.serialization.json.JsonPrimitive(d))
                 enum?.let { e -> put("enum", kotlinx.serialization.json.buildJsonArray { e.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) }
+                if (type == "array") put("items", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string")) })
             }
             put("type", kotlinx.serialization.json.JsonPrimitive("object"))
             put("properties", kotlinx.serialization.json.buildJsonObject {
-                put("depart", prop("string", "Lieu de départ nommé (ville, quartier, lieu-dit)"))
+                put("depart", prop("string", "Lieu de départ nommé, ou « ma position »"))
                 put("distance_km", prop("number", "Distance voulue en km"))
+                put("duree_min", prop("number", "Durée voulue en minutes, si la personne donne un temps plutôt qu'une distance"))
                 put("denivele_m", prop("number", "Dénivelé positif souhaité en mètres, si demandé"))
-                put("pratique", prop("string", "Pratique", listOf("course", "trail", "marche", "velo")))
+                put("pratique", prop("string", "Pratique", listOf("course", "trail", "marche", "randonnee", "velo")))
+                put("etapes", prop("array", "Lieux à traverser dans l'ordre (au plus 6), seulement si la personne en veut"))
+                put("retour", prop("string", "Revenir au départ (boucle) ou finir à la dernière étape", listOf("boucle", "aller_simple")))
             })
-            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")); add(kotlinx.serialization.json.JsonPrimitive("distance_km")) })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")) })
         })
 
     override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
-        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()
-        val place = s("depart")?.take(80) ?: return com.programmesport.ToolOutput("Lieu de départ manquant.")
-        val km = s("distance_km")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 1.0..200.0 } ?: return com.programmesport.ToolOutput("Distance entre 1 et 200 km attendue.")
-        val ascent = s("denivele_m")?.toDoubleOrNull()?.takeIf { it in 0.0..5000.0 }
-        val (name, origin) = geocode(place) ?: return com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
+        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
         val pratique = s("pratique") ?: "course"
-        val request = com.programmesport.RouteRequest(origin,
-            mode = if (pratique == "trail") com.programmesport.RunMode.TRAIL else com.programmesport.RunMode.EASY,
-            distanceM = km * 1000, desiredAscentM = ascent,
-            travel = when (pratique) { "marche" -> com.programmesport.TravelMode.WALK; "velo" -> com.programmesport.TravelMode.BIKE; else -> com.programmesport.TravelMode.RUN })
+        val travel = when (pratique) { "marche", "randonnee" -> com.programmesport.TravelMode.WALK; "velo" -> com.programmesport.TravelMode.BIKE; else -> com.programmesport.TravelMode.RUN }
+        val minutes = s("duree_min")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 10.0..720.0 }
+        val km = s("distance_km")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 1.0..200.0 }
+            ?: minutes?.let { RouteComposition.kmForDuration(it, pratique) }
+        val wanted = (arguments["etapes"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+            .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 3..120 } }.distinct().take(6)
+        if (km == null && wanted.isEmpty()) return com.programmesport.ToolOutput("Indique une distance (1 à 200 km), une durée ou des étapes.")
+        val place = s("depart")?.take(80) ?: "ma position"
+        val (name, origin) = if (RouteComposition.meansHere(place)) {
+            val here = runCatching { locate() }.getOrNull()
+                ?: return com.programmesport.ToolOutput("Position du téléphone indisponible (localisation non autorisée ou pas de signal). Demande un lieu de départ.")
+            "ta position" to here
+        } else geocode(place) ?: return com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
+        val ascent = s("denivele_m")?.toDoubleOrNull()?.takeIf { it in 0.0..5000.0 }
+        val mode = if (pratique == "trail" || pratique == "randonnee") com.programmesport.RunMode.TRAIL else com.programmesport.RunMode.EASY
+
+        val found = mutableListOf<com.programmesport.RouteWaypoint>(); val missing = mutableListOf<String>()
+        val radiusM = RouteComposition.searchRadiusM(km)
+        for ((i, stop) in wanted.withIndex()) {
+            val near = runCatching { searchNear(stop, origin) }.getOrDefault(emptyList())
+                .filter { it.point.valid() && com.programmesport.RouteMath.distance(origin, it.point) <= radiusM }
+                .minByOrNull { com.programmesport.RouteMath.distance(found.lastOrNull()?.point ?: origin, it.point) }
+            if (near == null) missing += stop else found += com.programmesport.RouteWaypoint("etape-$i", near.label.take(200), near.point)
+        }
+        if (wanted.isNotEmpty() && found.isEmpty()) return com.programmesport.ToolOutput(
+            "Aucune des étapes n'a été trouvée à moins de ${radiusM / 1000} km de $name : ${missing.joinToString(", ")}. Propose d'autres noms ou un parcours sans étapes.")
+        val loop = s("retour") != "aller_simple"
+        val request = if (found.isEmpty()) com.programmesport.RouteRequest(origin, mode = mode, distanceM = km!! * 1000, desiredAscentM = ascent, travel = travel)
+            else com.programmesport.RouteRequest(origin, mode = mode, desiredAscentM = ascent, travel = travel,
+                shape = if (loop) com.programmesport.RouteShape.CIRCUIT else com.programmesport.RouteShape.ORDERED, waypoints = found)
         controller.calculate(request)
         val done = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
             controller.state.first { !it.loading && (it.routes.isNotEmpty() || it.error != null) }
@@ -470,11 +506,53 @@ internal class RouteTool(
         if (done.routes.isEmpty()) return com.programmesport.ToolOutput("Aucun parcours trouvé : ${done.error ?: "raison inconnue"}.")
         val lines = done.routes.take(3).mapIndexed { i, r ->
             "${i + 1}. ${"%.1f".format(java.util.Locale.FRANCE, r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +
-                (r.trailShare?.let { " · sentier ${(it * 100).toInt()} %" } ?: "") + (r.durationEstimateSeconds?.let { " · environ ${it / 60} min" } ?: "") + " · source ${r.source}"
+                (r.trailShare?.let { " · sentier ${(it * 100).toInt()} %" } ?: "") +
+                " · environ ${RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds)} min" + " · source ${r.source}"
         }
-        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n"),
+        val stops = if (found.isEmpty()) "" else "\nÉtapes, dans l'ordre : " + found.joinToString(" → ") { it.label } + (if (loop) " → retour au départ" else "") +
+            (if (missing.isEmpty()) "" else "\nÉtapes non trouvées près du départ : " + missing.joinToString(", "))
+        val target = when { minutes != null -> "\nDemandé : ${minutes.toInt()} min (≈ ${"%.1f".format(java.util.Locale.FRANCE, km)} km). Compare et dis-le si l'écart est grand."
+            km != null && found.isNotEmpty() -> "\nDemandé : ${"%.1f".format(java.util.Locale.FRANCE, km)} km. Compare et dis-le si l'écart est grand."
+            else -> "" }
+        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target,
             listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")))
     }
+}
+
+/** Les règles chiffrées de l'itinéraire composé, pures et testées (DIRECTION-IA §10). */
+internal object RouteComposition {
+    /** Vitesses prudentes, en km/h, pour convertir une durée en distance (randonnée : 4 km/h hors pauses). */
+    private val SPEED = mapOf("course" to 10.0, "trail" to 8.0, "marche" to 4.5, "randonnee" to 4.0, "velo" to 18.0)
+    fun kmForDuration(minutes: Double, pratique: String): Double = minutes / 60.0 * (SPEED[pratique] ?: 10.0)
+    fun minutesFor(km: Double, pratique: String, estimateSeconds: Int?): Int =
+        if (pratique == "marche" || pratique == "randonnee" || estimateSeconds == null) (km / (SPEED[pratique] ?: 10.0) * 60).toInt() else estimateSeconds / 60
+    /** Les étapes sont cherchées à mi-distance au plus du départ (entre 2 et 15 km). */
+    fun searchRadiusM(km: Double?): Int = ((km ?: 10.0) * 500).coerceIn(2000.0, 15000.0).toInt()
+    fun meansHere(place: String): Boolean = Regex("""(?i)^\s*(ma position|ici|position actuelle|autour de moi|l[àa] o[uù] je suis|depuis ici|ma localisation)\s*$""").matches(place)
+}
+
+/** Une position récente du téléphone, seulement si la localisation est déjà autorisée. Aucune demande d'autorisation ici. */
+@android.annotation.SuppressLint("MissingPermission")
+internal suspend fun currentPosition(context: Context): com.programmesport.GeoPoint? {
+    val granted = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { context.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
+    if (!granted) return null
+    val manager = context.getSystemService(android.location.LocationManager::class.java) ?: return null
+    val providers = listOf(android.location.LocationManager.FUSED_PROVIDER, android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
+        .filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+    val recent = providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
+        .filter { System.currentTimeMillis() - it.time < 10 * 60_000L }.maxByOrNull { it.time }
+    val location = recent ?: providers.firstOrNull()?.let { provider ->
+        kotlinx.coroutines.withTimeoutOrNull(12_000) {
+            kotlinx.coroutines.suspendCancellableCoroutine<android.location.Location?> { cont ->
+                val signal = android.os.CancellationSignal()
+                cont.invokeOnCancellation { signal.cancel() }
+                runCatching { manager.getCurrentLocation(provider, signal, context.mainExecutor) { cont.resumeWith(Result.success(it)) } }
+                    .onFailure { if (cont.isActive) cont.resumeWith(Result.success(null)) }
+            }
+        }
+    } ?: return null
+    return com.programmesport.GeoPoint(location.latitude, location.longitude).takeIf { it.valid() }
 }
 
 /** Géocodage d'un lieu nommé par Open-Meteo (gratuit, sans clé). */

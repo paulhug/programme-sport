@@ -223,6 +223,8 @@ private fun AssistantScreenWithSwitch(
     LaunchedEffect(conversation, selectedModel.id, usable, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
         if (!usable) return@LaunchedEffect
         applyRuntimeSettings()
+        // DIRECTION-IA §10 : quand l'IA en ligne répondra, on ne réchauffe pas le modèle du téléphone (chauffe, mémoire).
+        if (vm.cloudUsable()) return@LaunchedEffect
         runCatching { assistantConversation(vm.repo, state, vm.pack, conversation, System.currentTimeMillis()) }
             .getOrNull()?.let(runtime::prepare)
     }

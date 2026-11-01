@@ -28,8 +28,10 @@ class CloudAssistantTest {
         override fun connect() {}; override fun disconnect() {}; override fun usingProxy() = false
     }
     private class FakeLocal(override val modelId: String = "gemma4-e4b") : LocalChatBackend {
-        var calls = 0
-        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply { calls++; onChunk("local"); return ChatReply("local") }
+        var calls = 0; var lastMessage = ""; var lastConversation: ChatConversation? = null
+        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+            calls++; lastMessage = message; lastConversation = conversation; onChunk("local"); return ChatReply("local")
+        }
     }
     private val sse = listOf(
         """data: {"choices":[{"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"..."}]}]}}]}""",
@@ -120,5 +122,75 @@ class CloudAssistantTest {
         assertTrue("la réflexion signée est renvoyée telle quelle", second.contains("SIG123") && second.contains("Il faut lire ses objectifs."))
         assertTrue(second, second.contains("\"tool_result\"") && second.contains("toolu_1"))
         assertEquals("test-key-0123456789", connections[0].headers["x-api-key"])
+    }
+
+    /** DIRECTION-IA §10 — un fournisseur qui commence puis lâche : on n'enchaîne pas une seconde réponse par-dessus. */
+    private class Breaking(override val modelId: String, private val emitFirst: Boolean) : LocalChatBackend {
+        var calls = 0
+        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+            calls++; if (emitFirst) onChunk("Début ")
+            throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "coupure")
+        }
+    }
+    private val open = CloudRouting.Budget(true, 0.1)
+
+    @Test fun whenTheCloudFailsThePhoneGetsItsOwnInstructionsAndNoTools() = runBlocking {
+        val local = FakeLocal(); val mistral = Breaking("mistral-large-4", emitFirst = false)
+        val dual = DualCloudBackend(mistral, { open }, { null }, { CloudRouting.Budget(false, 1.0) }, local)
+        val online = conversation.copy(toolbox = toolbox("Bonjour"), webSearch = true, offlineMessage = "Bonjour\n\nconsigne locale")
+        assertEquals("local", dual.chat(online, "Bonjour\n\nconsigne en ligne") {}.text)
+        assertEquals(1, mistral.calls)
+        assertEquals("Bonjour\n\nconsigne locale", local.lastMessage)
+        assertNull(local.lastConversation!!.toolbox); assertFalse(local.lastConversation!!.webSearch)
+        assertEquals("gemma4-e4b", dual.modelId)
+    }
+
+    @Test fun aProviderThatAlreadySpokeIsNotOverwrittenByAnother() = runBlocking {
+        val local = FakeLocal(); val claude = Breaking("claude-haiku-5-5", emitFirst = false)
+        val mistral = Breaking("mistral-large-4", emitFirst = true)
+        val dual = DualCloudBackend(mistral, { open }, { claude }, { open }, local)
+        val failure = runCatching { dual.chat(conversation, "Bonjour") {} }.exceptionOrNull()
+        assertTrue(failure is LocalInferenceUnavailable)
+        assertEquals("ni Claude ni le téléphone ne répondent par-dessus un texte déjà affiché", 0, claude.calls + local.calls)
+    }
+
+    @Test fun everydayTurnsGoToMistralThenClaudeThenThePhone() = runBlocking {
+        val local = FakeLocal(); val mistral = Breaking("mistral-large-4", false); val claude = Breaking("claude-haiku-5-5", false)
+        val dual = DualCloudBackend(mistral, { open }, { claude }, { open }, local)
+        assertEquals("local", dual.chat(conversation, "Bonjour") {}.text)
+        assertEquals(1, mistral.calls); assertTrue(claude.calls >= 1); assertEquals(1, local.calls)
+    }
+
+    // DIRECTION-IA §10 — l'itinéraire composé : position, durée, étapes.
+    private fun routeTool(locate: com.programmesport.GeoPoint? = null, places: List<PlaceResult> = emptyList()) = RouteTool(
+        RouteController(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined), kotlin.io.path.createTempDirectory().toFile()),
+        geocode = { null }, locate = { locate }, searchNear = { _, _ -> places })
+    private fun args(json: String) = kotlinx.serialization.json.Json.parseToJsonElement(json) as kotlinx.serialization.json.JsonObject
+
+    @Test fun threeHoursOfHikingIsTwelveKilometresAndStopsAreSearchedWithinHalfOfIt() {
+        assertEquals(12.0, RouteComposition.kmForDuration(180.0, "randonnee"), 1e-9)
+        assertEquals(30.0, RouteComposition.kmForDuration(180.0, "course"), 1e-9)
+        assertEquals(6000, RouteComposition.searchRadiusM(12.0))
+        assertEquals(2000, RouteComposition.searchRadiusM(1.0)); assertEquals(15000, RouteComposition.searchRadiusM(80.0))
+        assertTrue(RouteComposition.meansHere("ma position")); assertTrue(RouteComposition.meansHere(" Ici "))
+        assertFalse(RouteComposition.meansHere("Marseille"))
+    }
+
+    @Test fun withoutLocationPermissionTheToolAsksForAPlaceAndNeverGuesses() = runBlocking {
+        val out = routeTool(locate = null).run(args("""{"depart":"ma position","duree_min":180,"pratique":"randonnee"}"""))
+        assertTrue(out.text, out.text.contains("Position du téléphone indisponible")); assertTrue(out.actions.isEmpty())
+    }
+
+    @Test fun stopsTooFarFromTheStartAreReportedAndNoRouteIsInvented() = runBlocking {
+        val here = com.programmesport.GeoPoint(43.2100, 5.4480)
+        val faraway = PlaceResult("Calanque d'En-Vau", com.programmesport.GeoPoint(43.2030, 5.5000))
+        val out = routeTool(locate = here, places = listOf(faraway)).run(args(
+            """{"depart":"ma position","duree_min":60,"pratique":"randonnee","etapes":["Calanque d'En-Vau"]}"""))
+        assertTrue(out.text, out.text.contains("Aucune des étapes")); assertTrue(out.actions.isEmpty())
+        assertFalse("la position n'est jamais rendue au modèle", out.text.contains("43.21"))
+    }
+
+    @Test fun aRouteNeedsALengthOrStops() = runBlocking {
+        assertTrue(routeTool().run(args("""{"depart":"Marseille"}""")).text.contains("distance"))
     }
 }

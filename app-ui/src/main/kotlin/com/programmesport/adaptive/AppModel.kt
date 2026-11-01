@@ -254,22 +254,41 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** D-25 / D-26 : l'Assistant en ligne (Mistral Large 4), clé personnelle chiffrée, plafond mensuel. */
     internal val cloudKeys = EncryptedCloudKeyStore(app)
     internal val cloudPreferences = CloudAssistantPreferences(app)
-    internal val cloudAssistant = MistralChatBackend({ cloudKeys.read() }, cloudBudget)
+    internal val cloudAssistant = MistralChatBackend({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget)
     /** D-27 : Claude (Sonnet pour les tours exigeants, Haiku au-delà de 80 % du plafond), avec son propre registre. */
     internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
     internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
     private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
-    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ claudeKeys.read() }, claudeBudget, model) } }
-    internal val cloudArbiter = CloudArbiter({ cloudKeys.read() }, cloudBudget, { claudeKeys.read() }, claudeBudget)
-    internal fun cloudActive(): Boolean = cloudPreferences.enabled && (cloudKeys.present() || claudeKeys.present())
+    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model) } }
+    internal val cloudArbiter = CloudArbiter({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (claudeOn()) claudeKeys.read() else null }, claudeBudget)
+    /** Une clé présente ET le fournisseur non mis en pause par la personne (Paramètres → Assistant). */
+    internal fun mistralOn(): Boolean = cloudKeys.present() && !cloudPreferences.paused("mistral")
+    internal fun claudeOn(): Boolean = claudeKeys.present() && !cloudPreferences.paused("anthropic")
+    internal fun cloudActive(): Boolean = cloudPreferences.enabled && (mistralOn() || claudeOn())
+    /**
+     * « Qui répond » se décide UNE fois, au début du message (DIRECTION-IA §10) : l'IA en ligne seulement si elle est
+     * activée, qu'une clé existe, que le réseau répond et qu'un plafond laisse de la marge. Sinon, le modèle du téléphone
+     * répond d'emblée, avec ses propres consignes, sans attendre un délai réseau ni recevoir des consignes d'outils.
+     */
+    internal fun cloudUsable(): Boolean = AssistantRouting.decide(AssistantRouting.Facts(
+        onlineEnabled = cloudPreferences.enabled, mistralKey = mistralOn(), claudeKey = claudeOn(),
+        network = cloudPreferences.enabled && networkAvailable(),
+        mistralBudget = budgetOf(cloudBudget, mistralOn()), claudeBudget = budgetOf(claudeBudget, claudeOn()),
+        phoneModelInstalled = false,
+    )).responder == AssistantRouting.Responder.ONLINE
+    private fun networkAvailable(): Boolean = runCatching {
+        val cm = getApplication<android.app.Application>().getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return@runCatching false
+        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }.getOrDefault(false)
     private fun budgetOf(ledger: CloudBudgetLedger, keyPresent: Boolean): CloudRouting.Budget = runCatching {
         val s = ledger.snapshot()
         val used = if (s.ceilingMicros <= 0) 1.0 else s.spentMicros.toDouble() / s.ceilingMicros
         CloudRouting.Budget(keyPresent && s.ceilingMicros > s.spentMicros, used)
     }.getOrDefault(CloudRouting.Budget(false, 1.0))
     internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(
-        mistral = if (cloudKeys.present()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, cloudKeys.present()) },
-        claude = { model -> if (claudeKeys.present()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeKeys.present()) },
+        mistral = if (mistralOn()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, mistralOn()) },
+        claude = { model -> if (claudeOn()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeOn()) },
         local = local)
     private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
     internal val assistantConversation=MutableStateFlow(conversationPreferences.getString("current",null) ?: java.util.UUID.randomUUID().toString().also {
@@ -338,13 +357,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val before = repo.conversation(conversation, 2)
                 val present = localAssistant.filePresent()
                 if (generation != assistantGeneration) return@launch
-                val cloud = cloudActive()
+                val cloud = cloudUsable()
                 val backend = if (cloud) onlineBackend(if (present) localAssistant else null) else if (present) localAssistant else null
                 // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
                 val forbidHealth = cloud && !cloudPreferences.healthConsent
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     arbiter = if (cloud) { t, p -> cloudArbiter.verdict(t, p) } else null,
-                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController),
+                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                        searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) }),
                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { true }) else null),
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
@@ -436,6 +456,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
     val routeController = RouteController(viewModelScope, app.cacheDir)
+    /** La recherche de lieux de l'Assistant (étapes d'un itinéraire), séparée de celle d'Explorer pour ne pas effacer son état. */
+    private val placeSearch by lazy { MapHttp(java.io.File(app.cacheDir, "map-responses")).let { http -> RouteService(get = { http.text(it) }) } }
     val pack = (app as SportApplication).sessionPack
 
     /**

@@ -133,7 +133,7 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 | Le Chemin | `comprendre_ambition` (C2, garde de sécurité) | Livré |
 | Santé | `lire_sante` (archive locale, calculs sur le téléphone) | Livré ; offert **seulement** avec l'accès Santé de l'Assistant ET le consentement Santé en ligne |
 | Météo | `meteo` (Open-Meteo, gratuit, sans clé ; seul le nom du lieu part) | Livré ; banc en direct : prévision reprise exactement |
-| Carte (Explorer) | `lire_parcours`, `calculer_itineraire` (vrais parcours IGN/OSM en boucle depuis un lieu nommé ; carte « Voir les parcours sur la carte ») | Livré, à vérifier sur téléphone |
+| Carte (Explorer) | `lire_parcours`, `calculer_itineraire` : vrais parcours IGN/OSM depuis un lieu nommé ou « ma position » ; distance ou durée (3 h de randonnée ≈ 12 km) ; étapes dans l'ordre (calanque, boulangerie, point d'eau…), en boucle ou en aller simple ; carte « Voir les parcours sur la carte » | Livré, à vérifier sur téléphone |
 | Web | recherche web côté Claude pour l'information actuelle (arbitre `web=true`) | Livré ; banc en direct : météo réelle sourcée |
 | Navigation | `ouvrir_ecran` (seulement si la personne demande l'ouverture : protection conservée) | Livré |
 
@@ -158,3 +158,85 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 - **Latence :** 2 à 7,5 s.
 - **Corrigé :** Claude calculait une fois une allure de tête au lieu d'appeler le moteur. Une consigne « Outils » est ajoutée.
 - **Fichier :** `tools/ai-bench/resultats/res-outils-live.json`.
+
+## 10. Qui fait quoi, quand — et qui a le lead (D-29, 01/11)
+
+**Règle d'or : chaque décision a un seul lead.** Les autres participants y contribuent, mais ne la reprennent jamais. Quand deux participants se touchent, le tableau ci-dessous dit qui tranche. Un cas absent du tableau se règle par les règles par défaut du bas de section. Il n'y a donc pas de « je pensais que c'était toi ».
+
+### 10.1 Les participants
+
+| Participant | Ce qu'il est | Ce qu'il n'est pas |
+| --- | --- | --- |
+| **Aiguillage** (`AssistantRouting`, code) | Décide **une fois**, au début du message, qui répond : en ligne, téléphone ou moteur seul. | Il ne comprend pas la phrase. |
+| **Arbitre** (Mistral Small, sinon Claude Haiku) | Dit en 6 s au plus si la phrase demande une action, une question ou une conversation, et s'il faut le web. | Il ne répond pas et ne choisit pas le modèle. |
+| **Mistral Large 4** | Répond à la conversation courante. | Ce n'est pas lui qui calcule les chiffres de la personne. |
+| **Claude Sonnet 5.5, puis Haiku 5.5** | Répond aux tours exigeants : santé, plan, analyse, objectif, historique, reprise, information actuelle avec recherche web. | Ce n'est pas lui qui calcule les chiffres de la personne. |
+| **Gemma 4 sur le téléphone** | Repli hors ligne, sans clé ou au plafond : conversation et explication. | Il n'a ni outils ni web. Il n'est pas chargé quand l'IA en ligne répond. |
+| **Moteur et connecteurs** (code) | Seule source des chiffres : allure, séance, plan, journal, Santé, itinéraire, météo. Prépare les cartes à valider. | Il ne parle pas à la place de l'IA. |
+| **Gardes** (`AmbitionGuard`, `AssistantReplyGuard`, `AssistantGateway`, protection COPILOT) | Ont le dernier mot sur la sécurité, la dépense, l'écriture et la navigation. | Ils ne réécrivent pas une réponse ; ils l'acceptent ou l'écartent. |
+| **La personne** | Seule à valider une écriture, à consentir à la Santé en ligne et à fixer les plafonds. | — |
+
+### 10.2 Le déroulé d'un message
+
+1. **Aiguillage.** L'IA en ligne répond seulement si quatre conditions sont réunies :
+   - l'interrupteur « Assistant en ligne » est actif ;
+   - une clé est présente ;
+   - le réseau est validé par Android ;
+   - au moins un fournisseur a encore de la marge sur son plafond.
+
+   Sinon, le téléphone répond tout de suite avec ses propres consignes, sans attendre un délai réseau. Sans modèle sur le téléphone, le moteur répond seul.
+2. **Arbitre**, en ligne seulement. Son verdict peut seulement retirer une action que les mots-clés auraient inventée. Il n'en ajoute jamais. Si l'arbitre échoue, le moteur garde son aiguillage.
+3. **Choix du fournisseur** (`CloudRouting`) :
+
+   | Tour | Ordre des fournisseurs |
+   | --- | --- |
+   | Exigeant | Sonnet (Haiku au-delà de 80 % du plafond Claude), puis Large 4, puis Haiku |
+   | Courant | Large 4, puis Haiku, puis le meilleur Claude disponible |
+
+   Un fournisseur sans clé ou au plafond est sauté.
+4. **Outils.** Le modèle en ligne appelle les connecteurs, au plus 4 tours d'outils. Les chiffres viennent des outils, et le modèle les cite.
+5. **Contrôle.** La garde de réponse vérifie les chiffres personnels. Si la réponse est écartée, la réponse du moteur s'affiche.
+6. **Échec en cours de route.**
+   - Si un fournisseur échoue **avant d'avoir écrit**, le suivant prend le tour, puis le téléphone, avec le message prévu pour lui : consigne de longueur locale, sans outils ni web.
+   - Si un fournisseur échoue **après avoir commencé à écrire**, personne ne répond par-dessus. Le tour s'arrête proprement et la réponse du moteur prend le relais.
+
+### 10.3 Les zones croisées : qui a le lead
+
+| Zone | Lead | Contribuent | Ce qui tranche |
+| --- | --- | --- | --- |
+| Comprendre la phrase | Modèle en ligne (arbitre pour le type d'intention) | Mots-clés du moteur | En ligne, le modèle. Hors ligne, les mots-clés. |
+| Chiffres personnels (allure, charge, séries, dates, records) | **Moteur** | Modèle (explique, cite) | Un chiffre absent des outils et du contexte est écarté par la garde. |
+| Plan, séance, programme | **Moteur** | Modèle (comprend la demande, présente le résultat) | Le modèle n'écrit jamais un plan de tête ; il appelle `preparer_seance`, `preparer_semaine`… |
+| Le Chemin (ambition) | **AmbitionGuard** pour la sécurité, moteur pour les ordres de grandeur | Modèle (comprend et reformule) | Un refus de la garde n'est jamais adouci par le modèle. |
+| Santé | **Calcul local** | Claude (explique) | Sans consentement Santé en ligne, aucune donnée de Santé ne part, même si la question l'exige. Le refus est dit franchement. |
+| Carte et itinéraire | **Le modèle propose, le planificateur trace** | Modèle : comprend la demande, choisit le départ (« ma position » ou un lieu), la durée ou la distance, et des étapes remarquables, par ses connaissances ou la recherche web. Planificateur IGN/OSM : trouve ces étapes près du départ et calcule le vrai chemin. Explorer : affiche. | Le modèle ne dessine jamais un tracé et ne donne jamais une distance de tête. Une étape introuvable est dite telle quelle. La position du téléphone n'est jamais envoyée au fournisseur. |
+| Météo | **Open-Meteo** (outil) ; recherche web de Claude en secours | Modèle | La prévision de l'outil prime sur la recherche web. |
+| Information actuelle (actualité, horaires) | **Recherche web de Claude** | Arbitre (`web=true`) | Sans Claude disponible, le modèle dit qu'il ne peut pas vérifier. Il n'invente pas. |
+| Écrire (objectif, pause, report, annulation) | **La personne** | Moteur (prépare la carte), modèle (propose) | L'IA ne fait que proposer. Rien n'est écrit sans validation. |
+| Ouvrir un écran | **Protection COPILOT** | Modèle | Seulement si la personne a demandé l'ouverture. |
+| Dépense | **CloudBudgetLedger** | Aiguillage | Réservation avant l'envoi, règlement après. Au plafond, rien ne part. |
+| Mémoire et batterie du téléphone | **Aiguillage** | Gemma | Pas de préchauffage du modèle local quand l'IA en ligne répondra. |
+| Arrêter | **La personne** | — | Bouton « Arrêter » dans la conversation : il coupe l'IA qui écrit, quelle qu'elle soit. Dans Paramètres → Assistant, un interrupteur par fournisseur (« Mistral répond » / « Claude répond ») met l'un ou l'autre à l'arrêt sans retirer sa clé ; l'autre puis le téléphone prennent le relais. |
+| Longueur de la réponse | Consigne du tour (en ligne : jusqu'à 250 mots ; téléphone : brève) | Modèle | La personne qui demande le détail obtient le profil long. |
+
+### 10.4 Règles par défaut (cas absents du tableau)
+
+1. Un **chiffre** : le moteur, sinon rien.
+2. Un **sens** (que veut la personne ?) : le modèle en ligne, sinon les mots-clés.
+3. Une **sécurité, une dépense, une écriture** : la garde concernée, puis la personne.
+4. Un **doute entre deux fournisseurs** : l'ordre de `CloudRouting`. On n'interroge jamais deux modèles pour le même message.
+
+### 10.5 Qui porte quel code (agents)
+
+| Domaine | Lead | Exemples |
+| --- | --- | --- |
+| Toute l'IA (choix des modèles, aiguillage, arbitre, prompts, outils, gardes de réponse, bancs) | **Claude** (D-24) | `AssistantRouting`, `CloudRouting`, `AssistantToolbox`, `CloudAssistant.kt` |
+| Android, build, dépendances, LiteRT-LM, verrou et vérification, appareil, banc D-20 | **Codex** | Passage à LiteRT 0.19, campagne S25+ |
+| Moteur sportif (contenu des séances, durées, calibration) | **MiniMax**, via Work | Séance de prise de repères trop courte pour 90 min demandées |
+| Écrans hors Assistant où l'IA s'affiche (Jour, Bilan, Fil) | **Claude** pour ce que dit l'IA ; propriétaire de l'écran (via Work) pour la mise en place | IA-5 et IA-6 |
+
+Une zone de code qui touche deux leads se traite ainsi : le lead du contenu décide **ce que** fait le code ; le lead du terrain décide **comment** il s'intègre. Exemple : Claude écrit le brief du matin, et le porteur de l'écran Jour le place. La demande passe par le registre des relais ([CLAUDE-WORK-RELAYS](contracts/CLAUDE-WORK-RELAYS.md)), jamais par une modification silencieuse du code de l'autre.
+
+**Tests de cette section :**
+- `AssistantRoutingTest` : la matrice « qui répond » ;
+- `CloudAssistantTest` : repli avec ses propres consignes, pas de seconde réponse par-dessus une réponse commencée, ordre Mistral → Claude → téléphone.

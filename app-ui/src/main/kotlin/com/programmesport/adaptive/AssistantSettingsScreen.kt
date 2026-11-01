@@ -510,9 +510,9 @@ private fun CloudAssistantPanel(vm: AppModel) {
                 modifier = Modifier.testTag("assistant-cloud-enabled"))
         }
         Empty("La conversation courante passe par Mistral Large 4 (entreprise française, hébergement en Europe). Les questions qui demandent le plus de justesse (santé, plan, analyse de tes données, objectifs) passent par Claude Sonnet, puis Claude Haiku près du plafond. Les échanges partent en direct et chiffrés ; tes clés restent chiffrées sur ce téléphone.")
-        ProviderBlock("Mistral", "mistral", vm.cloudKeys, vm.cloudBudget, listOf(10, 25, 50), 25) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock("Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(10, 25, 50), 25) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ProviderBlock("Claude", "anthropic", vm.claudeKeys, vm.claudeBudget, listOf(5, 10, 20), 10) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        ProviderBlock("Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(5, 10, 20), 10) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -526,11 +526,12 @@ private fun CloudAssistantPanel(vm: AppModel) {
 }
 
 @Composable
-private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStore, ledger: CloudBudgetLedger, caps: List<Int>, defaultCap: Int, changed: () -> Unit) {
+private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStore, prefs: CloudAssistantPreferences, ledger: CloudBudgetLedger, caps: List<Int>, defaultCap: Int, changed: () -> Unit) {
     var hasKey by remember { mutableStateOf(keys.present()) }
     var draft by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var budget by remember { mutableStateOf(runCatching { ledger.snapshot() }.getOrNull()) }
+    var running by remember { mutableStateOf(!prefs.paused(tag)) }
     fun euros(micros: Long) = "%.2f €".format(java.util.Locale.FRANCE, micros / 1_000_000.0)
     Text(name, style = MaterialTheme.typography.titleSmall)
     if (!hasKey) {
@@ -546,7 +547,14 @@ private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStor
                 budget = runCatching { ledger.snapshot() }.getOrNull(); changed()
             }.onFailure { error = "Cette clé ne semble pas valide." }
         }
-    } else Secondary("Retirer la clé $name") { keys.clear(); hasKey = false; changed() }
+    } else {
+        // L'arrêt d'un seul fournisseur : sa clé reste, l'autre puis le téléphone répondent à sa place.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(if (running) "$name répond" else "$name à l'arrêt", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(running, { on -> prefs.setPaused(tag, !on); running = on; changed() }, modifier = Modifier.testTag("assistant-cloud-run-$tag"))
+        }
+        Secondary("Retirer la clé $name") { keys.clear(); hasKey = false; changed() }
+    }
     val state = budget
     if (state != null && hasKey) {
         Text("Ce mois-ci : ${euros(state.spentMicros)} sur ${euros(state.ceilingMicros)}", style = MaterialTheme.typography.bodyMedium,
