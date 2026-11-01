@@ -32,6 +32,14 @@ Auteur : Claude (porteur de l'IA, D-24). Branche `ccr-2063f853-zxv9rl`. Ce docum
 
 - **L'échec :** `Pedagogy2027JourneyTest` attendait encore « votre journal » alors que l'application dit « ton journal » (D-16). Le test est aligné ; ce n'est pas lié à l'IA.
 - **Depuis :** `HealthFacts` a été branché. Les lots Assistant, cloud et Santé sont verts.
+- **Relance complète après `HealthFacts` :**
+
+  | Suite | Résultat |
+  | --- | --- |
+  | `engine-core` | 2 018 tests, 0 échec |
+  | `app-ui` | 1 835 tests, 1 échec, 5 ignorés |
+
+  L'échec est `AssistantOriginReturnPinnedTest`, une course dans le test : il comptait le fil avant que la ligne « réponse en cours » soit remplacée par la réponse. Il attend maintenant la fin de la réponse. Résultat : 3 sur 3 seul, et 183 sur 183 dans le lot Assistant, Lentille et cloud.
 
 ## 3. Ce qui n'est pas prouvé
 

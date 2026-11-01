@@ -104,6 +104,9 @@ class AssistantOriginReturnPinnedTest {
         assertTrue("cible de 48 dp", chipBounds.bottom.value - chipBounds.top.value >= 48f)
         // Et elle reste affichée quand la liste a défilé jusqu'au bout : elle est hors de la liste. Le bout, c'est le dernier
         // élément réel du fil (l'échange qui vient d'être envoyé, sous FIN-14), pas une recherche de texte vers le bas.
+        // La ligne « réponse en cours » est remplacée par la réponse finale : on compte le fil une fois la réponse close.
+        compose.awaitOrDump("la réponse à l'envoi est close") { vm.assistantPending.value == null }
+        compose.waitForIdle()
         val list = compose.onNodeWithTag("assistant-thread")
         val rows = list.fetchSemanticsNode().config[SemanticsProperties.CollectionInfo].rowCount
         assertTrue("le fil contient les 15 échanges et l'envoi : $rows", rows > 15)
