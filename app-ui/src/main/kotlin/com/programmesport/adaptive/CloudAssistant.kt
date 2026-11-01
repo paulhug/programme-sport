@@ -26,6 +26,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
+import com.programmesport.RouteController
 
 /**
  * D-25 / D-26 — l'Assistant en ligne (Mistral Large 4), avec la clé personnelle du propriétaire.
@@ -420,4 +422,69 @@ internal class HealthTool(private val port: com.programmesport.AssistantHealthPo
         val answer = port.read(scope)
         return com.programmesport.ToolOutput((listOf(answer.text) + answer.facts.take(20)).joinToString("\n"))
     }
+}
+
+/**
+ * D-25 (IA-4) — connecteur Carte : l'IA fait calculer de VRAIS parcours par le planificateur d'Explorer (IGN, BRouter),
+ * à partir d'un lieu nommé, d'une distance, d'un dénivelé et d'une pratique. Les parcours restent dans le planificateur :
+ * la carte « Voir sur la carte » les affiche. Rien n'est enregistré ; le départ est le lieu dit, jamais la position GPS.
+ */
+internal class RouteTool(
+    private val controller: RouteController,
+    private val geocode: suspend (String) -> Pair<String, com.programmesport.GeoPoint>? = ::openMeteoGeocode,
+    private val timeoutMs: Long = 45_000,
+) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("calculer_itineraire",
+        "Calcule de vrais parcours en boucle avec le planificateur de la carte (IGN, OpenStreetMap) depuis un lieu nommé : distance, dénivelé, pratique. Rend les propositions et une carte pour les voir.",
+        kotlinx.serialization.json.buildJsonObject {
+            fun prop(type: String, d: String, enum: List<String>? = null) = kotlinx.serialization.json.buildJsonObject {
+                put("type", kotlinx.serialization.json.JsonPrimitive(type)); put("description", kotlinx.serialization.json.JsonPrimitive(d))
+                enum?.let { e -> put("enum", kotlinx.serialization.json.buildJsonArray { e.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) }
+            }
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("depart", prop("string", "Lieu de départ nommé (ville, quartier, lieu-dit)"))
+                put("distance_km", prop("number", "Distance voulue en km"))
+                put("denivele_m", prop("number", "Dénivelé positif souhaité en mètres, si demandé"))
+                put("pratique", prop("string", "Pratique", listOf("course", "trail", "marche", "velo")))
+            })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")); add(kotlinx.serialization.json.JsonPrimitive("distance_km")) })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()
+        val place = s("depart")?.take(80) ?: return com.programmesport.ToolOutput("Lieu de départ manquant.")
+        val km = s("distance_km")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 1.0..200.0 } ?: return com.programmesport.ToolOutput("Distance entre 1 et 200 km attendue.")
+        val ascent = s("denivele_m")?.toDoubleOrNull()?.takeIf { it in 0.0..5000.0 }
+        val (name, origin) = geocode(place) ?: return com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
+        val pratique = s("pratique") ?: "course"
+        val request = com.programmesport.RouteRequest(origin,
+            mode = if (pratique == "trail") com.programmesport.RunMode.TRAIL else com.programmesport.RunMode.EASY,
+            distanceM = km * 1000, desiredAscentM = ascent,
+            travel = when (pratique) { "marche" -> com.programmesport.TravelMode.WALK; "velo" -> com.programmesport.TravelMode.BIKE; else -> com.programmesport.TravelMode.RUN })
+        controller.calculate(request)
+        val done = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+            controller.state.first { !it.loading && (it.routes.isNotEmpty() || it.error != null) }
+        } ?: return com.programmesport.ToolOutput("Le calcul prend plus de temps que prévu ; les parcours apparaîtront dans Explorer.",
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")))
+        if (done.routes.isEmpty()) return com.programmesport.ToolOutput("Aucun parcours trouvé : ${done.error ?: "raison inconnue"}.")
+        val lines = done.routes.take(3).mapIndexed { i, r ->
+            "${i + 1}. ${"%.1f".format(java.util.Locale.FRANCE, r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +
+                (r.trailShare?.let { " · sentier ${(it * 100).toInt()} %" } ?: "") + (r.durationEstimateSeconds?.let { " · environ ${it / 60} min" } ?: "") + " · source ${r.source}"
+        }
+        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n"),
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")))
+    }
+}
+
+/** Géocodage d'un lieu nommé par Open-Meteo (gratuit, sans clé). */
+internal suspend fun openMeteoGeocode(place: String): Pair<String, com.programmesport.GeoPoint>? = withContext(Dispatchers.IO) {
+    runCatching {
+        val raw = (URL("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + java.net.URLEncoder.encode(place, "UTF-8"))
+            .openConnection() as HttpURLConnection).run { connectTimeout = 5_000; readTimeout = 8_000; inputStream.bufferedReader().readText() }
+        val hit = ((kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject)["results"] as? kotlinx.serialization.json.JsonArray)
+            ?.firstOrNull() as? kotlinx.serialization.json.JsonObject ?: return@runCatching null
+        fun p(k: String) = (hit[k] as? kotlinx.serialization.json.JsonPrimitive)?.content
+        listOfNotNull(p("name"), p("admin1")).joinToString(", ") to com.programmesport.GeoPoint(p("latitude")!!.toDouble(), p("longitude")!!.toDouble())
+    }.getOrNull()
 }

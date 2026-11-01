@@ -117,3 +117,44 @@ Défauts relevés : Opus utilise du gras et une fois le vouvoiement ; Sonnet et 
 **Banc en direct (01/11)** : l'arbitre a 15 bonnes réponses sur 15 avec Mistral Small (médiane 0,49 s) comme avec Claude Haiku (0,58 s) ; le drapeau web est juste 3 fois sur 3 ; la recherche web de Claude Sonnet (`web_search_20250305`) répond correctement (météo du lendemain à Chamonix, 1 recherche, 5,1 s). Fichier : `tools/ai-bench/resultats/res-arbitre-live.json`.
 
 **État de livraison : lot IA stabilisé le 01/11** (annonce de Claude), branche `ccr-2063f853-zxv9rl`. Contenu : IA-1 (Mistral et Claude, clés chiffrées, plafonds, repli), IA-3 (arbitre, recherche web), D-24 (garde-fous allégés, durées), Gemma 4 E4B recommandé. Tests : engine-core 479 et app-ui 158 tests de l'Assistant, 0 échec. **Non démontré sur téléphone** : il faut une APK et les clés saisies sur le S25+ (campagne IA-ASSISTANT-ETAT-ET-PLAN §6).
+
+## 9. L'IA partout — la carte des usages (01/11)
+
+L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **un cerveau branché sur des connecteurs propres à l'application**, comme d'autres assistants le sont sur une messagerie ou un agenda. Chaque connecteur passe par le code de confiance (consentements, provenance) ; aucune écriture n'est faite par l'IA, seulement des cartes à valider.
+
+### Connecteurs livrés (lot IA-2 et IA-4, branche `ccr-2063f853-zxv9rl`)
+
+| Connecteur | Outils pour l'IA | Statut |
+| --- | --- | --- |
+| Objectifs et programmes | `lire_objectifs`, `lire_programmes` (avec identifiants), `preparer_pause_objectif`, `preparer_objectif_atteint`, `preparer_report_echeance` | Livré, tests JVM ; cartes à valider |
+| Semaine et planning | `lire_semaine`, `preparer_semaine`, `preparer_annulation_activite` | Livré |
+| Journal | `chercher_journal`, `lister_activites` (une ligne par séance, cumul étiqueté à part : correction du retour des bêtas §3.6) | Livré |
+| Moteur sportif | `calculer_allure`, `preparer_seance` (séance à la demande, carte à ouvrir) | Livré ; banc en direct : allure reprise exactement |
+| Le Chemin | `comprendre_ambition` (C2, garde de sécurité) | Livré |
+| Santé | `lire_sante` (archive locale, calculs sur le téléphone) | Livré ; offert **seulement** avec l'accès Santé de l'Assistant ET le consentement Santé en ligne |
+| Météo | `meteo` (Open-Meteo, gratuit, sans clé ; seul le nom du lieu part) | Livré ; banc en direct : prévision reprise exactement |
+| Carte (Explorer) | `lire_parcours`, `calculer_itineraire` (vrais parcours IGN/OSM en boucle depuis un lieu nommé ; carte « Voir les parcours sur la carte ») | Livré, à vérifier sur téléphone |
+| Web | recherche web côté Claude pour l'information actuelle (arbitre `web=true`) | Livré ; banc en direct : météo réelle sourcée |
+| Navigation | `ouvrir_ecran` (seulement si la personne demande l'ouverture : protection conservée) | Livré |
+
+### Usages hors de la conversation (lots suivants)
+
+| Écran | Ce que l'IA y fait | Lot |
+| --- | --- | --- |
+| **Jour** | Brief du matin rédigé sur les faits (séance du jour, météo du lieu habituel, récupération), « Pourquoi » en langage naturel | IA-5 |
+| **Entraîner** | Programme sur mesure par conversation ; séance adaptée en direct (douleur, fatigue, temps) ; question sur un exercice depuis sa fiche (« Demander », déjà présent) | IA-5 / C4 |
+| **Bilan de séance** | Explication de « Et maintenant » et de ce qui a changé, à partir des faits du moteur | IA-5 |
+| **Explorer** | Itinéraire en langage naturel (« boucle de 15 km, 600 D+, sentier, depuis chez moi ») ; préparation de sortie (météo, coucher du soleil, eau, sécurité) ; commentaire de la trace après la sortie | IA-4 (itinéraire livré) / IA-6 |
+| **Corps et Santé** | Lecture des tendances (sommeil, VFC, repos) expliquée, prudente, sourcée | IA-6 |
+| **Fil et Chapitres** | Récit de la semaine, du mois ou de l'année, écrit sur les faits | IA-6 |
+| **Recherche globale** | Questions en langage naturel sur ses données (« quand ai-je couru plus de 20 km ? ») | IA-6 |
+| **Le Chemin** | Composition et négociation d'un chemin (C4 et C6) | C4 |
+| **Paramètres** | « As-tu accès à mes données ? » : réponse exacte depuis l'inventaire et les consentements | IA-5 |
+
+### Banc en direct de la boucle d'outils (01/11)
+
+- **Résultat :** 6 échanges sur 6 réussis, avec Mistral Large 4 comme avec Claude Sonnet 5.5. Aucun format refusé.
+- **Exactitude :** l'allure (10 km en 50 min, soit 5:00/km), l'objectif et son échéance, et la météo sont repris exactement.
+- **Latence :** 2 à 7,5 s.
+- **Corrigé :** Claude calculait une fois une allure de tête au lieu d'appeler le moteur. Une consigne « Outils » est ajoutée.
+- **Fichier :** `tools/ai-bench/resultats/res-outils-live.json`.

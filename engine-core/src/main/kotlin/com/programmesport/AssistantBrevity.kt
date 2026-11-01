@@ -35,11 +35,15 @@ object AssistantBrevity {
      * D-24 / retour des bêtas (§3.5) : en ligne, la longueur suit la question. Bavarder : quelques phrases ;
      * expliquer, comparer, analyser : une vraie réponse développée. Le modèle local garde [instruction].
      */
+    /** Banc du 01/11 : Claude calculait une allure de tête au lieu d'appeler le moteur. */
+    const val TOOLS_INSTRUCTION = "Outils — pour une donnée de la personne ou un calcul (allure, durée, distance), appelle l'outil plutôt que de " +
+        "calculer ou de supposer toi-même. Un outil « preparer_… » ne fait qu'une carte à valider : ne dis jamais que c'est fait."
+
     fun onlineInstruction(detail: Boolean): String = if (detail)
-        "Longueur — la personne demande le détail : réponds complètement, en paragraphes courts ou en liste."
+        "Longueur — la personne demande le détail : réponds complètement, en paragraphes courts ou en liste.\n" + TOOLS_INSTRUCTION
     else
         "Longueur — adapte-la à la question : quelques phrases pour bavarder ou une réponse simple ; jusqu'à 250 mots, " +
-            "en paragraphes courts ou en liste, pour expliquer, comparer ou analyser. Commence par la réponse."
+            "en paragraphes courts ou en liste, pour expliquer, comparer ou analyser. Commence par la réponse.\n" + TOOLS_INSTRUCTION
 
     fun instruction(detail: Boolean): String = if (detail)
         "Longueur — la personne demande le détail : réponds complètement, en paragraphes courts ou en liste."
