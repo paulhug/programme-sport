@@ -1,0 +1,26 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionTest.kt
+index 069645e80..5fac9d76c 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionTest.kt
+@@ -179,4 +179,21 @@ class AssistantSessionTest {
+         assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("10 km en 35 min"))
+         assertEquals(1, fake.seenConversation!!.turnCount)
+     }
++    @Test fun onlineWithoutSeparateHealthConsentWithholdsArchiveFactsEvenWhenLocalHealthAccessIsEnabled() = withRepo { repo ->
++        val pack=ContentPack.load();val now=System.currentTimeMillis()
++        repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=true,localAssistantEnabled=false)))
++        val observation=Observation("SYNTHETIC-online-private","sleep",7.125,"SYNTHETIC_PRIVATE_ONLINE_UNIT",now-1000,
++            "UTC",Source(Origin.IMPORTED,"SYNTHETIC_PRIVATE_ONLINE_SOURCE","SYNTHETIC-record",now))
++        repo.put("observation",observation.id,Codec.json.encodeToString(observation))
++        val state=Snapshot(repo.current(),true)
++        val backend=Fake { _,_->ChatReply("Je peux expliquer la récupération sans lire tes archives.") }
++        interpretAssistant(repo,state,pack,backend,"Analyse ma récupération et mon sommeil","SYNTHETIC-online-thread",
++            cloudEnabled=true,forbidHealth=true)
++        assertNotNull("le mode en ligne fonctionne même si le modèle local est désactivé",backend.seenConversation)
++        val sent=backend.seenConversation.toString()+backend.seenMessage
++        assertFalse(sent,sent.contains("SYNTHETIC_PRIVATE_ONLINE_UNIT"))
++        assertFalse(sent,sent.contains("SYNTHETIC_PRIVATE_ONLINE_SOURCE"))
++        assertEquals(observation,Snapshot(repo.current(),true).observations.single())
++    }
++
+ }

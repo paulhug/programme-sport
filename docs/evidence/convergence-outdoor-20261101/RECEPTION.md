@@ -1,5 +1,7 @@
 # Candidate ponctuelle de convergence Outdoor
 
+> Reçu initial à `e9547a831`. L’état courant des réceptions, de l’IA et du premier relevé C2 est dans [l’actualisation](finalisation/RECEPTION.md).
+
 Base conservée : `main@69292b2abf855d94b018e322a4419f9a8e41793b` ; #261 `759c9646e2701935d97ce91a66edc895da0b824b` est ancêtre de la candidate. Aucune fusion dans main.
 Branche : `codex/convergence-outdoor-20261101`.
 
