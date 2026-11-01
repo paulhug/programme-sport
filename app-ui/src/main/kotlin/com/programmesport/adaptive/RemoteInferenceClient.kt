@@ -47,7 +47,9 @@ internal class RemoteInferenceClient(private val context: Context, private val b
 
     /** Un tour en cours : où livrer les fragments, et la réponse finale. */
     private class PendingChat(val result: CompletableDeferred<String>, val onChunk: (String) -> Unit,
-        val identity: InferenceModelIdentity?)
+        val identity: InferenceModelIdentity?) {
+        @Volatile var stopRequested = false
+    }
     private val pendingChats = ConcurrentHashMap<String, PendingChat>()
     private val pendingPrepares = ConcurrentHashMap<String, CompletableDeferred<String>>()
 
@@ -64,8 +66,8 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                         pendingChats.remove(requestId, chat)
                         chat.result.completeExceptionally(LocalInferenceUnavailable(AssistantFallbackReason.MODEL_FILE_ALTERED,
                             "Identité de la réponse locale refusée."))
-                        signal(InferenceProtocol.MSG_CANCEL, requestId)
-                    } else data?.getString(InferenceProtocol.KEY_CHUNK)?.let { piece -> runCatching { chat.onChunk(piece) } }
+                        signal(InferenceProtocol.MSG_ABANDON, requestId)
+                    } else if (!chat.stopRequested) data?.getString(InferenceProtocol.KEY_CHUNK)?.let { piece -> runCatching { chat.onChunk(piece) } }
                 }
             InferenceProtocol.MSG_CHAT_DONE ->
                 requestId?.let { pendingChats.remove(it) }?.result?.complete(data?.getString(InferenceProtocol.KEY_REPLY).orEmpty())
@@ -218,8 +220,9 @@ internal class RemoteInferenceClient(private val context: Context, private val b
     ): ChatReplyWire {
         val requestId = UUID.randomUUID().toString()
         val result = CompletableDeferred<String>()
+        val pending = PendingChat(result, onChunk, identity)
         val generation = synchronized(bindingGate) {
-            pendingChats[requestId] = PendingChat(result, onChunk, identity)
+            pendingChats[requestId] = pending
             bindingGeneration.get()
         }
         try {
@@ -232,6 +235,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 putInt(InferenceProtocol.KEY_MAX_OUTPUT, chatOutputLimit(conversation, budget, maxOutput))
                 identity?.let { putString(InferenceProtocol.KEY_MODEL_IDENTITY, Codec.json.encodeToString(it)) }
             }
+            if (pending.stopRequested) signal(InferenceProtocol.MSG_CANCEL, requestId)
             val json = withTimeout(InferenceBudgets.requestTimeoutMs(budget)) { result.await() }
             return Codec.json.decodeFromString<ChatReplyWire>(json).also {
                 identity?.let { expected -> requireInferenceIdentity(expected, it.modelIdentity) }
@@ -239,7 +243,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Délai dépassé ou attente abandonnée : la génération native ne doit pas continuer
             // pour une réponse que plus personne n'attend.
-            signal(InferenceProtocol.MSG_CANCEL, requestId)
+            signal(InferenceProtocol.MSG_ABANDON, requestId)
             throw e
         } finally {
             pendingChats.remove(requestId)
@@ -274,7 +278,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 identity?.let { expected -> requireInferenceIdentity(expected, it.modelIdentity) }
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            signal(InferenceProtocol.MSG_CANCEL, requestId)
+            signal(InferenceProtocol.MSG_ABANDON, requestId)
             throw cancelled
         } finally {
             pendingPrepares.remove(requestId)
@@ -283,7 +287,10 @@ internal class RemoteInferenceClient(private val context: Context, private val b
 
     /** Arrête la génération en cours : le tour se termine par une réponse marquée interrompue. */
     fun cancelChat() {
-        pendingChats.keys.toList().forEach { signal(InferenceProtocol.MSG_CANCEL, it) }
+        pendingChats.entries.toList().forEach { (id, pending) ->
+            pending.stopRequested = true
+            signal(InferenceProtocol.MSG_CANCEL, id)
+        }
     }
 
     /** La conversation du moteur sera reconstruite au prochain tour. */
@@ -362,7 +369,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         val json = try {
             withTimeout(timeoutMs + 15_000L) { deferred.await() }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            signal(InferenceProtocol.MSG_CANCEL, requestId)
+            signal(InferenceProtocol.MSG_ABANDON, requestId)
             throw cancelled
         } finally {
             pendingRaw.remove(requestId)

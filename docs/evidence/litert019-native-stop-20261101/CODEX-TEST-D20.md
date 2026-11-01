@@ -1,0 +1,11 @@
+# Relais court Codex Test — arrêt → reprise → fermeture/réouverture
+
+Sur le clone Windows isolé D-20, émulateur GLM_API34/API 34, CPU et le même Gemma 4 E4B déjà vérifié. Utiliser le HEAD publié de la PR corrective ; vérifier HEAD et état propre. Le commit de code assemblé dans le cloud est `f05c0b74bcfe9c8930c5b3d59ad43c1592293e29` ; les preuves ajoutées ensuite ne changent pas les sources.
+
+1. Construire uniquement Debug : `./gradlew.bat :app-ui:assembleDebug --dependency-verification=strict --no-daemon --no-build-cache --max-workers=2`. Installer sur la même installation jetable du banc existant avec remplacement conservant ses fichiers de modèle. Aucun journal personnel, modèle supplémentaire, secret ou APK publique. Noter SHA, empreinte APK, API/ABI et backend réellement ouvert.
+2. Réutiliser le harnais natif existant et son fil synthétique contenant **FALAISE**. Lancer une réponse assez longue, attendre un vrai fragment puis demander Arrêter. Exiger texte partiel conservé, identité du modèle, `stopped=true`, aucune erreur de disponibilité et aucun fragment après confirmation. Si la génération finit avant l'arrêt, cette étape n'est pas démontrée.
+3. Dans le même fil, demander le mot mémorisé : réponse **FALAISE**, sans génération simultanée ni erreur JNI. Vérifier la reconstruction après l'arrêt ; ne pas exiger la réutilisation de la conversation JNI annulée. Les deux générations complètes antérieures restent acquises et ne justifient pas une nouvelle campagne.
+4. Demander la libération avec le mécanisme du banc existant, constater sa fin, puis rouvrir et obtenir une réponse réelle. Une simple disparition d'indicateur ou un redémarrage de processus ne prouve pas la fermeture ordonnée. Si l'appel natif reste actif, conserver le refus/quarantaine et signaler le premier défaut : aucun contournement du propriétaire ni thread de récupération.
+
+Conserver pour ces seules étapes les délais, premier fragment, texte partiel, statut d'arrêt, erreurs éventuelles et traces de fermeture/réouverture. Le délai 300 s appartient uniquement au harnais ; les délais de production restent inchangés. Arrêter au premier défaut utile et transmettre sa sortie ; aucune suite générale, aucun test payant.
+La réception native n'est acquise qu'après retour de ces résultats. Ne fusionner aucune PR pendant ce relais.

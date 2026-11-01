@@ -1,0 +1,26 @@
+Environnement : Linux cloud ; Gradle 9.6.0, Java 17 compilation / Java 21 tests.
+Toutes les commandes utilisent --dependency-verification=strict --no-daemon --console=plain --max-workers=2.
+Le script local /tmp/receive-candidate-gradle.sh fixe les chemins SDK/JDK et l'init-script de l'environnement ; aucun verrou ni métadonnée de vérification n'est modifié.
+
+Reproduction avant correction : :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.NativeStopReceptionTest (cas arrêt volontaire) ; échec attendu archivé dans before.xml.
+
+Passe ciblée :
+:app-ui:compileDebugKotlin :app-ui:testDebugUnitTest
+--tests com.programmesport.adaptive.NativeStopReceptionTest
+--tests com.programmesport.adaptive.NativeTaskWorkerTest
+--tests com.programmesport.adaptive.InferencePreparationRaceTest
+--tests com.programmesport.adaptive.RemoteInferenceBindingTest
+--tests com.programmesport.adaptive.InferenceIdentityBindingTest
+--tests com.programmesport.adaptive.LocalAssistantRuntimeTest
+--tests com.programmesport.adaptive.ModelFileIntegrityTest
+--no-build-cache
+Résultat : BUILD SUCCESSFUL, 35 tests à cette étape (9 Stop).
+
+Passe finale sur f05c0b74bcfe9c8930c5b3d59ad43c1592293e29 :
+:app-ui:compileDebugKotlin :app-ui:assembleDebug :app-ui:testDebugUnitTest
+--tests com.programmesport.adaptive.NativeStopReceptionTest
+--tests com.programmesport.adaptive.NativeTaskWorkerTest
+--no-build-cache
+Résultat : BUILD SUCCESSFUL, 15 tests (10 Stop, 5 propriétaire).
+Union des derniers résultats par classe : 36 tests distincts, 0 échec/erreur/ignoré.
+Aucune campagne générale et aucune exécution native dans cette session.

@@ -1,0 +1,12 @@
+{
+  "compiledCommit": "f05c0b74bcfe9c8930c5b3d59ad43c1592293e29",
+  "variant": "debug",
+  "bytes": 208711966,
+  "sha256": "fb66010ace172b08d67d7fec88b6633c60dfa3a09815a0ba36289d98f986189b",
+  "jni": {
+    "lib/arm64-v8a/liblitertlm_jni.so": "b90d81bcd8516bce234f7e8b3e256a0c1c7dab193dc2b313fc55b78a627b1f06",
+    "lib/x86_64/liblitertlm_jni.so": "c61855cd7f68e0015328e71d18bb181edf2ef675f1f51175ff5e050bcb603486"
+  },
+  "nativeExecuted": false,
+  "apkPublished": false
+}

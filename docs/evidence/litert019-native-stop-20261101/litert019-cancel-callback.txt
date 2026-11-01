@@ -1,0 +1,29 @@
+  public void onError(int, java.lang.String);
+    Code:
+       0: aload_2
+       1: ldc           #219                // String message
+       3: invokestatic  #24                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: iload_1
+       7: iconst_1
+       8: if_icmpne     34
+      11: aload_0
+      12: getfield      #33                 // Field callback:Lcom/google/ai/edge/litertlm/MessageCallback;
+      15: new           #221                // class java/util/concurrent/CancellationException
+      18: dup
+      19: aload_2
+      20: invokespecial #222                // Method java/util/concurrent/CancellationException."<init>":(Ljava/lang/String;)V
+      23: checkcast     #114                // class java/lang/Throwable
+      26: invokeinterface #118,  2          // InterfaceMethod com/google/ai/edge/litertlm/MessageCallback.onError:(Ljava/lang/Throwable;)V
+      31: goto          60
+      34: aload_0
+      35: getfield      #33                 // Field callback:Lcom/google/ai/edge/litertlm/MessageCallback;
+      38: new           #224                // class com/google/ai/edge/litertlm/LiteRtLmJniException
+      41: dup
+      42: iload_1
+      43: aload_2
+      44: invokedynamic #236,  0            // InvokeDynamic #0:makeConcatWithConstants:(ILjava/lang/String;)Ljava/lang/String;
+      49: invokespecial #237                // Method com/google/ai/edge/litertlm/LiteRtLmJniException."<init>":(Ljava/lang/String;)V
+      52: checkcast     #114                // class java/lang/Throwable
+      55: invokeinterface #118,  2          // InterfaceMethod com/google/ai/edge/litertlm/MessageCallback.onError:(Ljava/lang/Throwable;)V
+      60: return
+}

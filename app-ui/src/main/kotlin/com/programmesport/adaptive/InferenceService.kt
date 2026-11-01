@@ -17,10 +17,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -49,6 +51,8 @@ internal object InferenceProtocol {
     const val MSG_FORGET = 12
     /** Oublie les échecs GPU consignés sur cet appareil. */
     const val MSG_RESET_GPU = 13
+    /** Timeout/lifecycle abandonment: cancel the owner and quarantine active JNI, never a voluntary result. */
+    const val MSG_ABANDON = 14
     const val KEY_REQUEST_ID = "request_id"
     const val KEY_SYSTEM = "system"
     const val KEY_ERROR = "error"
@@ -80,6 +84,7 @@ internal object InferenceProtocol {
 class InferenceService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val requests = ConcurrentHashMap<String, Job>()
+    private val chatStops = ConcurrentHashMap<String, NativeChatStop>()
     private fun launchRequest(id: String, work: suspend () -> Unit) {
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try { work() } finally { requests.remove(id, currentCoroutineContext().job) }
@@ -148,7 +153,10 @@ class InferenceService : Service() {
             val data = message.data
             val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
             val replyTo = message.replyTo
+            val stop = NativeChatStop()
+            chatStops.put(requestId, stop)?.finish()
             launchRequest(requestId) {
+                val owner = currentCoroutineContext().job
                 try {
                     val conversation = Codec.json.decodeFromString<ChatConversationWire>(
                         data?.getString(InferenceProtocol.KEY_CONVERSATION).orEmpty()).toDomain()
@@ -162,31 +170,37 @@ class InferenceService : Service() {
                         data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256,
                         identity,
                         { enterNative(requestId) },
+                        stop = stop,
                     ) { chunk ->
                         // Fil natif : Messenger.send est sûr depuis n'importe quel fil.
-                        reply(replyTo, InferenceProtocol.MSG_CHUNK, requestId) {
+                        if (owner.isActive) reply(replyTo, InferenceProtocol.MSG_CHUNK, requestId) {
                             putString(InferenceProtocol.KEY_CHUNK, chunk)
                             putString(InferenceProtocol.KEY_MODEL_IDENTITY, Codec.json.encodeToString(identity))
                         }
                     }
+                    currentCoroutineContext().ensureActive()
                     reply(replyTo, InferenceProtocol.MSG_CHAT_DONE, requestId) {
                         putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(ChatReplyWire.of(chat, engine.lastBackendNote, identity)))
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (t: Throwable) {
                     replyError(replyTo, requestId, t)
                 } finally {
+                    stop.finish()
+                    chatStops.remove(requestId, stop)
                     leaveNative(requestId)
                 }
             }
             true
         } else if (message.what == InferenceProtocol.MSG_CANCEL) {
             val requestId = message.data?.getString(InferenceProtocol.KEY_REQUEST_ID)
-            synchronized(nativeGate) {
-                if (requestId != null && requestId == nativeRequestId) engine.cancel()
-                // Cancel the owner too: an abandoned JNI call remains quarantined by
-                // NativeTaskWorker until it returns. It cannot publish a late result.
-                if (requestId != null) requests[requestId]?.cancel()
-            }
+            val stop = requestId?.let(chatStops::get)
+            if (stop != null) stop.request()
+            else abandon(requestId) // preparation/raw work has no interrupted ChatReply contract
+            true
+        } else if (message.what == InferenceProtocol.MSG_ABANDON) {
+            abandon(message.data?.getString(InferenceProtocol.KEY_REQUEST_ID))
             true
         } else if (message.what == InferenceProtocol.MSG_FORGET) {
             engine.forget()
@@ -196,6 +210,11 @@ class InferenceService : Service() {
             true
         } else false
     }
+    private fun abandon(requestId: String?) = synchronized(nativeGate) {
+        if (requestId != null && requestId == nativeRequestId) engine.cancel()
+        if (requestId != null) requests[requestId]?.cancel()
+    }
+
     private fun reply(replyTo: Messenger?, what: Int, requestId: String, fill: Bundle.() -> Unit) {
         runCatching {
             val reply = Message.obtain(null, what)

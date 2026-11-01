@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.InferencePreparationRaceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T12:47:29.383Z" hostname="307fb7d058d1" time="0.684">
+  <properties/>
+  <testcase name="cancellingAQueuedMessageDoesNotReleaseThePreparationGate" classname="com.programmesport.adaptive.InferencePreparationRaceTest" time="0.587"/>
+  <testcase name="queuedVoluntaryStopDoesNotCancelThePreparationOwner" classname="com.programmesport.adaptive.InferencePreparationRaceTest" time="0.02"/>
+  <testcase name="messageWaitsForPreparationInsteadOfReportingAnUnavailableModel" classname="com.programmesport.adaptive.InferencePreparationRaceTest" time="0.025"/>
+  <testcase name="queuedPreparationCannotReturnAnUnverifiedBackendWhileAnotherRequestOwnsEngine" classname="com.programmesport.adaptive.InferencePreparationRaceTest" time="0.01"/>
+  <testcase name="voluntaryStopBeforeEntryReturnsEmptyInterruptedResultWithoutOpeningAModel" classname="com.programmesport.adaptive.InferencePreparationRaceTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

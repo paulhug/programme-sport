@@ -1,0 +1,26 @@
+{
+  "source": "Codex Test result transmitted by the owner",
+  "sha": "dacc9b45ba41cf53d92dfd277327782976f33546",
+  "avd": "GLM_API34",
+  "api": 34,
+  "host": "Windows",
+  "runtime": "LiteRT-LM 0.19",
+  "model": "Gemma 4 E4B",
+  "backend": "CPU",
+  "completedGeneration": {
+    "passed": true,
+    "seconds": 21.7
+  },
+  "secondTurn": {
+    "passed": true,
+    "recalledSyntheticWord": "FALAISE",
+    "nativeConversationReused": true
+  },
+  "voluntaryStop": {
+    "passed": false,
+    "error": "LocalInferenceUnavailable: LazyStandaloneCoroutine was cancelled"
+  },
+  "resumeAfterStop": "NOT_DEMONSTRATED",
+  "closeReopen": "NOT_DEMONSTRATED",
+  "afterFixNativeQualification": "NOT_EXECUTED_IN_CLOUD"
+}
