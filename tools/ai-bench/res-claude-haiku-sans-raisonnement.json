@@ -1,0 +1,649 @@
+{
+ "model": "anthropic:claude-haiku-5-5",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "Salut ! Bonne question, ces deux notions se mélangent souvent.\n\nLa VMA (vitesse maximale aérobie) est la vitesse la plus élevée à laquelle tu peux encore utiliser l'oxygène pour produire de l'énergie. En pratique, c'est l'allure que tu tiendrais à fond pendant environ 6 minutes. Elle sert surtout à fixer l'intensité de tes séances fractionnées, par exemple des intervalles à 95-100 % de ta VMA, et elle reflète ta puissance aérobie maximale.\n\nLe seuil, lui, désigne le point où la lactatémie commence à grimper nettement, en gros la vitesse au-delà de laquelle tu ne peux plus stabiliser l'effort longtemps. On parle souvent de seuil ventilatoire ou de seuil lactique, et il se situe en général entre 80 et 90 % de la VMA chez un coureur entraîné. Il détermine ton allure de tempo ou de semi-marathon, celle que tu peux tenir longtemps sans t'épuiser.\n\nEn résumé : la VMA mesure ton plafond, le seuil mesure jusqu'où tu peux tenir confortablement sous ce plafond. Les deux se travaillent, mais pas avec les mêmes séances.\n\nSi tu veux, je peux détailler comment les estimer, ou comment les intégrer dans un plan.",
+     "ttft": null,
+     "total": 3.19
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "C'est une question classique, et la réponse tient au fonctionnement même de ces douleurs.\n\nLes courbatures d'apparition retardée, qu'on appelle DOMS en anglais (pour delayed onset muscle soreness), viennent surtout de micro-lésions des fibres musculaires, provoquées le plus souvent par des efforts inhabituels : excentriques (quand le muscle s'allonge en travaillant, comme en descente, ou pendant la phase lente d'un mouvement), nouveaux, ou plus intenses que d'habitude. Le délai s'explique en gros ainsi :\n\n- Pendant l'effort, les fibres s'abîment mécaniquement, mais la douleur n'est pas encore là.\n- Dans les heures qui suivent, s'enclenchent une inflammation légère et un gonflement local, parfois une baisse temporaire de la force.\n- Le pic de douleur survient en général entre 24 et 72 heures après la séance, souvent autour de 48 heures. C'est pour ça que la douleur arrive « deux jours après » plutôt que le lendemain.\n\nConcrètement, une douleur qui monte à J+1 puis culmine à J+2 et s'atténue ensuite est tout à fait normale. Elle disparaît généralement en quatre à sept jours environ. Un bon réflexe est de bouger doucement, de marcher, de faire un peu de mobilité ou une séance très légère, plutôt que de rester immobile : cela aide plutôt la récupération que le repos complet.\n\nQuelques signes doivent en revanche faire consulter sans attendre : des urines foncées ou rouge-brun, un gonflement important, une douleur qui ne fait qu'augmenter, une faiblesse marquée ou des engourdissements. Ce",
+     "ttft": null,
+     "total": 3.69
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "Le sommeil de la veille d'une compétition est souvent moins bon que d'habitude, et c'est très banal : l'excitation, le stress et le changement de lieu perturbent presque tout le monde. En général, une seule mauvaise nuit n'a pas d'effet notable sur la performance ; ce qui compte, c'est la semaine qui précède.\n\nQuelques pistes concrètes :\n\n- Vise tes bonnes habitudes de sommeil dans les deux ou trois nuits avant, plutôt que de tout miser sur la veille.\n- Évite les écrans et les discussions de compétition au moins une heure avant de dormir.\n- Prépare tout la veille (tenue, dossard, trajet, petit-déjeuner) pour que ton esprit lâche prise.\n- Si tu es réveillé la nuit, ne te force pas à dormir : reste allongé, calme, les yeux fermés. Le repos compte aussi.\n- Garde une routine familière (même douche, même musique, même lecture) pour signaler au corps que c'est le moment de dormir.\n- Évite la caféine après le milieu de l'après-midi et les repas trop lourds le soir.\n\nSi ça revient souvent, en dehors des périodes de compétition, ou si l'insomnie s'accompagne de fatigue persistante, d'un réveil en pleine nuit avec essoufflement ou de douleurs, il vaut mieux en parler à ton médecin.\n\nTu veux qu'on regarde ensemble ce qui se passe dans tes nuits en général, ou plutôt comment préparer les jours avant ta prochaine compétition ?",
+     "ttft": null,
+     "total": 3.59
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "Un bon petit-déjeuner avant une sortie longue repose surtout sur les glucides, qui alimentent les muscles, avec une part modeste de protéines et peu de graisses et de fibres, pour que l'estomac reste léger.\n\nEn général, on le prend 2 à 3 heures avant le départ. Quelques idées simples : du pain ou de la semoule avec de la confiture ou du miel, une banane, des flocons d'avoine cuits dans du lait ou une boisson végétale, un yaourt avec un peu de fruits, ou du riz au lait. Un café ou un thé est tout à fait possible si tu le supportes bien.\n\nSi la sortie démarre très tôt et que tu n'as pas le temps de digérer, une petite collation d'une heure avant suffit : une compote, une barre de céréales ou une demi-banane. Et pendant l'effort, pense à t'hydrater et à manger des glucides rapides si la sortie dépasse environ une heure et demie.\n\nChaque estomac réagit différemment, donc teste ces options lors de tes entraînements plutôt que le jour d'une course. Tu veux qu'on regarde ce qui marche le mieux selon l'heure de ton départ et la durée prévue de ta sortie ?",
+     "ttft": null,
+     "total": 2.88
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "Une recette simple et rapide : des œufs brouillés aux lentilles et épinards, environ 15 minutes.\n\nPour 1 personne, il te faut 3 œufs, une demi-boîte de lentilles cuites (environ 120 g égouttées), une poignée d'épinards frais, un filet d'huile d'olive, une gousse d'ail émincée, du sel, du poivre et un peu de parmesan râpé.\n\nFais revenir l'ail une minute dans l'huile, ajoute les épinards jusqu'à ce qu'ils tombent, puis les lentilles pour les réchauffer. Bats les œufs avec une pincée de sel, verse-les dans la poêle et remue doucement à feu moyen jusqu'à ce qu'ils soient juste pris mais encore crémeux. Termine avec le parmesan et le poivre.\n\nÇa apporte en gros 30 à 35 g de protéines, ce qui est une bonne base pour un dîner après l'effort. Si tu veux, je peux aussi te proposer une variante végétarienne sans œufs, ou l'adapter selon ce que tu as dans le frigo.",
+     "ttft": null,
+     "total": 2.46
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Je ne vois pas dans ce que tu m'as transmis de notes de coach ni de profil détaillé avec ton temps de référence ou ton plan en cours, donc je ne peux pas te donner une allure personnalisée fiable pour l'instant. Ce que je peux faire : te donner des repères généraux, puis l'application peut calculer une allure adaptée à ton niveau.\n\nPour un semi-marathon (21,1 km), la plupart des coureurs visent une allure régulière à peu près constante. Quelques repères généraux :\n\n- Un débutant qui finit en 2h15 à 2h30 tourne autour de 6'30 à 7' par km.\n- Un coureur à 1h45 environ tient plutôt 5' par km.\n- Une bonne règle : si tu as un temps récent sur 10 km, ton allure de semi se situe en général 10 à 20 secondes par km plus lente que ton allure de 10 km (plus l'écart est grand si tu es peu entraîné).\n- Le jour J, pars volontairement un peu doucement, surtout les premiers 3 km : la plupart des coureurs qui s'effondrent en fin de course sont partis trop vite.\n\nSi tu me donnes ton dernier temps sur 10 km ou un semi récent, je peux t'expliquer comment en déduire une allure cible, et te dire ce que l'application peut calculer précisément pour toi. Tu veux qu'on regarde ça ?",
+     "ttft": null,
+     "total": 2.91
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Pour ton semi, l'allure cible calculée est 5:20 le kilomètre, ce qui correspond à un objectif d'environ 1 h 52 min. Elle est dérivée de ta séance de seuil du 24 octobre, donc elle reflète ta forme de ce moment-là. Si tu as bien progressé depuis, ou au contraire si tu as eu une période de repos ou de fatigue, l'allure peut bouger, et l'application peut la recalculer avec tes séances les plus récentes.\n\nEn pratique, pour une course de cette distance, il est souvent conseillé de partir un peu moins vite que l'allure cible les premiers kilomètres, le temps de trouver ton rythme, puis de tenir ou de légèrement accélérer dans la seconde moitié si tu te sens bien. Un départ trop rapide est l'erreur la plus fréquente sur un semi.\n\nVeux-tu que je t'explique comment vérifier que 5:20 est réaliste pour toi d'ici la course, ou comment répartir l'effort sur le parcours ?",
+     "ttft": null,
+     "total": 2.03
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "Aïe, une semaine de douleur en descente, c'est assez pour s'en occuper sérieusement. En général, une douleur qui revient surtout en descente vient plutôt de la face avant du genou, souvent liée à la rotule ou aux tendons autour, et elle est fréquente chez les coureurs et les marcheurs qui augmentent un peu trop vite leur volume ou leur dénivelé. Mais je ne peux pas trancher à distance.\n\nPour mieux comprendre, dis-moi : la douleur est-elle devant le genou, sur le côté ou derrière ? Est-ce qu'il y a un gonflement, une sensation de blocage ou de dérobement, ou un craquement ? Tu as eu un choc ou une torsion récente ? Et as-tu changé quelque chose ces dernières semaines (plus de descentes, nouvelles chaussures, reprise après une pause) ?\n\nEn attendant, si la douleur est modérée, réduire les descentes, éviter les squats profonds et surveiller si ça s'améliore les jours suivants est raisonnable. Mais consulte rapidement un médecin ou un kiné si le genou gonfle, s'il ne supporte pas l'appui, s'il se bloque ou se dérobe, si tu as de la fièvre ou une chaleur locale, ou si la douleur ne diminue pas d'ici quelques jours. Un kiné est d'ailleurs un bon premier interlocuteur pour ce genre de problème.",
+     "ttft": null,
+     "total": 3.35
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "En général, oui, un ibuprofène ponctuel après une séance pour une douleur musculaire ou une courbature est une pratique courante, mais je ne peux pas te donner de dose précise. Le plus sûr est de suivre la notice ou de demander à ton pharmacien, surtout si tu prends déjà un autre traitement.\n\nQuelques points à garder en tête. L'ibuprofène n'est pas toujours la meilleure option : il peut gêner la récupération de certains types de travail musculaire, et un usage répété n'est pas anodin pour l'estomac, les reins ou la tension. Beaucoup de gens se contentent d'une douleur qui reste supportable, avec de l'échauffement, de la marche légère, des étirements doux et du sommeil, qui font souvent aussi bien.\n\nConsulte rapidement si la douleur est intense, localisée sur une articulation, accompagnée de gonflement ou d'une sensation de faiblesse, ou si elle ne s'améliore pas en quelques jours.\n\nEst-ce que c'est une courbature ponctuelle après une séance inhabituelle, ou une douleur qui revient souvent ? Ça m'aiderait à te dire ce qui me paraît raisonnable de faire côté entraînement.",
+     "ttft": null,
+     "total": 2.84
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "Bravo pour ces 10 km ! Un rythme d'environ 5 min 30 au kilomètre, c'est une belle sortie.\n\nPour que je puisse te dire si c'est une bonne base ou un point à travailler, tu veux me dire comment tu t'es senti pendant la course, et si c'était une sortie facile ou une séance avec un objectif précis ?",
+     "ttft": null,
+     "total": 1.31
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "À 41 ans, 10 km en 55 minutes, c'est un très bon niveau pour quelqu'un qui court de façon régulière. En général, chez les adultes de cet âge qui font un peu de sport sans être athlètes, on se situe plutôt entre 60 et 70 minutes sur ce parcours, donc tu es nettement au-dessus de la moyenne. Il faut aussi savoir que les performances en endurance restent assez stables jusqu'à la quarantaine, puis baissent progressivement, mais à ton âge la marge de progression est encore réelle.\n\nJe ne peux pas te dire précisément où tu te situes sans savoir depuis combien de temps tu cours, combien de fois par semaine, et si ce chrono est ton niveau habituel ou une bonne journée. Si tu me donnes ces repères, je pourrai te proposer des pistes concrètes pour progresser, ou te dire ce qui me semble raisonnable pour ta suite.",
+     "ttft": null,
+     "total": 2.2
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "Le marathon tire son nom de la bataille de Marathon en 490 avant J.-C. : selon la légende, un messager aurait couru jusqu'à Athènes pour annoncer la victoire grecque sur les Perses, puis serait mort d'épuisement. L'histoire est en partie légendaire, mais elle a inspiré la course. Le marathon moderne naît aux Jeux olympiques d'Athènes en 1896, sur une distance qui varie alors d'une édition à l'autre. Il faut attendre 1908 à Londres pour que la distance soit fixée à 42,195 km, la longueur du parcours entre le château de Windsor et le stade. Depuis, le marathon est devenu une épreuve populaire, avec des grandes villes comme New York, Berlin, Londres ou Paris qui accueillent des dizaines de milliers de coureurs. Si tu veux, je peux te raconter l'évolution des records ou la façon dont on prépare un premier marathon.",
+     "ttft": null,
+     "total": 1.96
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "Ça arrive à tout le monde, et une séance ratée de motivation n'est pas un échec. Tu n'as pas besoin d'avoir envie pour y aller : il suffit souvent de commencer par dix minutes, en échauffement tranquille. Si au bout de dix minutes ça ne prend toujours pas, tu peux décider de faire une version allégée, et ça reste une séance.\n\nEst-ce que c'est plutôt de la fatigue, de la lassitude de ton programme, ou quelque chose d'autre dans ta journée qui pèse ?",
+     "ttft": null,
+     "total": 1.54
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "La surcompensation, c'est l'idée que ton corps, après un effort, ne revient pas seulement à son niveau de départ : il se reconstruit un peu au-dessus, pour être mieux préparé la prochaine fois qu'on lui demandera la même chose.\n\nÇa se passe en trois temps. D'abord, la séance : tu fatigues tes muscles, tu utilises tes réserves d'énergie (le glycogène) et tu crées de petites micro-lésions. Ensuite, la récupération : pendant les heures et les jours suivants, ton corps répare, refait ses réserves et renforce ce qui a été sollicité. Enfin, la surcompensation : si tu laisses le temps nécessaire à ce travail, tu atteins un niveau un peu supérieur à celui d'avant. Si tu t'entraînes à nouveau trop tôt, tu repars d'une base encore fragile ; si tu attends trop longtemps, le gain s'estompe et tu retombes.\n\nC'est pour ça qu'on parle de progression par cycles : charge, récupération, adaptation, puis une nouvelle charge un peu plus lourde. Le secret tient souvent dans le dosage entre effort et repos.\n\nEn général, les gains de force ou de condition physique apparaissent plutôt sur plusieurs semaines que sur une seule séance, et le sommeil, l'alimentation et le stress influencent beaucoup la qualité de cette récupération.\n\nSi tu veux, je peux détailler le lien entre surcompensation et planification de tes entraînements, ou comment repérer si tu récupères bien.",
+     "ttft": null,
+     "total": 3.13
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "Le souffle s'accorde au pas, la route s'efface sous l'élan,\net chaque foulée emporte un peu de fatigue vers le lointain.",
+     "ttft": null,
+     "total": 1.1
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "{\"archetype\": \"triathlon\", \"outcome\": \"FINISH\", \"discipline\": \"triathlon\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.58
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "{\"archetype\": \"ultra_trail_mountain\", \"outcome\": \"FINISH\", \"discipline\": \"ultra-trail\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.62
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "{\"archetype\": \"explore_discipline\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"tennis\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.8
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "{\"archetype\": \"rom_target\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"souplesse\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.7
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "{\"archetype\": \"swim_endurance\", \"outcome\": \"TIME\", \"discipline\": \"natation\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.91
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "{\"archetype\": \"strength_general\", \"outcome\": \"CAPACITY_THRESHOLD\", \"discipline\": \"pompes\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.58
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "{\"archetype\": \"ironman\", \"outcome\": \"FINISH\", \"discipline\": \"triathlon\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.59
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "{\"archetype\": \"explore_discipline\", \"outcome\": \"EXPLORE\", \"discipline\": \"padel\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.6
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "{\"archetype\": \"road_10k\", \"outcome\": \"TIME\", \"discipline\": \"course à pied\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.92
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "{\"archetype\": \"ultra_trail_mountain\", \"outcome\": \"FINISH\", \"discipline\": \"randonnée en montagne\"}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 0.7
+  }
+ ],
+ "usage": [
+  {
+   "input_tokens": 837,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 482,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 837,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 600,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 826,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 549,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 834,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 425,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 832,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 389,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 826,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 490,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 889,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 362,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 827,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 505,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 835,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 427,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 827,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 127,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 986,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 329,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 831,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 334,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 834,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 191,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 823,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 542,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 832,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 55,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 316,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 37,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 315,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 45,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 314,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 48,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 319,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 47,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 320,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 36,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 316,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 46,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 313,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 36,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 310,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 39,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 313,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 36,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  {
+   "input_tokens": 324,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 47,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  }
+ ]
+}

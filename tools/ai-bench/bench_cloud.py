@@ -18,6 +18,12 @@ def call(system, messages, max_tokens, temperature):
             {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ.get("MISTRAL_API_KEY", "")})
     else:
         body = {"model": model, "system": system, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+        if os.environ.get("BENCH_NO_TEMPERATURE"): del body["temperature"]  # Claude 5.5 : « temperature is deprecated » (400)
+        if os.environ.get("BENCH_ANTHROPIC_THINKING") == "disabled":  # Claude 5.5 raisonne par défaut et consomme le budget max_tokens
+            body["thinking"] = {"type": "disabled"}  # accepté par Haiku 5.5 seulement (Sonnet/Opus : 400)
+        if os.environ.get("BENCH_REASONING_EFFORT"):  # low|medium|high, + marge de jetons pour la réflexion (comme Mistral Large 4)
+            body["thinking"] = {"type": "adaptive"}; body["output_config"] = {"effort": os.environ["BENCH_REASONING_EFFORT"]}
+            body["max_tokens"] = max_tokens + int(os.environ.get("BENCH_REASONING_TOKENS", "1000"))
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", json.dumps(body).encode(),
             {"Content-Type": "application/json", "x-api-key": (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_BENCH_API_KEY") or os.environ.get("ANTHROPIC_KEY") or ""), "anthropic-version": "2023-06-01"})
     r = json.load(urllib.request.urlopen(req, timeout=120))
