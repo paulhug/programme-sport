@@ -19,7 +19,7 @@ def call(system, messages, max_tokens, temperature):
     else:
         body = {"model": model, "system": system, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", json.dumps(body).encode(),
-            {"Content-Type": "application/json", "x-api-key": os.environ.get("ANTHROPIC_API_KEY", ""), "anthropic-version": "2023-06-01"})
+            {"Content-Type": "application/json", "x-api-key": (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_BENCH_API_KEY") or os.environ.get("ANTHROPIC_KEY") or ""), "anthropic-version": "2023-06-01"})
     r = json.load(urllib.request.urlopen(req, timeout=120))
     dt = round(time.time() - t0, 2)
     if provider == 'mistral':

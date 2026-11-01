@@ -49,7 +49,8 @@ class LocalModelProviderTest {
 
     @Test fun `no choice means the recommended model, not a crash`() {
         assertEquals(LocalModels.recommended.id, assistantSelectedCard(context).id)
-        assertEquals(LocalModels.GEMMA_E2B.id, assistantSelectedCard(context).id)
+        // D-26 : le recommandé est Gemma 4 E4B, plus juste que E2B au banc du 31/10.
+        assertEquals(LocalModels.GEMMA_E4B.id, assistantSelectedCard(context).id)
     }
 
     @Test fun `the choice survives, because the inference process must read it too`() {
