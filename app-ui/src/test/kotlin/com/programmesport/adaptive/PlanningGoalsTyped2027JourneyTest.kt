@@ -84,7 +84,7 @@ class PlanningGoalsTyped2027JourneyTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "replié")).performClick()
         compose.onNodeWithTag("planning-unplaced-reason-0").performScrollTo().assertTextContains("Endurance générale : Aucune séance", substring = true)
         compose.onNodeWithTag("planning-unplaced-reason-1").assertTextContains("Tractions : 10 répétitions : Chaque jour libre a déjà sa séance", substring = true)
-        compose.onNodeWithTag("planning-unplaced-reason-2").assertTextContains("vos 20 min déclarées ne suffisaient pas", substring = true)
+        compose.onNodeWithTag("planning-unplaced-reason-2").assertTextContains("tes 20 min déclarées ne suffisaient pas", substring = true)
         compose.onNodeWithText(PlanningRefusals.DETAIL_FR).performScrollTo().assertExists()
         compose.onNodeWithTag("planning-unplaced-detail-0").assertTextContains("Objectif Tractions", substring = true)
         capture("02-non-placees-200")
@@ -101,7 +101,7 @@ class PlanningGoalsTyped2027JourneyTest {
     @Test fun aSkippedDayIsSaidOnTheSheetOfTheGoalThatGotASession() {
         themed { GoalSheet2027(PlanningGoals.sheet("demo-10k", PlanningAgenda.scene(demo.multiGoals), demo.multiGoals)!!, {}, {}, {}, {}) }
         compose.onAllNodesWithTag("planning-goal-sheet-why").assertCountEquals(0)
-        compose.onNodeWithTag("planning-goal-sheet-skipped-0").assertTextContains("Le mar. 20 oct., vos 20 min déclarées", substring = true)
+        compose.onNodeWithTag("planning-goal-sheet-skipped-0").assertTextContains("Le mar. 20 oct., tes 20 min déclarées", substring = true)
     }
 
     @Test fun theOutingBarSaysTheLostSignalLikeTheNotification() {

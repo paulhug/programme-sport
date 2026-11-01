@@ -1,0 +1,17 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt": "a209f71c0274311e90e01e93edd0f5e55e73e83d96e9e52cb406390b93cfa407",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningGoalsTyped2027JourneyTest.kt": "a45d362575b301de81d5b0dbc7a6f2334fa68f2f172778836c92550419b13420",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningLiveContinuityJourneyTest.kt": "ea42cd99b18a7f4dfc966f23901a47ce7d6861c6bb92f7feb474366b2e319dbf",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt": "67b92ec1b83c5d679f18a26b684e8365356c64624432012a29d4e71d7081e929",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt": "592d82956fe70fea7068649cbf325c39b501b08912ed6ceff2efacb4077ef935",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningForm.kt": "50112ff44de34ff5ec3dc072bd3c8a7ae071a1374d817491136d859b0930754c",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningGoals.kt": "72cbacac663a6b3d02b0a06232bb51708e96a41b88cb22a57c8b69cefce10c5d",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningIntent.kt": "7581104e7f381d858ab107cf4126ce94d100d22cb6ae8daabbc4db7c04fdcc3c",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningRefusals.kt": "9d67f4c5ab9956b46287ebb7a7f0c6c2ef43494dde11b55a261b0c549727bd4b",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/WeeklyBudgets.kt": "a6cf4e9a00b658a10b4627df44ba446d7b5420b18af4158fdb8f9cbe86f6c7fd",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningAgendaTest.kt": "53a57aa48191513bc445f67d0de03743eabe39362b80a74a18eaa4d6fc4a95d6",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningCoherenceTest.kt": "25722aa5d28036f5d8e439f1acc4a3c3bb19b4071450922f804e1789211ed130",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningReceiptTest.kt": "9b9636ed2605734f6efa09929cb1bf7e92deb5f5866c069a15b15d82b5d18151",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt": "6729e37fab2597de01bc5d3afe4c224394bf0a1cf21a6288200b8245de21fb56",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt": "5c335607528dfc298ba98805162d2be27bb4ca721c2f777d44f8e04a44fbb61d"
+}
