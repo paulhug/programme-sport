@@ -1,0 +1,254 @@
+[
+  {
+    "id": "c1-amb-001",
+    "phrase": "Marathon de Paris en 3 h 15 l'an prochain",
+    "source_phrase": "Marathon de Paris en 3 h 15 l'an prochain",
+    "source": "tools/assistant-bench/corpus/chemin-c1/ambitions.jsonl",
+    "source_sha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "fixture_note": "Synthetic structured C1 demand only; no C2 parsing, no event facts or plan. Facial label supplied by mission; C1 axis selections preserved.",
+    "requiredScopes": [
+      {
+        "capacityId": "energy.aerobic_base",
+        "facets": {
+          "modality": "run"
+        },
+        "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "energy.threshold",
+        "facets": {
+          "modality": "run"
+        },
+        "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "energy.max_aerobic_power",
+        "facets": {
+          "modality": "run"
+        },
+        "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "mechanics.impact_tolerance",
+        "facets": {},
+        "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "energy.cardiac_recovery",
+        "facets": {},
+        "scopeId": "unregistered:energy.cardiac_recovery__default__disc=run",
+        "determining": false,
+        "registration": "unregistered",
+        "noteFr": "Complémentaire : récupération cardiaque complémentaire (soutien, non déterminante du sceau). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      }
+    ]
+  },
+  {
+    "id": "c1-amb-002",
+    "phrase": "Réussir le grand écart facial",
+    "source_phrase": "Réussir le grand écart",
+    "source": "tools/assistant-bench/corpus/chemin-c1/ambitions.jsonl",
+    "source_sha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "fixture_note": "Synthetic structured C1 demand only; no C2 parsing, no event facts or plan. Facial label supplied by mission; C1 axis selections preserved.",
+    "requiredScopes": [
+      {
+        "capacityId": "mechanics.hip_mobility",
+        "facets": {
+          "axis": "abduction"
+        },
+        "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "mechanics.hip_mobility",
+        "facets": {
+          "axis": "flexion"
+        },
+        "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "mechanics.thoracic_mobility",
+        "facets": {},
+        "scopeId": "unregistered:mechanics.thoracic_mobility__default__disc=mobility",
+        "determining": false,
+        "registration": "unregistered",
+        "noteFr": "Complémentaire : mobilité thoracique complémentaire d'un objectif hanche. Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "mechanics.joint_stability",
+        "facets": {},
+        "scopeId": "unregistered:mechanics.joint_stability__default__disc=mobility",
+        "determining": false,
+        "registration": "unregistered",
+        "noteFr": "Complémentaire : stabilité articulaire complémentaire d'un objectif mobilité. Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      }
+    ]
+  },
+  {
+    "id": "c1-amb-003",
+    "phrase": "Terminer la Diagonale des Fous dans deux ans",
+    "source_phrase": "Terminer la Diagonale des Fous dans deux ans",
+    "source": "tools/assistant-bench/corpus/chemin-c1/ambitions.jsonl",
+    "source_sha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "fixture_note": "Synthetic structured C1 demand only; no C2 parsing, no event facts or plan. Facial label supplied by mission; C1 axis selections preserved.",
+    "requiredScopes": [
+      {
+        "capacityId": "energy.ultra_endurance",
+        "facets": {},
+        "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "terrain.ascent",
+        "facets": {},
+        "scopeId": "unregistered:terrain.ascent__default__disc=trail",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "terrain.technical_descent",
+        "facets": {},
+        "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "muscle.eccentric_tolerance",
+        "facets": {},
+        "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "terrain.night",
+        "facets": {},
+        "scopeId": "unregistered:terrain.night__default__disc=trail",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "energy.aerobic_base",
+        "facets": {},
+        "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "terrain.loaded_carry_endurance",
+        "facets": {},
+        "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      }
+    ]
+  },
+  {
+    "id": "c1-amb-004",
+    "phrase": "Tenir une minute en apnée",
+    "source_phrase": "Tenir une minute en apnée",
+    "source": "tools/assistant-bench/corpus/chemin-c1/ambitions.jsonl",
+    "source_sha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "fixture_note": "Synthetic structured C1 demand only; no C2 parsing, no event facts or plan. Facial label supplied by mission; C1 axis selections preserved.",
+    "requiredScopes": [
+      {
+        "capacityId": "composition_respiration.static_dry_apnea",
+        "facets": {},
+        "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "composition_respiration.breath_control",
+        "facets": {},
+        "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "energy.cardiac_recovery",
+        "facets": {},
+        "scopeId": "unregistered:energy.cardiac_recovery__default__disc=unmapped:apnée",
+        "determining": false,
+        "registration": "unregistered",
+        "noteFr": "Complémentaire : récupération cardiaque complémentaire (soutien, non déterminante du sceau). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      }
+    ]
+  },
+  {
+    "id": "c1-amb-005",
+    "phrase": "Me mettre au kitesurf cet été",
+    "source_phrase": "Me mettre au kitesurf cet été",
+    "source": "tools/assistant-bench/corpus/chemin-c1/ambitions.jsonl",
+    "source_sha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "fixture_note": "Synthetic structured C1 demand only; no C2 parsing, no event facts or plan. Facial label supplied by mission; C1 axis selections preserved.",
+    "requiredScopes": [
+      {
+        "capacityId": "muscle.core_stability",
+        "facets": {},
+        "scopeId": "unregistered:muscle.core_stability__default__disc=unmapped:kitesurf",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "muscle.grip_strength",
+        "facets": {},
+        "scopeId": "unregistered:muscle.grip_strength__default__disc=unmapped:kitesurf",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "mechanics.balance",
+        "facets": {},
+        "scopeId": "unregistered:mechanics.balance__default__disc=unmapped:kitesurf",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "energy.aerobic_base",
+        "facets": {},
+        "scopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:kitesurf",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      },
+      {
+        "capacityId": "skill.unmapped:kitesurf",
+        "facets": {},
+        "scopeId": "unregistered:skill.unmapped:kitesurf__default__disc=unmapped:kitesurf",
+        "determining": true,
+        "registration": "unregistered",
+        "noteFr": "Déterminante : capacité indispensable à l'ambition (demande principale). Candidat unregistered (M4 absent) — vaut HORS_CHAMP tant que non enregistré sans contains/adapts_to approuvée."
+      }
+    ]
+  }
+]

@@ -425,7 +425,7 @@ internal object SelfCompute {
         }
     }
 
-    private fun constraints(prepared: Prepared): List<SelfFinding> =
+    internal fun constraints(prepared: Prepared): List<SelfFinding> =
         prepared.journal.input.pain.filter { it.at <= prepared.now }.sortedBy { it.id }.map { pain ->
             val until = pain.until
             val limits = mutableListOf("NOT_A_DIAGNOSIS", "DECLARED_RESTRICTION_ONLY")
