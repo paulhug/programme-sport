@@ -116,4 +116,37 @@ class SportWeek2027Test {
         ))
         assertNull(scene.noDebtFr)
     }
+
+    @Test fun anUnfinishedSessionFromEarlierInTheWeekStillCarriesNoDebt() {
+        // La séance a été interrompue le jeudi 29 octobre ; on est le vendredi 30 octobre : la
+        // semaine la contient. Elle n'a pas à être rattrapée — et le compteur voisin compte la
+        // semaine entière, pas la journée.
+        val stopped = Session("s1", plan("p", "Haut du corps", emptyList()),
+            Instant.parse("2026-10-29T17:00:00Z").toEpochMilli(), null,
+            stage = Stage.ABORTED, actual = listOf(), finished = Instant.parse("2026-10-29T17:10:00Z").toEpochMilli())
+        val scene = SportWeek2027.scene(SportWeekInputs(
+            trajectory = trajectory(), sessions = listOf(stopped), now = now, zone = zone,
+        ))
+        assertTrue("la séance interrompue de la semaine ne crée pas de dette : ${scene.noDebtFr}",
+            scene.noDebtFr != null && scene.noDebtFr!!.contains("pas à rattraper"))
+    }
+    @Test fun aFutureSessionCannotBelongToTheWeekObservedToday() {
+        val tomorrow=now.plusSeconds(24*3600).toEpochMilli()
+        val future=Session("SYNTHETIC-future",plan("future","Séance future",emptyList()),tomorrow,null,
+            stage=Stage.ABORTED,actual=emptyList(),finished=tomorrow+60_000)
+        val scene=SportWeek2027.scene(SportWeekInputs(trajectory=trajectory(),sessions=listOf(future),now=now,zone=zone))
+        assertNull("la note cette semaine ne doit jamais inclure demain",scene.noDebtFr)
+    }
+
+    @Test fun theWeekCounterCannotIncludeASessionAfterTheObservedDay() {
+        val tomorrow=now.plusSeconds(24*3600).toEpochMilli()
+        val actual=com.programmesport.SetResult("SYNTHETIC-set","s1","bench",Block.MAIN,1,tomorrow+30_000,
+            Load(LoadKind.BAR_TOTAL,60.0,"bar20",20.0),reps=8)
+        val future=Session("SYNTHETIC-future",plan("future","Séance future",emptyList()),tomorrow,null,
+            stage=Stage.COMPLETE,actual=listOf(actual),finished=tomorrow+60_000)
+        val scene=TrainingHome.scene(TrainingHomeInputs(trajectory(),null,listOf(future),emptyMap(),now,zone))
+        val none=TrainingHome.scene(TrainingHomeInputs(trajectory(),null,emptyList(),emptyMap(),now,zone))
+        assertEquals("le compteur cette semaine exclut les jours futurs",none.weekFr,scene.weekFr)
+    }
+
 }
