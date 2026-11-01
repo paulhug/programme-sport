@@ -85,7 +85,7 @@ class Pedagogy2027JourneyTest {
         compose.onNodeWithTag("learning-stage-label").assertTextEquals("Consolidation")
         compose.onNodeWithTag("learning-stage-MASTERY").performScrollTo().performClick()
         compose.onNodeWithTag("learning-stage-label").assertTextEquals("Perfectionnement")
-        compose.onNodeWithTag("learning-stage-why", useUnmergedTree = true).assertTextContains("celle qui correspond à votre journal est « Consolidation »", substring = true)
+        compose.onNodeWithTag("learning-stage-why", useUnmergedTree = true).assertTextContains("celle qui correspond à ton journal est « Consolidation »", substring = true)
     }
 
     @Test fun aGlossaryWordOpensInPlaceAndCloses() {

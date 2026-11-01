@@ -475,7 +475,7 @@ internal class WeatherTool(private val get: (URL) -> String = { u -> (u.openConn
 /** D-25 (IA-2) — connecteur Santé : l'archive locale, lue par le code de confiance ; offert seulement avec les deux consentements. */
 internal class HealthTool(private val port: com.programmesport.AssistantHealthPort, private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) : com.programmesport.ExternalTool {
     override val spec = com.programmesport.ToolSpec("lire_sante",
-        "Analyses locales prises en charge : distance courue par mois, sorties vélo récentes, évolution de la FC au repos, comparaison de 5 km et difficulté d’une séance. Les autres métriques libres ne sont pas prises en charge ; les consulter dans Santé.",
+        "Analyses locales prises en charge : distance courue par mois, sorties vélo récentes, évolution de la FC au repos, comparaison de 5 km et difficulté d’une séance. Pour le sommeil, le poids et les pas, utiliser lire_sante_mesures ; les autres métriques libres se consultent dans Santé.",
         kotlinx.serialization.json.buildJsonObject {
             put("type", kotlinx.serialization.json.JsonPrimitive("object"))
             put("properties", kotlinx.serialization.json.buildJsonObject {
