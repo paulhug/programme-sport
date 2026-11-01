@@ -28,8 +28,10 @@ class CloudAssistantTest {
         override fun connect() {}; override fun disconnect() {}; override fun usingProxy() = false
     }
     private class FakeLocal(override val modelId: String = "gemma4-e4b") : LocalChatBackend {
-        var calls = 0
-        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply { calls++; onChunk("local"); return ChatReply("local") }
+        var calls = 0; var lastMessage = ""; var lastConversation: ChatConversation? = null
+        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+            calls++; lastMessage = message; lastConversation = conversation; onChunk("local"); return ChatReply("local")
+        }
     }
     private val sse = listOf(
         """data: {"choices":[{"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"..."}]}]}}]}""",
@@ -121,4 +123,42 @@ class CloudAssistantTest {
         assertTrue(second, second.contains("\"tool_result\"") && second.contains("toolu_1"))
         assertEquals("test-key-0123456789", connections[0].headers["x-api-key"])
     }
+
+    /** DIRECTION-IA §10 — un fournisseur qui commence puis lâche : on n'enchaîne pas une seconde réponse par-dessus. */
+    private class Breaking(override val modelId: String, private val emitFirst: Boolean) : LocalChatBackend {
+        var calls = 0
+        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+            calls++; if (emitFirst) onChunk("Début ")
+            throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "coupure")
+        }
+    }
+    private val open = CloudRouting.Budget(true, 0.1)
+
+    @Test fun whenTheCloudFailsThePhoneGetsItsOwnInstructionsAndNoTools() = runBlocking {
+        val local = FakeLocal(); val mistral = Breaking("mistral-large-4", emitFirst = false)
+        val dual = DualCloudBackend(mistral, { open }, { null }, { CloudRouting.Budget(false, 1.0) }, local)
+        val online = conversation.copy(toolbox = toolbox("Bonjour"), webSearch = true, offlineMessage = "Bonjour\n\nconsigne locale")
+        assertEquals("local", dual.chat(online, "Bonjour\n\nconsigne en ligne") {}.text)
+        assertEquals(1, mistral.calls)
+        assertEquals("Bonjour\n\nconsigne locale", local.lastMessage)
+        assertNull(local.lastConversation!!.toolbox); assertFalse(local.lastConversation!!.webSearch)
+        assertEquals("gemma4-e4b", dual.modelId)
+    }
+
+    @Test fun aProviderThatAlreadySpokeIsNotOverwrittenByAnother() = runBlocking {
+        val local = FakeLocal(); val claude = Breaking("claude-haiku-5-5", emitFirst = false)
+        val mistral = Breaking("mistral-large-4", emitFirst = true)
+        val dual = DualCloudBackend(mistral, { open }, { claude }, { open }, local)
+        val failure = runCatching { dual.chat(conversation, "Bonjour") {} }.exceptionOrNull()
+        assertTrue(failure is LocalInferenceUnavailable)
+        assertEquals("ni Claude ni le téléphone ne répondent par-dessus un texte déjà affiché", 0, claude.calls + local.calls)
+    }
+
+    @Test fun everydayTurnsGoToMistralThenClaudeThenThePhone() = runBlocking {
+        val local = FakeLocal(); val mistral = Breaking("mistral-large-4", false); val claude = Breaking("claude-haiku-5-5", false)
+        val dual = DualCloudBackend(mistral, { open }, { claude }, { open }, local)
+        assertEquals("local", dual.chat(conversation, "Bonjour") {}.text)
+        assertEquals(1, mistral.calls); assertTrue(claude.calls >= 1); assertEquals(1, local.calls)
+    }
+
 }

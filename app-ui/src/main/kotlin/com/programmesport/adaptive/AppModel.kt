@@ -254,14 +254,45 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** D-25 / D-26 : l'Assistant en ligne (Mistral Large 4), clé personnelle chiffrée, plafond mensuel. */
     internal val cloudKeys = EncryptedCloudKeyStore(app)
     internal val cloudPreferences = CloudAssistantPreferences(app)
-    internal val cloudAssistant = MistralChatBackend({ cloudKeys.read() }, cloudBudget)
+    internal val cloudAssistant = MistralChatBackend({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget)
     /** D-27 : Claude (Sonnet pour les tours exigeants, Haiku au-delà de 80 % du plafond), avec son propre registre. */
     internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
     internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
     private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
-    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ claudeKeys.read() }, claudeBudget, model) } }
-    internal val cloudArbiter = CloudArbiter({ cloudKeys.read() }, cloudBudget, { claudeKeys.read() }, claudeBudget)
-    internal fun cloudActive(): Boolean = cloudPreferences.enabled && (cloudKeys.present() || claudeKeys.present())
+    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model) } }
+    internal val cloudArbiter = CloudArbiter({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (claudeOn()) claudeKeys.read() else null }, claudeBudget)
+    /** Une clé présente ET le fournisseur non mis en pause par la personne (Paramètres → Assistant). */
+    internal fun mistralOn(): Boolean = cloudKeys.present() && !cloudPreferences.paused("mistral")
+    internal fun claudeOn(): Boolean = claudeKeys.present() && !cloudPreferences.paused("anthropic")
+    internal fun cloudActive(): Boolean = cloudPreferences.enabled && (mistralOn() || claudeOn())
+    /**
+     * « Qui répond » se décide UNE fois, au début du message (DIRECTION-IA §10) : l'IA en ligne seulement si elle est
+     * activée, qu'une clé existe, que le réseau répond et qu'un plafond laisse de la marge. Sinon, le modèle du téléphone
+     * répond d'emblée, avec ses propres consignes, sans attendre un délai réseau ni recevoir des consignes d'outils.
+     */
+    internal fun assistantRouting(phoneModelInstalled: Boolean): AssistantRouting.Decision = AssistantRouting.decide(AssistantRouting.Facts(
+        onlineEnabled = cloudPreferences.enabled, mistralKey = mistralOn(), claudeKey = claudeOn(),
+        network = cloudPreferences.enabled && networkAvailable(),
+        mistralBudget = budgetOf(cloudBudget, mistralOn()), claudeBudget = budgetOf(claudeBudget, claudeOn()),
+        phoneModelInstalled = phoneModelInstalled,
+    ))
+    internal fun cloudUsable(): Boolean = assistantRouting(false).responder == AssistantRouting.Responder.ONLINE
+    /** A context read started before Send cannot later warm a second responder. */
+    internal fun shouldPrewarmAssistant(phoneModelInstalled: Boolean): Boolean =
+        assistantPending.value == null && assistantRouting(phoneModelInstalled).prewarmPhone
+    internal fun networkAvailable(): Boolean = runCatching {
+        val cm = getApplication<android.app.Application>().getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return@runCatching false
+        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }.getOrDefault(false)
+    internal fun pauseCloudProvider(provider: String, paused: Boolean) {
+        require(provider in setOf("mistral", "anthropic"))
+        cloudPreferences.setPaused(provider, paused)
+        if (paused) {
+            if (provider == "mistral") cloudAssistant.cancel()
+            else synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
+        }
+    }
     private fun budgetOf(ledger: CloudBudgetLedger, keyPresent: Boolean): CloudRouting.Budget = runCatching {
         val s = ledger.snapshot()
         val committed = s.spentMicros + s.reservations.values.sumOf { it.maximumMicros }
@@ -269,8 +300,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         CloudRouting.Budget(keyPresent && s.ceilingMicros > committed, used)
     }.getOrDefault(CloudRouting.Budget(false, 1.0))
     internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(
-        mistral = if (cloudKeys.present()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, cloudKeys.present()) },
-        claude = { model -> if (claudeKeys.present()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeKeys.present()) },
+        mistral = if (mistralOn()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, mistralOn()) },
+        claude = { model -> if (claudeOn()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeOn()) },
         local = local)
     private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
     internal val assistantConversation=MutableStateFlow(conversationPreferences.getString("current",null) ?: java.util.UUID.randomUUID().toString().also {
@@ -317,6 +348,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Transient structured result for future cards; cleared with the conversation/consent lease. */
     internal val assistantCapabilityResult = MutableStateFlow<CapabilityResult?>(null)
     private var assistantJob: Job? = null
+    private var assistantResponder: AssistantRouting.Responder? = null
     private var assistantLease: AssistantCommitLease? = null
     private var assistantGeneration = 0L
 
@@ -336,11 +368,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
+                val routing = assistantRouting(localAssistant.filePresent() && state.settings.localAssistantEnabled)
+                assistantResponder = routing.responder
+                val cloud = routing.responder == AssistantRouting.Responder.ONLINE
+                // Retire a prewarm already in progress before starting the sole cloud owner.
+                if (cloud) localAssistant.releaseEngine()
                 val before = repo.conversation(conversation, 2)
-                val present = localAssistant.filePresent()
                 if (generation != assistantGeneration) return@launch
-                val cloud = cloudActive()
-                val backend = if (cloud) onlineBackend(if (present) localAssistant else null) else if (present) localAssistant else null
+                val backend = when (routing.responder) {
+                    AssistantRouting.Responder.ONLINE -> onlineBackend(if (routing.phoneAsSafetyNet) localAssistant else null)
+                    AssistantRouting.Responder.PHONE -> localAssistant
+                    AssistantRouting.Responder.ENGINE_ONLY -> null
+                }
                 // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
                 val forbidHealth = cloud && !cloudPreferences.healthConsent
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
@@ -382,6 +421,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 repo.closeAssistantCommit(lease)
                 if (assistantLease === lease) assistantLease = null
                 if (generation == assistantGeneration) {
+                    assistantResponder = null
                     assistantPending.value = null
                     assistantPendingContext.value = null
                     assistantStreamed.value = ""
@@ -432,7 +472,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         localAssistant.stop()
         cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
         val job = assistantJob
-        viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
+        // Cloud cancellation must also stop the gaps between HTTP/tool rounds.
+        if (assistantResponder != AssistantRouting.Responder.PHONE) job?.cancel()
+        else viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
     }
 
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)

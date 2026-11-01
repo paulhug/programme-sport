@@ -159,4 +159,28 @@ data: [DONE]
         assertEquals(0L,cs.state.spentMicros);assertTrue(cs.state.reservations.isEmpty())
     }
 
+    @Test fun stoppingBetweenToolRoundsCannotStartAnotherBillableRequest()=runBlocking {
+        for(a in listOf(false,true)) {
+            val store=Store();var calls=0;var others=0;var stop:()->Unit={}
+            val tool=object:ExternalTool {
+                override val spec=ToolSpec("meteo","SYNTHETIC",kotlinx.serialization.json.JsonObject(emptyMap()))
+                override suspend fun run(arguments:kotlinx.serialization.json.JsonObject):ToolOutput {
+                    stop();return ToolOutput("SYNTHETIC tool result")
+                }
+            }
+            val pack=ContentPack.load()
+            val tb=AssistantToolbox(CapabilityContext(AssistantModelPrivacy.world(AssistantWorld(pack,
+                Input(emptyList(),emptyList(),emptyList(),pack.equipment,Settings()),emptyList(),now=0,zone=java.time.ZoneId.of("UTC"))),
+                CapabilityCaller.COPILOT,"Question"),listOf(tool))
+            val primary=backend(a,budget(store)) {
+                calls++;Wire(body=if(calls==1)toolRound(a).replace("lire_objectifs","meteo") else answerRound(a))
+            }
+            stop={when(primary) {is MistralChatBackend->primary.cancel();is AnthropicChatBackend->primary.cancel()}}
+            val failure=runCatching {routed(a,primary,other{others++}).chat(c.copy(demanding=a,toolbox=tb),"Question") {}}.exceptionOrNull()
+            assertEquals("no second HTTP request after explicit Stop between tool rounds",1,calls)
+            assertEquals(0,others);assertTrue(failure is CancellationException)
+            assertEquals(cost(a,800,40),store.state.spentMicros);assertTrue(store.state.reservations.isEmpty())
+        }
+    }
+
 }

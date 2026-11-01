@@ -38,6 +38,11 @@ data class ChatConversation(
     val webSearch: Boolean = false,
     /** D-25 (IA-2) : les connecteurs de l'application offerts à l'IA en ligne ; null pour le modèle local. */
     val toolbox: AssistantToolbox? = null,
+    /**
+     * DIRECTION-IA §10 : le message tel que le modèle du téléphone doit le recevoir si l'IA en ligne lâche
+     * en cours de tour (consigne de longueur locale, sans mention d'outils). null = identique au message en ligne.
+     */
+    val offlineMessage: String? = null,
 )
 
 /** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
@@ -227,15 +232,17 @@ object AssistantTurnRunner {
             return failed(plan,backend.modelId,intent,AssistantFallbackReason.CONTEXT_TOO_SMALL,
                 "La sélection de capacité ne tient pas dans le contexte local ; aucune demande tronquée ni action exécutée.",0)
         } else ""
-        val message = capabilityPrompt + AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "") +
-            (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + if(permittedHealthAnswer!=null)
+        val head = capabilityPrompt + AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "")
+        val healthTail = if(permittedHealthAnswer!=null)
             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
+        val message = head + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
+        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + "\n\n" + AssistantBrevity.instruction(detail) else null
         val started = clock()
         val requestedModelId = backend.modelId
         val reply = try {
             if(permittedHealthAnswer!=null)onChunk(permittedHealthAnswer.text)
-            backend.chat(conversation, message, if(permittedHealthAnswer==null && !capabilityMode)onChunk else { _:String -> })
+            backend.chat(conversation.copy(offlineMessage = offlineMessage), message, if(permittedHealthAnswer==null && !capabilityMode)onChunk else { _:String -> })
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Seul un délai dépassé devient un repli ; une vraie annulation remonte.
             if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e

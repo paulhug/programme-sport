@@ -1,0 +1,20 @@
+{
+  "base": "70a7831009e943c038fb0149649cd51fbb83cd52",
+  "source": "786d19260eacd59d5085d21398c74e4305cdb1e4",
+  "laterClaudeCommitsExcluded": [
+    "9d06308fe",
+    "bde5cdf89"
+  ],
+  "composedRouteExcluded": true,
+  "r01ChatThreadSuffixUnchanged": true,
+  "r01SuffixSha256": "c09b69ce92afe637115d90cf81739ca87edb24b61c4749754df03a227052a09f",
+  "qualifiedSourceSha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "0ac963c315739ed6f9cc65539ce7670f93748e93359802ce0cf0f00b7d9b4f07",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "e4dd6db1e733a6e1af3f22aa7e35054365d0c92dfc33c939e3c1bdd0e7ba42eb",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt": "42e29a8aa4f95c3651356a92b24a45f00182a188dffe3abafec19db3174d8f5d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt": "1387a7e8871313d8055485e6646da19db9f7c352480c8d31498e18544cfd2f1b",
+    "app-ui/src/main/AndroidManifest.xml": "d15826c614b4da82c22f4ec3ee20084255d3b496340e7650947c84452b5432fe",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt": "6c60f3d1ece2050cf028610b4c1e7807cdfa90cbfbc582696b4c48f15c0f76a3",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantRouting.kt": "5771596e0f68b3523a9027db1ba1dd3b654afab1f2b8241be7c2a80915f8c7ae"
+  }
+}

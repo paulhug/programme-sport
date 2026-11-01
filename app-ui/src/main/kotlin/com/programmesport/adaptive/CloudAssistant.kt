@@ -99,6 +99,9 @@ internal class CloudAssistantPreferences(context: Context) {
     var healthConsent: Boolean
         get() = prefs.getBoolean("health", false)
         set(value) { prefs.edit().putBoolean("health", value).apply() }
+    /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
+    fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
+    fun setPaused(provider: String, value: Boolean) { prefs.edit().putBoolean("paused-$provider", value).apply() }
 }
 
 /**
@@ -150,10 +153,13 @@ internal class MistralChatBackend(
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) : LocalChatBackend {
     @Volatile private var current: HttpURLConnection? = null
+    @Volatile private var stopped = false
     override val supportsTools: Boolean get() = true
-    fun cancel() { current?.disconnect() }
+    fun cancel() { stopped = true; current?.disconnect() }
 
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
+        currentCoroutineContext().ensureActive()
+        stopped = false
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Mistral enregistrée.")
         val tools = conversation.toolbox
         val started = System.currentTimeMillis()
@@ -161,6 +167,8 @@ internal class MistralChatBackend(
         val visible = StringBuilder()
         var extra = kotlinx.serialization.json.JsonArray(emptyList())
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
+            currentCoroutineContext().ensureActive()
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
             val body = MistralProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
             val maximum = MistralProtocol.maximumCostMicros(modelId, body.length, outputTokens)
@@ -191,6 +199,7 @@ internal class MistralChatBackend(
             val cost = if (acc.inputTokens != null && acc.outputTokens != null) MistralProtocol.costMicros(modelId, acc.inputTokens!!, acc.outputTokens!!).coerceAtMost(maximum) else maximum
             ledger.settle(reservation, cost)
             input += acc.inputTokens ?: 0; output += acc.outputTokens ?: 0; finish = acc.finishReason
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val calls = acc.toolCalls
             if (calls.isEmpty() || tools == null) break
             val results = calls.map { (id, name, args) -> MistralProtocol.Accumulator.toolResult(id, name, tools.execute(name, args)) }
@@ -210,10 +219,13 @@ internal class AnthropicChatBackend(
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) : LocalChatBackend {
     @Volatile private var current: HttpURLConnection? = null
+    @Volatile private var stopped = false
     override val supportsTools: Boolean get() = true
-    fun cancel() { current?.disconnect() }
+    fun cancel() { stopped = true; current?.disconnect() }
 
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
+        currentCoroutineContext().ensureActive()
+        stopped = false
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Claude enregistrée.")
         val tools = conversation.toolbox
         val started = System.currentTimeMillis()
@@ -222,6 +234,8 @@ internal class AnthropicChatBackend(
         var extra = kotlinx.serialization.json.JsonArray(emptyList())
         val headers = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
+            currentCoroutineContext().ensureActive()
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
             val body = AnthropicProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
             val maximum = AnthropicProtocol.maximumCostMicros(modelId, body.length, outputTokens, conversation.webSearch)
@@ -254,6 +268,7 @@ internal class AnthropicChatBackend(
                 acc.searches * AnthropicProtocol.SEARCH_MICROS).coerceAtMost(maximum) } ?: maximum
             ledger.settle(reservation, cost)
             input += acc.inputTokens + acc.cacheRead + acc.cacheWrite; output += acc.outputTokens ?: 0; stop = acc.stopReason
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val uses = acc.toolUses
             if (acc.stopReason != "tool_use" || uses.isEmpty() || tools == null) break
             val results = uses.map { (id, name, args) -> id to tools.execute(name, args) }
@@ -293,7 +308,7 @@ internal class DualCloudBackend(
         }
         val fallback = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
         // Le modèle du téléphone n'a ni outils ni recherche web.
-        return fallback.chat(conversation.copy(toolbox = null, webSearch = false), message, onChunk).also { lastModel = fallback.modelId }
+        return fallback.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk).also { lastModel = fallback.modelId }
     }
 
     override fun forget() { local?.forget() }
@@ -318,7 +333,7 @@ internal class RoutedChatBackend(private val cloud: MistralChatBackend?, private
             }
         }
         val backend = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
-        return backend.chat(conversation.copy(toolbox = null, webSearch = false), message, onChunk).also { lastModel = backend.modelId }
+        return backend.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk).also { lastModel = backend.modelId }
     }
 
     override fun forget() { local?.forget() }

@@ -1,0 +1,33 @@
+Base propre : git worktree add --detach /workspace/validation-d29 70a7831009e943c038fb0149649cd51fbb83cd52
+Lecture du delta : git diff 8e9e63b2 786d19260eacd59d5085d21398c74e4305cdb1e4
+Les deux commits suivants de Claude ne sont pas reçus.
+
+Harnais : /tmp/d29-gradle.sh, même environnement que D-28 : Java 17 Gradle, Java 21 tests,
+SDK /workspace/sport-sdk/android-sdk, Gradle 9.6.0, cache /workspace/sport-build/gradle-home,
+init user.home Robolectric /tmp/candidate-beta1-test-home.init.gradle.
+Chaque invocation : --dependency-verification=strict --no-daemon --console=plain --max-workers=2
+-Dorg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21
+
+Avant production modifiée :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.CloudFallbackMessageTest
+→ message capturé contenant la consigne cloud Outils ; l'assertion initiale de brièveté était trop stricte
+pour ce profil « détail », le test final corrige cette attente et interdit la consigne Outils.
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.CloudReceptionContractTest.stoppingBetweenToolRoundsCannotStartAnotherBillableRequest
+→ rouge : 2 HTTP contre 1 attendu.
+
+Réception :
+:engine-core:test --tests com.programmesport.AssistantRoutingTest
+→ 4 réussites ; dans cette invocation la compilation de la fixture app-ui a ensuite échoué.
+:app-ui:testDebugUnitTest, filtres (package com.programmesport.adaptive) :
+CloudAssistantTest, CloudReceptionContractTest, CloudFallbackMessageTest, D29AndroidRoutingTest,
+AssistantSessionTest, CloudApplicationFlowTest, AssistantOriginReturnPinnedTest,
+AssistantOriginReceptionTest, AssistantStreamingBoundTest
+→ après correction des seules signatures de fixture, BUILD SUCCESSFUL en 1 min 9 s, 48 réussites.
+
+Après fermeture de la course de préchauffage (seuls AppModel/AssistantScreen concernés) :
+:app-ui:testDebugUnitTest, filtres D29AndroidRoutingTest, AssistantOriginReturnPinnedTest,
+AssistantOriginReceptionTest, AssistantStreamingBoundTest
+→ BUILD SUCCESSFUL en 1 min 46 s, 14 réussites dont le sixième cas Android ajouté.
+
+Total distinct : 4 moteur + 49 app-ui = 53 ; les 13 tests rejoués ne sont pas additionnés.
+Aucun connectedAndroidTest, appel API fournisseur, nouveau modèle, test général ou CI déclenché volontairement.

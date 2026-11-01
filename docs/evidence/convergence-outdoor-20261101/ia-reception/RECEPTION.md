@@ -1,5 +1,7 @@
 # Réception IA et Copilot dans la candidate #263 — 01/11/2026
 
+État ultérieur : [réception D-29 et décision unique du répondant](../d29-reception/RECEPTION.md).
+
 Base : `3f376da74038bdab66e4261e0188da601bc01c32`, branche unique `codex/convergence-outdoor-20261101`. Pas de fusion dans main ni de fermeture des sources. Ce reçu actualise les réserves IA du [reçu précédent](../finalisation/RECEPTION.md).
 
 | Source vérifiée | Réception sélective |
