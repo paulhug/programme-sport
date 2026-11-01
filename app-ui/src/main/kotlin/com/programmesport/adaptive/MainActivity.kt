@@ -648,6 +648,7 @@ fun SportApp(
             "equipment" -> { librarySection = "equipment"; tab = 2 }
             "builder" -> modal = "builder"
             "routes" -> showRoutes(null)
+            "fiches" -> modal = "fiches"
             "progress" -> tab = 1
             // D-15 : l'ancien profil et les paramètres ne font plus qu'un écran, les Paramètres.
             "profile" -> settingsOpen = true
@@ -832,7 +833,7 @@ fun SportApp(
         bodyRegionReturn = null
     }
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
-        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct,
+        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct, LocalNarrate provides vm::narrate, LocalDayWeather provides vm.dayWeatherHost,
         LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" },
         LocalWeekReview provides { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true }) {
     val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen
@@ -1510,7 +1511,12 @@ fun SportApp(
                 { managingProgressGoal = null; modal = null }) { goal = current; modal = "goal" }
             else LaunchedEffect(managingProgressGoal) { managingProgressGoal = null; modal = null }
         }
-        "navigate" -> GlobalSearchHost(vm, state, { modal = null }, { id -> selectFeature(id); searchReturn = true }) { target ->
+        "fiches" -> {
+            val favorites by vm.fieldGuideFavorites.collectAsState()
+            FieldGuides2027(favorites, vm::toggleFieldGuideFavorite, { modal = null })
+        }
+        "navigate" -> GlobalSearchHost(vm, state, { modal = null }, { id -> selectFeature(id); searchReturn = true },
+            askAssistant = { question -> modal = null; assistantOriginKey = null; assistantOriginIntent = null; openAssistantWithContext(question, null) }) { target ->
             modal = null
             liveOpen = false
             when (target) {

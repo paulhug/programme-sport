@@ -315,7 +315,17 @@ private fun ChapterPage2027(
                         Text((c.kickerFr ?: if (c.scale == ChapterScale.YEAR) "L'année" else "Chapitre").uppercase(Locale.FRENCH), style = SportType.overline, color = u.onHeroMuted,
                             modifier = Modifier.testTag("chapter-kicker"))
                         Text(c.titleFr, style = MaterialTheme.typography.displaySmall, color = u.onHero, modifier = Modifier.semantics { heading() }.testTag("chapter-title"))
-                        Text(c.storyFr, style = MaterialTheme.typography.bodyLarge, color = u.onHero, modifier = Modifier.testTag("chapter-story"))
+                        // IA-6 : un récit rédigé par l'IA en ligne sur les faits du chapitre ; la phrase de l'application reste dessous.
+                        val narrate = LocalNarrate.current
+                        val told by produceState<String?>(null, c.id, c.storyFr) {
+                            value = if (narrate == null || c.figures.activities == 0) null else runCatching {
+                                narrate(com.programmesport.FactNarrator.Scene.CHAPTER, ChapterFacts.of(c), c.titleFr)
+                            }.getOrNull()
+                        }
+                        told?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = u.onHero, modifier = Modifier.testTag("chapter-told")) }
+                        Text(c.storyFr, style = if (told == null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall,
+                            color = if (told == null) u.onHero else u.onHeroMuted, modifier = Modifier.testTag("chapter-story"))
+                        if (told != null) Text("Récit rédigé par l'IA en ligne à partir des faits du chapitre.", style = MaterialTheme.typography.labelSmall, color = u.onHeroMuted)
                         c.comparedFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted, modifier = Modifier.testTag("chapter-compared")) }
                     }
                 }
@@ -775,4 +785,11 @@ private fun LiveNotice(l: GlanceLive) {
             }
         }
     }
+}
+
+/** Les faits d'un chapitre que l'IA en ligne peut raconter : la phrase de l'application, la comparaison, les moments, les périodes. */
+internal object ChapterFacts {
+    fun of(c: Chapter): List<String> = listOfNotNull(c.storyFr, c.kickerFr?.let { "Période marquante : $it" }, c.comparedFr) +
+        c.moments.take(6).map { "Moment du ${it.day} : ${it.titleFr} · ${it.detailFr}" } +
+        c.periods.take(3).map { "${it.titleFr} : ${it.detailFr}" }
 }

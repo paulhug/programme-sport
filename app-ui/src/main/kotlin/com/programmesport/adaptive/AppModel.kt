@@ -151,6 +151,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantViewports = AssistantViewportStore(app.applicationContext)
     // One installation mutex/native connection per application, including when Android replaces
     // the Activity's ViewModel. A retired ViewModel must not race another writer on install.tmp.
+    internal val nanoAssistant = NanoAssistant()
     internal val localAssistant = (app as SportApplication).assistantRuntime
 
 
@@ -299,6 +300,85 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val used = if (s.ceilingMicros <= 0) 1.0 else committed.toDouble() / s.ceilingMicros
         CloudRouting.Budget(keyPresent && s.ceilingMicros > committed, used)
     }.getOrDefault(CloudRouting.Budget(false, 1.0))
+    private val weatherPrefs = app.getSharedPreferences("day-weather", 0)
+    private val dayWeatherState = MutableStateFlow(readDayWeather())
+    private fun readDayWeather() = DayWeatherUi(consent = weatherPrefs.getBoolean("consent", false),
+        lineFr = weatherPrefs.getString("line", null)?.takeIf { weatherPrefs.getString("day", null) == java.time.LocalDate.now().toString() },
+        cautionFr = weatherPrefs.getString("caution", null)?.takeIf { weatherPrefs.getString("day", null) == java.time.LocalDate.now().toString() })
+    /**
+     * IA-5 — la météo du jour dans le brief : seulement après l'accord de la personne (« Afficher la météo d'ici »),
+     * position arrondie à 10 km, rafraîchie au plus toutes les 3 h. Un échec laisse le brief tel quel.
+     */
+    internal val dayWeatherHost = DayWeatherHost(dayWeatherState.asStateFlow(),
+        enable = { weatherPrefs.edit().putBoolean("consent", true).apply(); dayWeatherState.value = readDayWeather(); refreshDayWeather(force = true) },
+        disable = { weatherPrefs.edit().clear().apply(); dayWeatherState.value = readDayWeather() },
+        refresh = { refreshDayWeather(force = false) })
+    private fun refreshDayWeather(force: Boolean) {
+        if (!weatherPrefs.getBoolean("consent", false)) return
+        val today = java.time.LocalDate.now()
+        val fresh = weatherPrefs.getString("day", null) == today.toString() && System.currentTimeMillis() - weatherPrefs.getLong("at", 0) < 3 * 3_600_000L
+        if (fresh && !force) return
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val at = runCatching { currentPosition(getApplication()) }.getOrNull()
+            if (at == null) { dayWeatherState.value = readDayWeather().copy(noteFr = "Position indisponible : météo non affichée."); return@launch }
+            val weather = runCatching {
+                (java.net.URL(DayWeather.url(at)).openConnection() as java.net.HttpURLConnection).run {
+                    connectTimeout = 5_000; readTimeout = 8_000
+                    try { inputStream.bufferedReader().readText() } finally { disconnect() }
+                }
+            }.getOrNull()?.let { DayWeather.parse(it, today) }
+            if (weather == null) { dayWeatherState.value = readDayWeather().copy(noteFr = "Météo indisponible pour le moment."); return@launch }
+            weatherPrefs.edit().putString("day", today.toString()).putLong("at", System.currentTimeMillis())
+                .putString("line", weather.lineFr()).putString("caution", weather.cautionFr()).apply()
+            dayWeatherState.value = readDayWeather()
+        }
+    }
+    private val fieldGuidePrefs = app.getSharedPreferences("field-guides", 0)
+    /** D-30 : les fiches terrain mises en favori, sur l'appareil seulement. */
+    internal val fieldGuideFavorites = MutableStateFlow(fieldGuidePrefs.getStringSet("favorites", emptySet())!!.toSet())
+    internal fun toggleFieldGuideFavorite(id: String) {
+        val next = fieldGuideFavorites.value.let { if (id in it) it - id else it + id }
+        fieldGuidePrefs.edit().putStringSet("favorites", next).apply()
+        fieldGuideFavorites.value = next
+    }
+    private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0)
+    private val narrationLock = kotlinx.coroutines.sync.Mutex()
+    /**
+     * IA-5 — une phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur (brief, bilan).
+     * Les 40 dernières phrases sont gardées ; même faits = aucun nouvel appel ; plafond par scène et 30 appels par jour au plus ;
+     * jamais le modèle du téléphone (pas de chauffe pour une phrase). null = le texte du moteur reste.
+     */
+    internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
+        if (facts.isEmpty()) return null
+        // Santé : rien ne part, et rien d'ancien ne s'affiche, sans le consentement Santé en ligne (D-29).
+        if (scene.health && !cloudPreferences.healthConsent) return null
+        val key = FactNarrator.key(scene, facts, lead)
+        fun cached() = narrationPrefs.getString("k:$key", null)
+        cached()?.let { return it }
+        if (!cloudUsable()) return null
+        return narrationLock.withLock {
+            cached()?.let { return@withLock it }
+            val today = java.time.LocalDate.now().toString()
+            val sameDay = narrationPrefs.getString("day", null) == today
+            val count = if (sameDay) narrationPrefs.getInt("count", 0) else 0
+            val sceneCount = if (sameDay) narrationPrefs.getInt("count-${scene.name}", 0) else 0
+            if (count >= FactNarrator.DAILY_CALLS || sceneCount >= scene.dailyCalls) return@withLock null
+            val counter = narrationPrefs.edit()
+            if (!sameDay) FactNarrator.Scene.entries.forEach { counter.remove("count-${it.name}") }
+            counter.putString("day", today).putInt("count", count + 1).putInt("count-${scene.name}", sceneCount + 1).apply()
+            val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
+            val reply = runCatching {
+                kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
+            }.getOrNull() ?: return@withLock null
+            val text = FactNarrator.accept(reply.text, facts, lead, scene) ?: return@withLock null
+            // Les 40 dernières phrases sont gardées (un chapitre rouvert ne repaie pas d'appel) ; les plus anciennes s'effacent.
+            val order = (narrationPrefs.getString("order", "")!!.split(',').filter { it.isNotBlank() && it != key } + key)
+            val edit = narrationPrefs.edit().putString("k:$key", text)
+            order.dropLast(40).forEach { edit.remove("k:$it") }
+            edit.putString("order", order.takeLast(40).joinToString(",")).apply()
+            text
+        }
+    }
     internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(
         mistral = if (mistralOn()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, mistralOn()) },
         claude = { model -> if (claudeOn()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeOn()) },
@@ -368,23 +448,38 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
-                val routing = assistantRouting(localAssistant.filePresent() && state.settings.localAssistantEnabled)
+                // D-30: query actual AICore support; never infer availability from the phone's name.
+                // No probing or warming a second model while cloud is selected.
+                if (state.settings.localAssistantEnabled && !cloudUsable()) nanoAssistant.refresh()
+                val phone = if (!state.settings.localAssistantEnabled) null
+                    else if (nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant
+                    else if (localAssistant.filePresent()) localAssistant else null
+                val routing = assistantRouting(phone != null)
                 assistantResponder = routing.responder
                 val cloud = routing.responder == AssistantRouting.Responder.ONLINE
                 // Retire a prewarm already in progress before starting the sole cloud owner.
-                if (cloud) localAssistant.releaseEngine()
+                if (cloud || phone === nanoAssistant) localAssistant.releaseEngine()
                 val before = repo.conversation(conversation, 2)
                 if (generation != assistantGeneration) return@launch
                 val backend = when (routing.responder) {
-                    AssistantRouting.Responder.ONLINE -> onlineBackend(if (routing.phoneAsSafetyNet) localAssistant else null)
-                    AssistantRouting.Responder.PHONE -> localAssistant
+                    AssistantRouting.Responder.ONLINE -> onlineBackend(if (routing.phoneAsSafetyNet) phone else null)
+                    AssistantRouting.Responder.PHONE -> phone
                     AssistantRouting.Responder.ENGINE_ONLY -> null
                 }
                 // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
                 val forbidHealth = cloud && !cloudPreferences.healthConsent
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     arbiter = if (cloud) { t, p -> cloudArbiter.verdict(t, p) } else null,
-                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController),
+                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                        searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
+                        osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                        TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
+                        OutingTool(routeController,
+                            water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
+                            get = { url -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
+                                (java.net.URL(url).openConnection() as java.net.HttpURLConnection).run {
+                                    connectTimeout = 5_000; readTimeout = 8_000; try { inputStream.bufferedReader().readText() } finally { disconnect() } }
+                            }.getOrNull() } }),
                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null),
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
@@ -453,8 +548,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantLease = null
         assistantJob?.cancel()
         assistantJob = null
+        nanoAssistant.stop()
         localAssistant.stop()
         cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
+        nanoAssistant.forget()
         localAssistant.forget()
         assistantPending.value = null
         assistantPendingContext.value = null
@@ -469,6 +566,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** « Arrêter » : une réponse rendue est conservée ; sinon le message reste disponible pour réessayer. */
     internal fun stopAssistant() {
+        nanoAssistant.stop()
         localAssistant.stop()
         cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
         val job = assistantJob
@@ -479,6 +577,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
     val routeController = RouteController(viewModelScope, app.cacheDir)
+    /** La recherche de lieux de l'Assistant (étapes d'un itinéraire), séparée de celle d'Explorer pour ne pas effacer son état. */
+    /** OpenStreetMap pour l'Assistant : même porte qu'Explorer (un appel toutes les 2 s au plus, sans cache en clair). */
+    private val osmSearch by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
+        OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES) } } }
+    private val placeSearch by lazy { MapHttp(java.io.File(app.cacheDir, "map-responses")).let { http -> RouteService(get = { http.text(it) }) } }
     val pack = (app as SportApplication).sessionPack
 
     /**
@@ -969,6 +1072,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        nanoAssistant.forget()
         activeSession.runtime.detach(sessionOwner)
         cancelBackupImport()
         cancelBackupExport()

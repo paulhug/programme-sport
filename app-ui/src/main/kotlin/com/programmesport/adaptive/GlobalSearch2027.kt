@@ -55,6 +55,8 @@ internal fun GlobalSearch2027(
     dismiss: () -> Unit,
     thumbnail: (@Composable (SearchHit) -> Unit)? = null,
     browse: @Composable ColumnScope.() -> Unit = {},
+    /** IA-6 : une question en langage naturel se confie à l'Assistant (null : pas d'Assistant ici). */
+    askAssistant: ((String) -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -89,6 +91,11 @@ internal fun GlobalSearch2027(
                 }
                 browse()
             } else {
+                if (askAssistant != null && com.programmesport.SearchQuestion.isQuestion(query)) {
+                    FilledTonalButton({ askAssistant(query.trim()) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("global-search-ask")) {
+                        Text("Demander à l'Assistant : « ${query.trim().take(80)} »")
+                    }
+                }
                 scene.didYouMeanFr?.let { guess ->
                     TextButton({ onQuery(guess) }, Modifier.testTag("global-search-did-you-mean")) { Text("Vouliez-vous dire « $guess » ?") }
                 }

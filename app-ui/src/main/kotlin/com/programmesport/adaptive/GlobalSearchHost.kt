@@ -97,7 +97,7 @@ private data class RankedSearch(val personal:Boolean,val revisions:List<String>,
 
 /** Accepted Claude screen. The journal key is consent + revision ids; the query only re-ranks. */
 @Composable
-internal fun GlobalSearchHost(vm:AppModel,state:Snapshot,dismiss:()->Unit,selectFeature:(String)->Unit,open:(ObjectSearchTarget)->Unit) {
+internal fun GlobalSearchHost(vm:AppModel,state:Snapshot,dismiss:()->Unit,selectFeature:(String)->Unit,askAssistant:((String)->Unit)?=null,open:(ObjectSearchTarget)->Unit) {
     val context=vm.globalSearchContext
     val query=context.query
     val personal=context.personal
@@ -183,7 +183,7 @@ internal fun GlobalSearchHost(vm:AppModel,state:Snapshot,dismiss:()->Unit,select
                             if(target==null)vm.message.value="Ce résultat n’est plus disponible."
                             else if(target is ObjectSearchTarget.Feature)selectFeature(target.value.id) else open(target)
                         }
-                    },dismiss=dismiss,thumbnail={hit->ExerciseSketchPreview(hit.item.id,Modifier.size(40.dp))},browse={FeatureBrowse(selectFeature)})
+                    },dismiss=dismiss,thumbnail={hit->ExerciseSketchPreview(hit.item.id,Modifier.size(40.dp))},browse={FeatureBrowse(selectFeature)},askAssistant=askAssistant)
             }
         }
     }

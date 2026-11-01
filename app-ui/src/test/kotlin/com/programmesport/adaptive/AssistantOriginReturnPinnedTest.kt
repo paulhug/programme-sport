@@ -126,8 +126,13 @@ class AssistantOriginReturnPinnedTest {
         chip.assertIsDisplayed()
         val chipBounds = chip.getUnclippedBoundsInRoot()
         assertTrue("cible de 48 dp", chipBounds.bottom.value - chipBounds.top.value >= 48f)
-        // Et elle reste affichée quand la liste a défilé jusqu'au bout : elle est hors de la liste.
-        compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("FIN-14", substring = true))
+        // Et elle reste affichée quand la liste a défilé jusqu'au bout : elle est hors de la liste. Le bout, c'est le dernier
+        // élément réel du fil (l'échange qui vient d'être envoyé, sous FIN-14), pas une recherche de texte vers le bas.
+        val list = compose.onNodeWithTag("assistant-thread")
+        val rows = list.fetchSemanticsNode().config[SemanticsProperties.CollectionInfo].rowCount
+        assertTrue("le fil contient les 15 échanges et l'envoi : $rows", rows > 15)
+        list.performScrollToIndex(rows - 1)
+        assertTrue("le bout du fil montre l'envoi", compose.onAllNodesWithText("Pourquoi cet exercice ?", substring = true).fetchSemanticsNodes().isNotEmpty())
         compose.onNodeWithTag("assistant-origin-back").assertIsDisplayed()
         compose.onNodeWithTag("assistant-origin-back").performClick()
         compose.runOnIdle { assertEquals(exercise.id, returned) }
