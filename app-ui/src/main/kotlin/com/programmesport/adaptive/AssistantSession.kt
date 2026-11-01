@@ -112,6 +112,8 @@ internal suspend fun interpretAssistant(
     forbidHealth: Boolean = false,
     /** D-25 (IA-3) : l'arbitre en ligne, null hors ligne. */
     arbiter: (suspend (String, String?) -> IntentVerdict?)? = null,
+    /** D-25 (IA-2) : connecteurs de l'application (météo, Santé) pour l'IA en ligne. */
+    externalTools: List<ExternalTool> = emptyList(),
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
@@ -153,6 +155,7 @@ internal suspend fun interpretAssistant(
         selectedContext = selectedContext,
         resumeNote = resumeNote,
         arbiter = arbiter,
+        externalTools = externalTools,
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     // The stable preface contains no measurements. An unrelated conversation must not be

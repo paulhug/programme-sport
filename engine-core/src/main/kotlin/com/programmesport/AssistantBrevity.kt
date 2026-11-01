@@ -31,6 +31,16 @@ object AssistantBrevity {
         DETAIL.containsMatchIn(AssistantSignals.flatten(text).trimEnd('?', '.', '!', ' '))
 
     /** Ce que le modèle lit avant de répondre, selon que le détail est demandé ou non. */
+    /**
+     * D-24 / retour des bêtas (§3.5) : en ligne, la longueur suit la question. Bavarder : quelques phrases ;
+     * expliquer, comparer, analyser : une vraie réponse développée. Le modèle local garde [instruction].
+     */
+    fun onlineInstruction(detail: Boolean): String = if (detail)
+        "Longueur — la personne demande le détail : réponds complètement, en paragraphes courts ou en liste."
+    else
+        "Longueur — adapte-la à la question : quelques phrases pour bavarder ou une réponse simple ; jusqu'à 250 mots, " +
+            "en paragraphes courts ou en liste, pour expliquer, comparer ou analyser. Commence par la réponse."
+
     fun instruction(detail: Boolean): String = if (detail)
         "Longueur — la personne demande le détail : réponds complètement, en paragraphes courts ou en liste."
     else

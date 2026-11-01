@@ -25,7 +25,8 @@ object MistralProtocol {
     /** Ce que la phase de réflexion de Large 4 peut consommer, en plus de la réponse visible (banc du 31/10). */
     const val REASONING_HEADROOM_TOKENS = 1000
 
-    fun requestBody(model: String, conversation: ChatConversation, message: String, maxOutputTokens: Int, stream: Boolean = true): String {
+    fun requestBody(model: String, conversation: ChatConversation, message: String, maxOutputTokens: Int, stream: Boolean = true,
+                    tools: List<ToolSpec> = emptyList(), extraMessages: JsonArray = JsonArray(emptyList())): String {
         val messages = buildJsonArray {
             add(buildJsonObject { put("role", "system"); put("content", conversation.preface) })
             for ((user, assistant) in conversation.replay) {
@@ -34,10 +35,18 @@ object MistralProtocol {
             }
             val text = if (conversation.correction.isBlank()) message else "${conversation.correction.trim()}\n\n$message"
             add(buildJsonObject { put("role", "user"); put("content", text) })
+            extraMessages.forEach { add(it) }
         }
         return buildJsonObject {
             put("model", model)
             put("messages", messages)
+            if (tools.isNotEmpty()) {
+                put("tools", buildJsonArray { tools.forEach { t -> add(buildJsonObject {
+                    put("type", "function")
+                    put("function", buildJsonObject { put("name", t.name); put("description", t.description); put("parameters", t.parameters) })
+                }) } })
+                put("tool_choice", "auto")
+            }
             put("max_tokens", maxOutputTokens + if (model.startsWith("mistral-large-4")) REASONING_HEADROOM_TOKENS else 0)
             put("temperature", 0.6)
             put("stream", stream)
@@ -72,6 +81,58 @@ object MistralProtocol {
             if (o["type"]?.jsonPrimitive?.contentOrNull == "text") o["text"]?.jsonPrimitive?.contentOrNull ?: "" else ""
         }
         else -> ""
+    }
+
+    /**
+     * D-25 (IA-2) — lit un tour en flux : le texte visible part tout de suite, les appels d'outils s'assemblent
+     * (leurs arguments peuvent arriver en morceaux). En fin de tour : [toolCalls] non vide = la personne attend
+     * que l'application exécute ces outils, puis on relance avec [assistantMessage] et les résultats.
+     */
+    class Accumulator {
+        private val calls = sortedMapOf<Int, Triple<String, String, StringBuilder>>()
+        val text = StringBuilder()
+        var inputTokens: Int? = null; var outputTokens: Int? = null; var finishReason: String? = null; var done = false
+
+        /** Rend le texte visible de la ligne (vide sinon). */
+        fun feed(line: String): String {
+            val trimmed = line.trim()
+            if (!trimmed.startsWith("data:")) return ""
+            val payload = trimmed.removePrefix("data:").trim()
+            if (payload == "[DONE]") { done = true; return "" }
+            val obj = runCatching { Json.parseToJsonElement(payload).jsonObject }.getOrNull() ?: return ""
+            val event = parseLine(line) ?: return ""
+            event.inputTokens?.let { inputTokens = it }; event.outputTokens?.let { outputTokens = it }; event.finishReason?.let { finishReason = it }
+            val delta = obj["choices"]?.jsonArray?.firstOrNull()?.jsonObject?.let { it["delta"] ?: it["message"] }?.jsonObject
+            delta?.get("tool_calls")?.takeIf { it is JsonArray }?.jsonArray?.forEachIndexed { position, element ->
+                val c = element.jsonObject
+                val index = c["index"]?.jsonPrimitive?.intOrNull ?: position
+                val fn = c["function"]?.jsonObject
+                val prev = calls[index]
+                val id = c["id"]?.jsonPrimitive?.contentOrNull ?: prev?.first ?: "call_$index"
+                val name = fn?.get("name")?.jsonPrimitive?.contentOrNull ?: prev?.second ?: ""
+                val args = prev?.third ?: StringBuilder()
+                fn?.get("arguments")?.let { a -> args.append(if (a is JsonPrimitive) a.contentOrNull ?: "" else a.toString()) }
+                calls[index] = Triple(id, name, args)
+            }
+            text.append(event.text)
+            return event.text
+        }
+
+        val toolCalls: List<Triple<String, String, String>> get() = calls.values.map { Triple(it.first, it.second, it.third.toString()) }.filter { it.second.isNotBlank() }
+
+        fun assistantMessage(): JsonObject = buildJsonObject {
+            put("role", "assistant"); put("content", text.toString())
+            put("tool_calls", buildJsonArray { toolCalls.forEach { (id, name, args) -> add(buildJsonObject {
+                put("id", id); put("type", "function")
+                put("function", buildJsonObject { put("name", name); put("arguments", args.ifBlank { "{}" }) })
+            }) } })
+        }
+
+        companion object {
+            fun toolResult(id: String, name: String, content: String): JsonObject = buildJsonObject {
+                put("role", "tool"); put("tool_call_id", id); put("name", name); put("content", content)
+            }
+        }
     }
 
     /** Coût en micro-euros (1 € = 1 000 000), arrondi vers le haut. */

@@ -36,6 +36,8 @@ data class ChatConversation(
     val demanding: Boolean = false,
     /** D-25 (IA-3) : la réponse exige une information actuelle (météo, actualité, horaires) ; recherche web si le fournisseur l'offre. */
     val webSearch: Boolean = false,
+    /** D-25 (IA-2) : les connecteurs de l'application offerts à l'IA en ligne ; null pour le modèle local. */
+    val toolbox: AssistantToolbox? = null,
 )
 
 /** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
@@ -84,6 +86,9 @@ interface LocalChatBackend {
      * garde-fou, elle, passe par [ChatConversation.correction], bien moins coûteuse.
      */
     fun forget() {}
+
+    /** D-25 (IA-2) : le fournisseur sait appeler des outils (IA en ligne). Le modèle local répond sans. */
+    val supportsTools: Boolean get() = false
 }
 
 /**
@@ -141,6 +146,8 @@ object AssistantTurnRunner {
         onReview: ((String, String, AssistantReplyGuard.Result) -> Unit)? = null,
         /** D-25 (IA-3) : en ligne, un modèle rapide lit la phrase avant l'aiguillage ; null hors ligne. */
         arbiter: (suspend (String, String?) -> IntentVerdict?)? = null,
+        /** D-25 (IA-2) : connecteurs fournis par l'application (météo, archive Santé…), en plus de ceux du moteur. */
+        externalTools: List<ExternalTool> = emptyList(),
     ): Outcome {
         val permittedWorld = AssistantModelPrivacy.world(world)
         val permittedHealthAnswer = healthAnswer?.let { if (world.settings.assistantHealthAccess) {
@@ -190,6 +197,7 @@ object AssistantTurnRunner {
         }
 
         val preface = AssistantConversationPrompt.preface(instructions, permittedWorld.sources, permittedWorld.now, permittedWorld.zone)
+        val toolbox = if (backend.supportsTools) AssistantToolbox(CapabilityContext(permittedWorld, CapabilityCaller.COPILOT, text, permittedPrevious), externalTools) else null
         val conversation = ChatConversation(
             key = AssistantConversationPrompt.key(conversationId, preface),
             preface = preface,
@@ -200,6 +208,7 @@ object AssistantTurnRunner {
             library = if (permittedHealthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(permittedWorld) }.getOrDefault(emptyMap()),
             demanding = permittedHealthAnswer != null || plan.topic in DEMANDING_TOPICS || verdict?.needsWeb == true,
             webSearch = verdict?.needsWeb == true,
+            toolbox = toolbox,
         )
         val capabilityMode=plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null
         val capabilityPrompt=if(capabilityMode) try {
@@ -214,7 +223,7 @@ object AssistantTurnRunner {
                 "La sélection de capacité ne tient pas dans le contexte local ; aucune demande tronquée ni action exécutée.",0)
         } else ""
         val message = capabilityPrompt + AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "") +
-            (if (permittedHealthAnswer == null) "\n\n" + AssistantBrevity.instruction(detail) else "") + if(permittedHealthAnswer!=null)
+            (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + if(permittedHealthAnswer!=null)
             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
         val started = clock()
@@ -242,11 +251,16 @@ object AssistantTurnRunner {
 
         // Ce que le modèle a lui-même cherché fait partie de ce qu'il avait le droit de citer, et de
         // ce que « Voir pourquoi » doit montrer.
-        val grounding = AssistantConversationPrompt.grounding(preface, permittedPrevious, text, plan) + reply.searches.joinToString("\n", "\n")
-        val searched = if (reply.searches.isEmpty()) plan else plan.copy(facts = plan.facts + reply.searches.map { "Recherche du modèle — $it" })
+        val toolResults = toolbox?.results.orEmpty()
+        val grounding = AssistantConversationPrompt.grounding(preface, permittedPrevious, text, plan) + (reply.searches + toolResults).joinToString("\n", "\n")
+        // Les cartes et la navigation choisies par l'IA via les outils rejoignent celles du moteur, sous la réponse.
+        val withTools = if (toolbox == null) plan else plan.copy(actions = (plan.actions + toolbox.actions).distinctBy { it.kind to it.target },
+            navigation = toolbox.navigation ?: plan.navigation)
+        val searched = if (reply.searches.isEmpty() && toolResults.isEmpty()) withTools
+            else withTools.copy(facts = withTools.facts + reply.searches.map { "Recherche du modèle — $it" } + toolResults)
         val health = permittedHealthAnswer!=null || plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
         val coaching = plan.topic in COACHING_TOPICS
-        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label }, health, coaching)
+        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, searched.actions.map { it.label }, health, coaching)
         onReview?.invoke(reply.text, grounding, review)
         val stats = reply.stats
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
@@ -281,7 +295,8 @@ object AssistantTurnRunner {
                 "Calcul local conservé intégralement ; commentaire du modèle écarté par le contrôle santé.").let { it.copy(checks=it.checks+check) })
         }
         // Trois phrases par défaut ; jamais pour un résultat Santé, une douleur ou un triage, affichés en entier.
-        val answer=if(permittedHealthAnswer==null) (if (health) review.text else AssistantReplyComposer.brief(review.text, text))
+        // D-24 : l'IA en ligne répond à la longueur que demande la question ; le résumé en trois phrases reste pour le modèle local.
+        val answer=if(permittedHealthAnswer==null) (if (health || backend.supportsTools) review.text else AssistantReplyComposer.brief(review.text, text))
             else permittedHealthAnswer.text+"\n\n"+review.text
         return Outcome(answer, searched, report(
             AssistantEngine.LOCAL_MODEL, AssistantFallbackReason.NONE,

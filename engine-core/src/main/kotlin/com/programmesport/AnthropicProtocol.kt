@@ -20,7 +20,8 @@ object AnthropicProtocol {
     /** 10 $ les 1 000 recherches (tarif publié), soit 10 000 micro-euros par recherche à parité prudente. */
     const val SEARCH_MICROS = 10_000L
 
-    fun requestBody(model: String, conversation: ChatConversation, message: String, maxOutputTokens: Int, stream: Boolean = true): String {
+    fun requestBody(model: String, conversation: ChatConversation, message: String, maxOutputTokens: Int, stream: Boolean = true,
+                    tools: List<ToolSpec> = emptyList(), extraMessages: JsonArray = JsonArray(emptyList())): String {
         val messages = buildJsonArray {
             for ((user, assistant) in conversation.replay) {
                 add(buildJsonObject { put("role", "user"); put("content", user) })
@@ -28,6 +29,7 @@ object AnthropicProtocol {
             }
             val text = if (conversation.correction.isBlank()) message else "${conversation.correction.trim()}\n\n$message"
             add(buildJsonObject { put("role", "user"); put("content", text) })
+            extraMessages.forEach { add(it) }
         }
         return buildJsonObject {
             put("model", model)
@@ -42,9 +44,10 @@ object AnthropicProtocol {
             put("thinking", buildJsonObject { put("type", "adaptive") })
             put("output_config", buildJsonObject { put("effort", "low") })
             // D-25 (IA-3) : information actuelle (météo, actualité, horaires) → recherche web côté Anthropic, 3 au plus.
-            if (conversation.webSearch) put("tools", buildJsonArray { add(buildJsonObject {
-                put("type", WEB_SEARCH_TOOL); put("name", "web_search"); put("max_uses", MAX_SEARCHES)
-            }) })
+            if (conversation.webSearch || tools.isNotEmpty()) put("tools", buildJsonArray {
+                tools.forEach { t -> add(buildJsonObject { put("name", t.name); put("description", t.description); put("input_schema", t.parameters) }) }
+                if (conversation.webSearch) add(buildJsonObject { put("type", WEB_SEARCH_TOOL); put("name", "web_search"); put("max_uses", MAX_SEARCHES) })
+            })
         }.toString()
     }
 
@@ -73,6 +76,77 @@ object AnthropicProtocol {
         }
     }
     private fun JsonObject.int(k: String) = this[k]?.takeIf { it !is JsonNull }?.jsonPrimitive?.intOrNull
+
+    /**
+     * D-25 (IA-2) — un tour en flux, reconstruit bloc par bloc. Avec la réflexion active, Anthropic exige qu'on
+     * renvoie les blocs `thinking` signés tels quels quand on relance après un appel d'outil : on les garde donc,
+     * sans jamais les montrer. Le texte visible part tout de suite.
+     */
+    class Accumulator {
+        private val blocks = sortedMapOf<Int, MutableMap<String, Any?>>()
+        val text = StringBuilder()
+        var inputTokens = 0; var cacheRead = 0; var cacheWrite = 0; var outputTokens: Int? = null; var searches = 0
+        var stopReason: String? = null; var error: String? = null; var done = false
+
+        fun feed(line: String): String {
+            val t = line.trim()
+            if (!t.startsWith("data:")) return ""
+            val o = runCatching { Json.parseToJsonElement(t.removePrefix("data:").trim()).jsonObject }.getOrNull() ?: return ""
+            val e = parseLine(line) ?: return ""
+            e.inputTokens?.let { inputTokens = it }; e.cacheRead?.let { cacheRead = it }; e.cacheWrite?.let { cacheWrite = it }
+            e.outputTokens?.let { outputTokens = it }; e.stopReason?.let { stopReason = it }; e.searches?.let { searches = it }
+            e.error?.let { error = it }; if (e.done) done = true
+            val index = o["index"]?.jsonPrimitive?.intOrNull
+            when (o["type"]?.jsonPrimitive?.contentOrNull) {
+                "content_block_start" -> if (index != null) blocks[index] = o["content_block"]!!.jsonObject.toMutableMap<String, Any?>().also { b ->
+                    if (b["type"].str() in setOf("tool_use", "server_tool_use")) b["input_json"] = StringBuilder()
+                    if (b["type"].str() == "text") b["text"] = StringBuilder((b["text"] as? JsonPrimitive)?.contentOrNull ?: "")
+                    if (b["type"].str() == "thinking") b["thinking"] = StringBuilder((b["thinking"] as? JsonPrimitive)?.contentOrNull ?: "")
+                }
+                "content_block_delta" -> if (index != null) {
+                    val b = blocks[index] ?: return e.text
+                    val d = o["delta"]!!.jsonObject
+                    when (d["type"]?.jsonPrimitive?.contentOrNull) {
+                        "text_delta" -> (b["text"] as? StringBuilder)?.append(d["text"]?.jsonPrimitive?.contentOrNull ?: "")
+                        "thinking_delta" -> (b["thinking"] as? StringBuilder)?.append(d["thinking"]?.jsonPrimitive?.contentOrNull ?: "")
+                        "signature_delta" -> b["signature"] = d["signature"]
+                        "input_json_delta" -> (b["input_json"] as? StringBuilder)?.append(d["partial_json"]?.jsonPrimitive?.contentOrNull ?: "")
+                    }
+                }
+            }
+            text.append(e.text)
+            return e.text
+        }
+
+        private fun Any?.str() = (this as? JsonPrimitive)?.contentOrNull
+
+        /** Les appels aux outils de l'application (pas la recherche web, exécutée par Anthropic). */
+        val toolUses: List<Triple<String, String, String>> get() = blocks.values.filter { it["type"].str() == "tool_use" }
+            .map { Triple(it["id"].str() ?: "", it["name"].str() ?: "", (it["input_json"] as? StringBuilder)?.toString()?.ifBlank { "{}" } ?: "{}") }
+
+        /** Le message assistant à renvoyer tel quel : réflexion signée, texte, appels d'outils, recherches serveur. */
+        fun assistantMessage(): JsonObject = buildJsonObject {
+            put("role", "assistant")
+            put("content", buildJsonArray { blocks.values.forEach { b -> add(buildJsonObject {
+                for ((k, v) in b) when {
+                    k == "input_json" -> put("input", runCatching { Json.parseToJsonElement((v as StringBuilder).toString().ifBlank { "{}" }) }.getOrElse { JsonObject(emptyMap()) })
+                    k == "input" && b.containsKey("input_json") -> Unit
+                    k == "citations" -> Unit
+                    v is StringBuilder -> put(k, v.toString())
+                    v is JsonElement -> put(k, v)
+                }
+            }) } })
+        }
+
+        companion object {
+            fun toolResults(results: List<Pair<String, String>>): JsonObject = buildJsonObject {
+                put("role", "user")
+                put("content", buildJsonArray { results.forEach { (id, content) -> add(buildJsonObject {
+                    put("type", "tool_result"); put("tool_use_id", id); put("content", content)
+                }) } })
+            }
+        }
+    }
 
     /** Coût en micro-euros : lecture en cache à 10 % du prix d'entrée, écriture en cache à 125 %. */
     fun costMicros(model: String, input: Int, output: Int, cacheRead: Int = 0, cacheWrite: Int = 0): Long {

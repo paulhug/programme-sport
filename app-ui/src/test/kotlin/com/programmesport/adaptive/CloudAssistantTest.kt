@@ -6,6 +6,7 @@ import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.runBlocking
+import com.programmesport.AssistantToolbox
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -72,5 +73,52 @@ class CloudAssistantTest {
         var sent = false; val local = FakeLocal()
         val routed = RoutedChatBackend(MistralChatBackend({ null }, ledger(), connect = { sent = true; FakeConnection(200, sse) }), local)
         assertEquals("local", routed.chat(conversation, "Bonjour") {}.text); assertFalse(sent)
+    }
+
+    private fun toolbox(text: String) = AssistantToolbox(CapabilityContext(AssistantModelPrivacy.world(
+        ContentPack.load().let { pack -> AssistantWorld(pack, Input(emptyList(), emptyList(), emptyList(), pack.equipment, Settings()), emptyList(), now = 0, zone = java.time.ZoneId.of("UTC")) }),
+        CapabilityCaller.COPILOT, text))
+
+    @Test fun mistralCallsAnAppToolThenAnswersWithItsResult() = runBlocking {
+        val round1 = listOf(
+            """data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","function":{"name":"calculer_allure","arguments":"{\"question\":\"10 km en 50 min\"}"}}]},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":900,"completion_tokens":30}}""",
+            "data: [DONE]").joinToString("\n\n")
+        val round2 = listOf("""data: {"choices":[{"delta":{"content":"Ça fait 5:00/km."},"finish_reason":"stop"}],"usage":{"prompt_tokens":1000,"completion_tokens":20}}""", "data: [DONE]").joinToString("\n\n")
+        val connections = mutableListOf<FakeConnection>()
+        val cloud = MistralChatBackend({ "test-key-0123456789" }, ledger(), connect = { FakeConnection(200, if (connections.isEmpty()) round1 else round2).also { connections += it } })
+        val tb = toolbox("Quelle allure pour 10 km en 50 min ?")
+        val reply = cloud.chat(conversation.copy(toolbox = tb), "Quelle allure pour 10 km en 50 min ?") {}
+        assertEquals("Ça fait 5:00/km.", reply.text)
+        assertEquals(2, connections.size)
+        val second = connections[1].sent.toString()
+        assertTrue(second, second.contains("\"role\":\"tool\"") && second.contains("5:00"))
+        assertTrue(tb.results.single().contains("5:00"))
+    }
+
+    @Test fun claudeKeepsItsSignedReasoningWhenItCallsATool() = runBlocking {
+        val round1 = listOf(
+            """data: {"type":"message_start","message":{"usage":{"input_tokens":800}}}""",
+            """data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}""",
+            """data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"Il faut lire ses objectifs."}}""",
+            """data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"SIG123"}}""",
+            """data: {"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"toolu_1","name":"lire_objectifs","input":{}}}""",
+            """data: {"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{}"}}""",
+            """data: {"type":"message_delta","delta":{"stop_reason":"tool_use"},"usage":{"output_tokens":40}}""",
+            """data: {"type":"message_stop"}""").joinToString("\n\n")
+        val round2 = listOf(
+            """data: {"type":"message_start","message":{"usage":{"input_tokens":900}}}""",
+            """data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}""",
+            """data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Tu n'as aucun objectif actif."}}""",
+            """data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":12}}""",
+            """data: {"type":"message_stop"}""").joinToString("\n\n")
+        val connections = mutableListOf<FakeConnection>()
+        val cloud = AnthropicChatBackend({ "test-key-0123456789" }, ledger(), AnthropicProtocol.SONNET,
+            connect = { FakeConnection(200, if (connections.isEmpty()) round1 else round2).also { connections += it } })
+        val reply = cloud.chat(conversation.copy(toolbox = toolbox("Où en sont mes objectifs ?")), "Où en sont mes objectifs ?") {}
+        assertEquals("Tu n'as aucun objectif actif.", reply.text)
+        val second = connections[1].sent.toString()
+        assertTrue("la réflexion signée est renvoyée telle quelle", second.contains("SIG123") && second.contains("Il faut lire ses objectifs."))
+        assertTrue(second, second.contains("\"tool_result\"") && second.contains("toolu_1"))
+        assertEquals("test-key-0123456789", connections[0].headers["x-api-key"])
     }
 }
