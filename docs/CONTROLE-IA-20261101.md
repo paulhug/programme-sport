@@ -18,10 +18,20 @@ Auteur : Claude (porteur de l'IA, D-24). Branche `ccr-2063f853-zxv9rl`. Ce docum
 | Écart | Trouvé par | Sort |
 | --- | --- | --- |
 | Transport Claude et Mistral : une réservation pouvait être rendue alors qu'un coût était possible, un tour pouvait être rejoué chez un autre fournisseur après un envoi possible, et un flux incomplet pouvait passer pour une réponse | Codex, à la réception (6 contre-épreuves sur 7 en échec) | **Corrigé** : correctifs de Codex portés, avec ses tests, dans `CloudAssistant.kt`, l'arbitre et le routage |
-| Le connecteur Santé annonçait sommeil, poids et pas libres, qu'il ne sait pas lire | Codex | **Corrigé** : description et réponse « accès aux données » bornées aux 5 analyses réelles. **Suite** : brancher `HealthFacts` (GLM, `glm/health-facts-reader-20261101`), qui lit le sommeil, le poids et les pas exactement |
+| Le connecteur Santé annonçait sommeil, poids et pas libres, qu'il ne sait pas lire | Codex | **Corrigé** : description et réponse « accès aux données » bornées aux 5 analyses réelles. **Fait le 01/11** : `HealthFacts` (GLM, `c3953512`) est reçu et branché dans l'outil `lire_sante_mesures` (sommeil, poids, pas) |
 | `comprendre_ambition` pouvait se lire comme un avis de sécurité | Codex | **Corrigé** : marqué « analyse expérimentale, non qualifiée » |
 | Le Fil pouvait épuiser les récits du brief du matin | Claude, au contrôle | **Corrigé** : plafond par écran |
 | Trois tests d'interface en échec : Fil (date du jour), puce de retour de l'Assistant, Lentille sous charge | Claude | **Corrigés**, sans affaiblir aucune assertion ; l'application est inchangée |
+
+## 2 bis. Suites complètes (01/11, après le portage des correctifs de Codex)
+
+| Suite | Résultat |
+| --- | --- |
+| `engine-core` | 2 018 tests, 0 échec |
+| `app-ui` | 1 825 tests, 1 échec, 5 ignorés |
+
+- **L'échec :** `Pedagogy2027JourneyTest` attendait encore « votre journal » alors que l'application dit « ton journal » (D-16). Le test est aligné ; ce n'est pas lié à l'IA.
+- **Depuis :** `HealthFacts` a été branché. Les lots Assistant, cloud et Santé sont verts.
 
 ## 3. Ce qui n'est pas prouvé
 
@@ -43,4 +53,4 @@ Auteur : Claude (porteur de l'IA, D-24). Branche `ccr-2063f853-zxv9rl`. Ce docum
 ## 5. Suite
 
 1. **Codex** : recevoir ce lot (fichiers IA). Brancher Gemini Nano (AICore) selon ses règles de dépendances. Faire la campagne S25+.
-2. **Claude** : brancher `HealthFacts` dans `lire_sante` dès sa réception. Corriger à partir du tableau de campagne.
+2. **Claude** : corriger à partir du tableau de campagne.

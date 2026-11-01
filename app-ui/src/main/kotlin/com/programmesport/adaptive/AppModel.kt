@@ -481,7 +481,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                     connectTimeout = 5_000; readTimeout = 8_000; try { inputStream.bufferedReader().readText() } finally { disconnect() } }
                             }.getOrNull() } }),
                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
-                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null),
+                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null,
+                        // Sommeil, poids, pas (HealthFacts, GLM) : mêmes deux accords, réévalués à chaque lecture.
+                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthFactsTool(
+                            open = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.programmesport.healtharchive.HealthDataFiles.open(getApplication()) } },
+                            permitted = { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null),
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
