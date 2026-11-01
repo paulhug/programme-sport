@@ -1,0 +1,25 @@
+{
+  "sourceCommit": "09019a83aa52dc89606a269f2e51eee5a0258a0d",
+  "variant": "debug",
+  "file": "app-ui-debug.apk",
+  "bytes": 187829305,
+  "sha256": "c9bc64e428211563a90b0c47c0509320c51fa1117345516a5f460fd30ed9e89a",
+  "jni": [
+    {
+      "apkEntry": "lib/arm64-v8a/liblitertlm_jni.so",
+      "apkSha256": "b90d81bcd8516bce234f7e8b3e256a0c1c7dab193dc2b313fc55b78a627b1f06",
+      "officialAarEntry": "jni/arm64-v8a/liblitertlm_jni.so",
+      "officialAarEntrySha256": "b90d81bcd8516bce234f7e8b3e256a0c1c7dab193dc2b313fc55b78a627b1f06",
+      "byteIdentical": true
+    },
+    {
+      "apkEntry": "lib/x86_64/liblitertlm_jni.so",
+      "apkSha256": "c61855cd7f68e0015328e71d18bb181edf2ef675f1f51175ff5e050bcb603486",
+      "officialAarEntry": "jni/x86_64/liblitertlm_jni.so",
+      "officialAarEntrySha256": "c61855cd7f68e0015328e71d18bb181edf2ef675f1f51175ff5e050bcb603486",
+      "byteIdentical": true
+    }
+  ],
+  "embeddedModelFiles": [],
+  "nativeGeneration": "NOT_EXECUTED"
+}

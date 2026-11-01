@@ -1,0 +1,33 @@
+Checkout propre de départ : 70a7831009e943c038fb0149649cd51fbb83cd52.
+Branche créée : git switch -c codex/litert-019-qualification-20261101 70a7831009e943c038fb0149649cd51fbb83cd52
+Commit réellement construit : 09019a83aa52dc89606a269f2e51eee5a0258a0d.
+
+Harnais cloud : JAVA_HOME=/workspace/sport-toolchain/java17
+SPORT_TEST_JAVA_HOME=/workspace/sport-toolchain/java21
+ANDROID_HOME=/workspace/sport-sdk/android-sdk
+GRADLE_USER_HOME=/workspace/sport-build/gradle-home ; ANDROID_USER_HOME=/workspace/sport-android-user
+Gradle /workspace/sport-toolchain/gradle-9.6.0/bin/gradle, init user.home Robolectric /tmp/candidate-beta1-test-home.init.gradle
+Tous les appels : --dependency-verification=strict --no-daemon --console=plain --max-workers=2
+-Dorg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21
+
+Résolution de maintenance (script joint resolve-locks.init.gradle) :
+:app-ui:resolveLiteRt019Locks --init-script /tmp/litert-019-migration/locks.init.gradle
+--update-locks com.google.ai.edge.litertlm:litertlm-android,com.google.code.gson:*,org.jetbrains.kotlin:kotlin-reflect,org.jetbrains.kotlinx:kotlinx-coroutines-*,com.google.errorprone:error_prone_annotations
+Ces motifs ne sont pas des versions dynamiques : ils bornent les modules dont les verrous sont recalculés.
+Les versions sélectionnées restent explicites et figées dans les locks.
+
+Build normal, sans modification de verrou ni écriture de métadonnées :
+:app-ui:compileDebugKotlin :app-ui:assembleDebug :app-ui:testDebugUnitTest --no-build-cache
+--tests com.programmesport.adaptive.LocalModelProviderTest
+--tests com.programmesport.adaptive.LocalAssistantRuntimeTest
+--tests com.programmesport.adaptive.ModelFileIntegrityTest
+--tests com.programmesport.adaptive.NativeTaskWorkerTest
+--tests com.programmesport.adaptive.RemoteInferenceBindingTest
+--tests com.programmesport.adaptive.InferenceIdentityBindingTest
+--tests com.programmesport.adaptive.InferencePreparationRaceTest
+
+Vérification finale des graphes existants, sans --update-locks ni --write-locks :
+:app-ui:resolveLiteRt019Locks --init-script /tmp/litert-019-migration/locks.init.gradle
+
+Aucun appel avec vérification désactivée ou --write-verification-metadata.
+Aucun connectedAndroidTest, test de génération, téléchargement de modèle ou lancement de CI.

@@ -1,0 +1,18 @@
+gradle.projectsEvaluated {
+    def p = gradle.rootProject.project(':app-ui')
+    p.tasks.register('resolveLiteRt019Locks') {
+        doLast {
+            def names = p.file('gradle.lockfile').readLines().findAll { !it.startsWith('#') && it.contains('=') }
+                .collectMany { it.substring(it.indexOf('=') + 1).split(',') as List }.findAll { it }.toSet().sort()
+            names.each { name ->
+                def c = p.configurations.findByName(name)
+                if (c != null && c.canBeResolved) {
+                    if (c.incoming.resolutionResult.allDependencies.any { it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult }) throw new GradleException('Unresolved graph: ' + name)
+                    println('RESOLVED ' + name)
+                } else if (name != 'kotlinInternalAbiValidation' && p.file('gradle.lockfile').readLines().any { !it.startsWith('#') && !it.startsWith('empty=') && it.contains('=') && name in it.substring(it.indexOf('=') + 1).split(',') }) {
+                    throw new GradleException('Unexpected missing locked configuration: ' + name)
+                }
+            }
+        }
+    }
+}
