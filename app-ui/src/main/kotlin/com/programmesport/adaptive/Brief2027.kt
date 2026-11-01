@@ -33,6 +33,10 @@ import com.programmesport.experience.copilot.*
 internal val LocalSelfWorld = compositionLocalOf<SelfWorld?> { null }
 internal val LocalAskAct = staticCompositionLocalOf<((AskAction) -> Unit)?> { null }
 /** IA-5 : la phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur ; null = le moteur seul. */
+/** IA-5 : la météo du jour, avec l'accord de la personne. */
+internal data class DayWeatherUi(val consent: Boolean, val lineFr: String? = null, val cautionFr: String? = null, val noteFr: String? = null)
+internal class DayWeatherHost(val state: kotlinx.coroutines.flow.StateFlow<DayWeatherUi>, val enable: () -> Unit, val disable: () -> Unit, val refresh: () -> Unit)
+internal val LocalDayWeather = staticCompositionLocalOf<DayWeatherHost?> { null }
 internal val LocalNarrate = staticCompositionLocalOf<(suspend (com.programmesport.FactNarrator.Scene, List<String>, String) -> String?)?> { null }
 
 private val SCAN = Color(0xFF8C7BFF)
@@ -52,7 +56,10 @@ internal fun MorningBrief2027(motion: Boolean) {
     val brief = remember(world) { MorningBrief.compose(world) }
     // IA-5 : l'IA en ligne peut redire la phrase d'ouverture, jamais choisir les lignes ni les chiffres (FactNarrator).
     val narrate = LocalNarrate.current
-    val facts = remember(brief) { MorningBriefFacts.of(brief) }
+    val weatherHost = LocalDayWeather.current
+    val weather = weatherHost?.state?.collectAsState()?.value
+    LaunchedEffect(weatherHost, weather?.consent) { weatherHost?.refresh?.invoke() }
+    val facts = remember(brief, weather?.lineFr) { MorningBriefFacts.of(brief, weather?.lineFr?.let { l -> l + (weather.cautionFr?.let { " $it" } ?: "") }) }
     val narrated by produceState<String?>(null, brief.leadFr, facts) {
         value = if (narrate == null || facts.isEmpty()) null else runCatching { narrate(com.programmesport.FactNarrator.Scene.MORNING, facts, brief.leadFr) }.getOrNull()
     }
@@ -65,6 +72,7 @@ internal fun MorningBrief2027(motion: Boolean) {
                     color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-more"))
             }
             Text(narrated ?: brief.leadFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("brief-lead"))
+            if (weatherHost != null && weather != null) DayWeatherLine(weather, weatherHost)
             if (brief.quiet) {
                 brief.lastFactFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-quiet")) }
             } else brief.items.forEach { BriefRow(it, motion, act) }
@@ -169,6 +177,24 @@ private fun NatureGlyph(n: BriefNature, motion: Boolean) {
 /** Les faits du brief que l'IA en ligne peut redire (titres et détails déjà composés par le moteur). */
 internal object MorningBriefFacts {
     const val NARRATED_FR = "Phrase d'ouverture rédigée par l'IA en ligne à partir des lignes ci-dessous ; lignes et chiffres viennent de l'application."
-    fun of(brief: BriefScene): List<String> =
-        brief.items.map { "${it.nature.labelFr} : ${it.titleFr} · ${it.detailFr}" } + listOfNotNull(brief.lastFactFr?.let { "Dernier fait : $it" })
+    fun of(brief: BriefScene, weatherFr: String? = null): List<String> =
+        brief.items.map { "${it.nature.labelFr} : ${it.titleFr} · ${it.detailFr}" } + listOfNotNull(brief.lastFactFr?.let { "Dernier fait : $it" }, weatherFr)
 }
+
+/** La météo du jour : une offre tant que la personne n'a pas accepté, puis une ligne sourcée. Aucune demande d'autorisation ici. */
+@Composable
+private fun DayWeatherLine(w: DayWeatherUi, host: DayWeatherHost) {
+    val colors = MaterialTheme.colorScheme
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val located = remember { listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { context.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED } }
+    when {
+        !w.consent && located -> TextButton(host.enable, Modifier.heightIn(min = 48.dp).testTag("brief-weather-offer")) { Text("Afficher la météo d'ici") }
+        w.consent && w.lineFr != null -> Column(Modifier.testTag("brief-weather"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(w.lineFr + (w.cautionFr?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+            Text(com.programmesport.DayWeather.SOURCE_FR, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+        w.consent && w.noteFr != null -> Text(w.noteFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-weather-note"))
+    }
+}
+

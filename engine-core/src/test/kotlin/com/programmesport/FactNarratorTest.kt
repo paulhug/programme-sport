@@ -36,4 +36,26 @@ class FactNarratorTest {
         val m = FactNarrator.message(facts, lead)
         assertTrue(m.contains("- Prévu : Endurance fondamentale · 45 min")); assertTrue(m.contains(lead))
     }
+
+    @Test fun aHealthReadingNeverDiagnoses() {
+        val sleep = listOf("Sommeil : 6 h 40 cette nuit, sous ta moyenne de 7 h 20", "Fréquence cardiaque au repos : 54, stable")
+        val lead = "Santé ce matin"
+        assertEquals("Nuit un peu plus courte que d'habitude (6 h 40), cœur au repos stable à 54.",
+            FactNarrator.accept("Nuit un peu plus courte que d'habitude (6 h 40), cœur au repos stable à 54.", sleep, lead, FactNarrator.Scene.HEALTH))
+        assertNull(FactNarrator.accept("Ta nuit de 6 h 40 évoque une insomnie.", sleep, lead, FactNarrator.Scene.HEALTH))
+        assertNull(FactNarrator.accept("Un cœur à 54 n'a rien d'anormal.", sleep, lead, FactNarrator.Scene.HEALTH))
+        assertTrue(FactNarrator.Scene.HEALTH.demanding && FactNarrator.Scene.HEALTH.health)
+    }
+
+    @Test fun theWeekStoryMayBeLongerButStillFaithful() {
+        val week = listOf("3 séances réalisées sur 4 prévues", "Endurance : 2 sorties, 18 km au total")
+        val story = "Trois séances sur quatre cette semaine, dont 2 sorties d'endurance pour 18 km. Une semaine régulière, sans excès."
+        assertEquals(story, FactNarrator.accept(story, week, "Semaine revue", FactNarrator.Scene.WEEK))
+        val long = story + " Le rythme tient depuis 4 séances, et les 18 km se sont répartis sans à-coup sur la semaine entière, ce qui laisse de la marge pour la suite."
+        assertTrue(long.length in (FactNarrator.MAX_CHARS + 1)..400)
+        assertNull(FactNarrator.accept(long, week + "4 séances", "Semaine revue", FactNarrator.Scene.MORNING))
+        assertNotNull(FactNarrator.accept(long, week + "4 séances", "Semaine revue", FactNarrator.Scene.WEEK))
+        assertNull(FactNarrator.accept("Bravo pour tes 25 km cette semaine.", week, "Semaine revue", FactNarrator.Scene.WEEK))
+    }
 }
+

@@ -45,6 +45,7 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                     Text("Du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive} (fin exclue)", style = MaterialTheme.typography.titleLarge)
                     Text("Les faits sont enregistrés. Les propositions restent à confirmer. Une période non renseignée ne signifie pas une inactivité.")
                 }
+                WeekStory(report)
                 val sections = listOf("Faits", "Ce que l’application a appris", "Proposition")
                 // Vertical controls retain full labels at 200 %, with ordinary TalkBack click actions.
                 sections.forEachIndexed { index, label ->
@@ -257,3 +258,24 @@ private fun weekLoad(load: PrescribedLoad): String {
         else -> if(load.kilograms!=null) "$kg kg" else "charge non renseignée"
     }
 }
+
+/** IA-6 — le récit de la semaine, rédigé par l'IA en ligne à partir des lectures du moteur ; rien sans elle. */
+@Composable private fun WeekStory(report: SundayChapterReport) {
+    val narrate = LocalNarrate.current ?: return
+    val facts = remember(report) {
+        (report.week.readings.map { it.proseFr } + report.learned.map { it.proseFr }).filter { it.isNotBlank() }.take(10)
+    }
+    if (facts.isEmpty()) return
+    val lead = "Semaine du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive}"
+    val story by produceState<String?>(null, facts) {
+        value = runCatching { narrate(com.programmesport.FactNarrator.Scene.WEEK, facts, lead) }.getOrNull()
+    }
+    story?.let { text ->
+        Panel("Récit de la semaine") {
+            Text(text, modifier = Modifier.testTag("week-review-story"))
+            Text("Rédigé par l'IA en ligne à partir des lectures ci-dessous ; les faits et les chiffres viennent de l'application.",
+                style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+

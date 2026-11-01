@@ -286,6 +286,39 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val used = if (s.ceilingMicros <= 0) 1.0 else s.spentMicros.toDouble() / s.ceilingMicros
         CloudRouting.Budget(keyPresent && s.ceilingMicros > s.spentMicros, used)
     }.getOrDefault(CloudRouting.Budget(false, 1.0))
+    private val weatherPrefs = app.getSharedPreferences("day-weather", 0)
+    private val dayWeatherState = MutableStateFlow(readDayWeather())
+    private fun readDayWeather() = DayWeatherUi(consent = weatherPrefs.getBoolean("consent", false),
+        lineFr = weatherPrefs.getString("line", null)?.takeIf { weatherPrefs.getString("day", null) == java.time.LocalDate.now().toString() },
+        cautionFr = weatherPrefs.getString("caution", null)?.takeIf { weatherPrefs.getString("day", null) == java.time.LocalDate.now().toString() })
+    /**
+     * IA-5 — la météo du jour dans le brief : seulement après l'accord de la personne (« Afficher la météo d'ici »),
+     * position arrondie à 10 km, rafraîchie au plus toutes les 3 h. Un échec laisse le brief tel quel.
+     */
+    internal val dayWeatherHost = DayWeatherHost(dayWeatherState.asStateFlow(),
+        enable = { weatherPrefs.edit().putBoolean("consent", true).apply(); dayWeatherState.value = readDayWeather(); refreshDayWeather(force = true) },
+        disable = { weatherPrefs.edit().clear().apply(); dayWeatherState.value = readDayWeather() },
+        refresh = { refreshDayWeather(force = false) })
+    private fun refreshDayWeather(force: Boolean) {
+        if (!weatherPrefs.getBoolean("consent", false)) return
+        val today = java.time.LocalDate.now()
+        val fresh = weatherPrefs.getString("day", null) == today.toString() && System.currentTimeMillis() - weatherPrefs.getLong("at", 0) < 3 * 3_600_000L
+        if (fresh && !force) return
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val at = runCatching { currentPosition(getApplication()) }.getOrNull()
+            if (at == null) { dayWeatherState.value = readDayWeather().copy(noteFr = "Position indisponible : météo non affichée."); return@launch }
+            val weather = runCatching {
+                (java.net.URL(DayWeather.url(at)).openConnection() as java.net.HttpURLConnection).run {
+                    connectTimeout = 5_000; readTimeout = 8_000
+                    try { inputStream.bufferedReader().readText() } finally { disconnect() }
+                }
+            }.getOrNull()?.let { DayWeather.parse(it, today) }
+            if (weather == null) { dayWeatherState.value = readDayWeather().copy(noteFr = "Météo indisponible pour le moment."); return@launch }
+            weatherPrefs.edit().putString("day", today.toString()).putLong("at", System.currentTimeMillis())
+                .putString("line", weather.lineFr()).putString("caution", weather.cautionFr()).apply()
+            dayWeatherState.value = readDayWeather()
+        }
+    }
     private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0)
     private val narrationLock = kotlinx.coroutines.sync.Mutex()
     /**
@@ -295,6 +328,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
         if (facts.isEmpty()) return null
+        // Santé : rien ne part, et rien d'ancien ne s'affiche, sans le consentement Santé en ligne (D-29).
+        if (scene.health && !cloudPreferences.healthConsent) return null
         val key = FactNarrator.key(scene, facts, lead)
         fun cached() = narrationPrefs.getString("${scene.name}-text", null)?.takeIf { narrationPrefs.getString("${scene.name}-key", null) == key }
         cached()?.let { return it }
@@ -305,11 +340,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val count = if (narrationPrefs.getString("day", null) == today) narrationPrefs.getInt("count", 0) else 0
             if (count >= 12) return@withLock null
             narrationPrefs.edit().putString("day", today).putInt("count", count + 1).apply()
-            val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS)
+            val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
             val reply = runCatching {
                 kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
             }.getOrNull() ?: return@withLock null
-            val text = FactNarrator.accept(reply.text, facts, lead) ?: return@withLock null
+            val text = FactNarrator.accept(reply.text, facts, lead, scene) ?: return@withLock null
             narrationPrefs.edit().putString("${scene.name}-key", key).putString("${scene.name}-text", text).apply()
             text
         }

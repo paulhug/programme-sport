@@ -522,6 +522,15 @@ private fun CloudAssistantPanel(vm: AppModel) {
             Switch(health, { checked -> vm.cloudPreferences.healthConsent = checked; health = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
         }
         Empty("Au plafond d'un fournisseur, l'autre prend le relais, puis le modèle du téléphone jusqu'au mois suivant. Aucune dépense au-delà.")
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        val weather by vm.dayWeatherHost.state.collectAsState()
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Météo du matin dans Jour", style = MaterialTheme.typography.titleMedium)
+                Text("Position arrondie à environ 10 km, envoyée à Open-Meteo", style = MaterialTheme.typography.bodyMedium)
+            }
+            Switch(weather.consent, { on -> if (on) vm.dayWeatherHost.enable() else vm.dayWeatherHost.disable() }, modifier = Modifier.testTag("assistant-day-weather"))
+        }
     }
 }
 
