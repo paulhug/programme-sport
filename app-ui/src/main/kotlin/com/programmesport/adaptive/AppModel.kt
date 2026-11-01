@@ -429,6 +429,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                        OutingTool(routeController,
+                            water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
+                            get = { url -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
+                                (java.net.URL(url).openConnection() as java.net.HttpURLConnection).run {
+                                    connectTimeout = 5_000; readTimeout = 8_000; try { inputStream.bufferedReader().readText() } finally { disconnect() } }
+                            }.getOrNull() } }),
                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { true }) else null),
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,

@@ -144,7 +144,13 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 | **Jour** | Brief du matin : **phrase d'ouverture rédigée par l'IA en ligne** à partir des lignes du moteur (`FactNarrator`). Un nombre absent des faits, une liste, une question ou une prescription font écarter la phrase, et celle du moteur reste. Même brief : aucun nouvel appel ; 12 appels par jour au plus ; jamais le modèle du téléphone. **Météo du jour** (`DayWeather`, Open-Meteo) : sur accord (« Afficher la météo d'ici », réversible dans Paramètres → Assistant), position arrondie à environ 10 km, rafraîchie au plus toutes les 3 h ; la ligne est aussi donnée à l'IA pour la phrase d'ouverture. | IA-5 (livré le 01/11) |
 | **Entraîner** | Programme sur mesure par conversation ; séance adaptée en direct (douleur, fatigue, temps) ; question sur un exercice depuis sa fiche (« Demander », déjà présent) | IA-5 / C4 |
 | **Bilan de séance** | « Et maintenant » : l'IA en ligne **ajoute** une synthèse au-dessus, rédigée sur les lignes du moteur (prochaine séance, ce que j'apprends). La phrase du moteur reste affichée mot pour mot (D-14 : identique à la carte « Faite » de Jour). | IA-5 (livré le 01/11) |
-| **Explorer** | Itinéraire en langage naturel (« boucle de 15 km, 600 D+, sentier, depuis chez moi ») ; préparation de sortie (météo, coucher du soleil, eau, sécurité) ; commentaire de la trace après la sortie | IA-4 (itinéraire livré) / IA-6 |
+| **Explorer** | Itinéraire en langage naturel (livré). **Préparation de sortie** (`preparer_sortie`, livré le 01/11) sur le parcours affiché ou le dernier calculé :
+  - distance, D+ et durée estimée ;
+  - lever et coucher du soleil, avec la marge avant la nuit et l'alerte lampe frontale ;
+  - météo heure par heure pendant la sortie ;
+  - points d'eau OpenStreetMap à moins de 300 m du tracé, avec leur kilomètre et leur potabilité.
+
+  Aucune coordonnée n'est rendue au modèle. Commentaire de la trace après la sortie : à venir. | IA-4 / IA-6 |
 | **Corps et Santé** | Brief Santé : une **lecture** rédigée par l'IA en ligne (Claude d'abord) qui relie les lignes de faits. Il faut le consentement Santé en ligne, sinon rien ne part et rien d'ancien ne s'affiche. Tout vocabulaire de diagnostic (maladie, syndrome, surentraînement, insomnie, anormal…) fait écarter la phrase. | IA-6 (livré le 01/11) |
 | **Fil et Chapitres** | Revue de semaine : **récit de la semaine** (deux ou trois phrases, 400 caractères au plus) rédigé sur les lectures et les apprentissages du moteur, sous les mêmes règles. Récit du mois et de l'année : à venir. | IA-6 (semaine livrée le 01/11) |
 | **Recherche globale** | Questions en langage naturel sur ses données (« quand ai-je couru plus de 20 km ? ») | IA-6 |

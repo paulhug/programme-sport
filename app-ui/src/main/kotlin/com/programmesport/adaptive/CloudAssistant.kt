@@ -543,6 +543,67 @@ internal class RouteTool(
     }
 }
 
+/**
+ * IA-6 — préparer une sortie sur le parcours affiché dans Explorer (ou le dernier calculé) : lumière, météo heure par
+ * heure sur la durée, points d'eau près du tracé. Les calculs sont ceux d'[com.programmesport.OutingPrep] ; rien n'est écrit.
+ */
+internal class OutingTool(
+    private val controller: RouteController,
+    private val water: suspend (com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { null },
+    private val get: suspend (String) -> String? = { null },
+    private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    private val now: () -> java.time.ZonedDateTime = { java.time.ZonedDateTime.now(zone) },
+) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("preparer_sortie",
+        "Prépare la sortie sur le parcours affiché dans Explorer ou le dernier calculé : distance, dénivelé, durée estimée, " +
+            "lever et coucher du soleil avec la marge avant la nuit, météo heure par heure pendant la sortie, points d'eau près du tracé.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("depart", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Heure de départ HH:MM (aujourd'hui, ou demain si l'heure est passée) ; maintenant si absent")) })
+                put("duree_min", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("number"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Durée prévue en minutes, si la personne la donne ; sinon l'estimation du parcours")) })
+            })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        val state = controller.state.value
+        val route = state.selected ?: state.routes.firstOrNull()
+            ?: return com.programmesport.ToolOutput("Aucun parcours affiché dans Explorer : calcule-en un d'abord (calculer_itineraire), ou ouvre un parcours enregistré.")
+        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val current = now()
+        val start = s("depart")?.let { runCatching { java.time.LocalTime.parse(it.replace('h', ':').let { t -> if (t.endsWith(":")) t + "00" else t }.padStart(5, '0')) }.getOrNull() }
+            ?.let { t -> current.with(t).let { if (it.isBefore(current.minusMinutes(30))) it.plusDays(1) else it } } ?: current
+        val minutes = s("duree_min")?.toDoubleOrNull()?.toInt()?.takeIf { it in 10..1440 }
+            ?: route.durationEstimateSeconds?.let { it / 60 }
+            ?: RouteComposition.minutesFor(route.distanceM / 1000, when (route.travel) { com.programmesport.TravelMode.WALK -> "randonnee"; com.programmesport.TravelMode.BIKE -> "velo"; else -> "course" }, null)
+        val origin = route.points.firstOrNull() ?: route.origin
+        val lines = mutableListOf<String>()
+        lines += "Parcours « ${route.name.take(80)} » : ${"%.1f".format(java.util.Locale.FRANCE, route.distanceM / 1000)} km" +
+            (route.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") + " · environ $minutes min · source ${route.source}."
+        val hm = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+        val sun = com.programmesport.OutingPrep.sun(start.toLocalDate(), origin, zone)
+        lines += if (sun == null) "Lumière : pas de lever ni de coucher du soleil ce jour-là à cette latitude." else {
+            val margin = com.programmesport.OutingPrep.daylightMarginMinutes(start, minutes, sun)
+            "Départ ${hm.format(start)}${if (start.toLocalDate() != current.toLocalDate()) " (demain)" else ""}, retour estimé ${hm.format(start.plusMinutes(minutes.toLong()))}. " +
+                "Lever ${hm.format(sun.sunrise)}, coucher ${hm.format(sun.sunset)}. " +
+                when { margin >= 30 -> "Retour avant la nuit, avec $margin min de marge."
+                    margin >= 0 -> "Retour juste avant la nuit ($margin min de marge) : prends une lampe."
+                    else -> "Retour estimé ${-margin} min après le coucher du soleil : lampe frontale indispensable, ou pars plus tôt." } +
+                (if (start.isBefore(sun.sunrise)) " Départ avant le lever du soleil." else "")
+        }
+        val hours = runCatching { get(com.programmesport.OutingPrep.hourlyUrl(origin)) }.getOrNull()?.let(com.programmesport.OutingPrep::parseHourly).orEmpty()
+        lines += com.programmesport.OutingPrep.weatherFr(com.programmesport.OutingPrep.window(hours, start.toLocalDateTime(), minutes))
+        val box = (com.programmesport.OsmPlaces.decide(route.points.ifEmpty { listOf(origin) }) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+        lines += if (box == null) "Points d'eau : parcours trop étendu pour une recherche OpenStreetMap ; prévois ton eau."
+            else { val parse = runCatching { water(box) }.getOrNull()
+                com.programmesport.OutingPrep.waterFr(com.programmesport.OutingPrep.waterAlong(route.points, parse?.places.orEmpty()), parse == null || parse.failed) }
+        return com.programmesport.ToolOutput(lines.joinToString("\n"),
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir le parcours sur la carte")))
+    }
+}
+
 /** Les règles chiffrées de l'itinéraire composé, pures et testées (DIRECTION-IA §10). */
 internal object RouteComposition {
     /** Vitesses prudentes, en km/h, pour convertir une durée en distance (randonnée : 4 km/h hors pauses). */

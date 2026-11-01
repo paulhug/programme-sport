@@ -205,4 +205,31 @@ class CloudAssistantTest {
         assertTrue("une catégorie ne passe pas par le géocodeur", named.isEmpty())
         assertTrue(out.text, out.text.contains("recherche OpenStreetMap indisponible")); assertTrue(out.actions.isEmpty())
     }
+
+    // IA-6 — préparer une sortie sur le parcours d'Explorer.
+    private fun controller() = RouteController(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined), kotlin.io.path.createTempDirectory().toFile())
+
+    @Test fun withoutARouteTheOutingToolSaysSo() = runBlocking {
+        assertTrue(OutingTool(controller()).run(args("{}")).text.startsWith("Aucun parcours affiché"))
+    }
+
+    @Test fun anAfternoonHikeInDecemberIsWarnedAboutTheNight() = runBlocking {
+        val paris = java.time.ZoneId.of("Europe/Paris")
+        val points = (0..20).map { com.programmesport.GeoPoint(48.80 + it * 0.001, 2.30) }
+        val route = RunningRoute("r1", "Boucle test", points.first(), points, 12_000.0, null, 3 * 3600, ascentM = 400.0, mode = RunMode.TRAIL,
+            computedAt = 0, travel = com.programmesport.TravelMode.WALK)
+        val c = controller().apply { showImported(listOf(route)) }
+        val hourly = """{"hourly":{"time":["2026-12-21T14:00","2026-12-21T15:00","2026-12-21T16:00","2026-12-21T17:00"],
+            "temperature_2m":[6.0,5.5,4.0,3.0],"precipitation_probability":[0,0,10,20],"wind_speed_10m":[10,12,15,15],"weather_code":[1,1,2,3]}}"""
+        val fountain = OsmPlaces.Place("Fontaine", "WATER", 48.8101, 2.3001, "osm", "Potabilité indiquée par le tag drinking_water=yes. À confirmer sur place.", "")
+        val out = OutingTool(c, water = { OsmPlaces.Parse(listOf(fountain), 0, OsmPlaces.LICENCE, "") }, get = { hourly }, zone = paris,
+            now = { java.time.ZonedDateTime.of(2026, 12, 21, 13, 0, 0, 0, paris) }).run(args("""{"depart":"14h"}"""))
+        assertTrue(out.text, out.text.contains("Départ 14:00, retour estimé 17:00"))
+        assertTrue(out.text, out.text.contains("après le coucher du soleil : lampe frontale indispensable"))
+        assertTrue(out.text, out.text.contains("Météo pendant la sortie (14:00–17:00)"))
+        assertTrue(out.text, out.text.contains("km 1,1 · Fontaine"))
+        assertFalse("aucune coordonnée rendue au modèle", out.text.contains("48.8"))
+        assertEquals(AssistantActions.OPEN_ROUTES, out.actions.single().kind)
+    }
 }
+
