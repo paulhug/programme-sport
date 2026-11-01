@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantIntelligenceTest" tests="30" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:59.218Z" hostname="307fb7d058d1" time="0.213">
+  <properties/>
+  <testcase name="le recalibrage ne depasse jamais 90 pour cent de l ancienne capacite" classname="com.programmesport.AssistantIntelligenceTest" time="0.002"/>
+  <testcase name="une question generale recoit une reponse sans refus ni bouton" classname="com.programmesport.AssistantIntelligenceTest" time="0.006"/>
+  <testcase name="voir pourquoi range par nature et cache les consignes du modele" classname="com.programmesport.AssistantIntelligenceTest" time="0.002"/>
+  <testcase name="un sujet general ne reclame pas l effort du recalibrage en pause" classname="com.programmesport.AssistantIntelligenceTest" time="0.013"/>
+  <testcase name="un signe thoracique passe avant tout" classname="com.programmesport.AssistantIntelligenceTest" time="0.002"/>
+  <testcase name="les defauts de la relecture a sec large" classname="com.programmesport.AssistantIntelligenceTest" time="0.054"/>
+  <testcase name="une question qui nomme un terme du glossaire recoit sa definition relue" classname="com.programmesport.AssistantIntelligenceTest" time="0.01"/>
+  <testcase name="j ai mal a la cheville appelle des questions avant toute hypothese" classname="com.programmesport.AssistantIntelligenceTest" time="0.002"/>
+  <testcase name="plusieurs questions explicatives ne creent rien" classname="com.programmesport.AssistantIntelligenceTest" time="0.013"/>
+  <testcase name="une cadence fournie par une source est lue, datee et sourcee" classname="com.programmesport.AssistantIntelligenceTest" time="0.003"/>
+  <testcase name="une question de mobilite ne ramene pas le 10 km" classname="com.programmesport.AssistantIntelligenceTest" time="0.005"/>
+  <testcase name="une interruption remonte quand une seance est demandee" classname="com.programmesport.AssistantIntelligenceTest" time="0.008"/>
+  <testcase name="un verbe au passe compose n est pas une demande d adaptation" classname="com.programmesport.AssistantIntelligenceTest" time="0.0"/>
+  <testcase name="une question sur le passe cherche dans le journal et n ecrit rien" classname="com.programmesport.AssistantIntelligenceTest" time="0.021"/>
+  <testcase name="la zone garde son article" classname="com.programmesport.AssistantIntelligenceTest" time="0.0"/>
+  <testcase name="une question sur la foulee est une explication, sans plan ni ecriture" classname="com.programmesport.AssistantIntelligenceTest" time="0.01"/>
+  <testcase name="pourquoi tu me dis ca renvoie aux donnees du tour precedent" classname="com.programmesport.AssistantIntelligenceTest" time="0.005"/>
+  <testcase name="pourquoi mes seances sont moins bonnes compare deux periodes" classname="com.programmesport.AssistantIntelligenceTest" time="0.006"/>
+  <testcase name="une gene pendant le recalibrage l arrete sans hausse" classname="com.programmesport.AssistantIntelligenceTest" time="0.002"/>
+  <testcase name="peux-je viser ce chrono se calcule sur les chronos reels" classname="com.programmesport.AssistantIntelligenceTest" time="0.008"/>
+  <testcase name="la recherche du modele lit des tiroirs dates, en lecture seule, et dit ce qui est accepte" classname="com.programmesport.AssistantIntelligenceTest" time="0.003"/>
+  <testcase name="une douleur repetee remonte au conseil du jour, une seule fois" classname="com.programmesport.AssistantIntelligenceTest" time="0.01"/>
+  <testcase name="le recalibrage se poursuit serie par serie avec l effort declare" classname="com.programmesport.AssistantIntelligenceTest" time="0.002"/>
+  <testcase name="la reponse aux questions du triage reprend la douleur sans la renommer, negations comprises" classname="com.programmesport.AssistantIntelligenceTest" time="0.002"/>
+  <testcase name="et moi cherche dans les donnees et dit ce qui n existe pas" classname="com.programmesport.AssistantIntelligenceTest" time="0.007"/>
+  <testcase name="une exclusion explicite ecarte l objectif enregistre, et dure tant qu on parle d autre chose" classname="com.programmesport.AssistantIntelligenceTest" time="0.01"/>
+  <testcase name="integrer au programme est dit indisponible plutot que simule" classname="com.programmesport.AssistantIntelligenceTest" time="0.001"/>
+  <testcase name="une reprise propose un recalibrage, ni 120 kg ni programme de debutant" classname="com.programmesport.AssistantIntelligenceTest" time="0.003"/>
+  <testcase name="l etat d un domaine distingue le meilleur historique de l estimation actuelle" classname="com.programmesport.AssistantIntelligenceTest" time="0.0"/>
+  <testcase name="une douleur qui revient, s aggrave et gagne la marche fait consulter" classname="com.programmesport.AssistantIntelligenceTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

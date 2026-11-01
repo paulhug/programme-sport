@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CwEngines002VmaUnitsDefectTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:05.917Z" hostname="307fb7d058d1" time="0.029">
+  <properties/>
+  <testcase name="LegerVmaUsesTheStageSpeedInKmPerHour" classname="com.programmesport.CwEngines002VmaUnitsDefectTest" time="0.001"/>
+  <testcase name="EveryStageGivesPaceWindowsInsideTheProtocolRange" classname="com.programmesport.CwEngines002VmaUnitsDefectTest" time="0.0"/>
+  <testcase name="CooperVmaStaysInTheOrderOfTheMeasuredMeanSpeed" classname="com.programmesport.CwEngines002VmaUnitsDefectTest" time="0.001"/>
+  <testcase name="EveryVmaDerivedPaceOnTheScenarioMatrixIsPlausible" classname="com.programmesport.CwEngines002VmaUnitsDefectTest" time="0.027"/>
+  <testcase name="CooperOverAPlausibleDistanceRangeStaysNearTheMeanSpeed" classname="com.programmesport.CwEngines002VmaUnitsDefectTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MultisportOnDemandTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:10.325Z" hostname="307fb7d058d1" time="0.072">
+  <properties/>
+  <testcase name="swim requires confirmed pool and invents no distance" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="hyrox without active goal is refused honestly no stacked program" classname="com.programmesport.MultisportOnDemandTest" time="0.006"/>
+  <testcase name="ruck with back pain is refused not bypassed" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="bike is bounded by demonstrated ride" classname="com.programmesport.MultisportOnDemandTest" time="0.004"/>
+  <testcase name="existing kinds keep their exact behaviour" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="ruck reuses demonstrated carried load without extrapolation" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="swim with shoulder pain is refused" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="session only pool confirmation works without permanent write" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="bike without confirmed bike is refused honestly" classname="com.programmesport.MultisportOnDemandTest" time="0.002"/>
+  <testcase name="hyrox reuses HyroxPrograms stations with an active hyrox goal" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="conversation understands multisport disciplines" classname="com.programmesport.MultisportOnDemandTest" time="0.01"/>
+  <testcase name="climb structured prescription is refused with free practice distinguished" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="walk is bounded by demonstrated level not artificially inflated" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="ruck without history gives unknown load with explicit method never zero" classname="com.programmesport.MultisportOnDemandTest" time="0.002"/>
+  <testcase name="bike session is real endurance with no invented power" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="next session adapts to the newly demonstrated volume" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="swim without pool is refused with free practice distinguished" classname="com.programmesport.MultisportOnDemandTest" time="0.002"/>
+  <testcase name="knee pain refuses the walk session" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="first walk session without history is prudent complete and real" classname="com.programmesport.MultisportOnDemandTest" time="0.003"/>
+  <testcase name="each sport produces genuinely different content" classname="com.programmesport.MultisportOnDemandTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

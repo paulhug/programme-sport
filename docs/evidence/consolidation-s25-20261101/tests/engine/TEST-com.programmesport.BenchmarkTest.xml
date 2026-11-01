@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.BenchmarkTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:02.221Z" hostname="307fb7d058d1" time="0.058">
+  <properties/>
+  <testcase name="painWarmupRestrictionDeadlineAndRecentTestBlockMaxima" classname="com.programmesport.BenchmarkTest" time="0.005"/>
+  <testcase name="MissingSplitChangedWarmupEarlyStopAndInterruptionRemainFree" classname="com.programmesport.BenchmarkTest" time="0.005"/>
+  <testcase name="readinessUsesOnlyRecentCompleteSameMovementReferencesAndRestrictsPreparation" classname="com.programmesport.BenchmarkTest" time="0.005"/>
+  <testcase name="zeroIsARealScoreButUnknownAndInvalidSplitsAreRejected" classname="com.programmesport.BenchmarkTest" time="0.005"/>
+  <testcase name="MalformedRunAndNonFiniteScoresAreRejectedWithoutLosingLegacyScores" classname="com.programmesport.BenchmarkTest" time="0.004"/>
+  <testcase name="ComparisonRequiresVersionConditionsWeightAndThreeRecentStandardTests" classname="com.programmesport.BenchmarkTest" time="0.004"/>
+  <testcase name="HoldCapPreservesRawValueButDoesNotCreateAStandardRecordAboveCap" classname="com.programmesport.BenchmarkTest" time="0.01"/>
+  <testcase name="confirmedTimedScoreIsOneActivityAndWarmupNeverBecomesWork" classname="com.programmesport.BenchmarkTest" time="0.003"/>
+  <testcase name="sixProfilesHaveKnownExercisesAndNoOfficialAudioIsSimulated" classname="com.programmesport.BenchmarkTest" time="0.004"/>
+  <testcase name="DuplicateActionIsIdempotentAndPreparationOnlyBuildsNoStrength" classname="com.programmesport.BenchmarkTest" time="0.004"/>
+  <testcase name="PreviousStrengthPayloadWithoutCourseOrSoundFieldsRetainsItsScoreAndSilence" classname="com.programmesport.BenchmarkTest" time="0.005"/>
+  <testcase name="continuousClockSurvivesSerializationAndWallChangesButNeverInventsRebootDuration" classname="com.programmesport.BenchmarkTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

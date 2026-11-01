@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantOrchestratorTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:59.485Z" hostname="307fb7d058d1" time="0.017">
+  <properties/>
+  <testcase name="free goals and measurements retain unknown targets and canonical units" classname="com.programmesport.AssistantOrchestratorTest" time="0.001"/>
+  <testcase name="invented navigation ids are rejected and ambiguous activities are not overwritten" classname="com.programmesport.AssistantOrchestratorTest" time="0.001"/>
+  <testcase name="a real but unrelated navigation id cannot redirect a requested program" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="multi intent plan binds existing run without inventing intensity or creating another event" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="an accented zone from the model is stored under its canonical key" classname="com.programmesport.AssistantOrchestratorTest" time="0.001"/>
+  <testcase name="model cannot request arbitrary network or attach permission fields" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="the model cannot introduce a body zone the application does not know" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="late references in long sentences remain bound and context stays bounded" classname="com.programmesport.AssistantOrchestratorTest" time="0.009"/>
+  <testcase name="a changed goal cannot be overwritten by a stale language proposal" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="explicit history clause is recovered without claiming a model action happened" classname="com.programmesport.AssistantOrchestratorTest" time="0.001"/>
+  <testcase name="bounded prompt retrieves a named old goal beyond the first page" classname="com.programmesport.AssistantOrchestratorTest" time="0.001"/>
+  <testcase name="a real pain report is never lost" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="distance and relative date become structured memory filters" classname="com.programmesport.AssistantOrchestratorTest" time="0.001"/>
+  <testcase name="historical memory query preserves an old year and unknown dates remain unbounded" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="mixed diagnostic refusal never proposes a mutation or prescription" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="program pause binds the named program and rejects a guessed id" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="a pain report the message does not support is dropped" classname="com.programmesport.AssistantOrchestratorTest" time="0.001"/>
+  <testcase name="a named goal in a read request does not authorize an injected pause" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="multi goal program is a typed proposal with no invented targets" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <testcase name="model guessing canonical ids cannot turn an unresolved pronoun into mutations" classname="com.programmesport.AssistantOrchestratorTest" time="0.001"/>
+  <testcase name="memory recognizes calendar month exact date and measured kinds without retention cutoff" classname="com.programmesport.AssistantOrchestratorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

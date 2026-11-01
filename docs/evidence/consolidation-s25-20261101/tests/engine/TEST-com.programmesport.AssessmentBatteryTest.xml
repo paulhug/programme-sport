@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssessmentBatteryTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:58.881Z" hostname="307fb7d058d1" time="0.075">
+  <properties/>
+  <testcase name="each result keeps its protocol date conditions and provenance" classname="com.programmesport.AssessmentBatteryTest" time="0.02"/>
+  <testcase name="strength events state bodyweight explicitly" classname="com.programmesport.AssessmentBatteryTest" time="0.005"/>
+  <testcase name="first maximal event is never blocked by later events and rest is a directive not a proof" classname="com.programmesport.AssessmentBatteryTest" time="0.005"/>
+  <testcase name="interrupted battery keeps missing events as missing never as failures or zeros" classname="com.programmesport.AssessmentBatteryTest" time="0.005"/>
+  <testcase name="active pain blocks the maximal events with existing rules" classname="com.programmesport.AssessmentBatteryTest" time="0.009"/>
+  <testcase name="run protocol preparation cites the declared easy pace never an invented one" classname="com.programmesport.AssessmentBatteryTest" time="0.004"/>
+  <testcase name="completed battery reviews each event with target deltas and no global score" classname="com.programmesport.AssessmentBatteryTest" time="0.006"/>
+  <testcase name="chained maximal efforts are blocked with a separation proposal" classname="com.programmesport.AssessmentBatteryTest" time="0.004"/>
+  <testcase name="evolution compares only the same protocol history never across protocols" classname="com.programmesport.AssessmentBatteryTest" time="0.005"/>
+  <testcase name="later battery compares against earlier battery history" classname="com.programmesport.AssessmentBatteryTest" time="0.003"/>
+  <testcase name="unknown protocol is refused never invented" classname="com.programmesport.AssessmentBatteryTest" time="0.004"/>
+  <testcase name="battery build produces a complete ordered procedure with real protocols" classname="com.programmesport.AssessmentBatteryTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

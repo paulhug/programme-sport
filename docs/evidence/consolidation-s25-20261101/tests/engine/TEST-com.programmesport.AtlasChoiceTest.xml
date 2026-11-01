@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AtlasChoiceTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:59.845Z" hostname="307fb7d058d1" time="0.046">
+  <properties/>
+  <testcase name="durationWithoutPaceIsNotConvertedByTheWalkRule" classname="com.programmesport.AtlasChoiceTest" time="0.003"/>
+  <testcase name="bothDistanceAndDurationAreNotSearched" classname="com.programmesport.AtlasChoiceTest" time="0.0"/>
+  <testcase name="identicalTracesAreNotTwoChoices" classname="com.programmesport.AtlasChoiceTest" time="0.012"/>
+  <testcase name="oneOutingDoesNotProveAStableCapacityAndAFlatPaceDoesNotClimb" classname="com.programmesport.AtlasChoiceTest" time="0.005"/>
+  <testcase name="twoComparableOutingsStayShortOfAPrediction" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <testcase name="differentEndpointsAreNotRankedAgainstEachOther" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <testcase name="hillsKeepTheExistingAscentNoteAndDoNotSendANewConstraint" classname="com.programmesport.AtlasChoiceTest" time="0.0"/>
+  <testcase name="roadWishForPathsDoesNotFlipTheMode" classname="com.programmesport.AtlasChoiceTest" time="0.0"/>
+  <testcase name="variantSearchResultIsReadWithoutAnotherProbe" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <testcase name="intentionIsNotTheProviderRequest" classname="com.programmesport.AtlasChoiceTest" time="0.0"/>
+  <testcase name="noneNearTheDistanceIsARefusalNotASubstitute" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <testcase name="restrictedPathIsKeptButNotChosen" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <testcase name="openLoopIsNotClosedByAStraightLine" classname="com.programmesport.AtlasChoiceTest" time="0.0"/>
+  <testcase name="providerAbsenceCancellationAndInterruptionDoNotInventARoute" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <testcase name="missingElevationIsNotFlatAndAFileDoesNotProveIt" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <testcase name="aGapBetweenLegsIsNotBridged" classname="com.programmesport.AtlasChoiceTest" time="0.0"/>
+  <testcase name="repeatedGeometryIsNotRebuiltAndTheHostClockIsNotAPhone" classname="com.programmesport.AtlasChoiceTest" time="0.014"/>
+  <testcase name="severalFitsStayUnscored" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <testcase name="verticalSliceKeepsTheHillyPathAndExplainsTheTradeoff" classname="com.programmesport.AtlasChoiceTest" time="0.002"/>
+  <testcase name="unknownNatureAndCarriageTrailAreNotPresentedAsPaths" classname="com.programmesport.AtlasChoiceTest" time="0.001"/>
+  <system-out><![CDATA[P9 CHOIX hôte (pas S21+) offres=15 géométrie=0 ms relief=4 ms historique=0 ms sélection=1 ms reprises=3 calculs=12 second relief=1 ms reprises=15
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

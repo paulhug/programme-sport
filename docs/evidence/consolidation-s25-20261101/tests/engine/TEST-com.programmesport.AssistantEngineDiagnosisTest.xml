@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantEngineDiagnosisTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:59.130Z" hostname="307fb7d058d1" time="0.003">
+  <properties/>
+  <testcase name="the badge distinguishes the local model from the deterministic fallback" classname="com.programmesport.AssistantEngineDiagnosisTest" time="0.002"/>
+  <testcase name="a typed unavailability keeps its reason instead of becoming UNKNOWN" classname="com.programmesport.AssistantEngineDiagnosisTest" time="0.0"/>
+  <testcase name="every refusal maps to a distinct, named reason" classname="com.programmesport.AssistantEngineDiagnosisTest" time="0.0"/>
+  <testcase name="a turn stores its report and still decodes turns written before this field existed" classname="com.programmesport.AssistantEngineDiagnosisTest" time="0.001"/>
+  <testcase name="a rejected model answer is not reported as an engine failure" classname="com.programmesport.AssistantEngineDiagnosisTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

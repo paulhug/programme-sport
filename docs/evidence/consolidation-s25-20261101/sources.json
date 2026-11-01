@@ -1,0 +1,18 @@
+{
+  "debugCommit": "6a58a9bbe6930e1d7999b3484898e9626a0aa332",
+  "previousCandidate": "c641a333a820dd57098de89e55b77f0cab788aaf",
+  "journalReceptionBase": "b2ad62849a5cf33ab5d79a1e0f788b79d6233cd0",
+  "minimaxSource": "2a3adf922a09661e864ef1e57394b2dec8ac3ad9",
+  "minimaxBase": "69292b2abf855d94b018e322a4419f9a8e41793b",
+  "claudeDeltaFrom": "819e3c68c307d5b15c685667e8f6b51028f50594",
+  "claudeDeltaTo": "6522abf3ef849ef50968281fad4ebb734c5147ae",
+  "sourceHashes": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt": "d1b63ca63a20a3119f2c3034d521a780c135e04d6ce15bb585433ea1f9b36555",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NanoAssistant.kt": "e286dffce753ed9d44b3fd0fd7d103e9f0b053973dd8c5382877181053cebb0e",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NanoPreparationWifi.kt": "fb7a8c8593dce4dd44e5c737a306ebb9b09778c94fe754d2a35653394dd0ac72",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt": "e40524115d4b49e8a4cce60ed02f718b610491517a895ca242c8bdacd1160c2f",
+    "engine-core/src/main/kotlin/com/programmesport/FieldGuides.kt": "ef46673a2eb3604302a4a73045d4e08b2c255bdbf04c9cfc825ce0c45b06eb06",
+    "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt": "8a7d7645445b54deee57fa52bbd6eacf73291e42b75a6166d2fc8f14fd2da5d5",
+    "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt": "2bd5bb5cee436da419b312a0a1eff9afabbcc607d1caa83af5e77c36c14461db"
+  }
+}

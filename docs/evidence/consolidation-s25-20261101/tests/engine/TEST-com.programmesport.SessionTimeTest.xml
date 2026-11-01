@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionTimeTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:12.578Z" hostname="307fb7d058d1" time="0.042">
+  <properties/>
+  <testcase name="corruptAndFutureTimingSchemasAreRejected" classname="com.programmesport.SessionTimeTest" time="0.003"/>
+  <testcase name="longBackgroundHasNoTransitionsOrFabricatedResults" classname="com.programmesport.SessionTimeTest" time="0.005"/>
+  <testcase name="regressionAndUnknownOriginAreExplicit" classname="com.programmesport.SessionTimeTest" time="0.003"/>
+  <testcase name="totalAndStagesUseMonotonicTimeThroughCivilClockChanges" classname="com.programmesport.SessionTimeTest" time="0.003"/>
+  <testcase name="finishStopsDurationAndKeepsMeasuredActivity" classname="com.programmesport.SessionTimeTest" time="0.003"/>
+  <testcase name="workTimerAndStageChangeStayUnderReducerAuthority" classname="com.programmesport.SessionTimeTest" time="0.003"/>
+  <testcase name="legacyHasUnknownTotalWithoutInvalidatingItsKnownTimer" classname="com.programmesport.SessionTimeTest" time="0.002"/>
+  <testcase name="uncertaintyStaysDurableAcrossNewAnchorsAndFinish" classname="com.programmesport.SessionTimeTest" time="0.003"/>
+  <testcase name="pauseAndResumePreserveSubsecondTimerExactly" classname="com.programmesport.SessionTimeTest" time="0.003"/>
+  <testcase name="extensionPreservesFractionAndClampsWithoutOverflow" classname="com.programmesport.SessionTimeTest" time="0.006"/>
+  <testcase name="rebootNeverUsesCivilClockAsElapsedDuration" classname="com.programmesport.SessionTimeTest" time="0.002"/>
+  <testcase name="accumulatorOverflowIsUnknownNotNegative" classname="com.programmesport.SessionTimeTest" time="0.002"/>
+  <testcase name="pausedKnownRemainderSurvivesRebootButRunningUnknownDoesNotBecomeKnown" classname="com.programmesport.SessionTimeTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

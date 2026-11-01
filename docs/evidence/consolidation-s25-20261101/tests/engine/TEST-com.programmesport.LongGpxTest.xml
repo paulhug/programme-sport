@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LongGpxTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:09.677Z" hostname="307fb7d058d1" time="0.583">
+  <properties/>
+  <testcase name="aCancelledExportIsNotDescribedAsComplete" classname="com.programmesport.LongGpxTest" time="0.123"/>
+  <testcase name="sixtyFourSegmentsAndAMissingPieceAreNotJoinedByAStraightLine" classname="com.programmesport.LongGpxTest" time="0.004"/>
+  <testcase name="sixtyFourSegmentsKeepHolesInOrderAfterTheFilesAreClosed" classname="com.programmesport.LongGpxTest" time="0.004"/>
+  <testcase name="anEmptySegmentBetweenTwoPolylinesDoesNotBecomeAChord" classname="com.programmesport.LongGpxTest" time="0.001"/>
+  <testcase name="aShortValidRouteKeepsTheExistingSingleFileExport" classname="com.programmesport.LongGpxTest" time="0.009"/>
+  <testcase name="oneFileOfTheLaboratoryPointCountIsRefusedByTheExistingReader" classname="com.programmesport.LongGpxTest" time="0.018"/>
+  <testcase name="brouterSizedLoopStaysTwoHundredKilometresAndRejoinsWithoutLoss" classname="com.programmesport.LongGpxTest" time="0.421"/>
+  <testcase name="noTraceDoesNotInventGeometry" classname="com.programmesport.LongGpxTest" time="0.001"/>
+  <testcase name="importedPartRemainsAPlannedRoute" classname="com.programmesport.LongGpxTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

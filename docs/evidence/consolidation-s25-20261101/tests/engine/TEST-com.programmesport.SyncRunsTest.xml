@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SyncRunsTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:14.120Z" hostname="307fb7d058d1" time="0.003">
+  <properties/>
+  <testcase name="a failure says the local journal is untouched" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="an unknown outcome degrades to a failure rather than to a success" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="every outcome of a real check can be written to the journal" classname="com.programmesport.SyncRunsTest" time="0.001"/>
+  <testcase name="a repeated check replaces the previous report instead of piling up" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a first report has no history, and says so by being empty" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="the history is bounded, so the journal cannot grow through it" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="pending changes are announced as awaiting review, not as recorded" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="nothing new is distinct from nothing done" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a negative item count is refused" classname="com.programmesport.SyncRunsTest" time="0.001"/>
+  <testcase name="elapsed time is relative, because that is the question being asked" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a clock that went backwards does not produce a negative duration" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="never synchronised says so, rather than showing a false success" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a history longer than the bound is refused by the journal" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="the connector id is the entity, so one source keeps one report" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="no timeline without a report" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a refusal is not announced as a success" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a new attempt pushes the previous one down instead of erasing it" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="an unknown outcome name is refused rather than read as a failure" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="the timeline reads current first, then the previous attempts" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a report cannot carry an unbounded technical message" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="the timeline aggregates nothing" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="the history of another source is never inherited" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="an absent source is not described as a refusal" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a forged outcome inside the history is refused too" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="refreshing never on its own claims that data was imported" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="a sync report is a journal kind, otherwise writing one kills the application" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <testcase name="the latest run of a source is the one shown" classname="com.programmesport.SyncRunsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

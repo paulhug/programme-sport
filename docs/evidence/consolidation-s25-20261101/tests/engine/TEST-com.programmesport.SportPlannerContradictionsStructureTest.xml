@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerContradictionsStructureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:13.253Z" hostname="307fb7d058d1" time="0.039">
+  <properties/>
+  <testcase name="out-of-horizon origin - reported once, DST target issue carried" classname="com.programmesport.SportPlannerContradictionsStructureTest" time="0.003"/>
+  <testcase name="no contradiction for single or identical exceptions" classname="com.programmesport.SportPlannerContradictionsStructureTest" time="0.012"/>
+  <testcase name="cancel plus move - one contradiction with both readings, duplicates grouped, origin and target blocked" classname="com.programmesport.SportPlannerContradictionsStructureTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

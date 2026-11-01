@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.EffortScaleTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:05.987Z" hostname="307fb7d058d1" time="0.0">
+  <properties/>
+  <testcase name="the explanation covers what the recette listed" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <testcase name="the correspondence the recette asked to explain holds" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <testcase name="a declared effort always wins over a derived one" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <testcase name="far from failure the equivalence is not proposed" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <testcase name="RIR only applies where there are repetitions to leave in reserve" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <testcase name="nothing declared and nothing to derive stays unknown" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <testcase name="the derived label says it is not a declaration" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <testcase name="a set given in RIR alone still informs the engine" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <testcase name="the reverse conversion stays inside the scale" classname="com.programmesport.EffortScaleTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

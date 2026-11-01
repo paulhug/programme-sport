@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteFreshnessTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:19.719Z" hostname="307fb7d058d1" time="0.003">
+  <properties/>
+  <testcase name="annuler rend le trace de nouveau valide" classname="com.programmesport.RouteFreshnessTest" time="0.001"/>
+  <testcase name="barriere de publication - un resultat calcule pour d anciennes etapes est ecarte" classname="com.programmesport.RouteFreshnessTest" time="0.001"/>
+  <testcase name="aSmallConfirmedMapEditInvalidatesExactlyTheRequestUsedByPublication" classname="com.programmesport.RouteFreshnessTest" time="0.0"/>
+  <testcase name="trace importe - signale, non recalculable, geometrie intacte" classname="com.programmesport.RouteFreshnessTest" time="0.0"/>
+  <testcase name="editions concurrentes - seule la derniere demande publie" classname="com.programmesport.RouteFreshnessTest" time="0.001"/>
+  <testcase name="chaque edition atomique rend le trace perime, sauf renommer" classname="com.programmesport.RouteFreshnessTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
