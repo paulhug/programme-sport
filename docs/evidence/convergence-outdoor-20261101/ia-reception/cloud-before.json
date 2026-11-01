@@ -1,0 +1,40 @@
+{
+  "source": "8e9e63b243fa7e3fe616eb3a0f376ef371da9f17",
+  "results": [
+    {
+      "test": "com.programmesport.adaptive.CloudReceptionContractTest#arbiterCancellationIsPropagated",
+      "failed": true,
+      "message": "java.lang.AssertionError: cancel must escape"
+    },
+    {
+      "test": "com.programmesport.adaptive.CloudReceptionContractTest#arbiterUnknownBillingDoesNotSilentlyTryItsOtherProvider",
+      "failed": true,
+      "message": "java.lang.AssertionError: expected:<1> but was:<2>"
+    },
+    {
+      "test": "com.programmesport.adaptive.CloudReceptionContractTest#partialUploadIsUncertainAndNeverReplayed",
+      "failed": true,
+      "message": "java.lang.AssertionError: transport should fail"
+    },
+    {
+      "test": "com.programmesport.adaptive.CloudReceptionContractTest#anExplicit401IsFreeAndAllowsThePlannedFallback",
+      "failed": false,
+      "message": null
+    },
+    {
+      "test": "com.programmesport.adaptive.CloudReceptionContractTest#lostResponseAfterTransmissionKeepsAnUncertainReservationAndNeverReplays",
+      "failed": true,
+      "message": "java.lang.AssertionError: transport should fail"
+    },
+    {
+      "test": "com.programmesport.adaptive.CloudReceptionContractTest#cancellationAfterUploadEscapesWithoutAnotherRequest",
+      "failed": true,
+      "message": "java.lang.AssertionError: cancel must escape"
+    },
+    {
+      "test": "com.programmesport.adaptive.CloudReceptionContractTest#anthropicUsageThenSseErrorDoesNotBecomeAFreeRetry",
+      "failed": true,
+      "message": "java.lang.AssertionError: transport should fail"
+    }
+  ]
+}

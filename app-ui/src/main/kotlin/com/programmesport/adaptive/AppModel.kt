@@ -251,6 +251,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     internal val cloudBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app))
+    /** D-25 / D-26 : l'Assistant en ligne (Mistral Large 4), clé personnelle chiffrée, plafond mensuel. */
+    internal val cloudKeys = EncryptedCloudKeyStore(app)
+    internal val cloudPreferences = CloudAssistantPreferences(app)
+    internal val cloudAssistant = MistralChatBackend({ cloudKeys.read() }, cloudBudget)
+    /** D-27 : Claude (Sonnet pour les tours exigeants, Haiku au-delà de 80 % du plafond), avec son propre registre. */
+    internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
+    internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
+    private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
+    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ claudeKeys.read() }, claudeBudget, model) } }
+    internal val cloudArbiter = CloudArbiter({ cloudKeys.read() }, cloudBudget, { claudeKeys.read() }, claudeBudget)
+    internal fun cloudActive(): Boolean = cloudPreferences.enabled && (cloudKeys.present() || claudeKeys.present())
+    private fun budgetOf(ledger: CloudBudgetLedger, keyPresent: Boolean): CloudRouting.Budget = runCatching {
+        val s = ledger.snapshot()
+        val committed = s.spentMicros + s.reservations.values.sumOf { it.maximumMicros }
+        val used = if (s.ceilingMicros <= 0) 1.0 else committed.toDouble() / s.ceilingMicros
+        CloudRouting.Budget(keyPresent && s.ceilingMicros > committed, used)
+    }.getOrDefault(CloudRouting.Budget(false, 1.0))
+    internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(
+        mistral = if (cloudKeys.present()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, cloudKeys.present()) },
+        claude = { model -> if (claudeKeys.present()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeKeys.present()) },
+        local = local)
     private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
     internal val assistantConversation=MutableStateFlow(conversationPreferences.getString("current",null) ?: java.util.UUID.randomUUID().toString().also {
         conversationPreferences.edit().putString("current",it).apply()
@@ -318,8 +339,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val before = repo.conversation(conversation, 2)
                 val present = localAssistant.filePresent()
                 if (generation != assistantGeneration) return@launch
-                val result = interpretAssistant(repo, state, pack, if (present) localAssistant else null, prompt, conversation,
-                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext, lease=lease,
+                val cloud = cloudActive()
+                val backend = if (cloud) onlineBackend(if (present) localAssistant else null) else if (present) localAssistant else null
+                // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
+                val forbidHealth = cloud && !cloudPreferences.healthConsent
+                val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                    arbiter = if (cloud) { t, p -> cloudArbiter.verdict(t, p) } else null,
+                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController),
+                        // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
+                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null),
+                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
                             java.time.ZonedDateTime.now(), viewport.atBottom, viewport.anchor != null).contextNoteFr
@@ -385,6 +414,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantJob?.cancel()
         assistantJob = null
         localAssistant.stop()
+        cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
         localAssistant.forget()
         assistantPending.value = null
         assistantPendingContext.value = null
@@ -400,6 +430,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** « Arrêter » : une réponse rendue est conservée ; sinon le message reste disponible pour réessayer. */
     internal fun stopAssistant() {
         localAssistant.stop()
+        cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
         val job = assistantJob
         viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
     }

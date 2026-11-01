@@ -148,7 +148,7 @@ internal fun AssistantSettingsScreen(
             Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
         }
 
-        CloudBudgetPanel(settings.developerDiagnosticsEnabled)
+        CloudAssistantPanel(vm)
 
         if (settings.developerDiagnosticsEnabled) Panel("Diagnostics bêta") {
             Empty("Le test brut exécute le modèle seul, hors du pipeline de l'Assistant.")
@@ -486,46 +486,77 @@ fun ModelManagerCard(
 }
 
 
+/**
+ * D-25 à D-27 — l'Assistant en ligne : Mistral (crédits de l'abonnement) pour la conversation courante, Claude pour les
+ * tours exigeants. Chaque clé est collée une fois, chiffrée par le Keystore, jamais réaffichée ; chaque fournisseur a
+ * son plafond et sa dépense du mois. Consentement Santé séparé : sans lui, aucune donnée de santé ne part en ligne.
+ */
 @Composable
-private fun CloudBudgetPanel(showDiagnostics: Boolean) {
-    Panel("Relais Cloud IA") {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "Aucun relais distant dans cette version",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                )
-                Text(
-                    "Inférence entièrement sur cet appareil",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+private fun CloudAssistantPanel(vm: AppModel) {
+    var anyKey by remember { mutableStateOf(vm.cloudKeys.present() || vm.claudeKeys.present()) }
+    var enabled by remember { mutableStateOf(vm.cloudPreferences.enabled) }
+    var health by remember { mutableStateOf(vm.cloudPreferences.healthConsent) }
+    Panel("Assistant en ligne") {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Mistral et Claude", style = MaterialTheme.typography.titleMedium)
+                Text(when {
+                    !anyKey -> "Ajoute au moins une clé pour l'activer"
+                    enabled -> "Actif · repli sur le modèle du téléphone sans réseau ou aux plafonds"
+                    else -> "Désactivé · l'Assistant reste sur le téléphone"
+                }, style = MaterialTheme.typography.bodyMedium)
             }
-            Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-            ) {
-                Text(
-                    "Local",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).testTag("cloud-state"),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Switch(enabled && anyKey, { checked -> vm.cloudPreferences.enabled = checked; enabled = checked }, enabled = anyKey,
+                modifier = Modifier.testTag("assistant-cloud-enabled"))
         }
-        Empty(
-            "Tes messages, ton journal et tes mesures ne quittent jamais ce téléphone. " +
-                "La synchronisation santé n'active jamais de relais distant."
-        )
-        if (showDiagnostics) {
-            GroupDivider()
-            Overline("État technique du relais")
-            Empty("Le portail d'autorisations, le registre de dépense chiffré et le consentement sont préparés et testés. Aucun fournisseur, transport ou identifiant distant n'est configuré : aucune dépense cloud ne peut être activée ici.")
+        Empty("La conversation courante passe par Mistral Large 4 (entreprise française, hébergement en Europe). Les questions qui demandent le plus de justesse (santé, plan, analyse de tes données, objectifs) passent par Claude Sonnet, puis Claude Haiku près du plafond. Les échanges partent en direct et chiffrés ; tes clés restent chiffrées sur ce téléphone.")
+        ProviderBlock("Mistral", "mistral", vm.cloudKeys, vm.cloudBudget, listOf(10, 25, 50), 25) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        ProviderBlock("Claude", "anthropic", vm.claudeKeys, vm.claudeBudget, listOf(5, 10, 20), 10) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Santé avec l'Assistant en ligne", style = MaterialTheme.typography.titleMedium)
+                Text("Désactivé : aucune donnée de santé ne part en ligne", style = MaterialTheme.typography.bodyMedium)
+            }
+            Switch(health, { checked -> vm.cloudPreferences.healthConsent = checked; health = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
+        }
+        Empty("Au plafond d'un fournisseur, l'autre prend le relais, puis le modèle du téléphone jusqu'au mois suivant. Aucune dépense au-delà.")
+    }
+}
+
+@Composable
+private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStore, ledger: CloudBudgetLedger, caps: List<Int>, defaultCap: Int, changed: () -> Unit) {
+    var hasKey by remember { mutableStateOf(keys.present()) }
+    var draft by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var budget by remember { mutableStateOf(runCatching { ledger.snapshot() }.getOrNull()) }
+    fun euros(micros: Long) = "%.2f €".format(java.util.Locale.FRANCE, micros / 1_000_000.0)
+    Text(name, style = MaterialTheme.typography.titleSmall)
+    if (!hasKey) {
+        OutlinedTextField(draft, { draft = it.trim(); error = null }, Modifier.fillMaxWidth().testTag("assistant-cloud-key-$tag"),
+            label = { Text("Clé d'API $name") }, singleLine = true,
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        Secondary("Enregistrer la clé $name") {
+            runCatching { keys.save(draft) }.onSuccess {
+                draft = ""; hasKey = true
+                // Un plafond nul bloquerait tout : on part du plafond par défaut de ce fournisseur.
+                runCatching { if (ledger.snapshot().ceilingMicros == 0L) ledger.setCeiling(defaultCap * 1_000_000L) }
+                budget = runCatching { ledger.snapshot() }.getOrNull(); changed()
+            }.onFailure { error = "Cette clé ne semble pas valide." }
+        }
+    } else Secondary("Retirer la clé $name") { keys.clear(); hasKey = false; changed() }
+    val state = budget
+    if (state != null && hasKey) {
+        Text("Ce mois-ci : ${euros(state.spentMicros)} sur ${euros(state.ceilingMicros)}", style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("assistant-cloud-spent-$tag"))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            caps.forEach { cap ->
+                FilterChip(state.ceilingMicros == cap * 1_000_000L, {
+                    runCatching { ledger.setCeiling(cap * 1_000_000L) }; budget = runCatching { ledger.snapshot() }.getOrNull()
+                }, { Text("$cap €") })
+            }
         }
     }
 }

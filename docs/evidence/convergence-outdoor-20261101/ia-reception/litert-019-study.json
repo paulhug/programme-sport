@@ -1,0 +1,35 @@
+{
+  "version": "0.19.0",
+  "repository": "https://dl.google.com/dl/android/maven2/com/google/ai/edge/litertlm/litertlm-android/0.19.0/",
+  "artifacts": {
+    "litert-019.aar": {
+      "bytes": 21197249,
+      "sha256": "e5c7a86048225efba8ab6d35fcd91f5870c86c65ca2538c07c3c1f63d02efa2b"
+    },
+    "litert-019.pom": {
+      "bytes": 1543,
+      "sha256": "9f4e78a67f31a7f94c9527b623f21a7810fac286270e09b2fb78acfab35a5b06"
+    },
+    "litert-019-classes.jar": {
+      "bytes": 197716,
+      "sha256": "194d3537092d6d3020cc28efbe3c7f2c0fe20a827222b99005b2445df6d40b6b"
+    }
+  },
+  "officialSha256Matched": true,
+  "nativeAbis": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "pomDependencies": {
+    "gson": "2.14.0",
+    "kotlin-reflect": "2.4.0",
+    "kotlinx-coroutines-android": "1.11.0"
+  },
+  "currentLocks": {
+    "litertlm-android": "0.16.0",
+    "gson": "2.13.2",
+    "kotlin-reflect": "2.2.21",
+    "kotlinx-coroutines-android": "1.10.2"
+  },
+  "status": "Official artifacts and JVM API inspected; dependency migration and real Gemma generation not qualified; pins and verification metadata unchanged."
+}

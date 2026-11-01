@@ -186,7 +186,7 @@ object LocalModels {
      */
     val GEMMA_E4B = LocalModelCard(
         id = "gemma4-e4b",
-        title = "Gemma 4 E4B",
+        title = "Gemma 4 E4B (recommandé)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.PINNED,
         approximateBytes = 3_659_530_240L,
@@ -209,6 +209,8 @@ object LocalModels {
         // rétrécir en silence ce qui a déjà été livré et essayé sur l'appareil. Si la
         // recette établit une fenêtre réelle plus courte, c'est ici qu'elle s'écrit.
         maxContextTokens = 8192,
+        // D-26 (banc du 31/10) : plus juste que E2B sur les faits simples et le Chemin ; repli hors ligne par défaut.
+        recommendedFirstTry = true,
     )
 
     /**
@@ -231,7 +233,7 @@ object LocalModels {
      */
     val GEMMA_E2B = LocalModelCard(
         id = "gemma4-e2b",
-        title = "Gemma 4 E2B (recommandé)",
+        title = "Gemma 4 E2B (léger)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.OBSERVED_AT_INSTALL,
         // Taille lue sur le fichier reel (Content-Range, 2 octobre 2026). La valeur precedente,
@@ -260,7 +262,6 @@ object LocalModels {
         suggestedBudgetId = InferenceBudgets.BALANCED.id,
         // Même raison que pour E4B : ne pas rétrécir en silence ce qui existait déjà.
         maxContextTokens = 8192,
-        recommendedFirstTry = true,
     )
 
     /**

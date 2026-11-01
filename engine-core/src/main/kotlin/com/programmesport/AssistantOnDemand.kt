@@ -35,7 +35,8 @@ object AssistantOnDemand {
         val sessionMinutes = DurationWords.minutes(flat.replace('’', '\''))
         val sessionByDuration = sessionMinutes != null && sessionMinutes in 10..300 &&
             Regex("\\b(programme|seance|entrainement|renfo|renforcement|muscu|musculation|course|footing|running|velo|natation|circuit|cardio)\\b").containsMatchIn(flat) &&
-            !Regex("\\b(semaines?|mois|objectif|marathon|semi|chrono|competition)\\b").containsMatchIn(flat) &&
+            // « 23 km en 1 h 45 » : une distance avec une durée est un objectif de course, pas une séance de 1 h 45.
+            !Regex("\\b(semaines?|mois|objectif|marathon|semi|chrono|competition)\\b|\\b\\d+(?:[.,]\\d+)?\\s*(?:km|kilometres?|bornes)\\b").containsMatchIn(flat) &&
             // « Adapte ma séance, j'ai 30 minutes » : la séance du jour à adapter, pas une séance neuve.
             !Regex("\\b(adapte|adapter|modifie|modifier|raccourcis|raccourcir|allege|alleger|ma seance|la seance du jour)\\b").containsMatchIn(flat) &&
             !(requests.any(::negatedRequest) && !positiveRequest)

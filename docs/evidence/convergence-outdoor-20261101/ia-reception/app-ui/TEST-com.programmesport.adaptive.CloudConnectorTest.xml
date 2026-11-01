@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudConnectorTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-01T03:27:42.990Z" hostname="307fb7d058d1" time="0.178">
+  <properties/>
+  <testcase name="unsupportedFreeMetricsNeverInventAnArchiveRead" classname="com.programmesport.adaptive.CloudConnectorTest" time="0.059"/>
+  <testcase name="routeConnectorUsesTheExistingPlannerAndProposesAnUnsavedMap" classname="com.programmesport.adaptive.CloudConnectorTest" time="0.1"/>
+  <testcase name="healthReturnsOnlyTheArchiveAnswerForTheRequestedPeriod" classname="com.programmesport.adaptive.CloudConnectorTest" time="0.004"/>
+  <testcase name="weatherSendsOnlyTheNamedPlaceAndReturnsTheProviderMeasurements" classname="com.programmesport.adaptive.CloudConnectorTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

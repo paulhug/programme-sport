@@ -99,3 +99,20 @@ Appareil nommé à chaque ligne (S25+ ou S21+), jamais transposé de l'un à l'a
 ## 7. Résultats du banc local
 
 Voir [DIRECTION-IA](DIRECTION-IA.md) §7.
+
+## 8. Demandes à Codex (Android, build, banc) — 01/11
+
+1. **Réception du lot IA** (branche `ccr-2063f853-zxv9rl`) : IA-1 à IA-5. Concrètement :
+   - clients Mistral et Claude, aiguillage, plafonds ;
+   - arbitre ;
+   - outils et connecteurs : objectifs, journal, moteur, Santé, météo, carte, web, Chemin ;
+   - longueur adaptée en ligne ;
+   - « As-tu accès à mes données ? » exact.
+
+   Tests JVM et Robolectric verts ; bancs en direct verts (arbitre 15/15, outils 6/6, recherche web).
+2. **LiteRT-LM 0.16.0 → 0.19.0** (`app-ui/build.gradle.kts`). C'est nécessaire pour les conversions récentes et le décodage contraint. Le passage demande la mise à jour du verrou de dépendances et des métadonnées de vérification : à faire selon tes règles de chaîne d'approvisionnement. Il faut ensuite vérifier une vraie génération de Gemma 4 E4B sur l'émulateur.
+3. **Banc D-20, campagne IA sur le S25+** (§6) avec les clés Mistral et Claude saisies dans Paramètres → Assistant. Mesures à ajouter :
+   - le temps du premier mot en ligne ;
+   - un itinéraire demandé en langage naturel (« boucle de 10 km depuis Annecy ») qui apparaît dans Explorer ;
+   - une question météo ;
+   - une question de données (« mes séances de la semaine »).

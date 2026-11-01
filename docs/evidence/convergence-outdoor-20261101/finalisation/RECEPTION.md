@@ -1,5 +1,7 @@
 # Actualisation de la candidate #263 — 01/11/2026
 
+État historique : les réserves IA ci-dessous sont actualisées dans le [reçu IA et Copilot](../ia-reception/RECEPTION.md).
+
 Base de cette actualisation : `e9547a8311c0d66e4a4c19e297e44514a9841558`. Même branche et même PR ; aucune fusion dans main, aucune fermeture des PR sources.
 
 ## Réceptions et réserve de stabilisation
