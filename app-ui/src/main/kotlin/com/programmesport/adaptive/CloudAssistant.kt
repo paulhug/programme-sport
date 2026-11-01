@@ -120,7 +120,7 @@ internal class MistralChatBackend(
         val started = System.currentTimeMillis()
         var first = 0L; var input: Int? = null; var output: Int? = null; var finish: String? = null
         val text = StringBuilder()
-        var reached = false
+        var sent = false; var acknowledged = false
         try {
             val connection = connect(URL(MistralProtocol.ENDPOINT)).apply {
                 requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
@@ -129,9 +129,10 @@ internal class MistralChatBackend(
                 setRequestProperty("Authorization", "Bearer $key")
             }
             current = connection
-            connection.outputStream.use { it.write(body.toByteArray()) }
+            connection.outputStream.use { it.write(body.toByteArray()); it.flush() }
+            sent = true
             val status = connection.responseCode
-            reached = true
+            acknowledged = true
             if (status != 200) {
                 val reason = if (status == 401 || status == 403) "Clé Mistral refusée." else "Mistral a répondu $status."
                 throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, reason)
@@ -146,10 +147,10 @@ internal class MistralChatBackend(
                 }
             }
         } catch (e: LocalInferenceUnavailable) {
-            ledger.settle(reservation, 0); throw e
+            ledger.settle(reservation, if (acknowledged) maximum else 0); throw e
         } catch (e: Exception) {
-            // Rien n'a atteint le fournisseur : aucun coût. Sinon, on garde prudemment le maximum réservé.
-            ledger.settle(reservation, if (reached) maximum else 0)
+            // Après l'envoi, l'issue est inconnue : on garde prudemment le maximum réservé. Avant l'envoi, aucun coût.
+            ledger.settle(reservation, if (sent) maximum else 0)
             throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Assistant en ligne injoignable.", e)
         } finally { current = null }
         val cost = if (input != null && output != null) MistralProtocol.costMicros(modelId, input!!, output!!).coerceAtMost(maximum) else maximum
@@ -180,7 +181,7 @@ internal class AnthropicChatBackend(
         }
         val started = System.currentTimeMillis()
         var first = 0L; var input = 0; var cacheRead = 0; var cacheWrite = 0; var output: Int? = null; var stop: String? = null; var searches = 0
-        val text = StringBuilder(); var reached = false
+        val text = StringBuilder(); var sent = false; var acknowledged = false
         try {
             val connection = connect(URL(AnthropicProtocol.ENDPOINT)).apply {
                 requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
@@ -189,9 +190,10 @@ internal class AnthropicChatBackend(
                 setRequestProperty("anthropic-version", "2023-06-01")
             }
             current = connection
-            connection.outputStream.use { it.write(body.toByteArray()) }
+            connection.outputStream.use { it.write(body.toByteArray()); it.flush() }
+            sent = true
             val status = connection.responseCode
-            reached = true
+            acknowledged = true
             if (status != 200) throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED,
                 if (status == 401 || status == 403) "Clé Claude refusée." else "Claude a répondu $status.")
             connection.inputStream.bufferedReader().useLines { lines ->
@@ -206,9 +208,10 @@ internal class AnthropicChatBackend(
                 }
             }
         } catch (e: LocalInferenceUnavailable) {
-            ledger.settle(reservation, if (text.isEmpty()) 0 else maximum); throw e
+            // Après l'envoi (même un usage reçu avant une erreur SSE), l'issue est inconnue : maximum retenu.
+            ledger.settle(reservation, if (sent) maximum else 0); throw e
         } catch (e: Exception) {
-            ledger.settle(reservation, if (reached) maximum else 0)
+            ledger.settle(reservation, if (sent) maximum else 0)
             throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Claude injoignable.", e)
         } finally { current = null }
         val cost = output?.let { (AnthropicProtocol.costMicros(modelId, input, it, cacheRead, cacheWrite) + searches * AnthropicProtocol.SEARCH_MICROS).coerceAtMost(maximum) } ?: maximum
@@ -315,7 +318,7 @@ internal class CloudArbiter(
 
     private fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean): com.programmesport.IntentVerdict? {
         val reservation = ledger.reserve(ARBITER_MAX_MICROS)
-        var spent = 0L
+        var sent = false
         try {
             val c = connect(URL(if (isMistral) MistralProtocol.ENDPOINT else AnthropicProtocol.ENDPOINT)).apply {
                 requestMethod = "POST"; doOutput = true; connectTimeout = 4_000; readTimeout = 5_000
@@ -323,16 +326,23 @@ internal class CloudArbiter(
                 if (isMistral) setRequestProperty("Authorization", "Bearer $key")
                 else { setRequestProperty("x-api-key", key); setRequestProperty("anthropic-version", "2023-06-01") }
             }
-            c.outputStream.use { it.write(body.toByteArray()) }
-            if (c.responseCode != 200) return null
-            spent = ARBITER_MAX_MICROS
+            c.outputStream.use { it.write(body.toByteArray()); it.flush() }
+            sent = true
+            if (c.responseCode != 200) {
+                ledger.settle(reservation, ARBITER_MAX_MICROS); return null
+            }
             val raw = c.inputStream.bufferedReader().readText()
             val o = kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject
             val text = if (isMistral) MistralProtocol.parseLine("data: $raw")?.text.orEmpty()
                 else (o["content"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { b ->
                     ((b as? kotlinx.serialization.json.JsonObject)?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty() }.orEmpty()
+            ledger.settle(reservation, ARBITER_MAX_MICROS)
             return com.programmesport.IntentArbiter.parse(text)
-        } finally { ledger.settle(reservation, spent) }
+        } catch (e: Exception) {
+            // Issue inconnue après l'envoi (réponse perdue, interruption) : la réservation est réglée au maximum.
+            ledger.settle(reservation, if (sent) ARBITER_MAX_MICROS else 0)
+            return null
+        }
     }
 
     private companion object {
