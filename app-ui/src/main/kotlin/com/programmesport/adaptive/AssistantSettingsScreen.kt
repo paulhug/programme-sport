@@ -54,6 +54,20 @@ internal fun AssistantSettingsScreen(
         "Ta conversation, sur ton téléphone.",
     ) {
         Secondary("Retour", back)
+        val nano by vm.nanoAssistant.availability.collectAsState()
+        var checkingNano by remember { mutableStateOf(false) }
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Gemini Nano sur cet appareil", style = MaterialTheme.typography.titleMedium)
+            Text(nano.textFr, Modifier.testTag("nano-availability"))
+            Text("Le moteur et les fiches terrain restent disponibles sans modèle. Aucun téléchargement n'est lancé par cette vérification.")
+            OutlinedButton(onClick = { scope.launch {
+                checkingNano = true
+                try { vm.nanoAssistant.refresh() } finally { checkingNano = false }
+            } }, enabled = !checkingNano, modifier = Modifier.testTag("nano-check")) {
+                Text(if (checkingNano) "Vérification…" else "Vérifier la disponibilité")
+            }
+        }
+
 
         SignatureSurface(SignatureTone.AURORA, Modifier.testTag("assistant-settings-summary-v2")) {
             Icon(SportIcons.Assistant, null, Modifier.size(32.dp), MaterialTheme.colorScheme.primary)
@@ -205,6 +219,9 @@ fun ModelManagerCard(
             )
         }
         Text("Choisir un modèle", style=MaterialTheme.typography.titleMedium)
+        // D-30 : le modèle du téléphone est facultatif ; hors ligne, le moteur et les fiches terrain répondent sans lui.
+        Text("Facultatif. Sans réseau, l'application et les Fiches terrain fonctionnent sans modèle. Télécharge-le en Wi-Fi avant un voyage sans réseau (3,6 Go), et supprime-le au retour.",
+            style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant, modifier=Modifier.testTag("assistant-local-optional"))
         com.programmesport.LocalModels.all.forEach { candidate ->
             val current = candidate.id == model.id
             // `candidate.id` fait partie des clés : un `remember` dans une boucle est
@@ -522,6 +539,15 @@ private fun CloudAssistantPanel(vm: AppModel) {
             Switch(health, { checked -> vm.cloudPreferences.healthConsent = checked; health = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
         }
         Empty("Au plafond d'un fournisseur, l'autre prend le relais, puis le modèle du téléphone jusqu'au mois suivant. Aucune dépense au-delà.")
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        val weather by vm.dayWeatherHost.state.collectAsState()
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Météo du matin dans Jour", style = MaterialTheme.typography.titleMedium)
+                Text("Position arrondie à environ 10 km, envoyée à Open-Meteo", style = MaterialTheme.typography.bodyMedium)
+            }
+            Switch(weather.consent, { on -> if (on) vm.dayWeatherHost.enable() else vm.dayWeatherHost.disable() }, modifier = Modifier.testTag("assistant-day-weather"))
+        }
     }
 }
 

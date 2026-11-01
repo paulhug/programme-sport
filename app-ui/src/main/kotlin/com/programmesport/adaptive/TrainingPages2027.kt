@@ -302,7 +302,9 @@ internal fun TrainingRecap2027(
 
 /**
  * D-14 — « Et maintenant » : la prochaine séance, ce qui découle de celle-ci, ce que la séance apprend
- * (docs/BOUCLE-BILAN-ET-SUITE.md). Trois lignes au plus ; tous les mots viennent de la scène, aucun du modèle.
+ * (docs/BOUCLE-BILAN-ET-SUITE.md). Trois lignes au plus ; tous les mots viennent de la scène.
+ * IA-5 (DIRECTION-IA §9) : l'IA en ligne peut AJOUTER une phrase de synthèse au-dessus, rédigée sur ces mêmes lignes ;
+ * la phrase du moteur reste affichée mot pour mot (D-14 : identique à la carte « Faite » de Jour).
  */
 @Composable
 private fun RecapNext(next: com.programmesport.experience.training.NextAfterSessionScene?, openNext: ((String) -> Unit)?) {
@@ -313,6 +315,17 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
             if (next == null) {
                 Text("Calcul de la suite…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
                 return@Column
+            }
+            val facts = remember(next) {
+                listOfNotNull(next.nextTitleFr?.let { "Prochaine séance : " + listOfNotNull(it, next.nextWhenFr).joinToString(" · ") }) +
+                    next.learned.map { "${it.natureFr} : ${it.textFr}" }
+            }
+            val reviewFacts = remember(facts, next) { facts + next.changeFr }
+            val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reviewFacts, next.changeFr)
+            summary?.let {
+                Text(it, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("training-recap-summary"))
+                Text("Synthèse rédigée par l'IA en ligne à partir des lignes ci-dessous.", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val title = next.nextTitleFr
             if (title != null) {

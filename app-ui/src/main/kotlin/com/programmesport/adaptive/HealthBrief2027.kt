@@ -5,6 +5,7 @@ package com.programmesport.adaptive
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -39,6 +40,14 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
                     modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).testTag("health-brief-title"))
                 Text(scene.datedFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).padding(bottom = 3.dp).testTag("health-brief-date"))
+            }
+            // IA-6 : une lecture rédigée par l'IA en ligne à partir des lignes, avec le consentement Santé en ligne (vérifié par l'hôte).
+            val facts = remember(scene) { scene.lines.map { it.textFr } + scene.basisFr }
+            val narrated = rememberNarration(com.programmesport.FactNarrator.Scene.HEALTH, facts, scene.titleFr, enabled = scene.lines.isNotEmpty())
+            narrated?.let { text ->
+                Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("health-brief-narrated"))
+                Text("Lecture rédigée par l'IA en ligne à partir des lignes ci-dessous ; rien n'y est diagnostiqué.", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             scene.lines.forEachIndexed { i, line ->
                 Text(line.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("health-brief-line-$i"))

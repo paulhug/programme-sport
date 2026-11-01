@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudReceptionContractTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-01T14:15:51.671Z" hostname="307fb7d058d1" time="0.174">
+  <properties/>
+  <testcase name="arbiterCancellationIsPropagated" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.011"/>
+  <testcase name="stoppingBetweenToolRoundsCannotStartAnotherBillableRequest" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.025"/>
+  <testcase name="eofWithoutACompletedStreamIsUncertainEvenWithoutVisibleText" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.003"/>
+  <testcase name="everyToolRoundIsSettledExactlyOnceAtItsOwnConfirmedCost" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.027"/>
+  <testcase name="arbiterUnknownBillingDoesNotSilentlyTryItsOtherProvider" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.002"/>
+  <testcase name="partialUploadIsUncertainAndNeverReplayed" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.004"/>
+  <testcase name="anExplicit401IsFreeAndAllowsThePlannedFallback" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.002"/>
+  <testcase name="aLostToolContinuationNeverReplaysTheAlreadyProcessedTurn" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.085"/>
+  <testcase name="lostResponseAfterTransmissionKeepsAnUncertainReservationAndNeverReplays" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.008"/>
+  <testcase name="anUnusableButProcessedArbiterReplyNeverSilentlyBillsAnotherProvider" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.002"/>
+  <testcase name="cancellationAfterUploadEscapesWithoutAnotherRequest" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.001"/>
+  <testcase name="anthropicUsageThenSseErrorDoesNotBecomeAFreeRetry" classname="com.programmesport.adaptive.CloudReceptionContractTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

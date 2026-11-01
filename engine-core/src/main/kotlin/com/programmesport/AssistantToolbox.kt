@@ -91,6 +91,12 @@ class AssistantToolbox(
             "preparer_annulation_activite" -> capability(CapabilityRequest.CancelPlannedActivity(str(a, "id") ?: return ToolOutput("Identifiant d'activité manquant.")))
             "preparer_semaine" -> capability(CapabilityRequest.AdoptWeek)
             "comprendre_ambition" -> ToolOutput(ambition(str(a, "phrase") ?: return ToolOutput("Donne la phrase de l'ambition.")))
+            "lire_fiche_terrain" -> {
+                val subject = str(a, "sujet") ?: return ToolOutput("Donne le sujet (eau, feu, orientation, orage, froid, chaleur, bivouac, tiques, ampoules, urgence).")
+                val found = FieldGuides.search(subject)
+                if (found.isEmpty()) ToolOutput("Aucune fiche terrain sur « ${subject.take(60)} ». Fiches disponibles : " + FieldGuides.all.joinToString(", ") { it.titleFr } + ".")
+                else ToolOutput(FieldGuides.textFr(found.first()) + if (found.size > 1) "\nAutres fiches proches : " + found.drop(1).joinToString(", ") { it.titleFr } + "." else "")
+            }
             else -> external.firstOrNull { it.spec.name == name }?.run(a) ?: ToolOutput("Outil inconnu : $name.")
         }
     }
@@ -164,6 +170,9 @@ class AssistantToolbox(
             ToolSpec("preparer_annulation_activite", "Prépare l'annulation d'une activité prévue, à valider. Seulement si elle le demande.",
                 obj("id" to string("Identifiant de l'activité prévue."), required = listOf("id"))),
             ToolSpec("preparer_semaine", "Prépare la semaine proposée par le moteur, à valider. Seulement si elle le demande explicitement.", obj()),
+            ToolSpec("lire_fiche_terrain", "Fiches terrain vérifiées de l'application (eau buvable, feu, orientation, orage, froid, chaleur, bivouac, tiques, ampoules, alerter les secours). " +
+                "Sur ces sujets de sécurité, lis la fiche et appuie-toi dessus plutôt que sur ta mémoire ; dis que la fiche est dans Fiches terrain, consultable hors ligne.",
+                obj("sujet" to string("Le sujet ou la question, en français."), required = listOf("sujet"))),
             ToolSpec("comprendre_ambition", "Analyse expérimentale du Chemin, non qualifiée pour autoriser une prescription ou une action. Ne constitue jamais un avis de sécurité.",
                 obj("phrase" to string("L'ambition telle que dite."), required = listOf("phrase"))),
         )

@@ -155,7 +155,7 @@ internal suspend fun interpretAssistant(
         selectedContext = selectedContext,
         resumeNote = resumeNote,
         arbiter = arbiter,
-        externalTools = externalTools.filter { healthAccess || it.spec.name != "lire_sante" },
+        externalTools = externalTools.filter { healthAccess || it.spec.name !in setOf("lire_sante", "lire_sante_mesures") },
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     // The stable preface contains no measurements. An unrelated conversation must not be

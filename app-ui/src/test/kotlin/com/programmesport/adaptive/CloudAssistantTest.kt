@@ -161,4 +161,97 @@ class CloudAssistantTest {
         assertEquals(1, mistral.calls); assertTrue(claude.calls >= 1); assertEquals(1, local.calls)
     }
 
+    // DIRECTION-IA §10 — l'itinéraire composé : position, durée, étapes.
+    private fun routeTool(locate: com.programmesport.GeoPoint? = null, places: List<PlaceResult> = emptyList(),
+                          osm: (OsmPlaces.Category) -> OsmPlaces.Parse? = { null }, asked: MutableList<OsmPlaces.Category> = mutableListOf(),
+                          named: MutableList<String> = mutableListOf()) = RouteTool(
+        RouteController(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined), kotlin.io.path.createTempDirectory().toFile()),
+        geocode = { null }, locate = { locate }, searchNear = { q, _ -> named += q; places }, osmNear = { c, _ -> asked += c; osm(c) })
+    private fun args(json: String) = kotlinx.serialization.json.Json.parseToJsonElement(json) as kotlinx.serialization.json.JsonObject
+
+    @Test fun threeHoursOfHikingIsTwelveKilometresAndStopsAreSearchedWithinHalfOfIt() {
+        assertEquals(12.0, RouteComposition.kmForDuration(180.0, "randonnee"), 1e-9)
+        assertEquals(30.0, RouteComposition.kmForDuration(180.0, "course"), 1e-9)
+        assertEquals(6000, RouteComposition.searchRadiusM(12.0))
+        assertEquals(2000, RouteComposition.searchRadiusM(1.0)); assertEquals(15000, RouteComposition.searchRadiusM(80.0))
+        assertTrue(RouteComposition.meansHere("ma position")); assertTrue(RouteComposition.meansHere(" Ici "))
+        assertFalse(RouteComposition.meansHere("Marseille"))
+    }
+
+    @Test fun withoutLocationPermissionTheToolAsksForAPlaceAndNeverGuesses() = runBlocking {
+        val out = routeTool(locate = null).run(args("""{"depart":"ma position","duree_min":180,"pratique":"randonnee"}"""))
+        assertTrue(out.text, out.text.contains("Position du téléphone indisponible")); assertTrue(out.actions.isEmpty())
+    }
+
+    @Test fun stopsTooFarFromTheStartAreReportedAndNoRouteIsInvented() = runBlocking {
+        val here = com.programmesport.GeoPoint(43.2100, 5.4480)
+        val faraway = PlaceResult("Calanque d'En-Vau", com.programmesport.GeoPoint(43.2030, 5.5000))
+        val out = routeTool(locate = here, places = listOf(faraway)).run(args(
+            """{"depart":"ma position","duree_min":60,"pratique":"randonnee","etapes":["Calanque d'En-Vau"]}"""))
+        assertTrue(out.text, out.text.contains("Aucune des étapes")); assertTrue(out.actions.isEmpty())
+        assertFalse("la position n'est jamais rendue au modèle", out.text.contains("43.21"))
+    }
+
+    @Test fun aRouteNeedsALengthOrStops() = runBlocking {
+        assertTrue(routeTool().run(args("""{"depart":"Marseille"}""")).text.contains("distance"))
+    }
+
+    @Test fun aWaterStopGoesToOpenStreetMapAndAFailurePlacesNothing() = runBlocking {
+        val asked = mutableListOf<OsmPlaces.Category>(); val named = mutableListOf<String>()
+        val failed = OsmPlaces.Parse(emptyList(), 0, OsmPlaces.LICENCE, OsmPlaces.FAILURE_FR, failed = true)
+        val out = routeTool(locate = com.programmesport.GeoPoint(43.21, 5.448), osm = { failed }, asked = asked, named = named).run(args(
+            """{"depart":"ma position","duree_min":180,"pratique":"randonnee","etapes":["point d'eau"]}"""))
+        assertEquals(listOf(OsmPlaces.Category.WATER), asked)
+        assertTrue("une catégorie ne passe pas par le géocodeur", named.isEmpty())
+        assertTrue(out.text, out.text.contains("recherche OpenStreetMap indisponible")); assertTrue(out.actions.isEmpty())
+    }
+
+    // IA-6 — préparer une sortie sur le parcours d'Explorer.
+    private fun controller() = RouteController(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined), kotlin.io.path.createTempDirectory().toFile())
+
+    @Test fun withoutARouteTheOutingToolSaysSo() = runBlocking {
+        assertTrue(OutingTool(controller()).run(args("{}")).text.startsWith("Aucun parcours affiché"))
+    }
+
+    @Test fun anAfternoonHikeInDecemberIsWarnedAboutTheNight() = runBlocking {
+        val paris = java.time.ZoneId.of("Europe/Paris")
+        val points = (0..20).map { com.programmesport.GeoPoint(48.80 + it * 0.001, 2.30) }
+        val route = RunningRoute("r1", "Boucle test", points.first(), points, 12_000.0, null, 3 * 3600, ascentM = 400.0, mode = RunMode.TRAIL,
+            computedAt = 0, travel = com.programmesport.TravelMode.WALK)
+        val c = controller().apply { showImported(listOf(route)) }
+        val hourly = """{"hourly":{"time":["2026-12-21T14:00","2026-12-21T15:00","2026-12-21T16:00","2026-12-21T17:00"],
+            "temperature_2m":[6.0,5.5,4.0,3.0],"precipitation_probability":[0,0,10,20],"wind_speed_10m":[10,12,15,15],"weather_code":[1,1,2,3]}}"""
+        val fountain = OsmPlaces.Place("Fontaine", "WATER", 48.8101, 2.3001, "osm", "Potabilité indiquée par le tag drinking_water=yes. À confirmer sur place.", "")
+        val out = OutingTool(c, water = { OsmPlaces.Parse(listOf(fountain), 0, OsmPlaces.LICENCE, "") }, get = { hourly }, zone = paris,
+            now = { java.time.ZonedDateTime.of(2026, 12, 21, 13, 0, 0, 0, paris) }).run(args("""{"depart":"14h"}"""))
+        assertTrue(out.text, out.text.contains("Départ 14:00, retour estimé 17:00"))
+        assertTrue(out.text, out.text.contains("après le coucher du soleil : lampe frontale indispensable"))
+        assertTrue(out.text, out.text.contains("Météo pendant la sortie (14:00–17:00)"))
+        assertTrue(out.text, out.text.contains("km 1,1 · Fontaine"))
+        assertFalse("aucune coordonnée rendue au modèle", out.text.contains("48.8"))
+        assertEquals(AssistantActions.OPEN_ROUTES, out.actions.single().kind)
+    }
+
+    // IA-6 — commenter une sortie enregistrée.
+    private class MemoryOutings : com.programmesport.outing.OutingPersistence {
+        val data = linkedMapOf<String, MutableList<String>>()
+        override fun append(id: String, line: String) { data.getOrPut(id) { mutableListOf() } += line }
+        override fun lines(id: String) = data[id].orEmpty()
+        override fun ids() = data.keys.toList()
+        override fun delete(id: String) = data.remove(id) != null
+    }
+
+    @Test fun aRecordedRunIsCommentedFromItsMeasuredTraceOnly() = runBlocking {
+        val store = com.programmesport.outing.OutingStore(MemoryOutings())
+        store.create(com.programmesport.outing.OutingMetadata("o1", com.programmesport.outing.OutdoorKind.RUN, "Footing du soir", consentedAt = 0, plannedM = 2000.0))
+        (0..20).forEach { i -> store.appendJournal("o1", com.programmesport.outing.GpsSample(45.0 + i * 0.0009, 6.0, 1_790_000_000_000 + i * 30_000L, 5.0, null,
+            com.programmesport.outing.SampleUse.ACCEPTED)) }
+        val out = TraceTool({ store }, java.time.ZoneId.of("Europe/Paris")).run(args("{}"))
+        assertTrue(out.text, out.text.startsWith("Sortie « Footing du soir » (run)"))
+        assertTrue(out.text, out.text.contains("Allure par kilomètre : km 1 "))
+        assertTrue(out.text, out.text.contains("Prévu : 2,00 km"))
+        assertFalse("aucune position rendue au modèle", out.text.contains("45.0") || out.text.contains("45,0"))
+        assertTrue(TraceTool({ store }).run(args("""{"date":"2001-01-01"}""")).text.startsWith("Aucune sortie enregistrée le"))
+        assertTrue(TraceTool({ null }).run(args("{}")).text.startsWith("Enregistrements de sorties indisponibles"))
+    }
 }

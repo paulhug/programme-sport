@@ -130,10 +130,14 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 | Semaine et planning | `lire_semaine`, `preparer_semaine`, `preparer_annulation_activite` | Livré |
 | Journal | `chercher_journal`, `lister_activites` (une ligne par séance, cumul étiqueté à part : correction du retour des bêtas §3.6) | Livré |
 | Moteur sportif | `calculer_allure`, `preparer_seance` (séance à la demande, carte à ouvrir) | Livré ; banc en direct : allure reprise exactement |
-| Le Chemin | `comprendre_ambition` (C2, garde de sécurité) | Livré |
-| Santé | `lire_sante` (archive locale, calculs sur le téléphone) | Livré ; offert **seulement** avec l'accès Santé de l'Assistant ET le consentement Santé en ligne |
+| Le Chemin | `comprendre_ambition` (C2, garde de sécurité). C2.1 : le modèle en ligne passe sa propre lecture (archétypes du vocabulaire fermé, issue). Elle ne sert que si la table ne reconnaît aucune pratique, et c'est dit (« à confirmer avec toi »). La garde, les grandeurs et l'échéance restent celles de l'application ; le plafond « Accompagné » ne peut que se durcir. | Livré |
+| Santé | `lire_sante` : analyses locales prises en charge (distance courue, vélo, FC au repos, comparaison de 5 km, difficulté de séance). **`lire_sante_mesures`** (01/11) : sommeil, poids et pas, lus par `HealthFacts` (GLM) sur aujourd'hui, 7, 30 ou 90 jours, ou des dates. Règles :
+  - chaque source reste à part, jamais additionnée ;
+  - un jour sans mesure n'est pas rempli ;
+  - la durée fournie et la fenêtre coucher-réveil restent distinctes ;
+  - une fenêtre trop dense donne un refus entier. | Livré. Offert **seulement** avec l'accès Santé de l'Assistant ET le consentement Santé en ligne, réévalués à chaque lecture |
 | Météo | `meteo` (Open-Meteo, gratuit, sans clé ; seul le nom du lieu part) | Livré ; banc en direct : prévision reprise exactement |
-| Carte (Explorer) | `lire_parcours`, `calculer_itineraire` : vrais parcours IGN/OSM depuis un lieu nommé ou « ma position » ; distance ou durée (3 h de randonnée ≈ 12 km) ; étapes dans l'ordre (calanque, boulangerie, point d'eau…), en boucle ou en aller simple ; carte « Voir les parcours sur la carte » | Livré, à vérifier sur téléphone |
+| Carte (Explorer) | `lire_parcours`, `calculer_itineraire` : vrais parcours IGN/OSM depuis un lieu nommé ou « ma position » ; distance ou durée (3 h de randonnée ≈ 12 km) ; étapes dans l'ordre, en boucle ou en aller simple : un nom propre (« Calanque de Sugiton ») passe par le géocodeur IGN, une catégorie (point d'eau, boulangerie, ravitaillement, café, toilettes, abri, point de vue, sommet, plage, pique-nique) passe par OpenStreetMap autour du départ, avec la potabilité telle que cartographiée ; carte « Voir les parcours sur la carte » | Livré, à vérifier sur téléphone |
 | Web | recherche web côté Claude pour l'information actuelle (arbitre `web=true`) | Livré ; banc en direct : météo réelle sourcée |
 | Navigation | `ouvrir_ecran` (seulement si la personne demande l'ouverture : protection conservée) | Livré |
 
@@ -141,15 +145,42 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 
 | Écran | Ce que l'IA y fait | Lot |
 | --- | --- | --- |
-| **Jour** | Brief du matin rédigé sur les faits (séance du jour, météo du lieu habituel, récupération), « Pourquoi » en langage naturel | IA-5 |
+| **Jour** | Brief du matin : **phrase d'ouverture rédigée par l'IA en ligne** à partir des lignes du moteur (`FactNarrator`). Un nombre absent des faits, une liste, une question ou une prescription font écarter la phrase, et celle du moteur reste. Même brief : aucun nouvel appel ; 12 appels par jour au plus ; jamais le modèle du téléphone. **Météo du jour** (`DayWeather`, Open-Meteo) : sur accord (« Afficher la météo d'ici », réversible dans Paramètres → Assistant), position arrondie à environ 10 km, rafraîchie au plus toutes les 3 h ; la ligne est aussi donnée à l'IA pour la phrase d'ouverture. | IA-5 (livré le 01/11) |
 | **Entraîner** | Programme sur mesure par conversation ; séance adaptée en direct (douleur, fatigue, temps) ; question sur un exercice depuis sa fiche (« Demander », déjà présent) | IA-5 / C4 |
-| **Bilan de séance** | Explication de « Et maintenant » et de ce qui a changé, à partir des faits du moteur | IA-5 |
-| **Explorer** | Itinéraire en langage naturel (« boucle de 15 km, 600 D+, sentier, depuis chez moi ») ; préparation de sortie (météo, coucher du soleil, eau, sécurité) ; commentaire de la trace après la sortie | IA-4 (itinéraire livré) / IA-6 |
-| **Corps et Santé** | Lecture des tendances (sommeil, VFC, repos) expliquée, prudente, sourcée | IA-6 |
-| **Fil et Chapitres** | Récit de la semaine, du mois ou de l'année, écrit sur les faits | IA-6 |
-| **Recherche globale** | Questions en langage naturel sur ses données (« quand ai-je couru plus de 20 km ? ») | IA-6 |
+| **Bilan de séance** | « Et maintenant » : l'IA en ligne **ajoute** une synthèse au-dessus, rédigée sur les lignes du moteur (prochaine séance, ce que j'apprends). La phrase du moteur reste affichée mot pour mot (D-14 : identique à la carte « Faite » de Jour). | IA-5 (livré le 01/11) |
+| **Explorer** | Itinéraire en langage naturel (livré). **Préparation de sortie** (`preparer_sortie`, livré le 01/11) sur le parcours affiché ou le dernier calculé :
+  - distance, D+ et durée estimée ;
+  - lever et coucher du soleil, avec la marge avant la nuit et l'alerte lampe frontale ;
+  - météo heure par heure pendant la sortie ;
+  - points d'eau OpenStreetMap à moins de 300 m du tracé, avec leur kilomètre et leur potabilité.
+
+  Aucune coordonnée n'est rendue au modèle. Commentaire de la trace après la sortie : à venir. | IA-4 / IA-6 |
+| **Corps et Santé** | Brief Santé : une **lecture** rédigée par l'IA en ligne (Claude d'abord) qui relie les lignes de faits. Il faut le consentement Santé en ligne, sinon rien ne part et rien d'ancien ne s'affiche. Tout vocabulaire de diagnostic (maladie, syndrome, surentraînement, insomnie, anormal…) fait écarter la phrase. | IA-6 (livré le 01/11) |
+| **Fil et Chapitres** | Fil : **récit d'une période passée** (jour, semaine ou mois) au-dessus de ses faits. Revue de semaine : **récit de la semaine** (deux ou trois phrases). Chapitres : **récit du mois et de l'année**, rédigé sur la phrase, la comparaison, les moments et les périodes du chapitre ; la phrase de l'application reste dessous. Les mêmes règles s'appliquent (aucun chiffre hors des faits). Le narrateur garde les 40 dernières phrases : un chapitre rouvert ne repaie pas d'appel. | IA-6 (livré le 01/11) |
+| **Recherche globale** | Une recherche formulée comme une question (« quand ai-je couru plus de 20 km ? », « mes records de traction cette année ») propose « Demander à l'Assistant ». L'Assistant s'ouvre avec la question préremplie et lit le journal par ses connecteurs. Un mot-clé reste une recherche ordinaire (`SearchQuestion`). | IA-6 (livré le 01/11) |
 | **Le Chemin** | Composition et négociation d'un chemin (C4 et C6) | C4 |
 | **Paramètres** | « As-tu accès à mes données ? » : réponse exacte depuis l'inventaire et les consentements | IA-5 |
+
+### Confidentialité des récits (réserve de réception Codex, PR #273, corrigée le 01/11)
+
+- **Politique observable** (`NarrationPolicy`) : récits permis si l'Assistant en ligne est activé ; pour la Santé, il faut en plus le consentement Santé en ligne **et** l'accès Santé de l'Assistant. Elle est recalculée à chaque changement de Paramètres.
+- **Écrans** : un seul accès, `rememberNarration`. Une révocation retire le récit dans la même image. Une réponse partie avant la révocation ne peut pas le réafficher : le producteur est annulé, sa valeur remise à zéro, et l'accord relu au retour.
+- **Narrateur** (`AppModel.narrate`) : accord vérifié avant l'envoi et au retour de la réponse. Une réponse arrivée après une révocation n'est ni gardée ni rendue.
+- **Stockage** : récits en mémoire vive seulement (`NarrationMemory`, 40 au plus), jamais sur le disque. Les récits qui ne sont plus permis sont oubliés dès la révocation. Les textes écrits en clair par les versions précédentes (`k:*`, `order`) sont effacés au démarrage (`NarrationLegacy`). Seuls les compteurs quotidiens restent persistés, sans contenu.
+
+### Plafonds des récits (`FactNarrator`)
+
+| Écran | Appels par jour | Fournisseur |
+| --- | --- | --- |
+| Brief du matin | 4 | Mistral |
+| Bilan | 6 | Mistral |
+| Santé | 4 | Claude, avec le consentement Santé en ligne |
+| Semaine | 3 | Claude |
+| Fil | 8 | Mistral |
+| Chapitres | 5 | Mistral |
+
+- **Total :** 30 appels par jour au plus. Le plafond mensuel en euros de chaque fournisseur reste la dernière barrière.
+- **Mémoire :** les 40 dernières phrases sont gardées, en mémoire vive seulement. Mêmes faits, pas de nouvel appel pendant la vie de l'application.
 
 ### Banc en direct de la boucle d'outils (01/11)
 
@@ -196,9 +227,12 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
    Un fournisseur sans clé ou au plafond est sauté.
 4. **Outils.** Le modèle en ligne appelle les connecteurs, au plus 4 tours d'outils. Les chiffres viennent des outils, et le modèle les cite.
 5. **Contrôle.** La garde de réponse vérifie les chiffres personnels. Si la réponse est écartée, la réponse du moteur s'affiche.
-6. **Échec en cours de route.**
-   - Si un fournisseur échoue **avant d'avoir écrit**, le suivant prend le tour, puis le téléphone, avec le message prévu pour lui : consigne de longueur locale, sans outils ni web.
-   - Si un fournisseur échoue **après avoir commencé à écrire**, personne ne répond par-dessus. Le tour s'arrête proprement et la réponse du moteur prend le relais.
+6. **Échec en cours de route** (règle durcie à la réception par Codex, adoptée le 01/11) :
+   - si la requête **n'a pas pu partir**, ou si la clé est refusée (401 ou 403), la réservation est rendue à coût nul. Le fournisseur suivant prend le tour, puis le téléphone, avec le message prévu pour lui : consigne locale, sans outils ni web ;
+   - si la requête **a pu atteindre le fournisseur** (envoi commencé, réponse perdue, flux incomplet, erreur après un tour d'outils), la réservation est gardée, car un coût est possible. Le tour **n'est rejoué nulle part**, et la réponse du moteur s'affiche ;
+   - si un fournisseur a **commencé à écrire**, personne n'écrit par-dessus ;
+   - un flux interrompu n'est jamais pris pour une réponse complète ;
+   - l'arrêt (« Arrêter », ou l'interrupteur d'un fournisseur) coupe aussi entre deux tours d'outils.
 
 ### 10.3 Les zones croisées : qui a le lead
 
@@ -240,3 +274,13 @@ Une zone de code qui touche deux leads se traite ainsi : le lead du contenu déc
 **Tests de cette section :**
 - `AssistantRoutingTest` : la matrice « qui répond » ;
 - `CloudAssistantTest` : repli avec ses propres consignes, pas de seconde réponse par-dessus une réponse commencée, ordre Mistral → Claude → téléphone.
+
+## 11. D-30 — Hors ligne : le moteur, les fiches terrain, puis Gemini Nano (01/11)
+
+| Situation | Qui répond |
+| --- | --- |
+| En ligne | Mistral, puis Claude (§10) |
+| Sans réseau, par défaut | Le moteur de l'application, sans modèle, et les **Fiches terrain** (`FieldGuides`) : 10 fiches sourcées, recherche sans modèle, favoris |
+| Sans réseau, modèle disponible | Gemini Nano (AICore), visé : intégré au S25+, aucun téléchargement. À défaut, Gemma 4 E4B en « pack voyage » facultatif |
+
+En ligne, l'outil `lire_fiche_terrain` donne la fiche à l'Assistant, qui s'appuie dessus pour les sujets de sécurité au lieu de sa mémoire.

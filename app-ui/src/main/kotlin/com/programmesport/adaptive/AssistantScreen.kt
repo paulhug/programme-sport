@@ -157,6 +157,7 @@ private fun AssistantScreenWithSwitch(
     var installed by remember { mutableStateOf(runtime.installed()) }
     LaunchedEffect(modelStage, selectedModel.id) { installed = runtime.installed() }
     val usable = installed && settings.localAssistantEnabled
+    val nanoAvailability by vm.nanoAssistant.availability.collectAsState()
 
     // SEC-O1 (AssistantDraftPolicy) : le brouillon vit dans le modèle de vue, jamais dans l'état sauvegardé.
     var text by vm::assistantDraft
@@ -220,8 +221,10 @@ private fun AssistantScreenWithSwitch(
 
     // Préparer la conversation du modèle pendant que la personne écrit : la préface et les
     // derniers échanges sont préremplis avant le premier message.
-    LaunchedEffect(conversation, selectedModel.id, usable, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
+    LaunchedEffect(conversation, selectedModel.id, usable, nanoAvailability, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
         if (!usable) return@LaunchedEffect
+        // D-30: the optional Gemma pack must not warm before actual Nano availability is known.
+        if (nanoAvailability == NanoAssistant.Availability.UNKNOWN || nanoAvailability == NanoAssistant.Availability.AVAILABLE) return@LaunchedEffect
         applyRuntimeSettings()
         // DIRECTION-IA §10 : quand l'IA en ligne répondra, on ne réchauffe pas le modèle du téléphone (chauffe, mémoire).
         if (!vm.shouldPrewarmAssistant(usable)) return@LaunchedEffect

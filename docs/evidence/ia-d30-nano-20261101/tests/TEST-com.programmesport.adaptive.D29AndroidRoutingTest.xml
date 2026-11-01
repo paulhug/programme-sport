@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D29AndroidRoutingTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T14:15:51.852Z" hostname="307fb7d058d1" time="0.505">
+  <properties/>
+  <testcase name="internetWithoutAndroidValidationSelectsThePhoneWithoutACloudAttempt" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.293"/>
+  <testcase name="offSwitchWithNoPhoneChoosesOnlyTheEngine" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.054"/>
+  <testcase name="aProviderPausePreservesItsKeyAndDoesNotPauseTheOtherProvider" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.032"/>
+  <testcase name="anActiveTurnBlocksLatePrewarmEvenIfItsNetworkHasChanged" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.039"/>
+  <testcase name="configuredKeyValidatedAndroidNetworkAndOpenLedgerSelectOnlyCloud" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.036"/>
+  <testcase name="pendingReservationsCloseTheCeilingAndNeverCreateHeadroom" classname="com.programmesport.adaptive.D29AndroidRoutingTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

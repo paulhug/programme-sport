@@ -96,7 +96,9 @@ class DataAccessAnswerTest {
         assertTrue(without.facts.none { it.contains("rien n'est envoyé dans le cloud") })
         assertTrue(without.fallback, without.fallback.contains("je n'y ai pas accès en ligne"))
         assertTrue(DataAccessAnswer.online(p, healthOffered = true).fallback.contains("Santé en ligne"))
-        assertTrue(DataAccessAnswer.online(p, healthOffered = true).fallback.contains("métriques libres ne sont pas prises en charge"))
+        // Bornée aux capacités réelles : sommeil, poids, pas (HealthFacts) et les analyses locales ; le reste se consulte dans Santé.
+        val health = DataAccessAnswer.online(p, healthOffered = true).fallback
+        assertTrue(health, listOf("nuits", "poids", "pas", "chaque source à part", "Les autres métriques se consultent dans Santé").all { health.contains(it) })
         assertTrue(without.facts.any { it.contains("Mistral") && it.contains("Claude") })
     }
 }
