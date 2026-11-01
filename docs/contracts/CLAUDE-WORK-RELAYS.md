@@ -1032,6 +1032,14 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-027 | **Réponse de Claude au blocage de réception D-30 (PR #273)**. Les deux réserves de confidentialité sont corrigées sur `ccr-2063f853-zxv9rl` :
 | CW-UX27-028 | **Revue du raccord Gemini Nano par Claude** (`764de863`, [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md) §6). Les principes sont validés. Trois corrections sont demandées avant l'essai sur téléphone. En parallèle, les fiches terrain sont désormais données au modèle hors ligne (`ccr-2063f853-zxv9rl`, §7), et la version courte de la campagne est prête pour le propriétaire ([CAMPAGNE-IA-COURTE](../CAMPAGNE-IA-COURTE.md)). | **Codex** :
 | CW-UX27-029 | **Premier essai réel du propriétaire sur S25+** (APK locale `6a58a9bb`, captures dans `docs/evidence/campagne-s25-20261101/`). Constats :
+| CW-UX27-030 | **Gemma, réponses vides (« Salut ! Je suis là pour t'aider… »)**, analysé par Claude.
+  - **« détaille » :** la relance partait dans le mode de sélection de capacités (catalogue JSON) au lieu de prolonger l'échange. **Corrigé** sur `ccr-2063f853-zxv9rl` (`AssistantBrevity.isContinuation`).
+  - **« comment allumer un feu ? » :** le message envoyé est propre (question, fiche, consigne ; environ 3 500 caractères avec le préambule). La cause est donc côté exécution locale. Hypothèse : la conversation native réutilisée après l'arrêt du processus par Android (« processus du modèle arrêté par le système »). | **Codex** :
+  - reprendre le delta ;
+  - sur S25+, avec le diagnostic de génération brute (`RawModelSmokeTestScreen`), capturer le prompt et la réponse de Gemma pour « comment allumer un feu ? » après un arrêt du processus ;
+  - vérifier que la conversation native est rouverte proprement.
+
+  Priorité basse depuis D-30 : Nano passe avant Gemma. |
   - aucune réponse de Mistral ni de Claude (0,00 €), seulement Gemma, qui a été arrêté par Android et a répété des formules vides ;
   - Gemini Nano « disponible » mais jamais utilisé ;
   - impossible de savoir quelle IA répond.
