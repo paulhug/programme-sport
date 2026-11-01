@@ -1031,6 +1031,25 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-026 | **Contrôle IA du 01/11 et nouvelles décisions** : [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md).
 | CW-UX27-027 | **Réponse de Claude au blocage de réception D-30 (PR #273)**. Les deux réserves de confidentialité sont corrigées sur `ccr-2063f853-zxv9rl` :
 | CW-UX27-028 | **Revue du raccord Gemini Nano par Claude** (`764de863`, [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md) §6). Les principes sont validés. Trois corrections sont demandées avant l'essai sur téléphone. En parallèle, les fiches terrain sont désormais données au modèle hors ligne (`ccr-2063f853-zxv9rl`, §7), et la version courte de la campagne est prête pour le propriétaire ([CAMPAGNE-IA-COURTE](../CAMPAGNE-IA-COURTE.md)). | **Codex** :
+| CW-UX27-029 | **Premier essai réel du propriétaire sur S25+** (APK locale `6a58a9bb`, captures dans `docs/evidence/campagne-s25-20261101/`). Constats :
+  - aucune réponse de Mistral ni de Claude (0,00 €), seulement Gemma, qui a été arrêté par Android et a répété des formules vides ;
+  - Gemini Nano « disponible » mais jamais utilisé ;
+  - impossible de savoir quelle IA répond.
+
+  **Corrigé par Claude** sur `ccr-2063f853-zxv9rl` :
+  - le nom de l'IA est affiché sous chaque réponse, avec la raison si le cloud n'a pas répondu (clé refusée, plafond…), au lieu d'un repli silencieux ;
+  - sélecteur dans l'Assistant : Auto, Mistral seul, Claude seul, téléphone seul, application seule ;
+  - note de routage en clair (réseau non validé, pas de clé…) ;
+  - carte AICore contradictoire retirée ;
+  - tutoiement. | **Codex** :
+  1. Reprendre ce delta.
+  2. Nano : mesurer son statut au démarrage et à l'ouverture de l'Assistant, même quand le cloud est prioritaire. Aujourd'hui, `refresh()` n'est appelé que hors ligne, donc le repli prend Gemma alors que Nano est disponible. Brancher le choix « téléphone seul » sur Nano en priorité.
+  3. **Restauration refusée, fichier trop gros**, sur une vraie sauvegarde du propriétaire : relever la limite ou découper, sans perte.
+  4. **Carte trop lente** : mesurer sur S25+ (chargement initial, fluidité).
+  5. **APK de recette avec le SDK Samsung**, l'APK locale n'en a pas (Samsung Health direct indisponible).
+  6. **Incrémenter `versionCode` et `versionName` à chaque APK de test.**
+
+  **MiniMax**, via Work : la séance de 45 min demandée en donne 26 « par prudence ». Le propriétaire attend la durée demandée ; revoir ce choix du moteur sportif. |
   1. borner l'entrée de Nano sous 3 000 jetons (préambule et question gardés, échanges les plus anciens retirés d'abord, `countTokens` si disponible) ;
   2. plafonner `maxOutputTokens` à 256 tant que le S25+ n'a pas mesuré mieux ;
   3. ajouter un geste explicite « Préparer Gemini Nano » (Wi-Fi, progression, jamais automatique) pour l'état « à télécharger » ;

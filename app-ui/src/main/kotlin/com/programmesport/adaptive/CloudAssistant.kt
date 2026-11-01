@@ -101,6 +101,10 @@ internal class CloudAssistantPreferences(context: Context) {
     var healthConsent: Boolean
         get() = prefs.getBoolean("health", false)
         set(value) { prefs.edit().putBoolean("health", value).apply(); changes.value++ }
+    /** L'IA imposée par la personne (sélecteur de l'Assistant) : AUTO, MISTRAL, CLAUDE, PHONE ou ENGINE. */
+    var forced: String
+        get() = prefs.getString("forced", "AUTO") ?: "AUTO"
+        set(value) { prefs.edit().putString("forced", value).apply(); changes.value++ }
     /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
     fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
     fun setPaused(provider: String, value: Boolean) { prefs.edit().putBoolean("paused-$provider", value).apply(); changes.value++ }
@@ -299,6 +303,10 @@ internal class DualCloudBackend(
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
         val mb = if (mistral == null) CloudRouting.Budget(false, 1.0) else mistralBudget()
         val cb = claudeBudget()
+        // Pourquoi le cloud n'a pas répondu, dit sous la réponse : jamais un repli silencieux (campagne S25+, 01/11).
+        val why = mutableListOf<String>()
+        if (mistral == null) why += "Mistral : pas de clé ou à l'arrêt" else if (!mb.available) why += "Mistral : plafond atteint"
+        if (!cb.available) why += "Claude : pas de clé, à l'arrêt ou plafond atteint"
         for (choice in CloudRouting.order(conversation.demanding, mb, cb)) {
             val backend = (if (choice.provider == CloudRouting.Provider.MISTRAL) mistral else claude(choice.model)) ?: continue
             var emitted = false
@@ -306,11 +314,14 @@ internal class DualCloudBackend(
                 return backend.chat(conversation, message) { emitted = true; onChunk(it) }.also { lastModel = backend.modelId }
             } catch (e: LocalInferenceUnavailable) {
                 if (emitted || e.cause is CloudReplayBlocked) throw e
+                why += (e.message ?: "${choice.provider.name.lowercase()} indisponible")
             }
         }
-        val fallback = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
+        val reason = why.joinToString(" ; ").ifBlank { "aucun fournisseur en ligne" }
+        val fallback = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "IA en ligne sans réponse ($reason) et aucun modèle sur le téléphone.")
         // Le modèle du téléphone n'a ni outils ni recherche web.
-        return fallback.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk).also { lastModel = fallback.modelId }
+        return fallback.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk)
+            .let { it.copy(stats = it.stats.copy(backend = "repli : $reason")) }.also { lastModel = fallback.modelId }
     }
 
     override fun forget() { local?.forget() }

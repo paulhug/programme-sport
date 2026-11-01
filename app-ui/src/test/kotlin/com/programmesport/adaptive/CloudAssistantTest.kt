@@ -254,5 +254,26 @@ class CloudAssistantTest {
         assertTrue(TraceTool({ store }).run(args("""{"date":"2001-01-01"}""")).text.startsWith("Aucune sortie enregistrée le"))
         assertTrue(TraceTool({ null }).run(args("{}")).text.startsWith("Enregistrements de sorties indisponibles"))
     }
+
+    // Campagne S25+ : qui a répondu, et pourquoi le cloud n'a pas répondu, toujours dits.
+    @Test fun aRefusedKeyFallbackSaysWhyUnderThePhoneReply() = runBlocking {
+        val local = FakeLocal()
+        val refused = MistralChatBackend({ "bad-key-0123456789" }, ledger(), connect = { FakeConnection(401, "") })
+        val dual = DualCloudBackend(refused, { open }, { null }, { CloudRouting.Budget(false, 1.0) }, local)
+        val reply = dual.chat(conversation, "Bonjour") {}
+        assertEquals("local", reply.text)
+        assertTrue(reply.stats.backend, reply.stats.backend.startsWith("repli : ") && reply.stats.backend.contains("Clé Mistral refusée"))
+        val label = AssistantResponderChoice.responderFr("LOCAL_MODEL", reply.modelId ?: "gemma4-e4b", reply.stats.backend)
+        assertTrue(label, label.startsWith("Répondu par : Gemma (téléphone)") && label.contains("Clé Mistral refusée"))
+    }
+
+    @Test fun everyResponderHasItsName() {
+        assertEquals("Répondu par : Mistral Large", AssistantResponderChoice.responderFr("LOCAL_MODEL", "mistral-large-4", ""))
+        assertEquals("Répondu par : Claude Sonnet", AssistantResponderChoice.responderFr("LOCAL_MODEL", AnthropicProtocol.SONNET, ""))
+        assertEquals("Répondu par : Gemini Nano (téléphone)", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemini-nano-aicore", ""))
+        assertEquals("Répondu par : Application, sans IA", AssistantResponderChoice.responderFr("DETERMINISTIC", "", ""))
+        assertTrue(AssistantResponderChoice.noteFr("AUTO", "NO_NETWORK", true, true, true).contains("connexion Internet validée"))
+        assertTrue(AssistantResponderChoice.noteFr("CLAUDE", "ONLINE_READY", true, false, true).contains("sans clé"))
+    }
 }
 

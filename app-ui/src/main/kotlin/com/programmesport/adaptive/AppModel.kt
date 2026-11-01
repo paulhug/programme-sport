@@ -335,6 +335,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val fieldGuidePrefs = app.getSharedPreferences("field-guides", 0)
     /** D-30 : les fiches terrain mises en favori, sur l'appareil seulement. */
     /** Politique de narration observable : les écrans retirent un récit dès qu'un accord tombe (Paramètres). */
+    /** Ce que l'aiguillage a décidé au dernier message, en clair (affiché sous le sélecteur de l'Assistant). */
+    internal val assistantRoutingNote = MutableStateFlow<String?>(null)
+    internal val assistantForced = MutableStateFlow(cloudPreferences.forced)
+    internal fun forceResponder(choice: String) { cloudPreferences.forced = choice; assistantForced.value = choice }
     internal val narrationPolicy: StateFlow<NarrationPolicy> by lazy {
         combine(cloudPreferences.changes, state) { _, _ -> currentNarrationPolicy() }
             .onEach { narrationMemory.forgetDisallowed(it) }
@@ -459,17 +463,31 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
-                val routing = assistantRouting(localAssistant.filePresent() && state.settings.localAssistantEnabled)
-                assistantResponder = routing.responder
-                val cloud = routing.responder == AssistantRouting.Responder.ONLINE
+                val phoneReady = localAssistant.filePresent() && state.settings.localAssistantEnabled
+                val routing = assistantRouting(phoneReady)
+                // Le sélecteur de l'Assistant : une IA imposée répond seule, sans repli caché ; sinon la règle D-29.
+                val forced = cloudPreferences.forced
+                val responder = when (forced) {
+                    "MISTRAL", "CLAUDE" -> AssistantRouting.Responder.ONLINE
+                    "PHONE" -> if (phoneReady) AssistantRouting.Responder.PHONE else AssistantRouting.Responder.ENGINE_ONLY
+                    "ENGINE" -> AssistantRouting.Responder.ENGINE_ONLY
+                    else -> routing.responder
+                }
+                assistantResponder = responder
+                assistantRoutingNote.value = AssistantResponderChoice.noteFr(forced, routing.why.name, mistralOn(), claudeOn(), phoneReady)
+                val cloud = responder == AssistantRouting.Responder.ONLINE
                 // Retire a prewarm already in progress before starting the sole cloud owner.
                 if (cloud) localAssistant.releaseEngine()
                 val before = repo.conversation(conversation, 2)
                 if (generation != assistantGeneration) return@launch
-                val backend = when (routing.responder) {
-                    AssistantRouting.Responder.ONLINE -> onlineBackend(if (routing.phoneAsSafetyNet) localAssistant else null)
-                    AssistantRouting.Responder.PHONE -> localAssistant
-                    AssistantRouting.Responder.ENGINE_ONLY -> null
+                val backend = when {
+                    forced == "MISTRAL" -> DualCloudBackend(if (mistralOn()) cloudAssistant else null, { budgetOf(cloudBudget, mistralOn()) },
+                        { null }, { CloudRouting.Budget(false, 1.0) }, null)
+                    forced == "CLAUDE" -> DualCloudBackend(null, { CloudRouting.Budget(false, 1.0) },
+                        { model -> if (claudeOn()) claudeBackend(model) else null }, { budgetOf(claudeBudget, claudeOn()) }, null)
+                    responder == AssistantRouting.Responder.ONLINE -> onlineBackend(if (routing.phoneAsSafetyNet) localAssistant else null)
+                    responder == AssistantRouting.Responder.PHONE -> localAssistant
+                    else -> null
                 }
                 // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
                 val forbidHealth = cloud && !cloudPreferences.healthConsent
