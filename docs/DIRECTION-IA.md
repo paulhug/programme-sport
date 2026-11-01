@@ -114,4 +114,6 @@ Défauts relevés : Opus utilise du gras et une fois le vouvoiement ; Sonnet et 
 - Au plafond ou sans réseau : l'autre fournisseur, puis le modèle local (Gemma 4 E4B).
 - **Arbitre en ligne** (Mistral Small, sinon Haiku) : il lit la phrase avant l'aiguillage par mots-clés. Il ne peut que retirer un aiguillage d'action devenu faux, jamais toucher à la santé, aux écritures ni aux calculs.
 
-**État de livraison** : en cours de stabilisation sur `ccr-2063f853-zxv9rl`, avec des tests JVM et Robolectric verts contre de faux serveurs. Le banc en direct de l'arbitre et de la recherche web est en cours. **Claude annoncera explicitement le lot stabilisé avant sa réception par Codex.**
+**Banc en direct (01/11)** : l'arbitre a 15 bonnes réponses sur 15 avec Mistral Small (médiane 0,49 s) comme avec Claude Haiku (0,58 s) ; le drapeau web est juste 3 fois sur 3 ; la recherche web de Claude Sonnet (`web_search_20250305`) répond correctement (météo du lendemain à Chamonix, 1 recherche, 5,1 s). Fichier : `tools/ai-bench/resultats/res-arbitre-live.json`.
+
+**État de livraison : lot IA stabilisé le 01/11** (annonce de Claude), branche `ccr-2063f853-zxv9rl`. Contenu : IA-1 (Mistral et Claude, clés chiffrées, plafonds, repli), IA-3 (arbitre, recherche web), D-24 (garde-fous allégés, durées), Gemma 4 E4B recommandé. Tests : engine-core 479 et app-ui 158 tests de l'Assistant, 0 échec. **Non démontré sur téléphone** : il faut une APK et les clés saisies sur le S25+ (campagne IA-ASSISTANT-ETAT-ET-PLAN §6).

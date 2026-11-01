@@ -1,6 +1,7 @@
 package com.programmesport
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -24,5 +25,11 @@ class DurationWordsTest {
     @Test fun distancesAndPacesAreNotDurations() {
         assertNull(m("courir 10 km"))
         assertNull(m("un 5 km"))
+    }
+
+    @Test fun aDistanceWithADurationIsARaceGoalNotASession() {
+        val world = AssistantTestProfile.world()
+        assertNotEquals(AssistantTopic.ADAPT_SESSION, AssistantTurnPlanner.plan("je veux un programme pour courir 23 km en 1 h 45", world).topic)
+        assertEquals(AssistantTopic.ADAPT_SESSION, AssistantTurnPlanner.plan("Fais-moi un programme de 90 min", world).topic)
     }
 }
