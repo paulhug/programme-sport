@@ -1,7 +1,11 @@
 package com.programmesport.adaptive
 
+import com.programmesport.healtharchive.HealthDashboardValue
 import com.programmesport.healtharchive.HealthDataStore
+import com.programmesport.healtharchive.HealthMetricDescriptor
 import java.lang.ref.WeakReference
+import java.time.Instant
+import java.time.LocalDate
 
 /** Three small, complete reads from one open archive only. Keys include the current-head AND
  * personal-correction receipt. Callers validate that receipt again before returning a hit.
@@ -40,4 +44,30 @@ internal object HealthReadRefusals {
         while (keys.size > 8) keys.remove(keys.keys.first())
     }
     override fun toString() = "HealthReadRefusals(REDACTED)"
+}
+
+/** Rescue by-product published by a deterministic dashboard refusal: the values (included and
+ * excluded), interval observations, descriptors and record types of every day FULLY projected
+ * before the ceiling was reached. A later summary whose range is covered by those days is built
+ * from these exact facts without re-decoding the archive. One entry per open store, checked
+ * against the same receipt as any other cached read; nothing survives an archive change. */
+internal class HealthDenseRescue(val receipt: String, val coveredFrom: LocalDate, val through: LocalDate,
+    val windowFrom: Instant, val windowUntil: Instant,
+    val values: List<HealthDashboardValue>, val intervalObservations: List<HealthDashboardValue>,
+    val dayDescriptors: Map<LocalDate, List<HealthMetricDescriptor>>,
+    val dayTypes: Map<LocalDate, Map<String, Set<String>>>, val dayRecords: Map<LocalDate, Set<String>>) {
+    init { require(!coveredFrom.isAfter(through)) { "HEALTH_RESCUE_RANGE_INVALID" } }
+    override fun toString() = "HealthDenseRescue(REDACTED)"
+}
+
+internal object HealthDenseRescueMemory {
+    private var owner = WeakReference<HealthDataStore>(null)
+    private var rescue: HealthDenseRescue? = null
+    @Synchronized fun publish(data: HealthDataStore, rescue: HealthDenseRescue) {
+        if (owner.get() !== data) { this.rescue = null; owner = WeakReference(data) }
+        this.rescue = rescue
+    }
+    /** Kept after a read: other ranges of the same refusal remain consumers until the receipt moves. */
+    @Synchronized fun take(data: HealthDataStore): HealthDenseRescue? = rescue?.takeIf { owner.get() === data }
+    override fun toString() = "HealthDenseRescueMemory(REDACTED)"
 }
