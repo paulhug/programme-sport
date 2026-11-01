@@ -1,0 +1,56 @@
+{
+  "sourceCommit": "09019a83aa52dc89606a269f2e51eee5a0258a0d",
+  "total": 43,
+  "nativeExecution": false,
+  "classes": [
+    {
+      "class": "com.programmesport.adaptive.InferenceIdentityBindingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.LocalAssistantRuntimeTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.LocalModelProviderTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.ModelFileIntegrityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

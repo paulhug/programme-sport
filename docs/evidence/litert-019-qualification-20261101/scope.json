@@ -1,0 +1,19 @@
+{
+  "base": "70a7831009e943c038fb0149649cd51fbb83cd52",
+  "productionAdaptations": [],
+  "runtimeSourceSha256": {
+    "LiteRtChat.kt": "63af6ee49faaff132cf1acfc635f715002ed42b2ce544a8aeb1a4d6b954c77af",
+    "NativeInferenceEngine.kt": "a58e8149bc1f0fd30824580e8478dc16bb7a476c1f23489587c8af6793c4fb06",
+    "LocalAssistantRuntime.kt": "6a00b2317a14d1d4b4541c5a45c437bae84f4330eb3258b108d6800316311113",
+    "InferenceService.kt": "37b9cdca8be45bc0f81ff7054a51708f71bda78fd71c90bc80284d49ec7978f8",
+    "RemoteInferenceClient.kt": "6f2a860ae0b859bc709fd75a914c686afc691fc0208fb1bd2c15e3e194aec987",
+    "NativeTaskWorker.kt": "759c791dcb4885c95a9e8a7aff525a0bf6a5e7c726c8a6ef45e77de4487b8822"
+  },
+  "newVerifiedComponents": 13,
+  "pluginsUnchanged": {
+    "Kotlin": "2.4.20",
+    "Gradle": "9.6.0",
+    "AGP": "9.4.0"
+  },
+  "priorStudyMatched": true
+}
