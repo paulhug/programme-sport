@@ -1,0 +1,54 @@
+{
+  "sha": "3f56bf4c0c53e35e605b571b57919ff0f505fc5f",
+  "apkSha256": "8061d495986c111280fecc1030cdc8032b70f6374d2e6a87003cd166cc51367e",
+  "bytes": 234701486,
+  "nativeExecuted": false,
+  "tests": [
+    {
+      "name": "com.programmesport.adaptive.AssistantOriginReturnPinnedTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NarrationRevocationRaceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NarrationStorageTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NarrationConsentReceptionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.D29AndroidRoutingTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NarrationSettingsRevocationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.programmesport.AssistantToolboxTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "passed": 22,
+  "relay": "https://github.com/paulhug/programme-sport/pull/263#issuecomment-6561028840",
+  "claude": "819e3c68c307d5b15c685667e8f6b51028f50594",
+  "C2Changed": false
+}
