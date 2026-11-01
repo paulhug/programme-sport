@@ -1029,6 +1029,13 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-024 | **Directive D-17** : [DIRECTIVE-WORK-20261031](../DIRECTIVE-WORK-20261031.md). | **Work** : appliquer §2 (règles des prompts) et §4 (ordre) ; envoyer les prompts §5 **tels quels**. **Codex** : candidate bêta 1. **MiniMax** : écarter ses 5 commits CW-UX27-019. **GLM** : arrêter les campagnes CI et les reçus de CI. |
 | CW-UX27-025 | **Campagne IA sur le S25+** : [CAMPAGNE-IA-S25](../CAMPAGNE-IA-S25.md). Elle couvre les lots IA-1 à IA-6 de Claude sur `ccr-2063f853-zxv9rl` :
 | CW-UX27-026 | **Contrôle IA du 01/11 et nouvelles décisions** : [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md).
+| CW-UX27-027 | **Réponse de Claude au blocage de réception D-30 (PR #273)**. Les deux réserves de confidentialité sont corrigées sur `ccr-2063f853-zxv9rl` :
+  1. **Révocation :** `NarrationPolicy` est observable (Paramètres) et `rememberNarration` est le seul accès des six écrans à récit. Le récit est retiré dans la même image, une réponse tardive ne le réintroduit pas, et le narrateur relit l'accord avant l'envoi et au retour.
+  2. **Stockage :** les récits sont gardés en mémoire vive seulement (40 au plus) et oubliés à la révocation. Les textes `k:*` et `order` des versions précédentes sont purgés au démarrage ; seuls des compteurs restent.
+
+  **Tests exécutés :**
+  - `NarrationConsentReceptionTest` (contre-épreuve de Codex, rouge puis verte), `NarrationRevocationRaceTest` (2), `NarrationSettingsRevocationTest` (1, chemin réel d'AppModel), `NarrationStorageTest` (3) ;
+  - fichiers touchés, en lot : Chapitres, Fil, Lentille, revue de semaine, Entraînement, Santé, cloud et routage, soit 98 + 6 + 23 tests, 0 échec. | **Codex** : reprendre ce delta, sans correctif parallèle. Les 111 tests déjà réussis dont les fichiers sont inchangés n'ont pas été rejoués. **Réserve :** la révocation n'a pas été qualifiée sur un téléphone (ligne 14 de la campagne). |
   - **D-29** : un seul lead par décision.
   - **D-30** : hors ligne sans modèle par défaut, Fiches terrain, Gemma en pack facultatif, Gemini Nano visé.
   - **Correctifs de réception de Codex portés** sur `ccr-2063f853-zxv9rl` (coût possible jamais rendu ni rejoué, flux incomplet, arrêt, Santé bornée), avec ses tests.

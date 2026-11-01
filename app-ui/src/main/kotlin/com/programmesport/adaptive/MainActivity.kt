@@ -832,8 +832,9 @@ fun SportApp(
         if (tab == 6 && bodyView == "digital") bodyRegion = back
         bodyRegionReturn = null
     }
+    val narrationPolicy by vm.narrationPolicy.collectAsState()
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
-        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct, LocalNarrate provides vm::narrate, LocalDayWeather provides vm.dayWeatherHost,
+        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct, LocalNarrate provides vm::narrate, LocalNarrationPolicy provides narrationPolicy, LocalDayWeather provides vm.dayWeatherHost,
         LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" },
         LocalWeekReview provides { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true }) {
     val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen

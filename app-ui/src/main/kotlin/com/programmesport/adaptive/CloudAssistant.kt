@@ -91,17 +91,19 @@ internal class EncryptedCloudKeyStore(context: Context, provider: String = "mist
 /** L'interrupteur « Assistant en ligne » : un seul choix, réversible, appareil seulement. */
 internal class CloudAssistantPreferences(context: Context) {
     private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
+    /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
+    val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
     var enabled: Boolean
         get() = prefs.getBoolean("enabled", false)
-        set(value) { prefs.edit().putBoolean("enabled", value).apply() }
+        set(value) { prefs.edit().putBoolean("enabled", value).apply(); changes.value++ }
     val model: String get() = prefs.getString("model", MistralProtocol.DEFAULT_MODEL) ?: MistralProtocol.DEFAULT_MODEL
     /** Consentement séparé : sans lui, l'accès Santé de l'Assistant est coupé quand il répond en ligne. */
     var healthConsent: Boolean
         get() = prefs.getBoolean("health", false)
-        set(value) { prefs.edit().putBoolean("health", value).apply() }
+        set(value) { prefs.edit().putBoolean("health", value).apply(); changes.value++ }
     /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
     fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
-    fun setPaused(provider: String, value: Boolean) { prefs.edit().putBoolean("paused-$provider", value).apply() }
+    fun setPaused(provider: String, value: Boolean) { prefs.edit().putBoolean("paused-$provider", value).apply(); changes.value++ }
 }
 
 /**

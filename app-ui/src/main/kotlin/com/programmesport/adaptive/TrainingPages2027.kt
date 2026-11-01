@@ -316,14 +316,12 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
                 Text("Calcul de la suite…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
                 return@Column
             }
-            val narrate = LocalNarrate.current
             val facts = remember(next) {
                 listOfNotNull(next.nextTitleFr?.let { "Prochaine séance : " + listOfNotNull(it, next.nextWhenFr).joinToString(" · ") }) +
                     next.learned.map { "${it.natureFr} : ${it.textFr}" }
             }
-            val summary by produceState<String?>(null, next) {
-                value = if (narrate == null) null else runCatching { narrate(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, facts + next.changeFr, next.changeFr) }.getOrNull()
-            }
+            val reviewFacts = remember(facts, next) { facts + next.changeFr }
+            val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reviewFacts, next.changeFr)
             summary?.let {
                 Text(it, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("training-recap-summary"))
                 Text("Synthèse rédigée par l'IA en ligne à partir des lignes ci-dessous.", style = MaterialTheme.typography.labelSmall,

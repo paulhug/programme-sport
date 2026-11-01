@@ -334,29 +334,41 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
     private val fieldGuidePrefs = app.getSharedPreferences("field-guides", 0)
     /** D-30 : les fiches terrain mises en favori, sur l'appareil seulement. */
+    /** Politique de narration observable : les écrans retirent un récit dès qu'un accord tombe (Paramètres). */
+    internal val narrationPolicy: StateFlow<NarrationPolicy> by lazy {
+        combine(cloudPreferences.changes, state) { _, _ -> currentNarrationPolicy() }
+            .onEach { narrationMemory.forgetDisallowed(it) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, currentNarrationPolicy())
+    }
     internal val fieldGuideFavorites = MutableStateFlow(fieldGuidePrefs.getStringSet("favorites", emptySet())!!.toSet())
     internal fun toggleFieldGuideFavorite(id: String) {
         val next = fieldGuideFavorites.value.let { if (id in it) it - id else it + id }
         fieldGuidePrefs.edit().putStringSet("favorites", next).apply()
         fieldGuideFavorites.value = next
     }
-    private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0)
+    /** Compteurs quotidiens seulement (aucun texte) ; les récits des versions précédentes y sont effacés au démarrage. */
+    private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0).also { NarrationLegacy.purge(it) }
     private val narrationLock = kotlinx.coroutines.sync.Mutex()
+    /** Les récits : en mémoire vive seulement, jamais écrits sur le disque. */
+    private val narrationMemory = NarrationMemory()
+    /** La politique de narration du moment, lue directement (les accords comme ils sont, pas comme ils étaient). */
+    internal fun currentNarrationPolicy(): NarrationPolicy = NarrationPolicy(
+        online = cloudPreferences.enabled,
+        health = cloudPreferences.enabled && cloudPreferences.healthConsent && state.value.settings.assistantHealthAccess)
     /**
-     * IA-5 — une phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur (brief, bilan).
-     * Les 40 dernières phrases sont gardées ; même faits = aucun nouvel appel ; plafond par scène et 30 appels par jour au plus ;
-     * jamais le modèle du téléphone (pas de chauffe pour une phrase). null = le texte du moteur reste.
+     * IA-5 — une phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur (brief, bilan, Santé, récits).
+     * Même faits = aucun nouvel appel (mémoire vive, 40 phrases) ; plafond par scène et 30 appels par jour au plus ;
+     * jamais le modèle du téléphone. Rien ne part, et rien n'est rendu, si la politique ne le permet pas au moment de
+     * l'appel ET au retour de la réponse. null = le texte du moteur reste.
      */
     internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
-        if (facts.isEmpty()) return null
-        // Santé : rien ne part, et rien d'ancien ne s'affiche, sans le consentement Santé en ligne (D-29).
-        if (scene.health && !cloudPreferences.healthConsent) return null
+        if (facts.isEmpty() || !currentNarrationPolicy().allows(scene)) return null
         val key = FactNarrator.key(scene, facts, lead)
-        fun cached() = narrationPrefs.getString("k:$key", null)
-        cached()?.let { return it }
+        narrationMemory.get(key, currentNarrationPolicy())?.let { return it }
         if (!cloudUsable()) return null
         return narrationLock.withLock {
-            cached()?.let { return@withLock it }
+            narrationMemory.get(key, currentNarrationPolicy())?.let { return@withLock it }
+            if (!currentNarrationPolicy().allows(scene)) return@withLock null
             val today = java.time.LocalDate.now().toString()
             val sameDay = narrationPrefs.getString("day", null) == today
             val count = if (sameDay) narrationPrefs.getInt("count", 0) else 0
@@ -366,15 +378,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             if (!sameDay) FactNarrator.Scene.entries.forEach { counter.remove("count-${it.name}") }
             counter.putString("day", today).putInt("count", count + 1).putInt("count-${scene.name}", sceneCount + 1).apply()
             val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
-            val reply = runCatching {
+            val reply = try {
                 kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
-            }.getOrNull() ?: return@withLock null
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) { null }
+              catch (e: CancellationException) { throw e }
+              catch (e: Exception) { null } ?: return@withLock null
+            // Révoqué pendant l'appel : la réponse n'est ni gardée ni rendue.
+            if (!currentNarrationPolicy().allows(scene)) return@withLock null
             val text = FactNarrator.accept(reply.text, facts, lead, scene) ?: return@withLock null
-            // Les 40 dernières phrases sont gardées (un chapitre rouvert ne repaie pas d'appel) ; les plus anciennes s'effacent.
-            val order = (narrationPrefs.getString("order", "")!!.split(',').filter { it.isNotBlank() && it != key } + key)
-            val edit = narrationPrefs.edit().putString("k:$key", text)
-            order.dropLast(40).forEach { edit.remove("k:$it") }
-            edit.putString("order", order.takeLast(40).joinToString(",")).apply()
+            narrationMemory.put(key, scene, text)
             text
         }
     }

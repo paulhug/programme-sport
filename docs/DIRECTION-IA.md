@@ -161,6 +161,13 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 | **Le Chemin** | Composition et négociation d'un chemin (C4 et C6) | C4 |
 | **Paramètres** | « As-tu accès à mes données ? » : réponse exacte depuis l'inventaire et les consentements | IA-5 |
 
+### Confidentialité des récits (réserve de réception Codex, PR #273, corrigée le 01/11)
+
+- **Politique observable** (`NarrationPolicy`) : récits permis si l'Assistant en ligne est activé ; pour la Santé, il faut en plus le consentement Santé en ligne **et** l'accès Santé de l'Assistant. Elle est recalculée à chaque changement de Paramètres.
+- **Écrans** : un seul accès, `rememberNarration`. Une révocation retire le récit dans la même image. Une réponse partie avant la révocation ne peut pas le réafficher : le producteur est annulé, sa valeur remise à zéro, et l'accord relu au retour.
+- **Narrateur** (`AppModel.narrate`) : accord vérifié avant l'envoi et au retour de la réponse. Une réponse arrivée après une révocation n'est ni gardée ni rendue.
+- **Stockage** : récits en mémoire vive seulement (`NarrationMemory`, 40 au plus), jamais sur le disque. Les récits qui ne sont plus permis sont oubliés dès la révocation. Les textes écrits en clair par les versions précédentes (`k:*`, `order`) sont effacés au démarrage (`NarrationLegacy`). Seuls les compteurs quotidiens restent persistés, sans contenu.
+
 ### Plafonds des récits (`FactNarrator`)
 
 | Écran | Appels par jour | Fournisseur |
@@ -173,7 +180,7 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 | Chapitres | 5 | Mistral |
 
 - **Total :** 30 appels par jour au plus. Le plafond mensuel en euros de chaque fournisseur reste la dernière barrière.
-- **Mémoire :** les 40 dernières phrases sont gardées. Mêmes faits, pas de nouvel appel.
+- **Mémoire :** les 40 dernières phrases sont gardées, en mémoire vive seulement. Mêmes faits, pas de nouvel appel pendant la vie de l'application.
 
 ### Banc en direct de la boucle d'outils (01/11)
 

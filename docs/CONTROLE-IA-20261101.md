@@ -21,6 +21,7 @@ Auteur : Claude (porteur de l'IA, D-24). Branche `ccr-2063f853-zxv9rl`. Ce docum
 | Le connecteur Santé annonçait sommeil, poids et pas libres, qu'il ne sait pas lire | Codex | **Corrigé** : description et réponse « accès aux données » bornées aux 5 analyses réelles. **Fait le 01/11** : `HealthFacts` (GLM, `c3953512`) est reçu et branché dans l'outil `lire_sante_mesures` (sommeil, poids, pas) |
 | `comprendre_ambition` pouvait se lire comme un avis de sécurité | Codex | **Corrigé** : marqué « analyse expérimentale, non qualifiée » |
 | Le Fil pouvait épuiser les récits du brief du matin | Claude, au contrôle | **Corrigé** : plafond par écran |
+| Récit Santé encore affiché après la révocation (`produceState` sans dépendance à l'accord), et cache des récits écrit en clair dans `SharedPreferences` | Codex, à la réception (PR #273) | **Corrigé** : politique observable, `rememberNarration` sur les six écrans, récits en mémoire vive seulement, anciens textes purgés. Contre-épreuve de Codex au vert, plus 6 preuves (course, chemin réel des Paramètres, stockage) |
 | Trois tests d'interface en échec : Fil (date du jour), puce de retour de l'Assistant, Lentille sous charge | Claude | **Corrigés**, sans affaiblir aucune assertion ; l'application est inchangée |
 
 ## 2 bis. Suites complètes (01/11, après le portage des correctifs de Codex)

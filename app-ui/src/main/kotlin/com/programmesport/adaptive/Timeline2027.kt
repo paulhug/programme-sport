@@ -550,14 +550,11 @@ private fun Legend(summary: TimelineSummary? = null) {
 
 @Composable
 private fun PeriodStory(b: Bucket) {
-    val narrate = LocalNarrate.current ?: return
     val facts = remember(b) {
         LifeTimeline.lensFiguresFr(b).map { (v, label) -> "$v $label" } +
             b.events.filter { it.nature.isFact }.sortedBy { it.at }.take(12).map { "${it.titleFr} · ${it.detailFr} (${it.sourceFr})" }
     }
-    val told by produceState<String?>(null, b.start, b.end, facts) {
-        value = runCatching { narrate(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr) }.getOrNull()
-    }
+    val told = rememberNarration(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr)
     told?.let {
         Column(Modifier.testTag("timeline-lens-story"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(it, style = MaterialTheme.typography.bodyLarge)

@@ -261,15 +261,12 @@ private fun weekLoad(load: PrescribedLoad): String {
 
 /** IA-6 — le récit de la semaine, rédigé par l'IA en ligne à partir des lectures du moteur ; rien sans elle. */
 @Composable private fun WeekStory(report: SundayChapterReport) {
-    val narrate = LocalNarrate.current ?: return
     val facts = remember(report) {
         (report.week.readings.map { it.proseFr } + report.learned.map { it.proseFr }).filter { it.isNotBlank() }.take(10)
     }
     if (facts.isEmpty()) return
     val lead = "Semaine du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive}"
-    val story by produceState<String?>(null, facts) {
-        value = runCatching { narrate(com.programmesport.FactNarrator.Scene.WEEK, facts, lead) }.getOrNull()
-    }
+    val story = rememberNarration(com.programmesport.FactNarrator.Scene.WEEK, facts, lead)
     story?.let { text ->
         Panel("Récit de la semaine") {
             Text(text, modifier = Modifier.testTag("week-review-story"))

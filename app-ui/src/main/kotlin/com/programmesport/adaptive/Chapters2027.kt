@@ -316,12 +316,8 @@ private fun ChapterPage2027(
                             modifier = Modifier.testTag("chapter-kicker"))
                         Text(c.titleFr, style = MaterialTheme.typography.displaySmall, color = u.onHero, modifier = Modifier.semantics { heading() }.testTag("chapter-title"))
                         // IA-6 : un récit rédigé par l'IA en ligne sur les faits du chapitre ; la phrase de l'application reste dessous.
-                        val narrate = LocalNarrate.current
-                        val told by produceState<String?>(null, c.id, c.storyFr) {
-                            value = if (narrate == null || c.figures.activities == 0) null else runCatching {
-                                narrate(com.programmesport.FactNarrator.Scene.CHAPTER, ChapterFacts.of(c), c.titleFr)
-                            }.getOrNull()
-                        }
+                        val chapterFacts = remember(c) { ChapterFacts.of(c) }
+                        val told = rememberNarration(com.programmesport.FactNarrator.Scene.CHAPTER, chapterFacts, c.titleFr, enabled = c.figures.activities > 0)
                         told?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = u.onHero, modifier = Modifier.testTag("chapter-told")) }
                         Text(c.storyFr, style = if (told == null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall,
                             color = if (told == null) u.onHero else u.onHeroMuted, modifier = Modifier.testTag("chapter-story"))

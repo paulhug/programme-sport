@@ -38,6 +38,29 @@ internal data class DayWeatherUi(val consent: Boolean, val lineFr: String? = nul
 internal class DayWeatherHost(val state: kotlinx.coroutines.flow.StateFlow<DayWeatherUi>, val enable: () -> Unit, val disable: () -> Unit, val refresh: () -> Unit)
 internal val LocalDayWeather = staticCompositionLocalOf<DayWeatherHost?> { null }
 internal val LocalNarrate = staticCompositionLocalOf<(suspend (com.programmesport.FactNarrator.Scene, List<String>, String) -> String?)?> { null }
+/** La politique de narration observée (Paramètres) ; sans hôte, le narrateur fourni décide seul. */
+internal val LocalNarrationPolicy = compositionLocalOf { NarrationPolicy.UNMANAGED }
+
+/**
+ * Le seul accès des écrans aux récits de l'IA (réserve Codex, PR #273). Le récit n'est rendu que tant que le narrateur
+ * existe ET que la politique le permet : une révocation le retire dans la même image, et une réponse partie avant ne
+ * peut pas le réintroduire (le producteur est annulé, sa valeur remise à zéro, et l'accord relu au retour).
+ */
+@Composable
+internal fun rememberNarration(scene: com.programmesport.FactNarrator.Scene, facts: List<String>, lead: String, enabled: Boolean = true): String? {
+    val narrate = LocalNarrate.current
+    val allowed = enabled && narrate != null && facts.isNotEmpty() && LocalNarrationPolicy.current.allows(scene)
+    val stillAllowed by rememberUpdatedState(allowed)
+    val text by produceState<String?>(null, scene, facts, lead, allowed, narrate) {
+        value = null
+        if (!allowed || narrate == null) return@produceState
+        val told = try { narrate(scene, facts, lead) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { null }
+        if (stillAllowed) value = told
+    }
+    return if (allowed) text else null
+}
 
 private val SCAN = Color(0xFF8C7BFF)
 private val GOLD = Color(0xFFE9B865)
@@ -60,9 +83,7 @@ internal fun MorningBrief2027(motion: Boolean) {
     val weather = weatherHost?.state?.collectAsState()?.value
     LaunchedEffect(weatherHost, weather?.consent) { weatherHost?.refresh?.invoke() }
     val facts = remember(brief, weather?.lineFr) { MorningBriefFacts.of(brief, weather?.lineFr?.let { l -> l + (weather.cautionFr?.let { " $it" } ?: "") }) }
-    val narrated by produceState<String?>(null, brief.leadFr, facts) {
-        value = if (narrate == null || facts.isEmpty()) null else runCatching { narrate(com.programmesport.FactNarrator.Scene.MORNING, facts, brief.leadFr) }.getOrNull()
-    }
+    val narrated = rememberNarration(com.programmesport.FactNarrator.Scene.MORNING, facts, brief.leadFr, enabled = narrate != null)
     val colors = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("brief")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
