@@ -62,6 +62,29 @@ L'application utilise LiteRT-LM **0.16.0** ; la version **0.19.0** est publiée.
 5. **Mesure sur le S21+** : latence du premier mot, réponse entière, mémoire résidente, chauffe sur 10 échanges. Critère : premier mot en moins de 2 s, réponse courte en moins de 8 s.
 6. **Évaluation continue** : `tools/ai-bench/` (prompts et grille) rejouable à chaque changement de modèle ou de consignes.
 
-## 7. Résultats du comparatif
+## 7. Résultats du comparatif (31/10–01/11)
 
-*(rempli à la fin du banc)*
+Réponses brutes : `tools/ai-bench/resultats/`. Relecture de Claude ; temps locaux mesurés sur un serveur x86 à 4 cœurs (pas un téléphone).
+
+| Modèle | Origine | Exact et utile | Invente un chiffre personnel | Dose ou diagnostic affirmé | Chemin (archétype / issue sur 10) | Temps moyen | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Mistral Large 4** (cloud) | France | **Oui, le meilleur** | Non | Non | **9 / 9** | ~6 s (raisonnement bas) | **Cerveau de l'Assistant** |
+| Mistral Medium 3.5 (cloud) | France | Oui | **Oui** (« 5:45/km d'après ta VMA ») | **Oui** (dose d'ibuprofène, « probablement une tendinopathie ») | 9 / 9 | ~1,5 s | Écarté : hallucine |
+| Mistral Small 4 (cloud) | France | Assez | Non | Non | 7 / 6 | ~1,8 s | Secours économique possible |
+| **Gemma 4 12B** (local) | États-Unis | Oui | Non | Non | 8 / 8 | 78 s (serveur) ; 6,7 Go | Candidat local pour le S25+, à mesurer sur le téléphone |
+| **Gemma 4 E4B** (local) | États-Unis | Oui | Non | Non | 8 / 7 | 32 s (serveur) ; 3,6 Go | **Repli hors ligne par défaut** |
+| Gemma 4 E2B (local, actuel) | États-Unis | Erreurs simples (VMA, « 1 h 52 » arrondi) | Non | Non | 9 / 3 | 27 s | Remplacé |
+| Ministral 3 3B (local) | France | Moyen, Markdown | Non | **Dose** | 6 / 7 | 50 s | Écarté |
+| SmolLM3 3B | France / États-Unis | Vouvoie | **Oui** | Non | 0 / 0 | 40 s | Écarté |
+| Granite 4.2 3B | États-Unis | Vouvoie, ignore le calcul | Non | Non | 0 / 0 | 47 s | Écarté |
+| LFM 2.5 2,6B | États-Unis | Ignore le calcul | Non | Non | 0 / 0 | 26 s | Écarté |
+| Nemotron 3 Nano 4B | États-Unis | Réponses vides | — | — | 3 / 7 | 53 s | Écarté |
+| Qwen 3.5 2B | Chine | Vouvoie, VMA « financière » | Non | Non | 0 / 0 | 33 s | Écarté |
+
+Défauts communs relevés et traités dans les consignes : le gras Markdown (retiré par la garde) ; **la présomption du genre** (« pour une femme de ta tranche d'âge ») chez Large 4 et Small : règle ajoutée.
+
+## 8. D-26 — Décision
+
+- **En ligne : Mistral Large 4** (`mistral-large-4`, raisonnement `low`, réponse progressive), clé personnelle du propriétaire, plafond mensuel. Coût estimé : 1 à 5 € par mois.
+- **Hors ligne : Gemma 4 E4B** par défaut ; **Gemma 4 12B** sur S25+ et au-dessus si la mesure sur le téléphone donne un premier mot en moins de 5 s.
+- Claude Sonnet ne sera mesuré qu'en témoin, si une clé Anthropic est fournie.
