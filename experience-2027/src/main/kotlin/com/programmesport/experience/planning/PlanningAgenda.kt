@@ -153,7 +153,7 @@ object PlanningAgenda {
     const val WELCOME = "Ajoute tes cours réguliers : le Coach placera tes séances autour."
     const val CANCELLED = "Annulé ce jour-là"
     const val CONTRADICTORY = "Deux changements contradictoires · aucun n'est appliqué"
-    const val CONTRADICTORY_HELP = "Rétablissez la date, puis annulez-la ou déplacez-la."
+    const val CONTRADICTORY_HELP = "Rétablis la date, puis annule-la ou déplace-la."
 
     /** Une activité confirme un cours si elle commence au plus une heure avant lui, et avant sa fin. */
     const val CONFIRM_BEFORE_MS = 60 * 60_000L
@@ -295,7 +295,7 @@ object PlanningAgenda {
         val next = today.rows.filterIsInstance<PlannedRow>()
             .firstOrNull {
                 it.state !in setOf(PlannedState.CANCELLED, PlannedState.CONTRADICTORY) &&
-                    PlanningWords.localDate(it.startAt, zone) == today && endOf(it, input) > input.nowAt
+                    PlanningWords.localDate(it.startAt, zone) == today.date && endOf(it, input) > input.nowAt
             } ?: return null
         return "${PlanningWords.partOfDay(PlanningWords.minuteOfDay(next.startAt, zone))} : ${next.titleFr} · ${next.timeFr}"
     }

@@ -74,17 +74,48 @@ class PlanningAgendaTest {
             thursday.rows.any { it is DoneRow && it.engagementId == "judo" })
     }
 
-    @Test fun aCourseMovedAwayIsNotAnnouncedForToday() {
-        // Un cours prévu aujourd'hui 18:30, déplacé au mois prochain.
+    @Test fun anActivityOfAnotherDisciplineDoesNotConfirmTheCourse() {
+        // Un cours « Judo » (arts martiaux) aujourd'hui ; une course à pied, le même jour, à la même heure.
+        // La discipline est une donnée, pas une coïncidence : une autre discipline ne confirme pas ce cours.
         val input = input(
+            occurrences = listOf(occurrence("judo", "2026-10-20T18:30")),
+            activities = listOf(
+                DoneActivity2027("act-run", "run", "Course à pied", PlanningFixture.at("2026-10-20T18:40"),
+                    durationSeconds = 45 * 60L),
+            ),
+        )
+        val today = PlanningAgenda.scene(input).days.first { it.isToday }
+        assertTrue("le cours reste prévu : ${today.rows}",
+            today.rows.any { it is PlannedRow && it.natureFr == "Prévu" })
+        assertTrue("l'activité d'une autre discipline ne porte pas ce cours : ${today.rows}",
+            today.rows.filterIsInstance<DoneRow>().none { it.engagementId == "judo" })
+    }
+
+    @Test fun aCourseHappeningTodayIsAnnounced() {
+        // Un cours « Judo » ce jour-là (mardi 20 octobre, 18:30–20:00), encore à venir : la ligne du jour l'annonce.
+        // Sans ce test, une comparaison toujours fausse (la date comparée au jour au lieu de sa date)
+        // passerait inaperçue : le seul test qui touchait cette ligne attendait un silence.
+        val input = input(occurrences = listOf(occurrence("judo", "2026-10-20T18:30")))
+        assertEquals("le cours de ce soir est annoncé", "Ce soir : Judo · 18:30 – 20:00",
+            PlanningAgenda.todayLine(input))
+    }
+
+    @Test fun aCourseMovedAwayIsNotAnnouncedForToday() {
+        // Témoin : le même cours, non déplacé, EST annoncé. Sans ce témoin, le silence ci-dessous
+        // ne prouverait rien — il serait aussi le silence d'une ligne qui n'annonce jamais rien.
+        val kept = input(occurrences = listOf(occurrence("judo", "2026-10-20T18:30")))
+        assertNotNull("le cours non déplacé est annoncé : ${PlanningAgenda.todayLine(kept)}",
+            PlanningAgenda.todayLine(kept))
+        // Un cours prévu aujourd'hui 18:30, déplacé au mois prochain.
+        val moved = input(
             occurrences = listOf(
                 occurrence("judo", "2026-10-20T18:30", movedTo = PlanningFixture.at("2026-11-17T18:30")),
             ),
         )
-        assertNull("aujourd'hui n'annonce pas un cours déplacé : ${PlanningAgenda.todayLine(input)}",
-            PlanningAgenda.todayLine(input))
+        assertNull("aujourd'hui n'annonce pas un cours déplacé : ${PlanningAgenda.todayLine(moved)}",
+            PlanningAgenda.todayLine(moved))
 
-        val scene = PlanningAgenda.scene(input)
+        val scene = PlanningAgenda.scene(moved)
         val today = scene.days.first { it.isToday }
         val row = today.rows.filterIsInstance<PlannedRow>().firstOrNull()
         assertNotNull("le cours déplacé reste consultable aujourd'hui", row)

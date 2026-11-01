@@ -61,7 +61,7 @@ class WeeklyBudgetsTest {
         assertEquals(BudgetEntry.Valid(35), WeeklyBudgets.parse(" 35 min"))
         listOf("0", "5", "9").forEach { assertTrue(it, (WeeklyBudgets.parse(it) as BudgetEntry.Invalid).messageFr.startsWith("Au moins 10 minutes")) }
         assertEquals(BudgetEntry.Invalid("Au plus 180 minutes (3 h)."), WeeklyBudgets.parse("181"))
-        assertEquals(BudgetEntry.Invalid("Indiquez un nombre entier de minutes."), WeeklyBudgets.parse("45,5"))
+        assertEquals(BudgetEntry.Invalid("Indique un nombre entier de minutes."), WeeklyBudgets.parse("45,5"))
         assertTrue((WeeklyBudgets.parse("") as BudgetEntry.Invalid).messageFr.contains("Non renseigné"))
         assertEquals(BudgetEntry.Valid(10), WeeklyBudgets.parse("10")); assertEquals(BudgetEntry.Valid(180), WeeklyBudgets.parse("180"))
     }
@@ -92,7 +92,7 @@ class WeeklyBudgetsTest {
         val row = day.rows.filterIsInstance<PlannedRow>().single { it.engagementId == "judo-tue" }
         assertEquals(PlannedState.CONTRADICTORY, row.state)
         assertEquals("Deux changements contradictoires · aucun n'est appliqué", row.natureFr)
-        assertEquals("Annulé ce jour-là, ou déplacé au jeu. 29 oct. · 19:00. Rétablissez la date, puis annulez-la ou déplacez-la.", row.detailFr)
+        assertEquals("Annulé ce jour-là, ou déplacé au jeu. 29 oct. · 19:00. Rétablis la date, puis annule-la ou déplace-la.", row.detailFr)
         assertEquals("Rétablir", row.restoreFr)
         assertEquals(PlanningWords.range(java.time.LocalTime.of(18, 30), 90), row.timeFr)
         assertTrue("aucun jour n'est inventé : rien le jeudi 29 pour ce cours", scene.days.single { it.date == date(10, 29) }.rows

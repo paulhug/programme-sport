@@ -144,10 +144,10 @@ object WeeklyBudgets {
     /** La saisie libre : un nombre entier de minutes, entre 10 et 180. Jamais 0 (ce serait une absence inventée). */
     fun parse(text: String): BudgetEntry {
         val t = text.trim().removeSuffix("min").trim()
-        if (t.isEmpty()) return BudgetEntry.Invalid("Indiquez une durée en minutes, ou choisissez « Non renseigné ».")
-        val n = t.toIntOrNull() ?: return BudgetEntry.Invalid("Indiquez un nombre entier de minutes.")
+        if (t.isEmpty()) return BudgetEntry.Invalid("Indique une durée en minutes, ou choisis « Non renseigné ».")
+        val n = t.toIntOrNull() ?: return BudgetEntry.Invalid("Indique un nombre entier de minutes.")
         return when {
-            n < MIN_MINUTES -> BudgetEntry.Invalid("Au moins $MIN_MINUTES minutes. Pour ne rien dire de ce jour, choisissez « Non renseigné ».")
+            n < MIN_MINUTES -> BudgetEntry.Invalid("Au moins $MIN_MINUTES minutes. Pour ne rien dire de ce jour, choisis « Non renseigné ».")
             n > MAX_MINUTES -> BudgetEntry.Invalid("Au plus $MAX_MINUTES minutes (3 h).")
             else -> BudgetEntry.Valid(n)
         }
