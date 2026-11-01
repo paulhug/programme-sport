@@ -60,6 +60,26 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         ensureActive()
         return@withContext if (receipt == stamp()) cached else DashboardRead(emptyList(), emptyList(), true)
     }
+    // A refusal already proven for exactly this window and archive state is not re-attempted: the
+    // dense scan is the most expensive read in the app and its verdict is deterministic per state.
+    // Any import, deletion, correction or producer change alters the receipt and forces a real read.
+    if (HealthReadRefusals.known(data,cacheKey)) {
+        if (receipt != stamp()) return@withContext DashboardRead(emptyList(), emptyList(), true)
+        var day = through
+        while (!day.isBefore(from)) {
+            ensureActive()
+            progress(day)
+            day = day.minusDays(1)
+        }
+        ensureActive()
+        return@withContext DashboardRead(emptyList(), emptyList(), true)
+    }
+    /** Deterministic whole-window refusals (budgets, navigation) are remembered for this exact
+     *  receipt; a transient one (index pending, write during the read) is returned but never remembered. */
+    fun refusedRead(): DashboardRead {
+        HealthReadRefusals.remember(data,cacheKey)
+        return DashboardRead(emptyList(), emptyList(), true)
+    }
     // Read corrections after the first receipt. A change before/during this read must then
     // invalidate the final receipt, rather than certifying results from older corrections.
     val corrections = withContext(Dispatchers.IO) { data.corrections() }
@@ -107,8 +127,8 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
             HealthRecordWindow(gathered,false)
         }
         // A limited period has no reassuring partial total or trend. The archive remains accessible.
-        if (records.limited) return@withContext DashboardRead(emptyList(), emptyList(), true)
-        if(records.records.any {it.navigationIssue!=null})return@withContext DashboardRead(emptyList(),emptyList(),true)
+        if (records.limited) return@withContext refusedRead()
+        if(records.records.any {it.navigationIssue!=null})return@withContext refusedRead()
         records.records.flatMap { scalars?.get(it.revision) ?: HealthDashboard.values(it, corrections, includeExcluded=true) }.forEach { v ->
             if(v.metric in HealthIntervalTotals.metrics) intervalValues[v.id]=v
             if (v.at >= start && v.at < until && HealthDashboard.matches(query, "${v.label} ${v.family} ${v.source}", v.at, zone)) {
@@ -124,7 +144,7 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         }
         HealthEpisodes.build(records.records.filter { it.raw.key.type in HealthBrowseProjection.eventTypes }, zone = zone, corrections = corrections)
             .filter { it.kind != HealthEpisodeKind.UNASSIGNED && HealthDashboard.matches(query, it.title + " " + it.seeds.joinToString { seed -> "${seed.raw.provenance.application} ${seed.raw.provenance.model}" }, it.start, zone) }.forEach { episodes[it.id] = it }
-        if (allValues.size > 20_000 || intervalValues.size > 20_000 || episodes.size > 10_000 || descriptors.size > 2000) return@withContext DashboardRead(emptyList(), emptyList(), true)
+        if (allValues.size > 20_000 || intervalValues.size > 20_000 || episodes.size > 10_000 || descriptors.size > 2000) return@withContext refusedRead()
         progress(day)
     }
     val actualEpisodes=episodes.values.sortedByDescending { it.start }
