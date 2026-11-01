@@ -1510,7 +1510,8 @@ fun SportApp(
                 { managingProgressGoal = null; modal = null }) { goal = current; modal = "goal" }
             else LaunchedEffect(managingProgressGoal) { managingProgressGoal = null; modal = null }
         }
-        "navigate" -> GlobalSearchHost(vm, state, { modal = null }, { id -> selectFeature(id); searchReturn = true }) { target ->
+        "navigate" -> GlobalSearchHost(vm, state, { modal = null }, { id -> selectFeature(id); searchReturn = true },
+            askAssistant = { question -> modal = null; assistantOriginKey = null; assistantOriginIntent = null; openAssistantWithContext(question, null) }) { target ->
             modal = null
             liveOpen = false
             when (target) {

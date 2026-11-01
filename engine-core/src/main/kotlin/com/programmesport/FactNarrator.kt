@@ -18,6 +18,8 @@ object FactNarrator {
             demanding = true, health = true),
         /** Fil et revue de semaine : un court récit (deux ou trois phrases) de la semaine écoulée. */
         WEEK("le court récit de la semaine écoulée, en deux ou trois phrases, affiché en tête de la revue de semaine", demanding = true, maxChars = 400),
+        /** Chapitres : le récit d'un mois ou d'une année, sur les chiffres et moments du chapitre. */
+        CHAPTER("le récit d'un chapitre (un mois ou une année) d'un journal d'entraînement, en deux ou trois phrases, affiché sous son titre", demanding = true, maxChars = 400),
     }
 
     fun system(scene: Scene): String =

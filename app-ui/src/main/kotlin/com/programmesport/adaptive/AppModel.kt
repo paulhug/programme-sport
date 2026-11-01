@@ -331,7 +331,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // Santé : rien ne part, et rien d'ancien ne s'affiche, sans le consentement Santé en ligne (D-29).
         if (scene.health && !cloudPreferences.healthConsent) return null
         val key = FactNarrator.key(scene, facts, lead)
-        fun cached() = narrationPrefs.getString("${scene.name}-text", null)?.takeIf { narrationPrefs.getString("${scene.name}-key", null) == key }
+        fun cached() = narrationPrefs.getString("k:$key", null)
         cached()?.let { return it }
         if (!cloudUsable()) return null
         return narrationLock.withLock {
@@ -345,7 +345,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
             }.getOrNull() ?: return@withLock null
             val text = FactNarrator.accept(reply.text, facts, lead, scene) ?: return@withLock null
-            narrationPrefs.edit().putString("${scene.name}-key", key).putString("${scene.name}-text", text).apply()
+            // Les 40 dernières phrases sont gardées (un chapitre rouvert ne repaie pas d'appel) ; les plus anciennes s'effacent.
+            val order = (narrationPrefs.getString("order", "")!!.split(',').filter { it.isNotBlank() && it != key } + key)
+            val edit = narrationPrefs.edit().putString("k:$key", text)
+            order.dropLast(40).forEach { edit.remove("k:$it") }
+            edit.putString("order", order.takeLast(40).joinToString(",")).apply()
             text
         }
     }
