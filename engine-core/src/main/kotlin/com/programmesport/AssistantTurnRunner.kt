@@ -34,6 +34,8 @@ data class ChatConversation(
      * L'aiguillage en ligne s'en sert pour choisir le modèle ; le modèle local l'ignore.
      */
     val demanding: Boolean = false,
+    /** D-25 (IA-3) : la réponse exige une information actuelle (météo, actualité, horaires) ; recherche web si le fournisseur l'offre. */
+    val webSearch: Boolean = false,
 )
 
 /** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
@@ -137,6 +139,8 @@ object AssistantTurnRunner {
         resumeNote: String? = null,
         /** Explicit diagnostic hook; never enabled by default or written to a log. */
         onReview: ((String, String, AssistantReplyGuard.Result) -> Unit)? = null,
+        /** D-25 (IA-3) : en ligne, un modèle rapide lit la phrase avant l'aiguillage ; null hors ligne. */
+        arbiter: (suspend (String, String?) -> IntentVerdict?)? = null,
     ): Outcome {
         val permittedWorld = AssistantModelPrivacy.world(world)
         val permittedHealthAnswer = healthAnswer?.let { if (world.settings.assistantHealthAccess) {
@@ -151,8 +155,11 @@ object AssistantTurnRunner {
                 CapabilityCatalog.execute(CapabilityRequest.ReadObject(it),CapabilityContext(permittedWorld,CapabilityCaller.COPILOT,text,permittedPrevious))
                     .takeIf { result -> !result.succeeded || (result.value as? CapabilityValue.ObjectCalculation)?.reading?.question == text }?.plan(text)
             } ?: AssistantTurnPlanner.plan(text, permittedWorld, permittedPrevious)
+        // L'arbitre ne s'applique ni à une réponse santé, ni à un objet choisi à l'écran : ce sont des demandes explicites.
+        val verdict = if (arbiter == null || permittedHealthAnswer != null || selectedContext != null) null
+            else runCatching { arbiter(text, permittedPrevious.lastOrNull()?.answer) }.getOrNull()
         val plan = AssistantConversationPrompt.contextualize(text,
-            AssistantSelectedContext.attach(basePlan,selectedContext,permittedWorld), permittedWorld)
+            AssistantSelectedContext.attach(IntentArbiter.arbitrate(basePlan, verdict),selectedContext,permittedWorld), permittedWorld)
         val intent = plan.topic.label
         val detail = AssistantBrevity.detailRequested(text)
 
@@ -191,7 +198,8 @@ object AssistantTurnRunner {
             correction = AssistantConversationPrompt.correction(permittedPrevious),
             outputTokens = if (detail || permittedHealthAnswer != null) null else AssistantPromptBudget.BRIEF_OUTPUT_TOKENS,
             library = if (permittedHealthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(permittedWorld) }.getOrDefault(emptyMap()),
-            demanding = permittedHealthAnswer != null || plan.topic in DEMANDING_TOPICS,
+            demanding = permittedHealthAnswer != null || plan.topic in DEMANDING_TOPICS || verdict?.needsWeb == true,
+            webSearch = verdict?.needsWeb == true,
         )
         val capabilityMode=plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null
         val capabilityPrompt=if(capabilityMode) try {

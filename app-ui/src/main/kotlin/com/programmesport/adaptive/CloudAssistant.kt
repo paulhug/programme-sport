@@ -174,12 +174,12 @@ internal class AnthropicChatBackend(
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Claude enregistrée.")
         val maxOut = conversation.outputTokens?.coerceAtMost(outputTokens) ?: outputTokens
         val body = AnthropicProtocol.requestBody(modelId, conversation, message, maxOut)
-        val maximum = AnthropicProtocol.maximumCostMicros(modelId, body.length, maxOut)
+        val maximum = AnthropicProtocol.maximumCostMicros(modelId, body.length, maxOut, conversation.webSearch)
         val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
             throw LocalInferenceUnavailable(AssistantFallbackReason.LOCAL_MODEL_DISABLED, "Plafond mensuel de Claude atteint.", it)
         }
         val started = System.currentTimeMillis()
-        var first = 0L; var input = 0; var cacheRead = 0; var cacheWrite = 0; var output: Int? = null; var stop: String? = null
+        var first = 0L; var input = 0; var cacheRead = 0; var cacheWrite = 0; var output: Int? = null; var stop: String? = null; var searches = 0
         val text = StringBuilder(); var reached = false
         try {
             val connection = connect(URL(AnthropicProtocol.ENDPOINT)).apply {
@@ -201,7 +201,7 @@ internal class AnthropicChatBackend(
                     e.error?.let { throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Claude : $it") }
                     if (e.text.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; text.append(e.text); onChunk(e.text) }
                     e.inputTokens?.let { input = it }; e.cacheRead?.let { cacheRead = it }; e.cacheWrite?.let { cacheWrite = it }
-                    e.outputTokens?.let { output = it }; e.stopReason?.let { stop = it }
+                    e.outputTokens?.let { output = it }; e.stopReason?.let { stop = it }; e.searches?.let { searches = it }
                     if (e.done) break
                 }
             }
@@ -211,7 +211,7 @@ internal class AnthropicChatBackend(
             ledger.settle(reservation, if (reached) maximum else 0)
             throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Claude injoignable.", e)
         } finally { current = null }
-        val cost = output?.let { AnthropicProtocol.costMicros(modelId, input, it, cacheRead, cacheWrite).coerceAtMost(maximum) } ?: maximum
+        val cost = output?.let { (AnthropicProtocol.costMicros(modelId, input, it, cacheRead, cacheWrite) + searches * AnthropicProtocol.SEARCH_MICROS).coerceAtMost(maximum) } ?: maximum
         ledger.settle(reservation, cost)
         ChatReply(text.toString(), ChatStats(backend = "cloud:anthropic", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
             prefillTokens = input + cacheRead + cacheWrite, decodeTokens = output ?: 0, hitOutputLimit = stop == "max_tokens"), modelId = modelId)
@@ -273,4 +273,70 @@ internal class RoutedChatBackend(private val cloud: MistralChatBackend?, private
     }
 
     override fun forget() { local?.forget() }
+}
+
+
+/**
+ * D-25 (IA-3) — l'arbitre en ligne : Mistral Small (crédits de l'abonnement) sinon Claude Haiku, réponse JSON courte,
+ * délai borné. Échec, absence de clé ou plafond atteint : aucun verdict, l'aiguillage du moteur reste tel quel.
+ */
+internal class CloudArbiter(
+    private val mistralKey: () -> String?, private val mistralLedger: CloudBudgetLedger,
+    private val claudeKey: () -> String?, private val claudeLedger: CloudBudgetLedger,
+    private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+    private val timeoutMs: Long = 6_000,
+) {
+    suspend fun verdict(text: String, previousAnswer: String?): com.programmesport.IntentVerdict? =
+        kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { withContext(Dispatchers.IO) {
+            val user = com.programmesport.IntentArbiter.request(text, previousAnswer)
+            runCatching { mistralKey()?.let { ask(it, mistralLedger, mistral(user), true) } }.getOrNull()
+                ?: runCatching { claudeKey()?.let { ask(it, claudeLedger, claude(user), false) } }.getOrNull()
+        } }
+
+    private fun mistral(user: String) = kotlinx.serialization.json.buildJsonObject {
+        put("model", kotlinx.serialization.json.JsonPrimitive("mistral-small-latest"))
+        put("messages", kotlinx.serialization.json.buildJsonArray {
+            add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("system")); put("content", kotlinx.serialization.json.JsonPrimitive(com.programmesport.IntentArbiter.SYSTEM)) })
+            add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("user")); put("content", kotlinx.serialization.json.JsonPrimitive(user)) })
+        })
+        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(40)); put("temperature", kotlinx.serialization.json.JsonPrimitive(0)); put("top_p", kotlinx.serialization.json.JsonPrimitive(1))
+        put("response_format", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("json_object")) })
+    }.toString()
+
+    private fun claude(user: String) = kotlinx.serialization.json.buildJsonObject {
+        put("model", kotlinx.serialization.json.JsonPrimitive(AnthropicProtocol.HAIKU))
+        put("system", kotlinx.serialization.json.JsonPrimitive(com.programmesport.IntentArbiter.SYSTEM))
+        put("messages", kotlinx.serialization.json.buildJsonArray {
+            add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("user")); put("content", kotlinx.serialization.json.JsonPrimitive(user)) })
+        })
+        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(60))
+        put("thinking", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("disabled")) })
+    }.toString()
+
+    private fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean): com.programmesport.IntentVerdict? {
+        val reservation = ledger.reserve(ARBITER_MAX_MICROS)
+        var spent = 0L
+        try {
+            val c = connect(URL(if (isMistral) MistralProtocol.ENDPOINT else AnthropicProtocol.ENDPOINT)).apply {
+                requestMethod = "POST"; doOutput = true; connectTimeout = 4_000; readTimeout = 5_000
+                setRequestProperty("Content-Type", "application/json")
+                if (isMistral) setRequestProperty("Authorization", "Bearer $key")
+                else { setRequestProperty("x-api-key", key); setRequestProperty("anthropic-version", "2023-06-01") }
+            }
+            c.outputStream.use { it.write(body.toByteArray()) }
+            if (c.responseCode != 200) return null
+            spent = ARBITER_MAX_MICROS
+            val raw = c.inputStream.bufferedReader().readText()
+            val o = kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject
+            val text = if (isMistral) MistralProtocol.parseLine("data: $raw")?.text.orEmpty()
+                else (o["content"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { b ->
+                    ((b as? kotlinx.serialization.json.JsonObject)?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty() }.orEmpty()
+            return com.programmesport.IntentArbiter.parse(text)
+        } finally { ledger.settle(reservation, spent) }
+    }
+
+    private companion object {
+        /** Un arbitrage lit environ 400 jetons et en écrit 20 : moins d'un millième d'euro ; on réserve large. */
+        const val ARBITER_MAX_MICROS = 1_000L
+    }
 }

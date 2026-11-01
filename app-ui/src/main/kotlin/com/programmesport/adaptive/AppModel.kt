@@ -260,6 +260,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
     private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
     private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ claudeKeys.read() }, claudeBudget, model) } }
+    internal val cloudArbiter = CloudArbiter({ cloudKeys.read() }, cloudBudget, { claudeKeys.read() }, claudeBudget)
     internal fun cloudActive(): Boolean = cloudPreferences.enabled && (cloudKeys.present() || claudeKeys.present())
     private fun budgetOf(ledger: CloudBudgetLedger, keyPresent: Boolean): CloudRouting.Budget = runCatching {
         val s = ledger.snapshot()
@@ -342,6 +343,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
                 val forbidHealth = cloud && !cloudPreferences.healthConsent
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                    arbiter = if (cloud) { t, p -> cloudArbiter.verdict(t, p) } else null,
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),

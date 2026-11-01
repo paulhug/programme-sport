@@ -110,6 +110,8 @@ internal suspend fun interpretAssistant(
     cloudEnabled: Boolean = false,
     /** D-25 : l'Assistant en ligne sans consentement Santé : aucune donnée de santé dans ce tour. */
     forbidHealth: Boolean = false,
+    /** D-25 (IA-3) : l'arbitre en ligne, null hors ligne. */
+    arbiter: (suspend (String, String?) -> IntentVerdict?)? = null,
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
@@ -150,6 +152,7 @@ internal suspend fun interpretAssistant(
         healthAnswer = healthAnswer,
         selectedContext = selectedContext,
         resumeNote = resumeNote,
+        arbiter = arbiter,
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     // The stable preface contains no measurements. An unrelated conversation must not be
