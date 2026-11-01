@@ -213,6 +213,7 @@ fun ActivityForm(
     traceAvailable: Boolean? = null,
     remove: (() -> Unit)? = null,
     initialSport: String = "strength",
+    courseOptions: (String, Long, ActivityCourseRef?) -> List<ActivityCourses.Choice> = { _, _, _ -> emptyList() },
     save: (Activity) -> Unit,
 ) {
     var sport by rememberSaveable { mutableStateOf(old?.sport ?: initialSport) }
@@ -228,7 +229,13 @@ fun ActivityForm(
     var error by remember { mutableStateOf<String?>(null) }
     var candidate by remember { mutableStateOf<Activity?>(null) }
     var removing by remember {mutableStateOf(false)}
+    var courseKey by rememberSaveable { mutableStateOf(old?.course?.let(ActivityCourses::key).orEmpty()) }
+    val existingCourse = old?.course?.takeIf { sport == old.sport && at == inputDate(old.at) }
+    val courses = runCatching { courseOptions(sport, parseDate(at), existingCourse) }.getOrDefault(emptyList())
+        .ifEmpty { existingCourse?.let { listOf(ActivityCourses.Choice(it, "Cours déjà associé · voir le planning")) } ?: emptyList() }
+    val selectedCourse = courses.firstOrNull { it.key == courseKey }?.ref
     val edited = buildSet {
+        if (selectedCourse != old?.course) add("course")
         if (sport != old?.sport) add("sport")
         if (at != inputDate(old?.at ?: 0L)) add("at")
         if (minutes != (old?.duration?.let { number(it / 60.0) } ?: "")) add("duration")
@@ -279,6 +286,11 @@ fun ActivityForm(
         Choose("Discipline", sport, sports) { sport = it }
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
         Empty("Saisie dans le fuseau de l’appareil · ${ActivityCivilTime.zoneWords(ZoneId.systemDefault())}")
+        Choose("Cours réalisé", selectedCourse?.let(ActivityCourses::key).orEmpty(),
+            linkedMapOf("" to "Aucun cours confirmé").apply { courses.forEach { put(it.key, it.labelFr) } }) { courseKey = it }
+        Text("Seul ton choix confirme un cours précis. Une activité importée n'est jamais associée automatiquement.",
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("activity-course-help"))
+
         Field("Durée en minutes · facultatif", minutes, { minutes = it },
             keyboardType = KeyboardType.Number)
         Field("Distance en kilomètres · facultatif", km, { km = it },
@@ -310,6 +322,9 @@ fun ActivityForm(
                 "Les ${old.sets.size} séries guidées sont conservées. Cet écran corrige les informations générales de l’activité."
             )
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (remove != null && old?.sources?.none { it.recordId?.startsWith("outdoor:") == true } == true) {
+            TextButton({ removing = true }, Modifier.testTag("activity-remove")) { Text("Retirer du journal sportif") }
+        }
         ExplainedAction("Enregistrer", if (old != null && edited.isEmpty()) listOf("Aucune modification") else emptyList()) {
             try {
                 val duration = minutes.takeIf { it.isNotBlank() }?.let(::decimal)
@@ -345,11 +360,13 @@ fun ActivityForm(
                         context,
                         note.takeIf { it.isNotBlank() },
                         old?.targets ?: emptyList(),
+                        course = selectedCourse,
                         state = old?.state ?: ActivityState.COMPLETED,
                         corrected = old != null,
                         rawObservationIds = old?.rawObservationIds ?: emptySet(),
                         fieldSources = (old?.fieldSources ?: emptyMap()) + buildMap {
                             val manual=Source(Origin.MANUAL,"Arbitrage utilisateur",at=System.currentTimeMillis())
+                            if(selectedCourse != old?.course) put("course",manual)
                             if(duration?.let {(it*60).toLong()} != old?.duration) put("duration",manual)
                             if(distance?.times(1000) != old?.distanceM) put("distanceM",manual)
                             if(effort != old?.rpe) put("rpe",manual)

@@ -457,7 +457,15 @@ data class Activity(
      * peut PAS être conclu.
      */
     val effortContinuity: EffortContinuity = EffortContinuity.PAR_DEFAULT,
+    /** Voluntary confirmation of one original course occurrence; absent in historical/imported activities. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val course: ActivityCourseRef? = null,
 )
+
+/** Identity in the existing journal, not a second calendar: original midnight in the course's zone. */
+@Serializable
+data class ActivityCourseRef(val engagementId: String, val occurrenceDay: Long)
 
 @Serializable
 enum class ActivityState { PLANNED, PROPOSED, STARTED, COMPLETED, PARTIAL, ABANDONED, CANCELLED }

@@ -18,6 +18,7 @@ object ActivityFormCorrection {
             notes = if ("notes" in edited) proposed.notes else old.notes,
             sources = old.sources + manual,
             fieldSources = old.fieldSources + edited.associateWith { manual },
+            course = if ("course" in edited) proposed.course else old.course,
             corrected = true,
         )
     }

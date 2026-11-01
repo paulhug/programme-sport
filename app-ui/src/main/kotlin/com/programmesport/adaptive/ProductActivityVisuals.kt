@@ -152,6 +152,20 @@ internal fun activityNeedsReview(activity: Activity) =
 }
 
 
+@Composable
+internal fun ActivityCourseSummary(activity: Activity) {
+    val ref = activity.course ?: return
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication
+    val label by produceState<String?>(null, ref) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            app.repo.sportSnapshot(app.sessionPack).engagements.firstOrNull { it.id == ref.engagementId }?.let {
+                "${it.label} · ${java.time.Instant.ofEpochMilli(ref.occurrenceDay).atZone(java.time.ZoneId.of(it.zoneId)).toLocalDate()}"
+            } ?: "Cours conservé dans le journal"
+        }
+    }
+    Text("Cours associé : ${label ?: "lecture…"}", Modifier.testTag("activity-course-summary"), style = MaterialTheme.typography.bodyMedium)
+}
+
 /** Read the existing journal fact. No imported, declared or calculated field is completed. */
 @Composable internal fun ActivityRecordDetails(activity: Activity, pack: Pack? = null,
     onCorrect: ((Activity) -> Unit)? = null, onRemove: (() -> Unit)? = null,
@@ -173,6 +187,7 @@ internal fun activityNeedsReview(activity: Activity) =
     var diagnostic by rememberSaveable(activity.id) { mutableStateOf(false) }
     val stamp = activityDateLabel(activity)
     FormDialog("Séance et sources", dismiss) {
+        ActivityCourseSummary(activity)
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("activity-record-details")) {
             if(activity.state==ActivityState.PLANNED && activity.targets.isNotEmpty() && onStartPlanned!=null) {
                 Text("Cette séance est prévue, pas réalisée. L’aperçu conserve ses charges et ses repos.")

@@ -48,4 +48,17 @@ class ActivityFormIntegrityJourneyTest {
             assertTrue(result.corrected)
         }
     }
+
+    @Test fun editingFromAContextWithoutACalendarPreservesTheExistingAssociation() {
+        val linked = old.copy(course = ActivityCourseRef("existing-course", 0))
+        var saved: Activity? = null
+        compose.activity.setContent { MaterialTheme { ActivityForm(linked, listOf(linked), {}, traceAvailable = false) { saved = it } } }
+        compose.onNodeWithText("Note · facultatif").performScrollTo().performTextInput("SYNTHETIC retained")
+        compose.onNodeWithText("Enregistrer", useUnmergedTree = true).performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(linked.course, requireNotNull(saved).course)
+            assertEquals(linked.at, requireNotNull(saved).at)
+            assertEquals(linked.activeDuration, requireNotNull(saved).activeDuration)
+        }
+    }
 }

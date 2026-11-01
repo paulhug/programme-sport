@@ -72,6 +72,10 @@ object ActivityFusion {
                 it.activity.state==group.first().activity.state
         }) {"Seules des observations du même sport et du même état peuvent être fusionnées."}
         val first = group.first().activity
+        // Only an existing canonical declaration or an explicit manual correction carries this choice.
+        // A later import cannot invent it or refill a deliberately cleared association.
+        val courseOwner = group.firstOrNull { raw -> raw.id.startsWith("canonical:") &&
+            (raw.activity.fieldSources["course"]?.origin == Origin.MANUAL || raw.activity.course != null) }
         fun <T> selected(field:String, value:(Activity)->T?):Pair<T?,Source?> =
             if(preferFirst && value(first)!=null) value(first) to source(group.first(),field) else choose(group,field,value)
         val duration = selected("duration") { it.duration }
@@ -102,6 +106,7 @@ object ActivityFusion {
         val fields = buildMap {
             // Les champs temporels sont repris de first ; leur provenance doit suivre leurs valeurs.
             first.fieldSources.filterKeys { it == "at" || it == "zone" }.forEach { (key, source) -> put(key, source) }
+            courseOwner?.activity?.fieldSources?.get("course")?.let { put("course", it) }
             duration.second?.let { put("duration", it) }
             active.second?.let { put("activeDuration", it) }
             source(continuity, "effortContinuity")?.let { put("effortContinuity", it) }
@@ -111,6 +116,7 @@ object ActivityFusion {
             notes.second?.let { put("notes", it) }
         }
         return first.copy(
+            course = courseOwner?.activity?.course,
             duration = duration.first,
             activeDuration = active.first,
             effortContinuity = continuityValue,
