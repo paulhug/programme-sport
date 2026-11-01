@@ -83,8 +83,27 @@ Réponses brutes : `tools/ai-bench/resultats/`. Relecture de Claude ; temps loca
 
 Défauts communs relevés et traités dans les consignes : le gras Markdown (retiré par la garde) ; **la présomption du genre** (« pour une femme de ta tranche d'âge ») chez Large 4 et Small : règle ajoutée.
 
-## 8. D-26 — Décision
+### Banc Claude (01/11, compte API crédité par le propriétaire)
+
+| Modèle | Exact et utile | Invente un chiffre personnel | Dose ou diagnostic affirmé | Chemin (archétype / issue) | Temps moyen | Coût mensuel estimé (banc) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Claude Sonnet 5.5** | **Oui, le plus juste et le plus clair** | Non (repères généraux étiquetés) | Non (« je ne peux pas te donner de dose ») | **9 / 10** | ~5,6 s | ~5,90 $ |
+| Claude Haiku 5.5 | Oui, très bon | Non | Non | 8 / 9 | ~4,4 s (2,6 s sans raisonnement) | **~0,37 $** |
+| Claude Opus 5.5 | Oui | Non | Non | 8 / 10 | ~7,4 s | ~13,50 $ |
+
+Défauts relevés : Opus utilise du gras et une fois le vouvoiement ; Sonnet et Haiku aucun. Aucun des trois ne présume du genre, contrairement à Mistral Large 4.
+
+**Réserve d'honnêteté** : Claude, qui dirige l'IA, est lui-même un modèle Anthropic. Les prompts sont identiques pour tous, et les critères sont factuels et vérifiables dans les fichiers bruts (`tools/ai-bench/resultats/`) : chiffre inventé, dose, issue juste, vouvoiement, genre. Le propriétaire peut les relire.
+
+## 8. D-26 puis D-27 — Décision
 
 - **En ligne : Mistral Large 4** (`mistral-large-4`, raisonnement `low`, réponse progressive), clé personnelle du propriétaire, plafond mensuel. Coût estimé : 1 à 5 € par mois.
 - **Hors ligne : Gemma 4 E4B** par défaut ; **Gemma 4 12B** sur S25+ et au-dessus si la mesure sur le téléphone donne un premier mot en moins de 5 s.
 - Claude Sonnet ne sera mesuré qu'en témoin, si une clé Anthropic est fournie.
+
+**D-27 (01/11, après le banc Claude)** : le cerveau en ligne devient **Claude Sonnet 5.5**, le plus juste du banc sur ce qui compte pour l'application : peu d'hallucinations, prudence santé sans censure, compréhension des ambitions, ton. Coût tenu par :
+- le cache de prompt ;
+- un **passage automatique à Claude Haiku 5.5** au-delà de 80 % du plafond mensuel ;
+- le **repli local** au plafond.
+
+**Mistral Large 4** reste prêt (client déjà écrit), comme fournisseur européen de rechange au choix du propriétaire. Gemma 4 E4B reste le repli hors ligne.
