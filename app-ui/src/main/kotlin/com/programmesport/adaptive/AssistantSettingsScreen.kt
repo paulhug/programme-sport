@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import kotlinx.coroutines.launch
@@ -54,19 +55,7 @@ internal fun AssistantSettingsScreen(
         "Ta conversation, sur ton téléphone.",
     ) {
         Secondary("Retour", back)
-        val nano by vm.nanoAssistant.availability.collectAsState()
-        var checkingNano by remember { mutableStateOf(false) }
-        SignatureSurface(SignatureTone.CALM) {
-            Text("Gemini Nano sur cet appareil", style = MaterialTheme.typography.titleMedium)
-            Text(nano.textFr, Modifier.testTag("nano-availability"))
-            Text("Le moteur et les fiches terrain restent disponibles sans modèle. Aucun téléchargement n'est lancé par cette vérification.")
-            OutlinedButton(onClick = { scope.launch {
-                checkingNano = true
-                try { vm.nanoAssistant.refresh() } finally { checkingNano = false }
-            } }, enabled = !checkingNano, modifier = Modifier.testTag("nano-check")) {
-                Text(if (checkingNano) "Vérification…" else "Vérifier la disponibilité")
-            }
-        }
+        NanoSettingsPanel(vm.nanoAssistant, nanoPreparationWifi(LocalContext.current))
 
 
         SignatureSurface(SignatureTone.AURORA, Modifier.testTag("assistant-settings-summary-v2")) {
@@ -593,4 +582,38 @@ private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStor
             }
         }
     }
+}
+
+/** The same controls used in Settings, independently testable without a native AICore client. */
+@Composable
+internal fun NanoSettingsPanel(backend: NanoAssistant, wifi: kotlinx.coroutines.flow.Flow<Boolean>) {
+    val scope = rememberCoroutineScope()
+        val nano by backend.availability.collectAsState()
+        val nanoPreparation by backend.preparation.collectAsState()
+        var checkingNano by remember { mutableStateOf(false) }
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Gemini Nano sur cet appareil", style = MaterialTheme.typography.titleMedium)
+            Text(nano.textFr, Modifier.testTag("nano-availability"))
+            Text("Le moteur et les fiches terrain restent disponibles sans modèle. Aucun téléchargement n'est lancé par cette vérification.")
+            OutlinedButton(onClick = { scope.launch {
+                checkingNano = true
+                try { backend.refresh() } finally { checkingNano = false }
+            } }, enabled = !checkingNano && !nanoPreparation.active, modifier = Modifier.testTag("nano-check")) {
+                Text(if (checkingNano) "Vérification…" else "Vérifier la disponibilité")
+            }
+            if (nano == NanoAssistant.Availability.DOWNLOADABLE || nanoPreparation.error != null && nano != NanoAssistant.Availability.AVAILABLE) {
+                Text("Le téléchargement ne commence qu'à ta demande, sur un réseau Wi-Fi validé.")
+                Button(onClick = { scope.launch { backend.prepare(wifi) } },
+                    enabled = !checkingNano && !nanoPreparation.active, modifier = Modifier.testTag("nano-prepare")) {
+                    Text("Préparer Gemini Nano")
+                }
+            }
+            if (nanoPreparation.active) {
+                LinearProgressIndicator(Modifier.fillMaxWidth().testTag("nano-progress"))
+                Text(nanoPreparation.total?.takeIf { it > 0 }?.let {
+                    "${nanoPreparation.downloaded / 1_000_000} / ${it / 1_000_000} Mo reçus"
+                } ?: "Préparation en cours · ${nanoPreparation.downloaded / 1_000_000} Mo reçus")
+            }
+            nanoPreparation.error?.let { Text(it, Modifier.testTag("nano-preparation-error")) }
+        }
 }
