@@ -45,6 +45,15 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
         ensureActive()
         return@withContext if(receipt==stamp()) cached else refused(retryRequired=true)
     }
+    // A refusal already proven for exactly this range and archive state is not re-scanned: its
+    // verdict is deterministic per state, and any write alters the receipt and forces a real pass.
+    if (HealthReadRefusals.known(data,cacheKey)) {
+        ensureActive()
+        return@withContext refused(retryRequired=receipt!=stamp())
+    }
+    /** Deterministic whole-range refusals are remembered for this exact receipt; a transient one
+     *  (pending index, write during the pass) is returned but never remembered. */
+    fun dense()=refused().also { HealthReadRefusals.remember(data,cacheKey) }
     withContext(Dispatchers.IO) {
         data.prepareDashboardIndex()
         while(data.indexBrowsePages(range.from,range.until,checkActive={reader.ensureActive()})>0) {ensureActive();yield()}
@@ -75,15 +84,15 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
             scanned+=page.scanned
             // Pages are released. Only bucket statistics stay. The ceiling still discards an
             // unfinished scan; it is not a reason to stop a multi-year fold that can finish.
-            if(scanned>50_000_000)return@withContext refused()
+            if(scanned>50_000_000)return@withContext dense()
             for(record in page.records) {
                 ensureActive()
-                if(record.navigationIssue!=null || !HealthTimeAudit.inspect(record.raw).coherent)return@withContext refused()
+                if(record.navigationIssue!=null || !HealthTimeAudit.inspect(record.raw).coherent)return@withContext dense()
                 // Search retains source envelopes only for episodes, never the dense scalar series.
                 if(search!=null && record.raw.key.type in HealthBrowseProjection.eventTypes) {
                     events+=record
                     eventBytes+=com.programmesport.Codec.json.encodeToString(RawHealthRecord.serializer(),record.raw).length.toLong()*2
-                    if(events.size>10_000 || eventBytes>32L*1024*1024)return@withContext refused()
+                    if(events.size>10_000 || eventBytes>32L*1024*1024)return@withContext dense()
                 }
                 HealthMetricExplorer.descriptors(record).filter { descriptor ->
                     search==null || HealthDashboard.matches(search,"${descriptor.label} ${descriptor.family} ${descriptor.source}",descriptor.at,zone)
@@ -93,7 +102,7 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
                     val old=descriptors[descriptor.key]
                     if(old==null || descriptor.at>old.at)descriptors[descriptor.key]=descriptor
                 }
-                if(descriptors.size>2000)return@withContext refused()
+                if(descriptors.size>2000)return@withContext dense()
                 val allObservations=HealthDashboard.values(record,corrections,includeExcluded=true)
                 for(v in allObservations) {
                     if(v.personalDecision!=HealthPointDecision.EXCLUDED && v.metric in HealthIntervalTotals.metrics && v.at<range.until && v.until?.let {it>range.from}==true &&
@@ -102,12 +111,12 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
                         metricTypes.getOrPut(v.metric) {linkedSetOf()}.add(record.raw.key.type)
                     }
                 }
-                if(intervalSeries.size>2000)return@withContext refused()
+                if(intervalSeries.size>2000)return@withContext dense()
                 val observations=allObservations.filter {range.contains(it.at) && (search==null || HealthDashboard.matches(search,"${it.label} ${it.family} ${it.source}",it.at,zone))}
                 observations.forEach {metricTypes.getOrPut(it.metric) {linkedSetOf()}.add(record.raw.key.type)}
                 if(includeReadingScopes) observations.forEach { value -> recordScope(HealthSeriesId(value.metric,value.unit,value.sourceKey),pageScopes[record.revision]) }
                 values+=observations.size
-                if(values>20_000_000)return@withContext refused()
+                if(values>20_000_000)return@withContext dense()
                 HealthExclusionCounts.from(observations,true,HealthObservationScope.SCALAR_HEADERS).series.forEach {c ->
                     val old=exclusions[c.series] ?: (0 to 0)
                     exclusions[c.series]=Math.addExact(old.first,c.excluded) to Math.addExact(old.second,c.restored)
@@ -123,20 +132,25 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
                         if(value.value>old.max.value)old.max=value
                         if(value.at>old.latest.at)old.latest=value
                         if(value.at<old.first.at)old.first=value}
-                    if(buckets.size>100_000)return@withContext refused()
+                    if(buckets.size>100_000)return@withContext dense()
                 }
             }
             cursor=page.next;progress(scanned)
         } while(cursor!=null)
     } catch(c:CancellationException) {throw c}
-    catch(t:Throwable) {if(healthViewLimit(t) || t.message=="HEALTH_OVERVIEW_INDEX_PENDING")return@withContext refused() else throw t}
+    catch(t:Throwable) {
+        // A pending browse index is transient: never remembered, the next attempt rebuilds it.
+        if(t.message=="HEALTH_OVERVIEW_INDEX_PENDING")return@withContext refused()
+        if(healthViewLimit(t))return@withContext dense()
+        throw t
+    }
     val episodes=try {
         if(search==null) emptyList() else HealthEpisodes.build(events,zone=zone,corrections=corrections)
             .filter { it.kind!=HealthEpisodeKind.UNASSIGNED && HealthDashboard.matches(search,
                 it.title+" "+it.seeds.joinToString {seed -> "${seed.raw.provenance.application} ${seed.raw.provenance.model}"},it.start,zone) }
             .sortedByDescending {it.start}
     } catch(c:CancellationException) {throw c}
-    catch(t:Throwable) {if(healthViewLimit(t))return@withContext refused() else throw t}
+    catch(t:Throwable) {if(healthViewLimit(t))return@withContext dense() else throw t}
     ensureActive()
     if(receipt!=stamp())return@withContext refused(retryRequired=true)
     val first=range.from.atZone(zone).toLocalDate();val last=range.until.minusNanos(1).atZone(zone).toLocalDate()
