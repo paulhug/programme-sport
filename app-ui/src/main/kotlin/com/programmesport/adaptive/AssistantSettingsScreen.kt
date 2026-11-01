@@ -148,7 +148,7 @@ internal fun AssistantSettingsScreen(
             Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
         }
 
-        CloudBudgetPanel(settings.developerDiagnosticsEnabled)
+        CloudAssistantPanel(vm)
 
         if (settings.developerDiagnosticsEnabled) Panel("Diagnostics bêta") {
             Empty("Le test brut exécute le modèle seul, hors du pipeline de l'Assistant.")
@@ -486,46 +486,64 @@ fun ModelManagerCard(
 }
 
 
+/**
+ * D-25 / D-26 — l'Assistant en ligne (Mistral Large 4). La clé est collée une fois, chiffrée par le Keystore,
+ * et n'est plus jamais affichée. Un interrupteur, un plafond mensuel, la dépense du mois, et un consentement
+ * Santé séparé : sans lui, aucune donnée de santé ne part en ligne.
+ */
 @Composable
-private fun CloudBudgetPanel(showDiagnostics: Boolean) {
-    Panel("Relais Cloud IA") {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "Aucun relais distant dans cette version",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                )
-                Text(
-                    "Inférence entièrement sur cet appareil",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+private fun CloudAssistantPanel(vm: AppModel) {
+    var hasKey by remember { mutableStateOf(vm.cloudKeys.present()) }
+    var enabled by remember { mutableStateOf(vm.cloudPreferences.enabled) }
+    var health by remember { mutableStateOf(vm.cloudPreferences.healthConsent) }
+    var draft by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var budget by remember { mutableStateOf(runCatching { vm.cloudBudget.snapshot() }.getOrNull()) }
+    fun euros(micros: Long) = "%.2f €".format(java.util.Locale.FRANCE, micros / 1_000_000.0)
+    Panel("Assistant en ligne") {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Mistral Large 4", style = MaterialTheme.typography.titleMedium)
+                Text(when {
+                    !hasKey -> "Ajoute ta clé Mistral pour l'activer"
+                    enabled -> "Actif · repli sur le modèle du téléphone sans réseau ou au plafond"
+                    else -> "Désactivé · l'Assistant reste sur le téléphone"
+                }, style = MaterialTheme.typography.bodyMedium)
             }
-            Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-            ) {
-                Text(
-                    "Local",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).testTag("cloud-state"),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Switch(enabled && hasKey, { checked -> vm.cloudPreferences.enabled = checked; enabled = checked }, enabled = hasKey,
+                modifier = Modifier.testTag("assistant-cloud-enabled"))
+        }
+        Empty("Tes messages et ce dont l'Assistant a besoin pour te répondre partent chez Mistral (entreprise française, hébergement en Europe), en direct et chiffrés. Ta clé reste chiffrée sur ce téléphone et n'est jamais sauvegardée ni exportée.")
+        if (!hasKey) {
+            OutlinedTextField(draft, { draft = it.trim(); error = null }, Modifier.fillMaxWidth().testTag("assistant-cloud-key"),
+                label = { Text("Clé d'API Mistral") }, singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Secondary("Enregistrer la clé") {
+                runCatching { vm.cloudKeys.save(draft) }.onSuccess { draft = ""; hasKey = true }.onFailure { error = "Cette clé ne semble pas valide." }
             }
+        } else Secondary("Retirer la clé") { vm.cloudKeys.clear(); vm.cloudPreferences.enabled = false; hasKey = false; enabled = false }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Santé avec l'Assistant en ligne", style = MaterialTheme.typography.titleMedium)
+                Text("Désactivé : aucune donnée de santé ne part en ligne", style = MaterialTheme.typography.bodyMedium)
+            }
+            Switch(health, { checked -> vm.cloudPreferences.healthConsent = checked; health = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
         }
-        Empty(
-            "Tes messages, ton journal et tes mesures ne quittent jamais ce téléphone. " +
-                "La synchronisation santé n'active jamais de relais distant."
-        )
-        if (showDiagnostics) {
-            GroupDivider()
-            Overline("État technique du relais")
-            Empty("Le portail d'autorisations, le registre de dépense chiffré et le consentement sont préparés et testés. Aucun fournisseur, transport ou identifiant distant n'est configuré : aucune dépense cloud ne peut être activée ici.")
-        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        val state = budget
+        if (state != null) {
+            Text("Ce mois-ci : ${euros(state.spentMicros)} sur ${euros(state.ceilingMicros)}", style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("assistant-cloud-spent"))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(5, 10, 20).forEach { cap ->
+                    FilterChip(state.ceilingMicros == cap * 1_000_000L, {
+                        runCatching { vm.cloudBudget.setCeiling(cap * 1_000_000L) }; budget = runCatching { vm.cloudBudget.snapshot() }.getOrNull()
+                    }, { Text("$cap €") })
+                }
+            }
+            Empty("Au plafond, l'Assistant repasse sur le modèle du téléphone jusqu'au mois suivant. Aucune dépense au-delà.")
+        } else Empty("Le registre de dépense est illisible : l'Assistant en ligne reste désactivé.")
     }
 }

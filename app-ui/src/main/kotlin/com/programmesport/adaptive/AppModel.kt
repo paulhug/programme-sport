@@ -251,6 +251,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     internal val cloudBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app))
+    /** D-25 / D-26 : l'Assistant en ligne (Mistral Large 4), clé personnelle chiffrée, plafond mensuel. */
+    internal val cloudKeys = EncryptedCloudKeyStore(app)
+    internal val cloudPreferences = CloudAssistantPreferences(app)
+    internal val cloudAssistant = MistralChatBackend({ cloudKeys.read() }, cloudBudget)
+    internal fun cloudActive(): Boolean = cloudPreferences.enabled && cloudKeys.present()
     private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
     internal val assistantConversation=MutableStateFlow(conversationPreferences.getString("current",null) ?: java.util.UUID.randomUUID().toString().also {
         conversationPreferences.edit().putString("current",it).apply()
@@ -318,8 +323,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val before = repo.conversation(conversation, 2)
                 val present = localAssistant.filePresent()
                 if (generation != assistantGeneration) return@launch
-                val result = interpretAssistant(repo, state, pack, if (present) localAssistant else null, prompt, conversation,
-                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext, lease=lease,
+                val cloud = cloudActive()
+                val backend = if (cloud) RoutedChatBackend(cloudAssistant, if (present) localAssistant else null) else if (present) localAssistant else null
+                // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
+                val forbidHealth = cloud && !cloudPreferences.healthConsent
+                val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
                             java.time.ZonedDateTime.now(), viewport.atBottom, viewport.anchor != null).contextNoteFr
@@ -385,6 +394,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantJob?.cancel()
         assistantJob = null
         localAssistant.stop()
+        cloudAssistant.cancel()
         localAssistant.forget()
         assistantPending.value = null
         assistantPendingContext.value = null
@@ -400,6 +410,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** « Arrêter » : une réponse rendue est conservée ; sinon le message reste disponible pour réessayer. */
     internal fun stopAssistant() {
         localAssistant.stop()
+        cloudAssistant.cancel()
         val job = assistantJob
         viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
     }

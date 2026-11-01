@@ -1,0 +1,181 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import androidx.core.util.AtomicFile
+import com.programmesport.AssistantFallbackReason
+import com.programmesport.ChatConversation
+import com.programmesport.ChatReply
+import com.programmesport.ChatStats
+import com.programmesport.CloudBudgetLedger
+import com.programmesport.LocalChatBackend
+import com.programmesport.LocalInferenceUnavailable
+import com.programmesport.MistralProtocol
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+
+/**
+ * D-25 / D-26 — l'Assistant en ligne (Mistral Large 4), avec la clé personnelle du propriétaire.
+ *
+ * Sécurité (DIRECTION-IA §3, IA-ASSISTANT-ETAT-ET-PLAN §3) :
+ *  · la clé est chiffrée par une clé de l'Android Keystore, dans `noBackupFilesDir` : jamais sauvegardée, jamais exportée ;
+ *  · appel direct au fournisseur en HTTPS, aucun serveur intermédiaire ;
+ *  · chaque requête réserve son coût maximal dans [CloudBudgetLedger] AVANT l'envoi ; plafond atteint → repli local ;
+ *  · la conversation envoyée est celle que le pipeline a déjà filtrée (AssistantModelPrivacy : Santé seulement avec l'accès Santé).
+ */
+internal class EncryptedCloudKeyStore(context: Context) {
+    private val file = AtomicFile(File(context.noBackupFilesDir, "assistant-cloud-key-v1"))
+    private val aad = "Programme Sport cloud assistant key v1".toByteArray()
+
+    fun present(): Boolean = file.baseFile.exists()
+
+    fun read(): String? = synchronized(lock) {
+        if (!file.baseFile.exists()) return null
+        runCatching {
+            val bytes = file.openRead().use { it.readNBytes(4096) }
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
+            cipher.updateAAD(aad)
+            val plain = cipher.doFinal(bytes.copyOfRange(12, bytes.size))
+            try { plain.toString(Charsets.UTF_8) } finally { plain.fill(0) }
+        }.getOrNull()
+    }
+
+    fun save(apiKey: String) = synchronized(lock) {
+        val clean = apiKey.trim()
+        require(clean.length in 16..512 && clean.none { it.isWhitespace() }) { "Clé invalide." }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, key()); cipher.updateAAD(aad)
+        val plain = clean.toByteArray()
+        val encrypted = try { cipher.iv + cipher.doFinal(plain) } finally { plain.fill(0) }
+        val out = file.startWrite()
+        try { out.write(encrypted); file.finishWrite(out) } catch (e: Exception) { file.failWrite(out); throw e }
+    }
+
+    fun clear() = synchronized(lock) { file.delete() }
+
+    private companion object {
+        val lock = Any()
+        @Synchronized fun key(): SecretKey {
+            val alias = "programme-sport-cloud-key-v1"
+            val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            (store.getKey(alias, null) as? SecretKey)?.let { return it }
+            return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
+                init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256).build())
+                generateKey()
+            }
+        }
+    }
+}
+
+/** L'interrupteur « Assistant en ligne » : un seul choix, réversible, appareil seulement. */
+internal class CloudAssistantPreferences(context: Context) {
+    private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
+    var enabled: Boolean
+        get() = prefs.getBoolean("enabled", false)
+        set(value) { prefs.edit().putBoolean("enabled", value).apply() }
+    val model: String get() = prefs.getString("model", MistralProtocol.DEFAULT_MODEL) ?: MistralProtocol.DEFAULT_MODEL
+    /** Consentement séparé : sans lui, l'accès Santé de l'Assistant est coupé quand il répond en ligne. */
+    var healthConsent: Boolean
+        get() = prefs.getBoolean("health", false)
+        set(value) { prefs.edit().putBoolean("health", value).apply() }
+}
+
+/** Le transport Mistral : réponse progressive, coût réservé puis réglé, aucune clé dans les journaux. */
+internal class MistralChatBackend(
+    private val apiKey: () -> String?,
+    private val ledger: CloudBudgetLedger,
+    override val modelId: String = MistralProtocol.DEFAULT_MODEL,
+    private val outputTokens: Int = 700,
+    private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : LocalChatBackend {
+    @Volatile private var current: HttpURLConnection? = null
+
+    fun cancel() { current?.disconnect() }
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
+        val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Mistral enregistrée.")
+        val maxOut = conversation.outputTokens?.coerceAtMost(outputTokens) ?: outputTokens
+        val body = MistralProtocol.requestBody(modelId, conversation, message, maxOut)
+        val maximum = MistralProtocol.maximumCostMicros(modelId, body.length, maxOut)
+        val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
+            throw LocalInferenceUnavailable(AssistantFallbackReason.LOCAL_MODEL_DISABLED, "Plafond mensuel de l'Assistant en ligne atteint.", it)
+        }
+        val started = System.currentTimeMillis()
+        var first = 0L; var input: Int? = null; var output: Int? = null; var finish: String? = null
+        val text = StringBuilder()
+        var reached = false
+        try {
+            val connection = connect(URL(MistralProtocol.ENDPOINT)).apply {
+                requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Accept", "text/event-stream")
+                setRequestProperty("Authorization", "Bearer $key")
+            }
+            current = connection
+            connection.outputStream.use { it.write(body.toByteArray()) }
+            val status = connection.responseCode
+            reached = true
+            if (status != 200) {
+                val reason = if (status == 401 || status == 403) "Clé Mistral refusée." else "Mistral a répondu $status."
+                throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, reason)
+            }
+            connection.inputStream.bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    currentCoroutineContext().ensureActive()
+                    val event = MistralProtocol.parseLine(line) ?: continue
+                    if (event.done) break
+                    if (event.text.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; text.append(event.text); onChunk(event.text) }
+                    event.inputTokens?.let { input = it }; event.outputTokens?.let { output = it }; event.finishReason?.let { finish = it }
+                }
+            }
+        } catch (e: LocalInferenceUnavailable) {
+            ledger.settle(reservation, 0); throw e
+        } catch (e: Exception) {
+            // Rien n'a atteint le fournisseur : aucun coût. Sinon, on garde prudemment le maximum réservé.
+            ledger.settle(reservation, if (reached) maximum else 0)
+            throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Assistant en ligne injoignable.", e)
+        } finally { current = null }
+        val cost = if (input != null && output != null) MistralProtocol.costMicros(modelId, input!!, output!!).coerceAtMost(maximum) else maximum
+        ledger.settle(reservation, cost)
+        ChatReply(text.toString(), ChatStats(backend = "cloud:mistral", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
+            prefillTokens = input ?: 0, decodeTokens = output ?: 0, hitOutputLimit = finish == "length"), modelId = modelId)
+    }
+}
+
+/**
+ * L'aiguillage D-25 : en ligne d'abord quand l'interrupteur est actif et la clé présente ; au moindre échec
+ * (réseau, clé refusée, plafond atteint), le modèle local reprend le même tour. Hors ligne, le local seul.
+ */
+internal class RoutedChatBackend(private val cloud: MistralChatBackend?, private val local: LocalChatBackend?) : LocalChatBackend {
+    @Volatile private var lastModel: String = cloud?.modelId ?: local?.modelId ?: "aucun"
+    override val modelId: String get() = lastModel
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+        if (cloud != null) {
+            var emitted = false
+            try {
+                return cloud.chat(conversation, message) { emitted = true; onChunk(it) }.also { lastModel = cloud.modelId }
+            } catch (e: LocalInferenceUnavailable) {
+                if (emitted || local == null) throw e
+            }
+        }
+        val backend = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
+        return backend.chat(conversation, message, onChunk).also { lastModel = backend.modelId }
+    }
+
+    override fun forget() { local?.forget() }
+}
