@@ -286,6 +286,34 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val used = if (s.ceilingMicros <= 0) 1.0 else s.spentMicros.toDouble() / s.ceilingMicros
         CloudRouting.Budget(keyPresent && s.ceilingMicros > s.spentMicros, used)
     }.getOrDefault(CloudRouting.Budget(false, 1.0))
+    private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0)
+    private val narrationLock = kotlinx.coroutines.sync.Mutex()
+    /**
+     * IA-5 — une phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur (brief, bilan).
+     * Une seule phrase gardée par scène ; même faits = aucun nouvel appel ; 12 appels par jour au plus ;
+     * jamais le modèle du téléphone (pas de chauffe pour une phrase). null = le texte du moteur reste.
+     */
+    internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
+        if (facts.isEmpty()) return null
+        val key = FactNarrator.key(scene, facts, lead)
+        fun cached() = narrationPrefs.getString("${scene.name}-text", null)?.takeIf { narrationPrefs.getString("${scene.name}-key", null) == key }
+        cached()?.let { return it }
+        if (!cloudUsable()) return null
+        return narrationLock.withLock {
+            cached()?.let { return@withLock it }
+            val today = java.time.LocalDate.now().toString()
+            val count = if (narrationPrefs.getString("day", null) == today) narrationPrefs.getInt("count", 0) else 0
+            if (count >= 12) return@withLock null
+            narrationPrefs.edit().putString("day", today).putInt("count", count + 1).apply()
+            val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS)
+            val reply = runCatching {
+                kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
+            }.getOrNull() ?: return@withLock null
+            val text = FactNarrator.accept(reply.text, facts, lead) ?: return@withLock null
+            narrationPrefs.edit().putString("${scene.name}-key", key).putString("${scene.name}-text", text).apply()
+            text
+        }
+    }
     internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(
         mistral = if (mistralOn()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, mistralOn()) },
         claude = { model -> if (claudeOn()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeOn()) },
@@ -364,7 +392,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     arbiter = if (cloud) { t, p -> cloudArbiter.verdict(t, p) } else null,
                     externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
-                        searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) }),
+                        searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
+                        osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { true }) else null),
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
@@ -457,6 +486,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
     val routeController = RouteController(viewModelScope, app.cacheDir)
     /** La recherche de lieux de l'Assistant (étapes d'un itinéraire), séparée de celle d'Explorer pour ne pas effacer son état. */
+    /** OpenStreetMap pour l'Assistant : même porte qu'Explorer (un appel toutes les 2 s au plus, sans cache en clair). */
+    private val osmSearch by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
+        OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES) } } }
     private val placeSearch by lazy { MapHttp(java.io.File(app.cacheDir, "map-responses")).let { http -> RouteService(get = { http.text(it) }) } }
     val pack = (app as SportApplication).sessionPack
 

@@ -439,12 +439,14 @@ internal class RouteTool(
     private val locate: suspend () -> com.programmesport.GeoPoint? = { null },
     /** Recherche d'un lieu nommé autour d'un point (géocodeur IGN, index des lieux). */
     private val searchNear: suspend (String, com.programmesport.GeoPoint) -> List<com.programmesport.PlaceResult> = { _, _ -> emptyList() },
+    /** Étapes génériques (point d'eau, boulangerie…) : lieux OpenStreetMap d'une catégorie, dans une boîte autour du départ. */
+    private val osmNear: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { _, _ -> null },
     private val timeoutMs: Long = 45_000,
 ) : com.programmesport.ExternalTool {
     override val spec = com.programmesport.ToolSpec("calculer_itineraire",
         "Calcule de vrais parcours (IGN, OpenStreetMap) et les montre sur la carte d'Explorer. Départ : un lieu nommé, ou « ma position » " +
             "(position du téléphone si la localisation est autorisée). Longueur : distance OU durée. Étapes : des lieux à traverser dans l'ordre " +
-            "(« Calanque de Sugiton », « boulangerie », « point d'eau »…), cherchés près du départ ; choisis-les avec tes connaissances ou la " +
+            "(« Calanque de Sugiton », « boulangerie », « point d'eau », « toilettes », « point de vue », « plage »…), cherchés près du départ : un nom propre par le géocodeur IGN, une catégorie dans OpenStreetMap ; choisis-les avec tes connaissances ou la " +
             "recherche web quand la personne veut des coins remarquables. Rend les propositions, les étapes trouvées ou non, et une carte à ouvrir.",
         kotlinx.serialization.json.buildJsonObject {
             fun prop(type: String, d: String, enum: List<String>? = null) = kotlinx.serialization.json.buildJsonObject {
@@ -484,12 +486,32 @@ internal class RouteTool(
         val ascent = s("denivele_m")?.toDoubleOrNull()?.takeIf { it in 0.0..5000.0 }
         val mode = if (pratique == "trail" || pratique == "randonnee") com.programmesport.RunMode.TRAIL else com.programmesport.RunMode.EASY
 
-        val found = mutableListOf<com.programmesport.RouteWaypoint>(); val missing = mutableListOf<String>()
+        val found = mutableListOf<com.programmesport.RouteWaypoint>(); val missing = mutableListOf<String>(); val notes = mutableListOf<String>()
         val radiusM = RouteComposition.searchRadiusM(km)
+        var osmUsed = false
         for ((i, stop) in wanted.withIndex()) {
+            val previous = found.lastOrNull()?.point ?: origin
+            val category = com.programmesport.OsmPlaces.category(stop)
+            if (category != null) {
+                // Une étape générique : OpenStreetMap, jamais un nom deviné. Un échec ne place aucun lieu.
+                val box = (com.programmesport.OsmPlaces.around(origin, radiusM) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+                val parse = box?.let { runCatching { osmNear(category, it) }.getOrNull() }
+                osmUsed = osmUsed || parse != null
+                val place = parse?.places.orEmpty()
+                    .map { it to com.programmesport.GeoPoint(it.lat, it.lon) }
+                    .filter { (_, p) -> com.programmesport.RouteMath.distance(origin, p) <= radiusM && found.none { w -> com.programmesport.RouteMath.distance(w.point, p) < 30 } }
+                    .sortedWith(compareBy({ (pl, _) -> if (pl.waterFr.startsWith("Potabilité indiquée")) 0 else 1 }, { (_, p) -> com.programmesport.RouteMath.distance(previous, p) }))
+                    .firstOrNull()
+                if (place == null) missing += stop + if (parse?.failed == true) " (recherche OpenStreetMap indisponible)" else ""
+                else {
+                    found += com.programmesport.RouteWaypoint("etape-$i", "${category.label} · ${place.first.name}".take(200), place.second)
+                    if (category == com.programmesport.OsmPlaces.Category.WATER) notes += "${place.first.name} : ${place.first.waterFr.ifBlank { "Potabilité inconnue." }}"
+                }
+                continue
+            }
             val near = runCatching { searchNear(stop, origin) }.getOrDefault(emptyList())
                 .filter { it.point.valid() && com.programmesport.RouteMath.distance(origin, it.point) <= radiusM }
-                .minByOrNull { com.programmesport.RouteMath.distance(found.lastOrNull()?.point ?: origin, it.point) }
+                .minByOrNull { com.programmesport.RouteMath.distance(previous, it.point) }
             if (near == null) missing += stop else found += com.programmesport.RouteWaypoint("etape-$i", near.label.take(200), near.point)
         }
         if (wanted.isNotEmpty() && found.isEmpty()) return com.programmesport.ToolOutput(
@@ -510,7 +532,9 @@ internal class RouteTool(
                 " · environ ${RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds)} min" + " · source ${r.source}"
         }
         val stops = if (found.isEmpty()) "" else "\nÉtapes, dans l'ordre : " + found.joinToString(" → ") { it.label } + (if (loop) " → retour au départ" else "") +
-            (if (missing.isEmpty()) "" else "\nÉtapes non trouvées près du départ : " + missing.joinToString(", "))
+            (if (missing.isEmpty()) "" else "\nÉtapes non trouvées près du départ : " + missing.joinToString(", ")) +
+            (if (notes.isEmpty()) "" else "\nEau : " + notes.joinToString(" ; ")) +
+            (if (osmUsed) "\nLieux : ${com.programmesport.OsmPlaces.LICENCE}." else "")
         val target = when { minutes != null -> "\nDemandé : ${minutes.toInt()} min (≈ ${"%.1f".format(java.util.Locale.FRANCE, km)} km). Compare et dis-le si l'écart est grand."
             km != null && found.isNotEmpty() -> "\nDemandé : ${"%.1f".format(java.util.Locale.FRANCE, km)} km. Compare et dis-le si l'écart est grand."
             else -> "" }

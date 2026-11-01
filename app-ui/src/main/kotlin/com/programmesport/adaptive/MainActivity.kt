@@ -832,7 +832,7 @@ fun SportApp(
         bodyRegionReturn = null
     }
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
-        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct,
+        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct, LocalNarrate provides vm::narrate,
         LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" },
         LocalWeekReview provides { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true }) {
     val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen

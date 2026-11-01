@@ -32,6 +32,8 @@ import com.programmesport.experience.copilot.*
 /** Le monde de soi calculé par l'hôte (hors fil principal) et l'exécuteur des actions préparées. */
 internal val LocalSelfWorld = compositionLocalOf<SelfWorld?> { null }
 internal val LocalAskAct = staticCompositionLocalOf<((AskAction) -> Unit)?> { null }
+/** IA-5 : la phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur ; null = le moteur seul. */
+internal val LocalNarrate = staticCompositionLocalOf<(suspend (com.programmesport.FactNarrator.Scene, List<String>, String) -> String?)?> { null }
 
 private val SCAN = Color(0xFF8C7BFF)
 private val GOLD = Color(0xFFE9B865)
@@ -48,6 +50,12 @@ internal fun MorningBrief2027(motion: Boolean) {
     val world = LocalSelfWorld.current ?: return
     val act = LocalAskAct.current ?: {}
     val brief = remember(world) { MorningBrief.compose(world) }
+    // IA-5 : l'IA en ligne peut redire la phrase d'ouverture, jamais choisir les lignes ni les chiffres (FactNarrator).
+    val narrate = LocalNarrate.current
+    val facts = remember(brief) { MorningBriefFacts.of(brief) }
+    val narrated by produceState<String?>(null, brief.leadFr, facts) {
+        value = if (narrate == null || facts.isEmpty()) null else runCatching { narrate(com.programmesport.FactNarrator.Scene.MORNING, facts, brief.leadFr) }.getOrNull()
+    }
     val colors = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("brief")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -56,7 +64,7 @@ internal fun MorningBrief2027(motion: Boolean) {
                 if (brief.moreCount > 0) Text("+${brief.moreCount} autre${if (brief.moreCount > 1) "s" else ""}", style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-more"))
             }
-            Text(brief.leadFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("brief-lead"))
+            Text(narrated ?: brief.leadFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("brief-lead"))
             if (brief.quiet) {
                 brief.lastFactFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-quiet")) }
             } else brief.items.forEach { BriefRow(it, motion, act) }
@@ -66,7 +74,7 @@ internal fun MorningBrief2027(motion: Boolean) {
             if (rest && brief.items.none { it.nature == BriefNature.PLANNED || it.nature == BriefNature.POSSIBLE })
                 Text("Jour de repos : rien au planning aujourd'hui.", style = MaterialTheme.typography.bodyMedium, color = universe(Universe.HEALTH).accent, modifier = Modifier.testTag("brief-rest"))
             tomorrow?.let { TomorrowCard(it, act) }
-            Text(brief.composedByFr + if (!brief.quiet) " Appui long sur une ligne pour la questionner." else "", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text((if (narrated != null) MorningBriefFacts.NARRATED_FR else brief.composedByFr) + if (!brief.quiet) " Appui long sur une ligne pour la questionner." else "", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
 }
@@ -156,4 +164,11 @@ private fun NatureGlyph(n: BriefNature, motion: Boolean) {
             BriefNature.POSSIBLE -> drawCircle(c, r * .8f, style = Stroke(s, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f))))
         }
     }
+}
+
+/** Les faits du brief que l'IA en ligne peut redire (titres et détails déjà composés par le moteur). */
+internal object MorningBriefFacts {
+    const val NARRATED_FR = "Phrase d'ouverture rédigée par l'IA en ligne à partir des lignes ci-dessous ; lignes et chiffres viennent de l'application."
+    fun of(brief: BriefScene): List<String> =
+        brief.items.map { "${it.nature.labelFr} : ${it.titleFr} · ${it.detailFr}" } + listOfNotNull(brief.lastFactFr?.let { "Dernier fait : $it" })
 }

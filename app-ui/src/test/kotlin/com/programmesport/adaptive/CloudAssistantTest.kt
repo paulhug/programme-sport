@@ -162,9 +162,11 @@ class CloudAssistantTest {
     }
 
     // DIRECTION-IA §10 — l'itinéraire composé : position, durée, étapes.
-    private fun routeTool(locate: com.programmesport.GeoPoint? = null, places: List<PlaceResult> = emptyList()) = RouteTool(
+    private fun routeTool(locate: com.programmesport.GeoPoint? = null, places: List<PlaceResult> = emptyList(),
+                          osm: (OsmPlaces.Category) -> OsmPlaces.Parse? = { null }, asked: MutableList<OsmPlaces.Category> = mutableListOf(),
+                          named: MutableList<String> = mutableListOf()) = RouteTool(
         RouteController(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined), kotlin.io.path.createTempDirectory().toFile()),
-        geocode = { null }, locate = { locate }, searchNear = { _, _ -> places })
+        geocode = { null }, locate = { locate }, searchNear = { q, _ -> named += q; places }, osmNear = { c, _ -> asked += c; osm(c) })
     private fun args(json: String) = kotlinx.serialization.json.Json.parseToJsonElement(json) as kotlinx.serialization.json.JsonObject
 
     @Test fun threeHoursOfHikingIsTwelveKilometresAndStopsAreSearchedWithinHalfOfIt() {
@@ -192,5 +194,15 @@ class CloudAssistantTest {
 
     @Test fun aRouteNeedsALengthOrStops() = runBlocking {
         assertTrue(routeTool().run(args("""{"depart":"Marseille"}""")).text.contains("distance"))
+    }
+
+    @Test fun aWaterStopGoesToOpenStreetMapAndAFailurePlacesNothing() = runBlocking {
+        val asked = mutableListOf<OsmPlaces.Category>(); val named = mutableListOf<String>()
+        val failed = OsmPlaces.Parse(emptyList(), 0, OsmPlaces.LICENCE, OsmPlaces.FAILURE_FR, failed = true)
+        val out = routeTool(locate = com.programmesport.GeoPoint(43.21, 5.448), osm = { failed }, asked = asked, named = named).run(args(
+            """{"depart":"ma position","duree_min":180,"pratique":"randonnee","etapes":["point d'eau"]}"""))
+        assertEquals(listOf(OsmPlaces.Category.WATER), asked)
+        assertTrue("une catégorie ne passe pas par le géocodeur", named.isEmpty())
+        assertTrue(out.text, out.text.contains("recherche OpenStreetMap indisponible")); assertTrue(out.actions.isEmpty())
     }
 }

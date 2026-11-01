@@ -133,7 +133,7 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 | Le Chemin | `comprendre_ambition` (C2, garde de sécurité) | Livré |
 | Santé | `lire_sante` (archive locale, calculs sur le téléphone) | Livré ; offert **seulement** avec l'accès Santé de l'Assistant ET le consentement Santé en ligne |
 | Météo | `meteo` (Open-Meteo, gratuit, sans clé ; seul le nom du lieu part) | Livré ; banc en direct : prévision reprise exactement |
-| Carte (Explorer) | `lire_parcours`, `calculer_itineraire` : vrais parcours IGN/OSM depuis un lieu nommé ou « ma position » ; distance ou durée (3 h de randonnée ≈ 12 km) ; étapes dans l'ordre (calanque, boulangerie, point d'eau…), en boucle ou en aller simple ; carte « Voir les parcours sur la carte » | Livré, à vérifier sur téléphone |
+| Carte (Explorer) | `lire_parcours`, `calculer_itineraire` : vrais parcours IGN/OSM depuis un lieu nommé ou « ma position » ; distance ou durée (3 h de randonnée ≈ 12 km) ; étapes dans l'ordre, en boucle ou en aller simple : un nom propre (« Calanque de Sugiton ») passe par le géocodeur IGN, une catégorie (point d'eau, boulangerie, ravitaillement, café, toilettes, abri, point de vue, sommet, plage, pique-nique) passe par OpenStreetMap autour du départ, avec la potabilité telle que cartographiée ; carte « Voir les parcours sur la carte » | Livré, à vérifier sur téléphone |
 | Web | recherche web côté Claude pour l'information actuelle (arbitre `web=true`) | Livré ; banc en direct : météo réelle sourcée |
 | Navigation | `ouvrir_ecran` (seulement si la personne demande l'ouverture : protection conservée) | Livré |
 
@@ -141,9 +141,9 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 
 | Écran | Ce que l'IA y fait | Lot |
 | --- | --- | --- |
-| **Jour** | Brief du matin rédigé sur les faits (séance du jour, météo du lieu habituel, récupération), « Pourquoi » en langage naturel | IA-5 |
+| **Jour** | Brief du matin : **phrase d'ouverture rédigée par l'IA en ligne** à partir des lignes du moteur (`FactNarrator`). Un nombre absent des faits, une liste, une question ou une prescription font écarter la phrase, et celle du moteur reste. Même brief : aucun nouvel appel ; 12 appels par jour au plus ; jamais le modèle du téléphone. Météo du lieu habituel : à venir. | IA-5 (phrase livrée le 01/11) |
 | **Entraîner** | Programme sur mesure par conversation ; séance adaptée en direct (douleur, fatigue, temps) ; question sur un exercice depuis sa fiche (« Demander », déjà présent) | IA-5 / C4 |
-| **Bilan de séance** | Explication de « Et maintenant » et de ce qui a changé, à partir des faits du moteur | IA-5 |
+| **Bilan de séance** | Explication de « Et maintenant » et de ce qui a changé, à partir des faits du moteur. `FactNarrator` a déjà la scène `SESSION_REVIEW`. Contrainte D-14 : la carte « Faite » de Jour et le bilan portent la **même** phrase, donc la phrase rédigée doit être partagée par les deux. | IA-5 (suivant) |
 | **Explorer** | Itinéraire en langage naturel (« boucle de 15 km, 600 D+, sentier, depuis chez moi ») ; préparation de sortie (météo, coucher du soleil, eau, sécurité) ; commentaire de la trace après la sortie | IA-4 (itinéraire livré) / IA-6 |
 | **Corps et Santé** | Lecture des tendances (sommeil, VFC, repos) expliquée, prudente, sourcée | IA-6 |
 | **Fil et Chapitres** | Récit de la semaine, du mois ou de l'année, écrit sur les faits | IA-6 |
