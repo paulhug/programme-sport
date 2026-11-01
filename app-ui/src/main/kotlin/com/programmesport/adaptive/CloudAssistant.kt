@@ -4,7 +4,9 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.core.util.AtomicFile
+import com.programmesport.AnthropicProtocol
 import com.programmesport.AssistantFallbackReason
+import com.programmesport.CloudRouting
 import com.programmesport.ChatConversation
 import com.programmesport.ChatReply
 import com.programmesport.ChatStats
@@ -34,9 +36,10 @@ import kotlinx.coroutines.withContext
  *  · chaque requête réserve son coût maximal dans [CloudBudgetLedger] AVANT l'envoi ; plafond atteint → repli local ;
  *  · la conversation envoyée est celle que le pipeline a déjà filtrée (AssistantModelPrivacy : Santé seulement avec l'accès Santé).
  */
-internal class EncryptedCloudKeyStore(context: Context) {
-    private val file = AtomicFile(File(context.noBackupFilesDir, "assistant-cloud-key-v1"))
-    private val aad = "Programme Sport cloud assistant key v1".toByteArray()
+internal class EncryptedCloudKeyStore(context: Context, provider: String = "mistral") {
+    // Mistral garde le nom historique ; chaque autre fournisseur a son fichier et sa donnée associée.
+    private val file = AtomicFile(File(context.noBackupFilesDir, if (provider == "mistral") "assistant-cloud-key-v1" else "assistant-cloud-key-$provider-v1"))
+    private val aad = "Programme Sport cloud assistant key v1 $provider".toByteArray()
 
     fun present(): Boolean = file.baseFile.exists()
 
@@ -154,6 +157,98 @@ internal class MistralChatBackend(
         ChatReply(text.toString(), ChatStats(backend = "cloud:mistral", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
             prefillTokens = input ?: 0, decodeTokens = output ?: 0, hitOutputLimit = finish == "length"), modelId = modelId)
     }
+}
+
+/** D-27 — le transport Anthropic (Claude Sonnet 5.5 / Haiku 5.5), même contrat que Mistral. */
+internal class AnthropicChatBackend(
+    private val apiKey: () -> String?,
+    private val ledger: CloudBudgetLedger,
+    override val modelId: String,
+    private val outputTokens: Int = 700,
+    private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : LocalChatBackend {
+    @Volatile private var current: HttpURLConnection? = null
+    fun cancel() { current?.disconnect() }
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
+        val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Claude enregistrée.")
+        val maxOut = conversation.outputTokens?.coerceAtMost(outputTokens) ?: outputTokens
+        val body = AnthropicProtocol.requestBody(modelId, conversation, message, maxOut)
+        val maximum = AnthropicProtocol.maximumCostMicros(modelId, body.length, maxOut)
+        val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
+            throw LocalInferenceUnavailable(AssistantFallbackReason.LOCAL_MODEL_DISABLED, "Plafond mensuel de Claude atteint.", it)
+        }
+        val started = System.currentTimeMillis()
+        var first = 0L; var input = 0; var cacheRead = 0; var cacheWrite = 0; var output: Int? = null; var stop: String? = null
+        val text = StringBuilder(); var reached = false
+        try {
+            val connection = connect(URL(AnthropicProtocol.ENDPOINT)).apply {
+                requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("x-api-key", key)
+                setRequestProperty("anthropic-version", "2023-06-01")
+            }
+            current = connection
+            connection.outputStream.use { it.write(body.toByteArray()) }
+            val status = connection.responseCode
+            reached = true
+            if (status != 200) throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED,
+                if (status == 401 || status == 403) "Clé Claude refusée." else "Claude a répondu $status.")
+            connection.inputStream.bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    currentCoroutineContext().ensureActive()
+                    val e = AnthropicProtocol.parseLine(line) ?: continue
+                    e.error?.let { throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Claude : $it") }
+                    if (e.text.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; text.append(e.text); onChunk(e.text) }
+                    e.inputTokens?.let { input = it }; e.cacheRead?.let { cacheRead = it }; e.cacheWrite?.let { cacheWrite = it }
+                    e.outputTokens?.let { output = it }; e.stopReason?.let { stop = it }
+                    if (e.done) break
+                }
+            }
+        } catch (e: LocalInferenceUnavailable) {
+            ledger.settle(reservation, if (text.isEmpty()) 0 else maximum); throw e
+        } catch (e: Exception) {
+            ledger.settle(reservation, if (reached) maximum else 0)
+            throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Claude injoignable.", e)
+        } finally { current = null }
+        val cost = output?.let { AnthropicProtocol.costMicros(modelId, input, it, cacheRead, cacheWrite).coerceAtMost(maximum) } ?: maximum
+        ledger.settle(reservation, cost)
+        ChatReply(text.toString(), ChatStats(backend = "cloud:anthropic", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
+            prefillTokens = input + cacheRead + cacheWrite, decodeTokens = output ?: 0, hitOutputLimit = stop == "max_tokens"), modelId = modelId)
+    }
+}
+
+/**
+ * D-27 — l'aiguillage à deux fournisseurs : [CloudRouting] choisit l'ordre selon le tour (exigeant ou courant) et
+ * les plafonds ; chaque échec passe au suivant, puis au modèle local. Rien n'est envoyé à un fournisseur sans clé.
+ */
+internal class DualCloudBackend(
+    private val mistral: LocalChatBackend?,
+    private val mistralBudget: () -> CloudRouting.Budget,
+    private val claude: (String) -> LocalChatBackend?,
+    private val claudeBudget: () -> CloudRouting.Budget,
+    private val local: LocalChatBackend?,
+) : LocalChatBackend {
+    @Volatile private var lastModel: String = mistral?.modelId ?: local?.modelId ?: "aucun"
+    override val modelId: String get() = lastModel
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+        val mb = if (mistral == null) CloudRouting.Budget(false, 1.0) else mistralBudget()
+        val cb = claudeBudget()
+        for (choice in CloudRouting.order(conversation.demanding, mb, cb)) {
+            val backend = (if (choice.provider == CloudRouting.Provider.MISTRAL) mistral else claude(choice.model)) ?: continue
+            var emitted = false
+            try {
+                return backend.chat(conversation, message) { emitted = true; onChunk(it) }.also { lastModel = backend.modelId }
+            } catch (e: LocalInferenceUnavailable) {
+                if (emitted) throw e
+            }
+        }
+        val fallback = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
+        return fallback.chat(conversation, message, onChunk).also { lastModel = fallback.modelId }
+    }
+
+    override fun forget() { local?.forget() }
 }
 
 /**

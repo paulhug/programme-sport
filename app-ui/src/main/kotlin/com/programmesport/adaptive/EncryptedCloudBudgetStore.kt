@@ -14,8 +14,11 @@ import javax.crypto.spec.GCMParameterSpec
 import kotlinx.serialization.encodeToString
 
 /** Excluded from backup/restore, independent from journal reset and Health Connect permissions. */
-internal class EncryptedCloudBudgetStore(context: Context, private val key: ()->SecretKey = ::budgetKey): CloudBudgetStore {
-    private val file=AtomicFile(File(context.noBackupFilesDir,"assistant-cloud-budget-v1"))
+internal class EncryptedCloudBudgetStore(context: Context,
+    /** D-27 : un registre par fournisseur ; le premier (Mistral) garde le nom historique. */
+    name: String = "assistant-cloud-budget-v1",
+    private val key: ()->SecretKey = ::budgetKey): CloudBudgetStore {
+    private val file=AtomicFile(File(context.noBackupFilesDir,name))
     override fun read():CloudBudgetState = synchronized(lock) {readLocked()}
     private fun readLocked():CloudBudgetState {
         if(!file.baseFile.exists() && !File(file.baseFile.path+".bak").exists()) return CloudBudgetState()

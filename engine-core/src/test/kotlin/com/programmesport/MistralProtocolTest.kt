@@ -39,3 +39,34 @@ class MistralProtocolTest {
         assertTrue(900 * MistralProtocol.costMicros("mistral-large-4", 3000, 900) < 10_000_000)
     }
 }
+
+class AnthropicAndRoutingTest {
+    private val conversation = ChatConversation("k", "Tu es l'assistant.", listOf("Bonjour" to "Salut !"), 1)
+
+    @Test fun theSystemPromptIsCachedAndTemperatureIsNeverSent() {
+        val body = Json.parseToJsonElement(AnthropicProtocol.requestBody(AnthropicProtocol.SONNET, conversation, "Et demain ?", 600)).jsonObject
+        assertEquals("ephemeral", body["system"]!!.jsonArray[0].jsonObject["cache_control"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+        assertNull(body["temperature"])
+        assertEquals(listOf("user", "assistant", "user"), body["messages"]!!.jsonArray.map { it.jsonObject["role"]!!.jsonPrimitive.content })
+    }
+
+    @Test fun onlyTextDeltasAreShownAndUsageIsRead() {
+        assertEquals(500, AnthropicProtocol.parseLine("""data: {"type":"message_start","message":{"usage":{"input_tokens":500,"cache_read_input_tokens":1200}}}""")!!.inputTokens)
+        assertEquals("", AnthropicProtocol.parseLine("""data: {"type":"content_block_delta","delta":{"type":"thinking_delta","thinking":"hmm"}}""")!!.text)
+        assertEquals("Dublin", AnthropicProtocol.parseLine("""data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Dublin"}}""")!!.text)
+        assertEquals(300, AnthropicProtocol.parseLine("""data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":300}}""")!!.outputTokens)
+        assertTrue(AnthropicProtocol.parseLine("""data: {"type":"message_stop"}""")!!.done)
+        // Le cache divise par dix le coût des consignes relues.
+        assertTrue(AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 0, 0, cacheRead = 2000) * 9 < AnthropicProtocol.costMicros(AnthropicProtocol.SONNET, 2000, 0))
+    }
+
+    @Test fun mistralTakesTheEverydayTurnsAndClaudeTheDemandingOnes() {
+        val ok = CloudRouting.Budget(true, 0.1)
+        assertEquals(MistralProtocol.DEFAULT_MODEL, CloudRouting.order(false, ok, ok).first().model)
+        assertEquals(AnthropicProtocol.SONNET, CloudRouting.order(true, ok, ok).first().model)
+        // Près du plafond Claude, Haiku remplace Sonnet ; sans Mistral, la conversation courante passe par Claude.
+        assertEquals(AnthropicProtocol.HAIKU, CloudRouting.order(true, ok, CloudRouting.Budget(true, 0.85)).first().model)
+        assertEquals(AnthropicProtocol.HAIKU, CloudRouting.order(false, CloudRouting.Budget(false, 1.0), ok).first().model)
+        assertTrue(CloudRouting.order(true, CloudRouting.Budget(false, 1.0), CloudRouting.Budget(false, 1.0)).isEmpty())
+    }
+}

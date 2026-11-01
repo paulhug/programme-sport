@@ -29,6 +29,11 @@ data class ChatConversation(
      * Le moteur prend le plus petit des deux ; l'ignorer reste sûr, le texte est borné après coup.
      */
     val outputTokens: Int? = null,
+    /**
+     * D-27 : le tour demande le meilleur raisonnement (santé, plan, analyse des données, objectif, Chemin).
+     * L'aiguillage en ligne s'en sert pour choisir le modèle ; le modèle local l'ignore.
+     */
+    val demanding: Boolean = false,
 )
 
 /** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
@@ -97,6 +102,9 @@ interface LocalChatBackend {
  */
 object AssistantTurnRunner {
     /** D-24 : les tours où les chiffres adressés à la personne appartiennent au moteur. */
+    /** D-27 : les tours confiés au modèle le plus juste quand deux fournisseurs sont disponibles. */
+    internal val DEMANDING_TOPICS = setOf(AssistantTopic.PAIN, AssistantTopic.ANALYSIS, AssistantTopic.PLAN_REQUEST, AssistantTopic.RUNNING_GOAL,
+        AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.INTEGRATE, AssistantTopic.COMEBACK, AssistantTopic.WHY, AssistantTopic.HISTORY)
     internal val COACHING_TOPICS = setOf(AssistantTopic.PLAN_REQUEST, AssistantTopic.TODAY_ADVICE, AssistantTopic.ADAPT_SESSION,
         AssistantTopic.RUNNING_GOAL, AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.RECALIBRATION, AssistantTopic.PACE_CALC,
         AssistantTopic.INTEGRATE, AssistantTopic.COMEBACK, AssistantTopic.PAIN)
@@ -183,6 +191,7 @@ object AssistantTurnRunner {
             correction = AssistantConversationPrompt.correction(permittedPrevious),
             outputTokens = if (detail || permittedHealthAnswer != null) null else AssistantPromptBudget.BRIEF_OUTPUT_TOKENS,
             library = if (permittedHealthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(permittedWorld) }.getOrDefault(emptyMap()),
+            demanding = permittedHealthAnswer != null || plan.topic in DEMANDING_TOPICS,
         )
         val capabilityMode=plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null
         val capabilityPrompt=if(capabilityMode) try {
