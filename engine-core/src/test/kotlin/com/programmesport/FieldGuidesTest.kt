@@ -28,4 +28,12 @@ class FieldGuidesTest {
         assertTrue(water.contains("pas les virus"))
         assertTrue(FieldGuides.textFr(FieldGuides.byId("feu")!!).contains("Dans le doute, pas de feu"))
     }
+
+    @Test fun commonWordsCallNoGuide() {
+        assertTrue(FieldGuides.search("Quelle est la capitale de l'Irlande ?").isEmpty())
+        assertNull(FieldGuides.forOfflineQuestion("Quelle est la capitale de l'Irlande ?"))
+        assertEquals("eau", FieldGuides.forOfflineQuestion("Comment rendre l'eau d'un torrent buvable ?")?.id)
+        assertEquals("orage", FieldGuides.forOfflineQuestion("Il y a de l'orage, que faire ?")?.id)
+    }
 }
+
