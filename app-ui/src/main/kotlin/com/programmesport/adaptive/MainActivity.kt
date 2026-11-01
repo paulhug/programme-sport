@@ -1473,7 +1473,7 @@ fun SportApp(
                 dismiss={modal=null;leaveSearchIfClear()})
         }
         "activity" ->
-            ActivityForm(activity, state.activities, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;leaveSearchIfClear()}}}, openTrace={id ->
+            ActivityForm(activity, state.activities, courseOptions = vm::activityCourseChoices, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;leaveSearchIfClear()}}}, openTrace={id ->
                 vm.run {
                     openedOutingId=null
                     requireOutdoorTracePresent((vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording,id)

@@ -831,8 +831,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
+    internal fun activityCourseChoices(sport: String, at: Long, existing: ActivityCourseRef?): List<ActivityCourses.Choice> {
+        val snapshot = sportState.value ?: return emptyList()
+        return ActivityCourses.choices(pack, snapshot.input, snapshot.engagements, sport, at, existing)
+    }
+
     fun saveActivity(activity: Activity, done: () -> Unit = {}) = run {
-        repo.saveActivity(activity)
+        repo.saveActivity(activity, pack)
         message.value="Activité rapprochée et enregistrée"
         done()
     }

@@ -1116,10 +1116,25 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    suspend fun saveActivity(activity: Activity) = mutex.withLock {
+    suspend fun saveActivity(activity: Activity, pack: Pack? = null) = mutex.withLock {
         db.withTransaction {
             val current=dao.head("activity:${activity.id}")
             require(current?.deleted != true) { "Cette séance a été supprimée. Fermez ce brouillon." }
+            val oldCourse = current?.let { Codec.json.decodeFromString<Activity>(it.payload).course }
+            if (activity.course != oldCourse) require(activity.fieldSources["course"]?.origin == Origin.MANUAL) {
+                "Confirme toi-même le changement d'association au cours."
+            }
+            if (activity.course != null && activity.course != oldCourse) {
+                require(ActivityFacts.isCompleted(activity)) { "Seule une activité réalisée peut confirmer un cours." }
+                val content = requireNotNull(pack) { "Le calendrier doit être relu avant de confirmer ce cours." }
+                val snapshot = SportJournalSnapshot.fromCurrent(content, dao.currentIncludingDeleted().map { it.entry() }, dao.batteryHistory().map { it.entry() })
+                require(ActivityCourses.choices(content, snapshot.input, snapshot.engagements, activity.sport, activity.at).any { it.ref == activity.course }) {
+                    "Ce cours n'est plus proposé à cette date. Relis ton choix."
+                }
+                require(snapshot.input.activities.none { it.id != activity.id && ActivityFacts.isCompleted(it) && it.course == activity.course }) {
+                    "Ce cours a déjà une réalisation. Ouvre-la dans le journal pour la corriger."
+                }
+            }
             if(current!=null) {
                 append("activity",activity.id,Codec.json.encodeToString(activity),activity.at,source="manual",sourceId=activity.id)
             } else {
@@ -1131,8 +1146,17 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     .sortedWith(compareBy<Pair<Activity,RawActivityObservation>> {kotlin.math.abs(it.first.at-activity.at)}.thenBy {it.first.id}).toList()
                 require(matches.size<=1) {"Plusieurs activités correspondent : ouvrez celle à compléter dans le journal."}
                 val match=matches.singleOrNull()
-                val canonical=if(match==null) activity.copy(rawObservationIds=setOf(raw.id)) else ActivityFusion.merge(listOf(match.second,raw)).copy(
-                    id=match.first.id,rawObservationIds=(match.first.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
+                require(match?.first?.course == null || activity.course == null || match.first.course == activity.course) {
+                    "Cette activité a déjà un cours associé. Ouvre-la pour corriger ce choix."
+                }
+                val canonical=if(match==null) activity.copy(rawObservationIds=setOf(raw.id)) else ActivityFusion.merge(listOf(match.second,raw)).let { merged ->
+                    // This validated human transaction, not a raw observation, owns a new explicit choice.
+                    val declared = activity.fieldSources["course"]?.takeIf { it.origin == Origin.MANUAL }
+                    merged.copy(id=match.first.id,
+                        course=if(declared != null) activity.course else merged.course,
+                        fieldSources=merged.fieldSources + if(declared != null) mapOf("course" to declared) else emptyMap(),
+                        rawObservationIds=(match.first.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
+                }
                 append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="manual",sourceId=raw.id)
             }
         }
