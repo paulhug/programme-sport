@@ -1,0 +1,55 @@
+{
+  "totalDistinct": 36,
+  "nativeExecuted": false,
+  "classes": [
+    {
+      "class": "com.programmesport.adaptive.InferenceIdentityBindingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.LocalAssistantRuntimeTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.ModelFileIntegrityTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.NativeStopReceptionTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.NativeTaskWorkerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

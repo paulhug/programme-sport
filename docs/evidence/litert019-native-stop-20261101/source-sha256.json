@@ -1,0 +1,11 @@
+{
+  "compiledCommit": "f05c0b74bcfe9c8930c5b3d59ad43c1592293e29",
+  "files": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceService.kt": "4d21c971418114fa921a4c863095208df0861261a6d24f5e7a0c31613b7782dc",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/LiteRtChat.kt": "2b1bbf86ad963d8faf789719575a387fe9275f42081d0035cc8de4a6aa7ed35f",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/LocalAssistantRuntime.kt": "c8c6f2781ed749cfd2589cd8170f36b900f39c40dd00dfa44fafacc52989da87",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeChatStop.kt": "4e639392320fd4c611cd2210887f599479c90d6100b7ecb751c136ddee5affd2",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt": "b13572ec38bf193a3ec66c71b719c4a3a8933edbef5a48565d1c282a97415025",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt": "bf0feabc8ce1f2f3e1c31c4ab1d35743ac8ad7955a5001f02f20b97531d9d60a"
+  }
+}
