@@ -1,0 +1,652 @@
+[
+  {
+    "group": "androidx.appcompat",
+    "artifact": "appcompat",
+    "version": "1.6.1",
+    "file": "appcompat-1.6.1.aar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.6.1/appcompat-1.6.1.aar",
+    "sha256": "7ea5573b93ababd3bd32312451c6ea48a662b03a140dda81aebe75776a20a422",
+    "bytes": 1135853,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.appcompat",
+    "artifact": "appcompat",
+    "version": "1.6.1",
+    "file": "appcompat-1.6.1.module",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat/1.6.1/appcompat-1.6.1.module",
+    "sha256": "f755380d80563eecca7db0bf6368b796afbefe381554c87b752bf9e291f3c1a6",
+    "bytes": 6892,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.appcompat",
+    "artifact": "appcompat-resources",
+    "version": "1.6.1",
+    "file": "appcompat-resources-1.6.1.aar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.6.1/appcompat-resources-1.6.1.aar",
+    "sha256": "db915dbf49357863de1669ff9fdd8e9008d65fe357af6cce9ae63043ad5f6617",
+    "bytes": 66329,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.appcompat",
+    "artifact": "appcompat-resources",
+    "version": "1.6.1",
+    "file": "appcompat-resources-1.6.1.module",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/appcompat/appcompat-resources/1.6.1/appcompat-resources-1.6.1.module",
+    "sha256": "c814c15c2ff34f094f8b6994b2cd51e6e8d062bcfc86912f55dd6e08f33acee7",
+    "bytes": 4482,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.mlkit",
+    "artifact": "common",
+    "version": "18.11.0",
+    "file": "common-18.11.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mlkit/common/18.11.0/common-18.11.0.aar",
+    "sha256": "66408a08dbb2465687ff5dd0c8f6410b56549ce3ecf449d9096f3712282131d0",
+    "bytes": 434066,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.mlkit",
+    "artifact": "common",
+    "version": "18.11.0",
+    "file": "common-18.11.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mlkit/common/18.11.0/common-18.11.0.pom",
+    "sha256": "e50ec6f1d7c77025cdc4853b835ca4e8b1394966c5029543a699baf252aea057",
+    "bytes": 3051,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.cursoradapter",
+    "artifact": "cursoradapter",
+    "version": "1.0.0",
+    "file": "cursoradapter-1.0.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/cursoradapter/cursoradapter/1.0.0/cursoradapter-1.0.0.aar",
+    "sha256": "a81c8fe78815fa47df5b749deb52727ad11f9397da58b16017f4eb2c11e28564",
+    "bytes": 10591,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.cursoradapter",
+    "artifact": "cursoradapter",
+    "version": "1.0.0",
+    "file": "cursoradapter-1.0.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/cursoradapter/cursoradapter/1.0.0/cursoradapter-1.0.0.pom",
+    "sha256": "62d95c89850af21030b19f14d5f7ecd6d8bcc9a3014c59002ec99624caac8100",
+    "bytes": 1611,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.drawerlayout",
+    "artifact": "drawerlayout",
+    "version": "1.0.0",
+    "file": "drawerlayout-1.0.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/drawerlayout/drawerlayout/1.0.0/drawerlayout-1.0.0.aar",
+    "sha256": "9402442cdc5a43cf62fb14f8cf98c63342d4d9d9b805c8033c6cf7e802749ac1",
+    "bytes": 32470,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.drawerlayout",
+    "artifact": "drawerlayout",
+    "version": "1.0.0",
+    "file": "drawerlayout-1.0.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/drawerlayout/drawerlayout/1.0.0/drawerlayout-1.0.0.pom",
+    "sha256": "da6733425a83f5ce850878fa7201082345fed7c668dd58550fdd19c0396c6fa4",
+    "bytes": 2006,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.emoji2",
+    "artifact": "emoji2-views-helper",
+    "version": "1.4.0",
+    "file": "emoji2-views-helper-1.4.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.4.0/emoji2-views-helper-1.4.0.aar",
+    "sha256": "ed5d3ed772a5fbf0d570f7526f585cd61a180e60f9372584c328a68e2cff3375",
+    "bytes": 22560,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.emoji2",
+    "artifact": "emoji2-views-helper",
+    "version": "1.4.0",
+    "file": "emoji2-views-helper-1.4.0.module",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.4.0/emoji2-views-helper-1.4.0.module",
+    "sha256": "248aa276fdba8116e656233cac3f3fd541444df2305de93e6813795fcd0ba26a",
+    "bytes": 8209,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.firebase",
+    "artifact": "firebase-annotations",
+    "version": "16.0.0",
+    "file": "firebase-annotations-16.0.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-annotations/16.0.0/firebase-annotations-16.0.0.pom",
+    "sha256": "82c6d040edcb3c158b5b9865601d2bd742abcbd97cbd98903bde059da8edd087",
+    "bytes": 694,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.firebase",
+    "artifact": "firebase-components",
+    "version": "16.1.0",
+    "file": "firebase-components-16.1.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-components/16.1.0/firebase-components-16.1.0.aar",
+    "sha256": "82e91aa5ed186eedaf1f2210f5d241ba6e4456cf0c32949d5cdbe152b0e2e88b",
+    "bytes": 30176,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.firebase",
+    "artifact": "firebase-components",
+    "version": "16.1.0",
+    "file": "firebase-components-16.1.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-components/16.1.0/firebase-components-16.1.0.pom",
+    "sha256": "8320c67176d416edcf58b65b2ef491b42faa1360f3cd7bf3d8c2eea4298ae70e",
+    "bytes": 1148,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.firebase",
+    "artifact": "firebase-encoders",
+    "version": "16.1.0",
+    "file": "firebase-encoders-16.1.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-encoders/16.1.0/firebase-encoders-16.1.0.pom",
+    "sha256": "687bd5744fdc54fce404a4403ebbdb847fbf651b9b87293a4a56fc4d8fc68e1c",
+    "bytes": 928,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.firebase",
+    "artifact": "firebase-encoders-json",
+    "version": "17.1.0",
+    "file": "firebase-encoders-json-17.1.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-encoders-json/17.1.0/firebase-encoders-json-17.1.0.aar",
+    "sha256": "8295c755bcadc87a2aaee5b9e568f27fd138fd45ff1159a8ee747cf4c3a38d85",
+    "bytes": 9451,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.firebase",
+    "artifact": "firebase-encoders-json",
+    "version": "17.1.0",
+    "file": "firebase-encoders-json-17.1.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-encoders-json/17.1.0/firebase-encoders-json-17.1.0.pom",
+    "sha256": "c823cbed7a0e75bf30fedbba42ff1c0c8752e3dc16edccf7d0f2e5d6cb69c7a8",
+    "bytes": 1151,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.mlkit",
+    "artifact": "genai-common",
+    "version": "1.0.0-beta5",
+    "file": "genai-common-1.0.0-beta5.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mlkit/genai-common/1.0.0-beta5/genai-common-1.0.0-beta5.aar",
+    "sha256": "cefcd33b43fb3078f7d10da169316ae146c0a67b28aa6bf5008f10571d646a4c",
+    "bytes": 78330,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.mlkit",
+    "artifact": "genai-common",
+    "version": "1.0.0-beta5",
+    "file": "genai-common-1.0.0-beta5.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mlkit/genai-common/1.0.0-beta5/genai-common-1.0.0-beta5.pom",
+    "sha256": "e3ee9b444c091ef948e04b70d6ffad53388857a91ca6bef291057e016510c215",
+    "bytes": 1567,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.mlkit",
+    "artifact": "genai-prompt",
+    "version": "1.0.0-beta5",
+    "file": "genai-prompt-1.0.0-beta5.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mlkit/genai-prompt/1.0.0-beta5/genai-prompt-1.0.0-beta5.aar",
+    "sha256": "6ce6511bfd9212be1e8d08bf88ed83c41a535b8ce63d38110d49d8bf379292ff",
+    "bytes": 1198434,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.mlkit",
+    "artifact": "genai-prompt",
+    "version": "1.0.0-beta5",
+    "file": "genai-prompt-1.0.0-beta5.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mlkit/genai-prompt/1.0.0-beta5/genai-prompt-1.0.0-beta5.pom",
+    "sha256": "192cd9e5da3ba42bb0db95811a73737b4c8dcf4d76696b2e6d1aecc265e31f50",
+    "bytes": 3943,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.mlkit",
+    "artifact": "genai-schema",
+    "version": "1.0.0-alpha2",
+    "file": "genai-schema-1.0.0-alpha2.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mlkit/genai-schema/1.0.0-alpha2/genai-schema-1.0.0-alpha2.pom",
+    "sha256": "102ce31d2fe16a702132519f096301a0de44de169cb9710ac060c39d504adca2",
+    "bytes": 926,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-android",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-android-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.module",
+    "sha256": "7b7d1dddf188817deaad738e92e11faa5abdf937c87120cdf036102566ad4be3",
+    "bytes": 4387,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-bom",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-bom-1.11.0.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.11.0/kotlinx-coroutines-bom-1.11.0.pom",
+    "sha256": "f65860bce58a2bfadf05fdc516d38333421f0e387fef87e24449c0394c80d254",
+    "bytes": 4279,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-core",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-core-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/1.11.0/kotlinx-coroutines-core-1.11.0.module",
+    "sha256": "1e19785d34728b7525d7a77ff32ead4547d51cc7a45d4ac44d4de608169b0c0d",
+    "bytes": 47152,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-core-jvm",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-core-jvm-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.module",
+    "sha256": "5b255653ad6b1f21e0c46108605f129e3aa56ed9414849cc9f5b436441517528",
+    "bytes": 4454,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-guava",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-guava-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-guava/1.11.0/kotlinx-coroutines-guava-1.11.0.module",
+    "sha256": "fbde57ced0efc93c82183754741c2e10efc75a24c9561227eefee8a18b24c3a4",
+    "bytes": 4695,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-reactive",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-reactive-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-reactive/1.11.0/kotlinx-coroutines-reactive-1.11.0.module",
+    "sha256": "afe6a42df36446564af7551037c517b4a81104e3a3117c360faf2bcb0100ee93",
+    "bytes": 4735,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.gms",
+    "artifact": "play-services-base",
+    "version": "18.5.0",
+    "file": "play-services-base-18.5.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.5.0/play-services-base-18.5.0.aar",
+    "sha256": "59a5c0c2da12311d75d965ce1f419498536b1a167fb28ff7dfc2dfd9cefa4157",
+    "bytes": 439602,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.gms",
+    "artifact": "play-services-base",
+    "version": "18.5.0",
+    "file": "play-services-base-18.5.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.5.0/play-services-base-18.5.0.pom",
+    "sha256": "2570b515c2717af386c890e97f644782e3f86da7b677a4ff1036147e7ea622a4",
+    "bytes": 1767,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.gms",
+    "artifact": "play-services-basement",
+    "version": "18.9.0",
+    "file": "play-services-basement-18.9.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.9.0/play-services-basement-18.9.0.aar",
+    "sha256": "c6ed7236b1b3ce0296b508a5c0a09108fd52d83559d35cad2639505cd04ab255",
+    "bytes": 439122,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.gms",
+    "artifact": "play-services-basement",
+    "version": "18.9.0",
+    "file": "play-services-basement-18.9.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.9.0/play-services-basement-18.9.0.pom",
+    "sha256": "601ef047167c6c280b8b190942d9e94a0463e891acd9c6ccf532eb298a5efe5b",
+    "bytes": 1336,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.gms",
+    "artifact": "play-services-tasks",
+    "version": "18.2.0",
+    "file": "play-services-tasks-18.2.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.2.0/play-services-tasks-18.2.0.aar",
+    "sha256": "7f2aaa8f502068eaf54356ca92aec04271d6e7c416c52c45c0d23440fcbd1654",
+    "bytes": 80343,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.gms",
+    "artifact": "play-services-tasks",
+    "version": "18.2.0",
+    "file": "play-services-tasks-18.2.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.2.0/play-services-tasks-18.2.0.pom",
+    "sha256": "6b99c48a895d155e58abcee66cc22146db83abd5d84caf6c8f7a2aea9b1bcd21",
+    "bytes": 952,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.reactivestreams",
+    "artifact": "reactive-streams",
+    "version": "1.0.3",
+    "file": "reactive-streams-1.0.3.pom",
+    "url": "https://repo.maven.apache.org/maven2/org/reactivestreams/reactive-streams/1.0.3/reactive-streams-1.0.3.pom",
+    "sha256": "cced467175f4257833f6cb07510ff97b3c75a06e1a58d882a39d79853d51c602",
+    "bytes": 1159,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.resourceinspection",
+    "artifact": "resourceinspection-annotation",
+    "version": "1.0.1",
+    "file": "resourceinspection-annotation-1.0.1.module",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/resourceinspection/resourceinspection-annotation/1.0.1/resourceinspection-annotation-1.0.1.module",
+    "sha256": "352a11a8d8a4c1bd6cd2c2fefff9c94ca954d7b5202a0656959db95297f6a2b7",
+    "bytes": 3012,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.datatransport",
+    "artifact": "transport-api",
+    "version": "2.2.1",
+    "file": "transport-api-2.2.1.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-api/2.2.1/transport-api-2.2.1.aar",
+    "sha256": "e62f73ba1c7f5d15f5d86d8e9a298c42ccd0648e7ce60b9e312f2ecd123b5ed0",
+    "bytes": 4879,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.datatransport",
+    "artifact": "transport-api",
+    "version": "2.2.1",
+    "file": "transport-api-2.2.1.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-api/2.2.1/transport-api-2.2.1.pom",
+    "sha256": "8118f805b855f18f1d12e5af59e914a7f6206f71bb1d1192a8ab9a8db4107afe",
+    "bytes": 932,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.datatransport",
+    "artifact": "transport-backend-cct",
+    "version": "2.3.3",
+    "file": "transport-backend-cct-2.3.3.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-backend-cct/2.3.3/transport-backend-cct-2.3.3.aar",
+    "sha256": "b22a14d560a590dc875e902424b29a13a02d1faf297b7c39a9007967ffadccbd",
+    "bytes": 35697,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.datatransport",
+    "artifact": "transport-backend-cct",
+    "version": "2.3.3",
+    "file": "transport-backend-cct-2.3.3.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-backend-cct/2.3.3/transport-backend-cct-2.3.3.pom",
+    "sha256": "ab4e3c8df8bb695d6466df399f4c2e0da977c04d2fdea8a34ee51281683175b0",
+    "bytes": 1825,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.datatransport",
+    "artifact": "transport-runtime",
+    "version": "2.2.6",
+    "file": "transport-runtime-2.2.6.aar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-runtime/2.2.6/transport-runtime-2.2.6.aar",
+    "sha256": "d83ad23c134429691161c92476a3c83df236cd1f8badbfd4f00723b4eccd741c",
+    "bytes": 97859,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.android.datatransport",
+    "artifact": "transport-runtime",
+    "version": "2.2.6",
+    "file": "transport-runtime-2.2.6.pom",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-runtime/2.2.6/transport-runtime-2.2.6.pom",
+    "sha256": "aff04e2de298277827d2031cc265b5a28a030e54210a9ba3a018aa0859d29589",
+    "bytes": 1357,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.vectordrawable",
+    "artifact": "vectordrawable",
+    "version": "1.1.0",
+    "file": "vectordrawable-1.1.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable/1.1.0/vectordrawable-1.1.0.aar",
+    "sha256": "46fd633ac01b49b7fcabc263bf098c5a8b9e9a69774d234edcca04fb02df8e26",
+    "bytes": 33236,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.vectordrawable",
+    "artifact": "vectordrawable",
+    "version": "1.1.0",
+    "file": "vectordrawable-1.1.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable/1.1.0/vectordrawable-1.1.0.pom",
+    "sha256": "5b0e2d5b2179e54804785cbc21ce5f473b5e1ddd55a57da482e94dcd39492bb2",
+    "bytes": 1726,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.vectordrawable",
+    "artifact": "vectordrawable-animated",
+    "version": "1.1.0",
+    "file": "vectordrawable-animated-1.1.0.aar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable-animated/1.1.0/vectordrawable-animated-1.1.0.aar",
+    "sha256": "76da2c502371d9c38054df5e2b248d00da87809ed058f3363eae87ce5e2403f8",
+    "bytes": 34496,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.vectordrawable",
+    "artifact": "vectordrawable-animated",
+    "version": "1.1.0",
+    "file": "vectordrawable-animated-1.1.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/vectordrawable/vectordrawable-animated/1.1.0/vectordrawable-animated-1.1.0.pom",
+    "sha256": "276a20116b705fb75b9003ee9496c56f6fd3b32375fb232472811eba60a040bd",
+    "bytes": 1798,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.core",
+    "artifact": "core",
+    "version": "1.2.0",
+    "file": "core-1.2.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/core/core/1.2.0/core-1.2.0.pom",
+    "sha256": "3d1f4e37b77dd92353879a040ab4ce2f706798bcbdf066147491c3642b3f79a6",
+    "bytes": 2181,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.emoji2",
+    "artifact": "emoji2-views-helper",
+    "version": "1.2.0",
+    "file": "emoji2-views-helper-1.2.0.module",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.2.0/emoji2-views-helper-1.2.0.module",
+    "sha256": "a3a9db581abf1787b01ff15c40f059530e8e64f3937caa2d788f42eb39893268",
+    "bytes": 3403,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.annotation",
+    "artifact": "annotation",
+    "version": "1.1.0",
+    "file": "annotation-1.1.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.1.0/annotation-1.1.0.pom",
+    "sha256": "2e9372ba7780ef44952adbf86b66e1f08682c1e5277c926185f6564a13799efe",
+    "bytes": 1309,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.firebase",
+    "artifact": "firebase-annotations",
+    "version": "16.0.0",
+    "file": "firebase-annotations-16.0.0.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-annotations/16.0.0/firebase-annotations-16.0.0.jar",
+    "sha256": "8830f2e8a5e434cbc5e4bd18133073b6e8518a8ce8ec2ce6f3b273c91d9664c2",
+    "bytes": 921,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.firebase",
+    "artifact": "firebase-encoders",
+    "version": "16.1.0",
+    "file": "firebase-encoders-16.1.0.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-encoders/16.1.0/firebase-encoders-16.1.0.jar",
+    "sha256": "8f89a74298bbccc2c543385208a2f0c67f603ce67e6ec21cc772e98e688f7cf5",
+    "bytes": 17847,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.fragment",
+    "artifact": "fragment",
+    "version": "1.1.0",
+    "file": "fragment-1.1.0.pom",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.1.0/fragment-1.1.0.pom",
+    "sha256": "ef78eb27ac02ddf3545d5f8a3857c73a2837a01853f8d5fcf77251011db52544",
+    "bytes": 3100,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.fragment",
+    "artifact": "fragment",
+    "version": "1.3.6",
+    "file": "fragment-1.3.6.aar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.3.6/fragment-1.3.6.aar",
+    "sha256": "12f0831b4f08092d5dda272c1923c11a022ff20ceffed3e801751e21bb8d1c1e",
+    "bytes": 298197,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.fragment",
+    "artifact": "fragment",
+    "version": "1.3.6",
+    "file": "fragment-1.3.6.module",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.3.6/fragment-1.3.6.module",
+    "sha256": "a140981a3e65f3cab354652682061d23d19b01e00ee712bc38a5e9b0f69eedcf",
+    "bytes": 6364,
+    "cacheMatches": 1
+  },
+  {
+    "group": "com.google.mlkit",
+    "artifact": "genai-schema",
+    "version": "1.0.0-alpha2",
+    "file": "genai-schema-1.0.0-alpha2.jar",
+    "url": "https://dl.google.com/dl/android/maven2/com/google/mlkit/genai-schema/1.0.0-alpha2/genai-schema-1.0.0-alpha2.jar",
+    "sha256": "5f07f0dbc33aba28eea8cc983fdb35e630cef0671a67426e26f8c42cb4ba210d",
+    "bytes": 66610,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-android",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-android-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.jar",
+    "sha256": "c2cb206d27017c7d1bf5ff179787397543d13748dbabb0d7237e1585e0b29044",
+    "bytes": 17819,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-core-jvm",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-core-jvm-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.jar",
+    "sha256": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
+    "bytes": 1577052,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-guava",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-guava-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-guava/1.11.0/kotlinx-coroutines-guava-1.11.0.jar",
+    "sha256": "82d3993130a494d6fab8b64705c8e10a61decd8af3d2e9274cfd8a3a5d80591f",
+    "bytes": 18340,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-reactive",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-reactive-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-reactive/1.11.0/kotlinx-coroutines-reactive-1.11.0.jar",
+    "sha256": "fe9a650030c413d96f049e88ef92d86a17bbc3a129b9208cfbeaa0e90e60dca7",
+    "bytes": 67255,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.reactivestreams",
+    "artifact": "reactive-streams",
+    "version": "1.0.3",
+    "file": "reactive-streams-1.0.3.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/reactivestreams/reactive-streams/1.0.3/reactive-streams-1.0.3.jar",
+    "sha256": "1dee0481072d19c929b623e155e14d2f6085dc011529a0a0dbefc84cf571d865",
+    "bytes": 11369,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-test",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-test-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test/1.11.0/kotlinx-coroutines-test-1.11.0.module",
+    "sha256": "ba1e78c5397aa934a74b9e799d290e6b769f604daadb30640f91ae6fcaf81d6d",
+    "bytes": 47330,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-test-jvm",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-test-jvm-1.11.0.module",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test-jvm/1.11.0/kotlinx-coroutines-test-jvm-1.11.0.module",
+    "sha256": "83553592a446adf922dc66afb7565a3b00c52958708c210c284e7761d31d0f86",
+    "bytes": 4811,
+    "cacheMatches": 1
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-test-jvm",
+    "version": "1.11.0",
+    "file": "kotlinx-coroutines-test-jvm-1.11.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-test-jvm/1.11.0/kotlinx-coroutines-test-jvm-1.11.0.jar",
+    "sha256": "d4f7ee71da708af4719dceb6d3200c8f9dc5146ea1a812cb628ed53c64196f96",
+    "bytes": 105295,
+    "cacheMatches": 1
+  },
+  {
+    "group": "androidx.resourceinspection",
+    "artifact": "resourceinspection-annotation",
+    "version": "1.0.1",
+    "file": "resourceinspection-annotation-1.0.1.jar",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/resourceinspection/resourceinspection-annotation/1.0.1/resourceinspection-annotation-1.0.1.jar",
+    "sha256": "8cff870ec6fb31db48a52f4a792335b4bf8de07e03bd37823181526433ccd5cb",
+    "bytes": 2336,
+    "cacheMatches": 1
+  }
+]

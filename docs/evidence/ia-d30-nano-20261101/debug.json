@@ -1,0 +1,9 @@
+{
+  "compiledCommit": "1e85cb95666dcaa06e2b0062b17dc581457bf48e",
+  "apkBytes": 213536754,
+  "apkSha256": "7a0a6058cd5dfdeb9cb67dc43c8b65c20f452b4512a5125f50afe3daa79d7f40",
+  "apkPublished": false,
+  "nativeExecuted": false,
+  "litert": "0.16.0",
+  "mlKit": "1.0.0-beta5"
+}

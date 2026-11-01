@@ -1,0 +1,25 @@
+# CW-UX27-026 — préparation de réception, non intégrée à #263
+
+| Contrôle | Résultat |
+| --- | --- |
+| Base candidate #263 | `881ba7507da077e8fdf06113d9bee74c7f7593b5`, préservée ; aucun rejeu de ce commit |
+| Source Claude | `aab2dcfe548bd78e071ea0c67e6b29cc9b38abad`, puis delta HealthFacts `fc590e89cb2ecc6e4e1ff6a333be6e8d710dccd2` constaté pendant le travail |
+| Branche de préparation | `codex/ia-d30-nano-20261101`, issue de #263 ; code assemblé `1e85cb95666dcaa06e2b0062b17dc581457bf48e` ; les ajouts suivants sont documentaires |
+| Réception sélective | Lots IA-5/IA-6, fiches terrain D-30, raccords et tests ; lecteurs HealthFacts reçus sans adaptation. Aucun ancien historique fusionné, retour à une ancienne version Outdoor ou sportive, modification de #270/#272, main ou #263 |
+| Conflits réels | AppModel, CloudAssistant et son test, AssistantToolbox : raccords additionnels reçus en conservant les garanties D-29/Copilot. Le bloc RouteTool a été comparé à la source finale ; son raccord OsmSearch de 9 lignes est nécessaire. Finitions Fil/Lentille et autres fichiers sans rapport exclus |
+| Garanties conservées | Corps des transports/budgets et routage cloud identiques à la base qualifiée ; préchauffage gardé contre un envoi concurrent, défilement R-01 conservé. Corpus C2 et premier relevé aveugle inchangés |
+| ML Kit/AICore | `com.google.mlkit:genai-prompt:1.0.0-beta5` officiel Google ; fermeture vérifiée, Coroutines Android 1.11.0 exigé par cette fermeture. Aucun changement de Kotlin/AGP/Gradle ; LiteRT reste 0.16.0 |
+| Chaîne d'approvisionnement | 65 artefacts téléchargés séparément depuis Google Maven/Maven Central, SHA-256 comparés aux fichiers Gradle présents ; [inventaire](official-artifacts.json). Métadonnées strictes complétées, seul verrou app-ui modifié, toutes ses variantes résolues. Aucune désactivation de la vérification stricte |
+| Permission Android | Liaison AICore `com.google.android.apps.aicore.service.BIND_SERVICE` et requête du paquet AICore apportées par l'AAR officiel ; aucun élargissement manuel des permissions de données |
+| Raccord Nano | `checkStatus()` réel, aucune présence déduite du nom S25+. AVAILABLE/DOWNLOADABLE/DOWNLOADING/UNAVAILABLE/ERROR distingués, aucune demande de téléchargement ni warmup. Cloud prioritaire ; Nano disponible puis pack Gemma installé, sinon moteur. Aucun préchauffage Gemma avant connaissance du statut Nano |
+| Contrat Nano | Sans outils ; historique visible reconstruit dans le prompt, identité rapportée par le SDK, fragments et arrêt volontaire séparés de l'annulation de propriétaire. Six tests avec moteur de fixture, aucune preuve de génération AICore réelle |
+| Compilation | Kotlin Debug, assemblage Debug et compilation des tests instrumentés réussis avec `--dependency-verification=strict`. [Identité APK](debug.json), APK non publié |
+| Tests distincts | **111 réussis, 1 échec réel, 0 ignoré**, derniers résultats par classe, sans additionner les réexécutions : [tests.json](tests.json), XML dans `tests/` |
+| Blocage de réception | `NarrationConsentReceptionTest#withdrawingTheNarratorConsentHidesAnAlreadyDisplayedHealthNarrative` : après retrait du narrateur, le vrai composant HealthBrief2027 conserve le nœud `health-brief-narrated` et « Lecture synthétique autorisée ». Fixture sans modèle, archive personnelle ni appel fournisseur. Test rouge conservé ; aucune correction parallèle du composant IA de Claude |
+| Cause observable | `produceState(null, scene)` est indexé seulement par scène ; le retrait du narrateur n'invalide pas la valeur déjà affichée. Cette contre-épreuve de composant ne prétend pas exécuter le parcours Paramètres sur S25+ |
+| Autre réserve de lecture | Le cache `assistant-narration` de la source utilise `SharedPreferences.putString` pour les récits, y compris Santé. Il est persistant en clair, alors que le rapport annonce une mémoire de 40 phrases. À traiter avant réception ; aucune donnée personnelle n'a été utilisée ici |
+| Incident de banc levé | FieldGuides2027Test n'avait pas démarré : `FileSystemAlreadyExistsException` dans le chargement des polices natives Robolectric. Rejeu de cette seule classe dans un processus neuf : 1/1 réussi, code inchangé ; [échec préalable](field-guides-font-loader-before.xml) conservé |
+| Native S25+ / S21+ | **Non exécutée : session cloud, aucun PC Windows ni appareil accessible, aucune clé fournisseur configurée.** Aucun résultat d'émulateur Gemma/MapLibre ou de serveur Claude transposé au téléphone |
+| Verdict | Proposition en brouillon, réception suspendue au correctif Santé de Claude et qualification physique encore ouverte. Ni fusion dans #263/main, ni Release, ni campagne complète de remplacement |
+
+La contre-épreuve a été exécutée sur l'arbre de préparation avant son premier commit ; le composant et le test reproduisant le défaut sont inchangés aux checkpoints publiés. Les autres preuves inchangées sont réutilisées selon D-18. [Relais local](CODEX-TEST-S25.md) ; [tableau de campagne](RESULTATS-S25.md).
