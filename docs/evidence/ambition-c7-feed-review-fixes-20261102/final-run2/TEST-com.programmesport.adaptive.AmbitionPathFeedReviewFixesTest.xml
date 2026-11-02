@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPathFeedReviewFixesTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T17:20:02.059Z" hostname="307fb7d058d1" time="3.206">
+  <properties/>
+  <testcase name="anOldAdoptionWithoutTimezoneRemainsFindableNearMidnightBeforeTheDstTransition" classname="com.programmesport.adaptive.AmbitionPathFeedReviewFixesTest" time="2.839"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
