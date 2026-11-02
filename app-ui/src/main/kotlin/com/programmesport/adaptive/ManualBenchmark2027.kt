@@ -1,10 +1,12 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
@@ -145,9 +147,11 @@ internal fun ManualBenchmark2027(
                         modifier = Modifier.heightIn(min = 48.dp).testTag("manual-benchmark-poles-${if (choice) "yes" else "no"}"))
                 }
             }
-            Row {
-                Checkbox(weather == "dry", { weather = if (it) "dry" else ""; changed() }, enabled = !busy,
-                    modifier = Modifier.testTag("manual-benchmark-dry"))
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .toggleable(weather == "dry", enabled = !busy, role = Role.Checkbox,
+                    onValueChange = { weather = if (it) "dry" else ""; changed() })
+                .testTag("manual-benchmark-dry")) {
+                Checkbox(weather == "dry", onCheckedChange = null, enabled = !busy)
                 Text("Temps sec constaté pendant ce passage")
             }
         }

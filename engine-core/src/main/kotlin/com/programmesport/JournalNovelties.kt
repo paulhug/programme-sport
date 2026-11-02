@@ -59,7 +59,7 @@ object JournalNovelties {
         }, zone)
 
     private fun testRecords(tests: List<TestResult>, zone: ZoneId): List<RecordRow> = chain(
-        tests.map { test ->
+        tests.filterNot { PersonalBenchmarkRecords.excludes(it.protocol) }.map { test ->
             val admitted = test.respected && test.warmupDone && test.value.isFinite()
             Mark("TEST", test.protocol, "test|${test.protocol}|${test.version}|lower:${test.lowerIsBetter}", "",
                 test.value.takeIf { admitted }, test.at, test.id, held = !admitted, comparable = admitted,
