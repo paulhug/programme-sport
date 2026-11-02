@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HeldPathRepositoryTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-02T06:19:26.917Z" hostname="307fb7d058d1" time="3.605">
+  <properties/>
+  <testcase name="reconfirmationRejectsRawPlannedIntentAndChangedPackWithoutPublishingAnything" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.208"/>
+  <testcase name="initialAdoptionIsOneVisibleGoalTwoAtomicRevisionsExactPathBackupReopenAndUndo" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.206"/>
+  <testcase name="changedDeclaredConditionsReviseOnlyThePathAndPreserveTheNewCanonicalGoalOnUndo" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.249"/>
+  <testcase name="legacyGoalRequiresSeparateVoluntaryP4AndUndoRestoresExactBusinessPayload" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.087"/>
+  <testcase name="reviewsAreSingleUseCancelledAndGuardAllHeadsAndPackWithoutAnyWrite" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.239"/>
+  <testcase name="explicitReconfirmationPersistsOnlyFreshBaselineKeepsExactPathAndUndoRestoresIt" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.288"/>
+  <testcase name="missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.073"/>
+  <testcase name="keepDecisionPersistsSuppressesSameFactAndUndoRestoresProposalThenAdoption" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.274"/>
+  <testcase name="journalOverFiveThousandHeadsAndTwoMegabytesAdoptsExactlyWithoutCopyingItsFacts" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="1.898"/>
+  <testcase name="secondGoalRevisionFailureRollsBackCreationAndReviewCannotBeReused" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.079"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -80,7 +80,7 @@ object StreamingBackup {
             require(schema in 1..Versions.DB) { "Version de sauvegarde incompatible" }
             checkActive()
             val backup = Backup(schema, at, entries)
-            val errors = Journal.validate(entries, checkActive) + BenchmarkReducer.journalIssues(entries)
+            val errors = Journal.validate(entries, checkActive) + Journal.heldPathReferenceIssues(entries, checkActive) + BenchmarkReducer.journalIssues(entries)
             checkActive()
             require(errors.isEmpty()) { errors.joinToString(" ; ") }
             return backup

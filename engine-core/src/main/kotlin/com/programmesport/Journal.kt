@@ -57,6 +57,26 @@ object Journal {
         return entries.indexedView(heads.values.toList())
     }
 
+    /** Full-backup references, separately from the two-row append validator. Metadata-only index. */
+    fun heldPathReferenceIssues(entries: List<Entry>, checkActive: () -> Unit = {}): List<String> {
+        val byId = entries.indices.associateBy { checkActive(); entries[it].id }
+        val errors = mutableListOf<String>()
+        entries.forEach { entry ->
+            checkActive()
+            if (entry.kind == "goal" && !entry.deleted) try {
+                Codec.json.decodeFromString<Goal>(entry.payload).heldPath?.let { held ->
+                    require(held.referenceEventIds.all { id -> id != entry.id && byId[id]?.let { index ->
+                        val ref = entries[index]
+                        ref.kind != entry.kind || ref.entity != entry.entity || ref.recorded < entry.recorded
+                    } == true })
+                    com.programmesport.chemin.c6.HeldPathCodec.readBefore(held,
+                        held.referenceEventIds.map { id -> entries[requireNotNull(byId[id])] })
+                }
+            } catch (_: IllegalArgumentException) { errors += "Faits du chemin adopté incomplets ou invalides : ${entry.id}" }
+        }
+        return errors
+    }
+
     fun validate(entries: List<Entry>, checkActive: () -> Unit = {}): List<String> {
         if (entries.size > InputLimits.MAX_JOURNAL_ENTRIES)
             return listOf("Journal trop volumineux pour cette version")
@@ -192,12 +212,17 @@ object Journal {
                         }
                         "goal" -> {
                             val g = Codec.json.decodeFromString<Goal>(e.payload)
+                            g.heldPath?.let { held ->
+                                com.programmesport.chemin.c6.HeldPathCodec.readProject(held)
+                                com.programmesport.chemin.c6.HeldPathCodec.checkReferenceShape(held)
+                            }
                             require(
                                 g.id == e.entity &&
                                     g.name.isNotBlank() &&
                                     listOfNotNull(g.created,g.modified,g.deadline,g.baselineAt).all { it in -62135596800000L..253402300799999L } &&
                                     g.baseline?.isFinite() != false &&
                                     g.ambitionConfiguration?.validShape() != false &&
+                                    g.heldPath?.validShape() != false &&
                                     g.priority in 0.5..1.5 &&
                                     g.target?.isFinite() != false &&
                                     g.exerciseTarget?.valid() != false &&
@@ -356,7 +381,7 @@ object Journal {
         InputLimits.json(text, InputLimits.BACKUP_BYTES)
         val b = Codec.json.decodeFromString<Backup>(text)
         require(b.schema in 1..Versions.DB) { "Version de sauvegarde incompatible" }
-        val errors = validate(b.entries) + BenchmarkReducer.journalIssues(b.entries)
+        val errors = validate(b.entries) + heldPathReferenceIssues(b.entries) + BenchmarkReducer.journalIssues(b.entries)
         require(errors.isEmpty()) { errors.joinToString(" ; ") }
         return b
     }

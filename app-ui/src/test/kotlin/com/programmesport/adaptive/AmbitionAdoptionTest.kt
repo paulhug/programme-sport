@@ -61,20 +61,21 @@ class AmbitionAdoptionTest {
         assertTrue(draft.after.contains("Aucune activité"))
         val receipt = confirm(repo, draft)
         val saved = repo.backup()
-        assertEquals(1, saved.entries.size)
-        assertEquals("goal", saved.entries.single().kind)
-        val goal = Codec.json.decodeFromString<Goal>(saved.entries.single().payload)
+        assertEquals(2, saved.entries.size)
+        assertEquals(1, repo.current().size)
+        assertEquals("goal", saved.entries.last().kind)
+        val goal = Codec.json.decodeFromString<Goal>(saved.entries.last().payload)
         assertEquals(phrase, goal.name)
         assertTrue(AmbitionAdoption.isAmbition(goal))
         assertTrue(AmbitionAdoption.isAmbition(goal.copy(notes = "SYNTHETIC user edited notes")))
-        assertEquals("chemin-c6:${goal.id}", saved.entries.single().sourceId)
+        assertEquals("chemin-c6:${goal.id}", saved.entries.last().sourceId)
         assertEquals("free", goal.metric)
         assertNull(goal.target); assertNull(goal.quality); assertEquals("", goal.unit)
         assertNull(goal.deadline); assertNull(goal.baseline); assertNull(goal.baselineAt)
         assertTrue(goal.notes!!.contains("Chemin conditionnel relu le"))
         assertTrue(goal.notes!!.contains("Aucune activité, séance ni jalon enregistré"))
         assertEquals(goal.id, receipt.entity)
-        assertEquals(saved.entries.single().id, receipt.revision)
+        assertEquals(saved.entries.last().id, receipt.revision)
         val portable = Journal.inspect(Codec.json.encodeToString(saved))
         assertEquals(saved, portable)
         val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
@@ -99,7 +100,7 @@ class AmbitionAdoptionTest {
         now += 7_999
         repo.undoJournalChange(receipt.undo)
         val history = repo.backup().entries
-        assertEquals(2, history.size)
+        assertEquals(3, history.size)
         assertTrue(history.last().deleted)
         assertEquals(receipt.revision, history.last().supersedes)
         val second = confirm(repo, review(repo))
@@ -147,7 +148,8 @@ class AmbitionAdoptionTest {
         refused { confirm(repo, accepted) }
         refused { review(repo) }
         assertEquals(committed, repo.backup().entries)
-        assertEquals(1, committed.count { it.kind == "goal" })
+        assertEquals(2, committed.count { it.kind == "goal" })
+        assertEquals(1, repo.currentKinds(setOf("goal")).size)
         assertNotNull(receipt.undo)
     }
 

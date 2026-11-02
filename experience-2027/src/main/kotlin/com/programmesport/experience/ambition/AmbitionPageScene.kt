@@ -25,7 +25,8 @@ data class AmbitionPageScene(val goal: Goal, val titleFr: String, val statusFr: 
     val demands: DemandsScene, val state: StateScene, val path: PathScene,
     val savedNotesFr: String?, val notesLabelFr: String, val revisions: List<RevisionEntry>,
     val revisionsNoticeFr: String, val limitsFr: List<String>,
-    val canRequestPause: Boolean, val canRequestAbandon: Boolean) {
+    val canRequestPause: Boolean, val canRequestAbandon: Boolean,
+    val revision: AmbitionRevisionScene? = null) {
     val goalId: String get() = goal.id
     val proofs: List<ProofRow> get() = state.rows
     val writes: Boolean get() = false

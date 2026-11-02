@@ -7,6 +7,7 @@ import com.programmesport.chemin.c4.reception.PathStructureCritic
 import com.programmesport.chemin.c6.AmbitionAdoption
 import com.programmesport.chemin.c6.AmbitionProtocols
 import com.programmesport.chemin.c6.PathPlacement
+import com.programmesport.chemin.c7.HeldPathPlacement
 import com.programmesport.experience.actions.*
 import java.time.Clock
 import java.time.LocalDate
@@ -40,7 +41,10 @@ internal class AmbitionPlacementController(
     private val clock: Clock = Clock.systemUTC(),
 ) {
     private data class Loaded(val head: Entry, val goal: Goal, val facts: PathFacts,
-        val project: PathProject, val allIds: List<String>, val p4Ids: List<String>)
+        val project: PathProject, val allIds: List<String>, val p4Ids: List<String>,
+        val allowedCandidateIds: Set<String>) {
+        val displayedProject get() = project.copy(sessions = project.sessions.filter { it.id in allowedCandidateIds })
+    }
     private data class Prepared(val loaded: Loaded, val result: PathPlacement.Result.Ready, val draft: ActionDraft)
     private class Refusal(val result: PathPlacement.Result.Rejected) : IllegalArgumentException(result.reasonsFr.joinToString(" "))
     private val mutableState = MutableStateFlow(AmbitionPlacementState())
@@ -73,7 +77,8 @@ internal class AmbitionPlacementController(
 
     private suspend fun load(goalId: String): Loaded {
         val before = allIds()
-        val facts = repo.ambitionFacts(pack, clock.millis())
+        val held = repo.readAmbitionPath(goalId, pack)
+        val facts = held.facts
         // This is P4's complete *current* identity list, including conversation heads.
         // The C6 hash and its conversation-free input are deliberately not substituted for it.
         val current = repo.current()
@@ -84,6 +89,7 @@ internal class AmbitionPlacementController(
         val head = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == goalId && !it.deleted }
             ?: refuse(PathPlacement.Code.INVALID_PROJECT, "Cette ambition n’est plus disponible.")
         val goal = Codec.json.decodeFromString<Goal>(head.payload)
+        if (goal != held.goal) refuse(PathPlacement.Code.STALE_SNAPSHOT, "Le document adopté a changé pendant la lecture.")
         if (!AmbitionAdoption.isAmbition(goal) || goal.status !in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN) ||
             goal.metric != "free" || goal.target != null || goal.quality != null || goal.exerciseTarget != null)
             refuse(PathPlacement.Code.INVALID_PROJECT, "Relire cet objectif comme ambition libre avant de placer une séance.")
@@ -92,7 +98,14 @@ internal class AmbitionPlacementController(
         val project = CheminProjector.project(spec, facts, AmbitionProtocols.selections(goal, pack))
         val findings = PathStructureCritic.check(project, facts)
         if (findings.isNotEmpty()) throw Refusal(PathPlacement.Result.Rejected(PathPlacement.Code.INVALID_PROJECT, findings.map { it.textFr }))
-        return Loaded(head, goal, facts, project, after, current.map { it.id }.sorted())
+        val eligible = held.current?.let { document ->
+            val review = HeldPathPlacement.review(document, requireNotNull(held.before), project, facts,
+                requireNotNull(goal.heldPath).packFingerprint)
+            if (review.candidates.isEmpty()) throw Refusal(PathPlacement.Result.Rejected(
+                PathPlacement.Code.INVALID_PROJECT, review.reasonsFr + "Revois ou reconfirme le chemin depuis sa page avant de choisir une nouvelle séance."))
+            review.candidates.map { it.id }.toSet()
+        } ?: project.sessions.map { it.id }.toSet()
+        return Loaded(head, goal, facts, project, after, current.map { it.id }.sorted(), eligible)
     }
 
     private fun begin(): Long {
@@ -112,10 +125,10 @@ internal class AmbitionPlacementController(
                 if (token != generation) return@launch
                 if (latestIds?.let { it != fresh.allIds } == true)
                     refuse(PathPlacement.Code.STALE_SNAPSHOT, "Le journal a changé : relire l’ambition.")
-                if (candidateId != null && fresh.project.sessions.none { it.id == candidateId })
+                if (candidateId != null && candidateId !in fresh.allowedCandidateIds)
                     refuse(PathPlacement.Code.UNKNOWN_CANDIDATE, "Cette séance candidate n’est plus proposée.")
                 loaded = fresh
-                mutableState.value = AmbitionPlacementState(fresh.goal, fresh.project, candidateId)
+                mutableState.value = AmbitionPlacementState(fresh.goal, fresh.displayedProject, candidateId)
             } catch (e: Exception) { fail(e, token) }
             finally { finish(token) }
         }.also { work = it }
@@ -132,10 +145,12 @@ internal class AmbitionPlacementController(
         return scope.launch {
             try {
                 val source = displayed ?: refuse(PathPlacement.Code.STALE_SNAPSHOT, "Relire l’ambition avant de choisir un créneau.")
+                if (candidateId !in source.allowedCandidateIds)
+                    refuse(PathPlacement.Code.UNKNOWN_CANDIDATE, "Cette prescription n'est pas celle du chemin adopté ; revois la comparaison.")
                 val selected = source.project.sessions.singleOrNull { it.id == candidateId }
                     ?: refuse(PathPlacement.Code.UNKNOWN_CANDIDATE, "Choisir une seule séance candidate proposée.")
                 val fresh = withContext(Dispatchers.Default) { load(source.goal.id) }
-                if (fresh.head.id != source.head.id || fresh.facts.canonicalRevision != source.facts.canonicalRevision ||
+                if (candidateId !in fresh.allowedCandidateIds || fresh.head.id != source.head.id || fresh.facts.canonicalRevision != source.facts.canonicalRevision ||
                     fresh.project.sessions.singleOrNull { it.id == candidateId } != selected)
                     refuse(PathPlacement.Code.STALE_SNAPSHOT, "Le projet ou sa prescription a changé : relire et choisir à nouveau.")
                 val choice = PathPlacement.Choice(civilDate, localTime, zoneId, chosenAt, offsetSeconds)
@@ -162,7 +177,7 @@ internal class AmbitionPlacementController(
                         ActionChange("Date, heure et décalage", "Aucun créneau adopté", chosenCivil),
                     "Une seule activité prévue, prescription inchangée. Aucune activité réalisée ni autre enveloppe adoptée."))
                     .copy(verbFr = "Valider ce créneau")
-                mutableState.value = AmbitionPlacementState(fresh.goal, fresh.project, candidateId, ready, view,
+                mutableState.value = AmbitionPlacementState(fresh.goal, fresh.displayedProject, candidateId, ready, view,
                     reviewCurrent = true)
             } catch (e: Exception) { fail(e, token) }
             finally { finish(token) }

@@ -46,6 +46,7 @@ internal fun AmbitionDetail2027(
     zoneId: String = "UTC",
     onClarifyConditions: (() -> Unit)? = null,
     onInspectSource: ((ProofSource) -> Unit)? = null,
+    onReviewPath: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
@@ -92,6 +93,15 @@ internal fun AmbitionDetail2027(
                 enabled = !refreshing) { Text(if (refreshing) "Lecture de ton journal en cours…" else "Relire le chemin avec mon journal") }
             if (!scene.isCurrent) Text("Le chemin et les preuves actuels restent à relire. Les notes conservées ne les remplacent pas.",
                 modifier = Modifier.testTag("ambition-detail-stale"))
+        }
+        scene.revision?.let { revision ->
+            Text(revision.statusFr, Modifier.testTag("ambition-detail-path-status"))
+            revision.noticeFr?.let { Text(it) }
+            onReviewPath?.let { review ->
+                OutlinedButton(review, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-review-path")) {
+                    Text(if (revision.held == null) "Revoir l'adoption du chemin" else "Comparer le chemin adopté aux faits actuels")
+                }
+            }
         }
         onClarifyConditions?.let { clarify ->
             OutlinedButton(clarify, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-clarify")) {

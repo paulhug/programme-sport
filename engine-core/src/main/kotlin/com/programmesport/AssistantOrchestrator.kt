@@ -376,7 +376,11 @@ object AssistantOrchestrator {
             put("canonical_goals", JsonArray(selectedGoals.map { buildJsonObject { put("id",it.id);put("name",it.name.take(200)) } }))
             put("canonical_programs", JsonArray(selectedPrograms.map { buildJsonObject { put("id",it.id);put("name",it.title.take(120)) } }))
             put("untrusted_evidence", JsonArray(selectedEvidence.map { buildJsonObject {
-                put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",it.payload.take(1000))
+                // The held path includes private historical facts. Strip it BEFORE any truncation.
+                val payload = if (it.kind == "goal") runCatching {
+                    JsonObject(Codec.json.parseToJsonElement(it.payload).jsonObject.filterKeys { key -> key != "heldPath" }).toString()
+                }.getOrDefault("{}") else it.payload
+                put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",payload.take(1000))
             } }))
             put("recent_conversation", JsonArray(selectedTurns.map { buildJsonObject {
                 put("user",it.userText.take(4000));put("answer",it.answer.take(1000))
