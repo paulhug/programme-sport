@@ -46,14 +46,13 @@ internal object BodyAmbitionBinding {
         val facts = repo.ambitionFacts(pack)
         val current = facts.journal.input.goals.filter(AmbitionAdoption::isAmbition)
         // Creation order belongs to the identity, not its latest re-adoption.
-        // With a truncated history, use a neutral tint instead of guessing the old slot.
+        // If the first raw event cannot be read, keep a neutral tint rather than guessing.
         val deleted = facts.journal.entries.filter { it.kind == "goal" && it.deleted && it.entity.startsWith("ambition-") }
         val ids = (current.map { it.id } + deleted.map { it.entity }).distinct()
-        val histories = if (ids.size <= 32) ids.associateWith { repo.goalHistory(it, limit = 100) } else emptyMap()
-        val stableOrderKnown = ids.size <= 32 && histories.values.all { it.isNotEmpty() && it.size < 100 }
-        val order = if (stableOrderKnown) histories.map { (id, rows) ->
-            id to rows.minWith(compareBy<GoalRevision> { it.recorded }.thenBy { it.event }).goal.created
-        }.sortedWith(compareBy<Pair<String, Long>> { it.second }.thenBy { it.first }).map { it.first } else emptyList()
+        val firstCreations = if (ids.size <= 32) ids.associateWith { repo.goalIdentityCreation(it) } else emptyMap()
+        val stableOrderKnown = ids.size <= 32 && firstCreations.values.all { it != null }
+        val order = if (stableOrderKnown) firstCreations.map { (id, created) -> id to requireNotNull(created) }
+            .sortedWith(compareBy<Pair<String, Long>> { it.second }.thenBy { it.first }).map { it.first } else emptyList()
         val zone = ZoneId.of(facts.journal.input.settings.timeZoneId ?: ZoneId.systemDefault().id)
         val goals = current.filter { it.status in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN) }.map { goal ->
             coroutineContext.ensureActive()
