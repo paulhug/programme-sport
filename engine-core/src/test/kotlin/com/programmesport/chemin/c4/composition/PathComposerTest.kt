@@ -26,14 +26,14 @@ class PathComposerTest {
     private fun compose(facts: PathFacts = facts(), offers: List<MethodOffer> = listOf(offer()), ambitions: List<AmbitionSpec> = listOf(ambition), requirements: List<PathRequirement> = listOf(requirement)) =
         PathComposer.compose(ambitions, requirements, facts, report(), offers)
 
-    @Test fun `a true unknown marathon target does not manufacture chapters without a protocol`() {
+    @Test fun `an official marathon protocol never fabricates a personal reference or sessions`() {
         val f = AmbitionAdoption.facts(pack, emptyList(), now)
         val spec = AmbitionUnderstanding.understand("Courir un marathon en 3 h 30 l'an prochain")
         val p = CheminProjector.project(spec, f)
         assertEquals(PathSeal.OUT_OF_SCOPE, p.seal)
-        assertTrue(p.coverage.all { it.seal == PathSeal.OUT_OF_SCOPE })
+        assertTrue(p.coverage.any { it.seal == PathSeal.BUILT && it.requirement.selection.conditions["protocol"] == "run_marathon_42195" })
         assertTrue(p.sessions.isEmpty())
-        assertTrue(p.chapters.isEmpty())
+        assertTrue(p.chapters.all { it.conditional })
         assertTrue(p.milestones.any { it.criterionFr.contains("3 h 30") })
         assertEquals("3:30:00", p.ambitions.single().target!!.value)
         assertTrue(p.capacities.states.all { it.nature == CapacityNature.UNKNOWN })

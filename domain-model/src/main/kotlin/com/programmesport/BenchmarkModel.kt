@@ -3,7 +3,7 @@ package com.programmesport
 import kotlinx.serialization.Serializable
 
 object BenchmarkDefinitions {
-    val distances = listOf(5000.0, 10000.0, 15000.0, 21000.0, 30000.0, 42000.0)
+    val distances = listOf(5000.0, 10000.0, 15000.0, 21000.0, 30000.0, 42000.0, 21100.0, 42195.0)
     const val SHUTTLE_VERSION = "ps-leger20-8p5-nearest60-v1"
 }
 

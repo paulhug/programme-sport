@@ -37,13 +37,17 @@ object CheminProjector {
         val project = PathComposer.compose(checked, requirements, normalized, capacities, offers)
         val violations = PathPrescriptionCritic.violations(project, normalized)
         val limitations = listOf(
-            "Les capacités de C2 sont conservées ; sans carte C5, toutes sont traitées comme déterminantes par prudence.",
+            "Les capacités de C2 sont conservées ; pour le grand écart, les deux axes de hanche sont déterminants, la mobilité thoracique et la stabilité articulaire restent utiles (D42).",
             "Les protocoles run_21k et run_42k mesurent 21 000 et 42 000 m : aucune équivalence avec semi-marathon ou marathon officiels.",
             "La cible d'une ambition composite n'est attribuée qu'à sa grandeur explicite ; aucun nombre de tractions ne devient une durée de suspension.")
+        val accompaniedSafety = if (checked.any { "apnea_supervised" in it.archetypes &&
+                it.qualification.disposition == Qualification.Disposition.ACCOMPANIED })
+            listOf("Apnée : préparation sèche et apprentissage encadré en club ; aucune apnée dans l’eau sans surveillance, aucune hyperventilation, aucun record ni durée d’apnée prescrit par ce chemin.")
+            else emptyList()
         return project.copy(sessions = if (violations.isEmpty()) project.sessions else emptyList(),
             reasonsFr = (project.reasonsFr + violations).distinct(),
             unknownsFr = (project.unknownsFr + checked.flatMap { it.ambiguitiesFr }).distinct(),
-            limitsFr = (project.limitsFr + limitations + if (bounded) emptyList() else listOf("Lecture des faits bornée : aucune prescription sur une projection incomplète.")).distinct())
+            limitsFr = (project.limitsFr + limitations + accompaniedSafety + if (bounded) emptyList() else listOf("Lecture des faits bornée : aucune prescription sur une projection incomplète.")).distinct())
     }
 
     fun requirements(ambitions: List<AmbitionSpec>, pack: Pack,
@@ -64,7 +68,11 @@ object CheminProjector {
                     else -> false
                 }
             }
-            PathRequirement(id, index, selection, targets.singleOrNull(), RequirementImportance.DETERMINING,
+            val split = Regex("\\bgrands?\\s+ecarts?\\b").containsMatchIn(AmbitionText.fold(spec.phrase)) &&
+                setOf("mechanics.hip_mobility[axis=flexion]", "mechanics.hip_mobility[axis=abduction]").all { it in spec.capacities }
+            val importance = if (split && capacity in setOf("mechanics.thoracic_mobility", "mechanics.joint_stability"))
+                RequirementImportance.USEFUL else RequirementImportance.DETERMINING
+            PathRequirement(id, index, selection, targets.singleOrNull(), importance,
                 "Capacité comprise par C2 dans « ${spec.phrase} » ; périmètre confirmé ou inconnu, jamais déduit d'un proxy.")
         }
     }
@@ -75,12 +83,14 @@ object CheminProjector {
             d.value.toDoubleOrNull()?.let { if (d.unit == "km") it * 1000 else if (d.unit == "m") it else null }
         }.distinct()
         val road = spec.archetypes.any { it in setOf("road_5k", "road_10k", "road_half", "road_marathon") }
-        val distance = explicitDistances.singleOrNull() ?: when {
+        val distance = if (explicitDistances.isNotEmpty()) explicitDistances.singleOrNull() else when {
             "road_5k" in spec.archetypes -> 5000.0
             "road_10k" in spec.archetypes -> 10000.0
-            else -> null // An event's official distance is not rounded to the catalogue's 21/42 km tests.
+            "road_half" in spec.archetypes -> 21_100.0 // D42 names this distance; never use the historical 21 km protocol.
+            "road_marathon" in spec.archetypes -> 42_195.0
+            else -> null
         }
-        val protocol = pack.tests.firstOrNull { it.id in setOf("run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k") && it.guided?.distanceM == distance }
+        val protocol = RunningGoals.protocols(pack).firstOrNull { it.guided?.mode == BenchmarkMode.RUN_TIME && it.guided?.distanceM == distance }
         return if (road && protocol != null) CapacitySelection(capacity, facets, PathMethods.RUN_SCOPE, protocol.metric,
             mapOf("protocol" to protocol.id, "protocol_version" to protocol.version, "terrain" to "road"))
         else CapacitySelection(capacity, facets)

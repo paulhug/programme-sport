@@ -1,5 +1,5 @@
 {
-  "authority": "docs/le-chemin/DECISION-CLAUDE-M4-C1.md §2.1, §2.7, CL02, CL12 (D12)",
+  "authority": "docs/le-chemin/DECISION-CLAUDE-M4-C1.md §2.1, §2.7, CL02, CL12 (D12) ; docs/evidence/demo-cinq-ambitions/VERDICT-REPETITION-1.md §2 (D42)",
   "historicalInputSha256": {
     "ontology.proposal.json": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
     "bindings.proposal.json": "c74c34ec89be7d74acb674b46c06f00db97a7f4eee70337edbfe3f1d4e3bd9db",
@@ -7,7 +7,7 @@
   },
   "ontology": {
     "runtime_enabled": false,
-    "ontology_version": "1.1-proposal-d12-c4-readonly-1",
+    "ontology_version": "1.1-proposal-d12-c4-readonly-1-d42-road-1",
     "capacities": [
       {
         "id": "energy.aerobic_base",
@@ -603,6 +603,40 @@
             "scope_id": "energy.max_aerobic_power:field_running_proxy:modality_run",
             "assessment_kind": "QUALIFIED_PROTOCOL",
             "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+          }
+        ]
+      },
+      {
+        "test_id": "run_half_marathon_21100",
+        "source_metric": "run_half_marathon_21100_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-official-d42-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "D42 : temps sur cette distance exacte seulement ; aucun transfert depuis 21 km, 42 km ou un autre test, aucune mesure physiologique."
+          }
+        ]
+      },
+      {
+        "test_id": "run_marathon_42195",
+        "source_metric": "run_marathon_42195_seconds",
+        "source_unit": "secondes",
+        "source_version": "ps-running-official-d42-1",
+        "capacity_links": [
+          {
+            "capacity_id": "energy.aerobic_base",
+            "facets": {
+              "modality": "run"
+            },
+            "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+            "assessment_kind": "QUALIFIED_PROTOCOL",
+            "limit_fr": "D42 : temps sur cette distance exacte seulement ; aucun transfert depuis 21 km, 42 km ou un autre test, aucune mesure physiologique."
           }
         ]
       }
@@ -5227,7 +5261,9 @@
           "run_15k",
           "run_21k",
           "run_30k",
-          "run_42k"
+          "run_42k",
+          "run_half_marathon_21100",
+          "run_marathon_42195"
         ],
         "conditions": {}
       },
