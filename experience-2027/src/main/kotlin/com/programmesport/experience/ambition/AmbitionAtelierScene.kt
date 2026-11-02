@@ -136,13 +136,13 @@ object AmbitionScenes {
                 .map { "${capacityName(it.requirement.selection.capacityId)} : ${seal(it.seal).labelFr}. ${it.reasonsFr.joinToString(" ")}" },
             p?.reasonsFr.orEmpty().map(::words), p?.unknownsFr.orEmpty().map(::words),
             (p?.limitsFr.orEmpty().map(::words) + "Sans fiche défi ni méthode spécifique reliée, aucune préparation spécifique supplémentaire n'est annoncée." +
-                "Adopter demande une carte d'action avec avant et après ; cette lecture n'enregistre rien.").distinct(),
-            confirmed && refusal == null && p?.sessions?.isNotEmpty() == true,
+                "La carte d'action enregistre uniquement l'ambition et les notes de son chemin conditionnel ; aucune séance n'est ajoutée. Cette lecture n'enregistre rien.").distinct(),
+            confirmed && refusal == null && p != null,
             when {
                 refusal != null -> "La garde bloque cette proposition."
                 !confirmed -> "Confirme d'abord ce que j'ai compris."
                 p == null -> "Le chemin n'est pas encore calculé."
-                p.sessions.isEmpty() -> "Aucune séance prescrite : relis les mesures, les limites et les conditions indiquées."
+                p.sessions.isEmpty() -> "Tu peux enregistrer cette ambition avec ses limites et ses inconnues ; aucune séance n'est ajoutée."
                 else -> null
             }, p?.capacities?.registryVersion, p?.canonicalRevision)
     }

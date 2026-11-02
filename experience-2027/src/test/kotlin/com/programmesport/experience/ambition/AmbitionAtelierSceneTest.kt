@@ -77,7 +77,9 @@ class AmbitionAtelierSceneTest {
         assertTrue(scene.state.emptyFr!!.contains("aucune semaine de découverte n'est programmée"))
         assertEquals(project.chapters.size, scene.path.chapters.size)
         assertTrue(scene.path.sessions.isEmpty())
-        assertFalse(scene.path.canRequestAdoption)
+        assertTrue(scene.path.canRequestAdoption)
+        assertTrue(scene.path.waitingFr!!.contains("aucune séance n'est ajoutée"))
+        assertTrue(scene.path.limitsFr.any { it.contains("uniquement l'ambition") && it.contains("aucune séance n'est ajoutée") })
         assertTrue(scene.state.questions.size <= 3)
         assertTrue(scene.state.questions.all { CapacityAnswer.I_DO_NOT_KNOW in it.answers })
     }
@@ -108,12 +110,16 @@ class AmbitionAtelierSceneTest {
             "Terminer la Diagonale des Fous dans deux ans", "Tenir une minute en apnée", "Me mettre au kitesurf cet été")
         phrases.forEach { phrase ->
             val understood = AmbitionUnderstanding.understand(phrase)
-            val scene = AmbitionScenes.atelier(understood, understandingConfirmed = true)
+            val facts = PathFacts(pack, SelfJournal(Input(emptyList(), emptyList(), emptyList(), emptyList(),
+                Settings(timeZoneId = "UTC"))), now, "synthetic-empty-r1", true)
+            val project = CheminProjector.project(understood, facts)
+            val scene = AmbitionScenes.atelier(understood, project, AtelierStep.PATH, understandingConfirmed = true)
+            assertEquals(understood.qualification.proceeds, scene.path.canRequestAdoption)
             assertEquals(phrase, scene.phrase)
             assertEquals(understood.horizon?.text ?: "Sans échéance déclarée", scene.understanding.horizonFr)
             assertEquals(understood.target?.raw, scene.understanding.targetFr)
             assertEquals(understood.ambiguitiesFr, scene.understanding.toClarifyFr)
-            assertTrue(scene.path.chapters.isEmpty())
+            assertEquals(project.chapters.size, scene.path.chapters.size)
             assertTrue(scene.path.sessions.isEmpty())
             assertTrue(scene.path.limitsFr.any { it.contains("Sans fiche défi") })
         }
