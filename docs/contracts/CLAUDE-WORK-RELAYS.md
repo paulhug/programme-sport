@@ -1147,3 +1147,5 @@ Source documentaire finale : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Les cor
 | CW-UX27-051 | **D10, IA en ligne réelle** ([d10-ia-en-ligne](../ia/d10-ia-en-ligne/README.md)) : 5 causes possibles lues dans le code ; correctif `CloudKeyCheck`, un bouton « Vérifier la connexion » gratuit (liste des modèles) qui nomme la clé refusée, le modèle absent ou le réseau. 25 tests verts. Protocole S21+ en 7 étapes, sans jamais demander de clé. | Codex : appliquer le correctif sur #285 et exécuter le protocole S21+ | OUVERT |
 
 | CW-UX27-052 | **Visa MiniMax, prochaine séance avec sa vraie durée** (fb0614be, [VISAS §Quatrième passe](../VISAS-CLAUDE-20261102.md#quatrième-passe-0211-fin-daprès-midi)) : accordé avec 6 reformulations (RIR/RPE, « reliquat », garanties répétées). | MiniMax, Codex (réception) | OUVERT |
+
+| CW-UX27-053 | **D-37, C5 v2 : descente technique et nuit** ([décision](../le-chemin/DECISION-CLAUDE-C5-V2-DESCENTE-NUIT.md)) : 2 périmètres, 2 méthodes, 1 protocole personnel, 2 tests nommés. | Codex : PathMethods et solveur ; porteur du pack : protocole et consignes | OUVERT |
