@@ -63,7 +63,8 @@ object PathRevisionDecider {
         val unknown = byKind[RevisionChangeKind.SOURCE_BECAME_UNKNOWN].orEmpty()
         if (unknown.isNotEmpty())
             return PathRevisionDecision(PathRevisionKind.UNAVAILABLE, unknown,
-                listOf("Des preuves du chemin sont devenues inconnues ou inaccessibles : la proposition doit être recalculée avant tout examen."))
+                unknown.map { it.natureFr }.distinct() +
+                    "Des preuves du chemin sont devenues inconnues ou inaccessibles : la proposition doit être recalculée avant tout examen.")
 
 
         // RECOMPOSE — contrainte, engagement, disponibilité ou ambition réellement modifiés.

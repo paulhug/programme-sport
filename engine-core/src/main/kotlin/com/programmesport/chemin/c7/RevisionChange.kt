@@ -100,7 +100,9 @@ object JournalFingerprint {
         // Unselected declaration metadata is not a sporting fact. Keep its raw Entry in facts and
         // AmbitionAdoption.revision: readers authenticate selected sources and P4 checks every head.
         // Goal.ambitionConfiguration remains hashed below, including an explicit selection/change.
-        journal.entries.filterNot { it.kind in setOf("assistant_turn", "conversation_meta", AmbitionDeclarationDrafts.SOURCE_KIND) }.sortedWith(compareBy({ it.kind }, { it.entity }, { it.id })).forEach { entry ->
+        val selectedIds = selectedConfigurationSources(journal).map { it.reference.id }.toSet()
+        journal.entries.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") ||
+            it.kind == AmbitionDeclarationDrafts.SOURCE_KIND && it.entity !in selectedIds }.sortedWith(compareBy({ it.kind }, { it.entity }, { it.id })).forEach { entry ->
             if (entry.kind == "goal") {
                 // A held-path/decision write changes canonical heads, NOT the sporting fact. P4 still checks all heads.
                 feed("goal:${entry.entity}:${entry.deleted}")
@@ -124,6 +126,16 @@ object JournalFingerprint {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 }
+
+private data class SelectedConfigurationSource(val goalId: String, val requirementId: String,
+    val reference: AmbitionDeclarationReference)
+
+private fun selectedConfigurationSources(journal: SelfJournal): List<SelectedConfigurationSource> =
+    journal.input.goals.flatMap { goal -> goal.ambitionConfiguration?.choices.orEmpty().mapNotNull { choice ->
+        choice.declarationRef?.takeIf { it.kind == "AMBITION_CONFIGURATION" }?.let {
+            SelectedConfigurationSource(goal.id, choice.requirementId, it)
+        }
+    } }.distinct()
 
 /** Détecteur de changements : jamais de seuil physiologique, seulement des faits datés. */
 object RevisionFactsReader {
@@ -307,7 +319,35 @@ object RevisionFactsReader {
                     "Accès de lecture Santé retiré : les informations qu'il alimentait redeviennent inconnues.",
                     "health", now, emptyList())
         }
-        sessions(); planning(); testResults(); observations(); pain(); engagements(); availability(); ambitions(); healthGrant()
+        fun selectedDeclarations() {
+            selectedConfigurationSources(after).forEach { selected ->
+                val ref = selected.reference
+                val old = before.entries.filter { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND && it.entity == ref.id }
+                val current = after.entries.filter { it.entity == ref.id && it.kind in setOf(AmbitionDeclarationDrafts.SOURCE_KIND, "goal") }
+                // Legacy Goal-backed declarations retain their existing path. Never replace one kind by another.
+                if (old.isEmpty() && current.none { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND }) return@forEach
+                val head = current.singleOrNull()?.takeIf { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND }
+                val config = head?.takeUnless { it.deleted }?.let {
+                    runCatching { Codec.json.decodeFromString<AmbitionConfiguration>(it.payload) }.getOrNull()
+                }
+                val previous = old.singleOrNull { it.id == ref.revision }
+                val exact = ref.validShape() && head != null && !head.deleted && head.id == ref.revision &&
+                    config != null && config.version == ref.version &&
+                    config.choices.singleOrNull()?.requirementId == ref.sourceRequirementId &&
+                    runCatching { AmbitionDeclarationDrafts.validate(config, pack) }.isSuccess &&
+                    (previous == null || previous.id != head.id || previous == head)
+                if (!exact) {
+                    val witnesses = current.filter { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND }
+                        .ifEmpty { old.filter { it.id == ref.revision } }
+                    changes += RevisionChange("selected-declaration:${selected.goalId}:${selected.requirementId}:${ref.id}:${ref.revision}",
+                        RevisionChangeKind.SOURCE_BECAME_UNKNOWN,
+                        "Le profil choisi pour cette ambition a changé ou n'est plus disponible. Relis ce choix.",
+                        ref.id, witnesses.maxOfOrNull { it.recorded } ?: now,
+                        witnesses.map { SourceRef(it.kind, it.entity, it.id, it.recorded) })
+                }
+            }
+        }
+        sessions(); planning(); testResults(); observations(); pain(); engagements(); availability(); ambitions(); healthGrant(); selectedDeclarations()
         val revision = SelfModel.revise(pack, before, after, now)
         // Empreintes C7 : la même échelle que celle qui identifie un chemin composé (JournalFingerprint) ;
         // les empreintes internes de la révision C3 restent disponibles dans `revision`.
