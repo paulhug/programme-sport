@@ -1,6 +1,6 @@
 {
   "id": "base-fr",
-  "version": "1.7.1-d37-personal-descent-v1",
+  "version": "1.7.2-d38-personal-loaded-walk-v1",
   "schema": 1,
   "glossary": [
     {
@@ -15219,6 +15219,17 @@
       "instruction": "Choisis et identifie ton segment sur sentier balisé. Déclare son sens (aller ou retour par rapport aux repères choisis), le temps sec et les bâtons utilisés, oui ou non. Relève ton temps réel en secondes, sans vitesse cible. Compare uniquement le même segment, dans le même sens, par temps sec, avec la même déclaration de bâtons et cette version. Ce repère personnel facultatif ne donne jamais de niveau ni de percentile. Regarde loin ; garde des pas courts ; utilise tes bras pour l’équilibre. Les bâtons sont permis si tu les as déclarés. Élargis le terrain par paliers déclarés : sec et roulant, puis racines et cailloux, puis raide ; jamais sans déclaration explicite. Pas de premières expositions sur sol mouillé ; douleur active de cheville ou de genou : pratique en pause. Hors sentier : renonce. Un stage ou un club de trail reste conseillé.",
       "warmup": "Prépare-toi progressivement sans forcer. Ce repère n’ajoute aucune sortie ni aucun volume ; renonce si les conditions de sécurité ne sont pas réunies.",
       "version": "d37-personal-descent-v1",
+      "audioRequired": false,
+      "guided": null
+    },
+    {
+      "id": "loaded_walk_personal_v1",
+      "name": "Marche avec sac · repère personnel",
+      "metric": "loaded_walk_seconds",
+      "unit": "s",
+      "instruction": "Choisis et identifie précisément ton itinéraire, avec son départ, son arrivée et son sens. Déclare la charge réelle du sac en kg. Relève le temps réellement effectué en secondes et ton ressenti d’effort de 0 à 10, sans le deviner. Compare uniquement le même itinéraire avec la même charge déclarée et cette version. Ce repère personnel facultatif ne donne ni niveau ni percentile et ne détermine aucune dose. Renonce en cas de chaleur forte ; douleur active de dos, hanche, genou ou pied : portage en pause. Régle le sac près du dos. Répartis et immobilise son contenu. Ajuste les bretelles sans comprimer. Utilise la ceinture prévue par ton sac. Vérifie le confort avant de poursuivre et arrête si une douleur apparaît.",
+      "warmup": "Prépare-toi progressivement sans forcer ; ce repère n’ajoute aucune sortie ni aucun volume. Mesure seulement une marche réellement faite avec ton sac, sans objectif de vitesse.",
+      "version": "d38-personal-loaded-walk-v1",
       "audioRequired": false,
       "guided": null
     }
