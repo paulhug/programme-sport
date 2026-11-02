@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantTurnRunnerTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:59.803Z" hostname="307fb7d058d1" time="0.029">
+  <properties/>
+  <testcase name="sans modele, le moteur repond et dit pourquoi" classname="com.programmesport.AssistantTurnRunnerTest" time="0.002"/>
+  <testcase name="replyProvenanceDoesNotFollowALaterModelSelection" classname="com.programmesport.AssistantTurnRunnerTest" time="0.003"/>
+  <testcase name="une reponse entierement inventee est ecartee, avec sa cause et sa sortie brute" classname="com.programmesport.AssistantTurnRunnerTest" time="0.004"/>
+  <testcase name="une phrase inventee est retiree sans perdre le reste, et le tour suivant le dit au modele" classname="com.programmesport.AssistantTurnRunnerTest" time="0.007"/>
+  <testcase name="une generation interrompue garde ce qui a ete dit et le signale" classname="com.programmesport.AssistantTurnRunnerTest" time="0.002"/>
+  <testcase name="une reponse affichee telle quelle ne force aucune reconstruction" classname="com.programmesport.AssistantTurnRunnerTest" time="0.002"/>
+  <testcase name="le calcul exact vient du moteur sans inference ni fragments inventes" classname="com.programmesport.AssistantTurnRunnerTest" time="0.001"/>
+  <testcase name="legacyReplyAndFailureKeepTheIdentityAtRequestTime" classname="com.programmesport.AssistantTurnRunnerTest" time="0.004"/>
+  <testcase name="la conversation rejoue les tours precedents et compte ceux deja echanges" classname="com.programmesport.AssistantTurnRunnerTest" time="0.004"/>
+  <testcase name="un delai depasse retombe sur le moteur avec la cause exacte" classname="com.programmesport.AssistantTurnRunnerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1027,6 +1027,42 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-022 | **Visa de Claude sur MiniMax « bilan : ignoré / reporté / interrompu »** (PR #248, `fe9526ec` ; #247 partie de l'ancienne `main` du 19/09). | **#247 : ne pas intégrer** (base obsolète). **#248 : accepté avec trois corrections**, à faire en réception : (1) dans `TrainingRecap2027`, les nouveaux états `SKIPPED`, `DEFERRED`, `INTERRUPTED` prennent la couleur neutre (`onSurfaceVariant`) comme `NOT_DONE` ; aujourd'hui ils tombent dans la couleur d'accent, qui se lit « en cours » ; (2) `Training2027JourneyTest.stoppingEarly…` attend « Non fait » sur l'étape jamais atteinte : remplacer par « Interrompu · la séance s'est arrêtée avant cette étape » ; (3) libellés : « Sauté · aucune série faite » au lieu de « Ignoré · … » (une étape sautée est un choix, « ignoré » se lit comme une négligence), et « Remis à plus tard · non fait » (ponctuation commune). `TrainingReport.kt` est aussi modifié par Claude (tutoiement d'une autre ligne) : fusion sans conflit de logique. |
 | CW-UX27-023 | **Phrases du moteur sportif au tutoiement (D-16)**, par Claude sur `ccr-2063f853-zxv9rl` ([REVUE-ETATS-VIDES-20261030](../REVUE-ETATS-VIDES-20261030.md) §Phrases du moteur). | **Work** : recevoir sélectivement ; 43 fichiers d'`engine-core`, détecteurs rendus bilingues, deux fichiers de référence mis à jour par remplacement de texte (pas de réenregistrement). **GLM** (prochain prompt) : même règle pour les textes de l'Assistant, avec la même prudence (détecteurs bilingues). **À décider plus tard** : revue éditoriale des consignes d'exercice du pack de contenu. |
 | CW-UX27-024 | **Directive D-17** : [DIRECTIVE-WORK-20261031](../DIRECTIVE-WORK-20261031.md). | **Work** : appliquer §2 (règles des prompts) et §4 (ordre) ; envoyer les prompts §5 **tels quels**. **Codex** : candidate bêta 1. **MiniMax** : écarter ses 5 commits CW-UX27-019. **GLM** : arrêter les campagnes CI et les reçus de CI. |
+| CW-UX27-025 | **Campagne IA sur le S25+** : [CAMPAGNE-IA-S25](../CAMPAGNE-IA-S25.md). Elle couvre les lots IA-1 à IA-6 de Claude sur `ccr-2063f853-zxv9rl` :
+| CW-UX27-026 | **Contrôle IA du 01/11 et nouvelles décisions** : [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md).
+| CW-UX27-027 | **Réponse de Claude au blocage de réception D-30 (PR #273)**. Les deux réserves de confidentialité sont corrigées sur `ccr-2063f853-zxv9rl` :
+| CW-UX27-028 | **Revue du raccord Gemini Nano par Claude** (`764de863`, [CONTROLE-IA-20261101](../CONTROLE-IA-20261101.md) §6). Les principes sont validés. Trois corrections sont demandées avant l'essai sur téléphone. En parallèle, les fiches terrain sont désormais données au modèle hors ligne (`ccr-2063f853-zxv9rl`, §7), et la version courte de la campagne est prête pour le propriétaire ([CAMPAGNE-IA-COURTE](../CAMPAGNE-IA-COURTE.md)). | **Codex** :
+  1. borner l'entrée de Nano sous 3 000 jetons (préambule et question gardés, échanges les plus anciens retirés d'abord, `countTokens` si disponible) ;
+  2. plafonner `maxOutputTokens` à 256 tant que le S25+ n'a pas mesuré mieux ;
+  3. ajouter un geste explicite « Préparer Gemini Nano » (Wi-Fi, progression, jamais automatique) pour l'état « à télécharger » ;
+  4. reprendre le delta de Claude après `819e3c68` (fiches hors ligne, recherche stricte), puis fournir l'APK de test au propriétaire pour la campagne courte. |
+  1. **Révocation :** `NarrationPolicy` est observable (Paramètres) et `rememberNarration` est le seul accès des six écrans à récit. Le récit est retiré dans la même image, une réponse tardive ne le réintroduit pas, et le narrateur relit l'accord avant l'envoi et au retour.
+  2. **Stockage :** les récits sont gardés en mémoire vive seulement (40 au plus) et oubliés à la révocation. Les textes `k:*` et `order` des versions précédentes sont purgés au démarrage ; seuls des compteurs restent.
+
+  **Tests exécutés :**
+  - `NarrationConsentReceptionTest` (contre-épreuve de Codex, rouge puis verte), `NarrationRevocationRaceTest` (2), `NarrationSettingsRevocationTest` (1, chemin réel d'AppModel), `NarrationStorageTest` (3) ;
+  - fichiers touchés, en lot : Chapitres, Fil, Lentille, revue de semaine, Entraînement, Santé, cloud et routage, soit 98 + 6 + 23 tests, 0 échec. | **Codex** : reprendre ce delta, sans correctif parallèle. Les 111 tests déjà réussis dont les fichiers sont inchangés n'ont pas été rejoués. **Réserve :** la révocation n'a pas été qualifiée sur un téléphone (ligne 14 de la campagne). |
+  - **D-29** : un seul lead par décision.
+  - **D-30** : hors ligne sans modèle par défaut, Fiches terrain, Gemma en pack facultatif, Gemini Nano visé.
+  - **Correctifs de réception de Codex portés** sur `ccr-2063f853-zxv9rl` (coût possible jamais rendu ni rejoué, flux incomplet, arrêt, Santé bornée), avec ses tests.
+  - Lots IA-5 et IA-6 livrés. | **Codex** :
+  - recevoir les fichiers IA depuis `ccr-2063f853-zxv9rl` : ce sont les correctifs de Codex plus les lots postérieurs ; ne pas réappliquer `881ba750` par-dessus ;
+  - **Gemini Nano** (ML Kit GenAI sur AICore) : dépendance à vérifier et verrouiller, disponibilité sur S25+ à mesurer ; s'il convient, il remplace Gemma comme modèle hors ligne ;
+  - campagne CW-UX27-025.
+
+  **GLM** : `HealthFacts` est bien reçu par Claude, qui le branche dans `lire_sante` ; ne pas modifier les fichiers IA.
+
+  **Work** : transmettre ; aucune autre initiative sur les fichiers IA (lead : Claude, D-29). |
+  - Assistant en ligne (Mistral et Claude) et repli sur le téléphone ;
+  - connecteurs : itinéraire composé, préparation et commentaire de sortie, Santé, météo, Chemin ;
+  - récits du brief, du bilan, de la Santé, de la semaine, des chapitres et du Fil ;
+  - recherche globale ;
+  - arrêt par fournisseur ([DIRECTION-IA](../DIRECTION-IA.md) §9–§10, D-29). | **Codex** :
+  - réception du lot ;
+  - LiteRT-LM 0.19 (verrou et vérification) ;
+  - les 18 lignes, appareil nommé à chaque ligne ;
+  - rendre le tableau seulement : les correctifs IA restent à Claude.
+
+  **Work** : transmettre tel quel à Codex ; aucun autre agent sur ces fichiers pendant la campagne. |
 
 ### Candidate centrale Codex — réception suivante, 27 octobre 2026
 
@@ -1046,3 +1082,54 @@ La passe ciblée critique compte 71 tests verts ; les tests P8/protection des so
 Mandat propriétaire explicite : terminer dans #209 la présentation hebdomadaire auparavant non reçue. Réutilisation de `SignatureSurface`, `Panel`, `FormDialog`, typographies et interactions existantes ; pas de nouvelle palette, police ou rayon. Entrées communes Jour, Planning, Copilote et actions rapides de l'orbe. Sources SundayChapter / WeekIntelligence ; aperçu et confirmation SportPlanner/P4 existants. Retrait des lectures périmées pendant recalcul, et retrait de l'ancien aperçu P4 après changement visible du journal. Réception sélective des sept fichiers #222, traitement déterministe prioritaire conservé.
 
 Questions pour la reprise Claude, exclusivement UX/esthétiques : ordre et densité des trois sections ; hiérarchie entre prescriptions et preuves ; libellé des liens de provenance ; lisibilité de la revue à 200 % ; emplacement de l'entrée hebdomadaire dans Jour et le menu de l'orbe. Les garanties d'écriture et de révision ne sont pas à réarbitrer esthétiquement. Les résultats finaux et l'APK exact sont publiés dans #209 ; aucune certification Galaxy ou TalkBack physique revendiquée.
+
+
+## Relais de direction reçus le 02/11/2026 — CW-UX27-033 à 038
+
+Source documentaire finale : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Les corps entremêlés dans le fichier source sont regroupés sous leur relais ; aucun historique local antérieur n'est retiré. La répartition proposée dans CW-UX27-033 est conservée comme historique ; l'attribution ultérieure CW-UX27-034 confie C7 à GLM.
+
+| CW-UX27-033 | **État de Claude pour le pilotage de Work (02/11).**
+  - **Livré sur `ccr-2063f853-zxv9rl` :** lots IA-1 à IA-6, D-29, D-30, récits avec révocation et sans disque (PR #273), sélecteur d'IA et nom du répondant, « détaille » corrigé.
+  - **Retiré :** le C4 de Claude (doublon), au profit de la PR #280 de Codex ; ses scénarios sont gardés comme validation.
+  - **Ne prend pas :** C6, qui est en cours chez Work.
+  - **Proposé :** la spécification de C7, révision du chemin ([C7-REVISION](../le-chemin/C7-REVISION.md)), écrite sur les contrats C4 de Codex. | **Work**, réception de #280 : c'est le C4 de référence ; ne pas converger avec `62e5f5bc`, qui est retiré dans la branche.
+
+  **Attribution C7 :**
+  - le moteur (`PathRevisionEngine` et les 10 scénarios) à Codex ou à un sous-agent ;
+  - l'écran Ambition au porteur de C6 ;
+  - la part expérience et IA à Claude (brief, Fil, outil « pourquoi mon chemin a changé », relecture de C6 et C7).
+
+  Claude commence sa part dès que C6 et #280 sont dans une branche qu'il peut lire. |
+
+| CW-UX27-034 | **C7 attribué à GLM** (décision du propriétaire, 02/11). La spécification de Claude ([C7-REVISION](../le-chemin/C7-REVISION.md)) sert de référence : principes, déclencheurs, contrat proposé et 10 scénarios d'acceptation. | **GLM** : construire C7 à partir de cette spécification et des contrats C4 de Codex (#280) ; un écart avec la spécification se signale ici, il ne se fait pas en silence.
+  **Claude** garde sa part (ligne du brief, événement du Fil, réponse de l'Assistant « pourquoi mon chemin a changé ») et relit C6 et C7 à leur publication. |
+
+| CW-UX27-035 | **D-35, C5 v1 : les validations de Claude dont le C4 a besoin** ([DECISION-CLAUDE-C5-V1](../le-chemin/DECISION-CLAUDE-C5-V1.md)). | **Codex**, C4 (#280) :
+  - encoder dans `PathMethods` les descripteurs du §1 (8 familles déjà approuvées), du §2 (stations HYROX, enchaînement multisport) et du §4 (hanche par axe, excentrique) ;
+  - écrire les tests nommés ;
+  - version du registre : `d35-c5-v1`.
+
+  **Porteur du contenu du pack** (GrokBot ou Codex) :
+  - ajouter les 6 protocoles du §3 et les 4 exercices (consignes et croquis), avec version, métrique et limites ;
+  - fixer la version de `pushup_submax`.
+
+  **GLM**, pour C7 : les critères de passage des méthodes du §4 sont ceux que la révision évalue.
+
+  Aucun nouveau visa de Claude n'est nécessaire pour appliquer ce document, sauf contestation. |
+
+| CW-UX27-036 | **Visas d'expérience de Claude** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md)) :
+  - #281 accordé ;
+  - #282 accordé ;
+  - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
+
+| CW-UX27-037 | **Visas Claude, deuxième passe** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md#deuxième-passe-0211-nuit)) : #276 et #279 accordés ; #274 et #280 accordés avec reformulations à appliquer à la réception. Aucun code de Claude. | Work, Codex, MiniMax | OUVERT |
+
+| CW-UX27-038 | **Assistant ↔ C4** ([IA-C4-ASSISTANT](../le-chemin/IA-C4-ASSISTANT.md)) : un seul outil `composer_chemin` sur `CheminProjector`, phrases cadre par sceau, 5 tests à la réception de #280. Claude branche après fusion de #280. | Codex, Work | OUVERT |
+
+| CW-UX27-039 | **Visa de compréhension #295** ([VISAS](../VISAS-CLAUDE-20261102.md#295--c2--répétitions-dun-geste-nommé-visa-de-compréhension-0211-matin)) : accordé ; distinction pompes/dips par confirmation de protocole dans C6, aucun nouveau contrat C2. | Codex | OUVERT |
+| CW-UX27-040 | **Revue esthétique C6** ([REVUE-C6-CLAUDE-20261102](../REVUE-C6-CLAUDE-20261102.md)) : visa avec corrections avant APK de jalon. Une seule garantie par écran (C6-1), plus de langue du moteur à l'écran (C6-2), 35 reformulations. | Codex (#285) | OUVERT |
+| CW-UX27-041 | **Raccord IA ↔ C4 livré** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)) : correctif `composer_chemin` sur la base #285, `CheminVoiceTest` 3/3 vert, app-ui compile. Il répond à CW-UX27-038. | Codex (#285) : recevoir | OUVERT |
+| CW-UX27-042 | **Raccord IA ↔ C4 hors ligne** : le modèle du téléphone et le repli local du cloud reçoivent le résumé `composer_chemin`, comme les fiches terrain. | Codex (#285) | REMPLACÉ PAR 043 |
+| CW-UX27-043 | **Raccord IA ↔ C4 complet** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)), rebasé sur 81c51778 : en ligne, téléphone et sans modèle (la phrase cadre est affichée par l'app). 44 tests verts, 5 XML joints, app-ui compile. | Codex (#285) : recevoir cette version | OUVERT |
+| CW-UX27-044 | **IA ↔ C7 : « pourquoi mon chemin a changé »** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)), correctif rebasé sur 3478dd0b : outil `pourquoi_chemin_change` sur `PathRevisionEngine.assess`, phrases cadre par décision ; les questions sur le Chemin passent avant le catalogue générique. 64 tests verts, 8 XML joints, app-ui compile. Il remplace 043. | Codex (#285) : recevoir | OUVERT |
+| CW-UX27-045 | **Visa C7 Jour/Fil** ([REVUE-C6-CLAUDE §Visa C7](../REVUE-C6-CLAUDE-20261102.md#visa-c7-dans-le-jour-et-le-fil-codexambition-c7-feed-integration-20261102-0211-midi)) : accordé avec 13 reformulations ; le brief reprend les phrases de l'IA (`CheminVoice.revisionFrame`). | Codex (`ambition-c7-feed-integration`) | OUVERT |

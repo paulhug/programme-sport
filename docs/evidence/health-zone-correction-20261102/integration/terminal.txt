@@ -1,0 +1,20 @@
+> Task :app-ui:processDebugJavaRes
+> Task :app-ui:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+
+> Task :app-ui:testDebugUnitTest
+
+ProgressLongitudinalReceptionTest > selectingAnOlderReceivedNightMustShowItsExactSourceAndProvidedDuration STARTED
+
+ProgressLongitudinalReceptionTest > aSessionWithNoKnownDurationMustNotDisplayZeroRecordedSeconds STARTED
+
+ProgressLongitudinalReceptionTest > aRefusedDenseBodyPeriodMustSayLimitedRatherThanNoMeasuresReceived STARTED
+
+[Incubating] Problems report is available at: file:///workspace/health-zone-fix/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 18s
+93 actionable tasks: 10 executed, 83 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

@@ -1,0 +1,176 @@
+package com.programmesport
+
+import java.io.Closeable
+import java.io.File
+import java.io.InputStream
+import java.io.InputStreamReader
+import java.io.RandomAccessFile
+import java.nio.charset.CodingErrorAction
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+
+/** Private, disposable index. Payloads stay on disk, one event is decoded at a time. */
+class StagedEntries private constructor(private val file: File) : AbstractList<Entry>(), Closeable {
+    private val offsets = ArrayList<Long>()
+    private val data = RandomAccessFile(file, "rw")
+    private var closed = false
+    val directory: File get() = file.parentFile!!
+    override val size get() = offsets.size
+    @Synchronized override fun get(index: Int): Entry {
+        check(!closed)
+        data.seek(offsets[index])
+        val bytes = ByteArray(data.readInt())
+        data.readFully(bytes)
+        return Codec.json.decodeFromString(InputLimits.utf8(bytes))
+    }
+    @Synchronized fun append(entry: Entry) {
+        check(!closed)
+        require(size < InputLimits.MAX_JOURNAL_ENTRIES) { "Journal trop volumineux pour cette version" }
+        val bytes = Codec.json.encodeToString(entry).toByteArray(Charsets.UTF_8)
+        offsets.add(data.length())
+        data.seek(data.length()); data.writeInt(bytes.size); data.write(bytes)
+    }
+    @Synchronized override fun close() {
+        if (!closed) { closed = true; try { data.close() } finally { file.delete() } }
+    }
+    companion object {
+        fun create(directory: File): StagedEntries {
+            val file = EncryptedBackup.privateTemporary(directory)
+            try { return StagedEntries(file) } catch (error: Throwable) { file.delete(); throw error }
+        }
+    }
+}
+
+/** Existing JSON Backup wire format, without a whole-document String or List<Entry>. */
+object StreamingBackup {
+    fun inspect(input: InputStream, directory: File, checkActive: () -> Unit = {}): Backup {
+        val entries = StagedEntries.create(directory)
+        try {
+            val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+            val reader = JsonValues(InputStreamReader(input, decoder), checkActive)
+            reader.expect('{')
+            var schema: Int? = null
+            var at: Long? = null
+            val seen = HashSet<String>()
+            if (!reader.take('}')) do {
+                val key = Codec.json.decodeFromString<String>(reader.value())
+                require(seen.add(key)) { "Champ de sauvegarde dupliqué" }
+                reader.expect(':')
+                when (key) {
+                    "schema" -> schema = Codec.json.decodeFromString<Int>(reader.value())
+                    "at" -> at = Codec.json.decodeFromString<Long>(reader.value())
+                    "entries" -> {
+                        reader.expect('[')
+                        if (!reader.take(']')) {
+                            do {
+                                checkActive()
+                                entries.append(Codec.json.decodeFromString<Entry>(reader.value()))
+                            } while (reader.take(','))
+                            reader.expect(']')
+                        }
+                    }
+                    else -> throw IllegalArgumentException("Champ de sauvegarde inconnu")
+                }
+            } while (reader.take(','))
+            // A closing brace consumed for the empty-object case is invalid anyway (required fields).
+            reader.expect('}')
+            reader.end()
+            require("entries" in seen && schema != null && at != null) { "Sauvegarde incomplète" }
+            require(schema in 1..Versions.DB) { "Version de sauvegarde incompatible" }
+            checkActive()
+            val backup = Backup(schema, at, entries)
+            val errors = Journal.validate(entries, checkActive) + Journal.heldPathReferenceIssues(entries, checkActive) + BenchmarkReducer.journalIssues(entries)
+            checkActive()
+            require(errors.isEmpty()) { errors.joinToString(" ; ") }
+            return backup
+        } catch (error: Throwable) { entries.close(); throw error }
+    }
+
+    private class JsonValues(private val reader: java.io.Reader, private val active: () -> Unit) {
+        private var next = reader.read().let { if (it == 0xFEFF) reader.read() else it }
+        private var count = 0
+        private fun advance() { if (++count % 4096 == 0) active(); next = reader.read() }
+        private fun space() { while (next == 32 || next == 9 || next == 10 || next == 13) advance() }
+        fun take(c: Char): Boolean { space(); if (next != c.code) return false; advance(); return true }
+        fun expect(c: Char) { require(take(c)) { "Contenu JSON invalide" } }
+        fun end() { space(); require(next == -1) { "Contenu JSON après la sauvegarde" } }
+        fun value(): String {
+            space()
+            val text = StringBuilder()
+            var depth = 0
+            var quoted = false
+            var escaped = false
+            do {
+                require(next >= 0) { "Contenu JSON incomplet" }
+                val c = next.toChar()
+                if (!quoted && depth == 0 && (c == ',' || c == ']' || c == '}' || c == ':' || c.isWhitespace())) break
+                require(text.length < InputLimits.BACKUP_BYTES) { "Événement de sauvegarde trop volumineux" }
+                text.append(c); advance()
+                if (quoted) {
+                    if (escaped) escaped = false else if (c == '\\') escaped = true else if (c == '"') quoted = false
+                } else when (c) {
+                    '"' -> quoted = true
+                    '{', '[' -> { depth++; require(depth <= InputLimits.MAX_JSON_DEPTH) { "Contenu JSON trop imbriqué" } }
+                    '}', ']' -> depth--
+                }
+                if (depth == 0 && !quoted && (c == '}' || c == ']' || c == '"')) break
+            } while (next >= 0)
+            require(text.isNotEmpty() && depth == 0 && !quoted) { "Contenu JSON invalide" }
+            InputLimits.json(text.toString(), InputLimits.BACKUP_BYTES)
+            return text.toString()
+        }
+    }
+}
+
+/** A projection stores only integer indices, retaining no decoded payloads. */
+fun List<Entry>.indexedView(indices: List<Int>): List<Entry> = object : AbstractList<Entry>() {
+    override val size get() = indices.size
+    override fun get(index: Int) = this@indexedView[indices[index]]
+}
+
+/** URI providers need not be seekable: capture once, then own and dispose the private file. */
+class BackupImportFile private constructor(private val file: File, val encrypted: Boolean) : Closeable {
+    fun inspect(password: CharArray?, directory: File, checkActive: () -> Unit = {}): Backup {
+        val plain = if (encrypted) file.inputStream().use {
+            EncryptedBackup.decryptToFile(it, requireNotNull(password), directory, checkActive)
+        } else null
+        try {
+            return (plain ?: file).inputStream().use { StreamingBackup.inspect(it, directory, checkActive) }
+        } finally { plain?.delete() }
+    }
+    override fun close() { file.delete() }
+    companion object {
+        fun capture(input: InputStream, directory: File, checkActive: () -> Unit = {}): BackupImportFile {
+            val file = EncryptedBackup.privateTemporary(directory)
+            try {
+                val buffer = ByteArray(8192)
+                var length = 0L
+                file.outputStream().use { output ->
+                    while (true) {
+                        checkActive()
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        require(n > 0) { "Lecture du fichier interrompue" }
+                        length += n
+                        // Existing v1 length is signed Int; no whole-file allocation follows.
+                        require(length <= Int.MAX_VALUE.toLong() + 61) { "Sauvegarde trop volumineuse pour ce format" }
+                        output.write(buffer, 0, n)
+                    }
+                }
+                checkActive()
+                val prefix = file.inputStream().use { source ->
+                    val bytes = ByteArray(8)
+                    var read = 0
+                    while (read < bytes.size) {
+                        val n = source.read(bytes, read, bytes.size - read)
+                        if (n < 0) break
+                        read += n
+                    }
+                    bytes.copyOf(read)
+                }
+                return BackupImportFile(file, EncryptedBackup.isEncrypted(prefix))
+            } catch (error: Throwable) { file.delete(); throw error }
+        }
+    }
+}

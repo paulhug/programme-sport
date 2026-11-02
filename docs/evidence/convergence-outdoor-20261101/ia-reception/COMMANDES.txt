@@ -1,0 +1,32 @@
+Cloud Linux ; Java 17 Gradle / Java 21 tests ; Gradle 9.6.0 ; vérification stricte ; max-workers=2.
+Harnais utilisé : /tmp/receive-candidate-gradle.sh (JAVA_HOME=/workspace/sport-toolchain/java17,
+SPORT_TEST_JAVA_HOME=/workspace/sport-toolchain/java21, ANDROID_HOME=/workspace/sport-sdk/android-sdk,
+GRADLE_USER_HOME=/workspace/sport-build/gradle-home ; init de user.home Robolectric).
+Flags communs : --dependency-verification=strict --no-daemon --console=plain --max-workers=2
+-Dorg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21
+
+1. Avant corrections : :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.CloudReceptionContractTest
+   7 cas, 6 rouges ; source transport Claude 8e9e63b2.
+2. Réception IA : :engine-core:test, filtres MistralProtocolTest, AnthropicAndRoutingTest, IntentArbiterTest,
+   AssistantToolboxTest, DataAccessAnswerTest, AssistantPromptBudgetTest, DurationWordsTest, CloudBudgetLedgerTest
+   (package com.programmesport), puis :app-ui:testDebugUnitTest, filtres CloudReceptionContractTest,
+   CloudAssistantTest, AssistantSessionTest, EncryptedCloudBudgetStoreTest, LocalModelProviderTest
+   (package com.programmesport.adaptive). 81 réussites.
+3. :app-ui:testDebugUnitTest, filtres AssistantOriginReturnPinnedTest, AssistantOriginReceptionTest,
+   AssistantStreamingBoundTest. 8 réussites. Une tentative d'inclusion externe des sondes par init-script
+   n'a pas enregistré leur classe ; aucun résultat ne lui est attribué.
+4. Sondes copiées temporairement dans app-ui/src/test/kotlin/com/programmesport/adaptive puis retirées :
+   :app-ui:testDebugUnitTest, filtres CloudReceptionContractTest, CloudApplicationFlowTest,
+   Assistant266FollowQualificationTest. 11 + 1 + 2 réussites.
+5. :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.CloudConnectorTest
+   Première passe : 2 réussites, 1 échec, portée sommeil non reconnue.
+   Une passe interrompue par disparition du daemon lors de compilations concurrentes n’est pas une preuve.
+   Reprise séquentielle finale : 4 réussites ; contrat borné aux capacités effectives, test explicite du refus sans lecture.
+6. :engine-core:test --tests com.programmesport.DataAccessAnswerTest
+   Dernière explication exacte des capacités Santé.
+7. Contre-épreuve Copilot isolée : bash /tmp/266-gradle.sh :app-ui:testDebugUnitTest
+   --tests com.programmesport.adaptive.AssistantOriginReturnPinnedTest
+   HEAD isolé 300dc24c812bd318aa89b3a838a2e4980b2877c1, test final 77da85ca ;
+   échec attendu : position de lecture 0.0 → 8597.0. Composant identique à celui d'avant #266.
+
+Aucun appel fournisseur réel, test général, test natif ou workflow CI déclenché volontairement.

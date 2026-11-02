@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.IntelligenceClosureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:09.050Z" hostname="307fb7d058d1" time="0.039">
+  <properties/>
+  <testcase name="revisionsRecalculeesDepuisLeJournal" classname="com.programmesport.IntelligenceClosureTest" time="0.003"/>
+  <testcase name="genreDeCourseEtCharge" classname="com.programmesport.IntelligenceClosureTest" time="0.003"/>
+  <testcase name="chaineChargesRestrictionsEtCoherence" classname="com.programmesport.IntelligenceClosureTest" time="0.033"/>
+  <system-out><![CDATA[P8final sundayChapter firstMs=10 secondMs=2 chapterHits=1 chapterMisses=1
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -213,6 +213,36 @@ class PlanningUndoReceiptJourneyTest {
         assertTrue(stored(vm).input.activities.isEmpty())
     }
 
+    @Test fun unchangedEditClearsUndoAndKeepsTheJournalUnchanged() {
+        val vm = model()
+        val course = SportEngagement("synthetic-noop", "SYNTHETIC inchangé", "swim", SportEngagement.Recurrence.RECURRENT,
+            dayIso = 3, startMinute = 1110, minutes = 60, zoneId = zone.id)
+        compose.repositoryFixture { vm.repo.replaceSportEngagements(emptyList(), listOf(course), zone.id) }
+        settled(vm, "cours initial lu")
+        val key = "course-${course.id}-$wednesday"
+        val initial = journal(vm)
+        openRow(key)
+        sheetAction("planning-action-edit")
+        compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("19:00")
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().performClick()
+        settled(vm, "modification écrite")
+        assertOneMoreRevision(initial, journal(vm), course.id)
+        assertReceiptAndUndo()
+        val before = journal(vm)
+        val stateBefore = stored(vm)
+
+        // Saving the same declaration must clear the previous undo, not offer a phantom correction.
+        openRow(key)
+        sheetAction("planning-action-edit")
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().performClick()
+        settled(vm, "édition inchangée relue")
+        compose.onNodeWithTag("planning-receipt").performScrollTo().assertTextEquals("Rien n'a été modifié.")
+        assertEquals(before, journal(vm))
+        assertEquals(stateBefore.engagements, stored(vm).engagements)
+        assertEquals(stateBefore.input.activities, stored(vm).input.activities)
+        compose.onAllNodesWithText(undo).assertCountEquals(0)
+    }
+
     @Test fun endingACourseOffersNoUndoAndKeepsItsReceipt() {
         val vm = model()
         val course = SportEngagement("synthetic-end", "SYNTHETIC fin", "swim", SportEngagement.Recurrence.RECURRENT,

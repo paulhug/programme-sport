@@ -163,7 +163,7 @@ class AnatomyMediaV2Test {
             compose.runOnIdle { dark = false }
         }
         compose.onNodeWithText("Animer les positions").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithText("Animations réduites : choisissez chaque position à votre rythme.").assertExists()
+        compose.onNodeWithText("Animations réduites : choisis chaque position à ton rythme.").assertExists()
         compose.onNodeWithTag("sketch-caption").performScrollTo()
         capture("exercise-workshop-large-text")
         compose.onNodeWithText("Agrandir le croquis").performScrollTo().performClick()

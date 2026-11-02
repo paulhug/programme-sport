@@ -57,6 +57,7 @@ internal fun OutdoorRoute2027(
     onPrepare: (PrepItem) -> Unit = {},
     /** Montrer une distance quand le profil manque : l'hôte place le point sur la carte. */
     onShowAt: (Double) -> Unit = {},
+    actionTargetFr: String? = null,
 ) {
     var window by remember(scene.profile) { mutableStateOf<ClosedFloatingPointRange<Double>?>(null) }
     // Un passage ou une montée montrés : même point sur le profil et sur la carte (curseur partagé).
@@ -109,7 +110,7 @@ internal fun OutdoorRoute2027(
                         modifier = Modifier.testTag("outdoor-profile-next")) { Text("Point suivant ›") } })
                 val multi = p.runs.map { it.samples.first().leg }.distinct().size > 1 || p.gaps.isNotEmpty()
                 Text(cursor?.let { c -> OutdoorScenes.readingFr(c, multi) + (confidence?.at(c.distanceM)?.let { " · ${it.labelFr.lowercase()}" } ?: "") }
-                    ?: "Touchez ou glissez sur le profil : la carte montre le même point. Pincez pour agrandir une portion.",
+                    ?: "Touche ou glisse sur le profil : la carte montre le même point. Pince pour agrandir une portion.",
                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outdoor-profile-reading"))
                 p.gaps.forEach { Text(it.labelFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
                 relief?.let { r ->
@@ -154,6 +155,7 @@ internal fun OutdoorRoute2027(
         }
         terrain()
         Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onSave != null || onExport != null) actionTargetFr?.let { Text(it, Modifier.testTag("outdoor-action-target"), style=MaterialTheme.typography.bodySmall) }
         if (onSave != null || onExport != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             onSave?.let { Button(it, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-save")) { Text("Enregistrer") } }
             onExport?.let { OutlinedButton(it, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-export")) { Text("Exporter le tracé GPX") } }
@@ -228,7 +230,7 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
     }
     Canvas(Modifier.fillMaxWidth().height(height - 20.dp + foot).testTag("outdoor-profile")
         .semantics {
-            contentDescription = scene.descriptionFr + (hereM?.let { " Vous êtes à ${OutdoorScenes.km(it)} du départ." } ?: "") +
+            contentDescription = scene.descriptionFr + (hereM?.let { " Tu es à ${OutdoorScenes.km(it)} du départ." } ?: "") +
                 (ribbon?.let { " Praticabilité : ${it.shares.joinToString(", ") { s -> "${s.labelFr.lowercase()} ${OutdoorScenes.km(s.lengthM)}" }}." } ?: "") +
                 (window?.let { " Portion agrandie de ${km(it.start)} à ${km(it.endInclusive)}." } ?: "")
             customActions = listOfNotNull(
@@ -342,7 +344,7 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
         drawText(measurer.measure(if (window == null) "0" else km(w0), label), topLeft = Offset(l, axisY))
         hereM?.takeIf { it in w0..w1 }?.let { m ->
             drawLine(here, Offset(X(m), 0f), Offset(X(m), h), 2.5.dp.toPx())
-            val t = measurer.measure("vous", label.copy(color = here, fontWeight = FontWeight.Bold))
+            val t = measurer.measure("te", label.copy(color = here, fontWeight = FontWeight.Bold))
             drawText(t, topLeft = Offset((X(m) + 4.dp.toPx()).coerceAtMost(size.width - t.size.width), 0f))
         }
         cursor?.takeIf { it.distanceM in w0..w1 }?.let { c ->

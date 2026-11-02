@@ -1,0 +1,767 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import androidx.core.util.AtomicFile
+import com.programmesport.AnthropicProtocol
+import com.programmesport.AssistantFallbackReason
+import com.programmesport.CloudRouting
+import com.programmesport.ChatConversation
+import com.programmesport.ChatReply
+import com.programmesport.ChatStats
+import com.programmesport.CloudBudgetLedger
+import com.programmesport.LocalChatBackend
+import com.programmesport.LocalInferenceUnavailable
+import com.programmesport.MistralProtocol
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
+import com.programmesport.RouteController
+
+/**
+ * D-25 / D-26 — l'Assistant en ligne (Mistral Large 4), avec la clé personnelle du propriétaire.
+ *
+ * Sécurité (DIRECTION-IA §3, IA-ASSISTANT-ETAT-ET-PLAN §3) :
+ *  · la clé est chiffrée par une clé de l'Android Keystore, dans `noBackupFilesDir` : jamais sauvegardée, jamais exportée ;
+ *  · appel direct au fournisseur en HTTPS, aucun serveur intermédiaire ;
+ *  · chaque requête réserve son coût maximal dans [CloudBudgetLedger] AVANT l'envoi ; plafond atteint → repli local ;
+ *  · la conversation envoyée est celle que le pipeline a déjà filtrée (AssistantModelPrivacy : Santé seulement avec l'accès Santé).
+ */
+internal class EncryptedCloudKeyStore(context: Context, provider: String = "mistral") {
+    // Mistral garde le nom historique ; chaque autre fournisseur a son fichier et sa donnée associée.
+    private val file = AtomicFile(File(context.noBackupFilesDir, if (provider == "mistral") "assistant-cloud-key-v1" else "assistant-cloud-key-$provider-v1"))
+    private val aad = "Programme Sport cloud assistant key v1 $provider".toByteArray()
+
+    fun present(): Boolean = file.baseFile.exists()
+
+    fun read(): String? = synchronized(lock) {
+        if (!file.baseFile.exists()) return null
+        runCatching {
+            val bytes = file.openRead().use { it.readNBytes(4096) }
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
+            cipher.updateAAD(aad)
+            val plain = cipher.doFinal(bytes.copyOfRange(12, bytes.size))
+            try { plain.toString(Charsets.UTF_8) } finally { plain.fill(0) }
+        }.getOrNull()
+    }
+
+    fun save(apiKey: String) = synchronized(lock) {
+        val clean = apiKey.trim()
+        require(clean.length in 16..512 && clean.none { it.isWhitespace() }) { "Clé invalide." }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, key()); cipher.updateAAD(aad)
+        val plain = clean.toByteArray()
+        val encrypted = try { cipher.iv + cipher.doFinal(plain) } finally { plain.fill(0) }
+        val out = file.startWrite()
+        try { out.write(encrypted); file.finishWrite(out) } catch (e: Exception) { file.failWrite(out); throw e }
+    }
+
+    fun clear() = synchronized(lock) { file.delete() }
+
+    private companion object {
+        val lock = Any()
+        @Synchronized fun key(): SecretKey {
+            val alias = "programme-sport-cloud-key-v1"
+            val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            (store.getKey(alias, null) as? SecretKey)?.let { return it }
+            return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
+                init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256).build())
+                generateKey()
+            }
+        }
+    }
+}
+
+/** L'interrupteur « Assistant en ligne » : un seul choix, réversible, appareil seulement. */
+internal class CloudAssistantPreferences(context: Context) {
+    private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
+    /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
+    val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
+    var enabled: Boolean
+        get() = prefs.getBoolean("enabled", false)
+        set(value) { prefs.edit().putBoolean("enabled", value).apply(); changes.value++ }
+    val model: String get() = prefs.getString("model", MistralProtocol.DEFAULT_MODEL) ?: MistralProtocol.DEFAULT_MODEL
+    /** Consentement séparé : sans lui, l'accès Santé de l'Assistant est coupé quand il répond en ligne. */
+    var healthConsent: Boolean
+        get() = prefs.getBoolean("health", false)
+        set(value) { prefs.edit().putBoolean("health", value).apply(); changes.value++ }
+    /** L'IA imposée par la personne (sélecteur de l'Assistant) : AUTO, MISTRAL, CLAUDE, PHONE ou ENGINE. */
+    var forced: String
+        get() = prefs.getString("forced", "AUTO") ?: "AUTO"
+        set(value) { prefs.edit().putString("forced", value).apply(); changes.value++ }
+    /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
+    fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
+    fun setPaused(provider: String, value: Boolean) { prefs.edit().putBoolean("paused-$provider", value).apply(); changes.value++ }
+}
+
+/**
+ * Un tour en ligne, avec ses appels d'outils (D-25, IA-2). Chaque relance réserve puis règle son propre coût ;
+ * au plus [com.programmesport.AssistantToolbox.MAX_ROUNDS] relances. Le texte visible part au fil de l'écriture.
+ */
+/** A possible charge must neither be released nor silently replayed at another provider. */
+private class CloudReplayBlocked(cause: Throwable) : IOException("Traitement fournisseur possible ; aucun nouvel envoi automatique.", cause)
+private class CloudAttempt {
+    var transmissionPossible = false
+    var status: Int? = null
+    val free: Boolean get() = !transmissionPossible || status == 401 || status == 403
+}
+private fun unavailable(message: String, cause: Throwable, replayBlocked: Boolean): LocalInferenceUnavailable =
+    LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, message,
+        if (replayBlocked) CloudReplayBlocked(cause) else cause)
+
+private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: String, headers: Map<String, String>, body: String,
+                               attempt: CloudAttempt, onConnection: (HttpURLConnection?) -> Unit, onLine: (String) -> Unit): Int {
+    val connection = connect(URL(endpoint)).apply {
+        requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
+        setRequestProperty("Content-Type", "application/json")
+        headers.forEach { (k, v) -> setRequestProperty(k, v) }
+    }
+    onConnection(connection)
+    try {
+        currentCoroutineContext().ensureActive()
+        connection.outputStream.use {
+            // Set BEFORE write: even a partial write can reach the provider.
+            attempt.transmissionPossible = true
+            it.write(body.toByteArray(Charsets.UTF_8))
+        }
+        currentCoroutineContext().ensureActive()
+        val status = connection.responseCode.also { attempt.status = it }
+        if (status != 200) return status
+        connection.inputStream.bufferedReader().useLines { lines ->
+            for (line in lines) { currentCoroutineContext().ensureActive(); onLine(line) }
+        }
+        return status
+    } finally { connection.disconnect(); onConnection(null) }
+}
+
+/** Le transport Mistral : réponse progressive, outils de l'application, coût réservé puis réglé, aucune clé dans les journaux. */
+internal class MistralChatBackend(
+    private val apiKey: () -> String?,
+    private val ledger: CloudBudgetLedger,
+    override val modelId: String = MistralProtocol.DEFAULT_MODEL,
+    private val outputTokens: Int = 700,
+    private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : LocalChatBackend {
+    @Volatile private var current: HttpURLConnection? = null
+    @Volatile private var stopped = false
+    override val supportsTools: Boolean get() = true
+    fun cancel() { stopped = true; current?.disconnect() }
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
+        currentCoroutineContext().ensureActive()
+        stopped = false
+        val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Mistral enregistrée.")
+        val tools = conversation.toolbox
+        val started = System.currentTimeMillis()
+        var first = 0L; var input = 0; var output = 0; var finish: String? = null
+        val visible = StringBuilder()
+        var extra = kotlinx.serialization.json.JsonArray(emptyList())
+        for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
+            currentCoroutineContext().ensureActive()
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+            val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
+            val body = MistralProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
+            val maximum = MistralProtocol.maximumCostMicros(modelId, body.length, outputTokens)
+            currentCoroutineContext().ensureActive()
+            val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
+                throw unavailable("Plafond mensuel de Mistral atteint.", it, round > 0)
+            }
+            val acc = MistralProtocol.Accumulator()
+            val attempt = CloudAttempt()
+            val status = try {
+                streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt, { current = it }) { line ->
+                    val t = acc.feed(line)
+                    if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
+                }
+            } catch (e: CancellationException) {
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw e
+            } catch (e: Exception) {
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw unavailable("Assistant en ligne injoignable ; coût éventuellement réservé.", e, !attempt.free || round > 0)
+            }
+            if (status != 200) {
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw unavailable(if (status == 401) "Authentification Mistral refusée (HTTP 401)." else if (status == 403) "Accès Mistral refusé (HTTP 403) ; vérifie les autorisations du compte." else "Mistral a répondu $status ; coût incertain.",
+                    IOException("HTTP $status"), !attempt.free || round > 0)
+            }
+            if (!acc.done) throw unavailable("Flux Mistral interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
+            val cost = if (acc.inputTokens != null && acc.outputTokens != null) MistralProtocol.costMicros(modelId, acc.inputTokens!!, acc.outputTokens!!).coerceAtMost(maximum) else maximum
+            ledger.settle(reservation, cost)
+            input += acc.inputTokens ?: 0; output += acc.outputTokens ?: 0; finish = acc.finishReason
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+            val calls = acc.toolCalls
+            if (calls.isEmpty() || tools == null) break
+            val results = calls.map { (id, name, args) -> MistralProtocol.Accumulator.toolResult(id, name, tools.execute(name, args)) }
+            extra = kotlinx.serialization.json.JsonArray(extra + acc.assistantMessage() + results)
+        }
+        ChatReply(visible.toString(), ChatStats(backend = "cloud:mistral", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
+            prefillTokens = input, decodeTokens = output, hitOutputLimit = finish == "length"), modelId = modelId)
+    }
+}
+
+/** D-27 — le transport Anthropic (Claude Sonnet 5.5 / Haiku 5.5), même contrat que Mistral, outils et recherche web compris. */
+internal class AnthropicChatBackend(
+    private val apiKey: () -> String?,
+    private val ledger: CloudBudgetLedger,
+    override val modelId: String,
+    private val outputTokens: Int = 700,
+    private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) : LocalChatBackend {
+    @Volatile private var current: HttpURLConnection? = null
+    @Volatile private var stopped = false
+    override val supportsTools: Boolean get() = true
+    fun cancel() { stopped = true; current?.disconnect() }
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
+        currentCoroutineContext().ensureActive()
+        stopped = false
+        val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Claude enregistrée.")
+        val tools = conversation.toolbox
+        val started = System.currentTimeMillis()
+        var first = 0L; var input = 0; var output = 0; var stop: String? = null
+        val visible = StringBuilder()
+        var extra = kotlinx.serialization.json.JsonArray(emptyList())
+        val headers = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
+        for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
+            currentCoroutineContext().ensureActive()
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+            val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
+            val body = AnthropicProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
+            val maximum = AnthropicProtocol.maximumCostMicros(modelId, body.length, outputTokens, conversation.webSearch)
+            currentCoroutineContext().ensureActive()
+            val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
+                throw unavailable("Plafond mensuel de Claude atteint.", it, round > 0)
+            }
+            val acc = AnthropicProtocol.Accumulator()
+            val attempt = CloudAttempt()
+            val status = try {
+                streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt, { current = it }) { line ->
+                    val t = acc.feed(line)
+                    if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
+                }
+            } catch (e: CancellationException) {
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw e
+            } catch (e: Exception) {
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw unavailable("Claude injoignable ; coût éventuellement réservé.", e, !attempt.free || round > 0)
+            }
+            if (status != 200) {
+                if (attempt.free) ledger.settle(reservation, 0)
+                throw unavailable(if (status == 401) "Authentification Claude refusée (HTTP 401)." else if (status == 403) "Accès Claude refusé (HTTP 403) ; vérifie les autorisations du compte." else "Claude a répondu $status ; coût incertain.",
+                    IOException("HTTP $status"), !attempt.free || round > 0)
+            }
+            acc.error?.let { throw unavailable("Claude : $it ; coût incertain.", IOException("SSE error"), true) }
+            if (!acc.done) throw unavailable("Flux Claude interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
+            val cost = acc.outputTokens?.let { (AnthropicProtocol.costMicros(modelId, acc.inputTokens, it, acc.cacheRead, acc.cacheWrite) +
+                acc.searches * AnthropicProtocol.SEARCH_MICROS).coerceAtMost(maximum) } ?: maximum
+            ledger.settle(reservation, cost)
+            input += acc.inputTokens + acc.cacheRead + acc.cacheWrite; output += acc.outputTokens ?: 0; stop = acc.stopReason
+            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+            val uses = acc.toolUses
+            if (acc.stopReason != "tool_use" || uses.isEmpty() || tools == null) break
+            val results = uses.map { (id, name, args) -> id to tools.execute(name, args) }
+            extra = kotlinx.serialization.json.JsonArray(extra + acc.assistantMessage() + AnthropicProtocol.Accumulator.toolResults(results))
+        }
+        ChatReply(visible.toString(), ChatStats(backend = "cloud:anthropic", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
+            prefillTokens = input, decodeTokens = output, hitOutputLimit = stop == "max_tokens"), modelId = modelId)
+    }
+}
+
+/**
+ * D-27 — l'aiguillage à deux fournisseurs : [CloudRouting] choisit l'ordre selon le tour (exigeant ou courant) et
+ * les plafonds ; chaque échec passe au suivant, puis au modèle local. Rien n'est envoyé à un fournisseur sans clé.
+ */
+internal class DualCloudBackend(
+    private val mistral: LocalChatBackend?,
+    private val mistralBudget: () -> CloudRouting.Budget,
+    private val claude: (String) -> LocalChatBackend?,
+    private val claudeBudget: () -> CloudRouting.Budget,
+    private val local: LocalChatBackend?,
+) : LocalChatBackend {
+    @Volatile private var lastModel: String = mistral?.modelId ?: local?.modelId ?: "aucun"
+    override val modelId: String get() = lastModel
+    override val supportsTools: Boolean get() = true
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+        val mb = if (mistral == null) CloudRouting.Budget(false, 1.0) else mistralBudget()
+        val cb = claudeBudget()
+        // Pourquoi le cloud n'a pas répondu, dit sous la réponse : jamais un repli silencieux (campagne S25+, 01/11).
+        val why = mutableListOf<String>()
+        if (mistral == null) why += "Mistral : pas de clé ou à l'arrêt" else if (!mb.available) why += "Mistral : plafond atteint"
+        if (!cb.available) why += "Claude : pas de clé, à l'arrêt ou plafond atteint"
+        for (choice in CloudRouting.order(conversation.demanding, mb, cb)) {
+            val backend = (if (choice.provider == CloudRouting.Provider.MISTRAL) mistral else claude(choice.model)) ?: continue
+            var emitted = false
+            try {
+                return backend.chat(conversation, message) { emitted = true; onChunk(it) }.also { lastModel = backend.modelId }
+            } catch (e: LocalInferenceUnavailable) {
+                if (emitted || e.cause is CloudReplayBlocked) throw e
+                why += (e.message ?: "${choice.provider.name.lowercase()} indisponible")
+            }
+        }
+        val reason = why.joinToString(" ; ").ifBlank { "aucun fournisseur en ligne" }
+        val fallback = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "IA en ligne sans réponse ($reason) et aucun modèle sur le téléphone.")
+        // Le modèle du téléphone n'a ni outils ni recherche web.
+        return fallback.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk)
+            .let { it.copy(stats = it.stats.copy(backend = "repli : $reason · ${it.stats.backend}")) }.also { lastModel = fallback.modelId }
+    }
+
+    override fun forget() { local?.forget() }
+}
+
+/**
+ * L'aiguillage D-25 : en ligne d'abord quand l'interrupteur est actif et la clé présente ; au moindre échec
+ * (réseau, clé refusée, plafond atteint), le modèle local reprend le même tour. Hors ligne, le local seul.
+ */
+internal class RoutedChatBackend(private val cloud: MistralChatBackend?, private val local: LocalChatBackend?) : LocalChatBackend {
+    @Volatile private var lastModel: String = cloud?.modelId ?: local?.modelId ?: "aucun"
+    override val modelId: String get() = lastModel
+    override val supportsTools: Boolean get() = cloud != null
+
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+        if (cloud != null) {
+            var emitted = false
+            try {
+                return cloud.chat(conversation, message) { emitted = true; onChunk(it) }.also { lastModel = cloud.modelId }
+            } catch (e: LocalInferenceUnavailable) {
+                if (emitted || local == null || e.cause is CloudReplayBlocked) throw e
+            }
+        }
+        val backend = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
+        return backend.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk).also { lastModel = backend.modelId }
+    }
+
+    override fun forget() { local?.forget() }
+}
+
+
+/**
+ * D-25 (IA-3) — l'arbitre en ligne : Mistral Small (crédits de l'abonnement) sinon Claude Haiku, réponse JSON courte,
+ * délai borné. Échec, absence de clé ou plafond atteint : aucun verdict, l'aiguillage du moteur reste tel quel.
+ */
+internal class CloudArbiter(
+    private val mistralKey: () -> String?, private val mistralLedger: CloudBudgetLedger,
+    private val claudeKey: () -> String?, private val claudeLedger: CloudBudgetLedger,
+    private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+    private val timeoutMs: Long = 6_000,
+) {
+    suspend fun verdict(text: String, previousAnswer: String?): com.programmesport.IntentVerdict? =
+        kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { withContext(Dispatchers.IO) {
+            val user = com.programmesport.IntentArbiter.request(text, previousAnswer)
+            try {
+                mistralKey()?.let { ask(it, mistralLedger, mistral(user), true) }
+                    ?: claudeKey()?.let { ask(it, claudeLedger, claude(user), false) }
+            } catch (e: CancellationException) { throw e }
+              catch (_: CloudReplayBlocked) { null }
+              catch (_: Exception) { null }
+        } }
+
+    private fun mistral(user: String) = kotlinx.serialization.json.buildJsonObject {
+        put("model", kotlinx.serialization.json.JsonPrimitive("mistral-small-latest"))
+        put("messages", kotlinx.serialization.json.buildJsonArray {
+            add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("system")); put("content", kotlinx.serialization.json.JsonPrimitive(com.programmesport.IntentArbiter.SYSTEM)) })
+            add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("user")); put("content", kotlinx.serialization.json.JsonPrimitive(user)) })
+        })
+        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(40)); put("temperature", kotlinx.serialization.json.JsonPrimitive(0)); put("top_p", kotlinx.serialization.json.JsonPrimitive(1))
+        put("response_format", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("json_object")) })
+    }.toString()
+
+    private fun claude(user: String) = kotlinx.serialization.json.buildJsonObject {
+        put("model", kotlinx.serialization.json.JsonPrimitive(AnthropicProtocol.HAIKU))
+        put("system", kotlinx.serialization.json.JsonPrimitive(com.programmesport.IntentArbiter.SYSTEM))
+        put("messages", kotlinx.serialization.json.buildJsonArray {
+            add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("user")); put("content", kotlinx.serialization.json.JsonPrimitive(user)) })
+        })
+        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(60))
+        put("thinking", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("disabled")) })
+    }.toString()
+
+    private suspend fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean): com.programmesport.IntentVerdict? {
+        val reservation = ledger.reserve(ARBITER_MAX_MICROS)
+        val attempt = CloudAttempt()
+        var settled = false
+        var connection: HttpURLConnection? = null
+        try {
+            currentCoroutineContext().ensureActive()
+            val c = connect(URL(if (isMistral) MistralProtocol.ENDPOINT else AnthropicProtocol.ENDPOINT)).apply {
+                requestMethod = "POST"; doOutput = true; connectTimeout = 4_000; readTimeout = 5_000
+                setRequestProperty("Content-Type", "application/json")
+                if (isMistral) setRequestProperty("Authorization", "Bearer $key")
+                else { setRequestProperty("x-api-key", key); setRequestProperty("anthropic-version", "2023-06-01") }
+            }
+            connection = c
+            c.outputStream.use { attempt.transmissionPossible = true; it.write(body.toByteArray(Charsets.UTF_8)) }
+            currentCoroutineContext().ensureActive()
+            val status = c.responseCode.also { attempt.status = it }
+            if (status != 200) {
+                if (!attempt.free) throw IOException("HTTP $status")
+                return null
+            }
+            val raw = c.inputStream.bufferedReader().readText()
+            val o = kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject
+            val text = if (isMistral) MistralProtocol.parseLine("data: $raw")?.text.orEmpty()
+                else (o["content"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { b ->
+                    ((b as? kotlinx.serialization.json.JsonObject)?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty() }.orEmpty()
+            currentCoroutineContext().ensureActive()
+            ledger.settle(reservation, ARBITER_MAX_MICROS)
+            settled = true
+            return com.programmesport.IntentArbiter.parse(text)
+                ?: throw CloudReplayBlocked(IOException("Arbitrage reçu mais non interprétable."))
+        } catch (e: CancellationException) { throw e }
+          catch (e: Exception) { if (!attempt.free) throw CloudReplayBlocked(e) else return null }
+        finally {
+            if (!settled && attempt.free) ledger.settle(reservation, 0)
+            connection?.disconnect()
+        }
+    }
+
+    private companion object {
+        /** Un arbitrage lit environ 400 jetons et en écrit 20 : moins d'un millième d'euro ; on réserve large. */
+        const val ARBITER_MAX_MICROS = 1_000L
+    }
+}
+
+/**
+ * D-25 (IA-2) — connecteur Météo : Open-Meteo (gratuit, sans clé, basé en Europe). Seul le nom du lieu part,
+ * jamais la position de la personne. Prévision quotidienne, 1 à 7 jours, en mots et en chiffres sourcés.
+ */
+internal class WeatherTool(private val get: (URL) -> String = { u -> (u.openConnection() as HttpURLConnection).run {
+    connectTimeout = 5_000; readTimeout = 8_000; inputStream.bufferedReader().readText() } }) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("meteo",
+        "Prévisions météo d'un lieu nommé (ville, sommet, région) pour 1 à 7 jours : températures, pluie, vent. Source : Open-Meteo.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("lieu", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string")); put("description", kotlinx.serialization.json.JsonPrimitive("Le lieu, par ex. « Chamonix »")) })
+                put("jours", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("integer")); put("description", kotlinx.serialization.json.JsonPrimitive("Nombre de jours, 1 à 7")) })
+            })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("lieu")) })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput = withContext(Dispatchers.IO) {
+        val place = (arguments["lieu"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.take(80)
+            ?: return@withContext com.programmesport.ToolOutput("Lieu manquant.")
+        val days = ((arguments["jours"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 3).coerceIn(1, 7)
+        val geo = kotlinx.serialization.json.Json.parseToJsonElement(get(URL("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" +
+            java.net.URLEncoder.encode(place, "UTF-8")))) as kotlinx.serialization.json.JsonObject
+        val hit = (geo["results"] as? kotlinx.serialization.json.JsonArray)?.firstOrNull() as? kotlinx.serialization.json.JsonObject
+            ?: return@withContext com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
+        fun p(o: kotlinx.serialization.json.JsonObject, k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content
+        val name = listOfNotNull(p(hit, "name"), p(hit, "admin1"), p(hit, "country")).joinToString(", ")
+        val forecast = kotlinx.serialization.json.Json.parseToJsonElement(get(URL("https://api.open-meteo.com/v1/forecast?latitude=${p(hit, "latitude")}&longitude=${p(hit, "longitude")}" +
+            "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,weather_code&timezone=auto&forecast_days=$days"))) as kotlinx.serialization.json.JsonObject
+        val daily = forecast["daily"] as? kotlinx.serialization.json.JsonObject ?: return@withContext com.programmesport.ToolOutput("Prévision indisponible.")
+        fun col(k: String) = (daily[k] as? kotlinx.serialization.json.JsonArray)?.map { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }.orEmpty()
+        val dates = col("time"); val hi = col("temperature_2m_max"); val lo = col("temperature_2m_min"); val rain = col("precipitation_sum")
+        val prob = col("precipitation_probability_max"); val wind = col("wind_speed_10m_max"); val code = col("weather_code")
+        val lines = dates.indices.map { i ->
+            "${dates[i]} : ${sky(code.getOrNull(i)?.toDoubleOrNull()?.toInt())}, ${lo.getOrNull(i)} à ${hi.getOrNull(i)} °C, pluie ${rain.getOrNull(i)} mm" +
+                (prob.getOrNull(i)?.let { " (risque $it %)" } ?: "") + ", vent jusqu'à ${wind.getOrNull(i)} km/h"
+        }
+        com.programmesport.ToolOutput("Météo pour $name (source Open-Meteo, prévision du ${java.time.LocalDate.now()}) :\n" + lines.joinToString("\n"))
+    }
+
+    private fun sky(code: Int?) = when (code) {
+        0 -> "ciel clair"; 1, 2 -> "peu nuageux"; 3 -> "couvert"; 45, 48 -> "brouillard"; in 51..57 -> "bruine"; in 61..67 -> "pluie"
+        in 71..77 -> "neige"; in 80..82 -> "averses"; 85, 86 -> "averses de neige"; in 95..99 -> "orages"; else -> "temps indéterminé"
+    }
+}
+
+/** D-25 (IA-2) — connecteur Santé : l'archive locale, lue par le code de confiance ; offert seulement avec les deux consentements. */
+internal class HealthTool(private val port: com.programmesport.AssistantHealthPort, private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("lire_sante",
+        "Analyses locales prises en charge : distance courue par mois, sorties vélo récentes, évolution de la FC au repos, comparaison de 5 km et difficulté d’une séance. Pour le sommeil, le poids et les pas, utiliser lire_sante_mesures ; les autres métriques libres se consultent dans Santé.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("question", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string")); put("description", kotlinx.serialization.json.JsonPrimitive("La question prise en charge et la période, par ex. « comment a évolué ma FC au repos ce mois ? »")) })
+            })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("question")) })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        val q = (arguments["question"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.take(500) ?: return com.programmesport.ToolOutput("Question manquante.")
+        val scope = com.programmesport.AssistantHealthRequests.parse(q, java.time.Instant.now(), zone)
+            ?: return com.programmesport.ToolOutput("Cette demande n’est pas prise en charge par ce connecteur. Consulte la mesure et sa période dans Santé ; je peux lire la distance courue par mois, les sorties vélo récentes, l’évolution de la FC au repos, comparer des 5 km ou examiner la difficulté d’une séance.")
+        val answer = port.read(scope)
+        return com.programmesport.ToolOutput((listOf(answer.text) + answer.facts.take(20)).joinToString("\n"))
+    }
+}
+
+/**
+ * D-25 (IA-4) — connecteur Carte : l'IA fait calculer de VRAIS parcours par le planificateur d'Explorer (IGN, BRouter),
+ * à partir d'un lieu nommé, d'une distance, d'un dénivelé et d'une pratique. Les parcours restent dans le planificateur :
+ * la carte « Voir sur la carte » les affiche. Rien n'est enregistré ; le départ est le lieu dit, jamais la position GPS.
+ */
+internal class RouteTool(
+    private val controller: RouteController,
+    private val geocode: suspend (String) -> Pair<String, com.programmesport.GeoPoint>? = ::openMeteoGeocode,
+    /** La position du téléphone, seulement si la localisation est déjà autorisée ; jamais envoyée au modèle. */
+    private val locate: suspend () -> com.programmesport.GeoPoint? = { null },
+    /** Recherche d'un lieu nommé autour d'un point (géocodeur IGN, index des lieux). */
+    private val searchNear: suspend (String, com.programmesport.GeoPoint) -> List<com.programmesport.PlaceResult> = { _, _ -> emptyList() },
+    /** Étapes génériques (point d'eau, boulangerie…) : lieux OpenStreetMap d'une catégorie, dans une boîte autour du départ. */
+    private val osmNear: suspend (com.programmesport.OsmPlaces.Category, com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { _, _ -> null },
+    private val timeoutMs: Long = 45_000,
+) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("calculer_itineraire",
+        "Calcule de vrais parcours (IGN, OpenStreetMap) et les montre sur la carte d'Explorer. Départ : un lieu nommé, ou « ma position » " +
+            "(position du téléphone si la localisation est autorisée). Longueur : distance OU durée. Étapes : des lieux à traverser dans l'ordre " +
+            "(« Calanque de Sugiton », « boulangerie », « point d'eau », « toilettes », « point de vue », « plage »…), cherchés près du départ : un nom propre par le géocodeur IGN, une catégorie dans OpenStreetMap ; choisis-les avec tes connaissances ou la " +
+            "recherche web quand la personne veut des coins remarquables. Rend les propositions, les étapes trouvées ou non, et une carte à ouvrir.",
+        kotlinx.serialization.json.buildJsonObject {
+            fun prop(type: String, d: String, enum: List<String>? = null) = kotlinx.serialization.json.buildJsonObject {
+                put("type", kotlinx.serialization.json.JsonPrimitive(type)); put("description", kotlinx.serialization.json.JsonPrimitive(d))
+                enum?.let { e -> put("enum", kotlinx.serialization.json.buildJsonArray { e.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) }
+                if (type == "array") put("items", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string")) })
+            }
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("depart", prop("string", "Lieu de départ nommé, ou « ma position »"))
+                put("distance_km", prop("number", "Distance voulue en km"))
+                put("duree_min", prop("number", "Durée voulue en minutes, si la personne donne un temps plutôt qu'une distance"))
+                put("denivele_m", prop("number", "Dénivelé positif souhaité en mètres, si demandé"))
+                put("pratique", prop("string", "Pratique", listOf("course", "trail", "marche", "randonnee", "velo")))
+                put("etapes", prop("array", "Lieux à traverser dans l'ordre (au plus 6), seulement si la personne en veut"))
+                put("retour", prop("string", "Revenir au départ (boucle) ou finir à la dernière étape", listOf("boucle", "aller_simple")))
+            })
+            put("required", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("depart")) })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val pratique = s("pratique") ?: "course"
+        val travel = when (pratique) { "marche", "randonnee" -> com.programmesport.TravelMode.WALK; "velo" -> com.programmesport.TravelMode.BIKE; else -> com.programmesport.TravelMode.RUN }
+        val minutes = s("duree_min")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 10.0..720.0 }
+        val km = s("distance_km")?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 1.0..200.0 }
+            ?: minutes?.let { RouteComposition.kmForDuration(it, pratique) }
+        val wanted = (arguments["etapes"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+            .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { n -> n.length in 3..120 } }.distinct().take(6)
+        if (km == null && wanted.isEmpty()) return com.programmesport.ToolOutput("Indique une distance (1 à 200 km), une durée ou des étapes.")
+        val place = s("depart")?.take(80) ?: "ma position"
+        val (name, origin) = if (RouteComposition.meansHere(place)) {
+            val here = runCatching { locate() }.getOrNull()
+                ?: return com.programmesport.ToolOutput("Position du téléphone indisponible (localisation non autorisée ou pas de signal). Demande un lieu de départ.")
+            "ta position" to here
+        } else geocode(place) ?: return com.programmesport.ToolOutput("Lieu introuvable : « $place ».")
+        val ascent = s("denivele_m")?.toDoubleOrNull()?.takeIf { it in 0.0..5000.0 }
+        val mode = if (pratique == "trail" || pratique == "randonnee") com.programmesport.RunMode.TRAIL else com.programmesport.RunMode.EASY
+
+        val found = mutableListOf<com.programmesport.RouteWaypoint>(); val missing = mutableListOf<String>(); val notes = mutableListOf<String>()
+        val radiusM = RouteComposition.searchRadiusM(km)
+        var osmUsed = false
+        for ((i, stop) in wanted.withIndex()) {
+            val previous = found.lastOrNull()?.point ?: origin
+            val category = com.programmesport.OsmPlaces.category(stop)
+            if (category != null) {
+                // Une étape générique : OpenStreetMap, jamais un nom deviné. Un échec ne place aucun lieu.
+                val box = (com.programmesport.OsmPlaces.around(origin, radiusM) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+                val parse = box?.let { runCatching { osmNear(category, it) }.getOrNull() }
+                osmUsed = osmUsed || parse != null
+                val place = parse?.places.orEmpty()
+                    .map { it to com.programmesport.GeoPoint(it.lat, it.lon) }
+                    .filter { (_, p) -> com.programmesport.RouteMath.distance(origin, p) <= radiusM && found.none { w -> com.programmesport.RouteMath.distance(w.point, p) < 30 } }
+                    .sortedWith(compareBy({ (pl, _) -> if (pl.waterFr.startsWith("Potabilité indiquée")) 0 else 1 }, { (_, p) -> com.programmesport.RouteMath.distance(previous, p) }))
+                    .firstOrNull()
+                if (place == null) missing += stop + if (parse?.failed == true) " (recherche OpenStreetMap indisponible)" else ""
+                else {
+                    found += com.programmesport.RouteWaypoint("etape-$i", "${category.label} · ${place.first.name}".take(200), place.second)
+                    if (category == com.programmesport.OsmPlaces.Category.WATER) notes += "${place.first.name} : ${place.first.waterFr.ifBlank { "Potabilité inconnue." }}"
+                }
+                continue
+            }
+            val near = runCatching { searchNear(stop, origin) }.getOrDefault(emptyList())
+                .filter { it.point.valid() && com.programmesport.RouteMath.distance(origin, it.point) <= radiusM }
+                .minByOrNull { com.programmesport.RouteMath.distance(previous, it.point) }
+            if (near == null) missing += stop else found += com.programmesport.RouteWaypoint("etape-$i", near.label.take(200), near.point)
+        }
+        if (wanted.isNotEmpty() && found.isEmpty()) return com.programmesport.ToolOutput(
+            "Aucune des étapes n'a été trouvée à moins de ${radiusM / 1000} km de $name : ${missing.joinToString(", ")}. Propose d'autres noms ou un parcours sans étapes.")
+        val loop = s("retour") != "aller_simple"
+        val request = if (found.isEmpty()) com.programmesport.RouteRequest(origin, mode = mode, distanceM = km!! * 1000, desiredAscentM = ascent, travel = travel)
+            else com.programmesport.RouteRequest(origin, mode = mode, desiredAscentM = ascent, travel = travel,
+                shape = if (loop) com.programmesport.RouteShape.CIRCUIT else com.programmesport.RouteShape.ORDERED, waypoints = found)
+        controller.calculate(request)
+        val done = kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+            controller.state.first { !it.loading && (it.routes.isNotEmpty() || it.error != null) }
+        } ?: return com.programmesport.ToolOutput("Le calcul prend plus de temps que prévu ; les parcours apparaîtront dans Explorer.",
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir sur la carte")))
+        if (done.routes.isEmpty()) return com.programmesport.ToolOutput("Aucun parcours trouvé : ${done.error ?: "raison inconnue"}.")
+        val lines = done.routes.take(3).mapIndexed { i, r ->
+            "${i + 1}. ${"%.1f".format(java.util.Locale.FRANCE, r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") +
+                (r.trailShare?.let { " · sentier ${(it * 100).toInt()} %" } ?: "") +
+                " · environ ${RouteComposition.minutesFor(r.distanceM / 1000, pratique, r.durationEstimateSeconds)} min" + " · source ${r.source}"
+        }
+        val stops = if (found.isEmpty()) "" else "\nÉtapes, dans l'ordre : " + found.joinToString(" → ") { it.label } + (if (loop) " → retour au départ" else "") +
+            (if (missing.isEmpty()) "" else "\nÉtapes non trouvées près du départ : " + missing.joinToString(", ")) +
+            (if (notes.isEmpty()) "" else "\nEau : " + notes.joinToString(" ; ")) +
+            (if (osmUsed) "\nLieux : ${com.programmesport.OsmPlaces.LICENCE}." else "")
+        val target = when { minutes != null -> "\nDemandé : ${minutes.toInt()} min (≈ ${"%.1f".format(java.util.Locale.FRANCE, km)} km). Compare et dis-le si l'écart est grand."
+            km != null && found.isNotEmpty() -> "\nDemandé : ${"%.1f".format(java.util.Locale.FRANCE, km)} km. Compare et dis-le si l'écart est grand."
+            else -> "" }
+        return com.programmesport.ToolOutput("Parcours calculés depuis $name (${done.routes.size} proposition(s), non enregistrés) :\n" + lines.joinToString("\n") + stops + target,
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir les parcours sur la carte")))
+    }
+}
+
+/**
+ * IA-6 — préparer une sortie sur le parcours affiché dans Explorer (ou le dernier calculé) : lumière, météo heure par
+ * heure sur la durée, points d'eau près du tracé. Les calculs sont ceux d'[com.programmesport.OutingPrep] ; rien n'est écrit.
+ */
+internal class OutingTool(
+    private val controller: RouteController,
+    private val water: suspend (com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse? = { null },
+    private val get: suspend (String) -> String? = { null },
+    private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    private val now: () -> java.time.ZonedDateTime = { java.time.ZonedDateTime.now(zone) },
+) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("preparer_sortie",
+        "Prépare la sortie sur le parcours affiché dans Explorer ou le dernier calculé : distance, dénivelé, durée estimée, " +
+            "lever et coucher du soleil avec la marge avant la nuit, météo heure par heure pendant la sortie, points d'eau près du tracé.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("depart", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Heure de départ HH:MM (aujourd'hui, ou demain si l'heure est passée) ; maintenant si absent")) })
+                put("duree_min", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("number"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Durée prévue en minutes, si la personne la donne ; sinon l'estimation du parcours")) })
+            })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
+        val state = controller.state.value
+        val route = state.selected ?: state.routes.firstOrNull()
+            ?: return com.programmesport.ToolOutput("Aucun parcours affiché dans Explorer : calcule-en un d'abord (calculer_itineraire), ou ouvre un parcours enregistré.")
+        fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
+        val current = now()
+        val start = s("depart")?.let { runCatching { java.time.LocalTime.parse(it.replace('h', ':').let { t -> if (t.endsWith(":")) t + "00" else t }.padStart(5, '0')) }.getOrNull() }
+            ?.let { t -> current.with(t).let { if (it.isBefore(current.minusMinutes(30))) it.plusDays(1) else it } } ?: current
+        val minutes = s("duree_min")?.toDoubleOrNull()?.toInt()?.takeIf { it in 10..1440 }
+            ?: route.durationEstimateSeconds?.let { it / 60 }
+            ?: RouteComposition.minutesFor(route.distanceM / 1000, when (route.travel) { com.programmesport.TravelMode.WALK -> "randonnee"; com.programmesport.TravelMode.BIKE -> "velo"; else -> "course" }, null)
+        val origin = route.points.firstOrNull() ?: route.origin
+        val lines = mutableListOf<String>()
+        lines += "Parcours « ${route.name.take(80)} » : ${"%.1f".format(java.util.Locale.FRANCE, route.distanceM / 1000)} km" +
+            (route.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "") + " · environ $minutes min · source ${route.source}."
+        val hm = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+        val sun = com.programmesport.OutingPrep.sun(start.toLocalDate(), origin, zone)
+        lines += if (sun == null) "Lumière : pas de lever ni de coucher du soleil ce jour-là à cette latitude." else {
+            val margin = com.programmesport.OutingPrep.daylightMarginMinutes(start, minutes, sun)
+            "Départ ${hm.format(start)}${if (start.toLocalDate() != current.toLocalDate()) " (demain)" else ""}, retour estimé ${hm.format(start.plusMinutes(minutes.toLong()))}. " +
+                "Lever ${hm.format(sun.sunrise)}, coucher ${hm.format(sun.sunset)}. " +
+                when { margin >= 30 -> "Retour avant la nuit, avec $margin min de marge."
+                    margin >= 0 -> "Retour juste avant la nuit ($margin min de marge) : prends une lampe."
+                    else -> "Retour estimé ${-margin} min après le coucher du soleil : lampe frontale indispensable, ou pars plus tôt." } +
+                (if (start.isBefore(sun.sunrise)) " Départ avant le lever du soleil." else "")
+        }
+        val hours = runCatching { get(com.programmesport.OutingPrep.hourlyUrl(origin)) }.getOrNull()?.let(com.programmesport.OutingPrep::parseHourly).orEmpty()
+        lines += com.programmesport.OutingPrep.weatherFr(com.programmesport.OutingPrep.window(hours, start.toLocalDateTime(), minutes))
+        val box = (com.programmesport.OsmPlaces.decide(route.points.ifEmpty { listOf(origin) }) as? com.programmesport.OsmPlaces.BoxDecision.Ready)?.box
+        lines += if (box == null) "Points d'eau : parcours trop étendu pour une recherche OpenStreetMap ; prévois ton eau."
+            else { val parse = runCatching { water(box) }.getOrNull()
+                com.programmesport.OutingPrep.waterFr(com.programmesport.OutingPrep.waterAlong(route.points, parse?.places.orEmpty()), parse == null || parse.failed) }
+        return com.programmesport.ToolOutput(lines.joinToString("\n"),
+            listOf(com.programmesport.AssistantAction(com.programmesport.AssistantActions.OPEN_ROUTES, "Voir le parcours sur la carte")))
+    }
+}
+
+/**
+ * IA-6 — commenter une sortie enregistrée : la trace mesurée, lue sur le téléphone ([com.programmesport.outing.TraceCommentary]).
+ * Seuls les faits calculés partent au modèle, jamais une position.
+ */
+internal class TraceTool(private val store: () -> com.programmesport.outing.OutingStore?,
+                         private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) : com.programmesport.ExternalTool {
+    override val spec = com.programmesport.ToolSpec("commenter_sortie",
+        "Analyse une sortie enregistrée avec le GPS de l'application (la dernière par défaut, ou celle d'une date) : allure par kilomètre, " +
+            "kilomètres les plus rapides et les plus lents, première et seconde moitié, dénivelé mesuré, prévu contre réalisé, coupures.",
+        kotlinx.serialization.json.buildJsonObject {
+            put("type", kotlinx.serialization.json.JsonPrimitive("object"))
+            put("properties", kotlinx.serialization.json.buildJsonObject {
+                put("date", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("string"))
+                    put("description", kotlinx.serialization.json.JsonPrimitive("Date de la sortie AAAA-MM-JJ ; la dernière sortie si absent")) })
+            })
+        })
+
+    override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput = withContext(Dispatchers.IO) {
+        val outings = store() ?: return@withContext com.programmesport.ToolOutput("Enregistrements de sorties indisponibles sur cet appareil.")
+        val wanted = (arguments["date"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.let { runCatching { java.time.LocalDate.parse(it.trim()) }.getOrNull() }
+        val dated = outings.ids().mapNotNull { id ->
+            runCatching { val samples = outings.readJournal(id); samples.firstOrNull()?.let { Triple(id, it.timeMs, samples) } }.getOrNull()
+        }.sortedByDescending { it.second }
+        val pick = (if (wanted == null) dated.firstOrNull() else dated.firstOrNull { java.time.Instant.ofEpochMilli(it.second).atZone(zone).toLocalDate() == wanted })
+            ?: return@withContext com.programmesport.ToolOutput(if (wanted == null) "Aucune sortie enregistrée avec le GPS de l'application." else "Aucune sortie enregistrée le $wanted.")
+        val (id, start, samples) = pick
+        val meta = runCatching { outings.metadata(id) }.getOrNull()
+        val facts = com.programmesport.outing.TraceCommentary.facts(samples, runCatching { outings.readMarks(id) }.getOrDefault(emptyList()), meta?.plannedM)
+            ?: return@withContext com.programmesport.ToolOutput("La trace de cette sortie ne contient aucun tronçon mesurable.")
+        val day = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM 'à' HH:mm", java.util.Locale.FRENCH).format(java.time.Instant.ofEpochMilli(start).atZone(zone))
+        com.programmesport.ToolOutput("Sortie « ${meta?.title?.take(60) ?: "sans titre"} » (${meta?.kind?.name?.lowercase() ?: "type inconnu"}), $day — trace mesurée par le téléphone :\n" +
+            com.programmesport.outing.TraceCommentary.linesFr(facts).joinToString("\n"))
+    }
+}
+
+/** Les règles chiffrées de l'itinéraire composé, pures et testées (DIRECTION-IA §10). */
+internal object RouteComposition {
+    /** Vitesses prudentes, en km/h, pour convertir une durée en distance (randonnée : 4 km/h hors pauses). */
+    private val SPEED = mapOf("course" to 10.0, "trail" to 8.0, "marche" to 4.5, "randonnee" to 4.0, "velo" to 18.0)
+    fun kmForDuration(minutes: Double, pratique: String): Double = minutes / 60.0 * (SPEED[pratique] ?: 10.0)
+    fun minutesFor(km: Double, pratique: String, estimateSeconds: Int?): Int =
+        if (pratique == "marche" || pratique == "randonnee" || estimateSeconds == null) (km / (SPEED[pratique] ?: 10.0) * 60).toInt() else estimateSeconds / 60
+    /** Les étapes sont cherchées à mi-distance au plus du départ (entre 2 et 15 km). */
+    fun searchRadiusM(km: Double?): Int = ((km ?: 10.0) * 500).coerceIn(2000.0, 15000.0).toInt()
+    fun meansHere(place: String): Boolean = Regex("""(?i)^\s*(ma position|ici|position actuelle|autour de moi|l[àa] o[uù] je suis|depuis ici|ma localisation)\s*$""").matches(place)
+}
+
+/** Une position récente du téléphone, seulement si la localisation est déjà autorisée. Aucune demande d'autorisation ici. */
+@android.annotation.SuppressLint("MissingPermission")
+internal suspend fun currentPosition(context: Context): com.programmesport.GeoPoint? {
+    val granted = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { context.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
+    if (!granted) return null
+    val manager = context.getSystemService(android.location.LocationManager::class.java) ?: return null
+    val providers = listOf(android.location.LocationManager.FUSED_PROVIDER, android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
+        .filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+    val recent = providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
+        .filter { System.currentTimeMillis() - it.time < 10 * 60_000L }.maxByOrNull { it.time }
+    val location = recent ?: providers.firstOrNull()?.let { provider ->
+        kotlinx.coroutines.withTimeoutOrNull(12_000) {
+            kotlinx.coroutines.suspendCancellableCoroutine<android.location.Location?> { cont ->
+                val signal = android.os.CancellationSignal()
+                cont.invokeOnCancellation { signal.cancel() }
+                runCatching { manager.getCurrentLocation(provider, signal, context.mainExecutor) { cont.resumeWith(Result.success(it)) } }
+                    .onFailure { if (cont.isActive) cont.resumeWith(Result.success(null)) }
+            }
+        }
+    } ?: return null
+    return com.programmesport.GeoPoint(location.latitude, location.longitude).takeIf { it.valid() }
+}
+
+/** Géocodage d'un lieu nommé par Open-Meteo (gratuit, sans clé). */
+internal suspend fun openMeteoGeocode(place: String): Pair<String, com.programmesport.GeoPoint>? = withContext(Dispatchers.IO) {
+    runCatching {
+        val raw = (URL("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + java.net.URLEncoder.encode(place, "UTF-8"))
+            .openConnection() as HttpURLConnection).run { connectTimeout = 5_000; readTimeout = 8_000; inputStream.bufferedReader().readText() }
+        val hit = ((kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject)["results"] as? kotlinx.serialization.json.JsonArray)
+            ?.firstOrNull() as? kotlinx.serialization.json.JsonObject ?: return@runCatching null
+        fun p(k: String) = (hit[k] as? kotlinx.serialization.json.JsonPrimitive)?.content
+        listOfNotNull(p("name"), p("admin1")).joinToString(", ") to com.programmesport.GeoPoint(p("latitude")!!.toDouble(), p("longitude")!!.toDouble())
+    }.getOrNull()
+}

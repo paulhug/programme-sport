@@ -186,10 +186,7 @@ object AssistantSignals {
     fun availableMinutes(text: String): Int? {
         val flat = flatten(text)
         if (!has(flat, LIMITED)) return null
-        MINUTES.find(flat)?.let { return it.groupValues[1].toInt().takeIf { m -> m in 5..240 } }
-        if (Regex("\\bdemi heure\\b").containsMatchIn(flat)) return 30
-        if (Regex("\\b(?:une|1) heure\\b").containsMatchIn(flat)) return 60
-        return null
+        return DurationWords.minutes(flat)?.takeIf { m -> m in 5..240 }
     }
 
     // ------------------------------------------------------------------------------------------

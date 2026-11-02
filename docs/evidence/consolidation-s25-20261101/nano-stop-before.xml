@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NanoAssistantTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-11-01T18:33:55.979Z" hostname="307fb7d058d1" time="1.07">
+  <properties/>
+  <testcase name="stopDuringTokenCountingDoesNotStartAGenerationOrWaitForTheOwnerTimeout" classname="com.programmesport.adaptive.NanoAssistantTest" time="1.067">
+    <failure message="kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 1000 ms" type="kotlinx.coroutines.TimeoutCancellationException">kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 1000 ms
+	at _COROUTINE._BOUNDARY._(CoroutineDebugging.kt:42)
+	at com.programmesport.adaptive.NanoAssistantTest$stopDuringTokenCountingDoesNotStartAGenerationOrWaitForTheOwnerTimeout$1$reply$1.invokeSuspend(NanoAssistantTest.kt:99)
+	at com.programmesport.adaptive.NanoAssistantTest$stopDuringTokenCountingDoesNotStartAGenerationOrWaitForTheOwnerTimeout$1.invokeSuspend(NanoAssistantTest.kt:99)
+Caused by: kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 1000 ms
+	at kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:281)
+	at kotlinx.coroutines.TimeoutCoroutine.run(Timeout.kt:243)
+	at kotlinx.coroutines.EventLoopImplBase$DelayedRunnableTask.run(EventLoop.common.kt:498)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.DefaultExecutor.run(DefaultExecutor.kt:105)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

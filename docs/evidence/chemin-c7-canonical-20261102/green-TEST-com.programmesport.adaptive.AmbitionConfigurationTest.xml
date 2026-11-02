@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionConfigurationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-02T06:19:24.840Z" hostname="307fb7d058d1" time="2.073">
+  <properties/>
+  <testcase name="explicitUnknownAndClearAreDifferentAndNeverChooseTheFirstProtocol" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.197"/>
+  <testcase name="stalePhrasePackOrCanonicalRevisionAndMissingPermitNeverOverwriteTheGoal" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.31"/>
+  <testcase name="updatingOnlyConfigurationUsesFreshP4RevisionAndEightSecondCanonicalUndo" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.344"/>
+  <testcase name="reviewPayloadIsFrozenAndCancellationExpiryAndASecondCallbackHaveNoAuthority" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.609"/>
+  <testcase name="failedCanonicalInsertRollsBackAndConsumesReviewAndMalformedConfigurationCannotRestore" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.466"/>
+  <testcase name="chosenProtocolSurvivesAdoptionReopenAndCanonicalBackupRestoreWithoutMeasurements" classname="com.programmesport.adaptive.AmbitionConfigurationTest" time="0.143"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

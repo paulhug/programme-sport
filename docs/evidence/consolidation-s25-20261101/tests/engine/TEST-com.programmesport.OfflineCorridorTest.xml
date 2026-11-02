@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OfflineCorridorTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:10.530Z" hostname="307fb7d058d1" time="0.002">
+  <properties/>
+  <testcase name="excessiveNumberOfSectionsIsExplicitlyRefused" classname="com.programmesport.OfflineCorridorTest" time="0.0"/>
+  <testcase name="gpxBreakIsNotCoveredAndDatelineNeverRequestsWorldBox" classname="com.programmesport.OfflineCorridorTest" time="0.0"/>
+  <testcase name="bendDoesNotDownloadTheInteriorOfTheEnvelope" classname="com.programmesport.OfflineCorridorTest" time="0.001"/>
+  <testcase name="twoHundredKilometresUseSmallSectionsWithoutChangingRoute" classname="com.programmesport.OfflineCorridorTest" time="0.0"/>
+  <testcase name="coverageUnionSupportsAdjacentSectionsButRejectsAnInteriorHole" classname="com.programmesport.OfflineCorridorTest" time="0.0"/>
+  <testcase name="sparseLongEdgeIsCoveredBetweenVertices" classname="com.programmesport.OfflineCorridorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

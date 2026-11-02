@@ -139,7 +139,7 @@ class OutdoorRouteTest {
 
     @Test fun noLocalRouteIsInventedAndAnImportStaysTheFile() {
         val empty = OutdoorScenes.route(OutdoorInputs(null))
-        assertEquals("Choisissez votre horizon.", empty.titleFr)
+        assertEquals("Choisis ton horizon.", empty.titleFr)
         assertTrue(empty.facts.isEmpty())
         val a = line(0.0, 4, null, 0.0); val b = line(3.0, 4, null, 0.0)
         val scene = OutdoorScenes.route(OutdoorInputs(route(listOf(a, b), emptyList()).copy(imported = true), computing = true, stale = true))

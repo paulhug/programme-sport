@@ -135,7 +135,7 @@ class ExerciseExplorer2027Test {
     fun fromALiveSessionTheExplorerFollowsThePrescribedTempo() {
         open("bench", "3 / 1 / 2")
         awaitExplorer()
-        compose.onNodeWithTag("exercise-explorer-tempo").performScrollTo().assertTextContains("Tempo de votre séance : 3 / 1 / 2", substring = true)
+        compose.onNodeWithTag("exercise-explorer-tempo").performScrollTo().assertTextContains("Tempo de ta séance : 3 / 1 / 2", substring = true)
     }
 
     @Test

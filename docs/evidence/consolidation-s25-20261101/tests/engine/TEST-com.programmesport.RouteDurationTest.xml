@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteDurationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:19.716Z" hostname="307fb7d058d1" time="0.001">
+  <properties/>
+  <testcase name="roadRunningKeepsItsPaceMarker" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <testcase name="coarseReliefIsNotAWalkingTime" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <testcase name="trailRunningWithUnknownReliefIsNotTimedAsFlat" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <testcase name="easyPaceOnTheBetaMountainIsNotTheDuration" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <testcase name="unknownReliefIsNotFlatAndMountainRunningDoesNotBecomeATrekPrediction" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <testcase name="mountainWalkWithoutPaceIncludesClimbAndDoesNotReuseEasyRunningPace" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <testcase name="smallHillKeepsTheEasyPaceMarker" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <testcase name="repeatedEnrichmentKeepsOtherNotesWithoutDuplicatingAssumptions" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <testcase name="explicitWalkingPaceRemainsEditableAndReliefIsStillAccountedFor" classname="com.programmesport.RouteDurationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

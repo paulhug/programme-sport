@@ -330,7 +330,7 @@ private fun RepStrip(ex: ExerciseExplorer, state: ExplorerState, tempo: RepTimel
         }
         Text(tl.segments.joinToString("  ·  ") { "${it.phase.labelFr} ${seconds(it.seconds)}" },
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(tempo?.let { "Tempo de votre séance : ${it.textFr} (retour contrôlé / pause / effort, en secondes). La frise montre ce rythme ; elle ne compte pas vos répétitions." }
+        Text(tempo?.let { "Tempo de ta séance : ${it.textFr} (retour contrôlé / pause / effort, en secondes). La frise montre ce rythme ; elle ne compte pas tes répétitions." }
             ?: ex.guide.tempo.noteFr, Modifier.testTag("exercise-explorer-tempo"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -384,7 +384,7 @@ private fun ErrorList(errors: List<CommonError>, selected: String?, select: (Str
 private fun GuideExtras(guide: ExerciseGuide2027) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (guide.sensations.expectedFr.isNotEmpty() || guide.sensations.mustNotHurtFr.isNotEmpty()) {
-            Overline("Ce que vous devez sentir")
+            Overline("Ce que tu dois sentir")
             guide.sensations.expectedFr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
             guide.sensations.mustNotHurtFr.forEach { Text("✕ $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         }

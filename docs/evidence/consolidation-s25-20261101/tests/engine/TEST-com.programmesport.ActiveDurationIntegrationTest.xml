@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ActiveDurationIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:58.652Z" hostname="307fb7d058d1" time="0.024">
+  <properties/>
+  <testcase name="fusionCannotUpgradeAnInterruptedSourceOrHideActiveDurationConflicts" classname="com.programmesport.ActiveDurationIntegrationTest" time="0.003"/>
+  <testcase name="legacySerializationAndManualClearingRemainCompatible" classname="com.programmesport.ActiveDurationIntegrationTest" time="0.004"/>
+  <testcase name="durableRecorderKeepsOnlyMeasuredIntervalsAfterALongPause" classname="com.programmesport.ActiveDurationIntegrationTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

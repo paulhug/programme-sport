@@ -80,6 +80,7 @@ internal fun OutdoorActivityRecordHost(activity:Activity,onCorrect:((Activity)->
     if(scene.trace?.intent==SheetIntent2027.OpenTrace && onOpenTrace==null)
         scene=scene.copy(trace=scene.trace!!.copy(actionFr=null,intent=null))
     FormDialog(scene.titleFr,dismiss) {
+        if (!removed) ActivityCourseSummary(current)
         if(removed) Text("Retirée du journal sportif. La trace reste indépendante.",Modifier.testTag("activity-sheet-removed"))
         ActivitySheet2027(scene,{ intent->when(intent) {
             SheetIntent2027.Correct -> if(receipt.second && !removed) onCorrect?.invoke(current)

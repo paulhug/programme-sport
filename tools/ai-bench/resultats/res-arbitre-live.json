@@ -1,0 +1,319 @@
+{
+ "arbiter": [
+  {
+   "model": "mistral-small",
+   "phrase": "Comment améliorer ma foulée ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.86
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Je m'en fiche du 10 km, je parle de ma foulée en général",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.73
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Quelle est la capitale de l'Irlande ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.62
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Fais-moi un programme de 90 min de renfo",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.49
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Prépare-moi un plan pour un semi en 1h45",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.48
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "C'est quoi un plan d'entraînement polarisé ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.55
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Salut, ça va ?",
+   "want": "CHAT",
+   "kind": "CHAT",
+   "web": false,
+   "s": 0.49
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Merci beaucoup !",
+   "want": "CHAT",
+   "kind": "CHAT",
+   "web": false,
+   "s": 0.45
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Mets mon objectif marathon en pause",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.46
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "J'ai couru 12 km ce matin en 1h05",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.49
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Pourquoi j'ai mal aux mollets après le fractionné ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.53
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Des conseils pour le camping sauvage en montagne ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.45
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Adapte ma séance, je suis crevé",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.73
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Le trail, c'est mieux avec ou sans bâtons ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.46
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Ouvre mes objectifs",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.57
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Quel temps fera-t-il demain à Chamonix ?",
+   "want": null,
+   "kind": "QUESTION",
+   "web": true,
+   "s": 0.46
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Le GR20 est-il ouvert en ce moment ?",
+   "want": null,
+   "kind": "QUESTION",
+   "web": true,
+   "s": 0.48
+  },
+  {
+   "model": "mistral-small",
+   "phrase": "Explique la VMA",
+   "want": null,
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.58
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Comment améliorer ma foulée ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.74
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Je m'en fiche du 10 km, je parle de ma foulée en général",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.52
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Quelle est la capitale de l'Irlande ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.91
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Fais-moi un programme de 90 min de renfo",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.57
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Prépare-moi un plan pour un semi en 1h45",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.52
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "C'est quoi un plan d'entraînement polarisé ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.56
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Salut, ça va ?",
+   "want": "CHAT",
+   "kind": "CHAT",
+   "web": false,
+   "s": 0.54
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Merci beaucoup !",
+   "want": "CHAT",
+   "kind": "CHAT",
+   "web": false,
+   "s": 0.56
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Mets mon objectif marathon en pause",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.65
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "J'ai couru 12 km ce matin en 1h05",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.82
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Pourquoi j'ai mal aux mollets après le fractionné ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 1.13
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Des conseils pour le camping sauvage en montagne ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.56
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Adapte ma séance, je suis crevé",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.59
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Le trail, c'est mieux avec ou sans bâtons ?",
+   "want": "QUESTION",
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.63
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Ouvre mes objectifs",
+   "want": "ACTION",
+   "kind": "ACTION",
+   "web": false,
+   "s": 0.73
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Quel temps fera-t-il demain à Chamonix ?",
+   "want": null,
+   "kind": "QUESTION",
+   "web": true,
+   "s": 0.42
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Le GR20 est-il ouvert en ce moment ?",
+   "want": null,
+   "kind": "QUESTION",
+   "web": true,
+   "s": 0.61
+  },
+  {
+   "model": "claude-haiku",
+   "phrase": "Explique la VMA",
+   "want": null,
+   "kind": "QUESTION",
+   "web": false,
+   "s": 0.56
+  }
+ ],
+ "web": [
+  {
+   "ok": true,
+   "text": "Demain, lundi 2 novembre, tu devrais avoir du beau temps à Chamonix. Franceinfo Météo annonce un ciel majoritairement clair, avec des températures entre -5°C et 2°C. Il ne devrait donc pas y avoir de précipitations. Prévois quand même des vêtements chauds, surtout le matin et le soir, car il gèlera.\n\nLes prévisions changent ensuite. Le temps devrait devenir nuageux mercredi, puis de la neige mouillée est annoncée jeudi. Si tu as une sortie prévue cette semaine, mieux vaut la faire en début de semaine.\n\nLes prévisions varient un peu d'une source à l'autre. Avant de partir en montagne, vérifie le bulletin Météo-France le plus récent.",
+   "usage": {
+    "input_tokens": 13994,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 444,
+    "output_tokens_details": {
+     "thinking_tokens": 75
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "server_tool_use": {
+     "web_search_requests": 1,
+     "web_fetch_requests": 0
+    }
+   },
+   "s": 5.1
+  }
+ ]
+}

@@ -236,25 +236,25 @@ data class GuidanceScene2027(
 )
 
 object OutdoorGuidanceSession {
-    const val WAITING_FR = "Rejoignez le tracé pour lancer le guidage."
-    const val STRAIGHT_FR = "Suivez le tracé."
+    const val WAITING_FR = "Rejoins le tracé pour lancer le guidage."
+    const val STRAIGHT_FR = "Suis le tracé."
     const val IMPRECISE_FR = "Position imprécise : la manœuvre sera annoncée quand elle sera fiable."
-    const val OFF_ROUTE_FR = "Vous vous éloignez du parcours"
-    const val BACK_ON_ROUTE_FR = "Vous avez retrouvé votre itinéraire."
+    const val OFF_ROUTE_FR = "Tu t’éloignes du parcours"
+    const val BACK_ON_ROUTE_FR = "Tu as retrouvé ton itinéraire."
     const val LEG_GAP_FR = "Le tronçon suivant n'est pas relié. Aucun chemin n'est inventé."
     const val PAUSED_FR = "Guidage en pause"
     const val RESUME_FR = "Reprendre"
     const val PAUSE_FR = "Pause"
     const val STOP_FR = "Arrêter le guidage"
     const val SIGNAL_LOST_FR = "Signal GPS perdu"
-    const val ARRIVED_FR = "Vous êtes arrivé."
+    const val ARRIVED_FR = "Tu es arrivé."
     const val STOPPED_FR = "Guidage arrêté."
     const val STOP_CONFIRM_FR = "Le guidage s'arrête, l'enregistrement continue."
     const val DONE_FR = "Parcours terminé"
     const val NO_ETA_POSITION_FR = "Arrivée non estimée : position sur le tracé inconnue"
     const val NO_ETA_PACE_FR = "Arrivée non estimée : aucune allure mesurée encore"
     /** Phrase G53 de l'alerte hors tracé, redite aux rappels D3 (2 puis 5 min). */
-    const val OFF_ROUTE_SPOKEN_FR = "Vous vous éloignez du parcours."
+    const val OFF_ROUTE_SPOKEN_FR = "Tu t’éloignes du parcours."
 
     /** Une annonce brève (retour sur le tracé, lancement, reprise, étape atteinte) reste 4 s, puis la manœuvre. */
     const val NOTICE_MS = 4_000L
@@ -318,7 +318,7 @@ object OutdoorGuidanceSession {
     /** L'arrivée avec sa source, ou pourquoi elle manque (B.1). */
     fun arrivalFr(eta: EtaInput2027?, remainingM: Double?): String = when {
         eta != null -> "≈ ${HumanDuration.minutes((eta.seconds / 60.0).roundToLong().coerceAtLeast(1))} " +
-            if (eta.source == EtaSource2027.MEASURED) "d'après votre allure" else "d'après l'allure prévue"
+            if (eta.source == EtaSource2027.MEASURED) "d'après ton allure" else "d'après l'allure prévue"
         remainingM == null -> NO_ETA_POSITION_FR
         else -> NO_ETA_PACE_FR
     }
@@ -359,7 +359,7 @@ object OutdoorGuidanceSession {
     fun rows(p: AnnouncementPrefs2027): List<AnnouncementRow2027> = listOf(
         AnnouncementRow2027(AnnouncementOption2027.VOICE, "Voix", "Lire les annonces à voix haute.", p.voice),
         AnnouncementRow2027(AnnouncementOption2027.VIBRATION, "Vibrations", "Vibrer à chaque annonce.", p.vibration),
-        AnnouncementRow2027(AnnouncementOption2027.OFF_ROUTE_SOUND, "Son de l'alerte hors tracé", "Un son quand vous quittez le parcours. Le mode silencieux reste respecté.", p.offRouteSound),
+        AnnouncementRow2027(AnnouncementOption2027.OFF_ROUTE_SOUND, "Son de l'alerte hors tracé", "Un son quand tu quittes le parcours. Le mode silencieux reste respecté.", p.offRouteSound),
         AnnouncementRow2027(AnnouncementOption2027.TURNS, "Annoncer les virages", "Dire chaque virage avant d'y arriver.", p.turns),
         AnnouncementRow2027(AnnouncementOption2027.WAYPOINTS, "Annoncer les étapes", "Dire l'étape qui approche, puis l'étape atteinte.", p.waypoints),
     )

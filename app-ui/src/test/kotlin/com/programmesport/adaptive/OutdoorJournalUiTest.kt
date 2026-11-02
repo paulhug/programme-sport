@@ -57,7 +57,7 @@ class OutdoorJournalUiTest {
         }}}
         compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-journal-add").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("recording-journal-receipt").performScrollTo()
-        atMostTwoLines("Pas encore dans votre journal sportif.")
+        atMostTwoLines("Pas encore dans ton journal sportif.")
         capture("01-apres-sortie-non-ajoutee-360dp-200")
         compose.onNodeWithTag("recording-journal-add").performScrollTo().performClick()
         compose.waitForIdle()

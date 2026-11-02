@@ -1,0 +1,63 @@
+{
+  "base": "0dea7886f769bd7f0673958c0323e9fce002e3ad",
+  "glm_source": "8805f2bda72479c890fc31e2084105a0e3303a9c",
+  "initial_counterproof": "fe3ca74dd023e681e57393e14d21493df2c06160",
+  "zone_code": "912ac90cbae0ad95648e2250c0a931bbf24acc4e",
+  "results": [
+    {
+      "file": "after/TEST-com.programmesport.adaptive.HealthDenseFirstOpenTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "after/TEST-com.programmesport.adaptive.HealthDenseRescueBoundaryTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "before/TEST-com.programmesport.adaptive.HealthDenseRescueZoneReceptionTest.xml",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "boundary-before/TEST-com.programmesport.adaptive.HealthDenseRescueBoundaryTest.xml",
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "zone-pass/TEST-com.programmesport.adaptive.HealthDenseFirstOpenTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "zone-pass/TEST-com.programmesport.adaptive.HealthDenseRescueZoneReceptionTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "final_production_sha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt": "3688d56c6fea5625dab3d43bb27a53341dc85667300cf2a6aa49715d87007d1d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReadCache.kt": "c76aa41a863836af69aebdb4b9d5493044fffa3e6e3f303756afc5e61de9e8bb",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt": "0f3e8a42bf315311dde260f5813b98a8685f213026abc3161df6c1ecf09de203"
+  },
+  "native": false,
+  "integrated_code": "9596c151e36dc4688fdcd8f0ac888ea06a965470",
+  "integrated_progress_tests": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

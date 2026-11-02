@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-01T15:48:08.105Z" hostname="307fb7d058d1" time="4.263">
+  <properties/>
+  <testcase name="aSkippedDayIsSaidOnTheSheetOfTheGoalThatGotASession" classname="com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest" time="3.423"/>
+  <testcase name="eachGoalSaysWhatItGetsAndWhyNotAt200Percent" classname="com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest" time="0.487"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

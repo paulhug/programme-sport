@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c6.PathPlacementTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-02T08:43:24.994Z" hostname="307fb7d058d1" time="0.293">
+  <properties/>
+  <testcase name="missingBudgetsAndFullDayDebitsNeverInventTimeOrShrinkTheDose" classname="com.programmesport.chemin.c6.PathPlacementTest" time="0.072"/>
+  <testcase name="anotherDayAnotherZoneOrAPastTimeNeverMovesAnEnvelopeImplicitly" classname="com.programmesport.chemin.c6.PathPlacementTest" time="0.052"/>
+  <testcase name="staleSnapshotsMissingRevisionListsAndUnknownCandidatesFailClosed" classname="com.programmesport.chemin.c6.PathPlacementTest" time="0.015"/>
+  <testcase name="realEngagementsBlockTheChosenTimeAndOtherHoursRemainExplicitlySelectable" classname="com.programmesport.chemin.c6.PathPlacementTest" time="0.05"/>
+  <testcase name="oneExplicitOffGridTimeKeepsThePrescriptionAndIssuesOnlyOneP4PlannedActivity" classname="com.programmesport.chemin.c6.PathPlacementTest" time="0.027"/>
+  <testcase name="plannedActivitiesAreCheckedInCanonicalHeadsEvenThoughTheyAreNotTrainingFacts" classname="com.programmesport.chemin.c6.PathPlacementTest" time="0.03"/>
+  <testcase name="aForgedDoseCannotBecomeACanonicalPlannedActivity" classname="com.programmesport.chemin.c6.PathPlacementTest" time="0.01"/>
+  <testcase name="springGapAndAutumnOverlapRequireAnActualCivilChoice" classname="com.programmesport.chemin.c6.PathPlacementTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

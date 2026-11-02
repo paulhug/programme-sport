@@ -49,7 +49,7 @@ fun BodyMap(zone: String, side: String, initialView: String?, formFields: Boolea
     fun feedback() { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
     val figureHeight = if (detailed) 560.dp else 460.dp
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Votre corps, précisément", style = MaterialTheme.typography.titleLarge)
+        Text("Ton corps, précisément", style = MaterialTheme.typography.titleLarge)
         Text("Localisez une sensation. Retrouvez les mêmes repères à chaque visite.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -61,7 +61,7 @@ fun BodyMap(zone: String, side: String, initialView: String?, formFields: Boolea
                 FilterChip(view == id, { feedback(); view = id }, label = { Text(label) }, modifier = Modifier.testTag("body-view-$id"))
             }
         }
-        Text(if (formFields) "Touchez une zone, puis vérifiez votre côté dans les champs. La liste permet de préciser toute autre localisation."
+        Text(if (formFields) "Touche une zone, puis vérifie ton côté dans les champs. La liste permet de préciser toute autre localisation."
             else "Touchez une zone pour la sélectionner. Les côtés indiqués sont les vôtres.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val colors = MaterialTheme.colorScheme
@@ -69,8 +69,8 @@ fun BodyMap(zone: String, side: String, initialView: String?, formFields: Boolea
         Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainerLow) {
             Column(Modifier.padding(horizontal = 10.dp, vertical = 14.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(if (view == "front") "Votre droite" else "Votre gauche", style = MaterialTheme.typography.labelMedium)
-                    Text(if (view == "front") "Votre gauche" else "Votre droite", style = MaterialTheme.typography.labelMedium)
+                    Text(if (view == "front") "Ta droite" else "Ta gauche", style = MaterialTheme.typography.labelMedium)
+                    Text(if (view == "front") "Ta gauche" else "Ta droite", style = MaterialTheme.typography.labelMedium)
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth().height(figureHeight).testTag("body-map")) {
                     Canvas(Modifier.fillMaxSize().clearAndSetSemantics {}) {

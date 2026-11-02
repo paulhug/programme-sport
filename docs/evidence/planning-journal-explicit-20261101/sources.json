@@ -1,0 +1,17 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "26f62c6257dde74c6f968049f8ca3a83adb4ebb61eea6e4c257e70c9297acbfd",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt": "31325a24178b5015b8f5a4b329ca6a89e0e68fc88ca714064d3bc9f0537f5e3c",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "98c1c187b24f880aaaabf5ca956eabe043d4fdd305751e1221ca59a25177cce6",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt": "4fcc1bf3d1ba43a34a16603a2cc233ff694078570064ad3595f3e279c82b1fc4",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt": "1ac44c53ee91352335c4f8377ebec267c857751a2e8893e8c9709527a9647b6f",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt": "d23c82ab8f7c26c98971e41886af0b3430a861575e517d5e6591ee2afa8f2886",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt": "bb66f039578e29f61687268f5f7f52c919faa6b9069580e51dec75290713884a",
+  "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "c4b9a4a896e0d2775bcd441a2b753dd77fbef35b43ad5e32c0788233aee44ce1",
+  "domain-model/src/main/kotlin/com/programmesport/Model.kt": "dca6ad5629d27ddc2db2b10f4340babbf6ad59f3834de80ca117ebb93bc5ce01",
+  "engine-core/src/main/kotlin/com/programmesport/ActivityCourses.kt": "a39fed73472e0bd4c940579a64fc9895f4e98d4a89b7333cdc0358203b739ed7",
+  "engine-core/src/main/kotlin/com/programmesport/ActivityFormCorrection.kt": "c21b5ca9c3499f01cdc0f0738572c0b119e08e7ae4b6d48fa564a8921b774efa",
+  "engine-core/src/main/kotlin/com/programmesport/ActivityFusion.kt": "56c3e924c12a55d1b44680511e8290cea20b156ff2234203c1fd7a9d2bb0c5d0",
+  "engine-core/src/main/kotlin/com/programmesport/OutdoorJournal.kt": "5c9284c34e289799b101e74b3fd5a6571db53716a4025fda19ba3700929cf28e",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt": "00ae05096dbfb1ca712a77477a30978ebfb48865897f7806c6c673cc5687df8d",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningInput.kt": "99776f36770b62d0888ff1194a2068005aec4b1bb309e2e4db352bba0c16c33b"
+}

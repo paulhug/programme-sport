@@ -123,10 +123,10 @@ class RouteControllerTest {
                 )
                 round = 3
                 controller.calculate(request.copy(distanceM = 10000.0))
-                assertTrue(
-                    controller.state.value.routes.isEmpty()
-                ) // A genuinely different request starts fresh.
-                assertNull(controller.state.value.selected)
+                // A different pending request must not erase the valid route already displayed.
+                assertEquals(listOf(first.id), controller.state.value.routes.map { it.id })
+                assertEquals(first.id, controller.state.value.selected!!.id)
+                assertNull("the previous loop is not the new 10 km request", controller.plannedRequest())
                 controller.cancel()
                 assertEquals(17, calls)
             } finally {

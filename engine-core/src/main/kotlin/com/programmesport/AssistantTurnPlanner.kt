@@ -90,8 +90,10 @@ object AssistantActions {
     /** Envoie [AssistantAction.target] comme message suivant (« Préparer le plan », « Adapter »). */
     const val ASK = "ask"
     const val CONFIGURE = "configure"
+    /** D-25 (IA-4) : ouvre Explorer sur les parcours que l'IA vient de faire calculer par le planificateur. */
+    const val OPEN_ROUTES = "open_routes"
     val savedDestinations = setOf(OPEN_PROGRAM,OPEN_ACTIVITY,OPEN_GOAL,OPEN_OBSERVATION,OPEN_PAIN)
-    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE)
+    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE, OPEN_ROUTES)
 
     fun review(label: String) = AssistantAction(REVIEW, label)
     fun ask(label: String, message: String) = AssistantAction(ASK, label, message)
@@ -376,8 +378,10 @@ object AssistantTurnPlanner {
             else listOf("Consigne — question de fond : explique vraiment, à la mesure de la question (définition, mécanismes, repères généraux, " +
                 "erreurs fréquentes ou moyens de progresser selon ce qui est demandé), avec des exemples si c'est utile. Rien n'est à enregistrer ni à planifier."),
             emptyList(),
-            "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
-                "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance.",
+            if (AssistantSignals.aboutSport(text)) "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
+                "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance."
+            // D-24 : une question hors sport n'est pas ramenée à l'entraînement.
+            else "Le modèle d'IA est indisponible pour l'instant : je ne peux pas répondre à cette question sans lui.",
         )
 
         // 10. Ce que l'analyse déterministe a reconnu d'autre : séance réalisée, mesure, objectif.
@@ -399,8 +403,9 @@ object AssistantTurnPlanner {
             AssistantTopic.SMALL_TALK, proposal, emptyList(), emptyList(), AssistantIntake.greetingResponse(text))
         return AssistantTurnPlan(
             AssistantTopic.OTHER, proposal, emptyList(), emptyList(),
-            "Sans le modèle local, je ne sais pas répondre à ça. Je peux te donner ta séance du jour, " +
-                "adapter une séance, préparer un plan ou calculer une allure.",
+            if (AssistantSignals.aboutSport(text)) "Sans le modèle local, je ne sais pas répondre à ça. Je peux te donner ta séance du jour, " +
+                "adapter une séance, préparer un plan ou calculer une allure."
+            else "Le modèle d'IA est indisponible pour l'instant : je ne peux pas répondre à ça sans lui.",
         )
     }
 

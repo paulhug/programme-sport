@@ -1,0 +1,19 @@
+All Gradle invocations: flock /tmp/experience2027-gradle.lock around the entire script;
+Java17, testsJava21, Gradle9.6, official Samsung AAR already supplied by parent;
+--dependency-verification=strict --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx1536m;
+app test heap bounded at1g by /tmp/glm-progress-test-memory.init.gradle.
+
+Acquired pure result (source unchanged afterwards):
+:engine-core:test --tests com.programmesport.chemin.c6.AmbitionProtocolsTest
+8 tests, 0 failures, 0 errors.
+
+Canonical API acquired result (source unchanged afterwards):
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ManualTestRepositoryTest
+4 tests, 0 failures, 0 errors.
+
+Final controller/UI/application after DST review:
+:app-ui:testDebugUnitTest
+--tests com.programmesport.adaptive.ManualBenchmarkControllerTest
+--tests com.programmesport.adaptive.ManualBenchmark2027JourneyTest
+--tests com.programmesport.adaptive.ManualBenchmarkApplicationJourneyTest
+Result recorded in the adjacent XML and targeted Gradle log.

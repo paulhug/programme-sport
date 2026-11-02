@@ -1,0 +1,100 @@
+{
+  "status": "assembled targeted qualification passed; PR293 open for explicit parent reception",
+  "convergenceVerified": "2464e4f75cd2bffc4a6992ac12adb3ae21c4b6e4",
+  "hostAndPlacementDistinctTests": 15,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.AmbitionRevisionApplicationJourneyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:44:53.300Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:44:57.721Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:44:49.123Z"
+    },
+    {
+      "name": "com.programmesport.chemin.c6.PathPlacementTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:43:24.994Z"
+    },
+    {
+      "name": "com.programmesport.chemin.c6.PathPlacementMethodCapsTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:43:24.684Z"
+    }
+  ],
+  "coreEvidenceReused": {
+    "sourceCommit": "a58124fd53a28678bdcfc9791ac889fab68f5edc",
+    "distinctTests": 32
+  },
+  "backendEvidenceReused": {
+    "correctedCommit": "469c6974db25a0474418973cee8c10edc7b598c3",
+    "distinctTests": 28
+  },
+  "limits": [
+    "Robolectric API36; not native/physical S25 qualification",
+    "Second Room connection is same-process reopening, not process death",
+    "No owner APK, no main merge, no automatic activity changes"
+  ],
+  "pullRequest": "https://github.com/paulhug/programme-sport/pull/293",
+  "assembly": {
+    "candidateHead": "c6657019cce6f6cf1c438c86dddcffccc14d9f14",
+    "mergeCommit": "5b5226b17d8573a39ddfb48fe4a8e0c41a2bd556",
+    "sdk": 36,
+    "distinctMainJourneys": 3,
+    "suites": [
+      {
+        "name": "com.programmesport.adaptive.ManualBenchmarkApplicationJourneyTest",
+        "tests": "1",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-11-02T08:59:44.121Z",
+        "hostname": "307fb7d058d1",
+        "time": "1.6"
+      },
+      {
+        "name": "com.programmesport.adaptive.ProofSourceApplicationJourneyTest",
+        "tests": "1",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-11-02T08:59:45.725Z",
+        "hostname": "307fb7d058d1",
+        "time": "0.675"
+      },
+      {
+        "name": "com.programmesport.adaptive.AmbitionRevisionApplicationJourneyTest",
+        "tests": "1",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-11-02T08:59:34.951Z",
+        "hostname": "307fb7d058d1",
+        "time": "9.166"
+      }
+    ],
+    "note": "The C7 Main method also belongs to the earlier 15; do not count it twice."
+  }
+}

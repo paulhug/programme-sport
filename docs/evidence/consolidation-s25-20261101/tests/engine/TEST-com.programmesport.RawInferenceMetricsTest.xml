@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RawInferenceMetricsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:16.795Z" hostname="307fb7d058d1" time="0.001">
+  <properties/>
+  <testcase name="a timeout is reported honestly, with no raw response fabricated" classname="com.programmesport.RawInferenceMetricsTest" time="0.0"/>
+  <testcase name="report is a plain-text account of every measured field, not a business decision" classname="com.programmesport.RawInferenceMetricsTest" time="0.0"/>
+  <testcase name="token estimate rounds up and is never zero for non-empty text" classname="com.programmesport.RawInferenceMetricsTest" time="0.0"/>
+  <testcase name="tokens per second is null when duration or tokens are not usable" classname="com.programmesport.RawInferenceMetricsTest" time="0.001"/>
+  <testcase name="a transmitted report keeps the measurements and drops the prompt and the answer" classname="com.programmesport.RawInferenceMetricsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

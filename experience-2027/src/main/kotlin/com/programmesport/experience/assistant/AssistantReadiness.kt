@@ -90,16 +90,16 @@ object AssistantReadiness {
                 "Installez un modèle pour une conversation libre, sur ce téléphone et sans connexion.", ENGINE_MEANWHILE, "Installer un modèle")
             f.installationVerified == false -> scene(ReadinessPhase.VERIFY, "$title · à vérifier", "$title est à vérifier",
                 "Le fichier est présent mais son installation n'est pas confirmée.", ENGINE_MEANWHILE, "Vérifier")
-            f.generating -> scene(ReadinessPhase.WRITING, "Écrit…", "$title écrit", "La réponse arrive.", "Votre message est en cours de traitement.", banner = false)
+            f.generating -> scene(ReadinessPhase.WRITING, "Écrit…", "$title écrit", "La réponse arrive.", "Ton message est en cours de traitement.", banner = false)
             failure != null -> scene(ReadinessPhase.FAILED, "$title · ${reasonFr(failure)}", "$title n'a pas répondu",
                 "Dernier échec : ${reasonFr(failure)}. Réessayez, ou consultez les réglages de l'Assistant.", ENGINE_MEANWHILE, "Réglages")
             f.preparing -> scene(ReadinessPhase.PREPARING, "$title se prépare…", "$title se prépare",
-                "Le moteur s'ouvre et le modèle se charge en mémoire.", "Votre message est gardé et partira dès que le modèle est prêt.")
+                "Le moteur s'ouvre et le modèle se charge en mémoire.", "Ton message est gardé et partira dès que le modèle est prêt.")
             f.inferenceOperational == true -> scene(ReadinessPhase.OPERATIONAL, "$title · sur ce téléphone", "$title répond",
-                "Une réponse a réussi dans cette session.", "Votre message part au modèle, sur ce téléphone.", banner = false)
+                "Une réponse a réussi dans cette session.", "Ton message part au modèle, sur ce téléphone.", banner = false)
             else -> scene(ReadinessPhase.READY_UNPROVEN, "$title · prêt à essayer", "$title est installé",
-                if (f.modelLoaded == true) "Il est chargé ; aucune réponse encore dans cette session." else "Il sera préparé à votre premier message ; rien n'est encore éprouvé dans cette session.",
-                "Votre message part au modèle ; s'il ne répond pas, le moteur local le dit.", banner = false)
+                if (f.modelLoaded == true) "Il est chargé ; aucune réponse encore dans cette session." else "Il sera préparé à ton premier message ; rien n'est encore éprouvé dans cette session.",
+                "Ton message part au modèle ; s'il ne répond pas, le moteur local le dit.", banner = false)
         }
     }
 

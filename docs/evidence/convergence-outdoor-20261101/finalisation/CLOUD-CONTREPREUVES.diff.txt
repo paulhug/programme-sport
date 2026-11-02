@@ -1,0 +1,41 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudAssistantTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudAssistantTest.kt
+@@ -18,7 +18,7 @@
+             state = next.copy(revision = java.util.UUID.randomUUID().toString()); return true
+         }
+     }
+-    private class FakeConnection(private val status: Int, private val body: String) : HttpURLConnection(URL(MistralProtocol.ENDPOINT)) {
++    private open class FakeConnection(private val status: Int, private val body: String) : HttpURLConnection(URL(MistralProtocol.ENDPOINT)) {
+         val sent = ByteArrayOutputStream(); val headers = mutableMapOf<String, String>()
+         override fun setRequestProperty(key: String, value: String) { headers[key] = value }
+         override fun getOutputStream() = sent
+@@ -73,4 +73,29 @@
+         val routed = RoutedChatBackend(MistralChatBackend({ null }, ledger(), connect = { sent = true; FakeConnection(200, sse) }), local)
+         assertEquals("local", routed.chat(conversation, "Bonjour") {}.text); assertFalse(sent)
+     }
++    @Test fun anUnknownTransportOutcomeDoesNotReleaseTheReservedBudget() = runBlocking {
++        val budget=ledger()
++        val cloud=MistralChatBackend({ "SYNTHETIC_FIXTURE_ONLY" },budget,connect={
++            object:FakeConnection(200,"") {
++                override fun getResponseCode():Int = throw java.io.IOException("SYNTHETIC response lost after upload")
++            }
++        })
++        try { cloud.chat(conversation,"Bonjour") {};fail("transport must fail") } catch (_:LocalInferenceUnavailable) { }
++        val held=budget.snapshot()
++        assertTrue("unknown outcome must retain the maximum charge",held.spentMicros>0 || held.reservations.isNotEmpty())
++    }
++
++    @Test fun anAnthropicErrorAfterUsageDoesNotPretendTheTurnWasFree() = runBlocking {
++        val budget=ledger()
++        val events="""data: {"type":"message_start","message":{"usage":{"input_tokens":100}}}
++
++data: {"type":"error","error":{"message":"SYNTHETIC interrupted"}}
++"""
++        val cloud=AnthropicChatBackend({ "SYNTHETIC_FIXTURE_ONLY" },budget,AnthropicProtocol.SONNET,
++            connect={FakeConnection(200,events)})
++        try { cloud.chat(conversation,"Bonjour") {};fail("provider must fail") } catch (_:LocalInferenceUnavailable) { }
++        val held=budget.snapshot()
++        assertTrue("usage was received before the error",held.spentMicros>0 || held.reservations.isNotEmpty())
++    }
++
+ }

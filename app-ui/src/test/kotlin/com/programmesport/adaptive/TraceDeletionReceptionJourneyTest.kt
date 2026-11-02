@@ -39,7 +39,7 @@ class TraceDeletionReceptionJourneyTest {
         compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
             OutdoorRecordingPanel(runtime, null, {})
         } } }
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("Pas encore dans votre journal sportif.").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("Pas encore dans ton journal sportif.").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("recording-trace-expand").performScrollTo().performClick()
         compose.onNodeWithTag("recording-journal-add-first").performScrollTo().assertExists()
         compose.onNodeWithTag("recording-trace-delete").performScrollTo().performClick()

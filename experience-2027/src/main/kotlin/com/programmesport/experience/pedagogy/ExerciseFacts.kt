@@ -17,11 +17,11 @@ import com.programmesport.experience.training.Prescriptions
  */
 enum class Resistance(val labelFr: String, val explainFr: String) {
     BODYWEIGHT("Poids du corps",
-        "Votre corps fait la charge : aucune masse à choisir. On progresse par l'amplitude, le levier, le tempo ou le nombre de répétitions."),
+        "Ton corps fait la charge : aucune masse à choisir. On progresse par l'amplitude, le levier, le tempo ou le nombre de répétitions."),
     LOADED("Avec charge",
-        "Une masse s'ajoute (barre, haltères, kettlebell, disques) : c'est celle de votre séance quand elle la prescrit, jamais celle d'une fiche."),
+        "Une masse s'ajoute (barre, haltères, kettlebell, disques) : c'est celle de ta séance quand elle la prescrit, jamais celle d'une fiche."),
     MACHINE("Machine à charge réglable",
-        "La charge se règle sur la machine : celle de votre séance quand elle la prescrit. Les chiffres d'une machine ne se comparent pas à ceux d'une autre."),
+        "La charge se règle sur la machine : celle de ta séance quand elle la prescrit. Les chiffres d'une machine ne se comparent pas à ceux d'une autre."),
     ENDURANCE("Effort d'endurance",
         "Pas de charge : l'intensité se règle par l'allure, la cadence ou la résistance de l'appareil."),
 }

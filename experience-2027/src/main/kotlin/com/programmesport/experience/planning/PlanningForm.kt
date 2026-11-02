@@ -96,20 +96,20 @@ object PlanningForm {
     /** Ce qui manque, champ par champ, en phrases courtes. [editing] : un cours modifié garde un seul jour. */
     fun check(d: EngagementDraft, today: LocalDate, editing: Boolean = false): DraftCheck {
         val e = linkedMapOf<DraftField, String>()
-        if (d.name.isBlank()) e[DraftField.NAME] = "Donnez un nom au cours."
+        if (d.name.isBlank()) e[DraftField.NAME] = "Donne un nom au cours."
         if (d.weekly) {
-            if (d.days.isEmpty()) e[DraftField.DAYS] = "Choisissez au moins un jour."
-            else if (editing && d.days.size > 1) e[DraftField.DAYS] = "Un cours garde un seul jour. Ajoutez-en un autre pour un second jour."
+            if (d.days.isEmpty()) e[DraftField.DAYS] = "Choisis au moins un jour."
+            else if (editing && d.days.size > 1) e[DraftField.DAYS] = "Un cours garde un seul jour. Ajoute-en un autre pour un second jour."
         } else {
             val date = parseDate(d.dateText, today)
-            if (d.dateText.isBlank()) e[DraftField.DATE] = "Choisissez la date."
+            if (d.dateText.isBlank()) e[DraftField.DATE] = "Choisis la date."
             else if (date == null) e[DraftField.DATE] = "Date au format 22/10."
             else if (date.isBefore(today)) e[DraftField.DATE] = "Cette date est passée."
         }
-        if (d.timeText.isBlank()) e[DraftField.TIME] = "Indiquez l'heure de début."
+        if (d.timeText.isBlank()) e[DraftField.TIME] = "Indique l'heure de début."
         else if (parseTime(d.timeText) == null) e[DraftField.TIME] = "Heure au format 18:30."
         val minutes = minutesOf(d)
-        if (minutes == null) e[DraftField.MINUTES] = "Indiquez la durée."
+        if (minutes == null) e[DraftField.MINUTES] = "Indique la durée."
         else if (minutes !in MIN_MINUTES..MAX_MINUTES) e[DraftField.MINUTES] = "Durée entre 10 min et 10 h."
         if (d.untilText.isNotBlank()) {
             val until = parseDate(d.untilText, today)
@@ -188,10 +188,10 @@ object PlanningForm {
     fun checkMove(m: MoveDraft, today: LocalDate): DraftCheck {
         val e = linkedMapOf<DraftField, String>()
         val date = parseDate(m.dateText, today)
-        if (m.dateText.isBlank()) e[DraftField.DATE] = "Choisissez la date."
+        if (m.dateText.isBlank()) e[DraftField.DATE] = "Choisis la date."
         else if (date == null) e[DraftField.DATE] = "Date au format 22/10."
         else if (date.isBefore(today)) e[DraftField.DATE] = "Cette date est passée."
-        if (m.timeText.isBlank()) e[DraftField.TIME] = "Indiquez l'heure de début."
+        if (m.timeText.isBlank()) e[DraftField.TIME] = "Indique l'heure de début."
         else if (parseTime(m.timeText) == null) e[DraftField.TIME] = "Heure au format 18:30."
         return DraftCheck(e)
     }

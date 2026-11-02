@@ -1,0 +1,91 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.dp
+import com.programmesport.AmbitionProtocolChoice
+import com.programmesport.experience.ambition.*
+
+/** Inline declaration editor. Saving conditions never rewrites a measured test or creates a session. */
+@Composable
+internal fun AmbitionProtocolQuestion2027(
+    question: AmbitionProtocolQuestionScene,
+    onConfigurationChange: (AmbitionProtocolChoice) -> Unit,
+    onOpenTest: ((String) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    var protocolId by rememberSaveable(question.requirementId, question.selected) { mutableStateOf(question.selected?.protocolId) }
+    var protocolVersion by rememberSaveable(question.requirementId, question.selected) { mutableStateOf(question.selected?.protocolVersion) }
+    var fields by remember(question.requirementId, question.selected) { mutableStateOf(question.selected?.conditions.orEmpty()) }
+    var details by rememberSaveable(question.requirementId) { mutableStateOf(false) }
+    val selectedOption = question.options.singleOrNull { it.protocol.id == protocolId && it.protocol.version == protocolVersion }
+    val declared = selectedOption?.let { option ->
+        AmbitionProtocolChoice(question.requirementId, option.protocol.id, option.protocol.version,
+            option.fields.associate { it.key to fields[it.key]?.takeIf(String::isNotBlank) })
+    }
+    val complete = selectedOption != null && selectedOption.fields.all { field ->
+        val value = fields[field.key]
+        !value.isNullOrBlank() && (field.options.isEmpty() || field.options.any { it.value == value })
+    }
+    Surface(modifier.fillMaxWidth().testTag("ambition-protocol-question-${question.requirementId}"),
+        shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Préciser ${question.titleFr}", style = MaterialTheme.typography.titleMedium)
+            Text("Ces choix décrivent ta demande. Ils ne mesurent pas ta capacité.", Modifier.testTag("ambition-protocol-declaration"))
+            TextButton({ details = !details }, Modifier.heightIn(min = 48.dp).testTag("ambition-protocol-why-${question.requirementId}")) {
+                Text("Pourquoi je te le demande")
+            }
+            if (details) { Text(question.whyFr); Text(question.consequenceFr) }
+            Text("Protocole et version", style = MaterialTheme.typography.labelLarge)
+            question.options.forEach { option ->
+                OutlinedButton({ protocolId = option.protocol.id; protocolVersion = option.protocol.version; fields = emptyMap() },
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { this.selected = selectedOption?.protocol?.id == option.protocol.id }
+                        .testTag("ambition-protocol-option-${question.requirementId}-${option.protocol.id}")) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(option.labelFr ?: option.protocol.name)
+                        Text("Version ${option.protocol.version}", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+            selectedOption?.let { option ->
+                Text("Choisi · ${option.labelFr ?: option.protocol.name}, version ${option.protocol.version}", Modifier.testTag("ambition-protocol-selected"))
+                option.fields.forEach { field ->
+                    Text(field.labelFr, style = MaterialTheme.typography.labelLarge)
+                    if (field.options.isEmpty()) {
+                        OutlinedTextField(fields[field.key].orEmpty(), { value -> fields = fields + (field.key to value) },
+                            Modifier.fillMaxWidth().testTag("ambition-protocol-field-${question.requirementId}-${field.key}"),
+                            label = { Text(field.labelFr) }, singleLine = true,
+                            supportingText = { Text("Décris les conditions de ta demande, sans modifier une mesure déjà faite.") })
+                    } else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        field.options.forEach { value ->
+                            FilterChip(fields[field.key] == value.value, { fields = fields + (field.key to value.value) }, { Text(value.labelFr) },
+                                Modifier.heightIn(min = 48.dp).testTag("ambition-protocol-condition-${question.requirementId}-${field.key}-${value.value}"))
+                        }
+                    }
+                }
+                Text(option.consequenceFr, style = MaterialTheme.typography.bodySmall)
+                if (onOpenTest != null && option.measureLabelFr != null) OutlinedButton({ declared?.let(onConfigurationChange); onOpenTest(option.protocol.id) },
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-measure-${question.requirementId}")) {
+                    Text(requireNotNull(option.measureLabelFr))
+                }
+            }
+            Button({ declared?.let(onConfigurationChange) }, enabled = complete,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-save-${question.requirementId}")) {
+                Text("Utiliser ces conditions déclarées")
+            }
+            TextButton({
+                protocolId = null; protocolVersion = null; fields = emptyMap()
+                onConfigurationChange(AmbitionProtocolChoice(question.requirementId))
+            }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-unknown-${question.requirementId}")) { Text("Je ne sais pas") }
+            if (question.selected?.let { it.protocolId == null } == true) Text("D'accord, on laisse ça inconnu. Rien n'est deviné.")
+        }
+    }
+}

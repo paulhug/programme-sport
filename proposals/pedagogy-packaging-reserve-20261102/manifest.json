@@ -1,0 +1,171 @@
+{
+  "source": "0dea7886f769bd7f0673958c0323e9fce002e3ad",
+  "reason": "Unindexed historical essential sheets and full-guide candidates excluded by existing runtime admission guards; no admission or content changed.",
+  "productionEssentials": 191,
+  "productionAdmittedGuides": 11,
+  "catalogueOnly": [
+    "swim_freestyle"
+  ],
+  "files": [
+    {
+      "exerciseId": "bar_rdl",
+      "oldPath": "experience-2027/src/main/resources/pedagogy/bar_rdl.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/pedagogy/bar_rdl.json",
+      "bytes": 1927,
+      "sha256": "a47e40278e905d53b94617cf1c22960ac5958eeb16c92afc58d99944eb790993",
+      "gitBlob": "5340dd162d78521a0d71635f2df8f74b587e951d"
+    },
+    {
+      "exerciseId": "bar_row",
+      "oldPath": "experience-2027/src/main/resources/pedagogy/bar_row.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/pedagogy/bar_row.json",
+      "bytes": 1581,
+      "sha256": "79e4f81203d31e8e53798dd15c06262f1d11a77dbdb60ba869bb8d7263f061c1",
+      "gitBlob": "06254ab32677b99c31f7c0da548e9e8b48d35311"
+    },
+    {
+      "exerciseId": "db_step_up",
+      "oldPath": "experience-2027/src/main/resources/pedagogy/db_step_up.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/pedagogy/db_step_up.json",
+      "bytes": 1399,
+      "sha256": "4c8cdb2959b9085c51d6ab304950639f15fd001147df246513d929ecb0d3d78a",
+      "gitBlob": "326c148bdc832bc86c64039aeb5030ebf7bd16e2"
+    },
+    {
+      "exerciseId": "farmer",
+      "oldPath": "experience-2027/src/main/resources/pedagogy/farmer.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/pedagogy/farmer.json",
+      "bytes": 1402,
+      "sha256": "15d3c6dae5a0398e2299dda908f2cd585ad45bf7e4b9442110bfa2d4fd2873e2",
+      "gitBlob": "0366471720a6a9293a2dd6b35d1bee3b78ec2919"
+    },
+    {
+      "exerciseId": "lat_pulldown",
+      "oldPath": "experience-2027/src/main/resources/pedagogy/lat_pulldown.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/pedagogy/lat_pulldown.json",
+      "bytes": 1587,
+      "sha256": "53e147362e6ac9877fd05503d32eece3eaf79cec591e0c09b270e4f5151c6317",
+      "gitBlob": "3d9b29bdd1119eed23146a6771e2db0ac4665420"
+    },
+    {
+      "exerciseId": "leg_press",
+      "oldPath": "experience-2027/src/main/resources/pedagogy/leg_press.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/pedagogy/leg_press.json",
+      "bytes": 1541,
+      "sha256": "01d8f015cc76814551897948abb9b88e103ad671c1a52969afd65269fcd981a9",
+      "gitBlob": "625680928a49e182eee19560a7398f301960b75a"
+    },
+    {
+      "exerciseId": "bear_crawl",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/bear_crawl.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/bear_crawl.json",
+      "bytes": 11226,
+      "sha256": "33e0b97d3e2f2fc58cdcfc923ed155259200f73fa67c7bbe8eb1a35b0ab148af",
+      "gitBlob": "abf5dff232e0a9536621b38b79c7bd359bca5b08"
+    },
+    {
+      "exerciseId": "box_jump",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/box_jump.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/box_jump.json",
+      "bytes": 11052,
+      "sha256": "8eeabc80b6d226109f26e60a7c80f359ccd3faadd81032dbdfa6fd9c7b1e5f6e",
+      "gitBlob": "6c6b11f997bbc7982b9b424345fa3246c5a11e16"
+    },
+    {
+      "exerciseId": "bulgarian_split",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/bulgarian_split.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/bulgarian_split.json",
+      "bytes": 13859,
+      "sha256": "11fde157ff420ab89f00432b94b30f0bac864fe2a370fa9878f374fc3e52d2e6",
+      "gitBlob": "a2e45196edee7bfbe982e4f53b4529f2ed8f386a"
+    },
+    {
+      "exerciseId": "burpee",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/burpee.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/burpee.json",
+      "bytes": 14098,
+      "sha256": "667879f6ebceead66b79f3a466fa731e6cdea1672d6fc364823e3812fa24b6bd",
+      "gitBlob": "5487d24eae5b8ee3706be6897a69cbb9993ceb84"
+    },
+    {
+      "exerciseId": "dead_hang",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/dead_hang.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/dead_hang.json",
+      "bytes": 13405,
+      "sha256": "abb3bd8365157bd56338cd7fe413960147e21ef162e7876a13c9da6fcd743071",
+      "gitBlob": "567dc184ef258a4c2e11e37bdd56e00486ee20ae"
+    },
+    {
+      "exerciseId": "dips",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/dips.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/dips.json",
+      "bytes": 12079,
+      "sha256": "efedf3427fee774d6f49c7f98646badb4edf1437cf7eacc3e21cfbab3ade3c15",
+      "gitBlob": "e99dd35400485e19e4cacdd011313b9ec4e73755"
+    },
+    {
+      "exerciseId": "front_plank",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/front_plank.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/front_plank.json",
+      "bytes": 11801,
+      "sha256": "552d0b772edac51c4742ed30556b4450380e4428e4ec1e48bb4f2de79f8d3367",
+      "gitBlob": "1ca652c10a48d12ebac958dbe51bdeb2b4167d00"
+    },
+    {
+      "exerciseId": "goblet_squat",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/goblet_squat.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/goblet_squat.json",
+      "bytes": 12556,
+      "sha256": "ed53cb64ddbb87dfc16f2eb8c86a243d2647f4d87f0f2537843f949262b900ef",
+      "gitBlob": "579dfcc21c6267068a29564b5dc4e99c47ceb467"
+    },
+    {
+      "exerciseId": "hanging_knee",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/hanging_knee.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/hanging_knee.json",
+      "bytes": 12042,
+      "sha256": "1549400a7ecc7d30dffb2d6e6b2f305b82c39d6cab18fe5b5b5105456ec84673",
+      "gitBlob": "90634b097b343570e97f807da271440b97ac1f77"
+    },
+    {
+      "exerciseId": "hip_thrust",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/hip_thrust.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/hip_thrust.json",
+      "bytes": 12195,
+      "sha256": "b552ea921182194a4c0e8002ab7578b22dbde7970e4d8e25e8c63528b18eb3fd",
+      "gitBlob": "601a29f25f22bac08c1b2faddf9e682dbc484c90"
+    },
+    {
+      "exerciseId": "reverse_lunge",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/reverse_lunge.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/reverse_lunge.json",
+      "bytes": 12577,
+      "sha256": "7290a81f6b764c2014fa04ed46d7bac173f37a4a1c4ee845deebfcf90e0c65f0",
+      "gitBlob": "6e2c3cec8e4d4c5fd610f083945199db286eee19"
+    },
+    {
+      "exerciseId": "sled_pull",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/sled_pull.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/sled_pull.json",
+      "bytes": 11395,
+      "sha256": "b55afb8d244f1014acb637a5b6d5fc8802b3551a5f5b437e5f0b2493dfc488d8",
+      "gitBlob": "d69327c29a97d98d38480a97d6964aedab09793c"
+    },
+    {
+      "exerciseId": "sled_push",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/sled_push.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/sled_push.json",
+      "bytes": 12721,
+      "sha256": "2ceb2fa25ca30cdb935ac0b1b965df54a9ca7b6409d1357736e51ca62166fa7d",
+      "gitBlob": "c80c29efffaa7a2c5420f8ccdbaba8658474ee67"
+    },
+    {
+      "exerciseId": "strict_press",
+      "oldPath": "exercise-visual-2027/src/main/resources/guides/strict_press.json",
+      "archivePath": "proposals/pedagogy-packaging-reserve-20261102/guides/strict_press.json",
+      "bytes": 13116,
+      "sha256": "090ffbf865f78bf105fcd0ec1968d1a122337b3656c50b1216fe273599762e6a",
+      "gitBlob": "0b3970db02ad0e6cfc2e43a2348d93bfb8b95548"
+    }
+  ]
+}

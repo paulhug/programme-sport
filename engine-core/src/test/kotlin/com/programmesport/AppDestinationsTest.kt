@@ -11,7 +11,7 @@ class AppDestinationsTest {
         assertEquals(
             setOf(
                 "coach", "assistant", "tests", "body", "sync", "goal-projects", "programs",
-                "running-program", "equipment", "roadmap", "builder", "routes", "progress",
+                "running-program", "equipment", "roadmap", "builder", "routes", "fiches", "progress",
                 "profile", "settings", "assistant-settings", "health", "training", "exercises",
             ),
             AppDestinations.ids,

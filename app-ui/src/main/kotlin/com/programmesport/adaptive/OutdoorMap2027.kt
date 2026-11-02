@@ -284,11 +284,12 @@ internal fun OutdoorTopBar2027(backLabelFr: String, onBack: () -> Unit, hintFr: 
             Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(SportIcons.Search, null, Modifier.size(22.dp), c.onSurfaceVariant)
-                // Jamais un mot coupé (« Recherch-er ») : la formule la plus longue dont chaque mot tient, sinon « Chercher ».
+                // Jamais un mot coupé (« Recherch-er ») ni une barre qui grandit sur la carte (texte 200 %, 360 dp) :
+                // la formule la plus longue qui tient sur une ligne, sinon « Rechercher », sinon « Chercher ».
                 BoxWithConstraints(Modifier.weight(1f)) {
                     val style = MaterialTheme.typography.bodyLarge
-                    val shown = listOf(hintFr, "Rechercher", "Chercher").firstOrNull { wordsFit(it, style, constraints.maxWidth) } ?: "Chercher"
-                    Text(shown, style = style, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    val shown = listOf(hintFr, "Rechercher", "Chercher").firstOrNull { lineFits(it, style, constraints.maxWidth) } ?: "Chercher"
+                    Text(shown, style = style, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.semantics { contentDescription = hintFr })
                 }
             }
@@ -296,6 +297,11 @@ internal fun OutdoorTopBar2027(backLabelFr: String, onBack: () -> Unit, hintFr: 
         RoundMapButton(SportIcons.Layers, "Couches de la carte" + (layersActiveFr?.let { " : $it" } ?: ""), onLayers, Modifier.testTag("outdoor-layers-button"))
     }
 }
+
+/** [text] entier tient-il sur une seule ligne de [maxWidth] px dans ce style ? */
+@Composable
+internal fun lineFits(text: String, style: androidx.compose.ui.text.TextStyle, maxWidth: Int): Boolean =
+    androidx.compose.ui.text.rememberTextMeasurer().measure(text, style, maxLines = 1, softWrap = false).size.width <= maxWidth
 
 /** Chaque mot de [text] tient-il sur une ligne de [maxWidth] px dans ce style ? (aucune coupure au milieu d'un mot) */
 @Composable
@@ -521,7 +527,7 @@ internal fun OutdoorPlanBody2027(mode: RouteMode2027?, onMode: (RouteMode2027) -
                     Icon(SportIcons.Locate, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Ma position")
                 }
                 OutlinedButton(start.onPickOnMap, Modifier.heightIn(min = 48.dp).testTag("outdoor-start-map")) {
-                    Text(if (start.picking) "Touchez la carte…" else "Choisir sur la carte")
+                    Text(if (start.picking) "Touche la carte…" else "Choisir sur la carte")
                 }
             }
         }

@@ -179,4 +179,47 @@ class AssistantSessionTest {
         assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("10 km en 35 min"))
         assertEquals(1, fake.seenConversation!!.turnCount)
     }
+    @Test fun onlineWithoutSeparateHealthConsentWithholdsArchiveFactsEvenWhenLocalHealthAccessIsEnabled() = withRepo { repo ->
+        val pack=ContentPack.load();val now=System.currentTimeMillis()
+        repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=true,localAssistantEnabled=false)))
+        val observation=Observation("SYNTHETIC-online-private","sleep",7.125,"SYNTHETIC_PRIVATE_ONLINE_UNIT",now-1000,
+            "UTC",Source(Origin.IMPORTED,"SYNTHETIC_PRIVATE_ONLINE_SOURCE","SYNTHETIC-record",now))
+        repo.put("observation",observation.id,Codec.json.encodeToString(observation))
+        val state=Snapshot(repo.current(),true)
+        val backend=Fake { _,_->ChatReply("Je peux expliquer la récupération sans lire tes archives.") }
+        interpretAssistant(repo,state,pack,backend,"Analyse ma récupération et mon sommeil","SYNTHETIC-online-thread",
+            cloudEnabled=true,forbidHealth=true)
+        assertNotNull("le mode en ligne fonctionne même si le modèle local est désactivé",backend.seenConversation)
+        val sent=backend.seenConversation.toString()+backend.seenMessage
+        assertFalse(sent,sent.contains("SYNTHETIC_PRIVATE_ONLINE_UNIT"))
+        assertFalse(sent,sent.contains("SYNTHETIC_PRIVATE_ONLINE_SOURCE"))
+        assertEquals(observation,Snapshot(repo.current(),true).observations.single())
+    }
+
+    @Test fun cloudConsentDenialAlsoRemovesTheArchiveConnectorBeforeModelExecution() = withRepo { repo ->
+        val pack=ContentPack.load()
+        repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=true)))
+        var reads=0
+        val health=object:ExternalTool {
+            override val spec=ToolSpec("lire_sante","SYNTHETIC archive",kotlinx.serialization.json.JsonObject(emptyMap()))
+            override suspend fun run(arguments:kotlinx.serialization.json.JsonObject):ToolOutput {
+                reads++;return ToolOutput("SYNTHETIC_PRIVATE_HEALTH")
+            }
+        }
+        val backend=object:LocalChatBackend {
+            override val modelId="SYNTHETIC-tools"
+            override val supportsTools=true
+            override suspend fun chat(conversation:ChatConversation,message:String,onChunk:(String)->Unit):ChatReply {
+                val box=conversation.toolbox!!
+                assertFalse(box.specs.any {it.name=="lire_sante"})
+                assertTrue(box.execute("lire_sante","{}").startsWith("Outil inconnu"))
+                return ChatReply("Je peux expliquer le fonctionnement de l’application.")
+            }
+        }
+        interpretAssistant(repo,Snapshot(repo.current(),true),pack,backend,"Explique le fonctionnement de cette application",
+            "SYNTHETIC-denied",cloudEnabled=true,forbidHealth=true,externalTools=listOf(health))
+        assertEquals(0,reads)
+        assertTrue(repo.current().all {it.kind in setOf("settings","assistant_turn")})
+    }
+
 }

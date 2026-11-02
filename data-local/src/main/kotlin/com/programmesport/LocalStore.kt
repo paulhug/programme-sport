@@ -1,6 +1,12 @@
 package com.programmesport
 
 import android.content.Context
+import com.programmesport.chemin.c4.PathFacts
+import com.programmesport.chemin.c4.PathProject
+import com.programmesport.chemin.c4.CheminProjector
+import com.programmesport.chemin.c6.AmbitionAdoption
+import com.programmesport.chemin.c6.HeldPathCodec
+import com.programmesport.chemin.c6.AmbitionProtocols
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -8,6 +14,7 @@ import java.time.Clock
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.Flow
@@ -410,10 +417,75 @@ abstract class LocalDatabase : RoomDatabase() {
 /** Ephemeral receipt: not serialized, not a backup format, not a general restoration API. */
 class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long, internal val created: List<EventRow> = emptyList())
 
+/** Ephemeral native review; only Repository can issue it, and a new review replaces it. */
+class AmbitionReview internal constructor(
+    goal: Goal,
+    internal val previous: EventRow?,
+    internal val guards: Map<String, String>,
+    internal val turn: EventRow?,
+    internal val issuedAt: Long,
+    internal val heldPreview: HeldAmbitionPath?,
+) {
+    internal val goalPayload = Codec.json.encodeToString(goal)
+    val goal: Goal get() = Codec.json.decodeFromString(goalPayload)
+    val capability = "create_goal"
+    val entity get() = goal.id
+    val objectFr get() = goal.name
+    val before = if (previous == null) "Cette ambition n’est pas enregistrée." else "Cette ambition est supprimée."
+    val after = if (heldPreview != null) "1 ambition et son chemin conditionnel exact conservés volontairement. Aucune activité, séance ni jalon créé."
+        else "1 ambition enregistrée ; chemin commun non adopté. Aucune activité, séance ni jalon créé."
+    val provenance = "Chemin recalculé depuis le journal canonique · ${java.time.Instant.ofEpochMilli(issuedAt)}"
+    val keptFr = "Les activités, séances, objectifs existants et leurs révisions sont conservés. Aucun créneau n’est adopté."
+    fun changes(zone: ZoneId): List<ActionFieldChange> = listOf(
+        ActionFieldChange("Ambition", before, goal.name),
+        ActionFieldChange("Objectif libre", "non actif", "actif · cible chiffrée, unité et échéance non inventées"),
+        ActionFieldChange("Notes du chemin", "non enregistrées", requireNotNull(goal.notes)),
+        ActionFieldChange("Chemin conditionnel", "aucun chemin adopté", heldPreview?.let { held ->
+            val project = HeldPathCodec.readProject(held)
+            "${project.chapters.size} chapitre(s), ${project.milestones.size} critère(s) de jalon conditionnels. " +
+                project.sessions.joinToString(" ; ") { candidate -> candidate.plan.name + " : " +
+                    candidate.plan.steps.joinToString(" ; ") { it.label() } }.ifEmpty { "Aucune séance candidate qualifiée." }
+        } ?: "Le chemin commun à plusieurs ambitions n’est pas adopté."),
+        ActionFieldChange("Activités, séances et jalons", "inchangés", "inchangés"),
+    )
+    val request = GatewayRequest(AssistantOperation.WRITE_LOCAL, AssistantGateway.digest(
+        Codec.json.encodeToString(listOf(UUID.randomUUID().toString(), capability,
+            goalPayload, Codec.json.encodeToString(heldPreview), Codec.json.encodeToString(guards.entries.sortedBy { it.key }.map { listOf(it.key, it.value) }),
+            previous?.id.orEmpty(), turn?.id.orEmpty(), issuedAt.toString())).toByteArray(Charsets.UTF_8)),
+        DataSensitivity.PERSONAL)
+}
+
+/** One ephemeral P4 review for declared protocol context; never a saved permission/project. */
+class AmbitionConfigurationReview internal constructor(
+    internal val previous: EventRow, after: Goal,
+    internal val guards: Map<String, String>, internal val issuedAt: Long, pack: Pack,
+) {
+    internal val afterPayload = Codec.json.encodeToString(after)
+    internal val packFingerprint = AmbitionProtocols.packFingerprint(pack)
+    val goalBefore: Goal get() = Codec.json.decodeFromString(previous.payload)
+    val goalAfter: Goal get() = Codec.json.decodeFromString(afterPayload)
+    val capability = "configure_ambition"
+    val entity get() = previous.entity
+    val objectFr get() = goalBefore.name
+    val before = AmbitionProtocols.describe(goalBefore.ambitionConfiguration, pack)
+    val after = AmbitionProtocols.describe(goalAfter.ambitionConfiguration, pack)
+    val keptFr = "La phrase, les mesures et les prescriptions restent inchangées. Ces choix sont seulement déclarés."
+    val provenance = "Objectif canonique relu ; protocole et catalogue vérifiés."
+    fun changes(zone: ZoneId) = listOf(ActionFieldChange("Protocole et conditions déclarés", before, after),
+        ActionFieldChange("Mesures, cible, activités et séances", "inchangées", "inchangées"))
+    val request = GatewayRequest(AssistantOperation.WRITE_LOCAL, AssistantGateway.digest(
+        Codec.json.encodeToString(listOf(UUID.randomUUID().toString(), previous.id, previous.payload, afterPayload,
+            Codec.json.encodeToString(guards.entries.sortedBy { it.key }.map { listOf(it.key, it.value) }),
+            issuedAt.toString())).toByteArray(Charsets.UTF_8)), DataSensitivity.PERSONAL)
+}
+
 class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
     private val mutex = Mutex()
     private val assistantCommitGate = AssistantCommitBoundary.forDatabase(db)
     private val dao = db.events()
+    private var ambitionReview: AmbitionReview? = null
+    private var pathDecisionReview: PathDecisionReview? = null
+    private var ambitionConfigurationReview: AmbitionConfigurationReview? = null
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
@@ -526,6 +598,283 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 if(!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let {dao.metadata(it)}
         dao.head(Head("$kind:$entity", e.id))
         return e
+    }
+
+    /** Exact C6 source revision; see AmbitionAdoption.revision for its stable wire contract. */
+    suspend fun ambitionRevision(): String = mutex.withLock {
+        db.withTransaction { AmbitionAdoption.revision(dao.currentIncludingDeleted().map { it.entry() }) }
+    }
+
+    /** Use this snapshot to compose the reviewed C4 project; no archive or health grant is read. */
+    suspend fun ambitionFacts(pack: Pack, at: Long = clock.millis()): PathFacts = mutex.withLock {
+        require(at in 0..clock.millis())
+        db.withTransaction { AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, at) }
+    }
+
+    /** Read-only preparation of one selected ambition, never adoption of C4 session envelopes. */
+    suspend fun prepareAmbition(project: PathProject, ambitionIndex: Int, pack: Pack,
+        turnId: String? = null, configuration: AmbitionConfiguration? = null): AmbitionReview = mutex.withLock {
+        ambitionReview = null
+        db.withTransaction {
+            val now = clock.millis()
+            require(project.at in (now - AmbitionAdoption.REVIEW_MILLIS)..now) { "Le chemin a expiré : relisez une projection fraîche." }
+            val heads = dao.currentIncludingDeleted()
+            val facts = AmbitionAdoption.facts(pack, heads.map { it.entry() }, project.at)
+            require(project.canonicalRevision == facts.canonicalRevision) { "Le journal a changé : recalculez le chemin." }
+            val ambitions = project.ambitions.map { com.programmesport.chemin.AmbitionUnderstanding.understand(it.phrase) }
+            require(ambitions == project.ambitions) { "La compréhension de l’ambition a changé : relisez-la." }
+            require(ambitionIndex in ambitions.indices) { "Choisissez une ambition à adopter." }
+            require(configuration == null || ambitions.size == 1 && ambitionIndex == 0) { "Précisez une seule ambition à la fois." }
+            val configured = AmbitionProtocols.selections(ambitions[ambitionIndex].phrase, pack, configuration)
+            val rebuilt = CheminProjector.project(ambitions, facts, configured)
+            require(rebuilt == project) { "Le chemin ne correspond pas aux faits canoniques : recalculez-le." }
+            val frozenConfiguration = configuration?.let { AmbitionProtocols.configure(it.phrase, pack, it.choices) }
+            val goal = AmbitionAdoption.goal(rebuilt, ambitionIndex, now).copy(ambitionConfiguration = frozenConfiguration)
+            val previous = dao.head("goal:${goal.id}")
+            require(previous == null || previous.deleted) { "Cette ambition est déjà adoptée. Relisez l’objectif existant." }
+            val turn = turnId?.let { requireNotNull(dao.head("assistant_turn:$it")) }
+            require(turn == null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
+            val held = if (ambitions.size == 1) HeldPathCodec.capture(rebuilt, facts.journal, pack, now, HeldPathDecision(
+                UUID.randomUUID().toString(), "initial:${goal.id}", PathDecision.ADOPT, now,
+                com.programmesport.chemin.c7.JournalFingerprint.of(facts.journal), AmbitionProtocols.packFingerprint(pack), "Première adoption volontaire du chemin relu.",
+                rebuilt.capacities.states.flatMap { it.sources }.distinct().map {
+                    HeldPathSourceRef(it.kind, it.id, it.revision, it.at) })) else null
+            AmbitionReview(goal, previous, heads.associate { "${it.kind}:${it.entity}" to it.id },
+                turn, now, held).also { ambitionReview = it }
+        }
+    }
+
+    suspend fun cancelAmbitionReview(review: AmbitionReview) = mutex.withLock {
+        if (ambitionReview === review) ambitionReview = null
+    }
+
+    /** UI validation issues a normal WRITE_LOCAL permit. Failed attempts consume this review too. */
+    suspend fun confirmAmbition(review: AmbitionReview, gateway: AssistantGateway,
+        permit: AssistantGateway.Permit?, pack: Pack? = null): ActionReceipt = mutex.withLock {
+        require(ambitionReview === review) { "Cet aperçu n’est plus courant : relisez l’ambition." }
+        ambitionReview = null
+        require(gateway.consume(review.request, permit)) { "Confirmation absente, expirée ou déjà utilisée." }
+        require(clock.millis() in review.issuedAt until review.issuedAt + AmbitionAdoption.REVIEW_MILLIS) { "Cet aperçu a expiré : relisez l’ambition." }
+        db.withTransaction {
+            val guards = dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }
+            require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) { "Le journal a changé : relisez l’ambition." }
+            review.turn?.let { require(dao.head("assistant_turn:${it.entity}") == it) { "La conversation a changé." } }
+            review.heldPreview?.let { held -> pack?.let {
+                require(AmbitionProtocols.packFingerprint(it) == held.packFingerprint) { "Le catalogue a changé : relisez le chemin." }
+            } }
+            if (review.goal.ambitionConfiguration != null)
+                AmbitionProtocols.selections(review.goal, requireNotNull(pack) { "Relisez le catalogue courant avant confirmation." })
+            val written = if (review.heldPreview != null) {
+                // The baseline contains this Goal's REAL first event ID, never a fabricated one.
+                // Failure of either revision rolls back both; the reviewed project remains exact.
+                append("goal", review.entity, review.goalPayload, review.goal.created, sourceId = "chemin-c6:${review.entity}")
+                val referenceHeads = dao.currentIncludingDeleted().map { it.entry() }
+                val originalReference = heldBefore(review.heldPreview)
+                val referenceGoals = referenceHeads.filter { it.kind == "goal" && !it.deleted }
+                    .map { Codec.json.decodeFromString<Goal>(it.payload).copy(heldPath = null) }
+                val referencePrograms = referenceHeads.filter { it.kind == "goal_program" && !it.deleted }
+                    .map { Codec.json.decodeFromString<GoalProgram>(it.payload) }
+                val reference = originalReference.copy(
+                    input = originalReference.input.copy(goals = GoalPrograms.trainingGoals(referencePrograms, referenceGoals)),
+                    entries = referenceHeads.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") })
+                val held = HeldPathCodec.withReference(review.heldPreview, reference)
+                append("goal", review.entity, Codec.json.encodeToString(review.goal.copy(heldPath = held)),
+                    review.goal.created, sourceId = "chemin-c6:${review.entity}")
+            } else append("goal", review.entity, review.goalPayload, review.goal.created, sourceId = "chemin-c6:${review.entity}")
+            val message = if (review.heldPreview != null) "Ambition et chemin conditionnel adoptés : 1 objectif libre, aucune activité, séance ni jalon créé."
+                else "Ambition enregistrée ; chemin commun non adopté : aucune activité, séance ni jalon créé."
+            val expected = mutableMapOf("goal:${review.entity}" to written.id)
+            val before = listOfNotNull(review.previous, review.turn)
+            review.turn?.let { previous ->
+                val turn = Codec.json.decodeFromString<AssistantTurn>(previous.payload)
+                val updated = turn.copy(confirmed = true, receipt = "$message · révision ${written.id}",
+                    actions = (listOf(AssistantAction(AssistantActions.OPEN_GOAL, "Voir l’ambition", review.entity)) +
+                        turn.actions.filterNot { it.kind == AssistantActions.REVIEW }).distinct())
+                val receiptRow = append("assistant_turn", turn.id, Codec.json.encodeToString(updated), turn.at,
+                    source = previous.source, sourceId = previous.sourceId)
+                expected["assistant_turn:${turn.id}"] = receiptRow.id
+            }
+            val created = if (review.previous == null) listOf(requireNotNull(dao.head("goal:${review.entity}"))) else emptyList()
+            ActionReceipt(review.capability, review.entity, written.id, message,
+                JournalUndo(before, expected, clock.millis() + 8_000, created))
+        }
+    }
+
+    suspend fun prepareAmbitionConfiguration(goalId: String, configuration: AmbitionConfiguration?,
+        pack: Pack): AmbitionConfigurationReview = mutex.withLock {
+        ambitionConfigurationReview = null
+        db.withTransaction {
+            val previous = requireNotNull(dao.head("goal:$goalId")) { "Ambition introuvable." }
+            require(!previous.deleted) { "Cette ambition a été supprimée." }
+            val goal = Codec.json.decodeFromString<Goal>(previous.payload)
+            require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n’est pas une ambition du Chemin." }
+            AmbitionProtocols.selections(goal.name, pack, configuration)
+            val frozen = configuration?.let { AmbitionProtocols.configure(goal.name, pack, it.choices) }
+            require(frozen != goal.ambitionConfiguration) { "Aucun choix de protocole n’a changé." }
+            val guards = dao.currentIncludingDeleted().filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+                .associate { "${it.kind}:${it.entity}" to it.id }
+            AmbitionConfigurationReview(previous, goal.copy(ambitionConfiguration = frozen, modified = clock.millis()),
+                guards, clock.millis(), pack).also { ambitionConfigurationReview = it }
+        }
+    }
+
+    suspend fun cancelAmbitionConfigurationReview(review: AmbitionConfigurationReview) = mutex.withLock {
+        if (ambitionConfigurationReview === review) ambitionConfigurationReview = null
+    }
+
+    suspend fun confirmAmbitionConfiguration(review: AmbitionConfigurationReview, gateway: AssistantGateway,
+        permit: AssistantGateway.Permit?, pack: Pack): ActionReceipt = mutex.withLock {
+        require(ambitionConfigurationReview === review) { "Cet aperçu n’est plus courant." }
+        ambitionConfigurationReview = null
+        require(gateway.consume(review.request, permit)) { "Confirmation absente, expirée ou déjà utilisée." }
+        require(clock.millis() in review.issuedAt until review.issuedAt + AmbitionAdoption.REVIEW_MILLIS) { "Cet aperçu a expiré." }
+        db.withTransaction {
+            val guards = dao.currentIncludingDeleted().filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+                .associate { "${it.kind}:${it.entity}" to it.id }
+            require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) { "Le journal ou l’ambition a changé : relisez les choix." }
+            require(AmbitionProtocols.packFingerprint(pack) == review.packFingerprint) { "Le catalogue a changé : relisez la configuration." }
+            AmbitionProtocols.selections(review.goalAfter, pack)
+            val written = append("goal", review.entity, review.afterPayload, review.goalAfter.created,
+                source = review.previous.source, sourceId = review.previous.sourceId)
+            ActionReceipt(review.capability, review.entity, written.id,
+                "Protocole et conditions déclarés conservés. Aucune mesure ni séance ajoutée.", undoReceipt(listOf(review.previous)))
+        }
+    }
+
+    /** One transaction supplies both the held history and the current sporting facts. */
+    suspend fun readAmbitionPath(goalId: String, pack: Pack): HeldPathRead = mutex.withLock {
+        db.withTransaction { readAmbitionPathInside(goalId, pack, clock.millis()) }
+    }
+
+    private suspend fun heldBefore(held: HeldAmbitionPath): SelfJournal = HeldPathCodec.readBefore(held,
+        held.referenceEventIds.chunked(400).flatMap { ids -> dao.byIds(ids).map { it.entry() } })
+
+    private suspend fun readAmbitionPathInside(goalId: String, pack: Pack, at: Long): HeldPathRead {
+        val heads = dao.currentIncludingDeleted()
+        val row = requireNotNull(heads.singleOrNull { it.kind == "goal" && it.entity == goalId && !it.deleted }) {
+            "Cette ambition n’est plus disponible." }
+        val goal = Codec.json.decodeFromString<Goal>(row.payload)
+        require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n’est pas une ambition du Chemin." }
+        val held = goal.heldPath
+        val history = mutableListOf<PathDecisionHistory>()
+        // Follow actual supersedes, not recorded/UUID ordering: two atomic revisions can share a clock tick.
+        val reverse = mutableListOf<PathDecisionHistory?>()
+        val seen = mutableSetOf<String>()
+        var event: EventRow? = row
+        while (event != null) {
+            val currentEvent = event
+            require(seen.add(currentEvent.id) && seen.size <= 4096) { "L’historique de cette ambition est invalide ou trop volumineux." }
+            val value = if (currentEvent.deleted) null else Codec.json.decodeFromString<Goal>(currentEvent.payload).heldPath?.lastDecision
+            reverse += value?.let { PathDecisionHistory(currentEvent.id, currentEvent.recorded, it) }
+            event = currentEvent.supersedes?.let { id -> requireNotNull(dao.byId(id)) { "Une révision historique est manquante." } }
+        }
+        reverse.asReversed().forEach { item ->
+            if (item == null) history.clear() else {
+                val existing = history.indexOfFirst { it.decision.id == item.decision.id }
+                if (existing >= 0) {
+                    // A canonical undo restores the earlier decision. Repeated business edits do not duplicate it.
+                    while (history.lastIndex > existing) history.removeAt(history.lastIndex)
+                } else history += item
+            }
+        }
+        val lastAdopt = history.indexOfLast { it.decision.decision != PathDecision.KEEP_CURRENT }
+        val refused = history.drop((lastAdopt + 1).coerceAtLeast(0))
+            .filter { it.decision.decision == PathDecision.KEEP_CURRENT }.map { it.decision.proposalId }.toSet()
+        return HeldPathRead(goal, held?.let(HeldPathCodec::readProject), held?.let { heldBefore(it) },
+            AmbitionAdoption.facts(pack, heads.map { it.entry() }, at), held?.lastDecision, history.toList(), refused)
+    }
+
+    /** Rebuilds the native proposal from fresh facts. No caller-supplied plan/proposal is trusted. */
+    suspend fun preparePathDecision(goalId: String, decision: PathDecision, pack: Pack): PathDecisionReview = mutex.withLock {
+        pathDecisionReview = null
+        db.withTransaction {
+            val now = clock.millis()
+            val read = readAmbitionPathInside(goalId, pack, now)
+            val selections = AmbitionProtocols.selections(read.goal, pack)
+            val current = read.current
+            val understanding = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))
+            val proposal = current?.let { com.programmesport.chemin.c7.PathRevisionEngine.evaluate(it,
+                requireNotNull(read.before), read.facts, selections, read.refusedProposalIds, afterAmbitions = understanding) }
+            val reconfirming = decision == PathDecision.RECONFIRM_CURRENT
+            val chosen = if (current == null || reconfirming) CheminProjector.project(understanding, read.facts, selections)
+                else requireNotNull(proposal?.recomposed) { "Aucun nouveau fait admissible ne demande cette révision." }
+            val reconfirmation = if (reconfirming) {
+                require(current != null) { "Aucun chemin n’est adopté à relire." }
+                require(com.programmesport.chemin.c7.JournalFingerprint.of(requireNotNull(read.before)) !=
+                    com.programmesport.chemin.c7.JournalFingerprint.of(read.facts.journal)) { "Aucun nouveau fait ne demande cette relecture." }
+                com.programmesport.chemin.c7.HeldPathReconfirmation.review(current, requireNotNull(read.before),
+                    chosen, read.facts, requireNotNull(read.goal.heldPath).packFingerprint).also {
+                    require(it.admissible) { it.reasonsFr.joinToString("\n") }
+                }
+            } else null
+            if (current == null) require(decision == PathDecision.ADOPT) { "Aucun chemin n’est adopté à conserver." }
+            require(com.programmesport.chemin.c4.reception.PathStructureCritic.check(chosen, read.facts).isEmpty()) {
+                "Ce chemin ne passe pas la critique structurelle." }
+            require(chosen.seal != com.programmesport.chemin.c4.PathSeal.REFUSED)
+            require(proposal == null || proposal.proposedCanonicalRevision == read.facts.canonicalRevision &&
+                proposal.criticFindings.isEmpty()) { "Le chemin n’est pas une proposition canonique courante." }
+            val previousEntries = read.before?.entries.orEmpty().associateBy { it.kind to it.entity }
+            val changedRefs = read.facts.journal.entries.filter { entry ->
+                if (current == null) entry.kind == "goal" && entry.entity == goalId else {
+                    val old = previousEntries[entry.kind to entry.entity]
+                    old?.id != entry.id && !(entry.kind == "goal" && old != null && entry.deleted == old.deleted &&
+                        com.programmesport.chemin.c7.JournalFingerprint.sameGoalFacts(
+                            Codec.json.decodeFromString<Goal>(old.payload), Codec.json.decodeFromString<Goal>(entry.payload)))
+                }
+            }.map { SourceRef(it.kind, it.entity, it.id, it.recorded) }
+            val sources = (proposal?.causes.orEmpty().flatMap { it.references } + changedRefs +
+                if (current == null) chosen.capacities.states.flatMap { it.sources } else emptyList())
+                .distinct().map { HeldPathSourceRef(it.kind, it.id, it.revision, it.at) }
+            val why = reconfirmation?.reasonsFr?.joinToString("\n")
+                ?: proposal?.whyFr?.joinToString("\n")?.takeIf { it.isNotBlank() }
+                ?: "Première adoption volontaire du chemin actuel relu depuis les faits canoniques."
+            val fingerprint = com.programmesport.chemin.c7.JournalFingerprint.of(read.facts.journal)
+            val recordedDecision = HeldPathDecision(UUID.randomUUID().toString(),
+                if (reconfirming) "reconfirm:$fingerprint" else proposal?.id ?: "initial:$goalId",
+                decision, now, fingerprint, AmbitionProtocols.packFingerprint(pack), why, sources)
+            val held = when (decision) {
+                PathDecision.ADOPT -> HeldPathCodec.capture(chosen, read.facts.journal, pack, now, recordedDecision)
+                PathDecision.KEEP_CURRENT -> requireNotNull(read.goal.heldPath).copy(lastDecision = recordedDecision)
+                PathDecision.RECONFIRM_CURRENT -> HeldPathCodec.withReference(
+                    requireNotNull(read.goal.heldPath).copy(lastDecision = recordedDecision), read.facts.journal)
+            }
+            require(held.validShape()) { "Cette décision dépasse le format durable pris en charge." }
+            val previous = requireNotNull(dao.head("goal:$goalId"))
+            val guards = dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }
+            PathDecisionReview(previous, read.goal.copy(heldPath = held), guards, now,
+                AmbitionProtocols.packFingerprint(pack)).also { pathDecisionReview = it }
+        }
+    }
+
+    suspend fun cancelPathDecisionReview(review: PathDecisionReview) = mutex.withLock {
+        if (pathDecisionReview === review) pathDecisionReview = null
+    }
+
+    suspend fun confirmPathDecision(review: PathDecisionReview, gateway: AssistantGateway,
+        permit: AssistantGateway.Permit?, pack: Pack): ActionReceipt = mutex.withLock {
+        require(pathDecisionReview === review) { "Cet aperçu n’est plus courant." }
+        pathDecisionReview = null
+        require(gateway.consume(review.request, permit)) { "Confirmation absente, expirée ou déjà utilisée." }
+        require(clock.millis() in review.issuedAt until review.issuedAt + AmbitionAdoption.REVIEW_MILLIS) {
+            "Cet aperçu a expiré : relisez le chemin." }
+        db.withTransaction {
+            require(AmbitionProtocols.packFingerprint(pack) == review.packFingerprint) { "Le catalogue a changé : relisez le chemin." }
+            val guards = dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }
+            require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) {
+                "Le journal a changé : relisez le chemin." }
+            AmbitionProtocols.selections(review.goalAfter, pack)
+            val held = requireNotNull(review.goalAfter.heldPath)
+            HeldPathCodec.readProject(held)
+            heldBefore(held)
+            val written = append("goal", review.entity, review.afterPayload, review.goalAfter.created,
+                source = review.previous.source, sourceId = review.previous.sourceId)
+            ActionReceipt(review.capability, review.entity, written.id,
+                when (review.decision.decision) {
+                    PathDecision.ADOPT -> "Chemin adopté. Aucune séance placée ni modifiée."
+                    PathDecision.KEEP_CURRENT -> "Chemin conservé. Cette proposition ne sera pas répétée sans nouveau fait."
+                    PathDecision.RECONFIRM_CURRENT -> "Chemin inchangé relu et confirmé. Aucune progression, séance ou mesure ajoutée."
+                }, undoReceipt(listOf(review.previous)))
+        }
     }
 
     private suspend fun actionGuards(): Map<String,String> =
@@ -1116,10 +1465,25 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    suspend fun saveActivity(activity: Activity) = mutex.withLock {
+    suspend fun saveActivity(activity: Activity, pack: Pack? = null) = mutex.withLock {
         db.withTransaction {
             val current=dao.head("activity:${activity.id}")
             require(current?.deleted != true) { "Cette séance a été supprimée. Fermez ce brouillon." }
+            val oldCourse = current?.let { Codec.json.decodeFromString<Activity>(it.payload).course }
+            if (activity.course != oldCourse) require(activity.fieldSources["course"]?.origin == Origin.MANUAL) {
+                "Confirme toi-même le changement d'association au cours."
+            }
+            if (activity.course != null && activity.course != oldCourse) {
+                require(ActivityFacts.isCompleted(activity)) { "Seule une activité réalisée peut confirmer un cours." }
+                val content = requireNotNull(pack) { "Le calendrier doit être relu avant de confirmer ce cours." }
+                val snapshot = SportJournalSnapshot.fromCurrent(content, dao.currentIncludingDeleted().map { it.entry() }, dao.batteryHistory().map { it.entry() })
+                require(ActivityCourses.choices(content, snapshot.input, snapshot.engagements, activity.sport, activity.at).any { it.ref == activity.course }) {
+                    "Ce cours n'est plus proposé à cette date. Relis ton choix."
+                }
+                require(snapshot.input.activities.none { it.id != activity.id && ActivityFacts.isCompleted(it) && it.course == activity.course }) {
+                    "Ce cours a déjà une réalisation. Ouvre-la dans le journal pour la corriger."
+                }
+            }
             if(current!=null) {
                 append("activity",activity.id,Codec.json.encodeToString(activity),activity.at,source="manual",sourceId=activity.id)
             } else {
@@ -1131,8 +1495,17 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     .sortedWith(compareBy<Pair<Activity,RawActivityObservation>> {kotlin.math.abs(it.first.at-activity.at)}.thenBy {it.first.id}).toList()
                 require(matches.size<=1) {"Plusieurs activités correspondent : ouvrez celle à compléter dans le journal."}
                 val match=matches.singleOrNull()
-                val canonical=if(match==null) activity.copy(rawObservationIds=setOf(raw.id)) else ActivityFusion.merge(listOf(match.second,raw)).copy(
-                    id=match.first.id,rawObservationIds=(match.first.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
+                require(match?.first?.course == null || activity.course == null || match.first.course == activity.course) {
+                    "Cette activité a déjà un cours associé. Ouvre-la pour corriger ce choix."
+                }
+                val canonical=if(match==null) activity.copy(rawObservationIds=setOf(raw.id)) else ActivityFusion.merge(listOf(match.second,raw)).let { merged ->
+                    // This validated human transaction, not a raw observation, owns a new explicit choice.
+                    val declared = activity.fieldSources["course"]?.takeIf { it.origin == Origin.MANUAL }
+                    merged.copy(id=match.first.id,
+                        course=if(declared != null) activity.course else merged.course,
+                        fieldSources=merged.fieldSources + if(declared != null) mapOf("course" to declared) else emptyMap(),
+                        rawObservationIds=(match.first.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
+                }
                 append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="manual",sourceId=raw.id)
             }
         }
@@ -2196,6 +2569,24 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** One reviewed manual D35 fact. No replacement, resurrection or guided-attempt identity reuse. */
+    suspend fun appendManualTest(pack: Pack, result: TestResult): Entry = mutex.withLock {
+        db.withTransaction {
+            require(result.id.isNotBlank() && result.at in 0..clock.millis() && result.attempt == null &&
+                com.programmesport.chemin.c5.D35ManualProtocols.qualified(pack, result) != null) {
+                "Ce résultat manuel et son protocole doivent être relus avant enregistrement." }
+            require(dao.head("benchmark:${result.id}") == null) { "Cette identité appartient déjà à un test guidé." }
+            val payload = Codec.json.encodeToString(result)
+            val prior = dao.head("test:${result.id}")
+            if (prior != null) {
+                require(!prior.deleted && prior.source == "manual" && prior.sourceId == result.id && prior.payload == payload) {
+                    "Ce résultat existe déjà ou a été supprimé. Aucun ancien relevé ne sera remplacé." }
+                return@withTransaction prior.entry()
+            }
+            append("test", result.id, payload, result.at, source = "manual", sourceId = result.id)
+        }
+    }
+
     suspend fun startBenchmark(run: BenchmarkRun, expectedRevisions: Set<String>) = mutex.withLock {
         db.withTransaction {
             val entries = dao.current().map { it.entry() }
@@ -2325,44 +2716,79 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     suspend fun restore(b: Backup) = mutex.withLock { assistantCommitGate.invalidating {
-        val ordered = withContext(Dispatchers.Default) {
-            require(b.schema in 1..Versions.DB && Journal.validate(b.entries).isEmpty() && SportJournalValidation.referenceIssues(b.entries).isEmpty() && BenchmarkReducer.journalIssues(b.entries).isEmpty())
-            b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
-        }
-        db.withTransaction {
-            // An imported snapshot cannot silently resurrect a locally deleted entity or
-            // reinterpret an immutable event ID. Reject the whole restore before any writes.
-            val incomingById = ordered.associateBy { it.id }
-            val incomingHeads = ordered.groupBy { it.kind to it.entity }.mapValues { it.value.last() }
-            ordered.chunked(500).forEach { part ->
-                dao.byIds(part.map { it.id }).forEach { local ->
-                    require(incomingById[local.id] == local.entry()) { "RESTORE_EVENT_ID_CONFLICT" }
+        // Metadata-only indices; archive and existing payloads remain in private staging.
+        withContext(Dispatchers.IO) {
+            val active = kotlinx.coroutines.currentCoroutineContext()
+            fun checkActive() { active.ensureActive() }
+            require(b.schema in 1..Versions.DB && Journal.validate(b.entries, ::checkActive).isEmpty() &&
+                Journal.heldPathReferenceIssues(b.entries, ::checkActive).isEmpty() &&
+                SportJournalValidation.referenceIssues(b.entries).isEmpty() &&
+                BenchmarkReducer.journalIssues(b.entries).isEmpty())
+            val incomingById = b.entries.indices.associateBy { b.entries[it].id }
+            val incomingHeads = Journal.visibleIncludingDeleted(b.entries)
+            val incomingHeadByKey = incomingHeads.indices.associateBy {
+                incomingHeads[it].let { e -> e.kind to e.entity }
+            }
+            val databaseDirectory = db.openHelper.writableDatabase.path?.let { java.io.File(it).parentFile }
+            val directory = (b.entries as? StagedEntries)?.directory
+                ?: (databaseDirectory?.parentFile?.let { java.io.File(it, "cache/sport-backup-import") }
+                    ?: java.io.File(System.getProperty("java.io.tmpdir"), "sport-backup-import")).apply { mkdirs() }
+            StagedEntries.create(directory).use { local ->
+                db.withTransaction {
+                    db.query("SELECT * FROM journal ORDER BY recorded,id", emptyArray()).use { cursor ->
+                        fun text(name: String) = cursor.getString(cursor.getColumnIndexOrThrow(name))
+                        fun number(name: String) = cursor.getLong(cursor.getColumnIndexOrThrow(name))
+                        while (cursor.moveToNext()) {
+                            checkActive()
+                            val entry = Entry(text("id"), text("entity"), text("kind"), number("at"),
+                                number("recorded"), text("zone"), text("payload"), text("supersedes"),
+                                number("deleted") != 0L, text("source"), text("sourceId"), number("schema").toInt())
+                            incomingById[entry.id]?.let { index ->
+                                require(b.entries[index] == entry) { "RESTORE_EVENT_ID_CONFLICT" }
+                            }
+                            local.append(entry)
+                        }
+                    }
+                    val localHeads = Journal.visibleIncludingDeleted(local)
+                    localHeads.forEach { head ->
+                        checkActive()
+                        val incoming = incomingHeadByKey[head.kind to head.entity]?.let { incomingHeads[it] }
+                        if (head.deleted) {
+                            require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
+                            require(incomingById[head.id]?.let { b.entries[it] } == head) { "RESTORE_DELETION_HISTORY_REQUIRED" }
+                        } else if (incoming != null) {
+                            require(incomingById[head.id]?.let { b.entries[it] } == head) { "RESTORE_NEWER_REVISION_CONFLICT" }
+                        }
+                    }
+                    val localIds = local.indices.associateBy { local[it].id }
+                    val combined = object : AbstractList<Entry>() {
+                        override val size get() = local.size + b.entries.size
+                        override fun get(index: Int) = if (index < local.size) local[index] else b.entries[index - local.size]
+                    }
+                    data class Order(val index: Int, val recorded: Long, val id: String)
+                    val order = combined.indices.asSequence().map { index ->
+                        checkActive()
+                        combined[index].let { Order(index, it.recorded, it.id) }
+                    }.filter { it.index < local.size || it.id !in localIds }
+                        .sortedWith(compareBy<Order> { it.recorded }.thenBy { it.id }).map { it.index }.toList()
+                    val merged = combined.indexedView(order)
+                    require(Journal.validate(merged, ::checkActive).isEmpty() &&
+                        Journal.heldPathReferenceIssues(merged, ::checkActive).isEmpty() &&
+                        SportJournalValidation.referenceIssues(merged).isEmpty() &&
+                        BenchmarkReducer.journalIssues(merged).isEmpty()) { "RESTORE_MERGED_JOURNAL_CONFLICT" }
+                    checkActive()
+                    dao.clearMetadata()
+                    dao.clearHeads()
+                    dao.clearEvents()
+                    invalidateHealthCheckpoint()
+                    merged.forEach { e ->
+                        checkActive()
+                        dao.insert(EventRow.from(e))
+                        if (!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let { dao.metadata(it) }
+                        dao.head(Head("${e.kind}:${e.entity}", e.id))
+                    }
+                    checkActive()
                 }
-            }
-            dao.deletedHeads().forEach { local ->
-                val incoming = incomingHeads[local.kind to local.entity]
-                require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
-                require(incomingById[local.id] == local.entry()) { "RESTORE_DELETION_HISTORY_REQUIRED" }
-            }
-            // Keep unrelated local history and refuse an archive which would discard a
-            // newer head of an entity it also contains (including revoked settings).
-            dao.currentIncludingDeleted().filterNot { it.deleted }.forEach { local ->
-                if ((local.kind to local.entity) in incomingHeads)
-                    require(incomingById[local.id] == local.entry()) { "RESTORE_NEWER_REVISION_CONFLICT" }
-            }
-            val merged = (dao.all().map { it.entry() } + ordered).distinctBy { it.id }
-                .sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
-            require(Journal.validate(merged).isEmpty() &&
-                SportJournalValidation.referenceIssues(merged).isEmpty() &&
-                BenchmarkReducer.journalIssues(merged).isEmpty()) { "RESTORE_MERGED_JOURNAL_CONFLICT" }
-            dao.clearMetadata()
-            dao.clearHeads()
-            dao.clearEvents()
-            invalidateHealthCheckpoint()
-            merged.forEach { e ->
-                dao.insert(EventRow.from(e))
-                if(!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let {dao.metadata(it)}
-                dao.head(Head("${e.kind}:${e.entity}", e.id))
             }
         }
     } }

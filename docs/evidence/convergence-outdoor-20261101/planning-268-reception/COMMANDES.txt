@@ -1,0 +1,19 @@
+Toutes les commandes : Gradle 9.6.0, Java 17 compilation / Java 21 tests, --dependency-verification=strict --no-daemon --max-workers=2.
+Le script d'environnement /tmp/receive-candidate-gradle.sh ne modifie aucun verrou ni métadonnée.
+
+Avant correction de l'hôte :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.PlanningUndoReceiptJourneyTest.unchangedEditClearsUndoAndKeepsTheJournalUnchanged
+Résultat : 1 test, 1 échec attendu : bouton Annuler présent malgré le reçu sans changement ; assertions d'absence de nouvelle révision déjà réussies.
+
+Après correction, API 34 :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.PlanningUndoReceiptJourneyTest
+Résultat : BUILD SUCCESSFUL, 4 tests réussis.
+
+Assertions de texte adaptées, API 36, processus neuf :
+:app-ui:testDebugUnitTest
+--tests com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest.eachGoalSaysWhatItGetsAndWhyNotAt200Percent
+--tests com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest.aSkippedDayIsSaidOnTheSheetOfTheGoalThatGotASession
+Résultat : BUILD SUCCESSFUL, 2 tests réussis.
+Init-script local supplémentaire : systemProperty 'captures.dir', '/tmp/planning268/captures' ; captures synthétiques Robolectric, aucune capture d'appareil.
+
+32 tests Experience et 2 Robolectric MiniMax réutilisés sans rejeu. La contre-épreuve rouge n'est pas additionnée aux six tests finaux distincts.

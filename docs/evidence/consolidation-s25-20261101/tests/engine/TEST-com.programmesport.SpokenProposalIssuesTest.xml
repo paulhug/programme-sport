@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SpokenProposalIssuesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:12.646Z" hostname="307fb7d058d1" time="0.001">
+  <properties/>
+  <testcase name="a message with nothing to record carries only the nothing-recognised remark" classname="com.programmesport.SpokenProposalIssuesTest" time="0.0"/>
+  <testcase name="an implausible target is a remark that survives, and is not that one" classname="com.programmesport.SpokenProposalIssuesTest" time="0.0"/>
+  <testcase name="a goal that cannot be found is a remark that survives" classname="com.programmesport.SpokenProposalIssuesTest" time="0.0"/>
+  <testcase name="a greeting carries no remark at all" classname="com.programmesport.SpokenProposalIssuesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

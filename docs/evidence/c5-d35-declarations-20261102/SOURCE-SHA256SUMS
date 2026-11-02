@@ -1,0 +1,7 @@
+240420ea6acca0b6cdd0ca293a666977ffb178b5877f4f4e3057287f1af3034c  engine-core/src/main/kotlin/com/programmesport/CandidateCapacityRegistry.kt
+a5a2abe0b95492b34e6f1cf34a1d91bcbfe3cf46e98391ba87cb4db2a9fa2cf9  engine-core/src/main/kotlin/com/programmesport/chemin/c4/PathContracts.kt
+8e4a91103f5c4d49f161473133354301723d0ba08851ffd8c6657245a8f71c25  engine-core/src/main/kotlin/com/programmesport/chemin/c4/PathEvidenceRegistry.kt
+7623df16bfa46672804d542e5d22d6d282394465fd4b91bd35cac78d543f2fe5  engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathComposer.kt
+f7f782adeb735a6367f2ec12e606201546a267038efbe18694f6b61bb03f7740  engine-core/src/main/kotlin/com/programmesport/chemin/c4/methods/PathMethods.kt
+475f18e7b9f5e3d504415b558d6ae5dd44556b5f56a569599c7b930a1c6f897e  engine-core/src/main/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarations.kt
+74c396fd7a589899b2af121632be0c2b4541ff7713a62cf6cf85bd8895886a24  engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt

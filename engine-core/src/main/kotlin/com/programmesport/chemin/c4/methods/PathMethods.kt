@@ -1,0 +1,135 @@
+package com.programmesport.chemin.c4
+
+import com.programmesport.*
+import com.programmesport.chemin.Magnitude
+
+/** Minimal, versioned projection of D-12 §§2.1/2.7. Historical C0 proposals stay dormant.
+ * No transfer, physiological proxy, or inverse capacity -> legacy quality mapping.
+ */
+object PathMethods {
+    const val VERSION = "d35-c5-v1"
+    const val RUN_SCOPE = "energy.aerobic_base:flat_running_performance:modality_run"
+    const val HANG_SCOPE = "muscle.grip_endurance:bodyweight_dead_hang"
+    private const val AUTHORITY = "docs/le-chemin/DECISION-CLAUDE-M4-C1.md §§2.1,2.7 (D-12)"
+    private const val TEST = "engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt"
+    private val runProtocols = setOf("run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k")
+    private fun protocolVersion(id: String) = when (id) {
+        "hang_max" -> "cdc-1.9.1-internal-1"
+        "run_5k" -> "cdc-1.9.1-running-1"
+        in runProtocols -> "ps-running-distances-1"
+        else -> null
+    }
+    private const val WINDOW = 28L * 86_400_000L
+
+    /** Pure admission check: every field must equal the versioned authorized descriptor. */
+    fun admits(method: PathMethod): Boolean = descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35Methods.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35LegacyMethods.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35Downhill.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35CanonicalDeclarations.descriptor(method.selection) == method
+
+    /** TEST admission remains catalogue-backed. Only named D35 descriptors may use actual canonical declarations. */
+    fun inputsAdmitted(method: PathMethod, facts: PathFacts): Boolean = admits(method) && when (method.basis) {
+        MethodBasis.TEST -> method.declarationKind == null && method.protocolIds.isNotEmpty() &&
+            method.protocolIds.all { id -> facts.pack.tests.any { it.id == id } }
+        MethodBasis.CANONICAL_DECLARATION -> method.protocolIds.isEmpty() && method.declarationKind != null &&
+            com.programmesport.chemin.c5.D35CanonicalDeclarations.inputsAdmitted(method, facts)
+    }
+
+    private fun descriptor(s: CapacitySelection): PathMethod? {
+        val running = s.capacityId == "energy.aerobic_base" && s.scopeId == RUN_SCOPE && s.facets == mapOf("modality" to "run")
+        val hang = s.capacityId == "muscle.grip_endurance" && s.scopeId == HANG_SCOPE && s.facets.isEmpty()
+        if (!running && !hang) return null
+        val keys = if (running) setOf("protocol", "protocol_version", "terrain") else setOf("protocol", "protocol_version", "grip", "load")
+        if (s.conditions.keys != keys) return null
+        val id = s.conditions["protocol"] ?: return null
+        if ((running && id !in runProtocols) || (hang && id != "hang_max")) return null
+        if (s.conditions["protocol_version"] != protocolVersion(id) || s.metric != if (running) "${id}_seconds" else "hang_max") return null
+        if (running && s.conditions["terrain"] !in setOf("road", "flat")) return null
+        if (hang && (s.conditions["load"] != "bodyweight" || s.conditions["grip"].isNullOrBlank())) return null
+        return PathMethod(if (running) "running-flat" else "grip-dead-hang", VERSION,
+            if (running) "RunningPrograms" else "GripPrograms", s, setOf(id), MethodSupport.QUALIFIED_SCOPED,
+            listOf("$TEST#${if (running) "flatRunningAllSixProtocolsExactlyMatchDirectSolver" else "hangMaxExactlyMatchesDirectSolverWithDeclaredComparableGrip"}"),
+            AUTHORITY, if (running) listOf("Course plate seulement, distance et version identiques ; aucun transfert trail ou Cooper.")
+            else listOf("Endurance de suspension seulement, jamais force de préhension ni nombre de tractions.",
+                "Prise comparée au texte exact de conditions.description ; aucun type de prise n’est déduit."))
+    }
+
+    fun evaluate(requirements: List<PathRequirement>, facts: PathFacts): List<MethodOffer> =
+        requirements.map { evaluate(it, facts) }
+
+    /** Rechecked at the actual explicit placement, including canonical future PLANNED activities. */
+    fun placementBlockers(candidate: PathSessionCandidate, facts: PathFacts, startAt: Long): List<String> =
+        if (candidate.methodId in setOf("hip-rom-split-flexion", "hip-rom-split-abduction")) {
+            if (candidate.methodVersion != VERSION) listOf("La version de la méthode D35 a changé ; relire la séance.")
+            else com.programmesport.chemin.c5.D35HipRom.placementBlockers(candidate.plan, facts.journal, facts.at, startAt)
+        } else if (candidate.methodId == "eccentric-downhill-run") {
+            if (candidate.methodVersion != VERSION) listOf("La version de la descente D35 a changé ; relire la sortie.")
+            else com.programmesport.chemin.c5.D35Downhill.placementBlockers(candidate.plan, facts.journal, facts.at, startAt)
+        } else emptyList()
+
+    private fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
+        val s = r.selection
+        if (com.programmesport.chemin.c5.D35Methods.handles(s)) return com.programmesport.chemin.c5.D35Methods.evaluate(r, f)
+        if (com.programmesport.chemin.c5.D35LegacyMethods.handles(s)) return com.programmesport.chemin.c5.D35LegacyMethods.evaluate(r, f)
+        if (com.programmesport.chemin.c5.D35Downhill.handles(s)) return com.programmesport.chemin.c5.D35Downhill.evaluate(r, f)
+        if (com.programmesport.chemin.c5.D35CanonicalDeclarations.handles(s)) return com.programmesport.chemin.c5.D35CanonicalDeclarations.evaluate(r, f)
+        fun absent(reason: String, measurement: String? = null, method: PathMethod? = null, goal: Goal? = null) =
+            MethodOffer(setOf(r.id), method, if (method == null) PathSeal.OUT_OF_SCOPE else PathSeal.BUILT,
+                emptyList(), goal, emptyList(), listOf(reason), listOfNotNull(measurement))
+        val method = descriptor(s) ?: return absent("Capacité, facette, protocole/version, métrique ou conditions hors du registre qualifié $VERSION. Aucun transfert implicite ; terrain, charge et prise ne sont pas déduits.")
+        val running = method.solverId == "RunningPrograms"
+        val hang = !running
+        val p = f.pack.tests.firstOrNull { it.id == method.protocolIds.single() }
+            ?: return absent("Le protocole déclaré est absent de ce catalogue.")
+        if (s.conditions["protocol_version"] != p.version || s.metric != p.metric ||
+            p.guided?.mode != if (running) BenchmarkMode.RUN_TIME else BenchmarkMode.HOLD)
+            return absent("La métrique, la version et le mode du catalogue doivent être identiques au protocole qualifié.")
+        val grip = s.conditions["grip"]
+        val target = targetSeconds(r.target)
+        if (r.target != null && target == null) return absent("La cible doit être une durée positive explicite, sans conversion depuis des répétitions.")
+        // Each adapter explicitly builds its own protocol-specific legacy Goal. Never infer a quality.
+        val goal = if (running) Goal("path-${r.id}", p.name, "run", p.metric, target, "s", 1.0, null,
+            GoalStatus.ACTIVE, f.at, f.at, lowerIsBetter = true)
+        else Goal("path-${r.id}", p.name, null, p.metric, target, "s", 1.0, null,
+            GoalStatus.ACTIVE, f.at, f.at, exerciseTarget = ExerciseGoalSpec("dead_hang", GoalMeasure.SECONDS))
+        if (!f.understandingConfirmed) return absent("La compréhension doit être confirmée avant de proposer des séances.", method = method, goal = goal)
+        if (f.journal.input.declined) return absent("Repos choisi. Aucune séance à rattraper.", method = method, goal = goal)
+        if (f.journal.tests.groupBy { it.id }.values.any { rows ->
+                rows.any { it.protocol == p.id } && rows.distinct().size > 1
+            }) return absent("Des versions contradictoires du même résultat doivent être résolues avant toute dose.", method = method, goal = goal)
+        val tests = f.journal.tests.filter { t ->
+            t.protocol == p.id && t.version == p.version && t.at in 0..f.at && f.at - t.at < WINDOW &&
+                if (running) RunningGoals.eligible(p, t, f.at) else
+                    BenchmarkReducer.validResult(t) && t.context == "standardized" && t.warmupDone && t.respected &&
+                        t.deviations.isEmpty() && (t.attempt == null || t.attempt == t.id) &&
+                        t.seconds?.let { it.isFinite() && it > 0 && it == t.value } == true && t.conditions?.description == grip
+        }.distinctBy { it.id }
+        if (tests.isEmpty()) return absent("Aucune référence standardisée récente, comparable et de version identique ; aucune dose inventée.",
+            "Mesurer ${p.id} v${p.version}${if (hang) " avec la prise déclarée : $grip" else " sur la distance exacte, terrain plat mesuré"}.", method, goal)
+        val input = f.journal.input.copy(goals = listOf(goal))
+        val reference = tests.maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id })!!
+        if (tests.filter { it.at == reference.at }.map { it.value }.distinct().size > 1)
+            return absent("Les derniers repères comparables de même date se contredisent ; aucun n’est choisi arbitrairement.", method = method, goal = goal)
+        val sources = listOf(SourceRef("test", reference.id, null, reference.at))
+        return if (running) {
+            val result = RunningPrograms.build(f.pack, input, tests, f.at, goal.id)
+            MethodOffer(setOf(r.id), method, PathSeal.BUILT, result.plans, goal, sources, result.blockers, emptyList())
+        } else {
+            val result = GripPrograms.build(f.pack, input, tests, f.at, goal.id)
+            MethodOffer(setOf(r.id), method, PathSeal.BUILT, listOfNotNull(result.plan), goal, sources, result.blockers, emptyList())
+        }
+    }
+
+    private fun targetSeconds(t: Magnitude?): Double? {
+        if (t == null || t.kind !in setOf(Magnitude.Kind.TIME, Magnitude.Kind.DURATION)) return null
+        val value = when (t.unit) {
+            "hms" -> RunningBenchmark.parseTime(t.value)
+            "s", "secondes" -> if (t.value.contains(':')) RunningBenchmark.parseTime(t.value) else t.value.toDoubleOrNull()
+            "min" -> t.value.toDoubleOrNull()?.times(60)
+            "h" -> t.value.toDoubleOrNull()?.times(3600)
+            else -> null
+        }
+        return value?.takeIf { it.isFinite() && it > 0 && it <= 86400 }
+    }
+}

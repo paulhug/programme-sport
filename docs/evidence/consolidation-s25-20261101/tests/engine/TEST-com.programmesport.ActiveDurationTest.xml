@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ActiveDurationTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:26:58.678Z" hostname="307fb7d058d1" time="0.125">
+  <properties/>
+  <testcase name="long run base requires admissible effort not pause inflated elapsed time" classname="com.programmesport.ActiveDurationTest" time="0.038"/>
+  <testcase name="continuous run with measured active duration is fully admitted" classname="com.programmesport.ActiveDurationTest" time="0.004"/>
+  <testcase name="run with pauses and measured active duration is effort volume never continuous run" classname="com.programmesport.ActiveDurationTest" time="0.005"/>
+  <testcase name="incoherent active duration above elapsed is rejected never silently corrected" classname="com.programmesport.ActiveDurationTest" time="0.005"/>
+  <testcase name="endurance pace uses active duration not pause inflated elapsed time" classname="com.programmesport.ActiveDurationTest" time="0.005"/>
+  <testcase name="historical outings without new fields keep the exact previous behaviour" classname="com.programmesport.ActiveDurationTest" time="0.006"/>
+  <testcase name="ruck demonstrated carried load requires admissible effort duration" classname="com.programmesport.ActiveDurationTest" time="0.011"/>
+  <testcase name="swim uses active duration when measured" classname="com.programmesport.ActiveDurationTest" time="0.007"/>
+  <testcase name="multisport demonstrated volume uses active duration" classname="com.programmesport.ActiveDurationTest" time="0.006"/>
+  <testcase name="rejected multisport outing does not inflate demonstrated level" classname="com.programmesport.ActiveDurationTest" time="0.006"/>
+  <testcase name="run with pauses but no active duration is rejected from references" classname="com.programmesport.ActiveDurationTest" time="0.005"/>
+  <testcase name="long run with only pause inflated elapsed time and no active duration is refused" classname="com.programmesport.ActiveDurationTest" time="0.011"/>
+  <testcase name="walk and bike admit elapsed volume with pauses continuity not pretended" classname="com.programmesport.ActiveDurationTest" time="0.003"/>
+  <testcase name="data gaps reject the outing from any automatic reference" classname="com.programmesport.ActiveDurationTest" time="0.004"/>
+  <testcase name="rejected outing does not feed endurance references" classname="com.programmesport.ActiveDurationTest" time="0.004"/>
+  <testcase name="undocumented continuity keeps the exact historical behaviour" classname="com.programmesport.ActiveDurationTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

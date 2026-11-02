@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T01:38:16.429Z" hostname="307fb7d058d1" time="6.089">
+  <properties/>
+  <testcase name="freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication" classname="com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest" time="5.707"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

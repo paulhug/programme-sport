@@ -43,11 +43,12 @@ fun ProgressScreen(
         holder.SaveableStateProvider(section) {
             when (section) {
                 // Progrès 2027 (PROGRESS-2027) : faits de la période, lignes comparables, détails-instruments.
-                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period -> ProgressRhythm(state, period) }
-                "body" -> Page("Évolution corporelle", "Mesures observées, sources conservées") {
-                    WideButton("Ajouter une mesure", onClick = measure)
-                    ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
+                // Repos et activité (§8) : le journal d'un côté, les nuits Santé de l'autre, après le rythme.
+                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period ->
+                    ProgressRhythm(state, period)
+                    ProgressRestActivity2027(state.activities, period, openHealth)
                 }
+                "body" -> BodyProgress2027(state.observations, measure, editMeasure, deleteMeasure, openHealth)
                 "overview" ->
                     OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure, editMeasure, deleteMeasure) {section="quality"}
                 "quality" ->
@@ -82,7 +83,7 @@ private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experienc
     val start = period.days?.let { today.minusDays(it - 1) } ?: first
     val completed = all.filter { it.at >= start.atStartOfDay(zone).toInstant().toEpochMilli() }
     if (completed.isEmpty()) return
-    SectionHeader("Vos sports sur la période")
+    SectionHeader("Tes sports sur la période")
     ProductSportDistribution(completed)
     SectionHeader("Activités par semaine")
     val byWeek = completed.groupBy { com.programmesport.ActivityCivilTime.day(it, zone).with(java.time.DayOfWeek.MONDAY) }
@@ -158,7 +159,7 @@ fun ExerciseProgressScreen(
             SignatureSurface(SignatureTone.CALM) {
                 Overline("REPÈRES PAR EXERCICE")
                 Text(exercise.fr, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-                Text("Retrouvez vos séances, comparez vos résultats et relisez la technique du geste.", style = MaterialTheme.typography.bodyLarge)
+                Text("Retrouve tes séances, compare tes résultats et relis la technique du geste.", style = MaterialTheme.typography.bodyLarge)
                 ExerciseDetailsTag { openExercise(exercise) }
             }
             val all = ExerciseProgress.exposures(state.activities, exercise.id, now)

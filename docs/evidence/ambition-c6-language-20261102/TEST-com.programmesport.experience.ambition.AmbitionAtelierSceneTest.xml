@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-02T02:36:56.318Z" hostname="307fb7d058d1" time="0.386">
+  <properties/>
+  <testcase name="emptyPhraseCannotBeConfirmedAndDoesNotShowAnotherProjectsSeal" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.207"/>
+  <testcase name="guardedRefusalHasAnExplicitReasonAndNeverAnAdoption" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.023"/>
+  <testcase name="publicQuestionsExcludeDeferredDiagnosticsBeforeApplyingTheThreeQuestionLimit" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.038"/>
+  <testcase name="changingPhraseCannotReuseAPreviousComputedPath" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.026"/>
+  <testcase name="estimationAndDeclarationKeepTheirNatureInsteadOfBecomingMeasured" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.023"/>
+  <testcase name="oneSheetHasFourNamedStagesAndRequiresUnderstandingConfirmation" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.013"/>
+  <testcase name="measuredFortySecondsRetainsNatureDateSourceWithoutCallingItReadiness" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.011"/>
+  <testcase name="emptyJournalKeepsUnknownAndDoesNotInventDiscoverySessionsOrChapters" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.011"/>
+  <testcase name="fiveAmbitionsPreserveUnderstandingAndNeverInventEventFactsOrC5Methods" classname="com.programmesport.experience.ambition.AmbitionAtelierSceneTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

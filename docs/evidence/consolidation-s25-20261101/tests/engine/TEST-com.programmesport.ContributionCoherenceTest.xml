@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ContributionCoherenceTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:02.828Z" hostname="307fb7d058d1" time="0.034">
+  <properties/>
+  <testcase name="swim contribution uses admissible duration" classname="com.programmesport.ContributionCoherenceTest" time="0.003"/>
+  <testcase name="hard run spacing reflects demonstrated effort" classname="com.programmesport.ContributionCoherenceTest" time="0.003"/>
+  <testcase name="strength contribution proven by sets is preserved" classname="com.programmesport.ContributionCoherenceTest" time="0.003"/>
+  <testcase name="data gaps activity contributes prudently never fully nor certainly zero" classname="com.programmesport.ContributionCoherenceTest" time="0.002"/>
+  <testcase name="bike with pauses contributes measured effort only never elapsed time" classname="com.programmesport.ContributionCoherenceTest" time="0.002"/>
+  <testcase name="replay fatigue reflects admissible effort not pause inflated time" classname="com.programmesport.ContributionCoherenceTest" time="0.003"/>
+  <testcase name="historical activity without new fields keeps its exact contribution" classname="com.programmesport.ContributionCoherenceTest" time="0.006"/>
+  <testcase name="data gaps activity does not inflate replay fatigue" classname="com.programmesport.ContributionCoherenceTest" time="0.002"/>
+  <testcase name="rejected activity without rpe contributes nothing even with elapsed time" classname="com.programmesport.ContributionCoherenceTest" time="0.002"/>
+  <testcase name="rejected activity without any duration contributes nothing" classname="com.programmesport.ContributionCoherenceTest" time="0.003"/>
+  <testcase name="duplicate activities are still counted once" classname="com.programmesport.ContributionCoherenceTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

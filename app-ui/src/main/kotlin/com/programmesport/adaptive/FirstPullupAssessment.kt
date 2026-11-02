@@ -25,12 +25,12 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen:
         Secondary(if (open) "Fermer la préparation" else "Préparer ma première évaluation") { open = !open }
         if (open) {
             FilterChip(bar, { bar = !bar }, label = { Text("Une barre de traction est disponible ici") })
-            Text("Votre prise")
+            Text("Ta prise")
             FirstAssessment.GripCategory.entries.forEach { category ->
                 FilterChip(gripName == category.name, { gripName = category.name }, label = { Text(category.label) },
                     modifier = Modifier.testTag("first-pullup-grip-${category.name}"))
             }
-            Text("Votre exécution")
+            Text("Ton exécution")
             FilterChip(strict == true, { strict = true; preview = false }, label = { Text("Stricte, sans élan") },
                 modifier = Modifier.testTag("first-pullup-strict"))
             FilterChip(strict == false, { strict = false; preview = false }, label = { Text("Avec de l'élan") },

@@ -96,36 +96,57 @@ object PlanningReceipts {
     ): PlanningReceipt {
         fun label(id: String) = engagements.firstOrNull { it.id == id }?.label ?: "Le cours"
         fun zoneOf(id: String) = ZoneId.of(engagements.firstOrNull { it.id == id }?.zoneId ?: zoneId)
-        val base = when (intent) {
-            is PlanningIntent.AddEngagement -> "Ajouté au planning"
-            is PlanningIntent.EditEngagement -> "${intent.engagement.label} modifié"
-            is PlanningIntent.CancelOn -> "${label(intent.engagementId)} annulé ${day(intent.day, zoneOf(intent.engagementId))}"
-            is PlanningIntent.MoveOn -> {
-                val z = zoneOf(intent.engagementId)
-                "${label(intent.engagementId)} déplacé au ${day(intent.movedDay, z)} · ${PlanningWords.hm(intent.movedStartMinute)}"
+        // Une intention qui ne modifie rien ne doit pas produire un reçu qui dit le contraire.
+        val changed = intent !is PlanningIntent.Undo && PlanningWrites.apply(engagements, intent) != engagements
+        val missing = changed.not() && PlanningWrites.touched(intent).none { id -> engagements.any { it.id == id } }
+        val base = when {
+            intent is PlanningIntent.Undo -> "Modification annulée"
+            !changed && missing -> "Ce cours n'est plus dans le planning : rien n'a été modifié."
+            !changed -> "Rien n'a été modifié."
+            else -> when (intent) {
+                is PlanningIntent.AddEngagement -> "Ajouté au planning"
+                is PlanningIntent.EditEngagement -> "${intent.engagement.label} modifié"
+                is PlanningIntent.CancelOn -> "${label(intent.engagementId)} annulé ${day(intent.day, zoneOf(intent.engagementId))}"
+                is PlanningIntent.MoveOn -> {
+                    val z = zoneOf(intent.engagementId)
+                    "${label(intent.engagementId)} déplacé au ${day(intent.movedDay, z)} · ${PlanningWords.hm(intent.movedStartMinute)}"
+                }
+                is PlanningIntent.RestoreOn -> "${label(intent.engagementId)} rétabli ${day(intent.day, zoneOf(intent.engagementId))}"
+                is PlanningIntent.Suspend -> "${label(intent.engagementId)} suspendu"
+                is PlanningIntent.Resume -> "${label(intent.engagementId)} repris"
+                is PlanningIntent.End -> "${label(intent.engagementId)} arrêté · les séances passées restent dans ton journal"
+                is PlanningIntent.Undo -> "Modification annulée"
             }
-            is PlanningIntent.RestoreOn -> "${label(intent.engagementId)} rétabli ${day(intent.day, zoneOf(intent.engagementId))}"
-            is PlanningIntent.Suspend -> "${label(intent.engagementId)} suspendu"
-            is PlanningIntent.Resume -> "${label(intent.engagementId)} repris"
-            is PlanningIntent.End -> "${label(intent.engagementId)} arrêté · les séances passées restent dans votre journal"
-            is PlanningIntent.Undo -> "Modification annulée"
         }
         val moved = replaced(before, after, ZoneId.of(zoneId))
-        val undoable = intent !is PlanningIntent.End && intent !is PlanningIntent.Undo
+        val undoable = changed && intent !is PlanningIntent.End && intent !is PlanningIntent.Undo
         return PlanningReceipt(listOfNotNull(base, moved).joinToString(" · "), if (undoable) PlanningIntent.Undo(intent) else null)
     }
 
     /** « Une séance a été replacée jeudi » / « 2 séances ont été replacées » / rien si le recalcul n'a rien bougé. */
     internal fun replaced(before: List<ProposedSession2027>?, after: List<ProposedSession2027>?, zone: ZoneId): String? {
         if (before == null || after == null) return null
-        fun key(p: ProposedSession2027) = p.slot.dayAt to p.slot.startMinute
-        val old = before.map(::key).toSet()
-        val fresh = after.filter { key(it) !in old }
-        return when (fresh.size) {
-            0 -> null
-            1 -> "Une séance a été replacée ${PlanningWords.weekday(PlanningWords.localDate(fresh.single().slot.dayAt, zone))}"
-            else -> "${fresh.size} séances ont été replacées"
+        // L'identité d'une séance placée : le plan qu'elle sert et l'objectif pour lequel elle est
+        // placée. Le créneau, lui, peut changer : c'est justement ce qu'on cherche à dire. Deux séances
+        // qui échangent leurs créneaux ont bien été replacées ; une séance entièrement nouvelle dans un
+        // nouveau créneau n'a rien déplacé, et rien ne le prouve.
+        fun identity(p: ProposedSession2027): Pair<String, String?>? {
+            val plan = p.proposal.planId ?: return null
+            return plan to p.placedForGoalId
         }
+        fun slot(p: ProposedSession2027) = p.slot.dayAt to p.slot.startMinute
+        val old = before.mapNotNull { p -> identity(p)?.let { it to slot(p) } }.toMap()
+        val moved = after.filter { p ->
+            val id = identity(p) ?: return@filter false
+            old[id]?.let { it != slot(p) } == true
+        }
+        if (moved.isNotEmpty()) return when (moved.size) {
+            1 -> "Une séance a été replacée ${PlanningWords.weekday(PlanningWords.localDate(moved.single().slot.dayAt, zone))}"
+            else -> "${moved.size} séances ont été replacées"
+        }
+        // Rien de démontrable : on ne prétend pas d'un déplacement, on dit que les propositions ont changé.
+        val changed = before.map { identity(it) to slot(it) }.toSet() != after.map { identity(it) to slot(it) }.toSet()
+        return if (changed) "Les propositions du Coach ont changé" else null
     }
 
     private fun day(dayAt: Long, zone: ZoneId) = PlanningWords.shortDate(Instant.ofEpochMilli(dayAt).atZone(zone).toLocalDate())

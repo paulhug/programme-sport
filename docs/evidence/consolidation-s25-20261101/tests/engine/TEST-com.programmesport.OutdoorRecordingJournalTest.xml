@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutdoorRecordingJournalTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:11.146Z" hostname="307fb7d058d1" time="0.003">
+  <properties/>
+  <testcase name="rejectedSamplesNeverAddDistance" classname="com.programmesport.OutdoorRecordingJournalTest" time="0.0"/>
+  <testcase name="signalGapRecoversWithANewAnchorAndAddsNoMissingMetres" classname="com.programmesport.OutdoorRecordingJournalTest" time="0.001"/>
+  <testcase name="exportedRealTracePreservesBreaksAndUsesTheExistingSecureReader" classname="com.programmesport.OutdoorRecordingJournalTest" time="0.001"/>
+  <testcase name="stopDuringPauseWritesNoInventedResume" classname="com.programmesport.OutdoorRecordingJournalTest" time="0.0"/>
+  <testcase name="pauseWithoutAnyPausedSampleNeverConnectsAcrossThePauseAfterRecovery" classname="com.programmesport.OutdoorRecordingJournalTest" time="0.0"/>
+  <testcase name="pauseAtTheSameMillisecondAsTheLastSamplePreservesItsAlreadyMeasuredLeg" classname="com.programmesport.OutdoorRecordingJournalTest" time="0.001"/>
+  <testcase name="measuredActivityIsIndependentOfPlannedDistanceAndAbsentAltitude" classname="com.programmesport.OutdoorRecordingJournalTest" time="0.0"/>
+  <testcase name="emptyRecordingHasNoPaceSpeedAscentOrSampleDerivedDuration" classname="com.programmesport.OutdoorRecordingJournalTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

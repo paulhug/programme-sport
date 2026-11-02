@@ -1,0 +1,249 @@
+{
+ "model": "granite4.2-3b",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "",
+     "ttft": 17.26,
+     "total": 53.87
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "",
+     "ttft": 8.27,
+     "total": 45.36
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "\nPour vous aider, voici quelques pistes simples",
+     "ttft": 8.75,
+     "total": 45.62
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "",
+     "ttft": 8.29,
+     "total": 44.42
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "\nBien sûr ! Voici une recette ultra‑rapide et riche en protéines que vous pouvez préparer en moins de 15 minutes :\n\n- 150 g de poulet (ou de légumes crus comme pois ch",
+     "ttft": 8.87,
+     "total": 46.73
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "",
+     "ttft": 9.18,
+     "total": 46.78
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "",
+     "ttft": 9.35,
+     "total": 46.81
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "",
+     "ttft": 8.73,
+     "total": 46.07
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "",
+     "ttft": 9.28,
+     "total": 46.36
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "\nC’est un excellent résultat ! Un temps de 55 minutes pour 10 km montre que vous progressez de manière significative.  \nPourquoi pas partager ce que ça vous ressemble ? Par exemple, si vous voulez réduire encore le temps, ou si vous cherchez à améliorer votre endurance ou votre régularité ?  \nJe peux vous proposer des objectifs simples (ex. : réduire de 2-3 minutes en 2-3 semaines) ou des ajustements à votre entraînement pour atteindre ça plus facilement.",
+     "ttft": 8.78,
+     "total": 46.59
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "\nUn temps de 55 minutes pour 10 km à 41 ans est généralement considéré comme sain et montre une bonne forme physique. Si vous avez des préoccupations médicales ou des symptômes, il est prudent de consulter un professionnel de santé. En général, ce résultat est bien adapté à votre âge et reflète un niveau de forme soutenu.",
+     "ttft": 1.35,
+     "total": 39.31
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "\nL’histoire du marathon commence en 1896 lors de la première Olympie, où le marathon a été introduit comme compétition. Le parcours de 26,2 kilomètres, qui suit le chemin de Pheidias, devient un symbole de persévérance et de détermination. Depuis, le marathon",
+     "ttft": 8.68,
+     "total": 47.14
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "\nJe comprends que ce matin tu te sens démotivé. Pour t'aider à rebondir, dis-moi simplement : ce que tu as fait hier (ou la dernière séance), quel type d'entraînement ou de routine tu envisages, et si tu as déjà essayé de petit ajustements (ex. un réveil plus tôt, une pause courte, ou une activité légère).  \n\nPar exemple : si tu as eu une séance ce matin et que tu n’as pas envie de continuer, on peut",
+     "ttft": 8.7,
+     "total": 48.72
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "\nLe principe de surcompensation se simplifie ainsi : quand vous surchargez votre entraînement (ou votre charge de travail) sans pauses de récupération adéquates, votre performance chute, les risques d'injury augmentent et votre motivation ou votre bien-être se détérioteront. Il est important de maintenir un équilibre entre l'intensité et les périodes de repos",
+     "ttft": 9.14,
+     "total": 48.22
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "\nDans les rues où le vent chante,  \nLe pas résonne, le cœur s'allume.",
+     "ttft": 9.54,
+     "total": 46.44
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 14.54
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 15.87
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 15.4
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 15.72
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 15.06
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 14.74
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 14.93
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 14.41
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 14.98
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 15.13
+  }
+ ],
+ "load_s": 34.4,
+ "max_rss_mb": 3999
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LiveSessionEditingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:09.114Z" hostname="307fb7d058d1" time="0.033">
+  <properties/>
+  <testcase name="reviewRejectsUnconfirmedLoadRestrictionsAndMissingRunningPace" classname="com.programmesport.LiveSessionEditingTest" time="0.007"/>
+  <testcase name="reorderChangesOnlyFutureOrderAndRespectsCompletedPositionsBlocksAndDependencies" classname="com.programmesport.LiveSessionEditingTest" time="0.003"/>
+  <testcase name="latestAdaptationUndoRestoresTimerOrderAndActualWithoutErasingAudit" classname="com.programmesport.LiveSessionEditingTest" time="0.003"/>
+  <testcase name="replacementAfterFirstSetPreservesActualOriginalDoseAndRestThenReplaysExactly" classname="com.programmesport.LiveSessionEditingTest" time="0.004"/>
+  <testcase name="demandingRunningCannotBypassSpacingWhenTheEasyPaceIsUnknownOrFaster" classname="com.programmesport.LiveSessionEditingTest" time="0.003"/>
+  <testcase name="malformedUndoCannotRewriteTheTargetOfARecordedSetFromABackup" classname="com.programmesport.LiveSessionEditingTest" time="0.004"/>
+  <testcase name="removeKeepsPartialWorkAndAdditionDoesNotFabricateStimulusOrRestoreRetiredStepsOnReset" classname="com.programmesport.LiveSessionEditingTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

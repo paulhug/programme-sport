@@ -1,0 +1,214 @@
+{
+  "base": "43ac57e40d0e695f38b078927448dfa7ee112049",
+  "qualifiedCode": "38d8482f9e633c9d87c46c22b3445f9165ad31bd",
+  "c6Source": "be15ad0f666af6e8fa41719e179254bfa70bf16f",
+  "branch": "codex/convergence-experience-20261102",
+  "c6DistinctTargetedTestsPassed": 76,
+  "c6RawXmlPreservedMethods": 68,
+  "c6AtelierSceneXmlUnavailableAfterLaterPageRun": 8,
+  "c6AtelierSceneProof": "atelier-scene-run.txt; delegated 8/8 result; source test has 8 methods; no rerun to replace missing XML",
+  "minimaxTestsPassed": 8,
+  "combinedBackendTestsPassed": 8,
+  "combinedApplicationTestsPassed": 1,
+  "rawComponentMethods": 76,
+  "combinationChecks": [
+    "AmbitionAdoptionTest(7): canonical free goal backup/restore using staged restore",
+    "BackupApplicationBoundaryTest(1): no write before successful restore transaction",
+    "AmbitionC6ApplicationJourneyTest(1): real MainActivity phrase -> P4 -> canonical goal -> freshly read Ambition page"
+  ],
+  "reusedProofs": {
+    "C4Original": {
+      "pr": 280,
+      "reported": 125,
+      "note": "unchanged scope only; changed composer and critic separately qualified"
+    },
+    "S25": {
+      "pr": 281,
+      "reported": 102,
+      "status": "CODE_PREINTEGRATED_NATIVE_PENDING"
+    },
+    "denseHealth": {
+      "pr": 278,
+      "tests": 22,
+      "status": "UNCHANGED_FILES_REUSED"
+    }
+  },
+  "lots": [
+    {
+      "pr": 280,
+      "source": "317a20ca6f3c4a17f81b3ba7e7c84904a563fb00",
+      "result": "C4 base received; chapter criterion defect fixed with 23 scoped tests"
+    },
+    {
+      "sourceBranch": "ccr-2063f853-zxv9rl",
+      "source": "dcbf8e6a89506f0d358c8cb583f29ba748757727",
+      "result": "Claude C4 withdrawn; independent verifier adapted and proposed scenarios archived; no prefix table or invented timing received",
+      "c4WithdrawalSource": "3c4174e284533026428e57250279e17c0b027bab",
+      "documentaryReceipt": "a63dc479bf2df28b698aaa11110da855825b491e",
+      "decisionsReceivedAsDocumentation": [
+        "D-35",
+        "D-36"
+      ],
+      "newRuntimeActivated": false
+    },
+    {
+      "pr": 278,
+      "source": "b6b2cfc0e1b95046ccccf28ebcd8d344a9ba8803",
+      "result": "INTEGRATED_UNCHANGED"
+    },
+    {
+      "pr": 281,
+      "source": "8335e8842f6af5ca03d619b4b68cde02cb5c77ca",
+      "result": "CODE_PREINTEGRATED_NATIVE_PENDING"
+    },
+    {
+      "pr": 282,
+      "source": "58febbd1c5fd72201a361696b3b032df1f5a29cb",
+      "reception": "96d633b123c2ac052c48e7ebe4cdceb4ce6cab57",
+      "result": "INTEGRATED_WITH_DEMONSTRATED_DEFAULT_DISPATCHER_FIX"
+    },
+    {
+      "pr": 279,
+      "source": "8805f2bda72479c890fc31e2084105a0e3303a9c",
+      "result": "BLOCKED_EXCLUDED",
+      "wip": "fe3ca74dd023e681e57393e14d21493df2c06160",
+      "passed": 4,
+      "failed": 1,
+      "comment": "https://github.com/paulhug/programme-sport/pull/279#issuecomment-6566899255"
+    },
+    {
+      "pr": 283,
+      "source": "864c9df8d958c1dc5768ee1fcd2426ec327b7776",
+      "result": "BLOCKED_EXCLUDED",
+      "wip": "4736e47fb1007a6ab79227b51bd6d549b177ea14",
+      "passed": 6,
+      "failed": 3,
+      "comment": "https://github.com/paulhug/programme-sport/pull/283#issuecomment-6566989472"
+    },
+    {
+      "pr": 284,
+      "source": "33a5847528161c2dfeadcac7539aa5778dca9fff",
+      "result": "BLOCKED_EXCLUDED",
+      "wip": "395a1c51b6001798188ec6f958e316776133cd8e",
+      "passed": 3,
+      "failed": 1,
+      "comment": "https://github.com/paulhug/programme-sport/pull/284#issuecomment-6567445251",
+      "cause": "Active pain amended in a new canonical revision yields STABLE despite the C4 adapter becoming blocked; held PathProject persistence is also not supplied by current C6."
+    }
+  ],
+  "merge": {
+    "conflicts": [],
+    "sharedFilesPreserved": [
+      "AppModel.kt: C6 controller/page plus CW029 routing and restore",
+      "MainActivity.kt: Ambition navigation plus restore-preview disposal",
+      "LocalStore.kt: fresh one-use adoption plus staged atomic restore"
+    ]
+  },
+  "dependencyVerification": "strict",
+  "samsungSdkCompile": {
+    "version": "1.1.0",
+    "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "required": true,
+    "signatureAuthorization": "NOT_DEMONSTRATED"
+  },
+  "nativeExecuted": false,
+  "realProviderCallsExecuted": false,
+  "s21OrS25Executed": false,
+  "newOwnerApkGenerated": false,
+  "publicRelease": false,
+  "oldDebug3f56Sha256": "8061d495986c111280fecc1030cdc8032b70f6374d2e6a87003cd166cc51367e",
+  "futurePlacementPureSource": "c35583e377a9cff9dc4de4e4e2787e2d54b96dcd",
+  "futurePlacementIntegrated": false,
+  "webhookTask": {
+    "created": false,
+    "enabled": false,
+    "polling": false,
+    "reason": "No discover_webhook_schema or event-trigger parameter exposed by this session; schedule-only automation is not substituted"
+  },
+  "productionSha256": {
+    "app-ui/build.gradle.kts": "259dd81b6556695ec3149d81a482e9509ef2206f51759aabcd9da3a900ed1bdf",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Ambition2027.kt": "13fd39cac223871938a2b9c028ca2f77172de93c4c714de4af10ba7bbab8bd3b",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelier2027.kt": "b0dc33ac063315d966331c9df9b10600eb2880cd02ebe62ffd58d89d22260e54",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelierController.kt": "59cb56767afe128f8e2b3175170e97c14d33131fd2f2fde60c33c75aa46d6966",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionDetail2027.kt": "ce0bc1457f499db4c371d2c9d041f9f09732eb8476b1878f2296a57f7d3a08ef",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionDraftStore.kt": "9499231491f29ce89b765cc56a26b2895e7fc6792bfca80f028ff458e2b2d106",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPageBinding.kt": "58143b1cb3c54950b1305573dd57cc0d67e69926f57518e74bf6d885f7ca8a0a",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "309a02cf1692e84786d1765caf905ab51e2c26423524ddfeb80f15ff93868af2",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantResponderChoice.kt": "85dd6306fbbaf44a17dfc03bc880aef25fe7349778e392d5c50af5d912830df8",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "91a78f6a44d9db92b02409bfe7febfb32778724624f314caab2d8705208ae0c2",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt": "4cc89bf7d9e623c0292819d968bc14376b9388490b2c28bc6156914259babf98",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt": "18ad78cf13285e25fbf075d2a2497a571a3bc342be614144a57b98e8e137bf50",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt": "64f8e7d7a9290d17c31566f13dadd4274509f164c6c9925f9e2c1d5e0f4afac3",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt": "0cbb07196be9f554f8a7c3d40544ed32def5279afc2db20234e8eec8ee66db29",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReadCache.kt": "0caca90dc5987cd4ed480a1b8e2aa78761078b92a7f6b6ad2904e8d52ba83e02",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt": "8b31fabac00d326c2d5279a035024eef0a76a3376f44fd0e63807782e3a959fd",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/LivingBody2027.kt": "0de9f1d4085a14d746e6746e97700e569f15817577f90fbe8ff416e0d573a929",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "1e54f4016de8cfb5d05a9b9a0b923320e2a929ff4108c3eab26bc3edee1965e0",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NanoAssistant.kt": "a65eb1c8eefbe1305ef4425ccf64054ca9de67297aaa934aa2e5f599db443101",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SportBackupStaging.kt": "af7a6cf96403296eaf326e5eecc1462fbc56223588301e6df139c99f6a25c4ca",
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "7435388f728483e2cf1f724800cf6f33604ef298a95c833c03450af971d3e995",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantBrevity.kt": "3eabc56a0137553965aa93661cbf6fec55ed15b0ba50926784ccc31e2e92df0c",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantRouting.kt": "285cf50ee046e89de86e3b24cb27dd8b8fc26258775bfc79d4c968ba2a431990",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt": "55e3eee5267f53ae17d4f66ef0c2f59dbef79f34d512a8e51ebc0f82c46708a1",
+    "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt": "3e0e43cce74ebec3a43c0a590bc836e256a1904412dfb805f370a9312cce80ea",
+    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityContracts.kt": "cf02b8e0658e53e291e15ed86e0924ff5505be5426d622de23491e39b728a80e",
+    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityQuestions.kt": "05858ac728d941cf33c84e27df621378dce463b670afe1a70b1460b4f9f80e91",
+    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt": "c4bd8862d351141251a21bc58b6aefc1ff3921cb769da0f1992443554b7a3f8c",
+    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityRegistry.kt": "2b9ac542878e7c456d7e5d166c2f3b4c61b6c0713f54dfdda65bd26491ed57e5",
+    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacitySources.kt": "ee2ae41449e50b09863ffeb9a3a254b49ad16dd2fb20d74ef53f5f98ebd61b43",
+    "engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt": "eccd66a3c5dce030c08c69c126a768681a9f698dc1cd25bed1aee2a585e9883b",
+    "engine-core/src/main/kotlin/com/programmesport/Journal.kt": "8cadb62258e77404b0f68558e2938e5dbcf2d3e85750fca7de8c837cca9c5a2d",
+    "engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt": "c63831474f4f4d0ab0b30610f69a7642c250d8929cf992d42513b3383ce5e469",
+    "engine-core/src/main/kotlin/com/programmesport/SelfModel.kt": "0af0d1b3d108c5fd49ba6cbcc441a721f85f4388d177c2fe1e83d2aa8a4f99d4",
+    "engine-core/src/main/kotlin/com/programmesport/SportJournalValidation.kt": "439dc809d8ec18dc635bc38250473a50966ee60ce17daad93a4db88433c39393",
+    "engine-core/src/main/kotlin/com/programmesport/StagedBackup.kt": "edd4b54dd2e10af4d5335dced97d3203e5da12b8d220e0ea67eb645327d1946f",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminProjector.kt": "575afafc4238170aaeac8c0f46ef66cc1ac6761d3e3505d6aceb0f11d52bf2b2",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/PathContracts.kt": "91f32dc82edd682d39e5878bcdd6e84f68b14a8f6f75379895503dbb68efeabe",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/PathEvidenceRegistry.kt": "099c2a4aafe08f4a3a05dcfe9094f570495e8dac72eda44c244dc10117825e34",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathComposer.kt": "082e4300dda12c2549b9caa24eba651fb88513e8646940135a0c05773cb120e9",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathPrescriptionCritic.kt": "f55f1e809ac083744d0fd4db9a8374efc9ab46e13edbea2f8aa591fd8c31ea60",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/methods/PathMethods.kt": "5989d68537360f5c6d170edfd5aadb7a307fc60efc198c2fd1d453d1924a0a1d",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/reception/PathStructureCritic.kt": "0ebffc9fcd7f4c5453ec837434075515bda30de55d0b826f39584fbd632e2a0b",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionAdoption.kt": "d00ad08319916425b28e5b76a30e1691fc30625ffcde9fa2a6d464737ad84704",
+    "engine-core/src/main/resources/chemin/c4/evidence-registry.json": "6df14ba5bf5214db3ed3f0df106c8b55406a8dc4dfe5ffb778c37e2b64b45bf6",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt": "016e5dd624974f5e336333aa7f26e42e518757e25b01d8ea4515f7787518aadb",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionPageScene.kt": "e940323e565d60fdce18655d45dc3c0e1bd544816f1ac6c60f7c228059327b2e",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/assistant/AssistantReadiness.kt": "3b4e87d62a755ba42233ff0feec074b19da67d17567c35a7417f0a09a0c7ebd6"
+  },
+  "convergencePr": "https://github.com/paulhug/programme-sport/pull/285",
+  "followups": [
+    {
+      "branch": "codex/ambition-c6-placement-integration-20261102",
+      "owner": "Codex c3_situation",
+      "state": "DEVELOPMENT_RUNNING",
+      "files": [
+        "AppModel.kt",
+        "MainActivity.kt",
+        "new application placement journey"
+      ],
+      "independentReviewer": "Codex s25_packaging",
+      "componentProofs": {
+        "core": 8,
+        "ui": 4,
+        "p4": 7
+      },
+      "integratedInThisCheckpoint": false
+    },
+    {
+      "branch": "codex/ambition-c6-language-20261102",
+      "owner": "Codex s25_routing",
+      "state": "INTEGRATED",
+      "authority": "Claude experience visa #280",
+      "integratedInThisCheckpoint": true
+    }
+  ],
+  "combinationQualifiedCode": "3cc91ff31e24d7a9a7f83ceff1747c9c6b3e877f",
+  "wordingReceipt": {
+    "source": "5b8a09caa462ef0e069b0a177ed0cfa9164c033c",
+    "received": "38d8482f9e633c9d87c46c22b3445f9165ad31bd",
+    "testsPassed": 57,
+    "authority": "VISAS-CLAUDE-20261102 #280",
+    "apiAndDoseRulesUnchanged": true,
+    "proofs": "../ambition-c6-language-20261102/"
+  }
+}

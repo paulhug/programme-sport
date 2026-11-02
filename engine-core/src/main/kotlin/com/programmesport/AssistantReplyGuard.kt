@@ -72,6 +72,13 @@ object AssistantReplyGuard {
         buttons: List<String> = emptyList(),
         /** Le tour parle d'une douleur : une phrase qui la minimise est alors retirée. */
         health: Boolean = false,
+        /**
+         * D-24 : le tour porte sur le plan ou la séance de la personne. Alors seulement, tout chiffre qui
+         * s'adresse à elle doit venir du moteur. Hors de ces tours (culture, nutrition, sommeil, motivation,
+         * explication…), l'Assistant peut donner des repères chiffrés généraux ; seules les prescriptions
+         * personnelles d'allure, de charge, de séries et les délais de progression restent réservées au moteur.
+         */
+        coaching: Boolean = true,
     ): Result {
         val checks = mutableListOf<AssistantCheck>()
         val removed = mutableListOf<RemovedSentence>()
@@ -202,7 +209,7 @@ object AssistantReplyGuard {
                     // cadence autour de 170 pas par minute » est de l'information générale (loi XI).
                     val personal = personal(flat)
                     val invented = atoms(sentence)
-                        .filter { personal || it.kind in PRESCRIPTION_KINDS }
+                        .filter { if (coaching) personal || it.kind in PRESCRIPTION_KINDS else personal && it.kind in RESERVED_OUTSIDE_COACHING }
                         .filterNot { atom -> grounded.any { it.matches(atom) } }
                     if (invented.isNotEmpty()) {
                         removed += RemovedSentence(sentence,"reply.ungrounded-number")
@@ -407,6 +414,9 @@ object AssistantReplyGuard {
 
     /** Les formes qui sont toujours des prescriptions, même sans « tu » : allure, charge, séries. */
     private val PRESCRIPTION_KINDS = setOf(AtomKind.PACE_S_PER_KM, AtomKind.LOAD_KG, AtomKind.SETS_REPS)
+
+    /** D-24 : hors d'un tour de plan ou de séance, ce qui reste réservé au moteur quand cela s'adresse à la personne. */
+    private val RESERVED_OUTSIDE_COACHING = setOf(AtomKind.PACE_S_PER_KM, AtomKind.LOAD_KG, AtomKind.SETS_REPS, AtomKind.DELAY_DAYS)
 
     private val SECOND_PERSON = Regex("\\b(?:tu|te|t'|ton|ta|tes|toi|vous|votre|vos)\\b|\\bt'")
     private val IMPERATIVE_HEAD = Regex(

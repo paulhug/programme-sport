@@ -167,7 +167,7 @@ class Family12Test {
                 val scene = LearningPaths.scene(sheet, Practice(0, null, false), e.level == "Technique avancée", 0L, chosen = stage)
                 assertTrue("${e.id} ${stage.name} : au moins une priorité", scene.focus.isNotEmpty())
                 scene.focus.forEach { assertTrue("${e.id} ${stage.name} : « ${it.textFr} » vient de la fiche", it.textFr in words) }
-                if (stage != LearningStage.DISCOVERY) assertTrue(scene.whyFr, "celle qui correspond à votre journal est « Découverte »" in scene.whyFr)
+                if (stage != LearningStage.DISCOVERY) assertTrue(scene.whyFr, "celle qui correspond à ton journal est « Découverte »" in scene.whyFr)
             }
         }
     }

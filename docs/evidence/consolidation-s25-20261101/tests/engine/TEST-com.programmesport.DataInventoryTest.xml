@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.DataInventoryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:05.947Z" hostname="307fb7d058d1" time="0.001">
+  <properties/>
+  <testcase name="counts ignore tombstoned entries" classname="com.programmesport.DataInventoryTest" time="0.0"/>
+  <testcase name="every kind the application writes belongs to a category or is preserved" classname="com.programmesport.DataInventoryTest" time="0.0"/>
+  <testcase name="no category claims the settings, which a selective erase must never touch" classname="com.programmesport.DataInventoryTest" time="0.001"/>
+  <testcase name="every category says what is lost and what is kept" classname="com.programmesport.DataInventoryTest" time="0.0"/>
+  <testcase name="no kind belongs to two categories" classname="com.programmesport.DataInventoryTest" time="0.0"/>
+  <testcase name="an unknown kind is reported rather than silently ignored" classname="com.programmesport.DataInventoryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -7,6 +7,10 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose
 // Proprietary SDK is optional and never part of the versioned source tree. Never silently compile a stub as Samsung.
 val samsungAar = providers.gradleProperty("samsungSdkAar")
     .orElse(providers.environmentVariable("SAMSUNG_SDK_AAR")).orNull?.let { file(it) }
+// Explicit private Samsung recipes must fail instead of producing the withoutSamsung variant.
+check(providers.gradleProperty("requireSamsungSdk").orNull != "true" || samsungAar != null) {
+    "Samsung recipe requires samsungSdkAar or SAMSUNG_SDK_AAR (official 1.1.0 AAR)"
+}
 val recipeSource = providers.exec { commandLine("git","rev-parse","HEAD") }
     .standardOutput.asText.map { it.trim() }.get().also { check(it.matches(Regex("[0-9a-f]{40}"))) }
 val recipeRun = providers.environmentVariable("GITHUB_RUN_NUMBER").orElse("LOCAL").get()
@@ -57,8 +61,8 @@ android {
         applicationId = "com.programmesport.adaptive"
         minSdk = 34
         targetSdk = 37
-        versionCode = 58
-        versionName = "0.48.0"
+        versionCode = 59
+        versionName = "0.48.1-cw029"
         buildConfigField("boolean", "SAMSUNG_HEALTH_SDK", (samsungAar != null).toString())
         buildConfigField("boolean", "PRIVATE_RECIPE", "false")
         buildConfigField("String", "SOURCE_REVISION", "\"$recipeSource\"")
@@ -108,6 +112,8 @@ android {
 dependencies {
  implementation("org.maplibre.gl:android-sdk:13.6.1")
  implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.0")
+ implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
+ implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
  implementation("androidx.work:work-runtime-ktx:2.11.2")
  testImplementation("androidx.work:work-testing:2.11.2")
  implementation(project(":engine-core")); implementation(project(":content")); implementation(project(":data-local")); implementation(project(":connectors"))

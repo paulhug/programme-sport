@@ -55,6 +55,8 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     var temporalError by remember { mutableStateOf<String?>(null) }
     var ending by remember { mutableStateOf<PlanningIntent?>(null) }
     var receipt by remember { mutableStateOf<String?>(null) }
+    var activityEditor by remember { mutableStateOf(false) }
+    var editedActivityId by remember { mutableStateOf<String?>(null) }
     var undoBefore by remember { mutableStateOf<List<SportEngagement>?>(null) }
     var undoAfter by remember { mutableStateOf<List<SportEngagement>?>(null) }
     val budgetScope = rememberCoroutineScope()
@@ -125,15 +127,18 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             vm.repo.replaceSportEngagements(expected, updated, zone)
             val fresh = vm.repo.sportSnapshot(vm.pack)
             val after = SportPlanningBinding.input(vm.pack, fresh, nowMillis(), zone).first
-            receipt = PlanningReceipts.of(intent, input.engagements, zone, input.proposals, after.proposals).textFr
-            undoBefore = if (intent is PlanningIntent.End) null else expected
-            undoAfter = updated
+            val savedReceipt = PlanningReceipts.of(intent, input.engagements, zone, input.proposals, after.proposals)
+            receipt = savedReceipt.textFr
+            // The actual control follows the receipt contract, including a declaration that changed nothing.
+            undoBefore = expected.takeIf { savedReceipt.undo != null }
+            undoAfter = updated.takeIf { savedReceipt.undo != null }
             form = false; rowKey = null; move = null; unresolvedMove = null; temporalError = null
         }
     }
     BackHandler(onBack = back)
     Page(scene.titleFr, scene.subtitleFr) {
         Secondary("Retour", back)
+        TextButton({ editedActivityId = null; activityEditor = true }, Modifier.testTag("planning-record-activity")) { Text("Noter une activité réalisée") }
         TrajectorySimulationPanel(vm,current,now)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         ready.second.unresolved.forEach { issue ->
@@ -167,6 +172,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
         WeekReviewEntry()
         CalculatedPlanningActions(busy || budgetSaving) { now=nowMillis();recalculation++ }
         Planning2027(scene,
+            openDone = { row -> editedActivityId = row.key.removePrefix("done-"); activityEditor = true },
             onAdd = { editing = null; draft = EngagementDraft(); attempted = false; form = true },
             onRow = { rowKey = it.key },
             onRestore = { write(PlanningIntent.RestoreOn(it.engagementId, it.occurrenceDay)) },
@@ -209,6 +215,16 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                 undoBefore = null; undoAfter = null; receipt = "Modification annulée"
             }
         }, enabled = !busy) { Text("Annuler la modification") }
+    }
+    if (activityEditor) {
+        val activity = current.input.activities.firstOrNull { it.id == editedActivityId }
+        if (editedActivityId != null && activity == null) {
+            LaunchedEffect(editedActivityId) { activityEditor = false; vm.message.value = "Cette activité n'est plus dans le journal." }
+        } else ActivityForm(activity, current.input.activities, dismiss = { activityEditor = false },
+            courseOptions = vm::activityCourseChoices,
+            remove = activity?.let { saved -> { vm.deleteWorkout(saved.id) { activityEditor = false } } }) { saved ->
+            vm.saveActivity(saved) { activityEditor = false }
+        }
     }
     // D-824-01 : le formulaire dépasse la hauteur de la feuille développée (« Fermer » hors écran en 411×891 dp ;
     // « Enregistrer » inatteignable en 360×640 dp, texte 130 %). L'hôte le rend défilant ; le composant Claude est inchangé.
