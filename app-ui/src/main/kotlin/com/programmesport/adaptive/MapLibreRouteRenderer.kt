@@ -355,6 +355,18 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     fun available(draft: MapPointOwner?): Boolean = draft?.available(target.value, pick.value != null, editable.value, moveWaypoint.value != null) == true
     var confirmPoint by remember(lifetime) { mutableStateOf(false) }
     val gestureHost = remember(context,owner) { NativeMapGestureHost(context) }
+    val renderWitness = remember(lifetime,positionProbe) {
+        MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
+            if(lifetime.alive && complete)loadingCallback.value(false)
+            if(lifetime.alive)positionProbe?.renderer?.frame(complete)
+        }
+    }
+    val tileWitness = remember(lifetime,positionProbe) {
+        MapView.OnTileActionListener { operation, _, _, _, _, _, _ ->
+            // Only the SDK operation survives; never retain source IDs or tile coordinates.
+            if(lifetime.alive)positionProbe?.renderer?.tile(NativeTileOperation.valueOf(operation.name))
+        }
+    }
     val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
@@ -362,10 +374,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
             onCreate(Bundle())
             positionProbe?.renderer?.attach()
-            addOnDidFinishRenderingFrameListener(MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
-                if(lifetime.alive && complete)loadingCallback.value(false)
-                if(lifetime.alive)positionProbe?.renderer?.frame(complete,android.os.SystemClock.elapsedRealtimeNanos())
-            })
+            addOnDidFinishRenderingFrameListener(renderWitness)
+            addOnTileActionListener(tileWitness)
             addOnDidFailLoadingMapListener {
                 // Native error text can contain a tile URL. Only count the event locally.
                 if(lifetime.alive) { positionProbe?.renderer?.failure(); GuardedMapResources.failures.update { it+1 }; loadingCallback.value(false) }
@@ -492,6 +502,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             context.applicationContext.unregisterComponentCallbacks(memory)
             positionProbe?.capture=null
             positionProbe?.renderer?.detach()
+            view.removeOnDidFinishRenderingFrameListener(renderWitness)
+            view.removeOnTileActionListener(tileWitness)
             lifetime.destroy()
         }
     }
