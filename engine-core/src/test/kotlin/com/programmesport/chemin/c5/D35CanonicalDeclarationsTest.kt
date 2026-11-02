@@ -194,5 +194,11 @@ class D35CanonicalDeclarationsTest {
         val candidate = project.sessions.first()
         val forged = project.copy(sessions = project.sessions.map { if (it.id == candidate.id) it.copy(plan = candidate.plan.copy(name = "Forgé")) else it })
         assertTrue(PathPrescriptionCritic.violations(forged, f).isNotEmpty())
+        val revised = AmbitionAdoption.facts(pack, f.journal.entries.map { e -> if (e.kind == "goal") e.copy(id = "revised-source") else e }, at)
+        val conservative = CheminProjector.project(ambition, revised, mapOf(r.id to r.selection))
+        assertTrue(conservative.sessions.isEmpty())
+        assertEquals(PathSeal.OUT_OF_SCOPE, conservative.coverage.single { it.requirement.id == r.id }.seal)
+        assertTrue(PathStructureCritic.check(conservative, revised).toString(), PathStructureCritic.check(conservative, revised).isEmpty())
+        assertTrue(PathPrescriptionCritic.violations(conservative, revised).isEmpty())
     }
 }

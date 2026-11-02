@@ -119,7 +119,7 @@ object D35CanonicalDeclarations {
             if (uncovered) null else method, if (method == null || uncovered) PathSeal.OUT_OF_SCOPE else definition(r.selection)!!.seal,
             emptyList(), null, emptyList(), listOf(reason), emptyList())
         if (method == null) return refused("Ce périmètre ou cette déclaration ne possède pas de raccord exact qualifié. Les stations exigeant une distance, le rameur, le sled pull et les fentes marchées ne sont pas produits par l’API actuelle ; SkiErg absent.")
-        val resolved = resolve(r.selection, f) ?: return refused("Choisir une déclaration canonique courante exacte ; révision supprimée, altérée, ambiguë, ancien pack ou déclaration incomplète non admis.")
+        val resolved = resolve(r.selection, f) ?: return refused("Choisir une déclaration canonique courante exacte ; révision supprimée, altérée, ambiguë, ancien pack ou déclaration incomplète non admis.", true)
         if (!f.understandingConfirmed || f.journal.input.live || f.journal.input.declined || f.journal.input.sessions.any { it.finished == null })
             return refused("Compréhension à confirmer, repos choisi ou séance en cours : aucune prescription.")
         val d = resolved.definition
