@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.assistant.AssistantReadinessTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T00:09:35.906Z" hostname="307fb7d058d1" time="0.031">
+  <properties/>
+  <testcase name="anInstalledFileIsNeverPresentedAsAWorkingConversation" classname="com.programmesport.experience.assistant.AssistantReadinessTest" time="0.019"/>
+  <testcase name="eachReplySaysWhenItDidNotComeFromTheModel" classname="com.programmesport.experience.assistant.AssistantReadinessTest" time="0.0"/>
+  <testcase name="everyPhaseIsDistinctAndSaysWhatHappensToAMessage" classname="com.programmesport.experience.assistant.AssistantReadinessTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

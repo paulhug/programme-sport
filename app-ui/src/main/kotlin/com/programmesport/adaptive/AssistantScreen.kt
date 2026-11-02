@@ -219,20 +219,8 @@ private fun AssistantScreenWithSwitch(
         runtime.backendPreference = settings.assistantBackend
     }
 
-    // Préparer la conversation du modèle pendant que la personne écrit : la préface et les
-    // derniers échanges sont préremplis avant le premier message.
-    LaunchedEffect(conversation, selectedModel.id, usable, nanoAvailability, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
-        if (!usable) return@LaunchedEffect
-        // D-30: the optional Gemma pack must not warm before actual Nano availability is known.
-        if (nanoAvailability == NanoAssistant.Availability.UNKNOWN || nanoAvailability == NanoAssistant.Availability.AVAILABLE) return@LaunchedEffect
-        applyRuntimeSettings()
-        // DIRECTION-IA §10 : quand l'IA en ligne répondra, on ne réchauffe pas le modèle du téléphone (chauffe, mémoire).
-        if (!vm.shouldPrewarmAssistant(usable)) return@LaunchedEffect
-        runCatching { assistantConversation(vm.repo, state, vm.pack, conversation, System.currentTimeMillis()) }
-            .getOrNull()?.let { prepared ->
-                if (vm.shouldPrewarmAssistant(usable)) runtime.prepare(prepared)
-            }
-    }
+    // Opening Assistant observes AICore only. Gemma is never prepared or generated automatically.
+    LaunchedEffect(vm) { vm.nanoAssistant.refresh() }
 
     // Confirmer l'objectif d'un plan mène à sa feuille de route : demande → confirmation →
     // objectif → plan, d'un seul geste.
@@ -331,7 +319,8 @@ private fun AssistantScreenWithSwitch(
 
     val navigation: @Composable (Boolean) -> Unit = { compact ->
         AssistantTopBar(
-            subtitle = readiness.chipFr,
+            // Le sous-titre décrit le modèle du TÉLÉPHONE ; qui répond est dit par le sélecteur et sous chaque réponse.
+            subtitle = "Téléphone : " + nanoAvailability.textFr,
             onSubtitle = { readinessOpen = true },
             dismiss = dismiss,
             onNewConversation = {
@@ -342,6 +331,7 @@ private fun AssistantScreenWithSwitch(
             alertCount = conflicts,
             onOpenAlerts = { showAlerts = true },
         )
+        AssistantResponderPicker(vm, enabled = !generating)
         // Returning to the source is navigation, not conversation content. Keep the
         // existing action available when a long answer disposes the lazy header.
         origin?.let { AssistantOriginBanner(it, showReturn = !compact) }
@@ -838,6 +828,13 @@ private fun AssistantBubble(
                     Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
                     // D'où vient la réponse quand ce n'est pas le modèle (WC-G46-AI-01) : jamais un repli déguisé en conversation.
                     com.programmesport.experience.assistant.AssistantReadiness.turnOriginFr(turn.engineReport.engine.name, turn.engineReport.reason.name)?.let { TurnOrigin(it) }
+                    // Qui a répondu, toujours (campagne S25+) : Mistral, Claude, Gemini Nano, Gemma ou l'application seule.
+                    Text(AssistantResponderChoice.responderFr(turn.engineReport.engine.name, turn.engineReport.modelId, turn.engineReport.backend),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("assistant-responder"))
+                    if (turn.engineReport.engine.name == "DETERMINISTIC" && turn.engineReport.detail.contains(Regex("Mistral|Claude|IA en ligne|Nano")))
+                        Text(turn.engineReport.detail.take(240), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("assistant-responder-why"))
                     // Ce que le tour a lu : l'archive Santé n'est jamais lue en silence (AssistantSources).
                     com.programmesport.experience.assistant.AssistantSources.lineFr(turn.engineFacts)?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1197,5 +1194,26 @@ private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> 
                 }, Modifier.weight(1f)) { Text("Supprimer") }
             }
         }
+    }
+}
+
+/** Le choix de l'IA qui répond (campagne S25+) et, dessous, ce que la dernière décision a été, en clair. */
+@Composable
+private fun AssistantResponderPicker(vm: AppModel, enabled: Boolean) {
+    val forced by vm.assistantForced.collectAsState()
+    val note by vm.assistantRoutingNote.collectAsState()
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Box {
+            AssistChip({ if (enabled) open = true }, { Text("IA : " + AssistantResponderChoice.labelFr(forced)) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("assistant-responder-picker"))
+            DropdownMenu(open, { open = false }) {
+                AssistantResponderChoice.options.forEach { o ->
+                    DropdownMenuItem(text = { Text(o.labelFr + if (o.id == forced) "  ✓" else "") },
+                        onClick = { open = false; vm.forceResponder(o.id) }, modifier = Modifier.testTag("assistant-responder-${o.id}"))
+                }
+            }
+        }
+        note?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("assistant-routing-note")) }
     }
 }

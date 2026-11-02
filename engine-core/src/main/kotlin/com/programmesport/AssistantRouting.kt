@@ -6,7 +6,8 @@ package com.programmesport
  */
 object AssistantRouting {
     enum class Responder { ONLINE, PHONE, ENGINE_ONLY }
-    enum class Why { ONLINE_READY, OFF_SWITCH, NO_KEY, NO_NETWORK, CEILINGS_REACHED, NO_MODEL_AT_ALL }
+    enum class Choice { AUTO, MISTRAL, CLAUDE, PHONE, ENGINE }
+    enum class Why { ONLINE_READY, OFF_SWITCH, NO_KEY, NO_NETWORK, CEILINGS_REACHED, NO_MODEL_AT_ALL, APPLICATION_ONLY }
 
     data class Facts(
         val onlineEnabled: Boolean,
@@ -16,6 +17,7 @@ object AssistantRouting {
         val mistralBudget: CloudRouting.Budget,
         val claudeBudget: CloudRouting.Budget,
         val phoneModelInstalled: Boolean,
+        val choice: Choice = Choice.AUTO,
     )
 
     /**
@@ -25,15 +27,21 @@ object AssistantRouting {
     data class Decision(val responder: Responder, val why: Why, val prewarmPhone: Boolean, val phoneAsSafetyNet: Boolean)
 
     fun decide(f: Facts): Decision {
+        if (f.choice == Choice.ENGINE) return Decision(Responder.ENGINE_ONLY, Why.APPLICATION_ONLY, false, false)
+        if (f.choice == Choice.PHONE) return Decision(if (f.phoneModelInstalled) Responder.PHONE else Responder.ENGINE_ONLY,
+            if (f.phoneModelInstalled) Why.OFF_SWITCH else Why.NO_MODEL_AT_ALL, false, false)
+        val mistral = f.mistralKey && f.choice != Choice.CLAUDE
+        val claude = f.claudeKey && f.choice != Choice.MISTRAL
         val why = when {
             !f.onlineEnabled -> Why.OFF_SWITCH
-            !f.mistralKey && !f.claudeKey -> Why.NO_KEY
+            !mistral && !claude -> Why.NO_KEY
             !f.network -> Why.NO_NETWORK
-            !(f.mistralKey && f.mistralBudget.available) && !(f.claudeKey && f.claudeBudget.available) -> Why.CEILINGS_REACHED
+            !(mistral && f.mistralBudget.available) && !(claude && f.claudeBudget.available) -> Why.CEILINGS_REACHED
             else -> Why.ONLINE_READY
         }
-        if (why == Why.ONLINE_READY) return Decision(Responder.ONLINE, why, prewarmPhone = false, phoneAsSafetyNet = f.phoneModelInstalled)
+        if (why == Why.ONLINE_READY) return Decision(Responder.ONLINE, why, prewarmPhone = false, phoneAsSafetyNet = f.phoneModelInstalled && f.choice == Choice.AUTO)
+        if (f.choice != Choice.AUTO) return Decision(Responder.ENGINE_ONLY, why, false, false)
         return if (f.phoneModelInstalled) Decision(Responder.PHONE, why, prewarmPhone = true, phoneAsSafetyNet = false)
-        else Decision(Responder.ENGINE_ONLY, if (why == Why.OFF_SWITCH || why == Why.NO_KEY) why else Why.NO_MODEL_AT_ALL, prewarmPhone = false, phoneAsSafetyNet = false)
+        else Decision(Responder.ENGINE_ONLY, why, prewarmPhone = false, phoneAsSafetyNet = false)
     }
 }

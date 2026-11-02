@@ -41,7 +41,29 @@ class AssistantRoutingTest {
 
     @Test fun withoutAnyModelTheEngineAnswersAloneAndNothingIsPrewarmed() {
         val d = AssistantRouting.decide(facts(network = false, phone = false))
-        assertEquals(Responder.ENGINE_ONLY, d.responder); assertEquals(Why.NO_MODEL_AT_ALL, d.why); assertFalse(d.prewarmPhone)
+        assertEquals(Responder.ENGINE_ONLY, d.responder); assertEquals(Why.NO_NETWORK, d.why); assertFalse(d.prewarmPhone)
         assertEquals(Responder.ONLINE, AssistantRouting.decide(facts(phone = false)).responder)
+    }
+
+    @Test fun aForcedProviderNeverBorrowsAnotherProviderOrThePhone() {
+        for (choice in listOf(AssistantRouting.Choice.MISTRAL, AssistantRouting.Choice.CLAUDE)) {
+            val missing = if (choice == AssistantRouting.Choice.MISTRAL) facts(mistral = false) else facts(claude = false)
+            assertEquals(Responder.ENGINE_ONLY, AssistantRouting.decide(missing.copy(choice = choice)).responder)
+            for ((f, why) in listOf(facts(enabled = false) to Why.OFF_SWITCH, facts(network = false) to Why.NO_NETWORK,
+                facts(mb = full, cb = full) to Why.CEILINGS_REACHED)) {
+                val decision = AssistantRouting.decide(f.copy(choice = choice))
+                assertEquals(Responder.ENGINE_ONLY, decision.responder); assertEquals(why, decision.why)
+                assertFalse(decision.prewarmPhone); assertFalse(decision.phoneAsSafetyNet)
+            }
+            val online = AssistantRouting.decide(facts().copy(choice = choice))
+            assertEquals(Responder.ONLINE, online.responder); assertFalse(online.phoneAsSafetyNet)
+        }
+    }
+
+    @Test fun phoneAndApplicationChoicesNeverStartOnlineOrPrewarm() {
+        val phone = AssistantRouting.decide(facts().copy(choice = AssistantRouting.Choice.PHONE))
+        assertEquals(Responder.PHONE, phone.responder); assertFalse(phone.prewarmPhone)
+        assertEquals(Responder.ENGINE_ONLY, AssistantRouting.decide(facts(phone = false).copy(choice = AssistantRouting.Choice.PHONE)).responder)
+        assertEquals(Responder.ENGINE_ONLY, AssistantRouting.decide(facts().copy(choice = AssistantRouting.Choice.ENGINE)).responder)
     }
 }

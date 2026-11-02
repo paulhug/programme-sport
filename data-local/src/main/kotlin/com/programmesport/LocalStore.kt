@@ -12,6 +12,7 @@ import java.time.Clock
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.Flow
@@ -2454,44 +2455,77 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     suspend fun restore(b: Backup) = mutex.withLock { assistantCommitGate.invalidating {
-        val ordered = withContext(Dispatchers.Default) {
-            require(b.schema in 1..Versions.DB && Journal.validate(b.entries).isEmpty() && SportJournalValidation.referenceIssues(b.entries).isEmpty() && BenchmarkReducer.journalIssues(b.entries).isEmpty())
-            b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
-        }
-        db.withTransaction {
-            // An imported snapshot cannot silently resurrect a locally deleted entity or
-            // reinterpret an immutable event ID. Reject the whole restore before any writes.
-            val incomingById = ordered.associateBy { it.id }
-            val incomingHeads = ordered.groupBy { it.kind to it.entity }.mapValues { it.value.last() }
-            ordered.chunked(500).forEach { part ->
-                dao.byIds(part.map { it.id }).forEach { local ->
-                    require(incomingById[local.id] == local.entry()) { "RESTORE_EVENT_ID_CONFLICT" }
+        // Metadata-only indices; archive and existing payloads remain in private staging.
+        withContext(Dispatchers.IO) {
+            val active = kotlinx.coroutines.currentCoroutineContext()
+            fun checkActive() { active.ensureActive() }
+            require(b.schema in 1..Versions.DB && Journal.validate(b.entries, ::checkActive).isEmpty() &&
+                SportJournalValidation.referenceIssues(b.entries).isEmpty() &&
+                BenchmarkReducer.journalIssues(b.entries).isEmpty())
+            val incomingById = b.entries.indices.associateBy { b.entries[it].id }
+            val incomingHeads = Journal.visibleIncludingDeleted(b.entries)
+            val incomingHeadByKey = incomingHeads.indices.associateBy {
+                incomingHeads[it].let { e -> e.kind to e.entity }
+            }
+            val databaseDirectory = db.openHelper.writableDatabase.path?.let { java.io.File(it).parentFile }
+            val directory = (b.entries as? StagedEntries)?.directory
+                ?: (databaseDirectory?.parentFile?.let { java.io.File(it, "cache/sport-backup-import") }
+                    ?: java.io.File(System.getProperty("java.io.tmpdir"), "sport-backup-import")).apply { mkdirs() }
+            StagedEntries.create(directory).use { local ->
+                db.withTransaction {
+                    db.query("SELECT * FROM journal ORDER BY recorded,id", emptyArray()).use { cursor ->
+                        fun text(name: String) = cursor.getString(cursor.getColumnIndexOrThrow(name))
+                        fun number(name: String) = cursor.getLong(cursor.getColumnIndexOrThrow(name))
+                        while (cursor.moveToNext()) {
+                            checkActive()
+                            val entry = Entry(text("id"), text("entity"), text("kind"), number("at"),
+                                number("recorded"), text("zone"), text("payload"), text("supersedes"),
+                                number("deleted") != 0L, text("source"), text("sourceId"), number("schema").toInt())
+                            incomingById[entry.id]?.let { index ->
+                                require(b.entries[index] == entry) { "RESTORE_EVENT_ID_CONFLICT" }
+                            }
+                            local.append(entry)
+                        }
+                    }
+                    val localHeads = Journal.visibleIncludingDeleted(local)
+                    localHeads.forEach { head ->
+                        checkActive()
+                        val incoming = incomingHeadByKey[head.kind to head.entity]?.let { incomingHeads[it] }
+                        if (head.deleted) {
+                            require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
+                            require(incomingById[head.id]?.let { b.entries[it] } == head) { "RESTORE_DELETION_HISTORY_REQUIRED" }
+                        } else if (incoming != null) {
+                            require(incomingById[head.id]?.let { b.entries[it] } == head) { "RESTORE_NEWER_REVISION_CONFLICT" }
+                        }
+                    }
+                    val localIds = local.indices.associateBy { local[it].id }
+                    val combined = object : AbstractList<Entry>() {
+                        override val size get() = local.size + b.entries.size
+                        override fun get(index: Int) = if (index < local.size) local[index] else b.entries[index - local.size]
+                    }
+                    data class Order(val index: Int, val recorded: Long, val id: String)
+                    val order = combined.indices.asSequence().map { index ->
+                        checkActive()
+                        combined[index].let { Order(index, it.recorded, it.id) }
+                    }.filter { it.index < local.size || it.id !in localIds }
+                        .sortedWith(compareBy<Order> { it.recorded }.thenBy { it.id }).map { it.index }.toList()
+                    val merged = combined.indexedView(order)
+                    require(Journal.validate(merged, ::checkActive).isEmpty() &&
+                        SportJournalValidation.referenceIssues(merged).isEmpty() &&
+                        BenchmarkReducer.journalIssues(merged).isEmpty()) { "RESTORE_MERGED_JOURNAL_CONFLICT" }
+                    checkActive()
+                    dao.clearMetadata()
+                    dao.clearHeads()
+                    dao.clearEvents()
+                    invalidateHealthCheckpoint()
+                    merged.forEach { e ->
+                        checkActive()
+                        dao.insert(EventRow.from(e))
+                        if (!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let { dao.metadata(it) }
+                        dao.head(Head("${e.kind}:${e.entity}", e.id))
+                    }
+                    checkActive()
                 }
-            }
-            dao.deletedHeads().forEach { local ->
-                val incoming = incomingHeads[local.kind to local.entity]
-                require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
-                require(incomingById[local.id] == local.entry()) { "RESTORE_DELETION_HISTORY_REQUIRED" }
-            }
-            // Keep unrelated local history and refuse an archive which would discard a
-            // newer head of an entity it also contains (including revoked settings).
-            dao.currentIncludingDeleted().filterNot { it.deleted }.forEach { local ->
-                if ((local.kind to local.entity) in incomingHeads)
-                    require(incomingById[local.id] == local.entry()) { "RESTORE_NEWER_REVISION_CONFLICT" }
-            }
-            val merged = (dao.all().map { it.entry() } + ordered).distinctBy { it.id }
-                .sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
-            require(Journal.validate(merged).isEmpty() &&
-                SportJournalValidation.referenceIssues(merged).isEmpty() &&
-                BenchmarkReducer.journalIssues(merged).isEmpty()) { "RESTORE_MERGED_JOURNAL_CONFLICT" }
-            dao.clearMetadata()
-            dao.clearHeads()
-            dao.clearEvents()
-            invalidateHealthCheckpoint()
-            merged.forEach { e ->
-                dao.insert(EventRow.from(e))
-                if(!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let {dao.metadata(it)}
-                dao.head(Head("${e.kind}:${e.entity}", e.id))
             }
         }
     } }

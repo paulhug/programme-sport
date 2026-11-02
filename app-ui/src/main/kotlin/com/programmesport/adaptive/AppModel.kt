@@ -257,6 +257,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** D-25 / D-26 : l'Assistant en ligne (Mistral Large 4), clé personnelle chiffrée, plafond mensuel. */
     internal val cloudKeys = EncryptedCloudKeyStore(app)
     internal val cloudPreferences = CloudAssistantPreferences(app)
+    internal val assistantRoutingNote = MutableStateFlow<String?>(null)
+    internal val assistantForced = MutableStateFlow(cloudPreferences.forced)
+    internal fun forceResponder(choice: String) {
+        if (AssistantResponderChoice.options.none { it.id == choice }) return
+        cloudPreferences.forced = choice; assistantForced.value = choice
+        assistantRoutingNote.value = null
+    }
     internal val cloudAssistant = MistralChatBackend({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget)
     /** D-27 : Claude (Sonnet pour les tours exigeants, Haiku au-delà de 80 % du plafond), avec son propre registre. */
     internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
@@ -278,6 +285,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         network = cloudPreferences.enabled && networkAvailable(),
         mistralBudget = budgetOf(cloudBudget, mistralOn()), claudeBudget = budgetOf(claudeBudget, claudeOn()),
         phoneModelInstalled = phoneModelInstalled,
+        choice = runCatching { AssistantRouting.Choice.valueOf(cloudPreferences.forced) }.getOrDefault(AssistantRouting.Choice.AUTO),
     ))
     internal fun cloudUsable(): Boolean = assistantRouting(false).responder == AssistantRouting.Responder.ONLINE
     /** A context read started before Send cannot later warm a second responder. */
@@ -462,28 +470,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
-                // D-30: query actual AICore support; never infer availability from the phone's name.
-                // No probing or warming a second model while cloud is selected.
-                if (state.settings.localAssistantEnabled && !cloudUsable()) nanoAssistant.refresh()
-                val phone = if (!state.settings.localAssistantEnabled) null
-                    else if (nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant
-                    else if (localAssistant.filePresent()) localAssistant else null
+                val forced = cloudPreferences.forced
+                // Status only: bounded, no preparation, generation or download. Nano is the sole automatic phone backend.
+                if (state.settings.localAssistantEnabled && (nanoAssistant.availability.value == NanoAssistant.Availability.UNKNOWN || forced == "PHONE" || !cloudUsable())) nanoAssistant.refresh()
+                val phone = if (state.settings.localAssistantEnabled && nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
                 val routing = assistantRouting(phone != null)
                 assistantResponder = routing.responder
+                assistantRoutingNote.value = AssistantResponderChoice.noteFr(forced, routing.why.name, mistralOn(), claudeOn(), phone != null)
                 val cloud = routing.responder == AssistantRouting.Responder.ONLINE
-                // Retire a prewarm already in progress before starting the sole cloud owner.
-                if (cloud || phone === nanoAssistant) localAssistant.releaseEngine()
+                localAssistant.releaseEngine()
                 val before = repo.conversation(conversation, 2)
                 if (generation != assistantGeneration) return@launch
-                val backend = when (routing.responder) {
-                    AssistantRouting.Responder.ONLINE -> onlineBackend(if (routing.phoneAsSafetyNet) phone else null)
-                    AssistantRouting.Responder.PHONE -> phone
-                    AssistantRouting.Responder.ENGINE_ONLY -> null
+                val backend = when {
+                    cloud && forced == "MISTRAL" -> DualCloudBackend(cloudAssistant, { budgetOf(cloudBudget, mistralOn()) },
+                        { null }, { CloudRouting.Budget(false, 1.0) }, null)
+                    cloud && forced == "CLAUDE" -> DualCloudBackend(null, { CloudRouting.Budget(false, 1.0) },
+                        { model -> claudeBackend(model) }, { budgetOf(claudeBudget, claudeOn()) }, null)
+                    cloud -> onlineBackend(if (routing.phoneAsSafetyNet) phone else null)
+                    routing.responder == AssistantRouting.Responder.PHONE -> phone
+                    else -> null
                 }
                 // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
                 val forbidHealth = cloud && !cloudPreferences.healthConsent
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
-                    arbiter = if (cloud) { t, p -> cloudArbiter.verdict(t, p) } else null,
+                    arbiter = if (cloud && forced == "AUTO") { t, p -> cloudArbiter.verdict(t, p) } else null,
                     externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
@@ -745,7 +755,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val busy = MutableStateFlow(false)
     val prepared = MutableStateFlow<Backup?>(null)
     val backupNeedsPassword = MutableStateFlow(false)
-    private var pendingEncryptedBackup: ByteArray? = null
+    // Cache is excluded from Android backup. Dispose leftovers from a killed process.
+    private val backupImportDirectory = SportBackupStaging.prepare(getApplication<Application>().cacheDir)
+    @Volatile private var pendingEncryptedBackup: BackupImportFile? = null
     private var exportPassword: CharArray? = null
     // A 20,000-point GPX can exceed Binder's saved-state budget. Keep the temporary
     // export in this ViewModel, never in rememberSaveable or SavedStateHandle.
@@ -792,6 +804,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        viewModelScope.launch { nanoAssistant.refresh() }
         // Revocation also releases the cached native conversation and any pending old generation.
         viewModelScope.launch {
             var previous: Boolean? = null
@@ -1122,6 +1135,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         nanoAssistant.forget()
         activeSession.runtime.detach(sessionOwner)
         cancelBackupImport()
+        discardBackupPreview()
         cancelBackupExport()
         pendingRouteExport = null
         longExport = null
@@ -1773,7 +1787,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cancelBackupImport() {
-        pendingEncryptedBackup?.fill(0)
+        pendingEncryptedBackup?.close()
         pendingEncryptedBackup = null
         backupNeedsPassword.value = false
     }
@@ -1784,27 +1798,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             password.fill('\u0000')
             return
         }
-        val copy = file.copyOf()
         run {
+            var checked: Backup? = null
             try {
                 withContext(Dispatchers.IO) {
-                    val plaintext = EncryptedBackup.decrypt(copy, password)
-                    try {
-                        currentCoroutineContext().ensureActive()
-                        val checked = checkedBackup(InputLimits.utf8(plaintext))
-                        withContext(Dispatchers.Main) {
-                            // A dismissed/replaced import must never reappear after decryption.
-                            if (pendingEncryptedBackup === file) {
-                                prepared.value = checked
-                                cancelBackupImport()
-                            }
+                    val context = currentCoroutineContext()
+                    checked = checkedBackup(file.inspect(password, backupImportDirectory) {
+                        context.ensureActive()
+                        if (pendingEncryptedBackup !== file) throw kotlinx.coroutines.CancellationException("Import annulé")
+                    })
+                    withContext(Dispatchers.Main) {
+                        if (pendingEncryptedBackup === file) {
+                            prepared.value = checked
+                            checked = null
+                            cancelBackupImport()
                         }
-                    } finally {
-                        plaintext.fill(0)
                     }
                 }
             } finally {
-                copy.fill(0)
+                (checked?.entries as? java.io.Closeable)?.close()
                 password.fill('\u0000')
             }
         }
@@ -1946,67 +1958,75 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         },
     )
 
-    fun inspect(uri: Uri) = run {
+    fun discardBackupPreview() {
+        (prepared.value?.entries as? java.io.Closeable)?.close()
         prepared.value = null
+    }
+
+    fun inspect(uri: Uri) = run {
+        discardBackupPreview()
         cancelBackupImport()
-        val bytes =
+        var capture: BackupImportFile? = null
+        var checked: Backup? = null
+        try {
             withContext(Dispatchers.IO) {
-                requireNotNull(getApplication<Application>().contentResolver.openInputStream(uri))
-                    .use { stream ->
-                        val context = currentCoroutineContext()
-                        InputLimits.read(stream, EncryptedBackup.MAX_BYTES) {
-                            context.ensureActive()
-                        }
-                    }
+                val context = currentCoroutineContext()
+                capture = requireNotNull(getApplication<Application>().contentResolver.openInputStream(uri)).use {
+                    BackupImportFile.capture(it, backupImportDirectory) { context.ensureActive() }
+                }
             }
-        if (EncryptedBackup.isEncrypted(bytes)) {
-            pendingEncryptedBackup = bytes
-            backupNeedsPassword.value = true
-        } else {
-            try {
-                prepared.value =
-                    withContext(Dispatchers.Default) {
-                        require(bytes.size <= InputLimits.BACKUP_BYTES) {
-                            "Sauvegarde trop volumineuse."
-                        }
-                        checkedBackup(InputLimits.utf8(bytes))
-                    }
-            } finally {
-                bytes.fill(0)
+            if (capture!!.encrypted) {
+                pendingEncryptedBackup = capture
+                capture = null
+                backupNeedsPassword.value = true
+            } else {
+                withContext(Dispatchers.IO) {
+                    val context = currentCoroutineContext()
+                    checked = checkedBackup(capture!!.inspect(null, backupImportDirectory) { context.ensureActive() })
+                }
+                prepared.value = checked
+                checked = null
             }
+        } finally {
+            capture?.close()
+            (checked?.entries as? java.io.Closeable)?.close()
         }
     }
 
-    private fun checkedBackup(text: String): Backup {
-        val checked = Journal.inspect(text)
-        val benchmarks =
-            Journal.visible(checked.entries)
-                .filter { it.kind == "benchmark" }
-                .map { Codec.json.decodeFromString<BenchmarkRun>(it.payload) }
-        require(
-            benchmarks.all { r ->
-                r.finished != null ||
-                    r.protocol in pack.tests &&
-                        r.warmup.all { s ->
-                            s.exercise == null || pack.exercises.any { it.id == s.exercise }
-                        }
+    private fun checkedBackup(checked: Backup): Backup {
+        try {
+            val benchmarks =
+                Journal.visible(checked.entries).asSequence()
+                    .filter { it.kind == "benchmark" }
+                    .map { Codec.json.decodeFromString<BenchmarkRun>(it.payload) }
+            require(
+                benchmarks.all { r ->
+                    r.finished != null ||
+                        r.protocol in pack.tests &&
+                            r.warmup.all { s ->
+                                s.exercise == null || pack.exercises.any { it.id == s.exercise }
+                            }
+                }
+            ) {
+                "Le protocole nécessaire au test en cours n’est pas disponible dans cette version."
             }
-        ) {
-            "Le protocole nécessaire au test en cours n’est pas disponible dans cette version."
-        }
-        val sessions =
-            Journal.visible(checked.entries)
-                .filter { it.kind == "session" }
-                .map { Codec.json.decodeFromString<Session>(it.payload) }
-        require(
-            sessions.all { s ->
-                s.finished != null ||
-                    s.plan.steps.all { step -> pack.exercises.any { it.id == step.exercise } }
+            val sessions =
+                Journal.visible(checked.entries).asSequence()
+                    .filter { it.kind == "session" }
+                    .map { Codec.json.decodeFromString<Session>(it.payload) }
+            require(
+                sessions.all { s ->
+                    s.finished != null ||
+                        s.plan.steps.all { step -> pack.exercises.any { it.id == step.exercise } }
+                }
+            ) {
+                "Le contenu nécessaire à une séance en cours n’est pas disponible dans cette version."
             }
-        ) {
-            "Le contenu nécessaire à une séance en cours n’est pas disponible dans cette version."
+            return checked
+        } catch (error: Throwable) {
+            (checked.entries as? java.io.Closeable)?.close()
+            throw error
         }
-        return checked
     }
 
     fun restore() = run {
@@ -2015,23 +2035,26 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cancelBackupExport()
         pendingRouteExport = null
         longExport = null
-        healthAuto.disable()
-        // Resolve/import interim metadata before replacing the snapshot; malformed source must survive a failed restore.
-        EditorialInterimMigration.migrate(getApplication<Application>(), repo)
+        // Restore validates and commits atomically before any persistent preference changes.
+        // Legacy editorial preferences remain intact; TodayEditorial.load owns their migration.
         try { repo.restore(b) }
         catch (error: IllegalArgumentException) {
             if (error.message == "RESTORE_NEWER_REVISION_CONFLICT")
                 throw IllegalArgumentException("Cette sauvegarde ne contient pas les corrections locales les plus récentes. Le journal a été conservé.", error)
             throw error
         }
+        val synchronizationStopped = try { healthAuto.disable(); true }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { false }
         invalidateAssistantPresentation()
-        prepared.value = null
+        discardBackupPreview()
         health.discardPreview()
         routeController.invalidate()
         closeShuttleAudio()
         globalSearchContext = GlobalSearchContext()
         dataEpoch.value++
-        message.value = "Sauvegarde restaurée"
+        message.value = if (synchronizationStopped) "Sauvegarde restaurée"
+            else "Sauvegarde restaurée. La synchronisation automatique n'a pas pu être arrêtée ; vérifie ses réglages."
     }
 
     fun reset() = run {
@@ -2047,7 +2070,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         healthAuto.disable()
         routeController.invalidate()
         eraseAssistant(null) { repo.reset() }
-        prepared.value = null
+        discardBackupPreview()
         health.discardPreview()
         closeShuttleAudio()
         globalSearchContext = GlobalSearchContext()

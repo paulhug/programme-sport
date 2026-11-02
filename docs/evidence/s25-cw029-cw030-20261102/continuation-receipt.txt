@@ -1,0 +1,8 @@
+CW030 réception exacte 203631b3→d94279e9 au-dessus de CW029 44dfffc76.
+Source Claude: détecteur de continuation et exclusion du catalogue JSON quand un historique autorisé existe.
+Tests: ContinuationTest 1/0, ContinuationRoutingTest 2/0 ; Java17/Test21, vérification dépendances stricte.
+Parcours fake: détaille/continue/et ensuite/oui/explique plus gardent échange rejoué et streaming, sans catalogue ; sans historique route initiale conservée.
+Aucun changement supplémentaire UI/AppModel/Nano/Gemma/transport ni patch partagé supplémentaire.
+Les 67 tests CW029 acquis ne sont pas rejoués ; contrôle R01/streaming UI combinée réservé au parent.
+Exécution native après arrêt du processus Gemma, AICore S25+ et fournisseurs à clés réelles NON EXÉCUTÉS : aucun appareil connecté ni clé autorisée.
+L’hypothèse de conversation Gemma native réutilisée n’est pas démontrée. Aucun appel facturé, APK, push ou PR.
