@@ -12,5 +12,12 @@
   "docs/evidence/d20-isolated-variant/final/identity-check.json": "7053db7bfd16227552577f2cba537b9af74066861dec603296ccbb537778d5c3",
   "docs/evidence/d20-isolated-variant/final/test-BuildConfig.java.txt": "8e4aa2b22602f1d6f9ce603d3006feab2b976f99df05c31126c1be7578bf0af5",
   "docs/evidence/d20-isolated-variant/final/test-merged-manifest.xml": "0d3db040b3ecd8a84a9f3e411ebdbcc772458d704f2c18c9791c934d15ec8c7b",
-  "docs/evidence/d20-isolated-variant/run-gradle.sh": "3b5b6175bc102819b1f1bbc7a0cea39f1a1bfdf505a4c738a3c2da29e467cb99"
+  "docs/evidence/d20-isolated-variant/run-gradle.sh": "3b5b6175bc102819b1f1bbc7a0cea39f1a1bfdf505a4c738a3c2da29e467cb99",
+  "docs/evidence/d20-isolated-variant/default-debug/compile.log": "fe7d05f685f2889fdfc0d6e0f81a414adda377e5b62793b804a7e2384232a6c3",
+  "docs/evidence/d20-isolated-variant/default-debug/dry-run.log": "11ddaaae56e9a6d49831e149bb62df19de58544e023508bae2373b60e6a78692",
+  "docs/evidence/d20-isolated-variant/default-debug/app-merged-manifest.xml": "2bff32e124c8a28d8606388b3631dee40cfa98247f731b167dfcc43cb7ae5842",
+  "docs/evidence/d20-isolated-variant/default-debug/test-merged-manifest.xml": "5d5e16f781d3dc9b07be4c647f06fa8301743770f9866cde968b4456b78da6c9",
+  "docs/evidence/d20-isolated-variant/default-debug/test-BuildConfig.java.txt": "1eac7b2e95c2c76437da5d405daa8e7b304d6ecd7e90c853bb58162c48d737a5",
+  "docs/evidence/d20-isolated-variant/default-debug/app-BuildConfig.java.txt": "7b59d069bd847f7f9f1330b83bd67a93355959d3e90d287efcb8121b93c3af96",
+  "docs/evidence/d20-isolated-variant/default-debug/identity-check.json": "2360fa330215eb597fafdbf01cf03c24e40a64ae7d3dc9c7570a81508963f86c"
 }

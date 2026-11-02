@@ -60,3 +60,21 @@ au SHA de CE commit ; aucun override de source n'est permis. Le protocole
 `docs/operations/D20-ISOLATED-VARIANT.md` reste conditionnel à la revue et à
 l'initialisation locale de #347. Seuls trois scénarios de carte sont raccordés ;
 les autres suites natives ne gagnent pas une exception D20 implicite.
+
+## Raccord Debug historique demandé avant réception
+
+Source propre `55e5ebf89e5ef1f07985f8a6ddb1f4e5824538e5` (enfant preuves seul,
+code identique au checkpoint D20). Sans AUCUNE propriété D20 et avec testBuildType
+par défaut : dry-run vert 5 s, aucune tâche D20/assemble/package APK/signature.
+Puis **compileDebugAndroidTestKotlin seule VERTE**, 1m20, SDK officiel/strict,
+un worker sous flock, aucun test réexécuté et aucun lockfile modifié.
+
+```
+flock /tmp/experience2027-gradle.lock /tmp/d20-variant-gradle.sh :app-ui:compileDebugAndroidTestKotlin -PrequireSamsungSdk=true -PsamsungSdkAar=/workspace/sport-build/private-sdk/samsung-health-data-api-1.1.0.aar
+```
+
+`default-debug/` conserve graphe/log et identités générées : app/test restent
+`.debug`/`.debug.test`, bon targetPackage, flags D20 faux et metadata D20 absente.
+Le helper commun compile donc aussi dans la recette historique. Aucun assemble,
+nouveau keystore, installation, opt-in réseau ou essai physique. Les sept cas
+unitaires acquis ne sont pas relancés ni additionnés. Aucun autre run requis.
