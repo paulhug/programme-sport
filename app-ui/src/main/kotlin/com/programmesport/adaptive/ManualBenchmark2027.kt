@@ -11,6 +11,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import com.programmesport.chemin.c5.D37PersonalDescent
+import com.programmesport.chemin.c5.D38PersonalLoadedWalk
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -38,6 +39,8 @@ internal fun ManualBenchmark2027(
     var segment by remember(controller) { mutableStateOf("") }
     var segmentDirection by remember(controller) { mutableStateOf<String?>(null) }
     var poles by remember(controller) { mutableStateOf<Boolean?>(null) }
+    var carriedKg by remember(controller) { mutableStateOf("") }
+    var effort by remember(controller) { mutableStateOf("") }
     var ascent by remember(controller) { mutableStateOf("") }
     var weather by remember(controller) { mutableStateOf("") }
     var warmed by remember(controller) { mutableStateOf(false) }
@@ -67,6 +70,8 @@ internal fun ManualBenchmark2027(
             ascentM = ascent.trim().replace(',', '.').toDoubleOrNull(), weather = weather.trim())
         D37PersonalDescent.ID -> ManualProtocolConditions(protocol.id, segmentId = segment.trim(),
             weather = weather.takeIf { it.isNotBlank() }, segmentDirection = segmentDirection, poles = poles)
+        D38PersonalLoadedWalk.ID -> ManualProtocolConditions(protocol.id, segmentId = segment.trim(),
+            carriedKg = carriedKg.trim().replace(',', '.').toDoubleOrNull())
         else -> ManualProtocolConditions(protocol.id)
     }
 
@@ -155,6 +160,17 @@ internal fun ManualBenchmark2027(
                 Text("Temps sec constaté pendant ce passage")
             }
         }
+        if (protocol.id == D38PersonalLoadedWalk.ID) {
+            Text("Repère personnel seulement : aucun niveau, aucune dose déduite du temps ou du ressenti.")
+            OutlinedTextField(segment, { segment = it; changed() }, Modifier.fillMaxWidth().testTag("manual-benchmark-segment"),
+                enabled = !busy, label = { Text("Itinéraire précis · départ, arrivée et sens") }, singleLine = true)
+            OutlinedTextField(carriedKg, { carriedKg = it; changed() }, Modifier.fillMaxWidth().testTag("manual-benchmark-carried-kg"),
+                enabled = !busy, label = { Text("Charge réelle du sac · kg") }, singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            OutlinedTextField(effort, { effort = it; changed() }, Modifier.fillMaxWidth().testTag("manual-benchmark-effort"),
+                enabled = !busy, label = { Text("Ressenti réel d’effort · de 0 à 10") }, singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        }
         Row {
             Checkbox(warmed, { warmed = it; changed() }, enabled = !busy, modifier = Modifier.testTag("manual-benchmark-warmup"))
             Text("J'ai fait l'échauffement indiqué")
@@ -166,7 +182,7 @@ internal fun ManualBenchmark2027(
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("manual-benchmark-error")) }
         OutlinedButton({
             try {
-                review = controller.review(ManualBenchmarkDraft(protocol.id, value, day, time, conditions(), warmed, respected, selectedOffset))
+                review = controller.review(ManualBenchmarkDraft(protocol.id, value, day, time, conditions(), warmed, respected, selectedOffset, effort))
                 error = null
             } catch (e: IllegalArgumentException) { review = null; error = e.message }
         }, enabled = !busy && saved == null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("manual-benchmark-review")) {
@@ -178,6 +194,7 @@ internal fun ManualBenchmark2027(
                 Text("${manualBenchmarkValueFr(pending.result.value)} ${protocol.unit}")
                 Text("${Instant.ofEpochMilli(pending.result.at).atZone(pending.zone)}")
                 Text(pending.result.conditions!!.description)
+                pending.result.rpe?.let { Text("Ressenti d’effort : ${manualBenchmarkValueFr(it)} / 10") }
                 Text("Seul ce résultat sera ajouté à ton journal. Aucune séance n'est créée.")
                 Button({
                     if (!busy) {
@@ -205,6 +222,7 @@ internal fun ManualBenchmark2027(
                 Text(if (result.version == protocol.version) "${manualBenchmarkValueFr(result.value)} ${protocol.unit}" else "Valeur de l'ancienne version : ${manualBenchmarkValueFr(result.value)}")
                 Text("${Instant.ofEpochMilli(result.at).atZone(zone)}")
                 Text("Version ${result.version}")
+                result.rpe?.let { Text("Ressenti d’effort : ${manualBenchmarkValueFr(it)} / 10") }
                 result.conditions?.let { Text(it.description) }
                 if (result.version != protocol.version) Text("Ancienne version : conservée sans comparaison automatique.")
             }
