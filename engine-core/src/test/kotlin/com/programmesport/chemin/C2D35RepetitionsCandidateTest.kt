@@ -108,4 +108,68 @@ class C2D35RepetitionsCandidateTest {
         assertEquals(Qualification.Disposition.ACCOMPANIED, supervised.qualification.disposition)
         assertTrue("muscle.strength_endurance" in supervised.capacities)
     }
+
+    @Test fun theOptionalClosedSignalCarriesTheFourMeaningsWithoutChoosingAProtocol() {
+        val expected = mapOf("Je veux réussir 20 pompes." to RepetitionIntent.PUSHUP_REPETITIONS,
+            "Je veux réussir 15 tractions." to RepetitionIntent.PULLUP_REPETITIONS,
+            "Je veux réussir 12 dips." to RepetitionIntent.DIPS_REPETITIONS,
+            "Je veux réussir 1 traction." to RepetitionIntent.FIRST_PULLUP_THRESHOLD)
+        assertEquals(expected.values.toSet(), RepetitionIntent.entries.toSet())
+        expected.forEach { (phrase, intent) ->
+            val spec = AmbitionUnderstanding.understand(phrase)
+            assertEquals(intent, spec.repetitionIntent)
+            assertEquals(intent, AmbitionUnderstanding.verifiedRepetitionIntent(spec))
+        }
+    }
+
+    @Test fun pushupsAndDipsCannotBeMergedFromTheirSharedCapacityId() {
+        val push = AmbitionUnderstanding.understand("Je veux réussir 20 pompes.")
+        val dip = AmbitionUnderstanding.understand("Je veux réussir 20 dips.")
+        assertEquals(push.capacities.filter { it == "muscle.strength_endurance" },
+            dip.capacities.filter { it == "muscle.strength_endurance" })
+        assertNotEquals(push.repetitionIntent, dip.repetitionIntent)
+        val meanings = listOf(push, dip).map { AmbitionUnderstanding.verifiedRepetitionIntent(it) }
+        assertEquals(listOf(RepetitionIntent.PUSHUP_REPETITIONS, RepetitionIntent.DIPS_REPETITIONS), meanings)
+        // One phrase naming two gestures is unresolved, never arbitrarily bound to either one.
+        assertNull(AmbitionUnderstanding.understand("Je veux réussir 20 pompes et 15 dips.").repetitionIntent)
+    }
+
+    @Test fun oldConstructorsSnapshotsAndGenericRequestsRetainAnAbsentSignal() {
+        val fresh = AmbitionUnderstanding.understand("Je veux réussir 20 pompes.")
+        val old = AmbitionSpec(fresh.phrase, fresh.qualification, fresh.outcome, fresh.archetypes, fresh.disciplines,
+            fresh.capacities, fresh.magnitudes, fresh.target, fresh.horizon, fresh.ambiguitiesFr)
+        assertNull(old.repetitionIntent)
+        assertNull(old.copy().repetitionIntent)
+        assertNull(AmbitionUnderstanding.verifiedRepetitionIntent(old)) // No silent backfill from its phrase.
+        for (phrase in listOf("Je veux améliorer mon squat.", "Je veux réussir 20 squats.",
+            "Je veux réussir ma première traction.", "Je veux réussir 20 répétitions.",
+            "Je veux réussir 15 tractions lestées à 20 kg.", "Je veux réussir 20 ou 30 pompes.")) {
+            assertNull(phrase, AmbitionUnderstanding.understand(phrase).repetitionIntent)
+        }
+    }
+
+    @Test fun aForgedOrStaleOptionalHintCannotAuthoriseADifferentGestureOrThreshold() {
+        val push = AmbitionUnderstanding.understand("Je veux réussir 20 pompes.")
+        assertNull(AmbitionUnderstanding.verifiedRepetitionIntent(push.copy(repetitionIntent = RepetitionIntent.DIPS_REPETITIONS)))
+        assertNull(AmbitionUnderstanding.verifiedRepetitionIntent(push.copy(phrase = "Je veux réussir 20 pompes à 10kg.")))
+        assertNull(AmbitionUnderstanding.verifiedRepetitionIntent(push.copy(target = push.target!!.copy(value = "1"))))
+        assertNull(AmbitionUnderstanding.verifiedRepetitionIntent(push.copy(capacities = emptyList())))
+        assertNull(AmbitionUnderstanding.verifiedRepetitionIntent(push.copy(magnitudes = push.magnitudes +
+            Magnitude(Magnitude.Kind.LOAD, "10", "kg", "10kg"))))
+        val first = AmbitionUnderstanding.understand("Je veux réussir 1 traction.")
+        assertNull(AmbitionUnderstanding.verifiedRepetitionIntent(first.copy(repetitionIntent = RepetitionIntent.PULLUP_REPETITIONS)))
+        val refused = AmbitionUnderstanding.understand("Je veux réussir 20 pompes malgré une douleur vive.")
+        assertNull(refused.repetitionIntent)
+        assertNull(AmbitionUnderstanding.verifiedRepetitionIntent(refused.copy(repetitionIntent = RepetitionIntent.PUSHUP_REPETITIONS)))
+    }
+
+    @Test fun strictOrCombinedRequestsKeepTheirComplementaryNeedsAlongsideTheSameTypedMeaning() {
+        val strict = AmbitionUnderstanding.understand("Je veux réussir 15 tractions strictes.")
+        assertEquals(RepetitionIntent.PULLUP_REPETITIONS, strict.repetitionIntent)
+        assertTrue("muscle.core_stability" in strict.capacities)
+        val combined = AmbitionUnderstanding.understand("Je veux réussir 20 pompes et le grand écart.")
+        assertEquals(RepetitionIntent.PUSHUP_REPETITIONS, combined.repetitionIntent)
+        assertTrue("mechanics.hip_mobility[axis=abduction]" in combined.capacities)
+        assertEquals(combined.repetitionIntent, AmbitionUnderstanding.verifiedRepetitionIntent(combined))
+    }
 }

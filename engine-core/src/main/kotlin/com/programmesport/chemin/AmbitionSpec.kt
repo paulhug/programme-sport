@@ -23,7 +23,15 @@ data class AmbitionSpec(
     val horizon: Horizon?,
     /** Ce que la phrase laisse ouvert et qu'il faudra demander ou mesurer (jamais deviné). */
     val ambiguitiesFr: List<String>,
+    /** Optional C2 meaning of an explicit repetition target. Old/generic specs keep null.
+     * Not a protocol, observation, scope admission or permission; verify against the phrase before routing. */
+    val repetitionIntent: RepetitionIntent? = null,
 )
+
+/** Closed gesture meaning, independent of protocol variants and their measurements. */
+enum class RepetitionIntent {
+    PUSHUP_REPETITIONS, PULLUP_REPETITIONS, DIPS_REPETITIONS, FIRST_PULLUP_THRESHOLD,
+}
 
 /** Ce que la personne veut obtenir (vocabulaire du corpus C1). */
 enum class AmbitionOutcome { TIME, FINISH, CAPACITY_THRESHOLD, HABIT, EXPLORE, BODY_COMPOSITION, RANK }
