@@ -32,7 +32,14 @@ Son ID, son empreinte de corps, le SHA40, le scénario et la PR doivent aussi ê
 pas encore l'autorisation autonome de tous les futurs SHAs. L'exécution demande
 ensuite un commentaire distinct `/d20 run <ID-approbation>` du même propriétaire.
 Aucun commentaire de PR, ref libre, shell, tâche Gradle, chemin ou serial n'est
-accepté. Le producteur hébergé crée seulement `request.json`.
+accepté. Le producteur hébergé crée seulement `request.json`. La politique hébergée vient
+exclusivement de la variable Actions `D20_APPROVED_POLICY_JSON`, bornée à 8192
+octets, passée par `step.env` puis décodée comme données ; aucune interpolation
+dans `run`. Son `controllerSha` doit égaler `github.workflow_sha`. Cette variable
+est renseignée par le propriétaire **après** le commit de contrôle final : pas
+d'auto-référence dans ce commit. La copie locale et son empreinte restent
+indépendamment épinglées. Un changement de variable seul ne peut autoriser le PC.
+Aucune variable Actions n'a été créée ici.
 
 Le client Windows s'invoque **une fois manuellement** :
 

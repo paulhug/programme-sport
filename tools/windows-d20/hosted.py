@@ -52,9 +52,18 @@ def junit(receipt):
     if not good:ET.SubElement(case,'failure',message=result['firstFailure'] or 'PRECHECK_FAILED')
     return ET.tostring(root,encoding='unicode')
 
+def hosted_policy(environment):
+    # Policy is independently owner-configured AFTER the controller commit exists.
+    # It is data, never interpolated into a shell or executable source.
+    raw=environment.get('D20_APPROVED_POLICY_JSON','').encode('utf-8')
+    require(0 < len(raw) <= 8192,'POLICY_BOUND')
+    value=loads(raw);validate_policy(value)
+    require(value['controllerSha'] == environment.get('GITHUB_WORKFLOW_SHA'),'UNTRUSTED_CONTROLLER')
+    return value
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['request','receive']);parser.add_argument('--policy',required=True);parser.add_argument('--out',required=True);args=parser.parse_args()
-    api=HostedGitHub();policy=loads(Path(args.policy).read_bytes());validate_policy(policy)
+    parser=argparse.ArgumentParser();parser.add_argument('mode',choices=['request','receive']);parser.add_argument('--out',required=True);args=parser.parse_args()
+    api=HostedGitHub();policy=hosted_policy(os.environ)
     event=loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())
     out=Path(args.out);out.mkdir(exist_ok=True)
     if args.mode=='request':

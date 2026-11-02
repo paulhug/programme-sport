@@ -1,0 +1,17 @@
+{
+  "docs/operations/d20-github-bridge/TRANSPORT-PRECHECK.md": "78976d3b8f6250f1d19ae6f65c200ac3065ab337b7f8f68bb452d4ee554d28c4",
+  "docs/operations/d20-github-bridge/windows-d20-receipt.yml.disabled": "424e5df99be86a16cca0d78ba87e187cd651b691ca32fc791172e42dcdfb95da",
+  "docs/operations/d20-github-bridge/windows-d20-request.yml.disabled": "407ad3e21716dbfc620adcf30dc2b6454b1ff5df7191a8ce6016eeb1d384aeac",
+  "tools/windows-d20/Receive-D20Request.ps1": "04feb4f4b046ea6c80ee6cf1b291ecc55bc493f70cbe7623e10af21dd1279c68",
+  "tools/windows-d20/contract.py": "fd4641980f42c8ca1d93033c192aa7693a7920a98999e6038f24d6d73484bcfa",
+  "tools/windows-d20/hosted.py": "5a8793d0fbac5d2d491bb4a1b283c9cc0fba862cf80c5bdd2fca7fb6ec476ae5",
+  "tools/windows-d20/local-config.disabled.json": "128cd1b2aae921ff898418bb01013d01ecfffa65cc02bc8d3c0ee1ba9f78520e",
+  "tools/windows-d20/policy.disabled.json": "758de41143c68a3687d19756d7d4857f9c3b493dd16b83e775fa890d5fb94561",
+  "tools/windows-d20/result_receiver.py": "cdb25dd54dfae53bdf9cb1b92952b0385480854fbb9559bf2101bdec85f3150d",
+  "tools/windows-d20/test_contract.py": "5894dbfcb7157242b25da5911e81f9d7806f376b4e1f90816be8a4028a054f07",
+  "tools/windows-d20/test_hosted.py": "cc3c9185bc80fe657a36401bacdbed0b5cb16a05ea251a862de296aeb2a765b8",
+  "tools/windows-d20/test_result_receiver.py": "f90199fcc2701b1985b654ab5cffc1a09aa23c5ebc23db5176063a4756c9ca96",
+  "tools/windows-d20/test_templates.py": "aa498d26bbaa913c56ca701b8501088c52b11c7b7b073ea2e15d1c5deded74ca",
+  "tools/windows-d20/test_worker.py": "fcb974a5f628a1f79098dbfd03c82f8ee5c199134df54729c154825b28575e0b",
+  "tools/windows-d20/worker.py": "4b972b7eb3a0dc65bbcfb106e6bde93f09bd8fb9754ab2c106f4d135d990728e"
+}

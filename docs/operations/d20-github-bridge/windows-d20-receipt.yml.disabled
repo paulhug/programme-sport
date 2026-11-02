@@ -26,7 +26,9 @@ jobs:
         id: receive
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -I tools/windows-d20/hosted.py receive --policy tools/windows-d20/policy.disabled.json --out d20-receipt
+          D20_APPROVED_POLICY_JSON: ${{ vars.D20_APPROVED_POLICY_JSON }}
+          GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: python3 -I tools/windows-d20/hosted.py receive --out d20-receipt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: d20-receipt
@@ -37,6 +39,9 @@ jobs:
       pr: ${{ steps.receive.outputs.pr }}
       key: ${{ steps.receive.outputs.key }}
   publish:
+    concurrency:
+      group: d20-publish-${{ needs.receive.outputs.key }}
+      cancel-in-progress: false
     needs: receive
     runs-on: ubuntu-latest
     timeout-minutes: 5

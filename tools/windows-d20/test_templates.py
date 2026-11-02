@@ -13,6 +13,9 @@ class TemplateTests(unittest.TestCase):
             self.assertEqual({'issue_comment'},set(data['on']))
             self.assertEqual(['created'],data['on']['issue_comment']['types'])
             self.assertEqual('false',data['concurrency']['cancel-in-progress'])
+            if name=='receipt':
+                self.assertEqual('false',data['jobs']['publish']['concurrency']['cancel-in-progress'])
+                self.assertIn('needs.receive.outputs.key',data['jobs']['publish']['concurrency']['group'])
             first=next(iter(data['jobs'].values()))
             self.assertIn('false &&',first['if']);self.assertIn('330796707',first['if'])
             for job in data['jobs'].values():

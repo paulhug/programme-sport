@@ -27,7 +27,9 @@ jobs:
       - name: Produce one approved inert request
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 -I tools/windows-d20/hosted.py request --policy tools/windows-d20/policy.disabled.json --out d20-request
+          D20_APPROVED_POLICY_JSON: ${{ vars.D20_APPROVED_POLICY_JSON }}
+          GITHUB_WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: python3 -I tools/windows-d20/hosted.py request --out d20-request
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: d20-request
