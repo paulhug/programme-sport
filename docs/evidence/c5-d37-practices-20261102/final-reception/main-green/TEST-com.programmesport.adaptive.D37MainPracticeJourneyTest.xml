@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D37MainPracticeJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T23:15:14.792Z" hostname="307fb7d058d1" time="10.517">
+  <properties/>
+  <testcase name="mainChoosesNightConditionsThenExplicitC7AndP4PlaceOneActivityWhichUndoAndReopenKeepConsistent" classname="com.programmesport.adaptive.D37MainPracticeJourneyTest" time="10.127"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

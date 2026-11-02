@@ -1,0 +1,18 @@
+[
+  {
+    "step": "live-clock",
+    "command": "/workspace/sport-toolchain/gradle-9.6.0/bin/gradle :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.D37PlacementTransactionTest.aRealLiveCheckAdvancingTheClockCannotBackdateTheNewHeldDocument --offline --dependency-verification=strict --no-daemon --max-workers=1 -PrequireSamsungSdk=true -Porg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21 -Dorg.gradle.jvmargs=-Xmx1536m --console=plain --init-script /tmp/candidate-beta1-test-home.init.gradle"
+  },
+  {
+    "step": "main-before-visa",
+    "command": "/workspace/sport-toolchain/gradle-9.6.0/bin/gradle :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.D37MainPracticeJourneyTest --offline --dependency-verification=strict --no-daemon --max-workers=1 -PrequireSamsungSdk=true -Porg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21 -Dorg.gradle.jvmargs=-Xmx1536m --console=plain --init-script /tmp/candidate-beta1-test-home.init.gradle"
+  },
+  {
+    "step": "cw063-four-cases",
+    "command": "/workspace/sport-toolchain/gradle-9.6.0/bin/gradle :engine-core:test --tests com.programmesport.chemin.c6.D37CanonicalProtocolBridgeTest.wrongRequirementAndCapacityAreRejectedBeforeP4AndTheSummaryContainsNoReplayIdentifiers --tests com.programmesport.chemin.c6.D37CanonicalProtocolBridgeTest.technicalSafetySummaryUsesOneCheckPerLineAndNeverChecksAnUnconfirmedCondition --tests com.programmesport.chemin.c5.D37PracticeProjectionTest.oneCanonicalCompositeGoalKeepsItsExistingEasyCandidateThroughActualP4Replay :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AmbitionRevisionControllerTest.prescriptionDiagnosticKeepsItsIdentityInTheEngineButNotInTheDisplayedRevision --offline --dependency-verification=strict --no-daemon --max-workers=1 -PrequireSamsungSdk=true -Porg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21 -Dorg.gradle.jvmargs=-Xmx1536m --console=plain --init-script /tmp/candidate-beta1-test-home.init.gradle"
+  },
+  {
+    "step": "main-after-visa",
+    "command": "/workspace/sport-toolchain/gradle-9.6.0/bin/gradle :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.D37MainPracticeJourneyTest --offline --dependency-verification=strict --no-daemon --max-workers=1 -PrequireSamsungSdk=true -Porg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21 -Dorg.gradle.jvmargs=-Xmx1536m --console=plain --init-script /tmp/candidate-beta1-test-home.init.gradle"
+  }
+]

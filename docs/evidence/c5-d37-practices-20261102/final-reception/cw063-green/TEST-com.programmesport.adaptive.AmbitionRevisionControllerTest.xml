@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionRevisionControllerTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T23:22:13.625Z" hostname="307fb7d058d1" time="5.076">
+  <properties/>
+  <testcase name="prescriptionDiagnosticKeepsItsIdentityInTheEngineButNotInTheDisplayedRevision" classname="com.programmesport.adaptive.AmbitionRevisionControllerTest" time="4.45"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
