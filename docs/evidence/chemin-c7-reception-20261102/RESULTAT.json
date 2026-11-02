@@ -1,0 +1,29 @@
+{
+  "status": "WIP_BLOCKED_NOT_FOR_CONVERGENCE",
+  "sourceCommit": "33a5847528161c2dfeadcac7539aa5778dca9fff",
+  "authorBase": "317a20ca6",
+  "receptionBase": "8c0554507ca7b70c8d33597cac0273794da9b331",
+  "sourceFourFilesUnmodified": {
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c7/PathRevisionDecision.kt": "f9d6e20b5b2b410932c5e35a79829841c11742fe0fbd890df23e907d221bd01b",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c7/PathRevisionProposal.kt": "7acf1c7551791909671110990146c4d423266d13adb34fa828f1b265fbcee093",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c7/RevisionChange.kt": "dcd50a23d88b5be86e0ccbced12a74981158e9fa6e78726cbcc0e5f859ac58f0",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c7/CheminC7ReplayTest.kt": "b676b004ea6253245e671663131d30240ac2e49f9efd095faafac9ed2e94919e"
+  },
+  "checks": [
+    {
+      "xml": "SOURCE-REPLAY-3-GREEN.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "xml": "COUNTERPROOF-1-RED.xml",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0
+    }
+  ],
+  "provenBlocker": "Updating rules to no_heavy on the same canonical active pain returns STABLE with changes=[] despite a previously admissible held hang path and the updated adapter blocking it.",
+  "functionalLimit": "C6 stores a canonical free Goal and textual notes, not a durable typed held PathProject. C7 UI and revision P4 are not delivered.",
+  "otherStaticObservations": "Not executed as counterproofs and not used as the rejection criterion."
+}
