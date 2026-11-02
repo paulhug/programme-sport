@@ -131,4 +131,26 @@ class AmbitionAtelierSceneTest {
         assertEquals(AtelierStep.UNDERSTOOD, scene.currentStep)
         assertNull(scene.path.seal)
     }
+    @Test fun publicQuestionsExcludeDeferredDiagnosticsBeforeApplyingTheThreeQuestionLimit() {
+        val project = project()
+        val selection = CapacitySelection("muscle.grip_endurance", metric = "hang_max")
+        fun question(id: String, status: CapacityQuestionStatus) = CapacityQuestion(id, selection,
+            listOf("MISSING_CONDITION:grip"),
+            if (status == CapacityQuestionStatus.USEFUL) "Dans quelles conditions as-tu fait cette mesure (prise) ?" else "DEFERRED CANONICAL_CORRECTION MISSING_CONDITION:grip",
+            "Condition de comparaison", listOf("synthetic-proof"), "Comparer la mesure", CapacityQuestionRule.CLARIFY_COMPARISON,
+            1, "Condition utile", status, listOf(CapacityAnswer.ANSWERED, CapacityAnswer.I_DO_NOT_KNOW))
+        val deferred = (1..3).map { question("deferred-$it", CapacityQuestionStatus.DEFERRED) }
+        val useful = question("useful", CapacityQuestionStatus.USEFUL)
+        val report = project.capacities.copy(questions = deferred + useful, deferredQuestions = deferred)
+        val scene = AmbitionScenes.atelier(spec, project.copy(capacities = report), AtelierStep.KNOWN, true)
+        assertEquals(listOf(useful.id), scene.state.questions.map { it.id })
+        assertEquals(useful.promptFr, scene.state.questions.single().promptFr)
+        assertTrue(scene.state.rows.all { it.messageFr == "Pas assez de mesures comparables pour le dire." })
+        val visible = scene.state.questions.joinToString { it.promptFr + it.whyFr + it.consequenceFr }
+        assertFalse(visible.contains("DEFERRED")); assertFalse(visible.contains("CANONICAL_")); assertFalse(visible.contains("MISSING_"))
+        assertEquals(deferred, report.deferredQuestions)
+        assertEquals(project.sessions, scene.path.sessions.map { it.candidate })
+        assertFalse(scene.writes)
+    }
+
 }

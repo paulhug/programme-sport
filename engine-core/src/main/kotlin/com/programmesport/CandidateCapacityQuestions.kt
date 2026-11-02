@@ -21,12 +21,12 @@ internal object CandidateCapacityQuestions {
         }
         val useful = rule != CapacityQuestionRule.PATH_REQUIRES_C4
         val prompt = when (rule) {
-            CapacityQuestionRule.RESOLVE_CONFLICT -> "Ces preuves de même date donnent des valeurs différentes. Laquelle faut-il corriger dans le journal ?"
-            CapacityQuestionRule.CLARIFY_COMPARISON -> "Dans quelles conditions cette observation a-t-elle été réalisée (${missing.joinToString()}) ?"
+            CapacityQuestionRule.RESOLVE_CONFLICT -> "Deux mesures du même jour ne disent pas la même chose. Laquelle corriger dans ton journal ?"
+            CapacityQuestionRule.CLARIFY_COMPARISON -> "Dans quelles conditions as-tu fait cette mesure (${missing.map(::conditionFr).distinct().joinToString()}) ?"
             CapacityQuestionRule.PATH_REQUIRES_C4 -> "Information différée : la valeur d'une nouvelle réponse pour le chemin reste à démontrer."
         }
         val why = when (rule) {
-            CapacityQuestionRule.RESOLVE_CONFLICT -> "La règle refuse de choisir arbitrairement entre deux valeurs contradictoires. Une correction canonique permet une nouvelle lecture."
+            CapacityQuestionRule.RESOLVE_CONFLICT -> "Je ne choisis pas à ta place entre deux valeurs. Corrige-en une et je relis."
             CapacityQuestionRule.CLARIFY_COMPARISON -> "Une observation exacte existe ; ces conditions manquantes empêchent de décider si elle est comparable."
             CapacityQuestionRule.PATH_REQUIRES_C4 -> "Un champ vide ne suffit pas à justifier une question. Ce lecteur n'évalue pas la conséquence d'une réponse sur un chemin ; les décisions de périmètre/validité restent explicites."
         }
@@ -40,4 +40,18 @@ internal object CandidateCapacityQuestions {
             if (useful) CapacityQuestionStatus.USEFUL else CapacityQuestionStatus.DEFERRED,
             listOf(CapacityAnswer.ANSWERED, CapacityAnswer.I_DO_NOT_KNOW))
     }.sortedWith(compareBy({ it.priority }, { it.id }))
+
+    /** Presentation of known comparison fields only; the original codes stay in missingInformation. */
+    private fun conditionFr(reason: String): String = when (reason.substringAfter(':')) {
+        "equipment" -> "matériel"
+        "terrain" -> "terrain"
+        "grip" -> "prise"
+        "load", "loadKind" -> "charge"
+        "protocol" -> "test réalisé"
+        "protocol_version", "protocolVersion" -> "version du test"
+        "course" -> "parcours"
+        "axis" -> "mouvement"
+        "modality" -> "discipline"
+        else -> "conditions de la mesure"
+    }
 }

@@ -94,7 +94,7 @@ object AmbitionScenes {
             val state = available?.capacities?.states?.firstOrNull { it.selection == requirement?.selection }
             proof(demand, state, zone)
         }
-        val questions = available?.capacities?.questions.orEmpty().take(3).map {
+        val questions = available?.capacities?.questions.orEmpty().filter { it.status == CapacityQuestionStatus.USEFUL }.take(3).map {
             QuestionScene(it.id, it.promptFr, it.whyFr, it.possibleConsequenceFr,
                 (it.answers + CapacityAnswer.I_DO_NOT_KNOW).distinct())
         }
@@ -157,7 +157,7 @@ object AmbitionScenes {
             CapacityNature.UNKNOWN -> "Inconnu"
         }, value?.let { "${BigDecimal.valueOf(it.value).stripTrailingZeros().toPlainString()} ${it.unit}" },
             state?.observedAt, sources(state?.sources.orEmpty(), zone),
-            if (value == null) "Je ne le sais pas encore." else "Grandeur observée seulement ; aucun niveau de préparation n'est déduit.",
+            if (value == null) "Pas assez de mesures comparables pour le dire." else "Grandeur observée seulement ; aucun niveau de préparation n'est déduit.",
             when (state?.freshness) {
                 CapacityFreshness.CURRENT_BY_RULE -> "Référence récente selon la règle explicite du moteur."
                 CapacityFreshness.HISTORICAL_BY_RULE -> "Référence historique selon la règle explicite du moteur."

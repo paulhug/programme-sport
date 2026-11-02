@@ -415,4 +415,32 @@ class CandidateCapacityReaderTest {
         assertEquals("Pacific/Auckland", report.zoneId)
         assertEquals("Pacific/Auckland", report.restrictions.single().zoneId)
     }
+    @Test fun approvedAnswerWordingDoesNotChangeDiagnosticOutcomesOrPathEffects() {
+        val question = f.read(f.journal(tests = listOf(f.test())),
+            listOf(selection.copy(conditions = mapOf("equipment" to "fixture")))).questions.single()
+            .copy(answers = CapacityAnswer.entries)
+        val expected = mapOf(
+            CapacityAnswer.I_DO_NOT_KNOW to ("UNKNOWN_RETAINED" to "D'accord, on laisse ça inconnu. Rien n'est deviné."),
+            CapacityAnswer.ANSWERED to ("CANONICAL_UPDATE_AND_REREAD_REQUIRED" to "Noté comme déclaré. Une mesure le confirmera."),
+            CapacityAnswer.MEASURE_INSTEAD to ("QUALIFICATION_AND_PREREQUISITES_REQUIRED" to "Le test existe ; on vérifie qu'il te convient avant de le proposer."))
+        expected.forEach { (answer, wording) ->
+            val reading = CandidateCapacityReader.readAnswer(question, answer)
+            assertEquals(wording.first, reading.outcome)
+            assertEquals(wording.second, reading.explanationFr)
+            assertEquals(CapacityQuestionStatus.DEFERRED, reading.pathEffect)
+            assertEquals(question.id, reading.questionId)
+        }
+    }
+
+    @Test fun insufficientMeasuresUseApprovedWordsAndKeepEveryDiagnosticReason() {
+        val report = f.read()
+        val state = report.states.single()
+        assertEquals("Pas assez de mesures comparables pour le dire.", state.explanationFr)
+        assertTrue("INSUFFICIENT_COMPARABLE_EVIDENCE" in state.absentReasons)
+        assertTrue("VALIDITY_POLICY_UNDECIDED" in state.absentReasons)
+        assertEquals(selection, state.selection)
+        assertNull(state.value)
+        assertFalse(report.writes)
+    }
+
 }
