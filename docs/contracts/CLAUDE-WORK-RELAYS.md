@@ -1135,3 +1135,5 @@ Source documentaire finale : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Les cor
 | CW-UX27-045 | **Visa C7 Jour/Fil** ([REVUE-C6-CLAUDE §Visa C7](../REVUE-C6-CLAUDE-20261102.md#visa-c7-dans-le-jour-et-le-fil-codexambition-c7-feed-integration-20261102-0211-midi)) : accordé avec 13 reformulations ; le brief reprend les phrases de l'IA (`CheminVoice.revisionFrame`). | Codex (`ambition-c7-feed-integration`) | OUVERT |
 
 | CW-UX27-046 | **Branche de Claude, pour tous les agents (Copilot compris)** : la seule branche de Claude est `ccr-2063f853-zxv9rl`. `claude/v2-specialized-systems` n'est pas la branche active de Claude. Vérification du HEAD : `git ls-remote origin refs/heads/ccr-2063f853-zxv9rl` (lecture seule). | Work, Codex, Copilot, GLM, MiniMax | PERMANENT |
+
+| CW-UX27-047 | **Contrôle de réception CW040/CW045 et complément Révisions** ([REVUE-C6-CLAUDE §Contrôle](../REVUE-C6-CLAUDE-20261102.md#contrôle-de-réception-cw040--cw045-0211-après-midi)) : les deux lots sont appliqués. 9 titres de l'écran Révisions restent à reformuler (règle C6-2, mêmes phrases que l'IA). | Codex | OUVERT |
