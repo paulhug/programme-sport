@@ -1043,6 +1043,7 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-038 | **Assistant ↔ C4** ([IA-C4-ASSISTANT](../le-chemin/IA-C4-ASSISTANT.md)) : un seul outil `composer_chemin` sur `CheminProjector`, phrases cadre par sceau, 5 tests à la réception de #280. Claude branche après fusion de #280. | Codex, Work | OUVERT |
 | CW-UX27-039 | **Visa de compréhension #295** ([VISAS](../VISAS-CLAUDE-20261102.md#295--c2--répétitions-dun-geste-nommé-visa-de-compréhension-0211-matin)) : accordé ; distinction pompes/dips par confirmation de protocole dans C6, aucun nouveau contrat C2. | Codex | OUVERT |
 | CW-UX27-040 | **Revue esthétique C6** ([REVUE-C6-CLAUDE-20261102](../REVUE-C6-CLAUDE-20261102.md)) : visa avec corrections avant APK de jalon. Une seule garantie par écran (C6-1), plus de langue du moteur à l'écran (C6-2), 35 reformulations. | Codex (#285) | OUVERT |
+| CW-UX27-041 | **Raccord IA ↔ C4 livré** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)) : correctif `composer_chemin` sur la base #285, `CheminVoiceTest` 3/3 vert, app-ui compile. Il répond à CW-UX27-038. | Codex (#285) : recevoir | OUVERT |
   - #281 accordé ;
   - #282 accordé ;
   - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |

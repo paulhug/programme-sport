@@ -1,0 +1,194 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+index f41ce013..cdde329c 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -496,7 +496,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
+                 val forbidHealth = cloud && !cloudPreferences.healthConsent
+                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                     arbiter = if (cloud && forced == "AUTO") { t, p -> cloudArbiter.verdict(t, p) } else null,
+-                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
++                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr), RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
+                         osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/CheminTool.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/CheminTool.kt
+new file mode 100644
+index 00000000..c3270a06
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CheminTool.kt
+@@ -0,0 +1,46 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import com.programmesport.chemin.AmbitionUnderstanding
++import com.programmesport.chemin.c4.CheminProjector
++import com.programmesport.chemin.c4.CheminVoice
++import com.programmesport.chemin.c4.PathFacts
++import com.programmesport.chemin.c6.AmbitionAdoption
++import com.programmesport.chemin.c6.AmbitionProtocols
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.buildJsonObject
++import kotlinx.serialization.json.put
++
++/**
++ * D-36 : un seul outil, branché sur la façade C4 de Codex. Compose TOUTES les ambitions adoptées
++ * (compréhension confirmée à l'adoption) en un seul appel. Lecture seule : PathProject.writes=false.
++ */
++internal class CheminTool(
++    private val facts: suspend () -> PathFacts,
++    private val pack: Pack,
++    private val label: (String) -> String,
++) : ExternalTool {
++    override val spec = ToolSpec("composer_chemin",
++        "Compose le chemin commun des ambitions adoptées par la personne (Le Chemin). Rend le verdict, les exigences, " +
++            "les mesures à faire et les séances proposées sans horaire. N'écrit rien : le chemin s'adopte dans l'Atelier Ambitions.",
++        buildJsonObject { put("type", "object"); put("properties", buildJsonObject {}) })
++
++    override suspend fun run(arguments: JsonObject): ToolOutput {
++        val f = facts()
++        val goals = f.journal.entries.filter { it.kind == "goal" && !it.deleted }
++            .mapNotNull { runCatching { Codec.json.decodeFromString<Goal>(it.payload) }.getOrNull() }
++            .filter { AmbitionAdoption.isAmbition(it) && it.status == GoalStatus.ACTIVE }
++            .sortedBy { it.id }.take(16)
++        if (goals.isEmpty()) return ToolOutput(CheminVoice.NO_AMBITION)
++        if (!f.understandingConfirmed) return ToolOutput(CheminVoice.NOT_CONFIRMED)
++        val specs = goals.map { AmbitionUnderstanding.understand(it.name) }
++        // Les précisions confirmées de chaque ambition sont rattachées à son index dans le projet commun.
++        val selections = goals.flatMapIndexed { i, g ->
++            runCatching { AmbitionProtocols.selections(g, pack) }.getOrDefault(emptyMap())
++                .map { (k, v) -> k.replaceFirst(Regex("^a0/"), "a$i/") to v }
++        }.toMap()
++        val project = CheminProjector.project(specs, f, selections)
++        check(!project.writes)
++        return ToolOutput(CheminVoice.summary(project, label))
++    }
++}
+diff --git a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt
+new file mode 100644
+index 00000000..46e85bf1
+--- /dev/null
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt
+@@ -0,0 +1,60 @@
++package com.programmesport.chemin.c4
++
++/**
++ * D-36 (Claude) : ce que l'Assistant reçoit et dit d'un PathProject.
++ * Sortie fermée : sceau, exigences, tests à faire, séances (méthode + durée estimée).
++ * Jamais : date de rendez-vous (startAt), charge, allure, pourcentage, identifiant interne.
++ */
++object CheminVoice {
++    const val NOT_CONFIRMED = "Confirme d'abord ce que j'ai compris de ton ambition, dans l'Atelier Ambitions. Je ne compose pas un chemin sur une compréhension non confirmée."
++    const val NO_AMBITION = "Aucune ambition adoptée pour l'instant. Écris-la dans l'Atelier Ambitions : je pourrai ensuite composer son chemin."
++
++    /** Phrase cadre hors ligne par sceau ; le modèle peut la reformuler sans ajouter de fait. */
++    fun frame(seal: PathSeal, firstTest: String? = null, reason: String? = null): String = when (seal) {
++        PathSeal.BUILT -> "J'ai composé un chemin commun pour tes ambitions. Ouvre-le pour le relire avant de l'adopter."
++        PathSeal.ADAPTED -> "J'ai composé un chemin, avec des ajustements pour que tes ambitions tiennent ensemble. Les changements sont marqués."
++        PathSeal.ACCOMPANIED -> firstTest?.let { "Je peux t'accompagner, mais il me manque des mesures : commence par $it." }
++            ?: "Je peux t'accompagner, mais il me manque des mesures."
++        PathSeal.OUT_OF_SCOPE -> "Ça dépasse ce que l'app sait encadrer sans risque. Je te dis pourquoi, sans inventer de plan."
++        PathSeal.REFUSED -> reason?.let { "Je ne compose pas ce chemin : ${it.trimEnd('.')}." } ?: "Je ne compose pas ce chemin."
++    }
++
++    fun summary(project: PathProject, label: (String) -> String): String = buildString {
++        val firstTest = project.coverage.flatMap { it.reasonsFr }.firstOrNull { it.contains("test", true) || it.contains("mesur", true) }
++        appendLine("Phrase cadre : " + frame(project.seal, null, project.reasonsFr.firstOrNull()))
++        appendLine("Verdict du chemin commun : ${sealFr(project.seal)}.")
++        project.coverage.forEach { c ->
++            appendLine("- ${label(c.requirement.selection.capacityId)} (${importanceFr(c.requirement.importance)}) : ${sealFr(c.seal)}.")
++        }
++        if (firstTest != null) appendLine("Mesure à faire d'abord : ${clean(firstTest)}")
++        val sessions = project.sessions
++        if (sessions.isEmpty()) appendLine("Aucune séance proposée pour l'instant.")
++        else {
++            val minutes = sessions.mapNotNull { it.envelope?.estimatedMinutes }
++            appendLine("${sessions.size} séance(s) proposée(s)" + (if (minutes.isNotEmpty()) ", environ ${minutes.min()} à ${minutes.max()} min chacune" else "") +
++                ". Ce sont des propositions sans horaire, pas des rendez-vous.")
++        }
++        project.unknownsFr.take(3).forEach { appendLine("Inconnu : ${clean(it)}") }
++        append("Règles : ne cite ni date d'atteinte, ni pourcentage, ni niveau ; une capacité à mesurer reste inconnue. ")
++        append("Le chemin s'ouvre et s'adopte dans l'Atelier Ambitions ; tu n'écris rien.")
++    }
++
++    fun sealFr(seal: PathSeal) = when (seal) {
++        PathSeal.BUILT -> "composé"
++        PathSeal.ADAPTED -> "composé avec ajustements"
++        PathSeal.ACCOMPANIED -> "accompagné, mesures manquantes"
++        PathSeal.OUT_OF_SCOPE -> "hors de ce que l'app sait encadrer"
++        PathSeal.REFUSED -> "refusé"
++    }
++
++    private fun importanceFr(i: RequirementImportance) = when (i) {
++        RequirementImportance.DETERMINING -> "déterminant"
++        RequirementImportance.IMPORTANT -> "important"
++        RequirementImportance.USEFUL -> "utile"
++    }
++
++    private val internalCode = Regex("\\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\\b|\\b[a-z]+\\.[a-z_]+(?:\\[[^]]*])?")
++    private val percent = Regex("\\d+(?:[.,]\\d+)?\\s*%")
++    /** Retire codes internes et pourcentages des textes moteur avant de les donner au modèle. */
++    internal fun clean(text: String) = text.replace(internalCode, "").replace(percent, "").replace(Regex("\\s{2,}"), " ").trim()
++}
+diff --git a/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt
+new file mode 100644
+index 00000000..b435274d
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt
+@@ -0,0 +1,44 @@
++package com.programmesport.chemin.c4
++
++import com.programmesport.*
++import com.programmesport.chemin.*
++import org.junit.Assert.*
++import org.junit.Test
++
++/** D-36 : sortie fermée de l'Assistant sur un PathProject réel, faits synthétiques. */
++class CheminVoiceTest {
++    private val pack = ContentPack.load()
++    private val now = 1_800_000_000_000L
++    private fun facts(tests: List<TestResult> = emptyList()) = PathFacts(pack, SelfJournal(Input(emptyList(), emptyList(), emptyList(),
++        pack.equipment.map { it.copy(confirmed = true) }, Settings(easyPace = 390, timeZoneId = "UTC", weeklyMinutes = (1..7).associateWith { 180 })),
++        tests = tests), now, "synthetic-voice-1", true)
++    private val two = listOf(AmbitionUnderstanding.understand("Je veux courir 10 km en moins de 50 minutes."),
++        AmbitionUnderstanding.understand("Je veux tenir un dead hang de 60 secondes en pronation."))
++
++    @Test fun everySealHasAnOfflineFrameWithoutNumbersOrPromises() {
++        PathSeal.values().forEach { s ->
++            val f = CheminVoice.frame(s, firstTest = "le test 10 km", reason = "douleur active")
++            assertTrue(s.name, f.isNotBlank())
++            assertFalse(s.name, Regex("\\d+\\s*%|réussir|garanti|semaines").containsMatchIn(f))
++        }
++        assertTrue(CheminVoice.frame(PathSeal.ACCOMPANIED, "le test 10 km").contains("le test 10 km"))
++        assertTrue(CheminVoice.frame(PathSeal.REFUSED, reason = "douleur active.").endsWith("douleur active."))
++    }
++
++    @Test fun summaryOfOneCommonProjectNeverCarriesAppointmentsLoadsPercentagesOrIds() {
++        val project = CheminProjector.project(two, facts())
++        assertFalse(project.writes)
++        val text = CheminVoice.summary(project) { id -> "Libellé($id)".replace(Regex("[a-z_]+\\.[a-z_]+"), "lisible") }
++        assertTrue(text, text.contains("Verdict du chemin commun"))
++        assertTrue(text, text.contains("pas des rendez-vous") || text.contains("Aucune séance proposée"))
++        assertFalse(text, Regex("\\d+\\s*%").containsMatchIn(text))
++        assertFalse(text, Regex("\\b[A-Z]+_[A-Z_]+\\b").containsMatchIn(text))
++        assertFalse(text, Regex("\\b(?:energy|muscle|mobility|skill)\\.[a-z_]+").containsMatchIn(text))
++        assertFalse(text, Regex("\\d{1,2}:\\d{2}|\\bkg\\b|min/km").containsMatchIn(text))
++        project.sessions.forEach { assertNull("D-36 : jamais de rendez-vous", it.startAt) }
++    }
++
++    @Test fun cleanerRemovesInternalCodesAndPercentages() {
++        assertEquals("Mesure manquante pour", CheminVoice.clean("Mesure manquante pour energy.aerobic_base[modality=run] SCOPE_NOT_APPROVED 40 %"))
++    }
++}
+diff --git a/experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt b/experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt
+index e4682dfe..e52ae68e 100644
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt
+@@ -195,6 +195,8 @@ object AmbitionScenes {
+         .replace("C5", "la bibliothèque de méthodes").replace("ledger", "budget commun")
+         .replace("RunningPrograms", "le moteur de course").replace("GripPrograms", "le moteur de préhension")
+ 
++    /** D-36 : libellé lisible pour l'Assistant ; jamais l'identifiant. */
++    fun capacityLabelFr(id: String): String = names[id] ?: "une capacité à préciser"
+     private fun capacityName(id: String): String = names[id] ?: "Capacité à préciser : $id"
+     private val names = mapOf(
+         "energy.aerobic_base" to "Endurance aérobie", "energy.threshold" to "Seuil", "energy.max_aerobic_power" to "Puissance aérobie maximale",
