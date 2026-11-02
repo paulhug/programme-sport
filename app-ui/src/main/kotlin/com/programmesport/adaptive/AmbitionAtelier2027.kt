@@ -70,7 +70,7 @@ internal fun AmbitionAtelier2027(
     var editingDeclaration by rememberSaveable(scene.phrase) { mutableStateOf<String?>(null) }
     val editingQuestion = clarification?.selections?.singleOrNull { it.requirementId == editingDeclaration }
     val clarificationRows = if (onConfigurationChange != null)
-        (listOfNotNull(editingQuestion) + clarification?.questions.orEmpty().filterNot { it.requirementId == editingDeclaration }).take(3)
+        (listOfNotNull(editingQuestion) + clarification?.questions.orEmpty().filterNot { it.requirementId == editingQuestion?.requirementId }).take(3)
         else emptyList()
     fun editPhrase() { if (!phraseEditable) return; scope.launch { scroll.scrollTo(0); phraseFocus.requestFocus() } }
     Column(modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp).testTag("ambition-atelier"),

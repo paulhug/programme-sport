@@ -63,6 +63,16 @@ class AmbitionDeclarationReferenceApplicationJourneyTest {
         compose.onNodeWithTag("ambition-declaration-selected-${q.requirementId}").assertExists()
         compose.onNodeWithTag("ambition-declaration-edit-${q.requirementId}").performScrollTo().performClick()
         compose.onNodeWithText("D'accord, on laisse ça inconnu. Rien n'est deviné.").assertDoesNotExist()
+        compose.onNodeWithTag("ambition-protocol-unknown-${q.requirementId}").performScrollTo().performClick()
+        compose.awaitOrDump("the explicit unknown choice is still editable", 20_000) {
+            !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.configuration.value?.choices?.singleOrNull()?.declarationRef == null
+        }
+        compose.onNodeWithTag("ambition-protocol-question-${q.requirementId}").assertExists()
+        compose.onNodeWithTag("ambition-declaration-option-${q.requirementId}-source-b-${source.reference.sourceRequirementId}")
+            .performScrollTo().performClick()
+        compose.awaitOrDump("same canonical source chosen again explicitly", 20_000) {
+            !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.configuration.value?.choices?.singleOrNull()?.declarationRef == source.reference
+        }
         compose.onNodeWithText("Terminer le choix").performScrollTo().performClick()
         assertTrue(vm.ambitionAtelier.presentation.value.path.sessions.isNotEmpty())
         assertTrue(vm.ambitionAtelier.presentation.value.path.sessions.all { candidate ->
