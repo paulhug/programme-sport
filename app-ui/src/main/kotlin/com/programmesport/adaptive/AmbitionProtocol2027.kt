@@ -39,31 +39,29 @@ internal fun AmbitionProtocolQuestion2027(
         shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Préciser ${question.titleFr}", style = MaterialTheme.typography.titleMedium)
-            Text("Ces choix décrivent ta demande. Ils ne mesurent pas ta capacité.", Modifier.testTag("ambition-protocol-declaration"))
+            Text("Précise comment tu veux le mesurer.", Modifier.testTag("ambition-protocol-declaration"))
             TextButton({ details = !details }, Modifier.heightIn(min = 48.dp).testTag("ambition-protocol-why-${question.requirementId}")) {
                 Text("Pourquoi je te le demande")
             }
             if (details) { Text(question.whyFr); Text(question.consequenceFr) }
-            Text("Protocole et version", style = MaterialTheme.typography.labelLarge)
+            Text("Test à utiliser", style = MaterialTheme.typography.labelLarge)
             question.options.forEach { option ->
                 OutlinedButton({ protocolId = option.protocol.id; protocolVersion = option.protocol.version; fields = emptyMap() },
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { this.selected = selectedOption?.protocol?.id == option.protocol.id }
                         .testTag("ambition-protocol-option-${question.requirementId}-${option.protocol.id}")) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(option.protocol.name)
-                        Text("Version ${option.protocol.version}", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
             selectedOption?.let { option ->
-                Text("Choisi · ${option.protocol.name}, version ${option.protocol.version}", Modifier.testTag("ambition-protocol-selected"))
+                Text("Choisi · ${option.protocol.name}", Modifier.testTag("ambition-protocol-selected"))
                 option.fields.forEach { field ->
                     Text(field.labelFr, style = MaterialTheme.typography.labelLarge)
                     if (field.options.isEmpty()) {
                         OutlinedTextField(fields[field.key].orEmpty(), { value -> fields = fields + (field.key to value) },
                             Modifier.fillMaxWidth().testTag("ambition-protocol-field-${question.requirementId}-${field.key}"),
-                            label = { Text(field.labelFr) }, singleLine = true,
-                            supportingText = { Text("Décris les conditions de ta demande, sans modifier une mesure déjà faite.") })
+                            label = { Text(field.labelFr) }, singleLine = true)
                     } else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         field.options.forEach { value ->
                             FilterChip(fields[field.key] == value.value, { fields = fields + (field.key to value.value) }, { Text(value.labelFr) },

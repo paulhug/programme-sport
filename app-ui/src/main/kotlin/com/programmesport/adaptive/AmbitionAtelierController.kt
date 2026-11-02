@@ -276,7 +276,8 @@ internal class AmbitionAtelierController(
     }
 
     private fun factsZone() = project?.capacities?.zoneId ?: "UTC"
-    private fun scene() = AmbitionScenes.atelier(AmbitionUnderstanding.understand(phrase), project, step, confirmed)
+    private fun scene() = AmbitionScenes.atelier(AmbitionUnderstanding.understand(phrase), project, step, confirmed,
+        protocolNames = pack.tests.associate { it.id to it.name })
     private fun publish() {
         val current = scene()
         mutableScene.value = current
