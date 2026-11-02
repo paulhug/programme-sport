@@ -1,3 +1,5 @@
+> **SUPERSEDED le 02/11/2026 :** le C4 de référence est celui de Codex (`codex/chemin-c4-multiagents-20261102`), construit en parallèle. Mon code C4 est retiré. Mes 12 scénarios sont conservés dans [C4-SCENARIOS-ACCEPTATION.kt.txt](C4-SCENARIOS-ACCEPTATION.kt.txt) comme tests de validation proposés pour son C4. L'outil `composer_chemin` sera rebranché sur son C4 à la réception.
+
 # Le Chemin — C4 « Composer et vérifier », version 1 (02/11/2026)
 
 Auteur : Claude. Code : `engine-core/.../chemin/CheminComposer.kt`. Tests : `CheminC4ComposerTest` (12).

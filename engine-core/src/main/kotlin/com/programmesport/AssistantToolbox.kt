@@ -93,16 +93,6 @@ class AssistantToolbox(
             "comprendre_ambition" -> ToolOutput(ambition(str(a, "phrase") ?: return ToolOutput("Donne la phrase de l'ambition."),
                 (a["archetypes"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
                 str(a, "issue")?.let { runCatching { com.programmesport.chemin.AmbitionOutcome.valueOf(it.uppercase()) }.getOrNull() }))
-            "composer_chemin" -> {
-                val phrase = str(a, "phrase") ?: return ToolOutput("Donne l'ambition telle que dite.")
-                val spec = com.programmesport.chemin.AmbitionUnderstanding.understand(phrase,
-                    (a["archetypes"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
-                    str(a, "issue")?.let { runCatching { com.programmesport.chemin.AmbitionOutcome.valueOf(it.uppercase()) }.getOrNull() })
-                val plan = com.programmesport.chemin.CheminComposer.compose(spec, com.programmesport.chemin.CheminSituation.of(world, spec))
-                val issues = com.programmesport.chemin.CheminVerifier.check(plan)
-                ToolOutput(if (issues.isEmpty()) com.programmesport.chemin.CheminText.fr(plan)
-                    else "Le vérificateur du Chemin refuse cette composition : " + issues.joinToString("; ") { it.textFr } + ". Rien n'est proposé.")
-            }
             "lire_fiche_terrain" -> {
                 val subject = str(a, "sujet") ?: return ToolOutput("Donne le sujet (eau, feu, orientation, orage, froid, chaleur, bivouac, tiques, ampoules, urgence).")
                 val found = FieldGuides.search(subject)
@@ -182,14 +172,6 @@ class AssistantToolbox(
             ToolSpec("preparer_annulation_activite", "Prépare l'annulation d'une activité prévue, à valider. Seulement si elle le demande.",
                 obj("id" to string("Identifiant de l'activité prévue."), required = listOf("id"))),
             ToolSpec("preparer_semaine", "Prépare la semaine proposée par le moteur, à valider. Seulement si elle le demande explicitement.", obj()),
-            ToolSpec("composer_chemin", "Le Chemin : compose un chemin vers une ambition libre (chapitres, couverture capacité par capacité, tests à faire d'abord, " +
-                "rythme hebdomadaire, sceau de couverture, négociation si l'échéance ne tient pas), vérifié par le moteur. Aucune dose : elles viennent des programmes du moteur. " +
-                "Donne aussi ta lecture (archetypes, issue) comme pour comprendre_ambition.",
-                obj("phrase" to string("L'ambition telle que dite."),
-                    "archetypes" to buildJsonObject { put("type", "array"); put("description", "Ta lecture : au plus deux archétypes du vocabulaire")
-                        put("items", string("Archétype", com.programmesport.chemin.AmbitionUnderstanding.ARCHETYPE_IDS)) },
-                    "issue" to string("Ta lecture de l'issue visée", com.programmesport.chemin.AmbitionOutcome.entries.map { it.name }),
-                    required = listOf("phrase"))),
             ToolSpec("lire_fiche_terrain", "Fiches terrain vérifiées de l'application (eau buvable, feu, orientation, orage, froid, chaleur, bivouac, tiques, ampoules, alerter les secours). " +
                 "Sur ces sujets de sécurité, lis la fiche et appuie-toi dessus plutôt que sur ta mémoire ; dis que la fiche est dans Fiches terrain, consultable hors ligne.",
                 obj("sujet" to string("Le sujet ou la question, en français."), required = listOf("sujet"))),
