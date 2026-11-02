@@ -21,11 +21,10 @@ import java.util.Locale
 /**
  * P7 — LE CORPS NUMÉRIQUE. Le Corps vivant devient un instrument qui traverse le temps, couche par couche.
  *
- * Quatre couches, jamais confondues, chacune avec sa nature dite :
+ * Cinq couches, jamais confondues, chacune avec sa nature dite :
  * - **Sollicitation** — séries du journal × rôle anatomique : une *estimation*, pas une fatigue ni une récupération ;
  * - **Charges** — les charges *déclarées* par exercice, leur évolution : pas une force mesurée ;
- * - **Mobilité** — la *pratique* déclarée d'exercices de mobilité : aucune amplitude n'est mesurée (le catalogue n'a
- *   aucun test de mobilité) ;
+ * - **Mobilité** — la *pratique* déclarée d'exercices de mobilité : cette couche ne mesure pas une amplitude ;
  * - **Douleurs** — ce que la personne a *déclaré*, avec ses restrictions.
  *
  * Le temps est une dimension : une fenêtre (7 jours, 30 jours, 3 mois, 12 mois, tout) qu'on fait glisser vers le passé,
@@ -35,8 +34,9 @@ import java.util.Locale
 enum class BodyLayer(val labelFr: String, val natureFr: String, val honestyFr: String) {
     LOAD("Sollicitation", "Estimation", "Estimé d'après tes séries : principal 1, secondaire ½, stabilisateur ¼. Pas une fatigue, pas une récupération."),
     LOADS("Charges", "Déclaré", "Les charges que tu as déclarées, exercice par exercice. Pas une force mesurée."),
-    MOBILITY("Mobilité", "Pratique", "Les séries d'exercices de mobilité que tu as faites. Aucune amplitude n'est mesurée : le catalogue n'a pas de test de mobilité."),
+    MOBILITY("Mobilité", "Pratique", "Les séries d'exercices de mobilité que tu as faites. Cette couche montre ta pratique, pas une amplitude mesurée. Les tests de mobilité sont des relevés distincts."),
     PAIN("Douleurs", "Déclaré", "Ce que tu as déclaré, avec tes restrictions. Pas un diagnostic."),
+    DEMANDS("Exigences", "Ambitions", "Ce que tes ambitions demandent ; ce n'est pas une mesure de ton corps."),
 }
 
 enum class BodySpan(val days: Long?, val labelFr: String) {
@@ -135,6 +135,7 @@ object DigitalBody {
             BodyLayer.MOBILITY -> load(w, catalog, window, compare, mobilityOnly = true)
             BodyLayer.LOADS -> loads(w, catalog, window, compare)
             BodyLayer.PAIN -> pain(w, catalog, window)
+            BodyLayer.DEMANDS -> error("Ambition requirements use their canonical C3 scene, never journal load scores")
         }
     }
 
@@ -165,7 +166,7 @@ object DigitalBody {
         }.sortedByDescending { it.value }
         val layer = if (mobilityOnly) BodyLayer.MOBILITY else BodyLayer.LOAD
         val empty = when {
-            readings.isEmpty() && mobilityOnly -> "Aucun exercice de mobilité enregistré sur cette période. La mobilité n'est pas mesurée : aucun test de mobilité n'existe dans le catalogue."
+            readings.isEmpty() && mobilityOnly -> "Aucun exercice de mobilité enregistré sur cette période. Cette couche montre la pratique de mobilité, pas les résultats des tests d'amplitude."
             readings.isEmpty() -> "Aucune série avec fiche anatomique sur cette période : rien ne s'allume."
             else -> null
         }
@@ -274,7 +275,7 @@ object DigitalBody {
         val unknown = buildList {
             add("La sollicitation est une estimation d'après tes séries, pas une mesure de fatigue ni de récupération.")
             if (exercises.none { it.bestFr != null }) add("Aucune charge déclarée sur cette région : sa progression de charge est inconnue.")
-            add("La mobilité de cette région n'est pas mesurée (aucun test de mobilité dans le catalogue).")
+            add("La pratique de mobilité ne permet pas de connaître l'amplitude de cette région.")
             if (w.future.none { it.nature == Nature.PLANNED } && upcoming.isEmpty()) add("Aucune séance à venir connue ne la sollicite.")
         }
         return RegionStory(regionId, name, exposure, exercises, catalogEx, sessions.take(8), restrictions, goals, upcoming, unknown)

@@ -105,7 +105,7 @@ class DigitalBodyJourneyTest {
         compose.awaitOrDump("couche charges", 20_000) { compose.onAllNodesWithText("exercice chargé", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         capture("$prefix-corps-charges")
         click("body-layer-MOBILITY")
-        compose.awaitOrDump("couche mobilité", 20_000) { compose.onAllNodesWithText("aucun test de mobilité", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("couche mobilité", 20_000) { compose.onAllNodesWithText("pas les résultats des tests", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         click("body-layer-PAIN")
         compose.awaitOrDump("couche douleurs", 20_000) { compose.onAllNodesWithText("douleur déclarée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         capture("$prefix-corps-douleurs")
