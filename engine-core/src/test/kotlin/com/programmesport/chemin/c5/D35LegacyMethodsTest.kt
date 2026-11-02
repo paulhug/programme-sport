@@ -1,0 +1,186 @@
+package com.programmesport.chemin.c5
+
+import com.programmesport.*
+import com.programmesport.chemin.Magnitude
+import com.programmesport.chemin.c4.*
+import org.junit.Assert.*
+import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+
+class D35LegacyMethodsTest {
+    private val pack = ContentPack.load()
+    private val now = 1_800_000_000_000L
+    private val day = 86_400_000L
+    private fun binding(id: String, first: Boolean = false) = D35LegacyMethods.bindings.single {
+        it.id == id && (it.scope == D35LegacyMethods.FIRST_SCOPE) == first }
+    private fun requirement(id: String, first: Boolean = false): PathRequirement {
+        val b = binding(id, first)
+        val extra = when {
+            first -> mapOf("grip_category" to "shoulder", "strict" to "true", "kipping" to "false")
+            b.exercise == null -> mapOf("terrain" to "road")
+            else -> mapOf("description" to "Conditions réelles A")
+        }
+        return PathRequirement("r-$id-$first", 0, CapacitySelection(b.capacity, b.facets, b.scope, b.metric,
+            mapOf("protocol" to b.id, "protocol_version" to b.version) + extra), null,
+            RequirementImportance.DETERMINING, "Exigence explicite D35")
+    }
+    private fun reference(id: String): TestResult {
+        val p = pack.tests.single { it.id == id }
+        if (id == "leger_20m") {
+            val score = ShuttleBenchmark.result(6, 9)
+            return TestResult("ref-$id", id, score.total.toDouble(), now - day, true, true,
+                audio = ShuttleBenchmark.VERSION, context = "standardized", version = p.version, attempt = "ref-$id",
+                conditions = BenchmarkConditions("Gymnase", warmupDose = 2, sound = true,
+                    audioVersion = ShuttleBenchmark.VERSION, course = BenchmarkCourse("road", true, true, 300, 390)),
+                seconds = ShuttleBenchmark.legs[score.total - 1].endMs / 1000.0,
+                distanceM = score.total * 20.0, shuttle = score)
+        }
+        return TestResult("ref-$id", id, if (id == "plank_120") 60.0 else 20.0, now - day, true, true,
+            context = "standardized", version = p.version, attempt = "ref-$id",
+            conditions = BenchmarkConditions("Conditions réelles A", warmupDose = 2),
+            seconds = if (id == "plank_120") 60.0 else if (id == "pushup_120") 120.0 else null)
+    }
+    private fun facts(id: String, history: Boolean = true): PathFacts {
+        val b = binding(id)
+        val work = b.exercise?.let { Step("recorded-work", it, Block.MAIN, 2, reps = if (id == "plank_120") null else 3,
+            seconds = if (id == "plank_120") 30 else null, rest = 90, rir = if (id == "plank_120") null else 3,
+            instruction = "Prescription réellement enregistrée", purpose = "Travail enregistré") }
+        // A real journal session fixture; production code never adds this template to the catalogue.
+        val plan = pack.templates.first { it.id == "foundation" }.copy(id = "recorded-$id", sport = "strength",
+            steps = pack.templates.first { it.id == "foundation" }.steps.filter { it.block != Block.MAIN } + listOfNotNull(work))
+        val at = now - 4 * day
+        val activity = Activity("recorded-$id", "strength", at, "UTC", duration = 1200,
+            sources = listOf(Source(Origin.MANUAL, "Séance effectuée", at = at)), targets = plan.steps,
+            sets = listOfNotNull(work).flatMap { s -> (1..s.sets).map { n -> SetResult("set-$n", s.id, s.exercise,
+                Block.MAIN, n, at + n * 1000, s.load, reps = s.reps, seconds = s.seconds, rir = s.rir,
+                rpe = 4.0, techniqueOk = true) } })
+        val session = Session(activity.id, plan, at, null, stage = Stage.COMPLETE,
+            actual = activity.sets, done = plan.steps.map { it.id }.toSet(), finished = at + 1_200_000)
+        val input = Input(if (history && work != null) listOf(activity) else emptyList(), emptyList(), emptyList(),
+            pack.equipment.map { it.copy(confirmed = true) }, Settings(easyPace = 390, coachMaxMinutes = 60,
+                timeZoneId = "UTC"), sessions = if (history && work != null) listOf(session) else emptyList())
+        return PathFacts(pack, SelfJournal(input, tests = listOf(reference(id))), now, "revision", true)
+    }
+    private fun offer(id: String, f: PathFacts = facts(id), r: PathRequirement = requirement(id)) =
+        PathMethods.evaluate(listOf(r), f).single()
+    private fun coachEquality(id: String) {
+        val f = facts(id); val o = offer(id, f)
+        assertEquals(o.blockersFr.toString(), PathSeal.BUILT, o.seal)
+        assertTrue(o.blockersFr.toString(), o.plans.isNotEmpty())
+        assertTrue(PathMethods.admits(o.method!!))
+        val g = o.goal!!
+        assertNull(g.quality); assertEquals(id, g.metric)
+        val input = f.journal.input.copy(goals = listOf(g), settings = f.journal.input.settings.copy(coachGoalIds = setOf(g.id)))
+        val direct = Coach.build(pack, input, f.journal.tests, now, zone = ZoneId.of("UTC"))
+        assertTrue(o.plans.all { it in direct.candidates && Coach.serves(pack, it, g) })
+        assertTrue(o.sources.any { it.kind == "test" && it.id == "ref-$id" && it.revision == null })
+        assertTrue(o.sources.any { it.kind == "activity" && it.id == "recorded-$id" })
+        assertTrue(o.sources.any { it.kind == "set" && it.id == "set-1" })
+        if (id in setOf("dips_max", "plank_120")) {
+            assertTrue(o.plans.any { it.id == "repeat-recorded-$id" })
+            assertTrue(o.sources.any { it.kind == "session" && it.id == "recorded-$id" })
+            assertTrue(offer(id, facts(id, history = false)).plans.isEmpty())
+        }
+    }
+
+    @Test fun plankGoalProducesCoachSessions() = coachEquality("plank_120")
+    @Test fun pushupGoalProducesCoachSessions() { coachEquality("pushup_max"); coachEquality("pushup_120") }
+    @Test fun pullupRepetitionsGoalProducesCoachSessions() = coachEquality("pullup_max")
+    @Test fun dipsGoalProducesCoachSessions() = coachEquality("dips_max")
+
+    @Test fun fieldProxyFeedsRunZonesExactly() {
+        val f = facts("leger_20m"); val o = offer("leger_20m", f)
+        val direct = listOf(RunSessionsOnDemand.Kind.TEMPO, RunSessionsOnDemand.Kind.THRESHOLD,
+            RunSessionsOnDemand.Kind.SHORT_INTERVALS, RunSessionsOnDemand.Kind.LONG_INTERVALS, RunSessionsOnDemand.Kind.VMA)
+            .mapNotNull { RunSessionsOnDemand.build(pack, f.journal.input, f.journal.tests, now, it, 60).plan }
+        assertEquals(5, o.plans.size); assertEquals(direct, o.plans)
+        assertTrue(PathMethods.admits(o.method!!)); assertNull(o.goal)
+        assertTrue(o.method!!.limitsFr.any { "zones dérivées estimées" in it })
+        val absent = f.copy(journal = f.journal.copy(input = f.journal.input.copy(settings = f.journal.input.settings.copy(coachMaxMinutes = null))))
+        assertTrue(offer("leger_20m", absent).plans.isEmpty())
+        val cooper = requirement("leger_20m").let { it.copy(selection = it.selection.copy(metric = "cooper_distance_m",
+            conditions = it.selection.conditions + ("protocol" to "cooper_720") + ("protocol_version" to "cdc-1.9.1-running-1"))) }
+        assertEquals(PathSeal.OUT_OF_SCOPE, offer("leger_20m", f, cooper).seal)
+        assertNull(RunTrainingZones.fromCooper(2800.0, now))
+    }
+
+    @Test fun firstPullupAssessmentRunsOnPullupMax() {
+        val f = facts("pullup_max", history = false).let { it.copy(journal = it.journal.copy(tests = emptyList())) }
+        val r = requirement("pullup_max", first = true)
+        val o = offer("pullup_max", f, r)
+        val direct = FirstAssessment.build(pack, f.journal.input, now,
+            FirstAssessment.GripWidth(FirstAssessment.GripCategory.SHOULDER), FirstAssessment.DeclaredTechnique(true))
+        assertEquals(listOf(direct.plan), o.plans); assertEquals(1, o.plans.size)
+        assertTrue(PathMethods.admits(o.method!!)); assertTrue(o.sources.none { it.kind == "test" })
+        assertTrue(o.measurementsFr.isNotEmpty())
+        val fifteen = r.copy(target = Magnitude(Magnitude.Kind.REPS, "15", "répétitions", "15 tractions"))
+        assertTrue(offer("pullup_max", f, fifteen).plans.isEmpty())
+        assertEquals(PathSeal.OUT_OF_SCOPE, offer("pullup_max", f, fifteen).seal)
+        for (conditions in listOf(r.selection.conditions - "grip_category", r.selection.conditions + ("kipping" to "true"))) {
+            assertEquals(PathSeal.OUT_OF_SCOPE, offer("pullup_max", f, r.copy(selection = r.selection.copy(conditions = conditions))).seal)
+        }
+    }
+
+    @Test fun wrongStaleAmbiguousAndUnmeasuredReferencesNeverSupplyDoses() {
+        for (id in listOf("leger_20m", "plank_120", "pushup_max", "pushup_120", "pullup_max", "dips_max")) {
+            val f = facts(id); val t = f.journal.tests.single()
+            val conflict = if (id == "leger_20m") {
+                val score = ShuttleBenchmark.result(7, 9)
+                t.copy(id = "other", attempt = "other", value = score.total.toDouble(), shuttle = score,
+                    distanceM = score.total * 20.0, seconds = ShuttleBenchmark.legs[score.total - 1].endMs / 1000.0)
+            } else t.copy(id = "other", attempt = "other", value = t.value + 1,
+                seconds = if (id == "plank_120") t.value + 1 else t.seconds)
+            for (tests in listOf(emptyList(), listOf(t.copy(version = "future")), listOf(t.copy(at = now - 28 * day)),
+                listOf(t.copy(context = "free")), listOf(t.copy(at = now + 1)), listOf(t.copy(respected = false)),
+                listOf(t, t.copy(value = t.value + 1)), listOf(t, conflict)))
+                assertTrue("$id $tests", offer(id, f.copy(journal = f.journal.copy(tests = tests))).plans.isEmpty())
+            if (id == "leger_20m") {
+                val noCourse = t.copy(conditions = t.conditions!!.copy(course = null))
+                assertTrue(offer(id, f.copy(journal = f.journal.copy(tests = listOf(noCourse)))).plans.isEmpty())
+            }
+            val m = offer(id, f).method!!
+            assertFalse(PathMethods.admits(m.copy(solverId = "invented")))
+            assertFalse(PathMethods.admits(m.copy(namedTests = listOf("invented"))))
+            assertFalse(PathMethods.admits(m.copy(selection = m.selection.copy(conditions = m.selection.conditions + ("protocol_version" to "future")))))
+        }
+    }
+
+    @Test fun restrictionsAndMeasuredMaximumFilterWholeUnchangedPlans() {
+        for (id in listOf("plank_120", "pushup_max", "pullup_max", "dips_max", "leger_20m")) {
+            val f = facts(id)
+            val pain = Pain("p", "epaule", "gauche", 2, now - 1000, "effort", emptySet(), redFlag = true)
+            for (input in listOf(f.journal.input.copy(live = true), f.journal.input.copy(declined = true),
+                f.journal.input.copy(pain = listOf(pain))))
+                assertTrue(offer(id, f.copy(journal = f.journal.copy(input = input))).plans.isEmpty())
+            assertTrue(offer(id, f.copy(understandingConfirmed = false)).plans.isEmpty())
+            if (id != "leger_20m") {
+                val t = f.journal.tests.single().copy(value = 1.0, seconds = if (id == "plank_120") 1.0 else null)
+                assertTrue(offer(id, f.copy(journal = f.journal.copy(tests = listOf(t)))).plans.isEmpty())
+            }
+        }
+        val f = facts("dips_max")
+        val pain = Pain("p", "epaule", "gauche", 1, now - 1, "effort", emptySet())
+        assertTrue(offer("dips_max", f.copy(journal = f.journal.copy(input = f.journal.input.copy(pain = listOf(pain))))).plans.isEmpty())
+    }
+
+    @Test fun c3ReadsExactGuidedSourcesAndVerticalPullupWithoutPromotingOtherScopes() {
+        val registry = PathEvidenceRegistry.read()
+        for (id in listOf("plank_120", "pushup_max", "pushup_120", "pullup_max", "dips_max", "leger_20m")) {
+            val f = facts(id)
+            fun read(t: TestResult) = SelfModel.readCandidateCapacities(pack, f.journal.copy(tests = listOf(t)), registry,
+                listOf(requirement(id).selection), CapacityReadContext(Clock.fixed(Instant.ofEpochMilli(now), ZoneId.of("UTC")),
+                    ZoneId.of("UTC"), CapacityReadWindow(0, now + 1), "revision")).states.single()
+            val t = f.journal.tests.single()
+            assertEquals("$id ${read(t).absentReasons}", CapacityNature.MEASUREMENT, read(t).nature)
+            assertEquals(CapacityComparison.EXACT, read(t).comparison)
+            assertNull(read(t.copy(version = "future")).value)
+            if (id == "leger_20m") assertNull(read(t.copy(audio = "unknown")).value)
+        }
+        assertEquals("PROXY_ONLY", registry.tests.getValue("pushup_submax").links.single().assessment)
+        val pull = requirement("pullup_max").selection
+        assertEquals(mapOf("pattern" to "vertical"), registry.scopes.getValue(pull.scopeId!!).facets)
+        assertNull(D35LegacyMethods.descriptor(pull.copy(scopeId = "muscle.pull_strength:relative_strength")))
+    }
+}

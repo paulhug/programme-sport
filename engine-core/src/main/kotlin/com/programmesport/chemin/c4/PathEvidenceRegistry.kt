@@ -11,6 +11,6 @@ internal object PathEvidenceRegistry {
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = Codec.json.parseToJsonElement(text).jsonObject
         return CandidateCapacityRegistry.fromProposals(root.getValue("ontology").toString(),
-            root.getValue("bindings").toString(), root.getValue("scopes").toString()).withD35ManualMeasurements()
+            root.getValue("bindings").toString(), root.getValue("scopes").toString()).withD35ManualMeasurements().withD35LegacyMeasurements().withD35DownhillScope()
     }
 }

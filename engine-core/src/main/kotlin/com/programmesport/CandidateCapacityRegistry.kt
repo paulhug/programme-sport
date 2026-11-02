@@ -2,7 +2,7 @@ package com.programmesport
 
 import kotlinx.serialization.json.*
 
-data class CandidateCapacityDefinition(val id: String, val facets: Map<String, Set<String>>)
+data class CandidateCapacityDefinition(val id: String, val facets: Map<String, Set<String>>, val optionalFacetKeys: Set<String> = emptySet())
 data class CandidateCapacityScope(
     val id: String, val capacityId: String, val facets: Map<String, String>,
     val status: String, val protocolIds: Set<String>, val conditions: Map<String, String>,
@@ -25,6 +25,32 @@ class CandidateCapacityRegistry private constructor(
     val exercises: Map<String, List<CandidateCapacityLink>>,
     val sports: Map<String, List<CandidateCapacityLink>>,
 ) {
+    /** Method scope only: running endurance is a prerequisite, never a measurement of eccentric tolerance. */
+    fun withD35DownhillScope(): CandidateCapacityRegistry {
+        val id = com.programmesport.chemin.c5.D35Downhill.SCOPE
+        val capacity = capacities.getValue("muscle.eccentric_tolerance")
+        val scope = CandidateCapacityScope(id, capacity.id, mapOf("modality" to "run"),
+            "APPROVED_BY_CLAUDE", emptySet(), emptyMap())
+        require(scopes[id]?.let { it == scope } != false)
+        return CandidateCapacityRegistry("$version+d35-downhill-run", capacities + (capacity.id to
+            capacity.copy(facets = capacity.facets + ("modality" to setOf("run")))), scopes + (id to scope), tests, exercises, sports)
+    }
+
+    /** D35 names vertical pullup endurance explicitly; other strength-endurance scopes have no pattern facet. */
+    fun withD35LegacyMeasurements(): CandidateCapacityRegistry {
+        val capacity = capacities.getValue("muscle.strength_endurance")
+        val scopeId = "muscle.strength_endurance:pullup_repetitions"
+        val facets = mapOf("pattern" to "vertical")
+        val scope = scopes.getValue(scopeId).copy(facets = facets)
+        val binding = tests.getValue("pullup_max")
+        return CandidateCapacityRegistry(if (version.endsWith("+d35-guided-v1")) version else "$version+d35-guided-v1",
+            capacities + (capacity.id to capacity.copy(facets = capacity.facets + ("pattern" to setOf("vertical")),
+                optionalFacetKeys = capacity.optionalFacetKeys + "pattern")), scopes + (scopeId to scope),
+            tests + (binding.id to binding.copy(links = binding.links.map { link ->
+                if (link.scopeId == scopeId) link.copy(facets = facets) else link
+            })), exercises, sports)
+    }
+
     /** Explicit D35 measurement projection. It adds no method, dose, physiological proxy or validity policy. */
     fun withD35ManualMeasurements(): CandidateCapacityRegistry {
         val d35 = com.programmesport.chemin.c5.D35ManualProtocols
