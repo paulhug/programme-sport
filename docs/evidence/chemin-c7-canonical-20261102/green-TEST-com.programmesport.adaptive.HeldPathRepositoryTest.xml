@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HeldPathRepositoryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-02T05:48:09.945Z" hostname="307fb7d058d1" time="1.525">
+  <properties/>
+  <testcase name="initialAdoptionIsOneVisibleGoalTwoAtomicRevisionsExactPathBackupReopenAndUndo" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.579"/>
+  <testcase name="legacyGoalRequiresSeparateVoluntaryP4AndUndoRestoresExactBusinessPayload" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.137"/>
+  <testcase name="reviewsAreSingleUseCancelledAndGuardAllHeadsAndPackWithoutAnyWrite" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.276"/>
+  <testcase name="missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.097"/>
+  <testcase name="keepDecisionPersistsSuppressesSameFactAndUndoRestoresProposalThenAdoption" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.333"/>
+  <testcase name="secondGoalRevisionFailureRollsBackCreationAndReviewCannotBeReused" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.096"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -560,6 +560,10 @@ data class Goal(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val ambitionConfiguration: AmbitionConfiguration? = null,
+    /** Voluntarily adopted historical path; never inferred from notes or automatically recomposed. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val heldPath: HeldAmbitionPath? = null,
 )
 
 @Serializable

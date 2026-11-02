@@ -105,7 +105,7 @@ class AmbitionConfigurationTest {
         now += 7_999
         repo.undoJournalChange(receipt.undo)
         assertEquals(before, saved(repo))
-        assertEquals(3, repo.backup().entries.size)
+        assertEquals(4, repo.backup().entries.size)
         assertEquals(receipt.revision, repo.backup().entries.last().supersedes)
         assertTrue(repo.currentKinds(setOf("test", "activity", "session")).isEmpty())
     }
