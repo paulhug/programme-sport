@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionRevisionApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T08:59:34.951Z" hostname="307fb7d058d1" time="9.166">
+  <properties/>
+  <testcase name="legacyAmbitionAdoptsARealDocumentThenKeepsRevisesReopensAndUndoesOnlyThePath" classname="com.programmesport.adaptive.AmbitionRevisionApplicationJourneyTest" time="8.722"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
