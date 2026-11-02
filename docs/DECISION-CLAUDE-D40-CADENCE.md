@@ -29,7 +29,7 @@
    - **Exception bloquante** : un échec qui touche les données, la sécurité ou la Santé bloque la livraison.
    - L'objectif est que la livraison ait lieu dans les 2 heures après la décision de lancer le jalon, et non une journée.
 
-5. **Téléphone d'essai branché en permanence (si le propriétaire le met à disposition).** Le S21+ branché à un poste de Work, et Codex joue chaque nuit sur appareil :
+5. **Téléphone d'essai branché en permanence — CONFIRMÉ par le propriétaire le 02/11 : le S21+ est déjà branché, Work peut s'en servir quand il veut.** Le S21+ branché à un poste de Work, et Codex joue chaque nuit sur appareil :
    - le protocole de la carte (C10) ;
    - la démonstration des cinq ambitions ;
    - le protocole IA en ligne (D10) ;
