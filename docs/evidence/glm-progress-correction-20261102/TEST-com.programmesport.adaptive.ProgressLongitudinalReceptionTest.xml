@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProgressLongitudinalReceptionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T05:27:50.270Z" hostname="307fb7d058d1" time="1.077">
+  <properties/>
+  <testcase name="selectingAnOlderReceivedNightMustShowItsExactSourceAndProvidedDuration" classname="com.programmesport.adaptive.ProgressLongitudinalReceptionTest" time="0.138"/>
+  <testcase name="aSessionWithNoKnownDurationMustNotDisplayZeroRecordedSeconds" classname="com.programmesport.adaptive.ProgressLongitudinalReceptionTest" time="0.057"/>
+  <testcase name="aRefusedDenseBodyPeriodMustSayLimitedRatherThanNoMeasuresReceived" classname="com.programmesport.adaptive.ProgressLongitudinalReceptionTest" time="0.879"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

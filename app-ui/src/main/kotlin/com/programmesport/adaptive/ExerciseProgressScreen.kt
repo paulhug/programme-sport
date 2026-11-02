@@ -43,11 +43,12 @@ fun ProgressScreen(
         holder.SaveableStateProvider(section) {
             when (section) {
                 // Progrès 2027 (PROGRESS-2027) : faits de la période, lignes comparables, détails-instruments.
-                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period -> ProgressRhythm(state, period) }
-                "body" -> Page("Évolution corporelle", "Mesures observées, sources conservées") {
-                    WideButton("Ajouter une mesure", onClick = measure)
-                    ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
+                // Repos et activité (§8) : le journal d'un côté, les nuits Santé de l'autre, après le rythme.
+                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period ->
+                    ProgressRhythm(state, period)
+                    ProgressRestActivity2027(state.activities, period, openHealth)
                 }
+                "body" -> BodyProgress2027(state.observations, measure, editMeasure, deleteMeasure, openHealth)
                 "overview" ->
                     OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure, editMeasure, deleteMeasure) {section="quality"}
                 "quality" ->
