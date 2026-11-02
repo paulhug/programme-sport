@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.chemin.c5.D37PracticeProjectionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-02T17:43:41.320Z" hostname="307fb7d058d1" time="0.853">
+<testsuite name="com.programmesport.chemin.c5.D37PracticeProjectionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-02T18:12:21.914Z" hostname="307fb7d058d1" time="1.27">
   <properties/>
-  <testcase name="unreadSleepStaysUnknownAndRevocationOrClockChangeBlocksP4" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.443"/>
-  <testcase name="missingExpiredAndRemovedCanonicalDeclarationCannotReplayThePractice" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.068"/>
-  <testcase name="classifiedSleepRequiresAnExistingAuthorizedOriginBeforeAnyValueIsAdmitted" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.053"/>
-  <testcase name="heldPathRoundTripKeepsPracticeTargetsButDoesNotPersistTheRuntimeContext" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.137"/>
-  <testcase name="postpassChangesOneOfFiveExistingCandidatesAndCriticRejectsFiveCopies" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.082"/>
-  <testcase name="realPreparationClockAndSubsequentMetadataHeadDoNotInvalidateUnchangedConfirmedConditions" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.068"/>
+  <testcase name="unreadSleepStaysUnknownAndRevocationOrClockChangeBlocksP4" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.486"/>
+  <testcase name="missingExpiredAndRemovedCanonicalDeclarationCannotReplayThePractice" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.08"/>
+  <testcase name="oneCanonicalCompositeGoalKeepsItsExistingEasyCandidateThroughActualP4Replay" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.316"/>
+  <testcase name="classifiedSleepRequiresAnExistingAuthorizedOriginBeforeAnyValueIsAdmitted" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.044"/>
+  <testcase name="heldPathRoundTripKeepsPracticeTargetsButDoesNotPersistTheRuntimeContext" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.159"/>
+  <testcase name="postpassChangesOneOfFiveExistingCandidatesAndCriticRejectsFiveCopies" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.087"/>
+  <testcase name="realPreparationClockAndSubsequentMetadataHeadDoNotInvalidateUnchangedConfirmedConditions" classname="com.programmesport.chemin.c5.D37PracticeProjectionTest" time="0.096"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

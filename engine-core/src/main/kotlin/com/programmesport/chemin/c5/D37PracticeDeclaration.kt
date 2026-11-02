@@ -25,7 +25,7 @@ object D37PracticeDeclaration {
         return mapOf("scope_id" to scope, "candidate_id" to candidate.id, "base_plan_id" to candidate.plan.id,
             "base_hash" to D37PracticeProjection.baseHash(candidate), "civil_day" to envelope.civilDay,
             "start_at" to startAt.toString(), "confirmed_at" to confirmedAt.toString(),
-            "expires_at" to Math.addExact(confirmedAt, AmbitionAdoption.REVIEW_MILLIS).toString())
+            "expires_at" to startAt.toString())
     }
 
     fun technicalChoice(requirementId: String, candidate: PathSessionCandidate, request: TechnicalDescent.Request,
@@ -65,13 +65,38 @@ object D37PracticeDeclaration {
         if (runCatching { LocalDate.parse(c.getValue("civil_day")) }.isFailure || c["start_at"]?.toLongOrNull()?.let { it >= 0 } != true) return false
         val confirmed = c["confirmed_at"]?.toLongOrNull() ?: return false
         val expiry = c["expires_at"]?.toLongOrNull() ?: return false
-        if (confirmed < 0 || runCatching { Math.addExact(confirmed, AmbitionAdoption.REVIEW_MILLIS) }.getOrNull() != expiry) return false
+        // Canonical conditions belong to this explicitly chosen outing. P4's short-lived permit
+        // is separate: it must not silently expire an already-confirmed declaration after 60 seconds.
+        if (confirmed < 0 || expiry != c["start_at"]?.toLongOrNull() || expiry < confirmed) return false
         return if (scope == TechnicalDescent.SCOPE) {
             c["segment_step_id"]!!.length <= 200 && listOf("existing_descent", "marked_trail", "dry", "stage_confirmed", "poles").all { bool(c[it]) } &&
                 TechnicalDescent.TerrainStage.entries.any { it.name == c["terrain_stage"] }
         } else listOf("lights", "route_known", "contact", "warm").all { bool(c[it]) } &&
             runCatching { LocalDate.parse(c.getValue("night_of")) }.isSuccess &&
             NightRehearsal.Fatigue.entries.any { it.name == c["fatigue"] }
+    }
+
+    /** Presentation only: identities, hashes and replay guards remain in the trace, never in the P4 prose. */
+    fun describeChoice(choice: AmbitionProtocolChoice): String? {
+        if (!validChoice(choice)) return null
+        val c = choice.conditions
+        fun checked(key: String) = if (c[key] == "true") "confirmé" else "non confirmé"
+        return if (c["scope_id"] == TechnicalDescent.SCOPE) {
+            val terrain = when (c["terrain_stage"]) {
+                TechnicalDescent.TerrainStage.DRY_ROLLING.name -> "sec et roulant"
+                TechnicalDescent.TerrainStage.ROOTS_AND_STONES.name -> "racines et cailloux"
+                else -> "raide"
+            }
+            "Descente technique sur une partie déjà prévue. Itinéraire déclaré : ${c["route_id"]}. " +
+                "Descente existante : ${checked("existing_descent")} ; sentier balisé : ${checked("marked_trail")} ; sol sec : ${checked("dry")}. " +
+                "Terrain choisi : $terrain ; palier : ${checked("stage_confirmed")} ; ${if (c["poles"] == "true") "avec" else "sans"} bâtons."
+        } else {
+            val day = LocalDate.parse(c.getValue("night_of")).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.FRENCH))
+            val fatigue = when (c["fatigue"]) { NightRehearsal.Fatigue.STRONG.name -> "forte"; NightRehearsal.Fatigue.NOT_STRONG.name -> "pas de fatigue forte déclarée"; else -> "inconnue" }
+            "Répétition de nuit, nuit du $day. Itinéraire déjà connu déclaré : ${c["route_id"]}. " +
+                "Éclairages chargés : ${checked("lights")} ; itinéraire parcouru de jour : ${checked("route_known")} ; " +
+                "contact et heure de retour : ${checked("contact")} ; vêtement chaud : ${checked("warm")}. Fatigue : $fatigue."
+        }
     }
 
     fun descriptor(s: CapacitySelection): PathMethod? {

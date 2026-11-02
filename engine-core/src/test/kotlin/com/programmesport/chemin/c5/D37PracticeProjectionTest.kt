@@ -77,7 +77,8 @@ class D37PracticeProjectionTest {
     @Test fun missingExpiredAndRemovedCanonicalDeclarationCannotReplayThePractice() {
         val f = fixture()
         val altered = listOf(f.facts.copy(journal = f.facts.journal.copy(entries = f.facts.journal.entries.filterNot { it.kind == "goal" })),
-            f.facts.copy(at = now + AmbitionAdoption.REVIEW_MILLIS + 1),
+            f.facts.copy(at = f.choice.conditions.getValue("start_at")!!.toLong() + 1,
+                practiceRuntime = f.facts.practiceRuntime!!.copy(checkedAt = f.choice.conditions.getValue("start_at")!!.toLong() + 1)),
             f.facts.copy(journal = f.facts.journal.copy(entries = f.facts.journal.entries.map { if (it.kind == "goal") it.copy(deleted = true) else it })))
         altered.forEach { facts ->
             assertTrue(D37PracticeProjection.placementBlockers(f.project.sessions.first(), facts,
@@ -151,5 +152,48 @@ class D37PracticeProjectionTest {
         val applied = current.sessions.single { c -> c.plan.steps.any { it.id.startsWith(D37PracticeHistory.NIGHT) } }
         assertTrue(applied.sources.any { it.kind == "goal" && it.revision == newHead.id })
         assertFalse(applied.sources.any { it.kind == "goal" && it.revision != newHead.id })
+        // An ephemeral P4 review window is not the validity policy of the persisted voluntary conditions.
+        val laterAt = now + AmbitionAdoption.REVIEW_MILLIS + 1
+        val later = AmbitionAdoption.facts(pack, refreshed.journal.entries, laterAt).copy(practiceRuntime =
+            refreshed.practiceRuntime!!.copy(checkedAt = laterAt))
+        val stillChosen = CheminProjector.project(listOf(running, night), later, mapOf("a1/terrain.night" to selection))
+        assertEquals(1, stillChosen.sessions.count { c -> c.plan.steps.any { it.id.startsWith(D37PracticeHistory.NIGHT) } })
+    }
+
+    @Test fun oneCanonicalCompositeGoalKeepsItsExistingEasyCandidateThroughActualP4Replay() {
+        val spec = AmbitionUnderstanding.understand("Je veux courir 10 km sur route en moins de 50 minutes et réussir un trail de nuit.")
+        val initial = AmbitionAdoption.facts(pack, heads(), now)
+        val base = CheminProjector.project(spec, initial)
+        val candidate = base.sessions.first { it.plan.id.startsWith("custom-running-easy-") }
+        val raw = CheminProjector.requirements(listOf(spec), pack).single { it.selection.capacityId == "terrain.night" }
+        val day = LocalDate.parse(candidate.envelope!!.civilDay)
+        val request = NightRehearsal.Request(day.atTime(20, 17).toInstant(ZoneOffset.UTC).toEpochMilli(), "UTC",
+            "SYNTHETIC-known-loop", day, true, NightRehearsal.Checklist(true, true, true, true), NightRehearsal.Fatigue.UNKNOWN)
+        val choice = D37PracticeDeclaration.nightChoice(raw.id, candidate, request, now)
+        val goal = AmbitionAdoption.goal(base, 0, now).copy(ambitionConfiguration =
+            AmbitionConfiguration(spec.phrase, pack.version, AmbitionProtocols.packFingerprint(pack), listOf(choice)))
+        val head = entry("goal", goal.id, Codec.json.encodeToString(goal))
+        val facts = AmbitionAdoption.facts(pack, heads() + head, now).copy(practiceRuntime =
+            D37PracticeRuntime("SYNTHETIC-live-privacy", now, D37PracticeRuntime.Mode.NOT_READ))
+        val project = CheminProjector.project(spec, facts, mapOf(raw.id to D37PracticeDeclaration.selection(head, goal, choice)!!))
+        assertEquals(1, project.ambitions.size)
+        val applied = project.sessions.single { it.plan.steps.any { s -> s.id.startsWith(D37PracticeHistory.NIGHT) } }
+        assertEquals(candidate.id, applied.id)
+        assertEquals(candidate.envelope, applied.envelope)
+        val ready = PathPlacement.prepare(project, facts, applied.id,
+            PathPlacement.Choice(day, LocalTime.of(20, 17), "UTC", now), facts.journal.entries.map { it.id })
+        assertTrue(ready.toString(), ready is PathPlacement.Result.Ready)
+        assertEquals(applied.plan.steps, (ready as PathPlacement.Result.Ready).review.adoption.activities.single().targets)
+        val words = D37PracticeDeclaration.describeChoice(choice)!!
+        assertTrue(words.contains("Fatigue : inconnue"))
+        listOf("scope_id", "candidate_id", "base_hash", "confirmed_at").forEach { assertFalse(words.contains(it)) }
+        val bridge = { _: Goal, fresh: PathFacts ->
+            val currentHead = fresh.journal.entries.single { it.kind == "goal" && it.entity == goal.id }
+            mapOf(raw.id to D37PracticeDeclaration.selection(currentHead, goal, choice)!!)
+        }
+        assertTrue(D37PracticeProjection.replayPlacement(ready.review, facts, facts.journal.entries.map { it.id }, bridge).isEmpty())
+        val revoked = facts.copy(practiceRuntime = facts.practiceRuntime!!.copy(livePrivacyRevision = "SYNTHETIC-revoked-after-preview"))
+        assertTrue(D37PracticeProjection.replayPlacement(ready.review, revoked, revoked.journal.entries.map { it.id }, bridge).isNotEmpty())
+        assertTrue(D37PracticeProjection.replayPlacement(ready.review, facts.copy(practiceRuntime = null), facts.journal.entries.map { it.id }, bridge).isNotEmpty())
     }
 }

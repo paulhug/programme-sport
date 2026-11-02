@@ -2,12 +2,39 @@ package com.programmesport.chemin.c5
 
 import com.programmesport.*
 import com.programmesport.chemin.c4.*
+import com.programmesport.chemin.AmbitionUnderstanding
+import com.programmesport.chemin.c6.PathPlacement
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.serialization.encodeToString
 
 /** Post-composition replacement of ONE existing candidate. Never emits another plan or edits the ledger. */
 object D37PracticeProjection {
+    fun requiresPlacementReplay(activities: List<Activity>): Boolean =
+        activities.any { a -> a.targets.any { D37PracticeHistory.isPractice(it.id) } }
+
+    /** Additional refusal gate for the owner's existing P4 transaction, never a write permit.
+     * The original Review stays ephemeral. Current facts/protection and actual P4 heads must be reread
+     * inside that transaction; the owner's canonical selection bridge is the sole declaration adapter.
+     */
+    fun replayPlacement(review: PathPlacement.Review, facts: PathFacts, p4CurrentIds: List<String>,
+        selections: (Goal, PathFacts) -> Map<String, CapacitySelection>): List<String> {
+        if (!requiresPlacementReplay(review.adoption.activities)) return emptyList()
+        fun refuse() = listOf("La pratique ou ses protections ont changé : relis la sortie avant de la placer.")
+        if (review.adoption.activities.size != 1 || review.adoption.activities.single().targets != review.candidate.plan.steps ||
+            review.adoption.activities.single().at != review.startAt) return refuse()
+        val source = review.candidate.sources.singleOrNull { it.kind == "goal" } ?: return refuse()
+        val head = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == source.id && !it.deleted }
+            ?.takeIf { it.id == source.revision } ?: return refuse()
+        val goal = runCatching { Codec.json.decodeFromString<Goal>(head.payload) }.getOrNull() ?: return refuse()
+        val project = runCatching { CheminProjector.project(AmbitionUnderstanding.understand(goal.name), facts, selections(goal, facts)) }
+            .getOrNull() ?: return refuse()
+        val replay = PathPlacement.prepare(project, facts, review.candidate.id, review.choice, p4CurrentIds)
+        if (replay !is PathPlacement.Result.Ready || replay.review.candidate != review.candidate ||
+            replay.review.startAt != review.startAt || replay.review.endAt != review.endAt) return refuse()
+        return emptyList()
+    }
+
     fun baseHash(candidate: PathSessionCandidate): String = AssistantGateway.digest(Codec.json.encodeToString(listOf(
         candidate.id, candidate.methodId, candidate.methodVersion, Codec.json.encodeToString(candidate.plan),
         candidate.envelope?.civilDay.orEmpty(), candidate.envelope?.zoneId.orEmpty(),
