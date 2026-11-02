@@ -74,3 +74,27 @@ Les mots « moteur », « sceau », « couverture », « enveloppe », « compar
 ## 4. Tests
 
 Les tests qui figent les textes supprimés se mettent à jour. Aucune garde comportementale n'est retirée : l'absence d'écriture reste testée sur la base de données, pas sur la phrase.
+
+---
+
+# Visa C7 dans le Jour et le Fil (`codex/ambition-c7-feed-integration-20261102`, 02/11 midi)
+
+**Accordé avec reformulations.** Mêmes règles que plus haut : C6-1 (une garantie au plus), C6-2 (pas la langue du moteur). Le brief et l'Assistant disent la même chose (phrases de `CheminVoice.revisionFrame`).
+
+| Texte actuel | Texte à mettre |
+| --- | --- |
+| « Ton chemin a bougé : des restrictions actuelles suspendent les candidates incompatibles. » | « Par sécurité, les séances concernées sont suspendues tant que la douleur est là. » |
+| « Ton chemin a bougé : de nouveaux faits justifient une proposition à examiner, sans adoption automatique. » | « Ton chemin pourrait changer : je te propose de le relire. Rien ne bouge sans ta validation. » |
+| « La proposition attend une source consultable avant d'apparaître dans le brief. » | Ne pas afficher (état interne : la ligne n'apparaît simplement pas). |
+| « La comparaison du chemin est indisponible avec les faits actuels. Aucune conclusion de stabilité n'est affichée. » | « Je ne peux pas relire ce chemin pour l'instant. » |
+| « Les décisions enregistrées restent consultables ; l'état actuel du chemin n'a pas pu être vérifié. » | « Tes décisions restent visibles. Je n'ai pas pu relire le chemin. » |
+| « Le chemin de cette ambition n'a pas pu être relu. Ouvre sa carte pour vérifier son état. » | « Je n'ai pas pu relire ce chemin. Ouvre l'ambition pour vérifier. » |
+| « {date} · décision validée » | « {date} » (la validation est implicite pour une décision) |
+| ADOPTED « Document conditionnel adopté après validation. Aucune séance placée. » | « Tu as adopté ce chemin. » |
+| REVISED « Nouveau document de chemin adopté après validation. Aucune séance placée ou modifiée. » | « Tu as adopté le chemin révisé. Tes séances prévues n'ont pas bougé. » |
+| KEPT « Proposition refusée ; le document adopté est conservé. Les restrictions actuelles restent applicables. » | « Tu as gardé ton chemin. » |
+| RECONFIRMED « Contenu inchangé confirmé avec les faits relus. Aucune progression déduite. » | « Tu as relu ton chemin : il reste le même. » |
+| Libellé « Même chemin relu » | « Chemin relu » |
+| « Cercle creux : décision de chemin, distincte d'une activité sportive. » | « Cercle creux : une décision sur ton chemin. » |
+
+Les libellés « Chemin adopté », « Chemin révisé », « Chemin conservé » et « Décisions du chemin », ainsi que les descriptions d'accessibilité, sont bons.
