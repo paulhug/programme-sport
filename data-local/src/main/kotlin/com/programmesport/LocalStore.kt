@@ -2636,11 +2636,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    /** One reviewed manual D35 fact. No replacement, resurrection or guided-attempt identity reuse. */
+    /** One reviewed manual protocol fact. No replacement, resurrection or guided-attempt identity reuse. */
     suspend fun appendManualTest(pack: Pack, result: TestResult): Entry = mutex.withLock {
         db.withTransaction {
             require(result.id.isNotBlank() && result.at in 0..clock.millis() && result.attempt == null &&
-                com.programmesport.chemin.c5.D35ManualProtocols.qualified(pack, result) != null) {
+                com.programmesport.chemin.c5.ManualBenchmarkProtocols.qualified(pack, result, clock.millis()) != null) {
                 "Ce résultat manuel et son protocole doivent être relus avant enregistrement." }
             require(dao.head("benchmark:${result.id}") == null) { "Cette identité appartient déjà à un test guidé." }
             val payload = Codec.json.encodeToString(result)

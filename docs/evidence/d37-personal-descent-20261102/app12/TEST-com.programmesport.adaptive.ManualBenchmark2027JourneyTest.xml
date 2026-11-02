@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ManualBenchmark2027JourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:52:23.390Z" hostname="307fb7d058d1" time="0.241">
+  <properties/>
+  <testcase name="manualInputRemainsVolatileUntilTheExactMeasurementIsReviewedAndConfirmed" classname="com.programmesport.adaptive.ManualBenchmark2027JourneyTest" time="0.238"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
