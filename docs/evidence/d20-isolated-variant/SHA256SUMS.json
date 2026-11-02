@@ -1,0 +1,16 @@
+{
+  "app-ui/build.gradle.kts": "bf30be8b0b8c48c0a4b32244ab55753558530bae238742e4fdbfb0e1557ca710",
+  "app-ui/src/d20/AndroidManifest.xml": "11491b1cc4cd4f1bc61d4b0ab3f9d9a282a62f0725aa0584ddbb5a36dea4eafc",
+  "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeD20Fixture.kt": "7e33143af9ee405fdf63fab305f1f6e48fc41316e251fa8c35ece7fb15abbec5",
+  "tools/native-durability/shared/D20FixturePolicy.kt": "d3fac65fa318c882418689fa17a925b655a31af5f34c01d05b9ea92e3bb42864",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/D20FixturePolicyTest.kt": "decce593f0384c5582ebb3b0ab7afda5734ad138843666068e53183418aa3edc",
+  "docs/evidence/d20-isolated-variant/final/TEST-com.programmesport.adaptive.D20FixturePolicyTest.xml": "1938db73202f7f94f1a6bc515e0964c33a99444281c2a4a108486306e61fb5ef",
+  "docs/evidence/d20-isolated-variant/final/app-BuildConfig.java.txt": "0f5f16af127d7682116e6a15a0080349272d238e5b5b524c28e274275bf17c54",
+  "docs/evidence/d20-isolated-variant/final/app-merged-manifest.xml": "1f359eadcbb2a0e20d722182f2cd892989f4dbff94eb31aa811d3184bcd0975c",
+  "docs/evidence/d20-isolated-variant/final/compile.log": "6d53f2044079dea40d2bea39d5c81b17b7d91703df6ffc478e269afd74264c51",
+  "docs/evidence/d20-isolated-variant/final/dry-run.log": "d0ca8c180c0518a3410bffb40043eda7e902779baef2bbc1271bc7c4493ce1b4",
+  "docs/evidence/d20-isolated-variant/final/identity-check.json": "7053db7bfd16227552577f2cba537b9af74066861dec603296ccbb537778d5c3",
+  "docs/evidence/d20-isolated-variant/final/test-BuildConfig.java.txt": "8e4aa2b22602f1d6f9ce603d3006feab2b976f99df05c31126c1be7578bf0af5",
+  "docs/evidence/d20-isolated-variant/final/test-merged-manifest.xml": "0d3db040b3ecd8a84a9f3e411ebdbcc772458d704f2c18c9791c934d15ec8c7b",
+  "docs/evidence/d20-isolated-variant/run-gradle.sh": "3b5b6175bc102819b1f1bbc7a0cea39f1a1bfdf505a4c738a3c2da29e467cb99"
+}
