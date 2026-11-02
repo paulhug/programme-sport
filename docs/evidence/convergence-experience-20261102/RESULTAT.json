@@ -1,6 +1,6 @@
 {
   "base": "43ac57e40d0e695f38b078927448dfa7ee112049",
-  "qualifiedCode": "3cc91ff31e24d7a9a7f83ceff1747c9c6b3e877f",
+  "qualifiedCode": "38d8482f9e633c9d87c46c22b3445f9165ad31bd",
   "c6Source": "be15ad0f666af6e8fa41719e179254bfa70bf16f",
   "branch": "codex/convergence-experience-20261102",
   "c6DistinctTargetedTestsPassed": 76,
@@ -152,8 +152,8 @@
     "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt": "55e3eee5267f53ae17d4f66ef0c2f59dbef79f34d512a8e51ebc0f82c46708a1",
     "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt": "3e0e43cce74ebec3a43c0a590bc836e256a1904412dfb805f370a9312cce80ea",
     "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityContracts.kt": "cf02b8e0658e53e291e15ed86e0924ff5505be5426d622de23491e39b728a80e",
-    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityQuestions.kt": "eb6909702afc90e1499697cae58164e90a6bdd9e92bf1fa24b056f7dfc591eb6",
-    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt": "a920d911f737faba80c45e1dd183ff1c2b9c882a4a3e254426cabab90d41b1db",
+    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityQuestions.kt": "05858ac728d941cf33c84e27df621378dce463b670afe1a70b1460b4f9f80e91",
+    "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt": "c4bd8862d351141251a21bc58b6aefc1ff3921cb769da0f1992443554b7a3f8c",
     "engine-core/src/main/kotlin/com/programmesport/CandidateCapacityRegistry.kt": "2b9ac542878e7c456d7e5d166c2f3b4c61b6c0713f54dfdda65bd26491ed57e5",
     "engine-core/src/main/kotlin/com/programmesport/CandidateCapacitySources.kt": "ee2ae41449e50b09863ffeb9a3a254b49ad16dd2fb20d74ef53f5f98ebd61b43",
     "engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt": "eccd66a3c5dce030c08c69c126a768681a9f698dc1cd25bed1aee2a585e9883b",
@@ -171,7 +171,7 @@
     "engine-core/src/main/kotlin/com/programmesport/chemin/c4/reception/PathStructureCritic.kt": "0ebffc9fcd7f4c5453ec837434075515bda30de55d0b826f39584fbd632e2a0b",
     "engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionAdoption.kt": "d00ad08319916425b28e5b76a30e1691fc30625ffcde9fa2a6d464737ad84704",
     "engine-core/src/main/resources/chemin/c4/evidence-registry.json": "6df14ba5bf5214db3ed3f0df106c8b55406a8dc4dfe5ffb778c37e2b64b45bf6",
-    "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt": "1dc25a0c1ed58c778f956f79efed728fb9a432852ef55cd341d64491d8145f01",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt": "016e5dd624974f5e336333aa7f26e42e518757e25b01d8ea4515f7787518aadb",
     "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionPageScene.kt": "e940323e565d60fdce18655d45dc3c0e1bd544816f1ac6c60f7c228059327b2e",
     "experience-2027/src/main/kotlin/com/programmesport/experience/assistant/AssistantReadiness.kt": "3b4e87d62a755ba42233ff0feec074b19da67d17567c35a7417f0a09a0c7ebd6"
   },
@@ -197,9 +197,18 @@
     {
       "branch": "codex/ambition-c6-language-20261102",
       "owner": "Codex s25_routing",
-      "state": "DEVELOPMENT_RUNNING",
+      "state": "INTEGRATED",
       "authority": "Claude experience visa #280",
-      "integratedInThisCheckpoint": false
+      "integratedInThisCheckpoint": true
     }
-  ]
+  ],
+  "combinationQualifiedCode": "3cc91ff31e24d7a9a7f83ceff1747c9c6b3e877f",
+  "wordingReceipt": {
+    "source": "5b8a09caa462ef0e069b0a177ed0cfa9164c033c",
+    "received": "38d8482f9e633c9d87c46c22b3445f9165ad31bd",
+    "testsPassed": 57,
+    "authority": "VISAS-CLAUDE-20261102 #280",
+    "apiAndDoseRulesUnchanged": true,
+    "proofs": "../ambition-c6-language-20261102/"
+  }
 }

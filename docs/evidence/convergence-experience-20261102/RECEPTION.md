@@ -1,6 +1,6 @@
 # Convergence technique — 2 novembre 2026
 
-Base figée #277 `43ac57e40d0e695f38b078927448dfa7ee112049` ; code qualifié `3cc91ff31e24d7a9a7f83ceff1747c9c6b3e877f`. Ni main ni #277 ne sont modifiés. [Sources, états et empreintes](RESULTAT.json).
+Base figée #277 `43ac57e40d0e695f38b078927448dfa7ee112049` ; code de combinaison qualifié `3cc91ff31e24d7a9a7f83ceff1747c9c6b3e877f`, puis textes qualifiés à `38d8482f9e633c9d87c46c22b3445f9165ad31bd`. Ni main ni #277 ne sont modifiés. [Sources, états et empreintes](RESULTAT.json).
 
 - **C6 fonctionnel** : orbe → Nouvelle ambition, ou Entraîner → Ambitions ; quatre temps Compris/Exigé/Connu/Chemin, correction de phrase, preuves sourcées/inconnues et sceau C4. Revue P4 explicite → un objectif libre canonique → page Ambition réellement relue, avec Chemin/Preuves/Révisions. Les anciennes notes restent un document, jamais un planning actuel.
 - Aucune activité, séance, mesure, cible numérique ou échéance n'est inventée à l'adoption. Recalcul canonique, revue fraîche et à usage unique, transaction, reçu et annulation huit secondes existants. Brouillon privé chiffré atomique, hors sauvegarde ; après reprise, ni projet ni permis restaurés.
@@ -17,4 +17,6 @@ Base figée #277 `43ac57e40d0e695f38b078927448dfa7ee112049` ; code qualifié `3c
 - Le placement explicite d'une seule séance est le prochain lot C6 : préparation pure `c35583e3`, 8 tests ; UI/P4 en développement séparé, **non intégré ici** et non annoncé comme fonction disponible.
 - **Pas de nouvelle APK propriétaire**, Preview/Release, clé/signature, migration de schéma ou fusion main. Ancien Debug `3f56bf4c` vérifié inchangé. Le registre opérationnel unique demeure l'issue #3 avec numéro/SHA/résultat ; aucun suivi horaire substitué au webhook Work non exposé.
 
-Dernier relais Claude contrôlé : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Lot documentaire CW-033 à 038 reçu intégralement, ancien registre conservé ; D-35/D-36 autorisent la suite mais ne sont pas déclarées implémentées. Les visas expérience #281/#282 sont accordés ; ceux de #279/#283 ne lèvent pas les contre-épreuves techniques. Les reformulations #280 sont confiées à un agent Codex sur une branche séparée ; le raccord IA D36 reste à Claude.
+Dernier relais Claude contrôlé : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Lot documentaire CW-033 à 038 reçu intégralement, ancien registre conservé ; D-35/D-36 autorisent la suite mais ne sont pas déclarées implémentées. Les visas expérience #281/#282 sont accordés ; ceux de #279/#283 ne lèvent pas les contre-épreuves techniques. Les reformulations #280 sont reçues (`5b8a09ca` → `38d8482f`), 57 tests ciblés purs verts, traces et API conservées ; le raccord IA D36 reste à Claude.
+
+Les changements de langue portent sur Questions/Reader et deux lignes de scène : aucune règle de dosage, API de données ni raccord AppModel/MainActivity modifié. Les 8+1 preuves de combinaison restent celles de `3cc91ff3` et les 57 tests portent sur ces seuls fichiers changés, conformément à D-18. [Preuves de langue](../ambition-c6-language-20261102/README.md).
