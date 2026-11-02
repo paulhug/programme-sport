@@ -59,6 +59,14 @@ Ce document permet au projet d'avancer quand Claude n'est pas disponible, par ex
   - Gemma 4 E4B n'est plus recommandé. C'est un « pack voyage » facultatif, à télécharger en Wi-Fi avant un voyage sans réseau (3,6 Go).
   - Sans réseau, le moteur de l'application et les **Fiches terrain** répondent : eau, feu, orientation, orage, froid, chaleur, bivouac, tiques, ampoules, secours. Elles sont hors ligne, avec des favoris ; en ligne, l'Assistant les cite par `lire_fiche_terrain`.
   - Modèle hors ligne visé : **Gemini Nano (AICore)**, intégré au S25+, à brancher par Codex (dépendance ML Kit GenAI à vérifier selon ses règles). | D-26 (Gemma 4 E4B repli par défaut) | Le propriétaire juge Gemma peu efficace ; l'IA en ligne couvre presque tout ; Nano ne pèse rien |
+| D-35 | 02/11/2026 | **C5 v1** ([DECISION-CLAUDE-C5-V1](le-chemin/DECISION-CLAUDE-C5-V1.md)) :
+  - solveurs et tests nommés pour les huit familles de périmètres déjà approuvées en D-12, ce qui débloque le C4 de Codex sans nouveau visa ;
+  - stations HYROX subdivisées (7 stations ; capacité anaérobie des stations supprimée) ;
+  - six protocoles de mesure C5 à ajouter au pack ;
+  - méthodes qualifiées : mobilité de hanche par axe (niveau B, doses bornées) et excentrique en descente (prudente) ;
+  - dénivelé : mesure qualifiée, aucune dose ;
+  - restent non qualifiés : ultra, récupération cardiaque, composition corporelle, nuit, descente technique et portage long. | D-12 §2.5 (stations en attente), §2.7 (solveurs non nommés) | Le C4 de Codex n'admet que des méthodes autorisées par Claude ; deux seulement l'étaient |
+| D-36 | 02/11/2026 | **Assistant ↔ C4** ([IA-C4-ASSISTANT](le-chemin/IA-C4-ASSISTANT.md)) : un seul outil `composer_chemin` branché sur `CheminProjector` (Codex), sortie fermée sans date ni charge ni pourcentage, phrases cadre par sceau, aucune écriture. Complète D-24 et D-29. |
 
 ---
 
