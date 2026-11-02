@@ -691,43 +691,37 @@ object BenchmarkReducer {
     fun journalIssues(entries: List<Entry>): List<String> =
         try {
             val visible = Journal.visible(entries)
-            val runs =
-                visible
-                    .filter { it.kind == "benchmark" }
-                    .map { Codec.json.decodeFromString<BenchmarkRun>(it.payload) }
-            val scores =
-                visible
-                    .filter { it.kind == "test" }
-                    .map { Codec.json.decodeFromString<TestResult>(it.payload) }
-            val activities =
-                visible
-                    .filter { it.kind == "activity" }
-                    .map { Codec.json.decodeFromString<Activity>(it.payload) }
-            val sessions =
-                visible
-                    .filter { it.kind == "session" }
-                    .map { Codec.json.decodeFromString<Session>(it.payload) }
+            // Keep only indices; activities/sessions can contain large historical payloads.
+            val byKind = HashMap<String, MutableMap<String, Int>>()
+            visible.forEachIndexed { index, entry ->
+                byKind.getOrPut(entry.kind) { HashMap() }[entry.entity] = index
+            }
+            fun <T> decode(index: Int, serializer: kotlinx.serialization.KSerializer<T>): T =
+                Codec.json.decodeFromString(serializer, visible[index].payload)
+            var active = 0
             val problems = mutableListOf<String>()
-            if (runs.count { it.finished == null } + sessions.count { it.finished == null } > 1)
-                problems += "Plusieurs séances ou tests actifs dans la sauvegarde."
-            runs
-                .filter { it.finished != null }
-                .forEach { r ->
-                    if (
-                        activities.find { it.id == r.id }?.let { it == activity(r, it.zone) } !=
-                            true || scores.find { it.id == r.id } != r.result
-                    )
-                        problems +=
-                            "Le score et l’activité du test ${r.id.take(12)} ne correspondent pas."
+            byKind["session"].orEmpty().values.forEach { index ->
+                if (decode(index, Session.serializer()).finished == null) active++
+            }
+            byKind["benchmark"].orEmpty().values.forEach { index ->
+                val run = decode(index, BenchmarkRun.serializer())
+                if (run.finished == null) active++
+                else {
+                    val actual = byKind["activity"]?.get(run.id)?.let { decode(it, Activity.serializer()) }
+                    val score = byKind["test"]?.get(run.id)?.let { decode(it, TestResult.serializer()) }
+                    if (actual == null || actual != activity(run, actual.zone) || score != run.result)
+                        problems += "Le score et l’activité du test ${run.id.take(12)} ne correspondent pas."
                 }
-            if (
-                scores.any {
-                    it.attempt != null && runs.none { r -> r.id == it.attempt && r.result == it }
-                }
-            )
-                problems += "Score de test sans tentative associée."
+            }
+            if (active > 1) problems.add(0, "Plusieurs séances ou tests actifs dans la sauvegarde.")
+            if (byKind["test"].orEmpty().values.any { index ->
+                    val score = decode(index, TestResult.serializer())
+                    score.attempt != null && byKind["benchmark"]?.get(score.attempt)
+                        ?.let { decode(it, BenchmarkRun.serializer()).result == score } != true
+                }) problems += "Score de test sans tentative associée."
             problems
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            if (error is java.util.concurrent.CancellationException) throw error
             listOf("Données de test incohérentes.")
         }
 
