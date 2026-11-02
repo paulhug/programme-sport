@@ -19,6 +19,16 @@ class AmbitionD42SafeUnderstandingTest {
         assertNull(unsafe.target)
     }
 
+    @Test fun incompatibleMillisecondUnitDoesNotBecomeNinetySeconds() {
+        for ((text, expected) in listOf("une minute trente" to "90", "une minute trente secondes" to "90",
+            "une minute trente millisecondes" to null)) {
+            val spec = AmbitionUnderstanding.understand("Tenir $text en apnée encadrée")
+            assertEquals(text, expected, spec.target?.value)
+            if (expected != null) assertEquals("s", spec.target?.unit)
+            assertEquals(Qualification.Disposition.ACCOMPANIED, spec.qualification.disposition)
+        }
+    }
+
     @Test fun kiteUsesGripEnduranceWithTheExistingGuard() {
         val spec = AmbitionUnderstanding.understand("Je veux apprendre le kitesurf en école cet été")
         assertTrue("muscle.grip_endurance" in spec.capacities)

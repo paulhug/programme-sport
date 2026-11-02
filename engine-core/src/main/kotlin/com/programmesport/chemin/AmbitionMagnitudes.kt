@@ -66,7 +66,7 @@ internal object AmbitionMagnitudes {
         }
         if (Regex("""\bapnee\b""").containsMatchIn(AmbitionText.fold(phrase))) {
             val lexical = listOf(
-                Regex("""\bune\s+minute\s+trente\b(?![-\s]+(?:et|un|deux|trois|quatre|cinq|six|sept|huit|neuf|\d)\b)""", I) to ("90" to "s"),
+                Regex("""\bune\s+minute\s+trente\b(?![-\s]+(?:et|un|deux|trois|quatre|cinq|six|sept|huit|neuf|millisecondes?|\d)\b)""", I) to ("90" to "s"),
                 Regex("""\bune\s+minute\b(?!\s+(?:dix|quinze|vingt|trente|quarante|cinquante|et|\d))""", I) to ("1" to "min")
             )
             for ((regex, value) in lexical) for (m in regex.findAll(phrase)) {
