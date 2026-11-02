@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPlacementControllerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-02T02:20:54.501Z" hostname="307fb7d058d1" time="4.466">
+  <properties/>
+  <testcase name="aForgedDisplayedCandidateIsNeverSubstitutedWithAFreshDose" classname="com.programmesport.adaptive.AmbitionPlacementControllerTest" time="2.846"/>
+  <testcase name="explicitP4ValidationWritesOneExactPrescriptionAndReopensWithCanonicalUndo" classname="com.programmesport.adaptive.AmbitionPlacementControllerTest" time="0.288"/>
+  <testcase name="sourceRevisionChangesInvalidateTheVisibleReviewAndNeverWrite" classname="com.programmesport.adaptive.AmbitionPlacementControllerTest" time="0.197"/>
+  <testcase name="dismissalCloseAndExpiredChoiceDoNotCarryAuthorityIntoAnotherPreview" classname="com.programmesport.adaptive.AmbitionPlacementControllerTest" time="0.151"/>
+  <testcase name="autumnOverlapExposesBothInstantsAndOnlyAnExplicitOffsetCanReachP4" classname="com.programmesport.adaptive.AmbitionPlacementControllerTest" time="0.177"/>
+  <testcase name="springGapAndUnknownDailyBudgetStayReadOnly" classname="com.programmesport.adaptive.AmbitionPlacementControllerTest" time="0.271"/>
+  <testcase name="rollbackFromCanonicalP4ConsumesTheControllerReviewWithoutPartialWrites" classname="com.programmesport.adaptive.AmbitionPlacementControllerTest" time="0.119"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
