@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionAtelier2027JourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T01:11:15.682Z" hostname="307fb7d058d1" time="4.723">
+  <properties/>
+  <testcase name="unknownAndMeasuredProofsRemainDistinctAndARefusalCannotPrepareAdoption" classname="com.programmesport.adaptive.AmbitionAtelier2027JourneyTest" time="3.621"/>
+  <testcase name="onlyCanonicalGoalsAndTheHostsDraftAppearInTheAmbitionList" classname="com.programmesport.adaptive.AmbitionAtelier2027JourneyTest" time="0.149"/>
+  <testcase name="oneSheetKeepsThePhraseAndReopensEveryStepWithoutWriting" classname="com.programmesport.adaptive.AmbitionAtelier2027JourneyTest" time="0.353"/>
+  <testcase name="unplacedCandidatesUseTheExistingPreviewAndP4NeedsAnExplicitConfirmation" classname="com.programmesport.adaptive.AmbitionAtelier2027JourneyTest" time="0.16"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

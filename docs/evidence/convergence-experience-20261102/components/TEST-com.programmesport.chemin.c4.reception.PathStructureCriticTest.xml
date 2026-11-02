@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.reception.PathStructureCriticTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-02T01:17:32.426Z" hostname="307fb7d058d1" time="0.777">
+  <properties/>
+  <testcase name="aDeclaredTargetNeverExcusesAnInjectedChapterWithoutMeasurementCriteria" classname="com.programmesport.chemin.c4.reception.PathStructureCriticTest" time="0.394"/>
+  <testcase name="guardAndTheWeakestDisplayedDeterminingRequirementCapTheGlobalSeal" classname="com.programmesport.chemin.c4.reception.PathStructureCriticTest" time="0.081"/>
+  <testcase name="canonicalProjectsPassWithAndWithoutPrescriptionsAndKeepTheirSources" classname="com.programmesport.chemin.c4.reception.PathStructureCriticTest" time="0.094"/>
+  <testcase name="anEmptyPrescriptionListDoesNotHideInventedCoverage" classname="com.programmesport.chemin.c4.reception.PathStructureCriticTest" time="0.03"/>
+  <testcase name="chaptersMilestonesAndSnapshotsCannotReferToOtherRequirements" classname="com.programmesport.chemin.c4.reception.PathStructureCriticTest" time="0.045"/>
+  <testcase name="c6FiveAmbitionsFromARealEmptyRepositorySnapshotPassTheStructuralCritic" classname="com.programmesport.chemin.c4.reception.PathStructureCriticTest" time="0.062"/>
+  <testcase name="missingDuplicateUnknownAndRewrittenRequirementsAreRejected" classname="com.programmesport.chemin.c4.reception.PathStructureCriticTest" time="0.039"/>
+  <testcase name="removingBothRequirementAndCoverageCannotHideAC2Capacity" classname="com.programmesport.chemin.c4.reception.PathStructureCriticTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
