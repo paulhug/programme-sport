@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.repeatOnLifecycle
 import com.programmesport.*
 import com.programmesport.outing.OutingNotification
 import java.time.*
@@ -41,6 +42,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 
@@ -479,10 +482,22 @@ fun SportApp(
     var ambitionRevisionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
     val pathFeedRead by vm.ambitionPathFeedRead.collectAsStateWithLifecycle()
     val pathFeedHeads = remember(state.loaded, state.entries) { state.entries.map { it.id }.sorted() }
-    LaunchedEffect(vm, state.loaded, pathFeedHeads) {
-        vm.readAmbitionPathFeed(pathFeedHeads, if (state.loaded) state.goals.filter {
-            com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it)
-        }.map { it.id } else emptyList())
+    val pathFeedLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(vm, state.loaded, pathFeedHeads, pathFeedLifecycle) {
+        pathFeedLifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            val goals = if (state.loaded) state.goals.filter {
+                com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it)
+            }.map { it.id } else emptyList()
+            // Resume is a new read even when no canonical head changed. Only real safety
+            // boundaries schedule another read; time alone never writes a revision.
+            while (true) {
+                vm.readAmbitionPathFeed(pathFeedHeads, goals)
+                if (goals.isEmpty()) awaitCancellation()
+                val now = System.currentTimeMillis()
+                val next = AmbitionPathFeedClock.nextDeadline(state.pain, now) ?: awaitCancellation()
+                delay((next - now).coerceAtLeast(1L))
+            }
+        }
     }
     // Never render an old scene for a new snapshot, even before its refresh effect has started.
     val pathFeed = if (state.loaded && !pathFeedRead.loading && pathFeedRead.headIds == pathFeedHeads) pathFeedRead.scene
