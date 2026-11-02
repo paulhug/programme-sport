@@ -68,7 +68,8 @@ internal fun AmbitionAtelier2027(
     val scope = rememberCoroutineScope()
     val phraseFocus = remember { FocusRequester() }
     var editingConfiguration by rememberSaveable(scene.phrase) { mutableStateOf<String?>(null) }
-    val editingQuestion = clarification?.selections?.singleOrNull { it.requirementId == editingConfiguration }
+    val editingQuestion = (clarification?.editableQuestions.orEmpty() + clarification?.selections.orEmpty())
+        .distinctBy { it.requirementId }.singleOrNull { it.requirementId == editingConfiguration }
     val clarificationRows = if (onConfigurationChange != null)
         (listOfNotNull(editingQuestion) + clarification?.questions.orEmpty()
             .filterNot { it.requirementId == editingQuestion?.requirementId }).take(3) else emptyList()

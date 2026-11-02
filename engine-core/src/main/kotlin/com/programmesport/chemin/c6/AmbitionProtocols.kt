@@ -196,8 +196,10 @@ object AmbitionProtocols {
                 val current = PathMethods.evaluate(listOf(requirement.copy(
                     selection = currentSelections[requirement.id] ?: requirement.selection)), facts).single()
                 val selection = currentSelections[requirement.id] ?: requirement.selection
-                val useful = if (available.all { D35ManualProtocols.supports(it.protocol) } &&
-                    descriptor(requirement, available.first().protocol)?.let { admitted(facts.pack, requirement, it) } == null)
+                val selectedProtocol = configuration?.choices?.singleOrNull { it.requirementId == requirement.id }
+                    ?.protocolId?.let { id -> available.singleOrNull { it.protocol.id == id }?.protocol }
+                val useful = if (selectedProtocol != null && D35ManualProtocols.supports(selectedProtocol) &&
+                    descriptor(requirement, selectedProtocol)?.let { admitted(facts.pack, requirement, it) } == null)
                     manualNeedsMeasure(facts, selection) else current.method == null || current.sources.isEmpty()
                 AmbitionProtocolQuestion(requirement, available,
                     configuration?.choices?.singleOrNull { it.requirementId == requirement.id },

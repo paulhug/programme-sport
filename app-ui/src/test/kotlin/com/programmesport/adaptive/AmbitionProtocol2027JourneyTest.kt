@@ -169,4 +169,38 @@ class AmbitionProtocol2027JourneyTest {
         }
         compose.onNodeWithTag("ambition-close").performScrollTo().assertTextContains("Fermer sans valider les conditions")
     }
+    @Test fun anEditedFourthChoiceRemainsVisibleAfterUnknownWhileOnlyThreePanelsAreDisplayed() {
+        val measured = facts.copy(journal = facts.journal.copy(tests = listOf(legacy.copy(
+            conditions = BenchmarkConditions("pronation", warmupDose = 1)))))
+        val req = AmbitionProtocols.catalogue(measured, spec.phrase).single { it.options.any { o -> o.protocol.id == protocol.id } }.requirement.id
+        fun rebuild(choice: AmbitionProtocolChoice) {
+            update(choice, measured)
+            val actual = AmbitionProtocols.catalogue(measured, spec.phrase, configuration).single { it.requirement.id == req }
+            val preceding = (0..2).map { index -> actual.copy(requirement = actual.requirement.copy(id = "synthetic-before-$index"), selected = null, needsClarification = true) }
+            clarification = AmbitionProtocolScenes.read(pack, atelier, preceding + actual)
+        }
+        rebuild(AmbitionProtocolChoice(req, protocol.id, protocol.version, mapOf("grip" to "pronation", "load" to "bodyweight")))
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Box(Modifier.size(360.dp, 720.dp)) {
+                    AmbitionAtelier2027(atelier, {}, {}, {}, {}, {}, {}, clarification = clarification,
+                        onConfigurationChange = ::rebuild)
+                }
+            }
+        }
+        val panels = SemanticsMatcher("protocol panels") { it.config.contains(SemanticsProperties.TestTag) &&
+            it.config[SemanticsProperties.TestTag].startsWith("ambition-protocol-question-") }
+        compose.onAllNodes(panels).assertCountEquals(3)
+        compose.onNodeWithTag("ambition-protocol-edit-$req").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-unknown-$req").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-question-$req").assertExists()
+        compose.onAllNodes(panels).assertCountEquals(3)
+        compose.onNodeWithTag("ambition-protocol-option-$req-hang_max").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-field-$req-grip").performScrollTo().performTextReplacement("pronation")
+        compose.onNodeWithTag("ambition-protocol-condition-$req-load-bodyweight").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-save-$req").performScrollTo().performClick()
+        assertEquals(protocol.id, lastChoice!!.protocolId)
+        assertEquals(listOf(legacy.copy(conditions = BenchmarkConditions("pronation", warmupDose = 1))), measured.journal.tests)
+    }
+
 }
