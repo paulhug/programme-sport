@@ -36,6 +36,13 @@ object D35CanonicalDeclarations {
     fun handles(s: CapacitySelection): Boolean = definitions.any { it.capacityId == s.capacityId && it.scopeId == s.scopeId } ||
         s.scopeId?.contains(":hybrid_station_") == true
     private fun definition(s: CapacitySelection) = definitions.singleOrNull { it.capacityId == s.capacityId && it.scopeId == s.scopeId }
+    /** Shape validation for a voluntary profile draft; never a canonical-source admission. */
+    fun validDefinitionFields(scopeId: String, fields: Map<String, String>): Boolean {
+        val d = definitions.singleOrNull { it.scopeId == scopeId && it.kind == CanonicalDeclarationKind.AMBITION_CONFIGURATION }
+            ?: return false
+        return fields.keys == d.keys && metadataValid(d, fields)
+    }
+
     private fun metadataValid(d: Definition, c: Map<String, String>): Boolean = when (d.scopeId) {
         HYROX -> c["sequence"]?.split('→')?.let { phases -> phases.size in 3..16 && phases.all { it in setOf("run", "burpee", "reverse_lunge", "pushup", "step_up", "wall_ball", "kb_swing", "farmer", "sled_push") } && "run" in phases && phases.any { it != "run" } } == true
         BRICK -> c["sequence"] in setOf("bike→run", "swim→bike", "run→bike")
