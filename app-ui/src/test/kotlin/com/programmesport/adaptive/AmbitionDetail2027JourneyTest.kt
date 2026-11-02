@@ -91,7 +91,11 @@ class AmbitionDetail2027JourneyTest {
     @Test fun realCurrentPathOpensTheExactPlanAndProofKeepsItsMeasuredNature() {
         assertTrue("Backend fixture: ${project.reasonsFr}", scene.isCurrent && scene.path.sessions.isNotEmpty())
         val first = scene.cap.nextSession!!.candidate
+        val traceGuarantee = "Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision."
+        scene = scene.copy(limitsFr = scene.limitsFr + traceGuarantee)
         show()
+        compose.onNodeWithText(traceGuarantee).assertDoesNotExist()
+        assertTrue(scene.limitsFr.contains(traceGuarantee))
         compose.onNodeWithTag("ambition-detail-next-session").performScrollTo().performClick()
         assertSame(first, previewed)
         compose.onNodeWithTag("ambition-detail-guarantee").performScrollTo().assertIsDisplayed()
@@ -165,15 +169,30 @@ class AmbitionDetail2027JourneyTest {
         val revisionScene = AmbitionRevisionScene("SYNTHETIC-goal", "Revoir ton chemin", AmbitionRevisionStage.PROPOSAL,
             "De nouveaux faits justifient de comparer le chemin adopté à une proposition actuelle.",
             null, null, emptyList(), emptyList(), emptyList(), true, false, null,
-            listOf("Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision."))
+            listOf("Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision.",
+                "Candidat sans écriture ni adoption. Aucune réussite future n'alimente le journal."))
         compose.setContent { MaterialTheme {
             AmbitionRevision2027(revisionScene, {}, { prepared++ }, {}, {}, onConfirmAction = { committed++ })
         } }
-        compose.onNodeWithTag("ambition-revision-status").assertTextEquals("De nouveaux faits justifient de comparer le chemin adopté à une proposition actuelle.")
+        compose.onNodeWithTag("ambition-revision-status").assertTextEquals("Ton chemin pourrait changer : compare-le à la proposition. Rien ne bouge sans ta validation.")
         compose.onAllNodesWithTag("ambition-revision-guarantee").assertCountEquals(1)
         compose.onNodeWithTag("ambition-revision-guarantee").performScrollTo()
             .assertTextEquals("Ton ambition, sa cible et son échéance ne changent pas.")
         compose.onNodeWithText("Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision.").assertDoesNotExist()
+        compose.onNodeWithText("Candidat sans écriture ni adoption. Aucune réussite future n'alimente le journal.").assertDoesNotExist()
+        assertTrue(revisionScene.limitsFr.any { it.startsWith("Candidat sans") })
+        mapOf(
+            "L'ambition est enregistrée ; aucun document de chemin n'a encore été adopté." to "Tu n'as pas encore adopté de chemin pour cette ambition.",
+            "Le contenu du chemin reste inchangé ; une reconfirmation volontaire avec les faits relus est possible." to "Ton chemin n'a pas besoin de changer. Tu peux le relire et le confirmer.",
+            "Le chemin adopté est conservé ; aucune nouvelle décision n'est proposée depuis les faits relus." to "Ton chemin n'a pas besoin de changer : rien de nouveau ne le justifie.",
+            "De nouveaux faits justifient de comparer le chemin adopté à une proposition actuelle." to "Ton chemin pourrait changer : compare-le à la proposition. Rien ne bouge sans ta validation.",
+            "Une douleur ou restriction active suspend immédiatement les candidates incompatibles." to "Par sécurité, les séances concernées sont suspendues tant que la douleur est là.",
+            "Le moteur ne fournit pas de révision admissible depuis les références actuelles." to "Je ne peux pas réviser ce chemin pour l'instant.",
+            "Chemin adopté · document conservé" to "Ton chemin adopté",
+            "Même contenu · contexte actuel à confirmer" to "Même chemin, à confirmer",
+            "Proposition calculée avec les faits actuels" to "Proposition d'après ton journal actuel",
+        ).forEach { (trace, readable) -> assertEquals(readable, revisionPresentationText(trace)) }
+        assertEquals("De nouveaux faits justifient de comparer le chemin adopté à une proposition actuelle.", revisionScene.statusFr)
         assertEquals(0, prepared)
         assertEquals(0, committed)
         compose.onNodeWithTag("ambition-revision-prepare-adopt").performScrollTo().performClick()

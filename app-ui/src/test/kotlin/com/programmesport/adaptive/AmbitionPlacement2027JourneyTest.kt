@@ -134,6 +134,10 @@ class AmbitionPlacement2027JourneyTest {
         val overlap = preparation as PathPlacement.Result.Rejected
         assertEquals(PathPlacement.Code.DST_OVERLAP, overlap.code)
         assertEquals(2, overlap.candidateInstants.size)
+        assertTrue(overlap.reasonsFr.contains("Cette heure existe deux fois ; choisir explicitement son décalage UTC."))
+        compose.onNodeWithTag("ambition-placement-rejection").performScrollTo()
+            .assertTextContains("Cette heure existe deux fois : choisis avant ou après le changement d'heure.", substring = true)
+        compose.onNodeWithText("Cette heure existe deux fois ; choisir explicitement son décalage UTC.").assertDoesNotExist()
         compose.onAllNodesWithTag("action-confirm").assertCountEquals(0)
         compose.onNodeWithTag("ambition-placement-offset-3600").performScrollTo()
             .assertTextEquals("2 h 30 (après le passage à l'heure d'hiver)").assertIsNotSelected().performClick()

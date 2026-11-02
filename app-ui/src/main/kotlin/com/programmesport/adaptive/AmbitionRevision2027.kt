@@ -125,20 +125,24 @@ internal fun AmbitionRevisionPreview2027(plan: com.programmesport.Plan, pack: co
 }
 
 /** Presentation of existing C7 traces only; the stored scene and its decisions are unchanged. */
-internal fun revisionPresentationText(text: String): String = when (text) {
-    "Le moteur ne fournit pas de révision admissible depuis les références actuelles." -> "Je ne peux pas proposer de révision avec les repères actuels."
-    "Chemin adopté · document conservé" -> "Chemin adopté"
-    "Décisions lues depuis les événements canoniques du journal ; la date de modification de l'objectif ne sert pas de preuve de révision." -> "Tes décisions enregistrées dans le journal."
-    "Couverture du document de chemin adopté, pas une mesure du niveau personnel ni une levée des restrictions actuelles." -> "Le verdict du chemin adopté ne dit pas ton niveau et ne lève pas les précautions actuelles."
-    "Aucune décision de chemin n'est enregistrée. Les anciennes notes ne constituent pas un historique de révision." -> "Pas encore de révision."
-    "Aucun historique de révision de chemin n'est fourni. La date de modification de l'objectif ne prouve pas une révision du chemin." -> "Pas encore de révision."
-    "Le chemin adopté garde sa date et ses références. Ses anciennes candidates sont documentaires ; elles ne sont pas lancées depuis cette comparaison." -> "Le chemin adopté garde sa date et ses repères."
-    else -> text.replace("Couverture du chemin ·", "Chemin ·").replace("Couverture du chemin :", "Chemin :")
-        .replace("Couverture propre à cette ambition non fournie.", "Pas de verdict pour cette ambition seule.")
-        .replace("aucun document de chemin n'a encore été adopté", "aucun chemin n'a encore été adopté")
-        .replace("Document adopté · calcul du", "Chemin adopté · calcul du")
+internal fun revisionPresentationText(text: String): String {
+    val approved = AmbitionRevisionPresentation.text(text)
+    if (approved != text) return approved
+    return when (text) {
+        "Décisions lues depuis les événements canoniques du journal ; la date de modification de l'objectif ne sert pas de preuve de révision." -> "Tes décisions enregistrées dans le journal."
+        "Couverture du document de chemin adopté, pas une mesure du niveau personnel ni une levée des restrictions actuelles." -> "Le verdict du chemin adopté ne dit pas ton niveau et ne lève pas les précautions actuelles."
+        "Aucune décision de chemin n'est enregistrée. Les anciennes notes ne constituent pas un historique de révision." -> "Pas encore de révision."
+        "Aucun historique de révision de chemin n'est fourni. La date de modification de l'objectif ne prouve pas une révision du chemin." -> "Pas encore de révision."
+        "Le chemin adopté garde sa date et ses références. Ses anciennes candidates sont documentaires ; elles ne sont pas lancées depuis cette comparaison." -> "Le chemin adopté garde sa date et ses repères."
+        else -> text.replace("Couverture du chemin ·", "Chemin ·").replace("Couverture du chemin :", "Chemin :")
+            .replace("Couverture propre à cette ambition non fournie.", "Pas de verdict pour cette ambition seule.")
+            .replace("aucun document de chemin n'a encore été adopté", "aucun chemin n'a encore été adopté")
+            .replace("Document adopté · calcul du", "Chemin adopté · calcul du")
+    }
 }
 
-private fun revisionPresentationLimits(lines: List<String>): List<String> = lines.filterNot {
-    it == "Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision."
+
+internal fun revisionPresentationLimits(lines: List<String>): List<String> = lines.filterNot {
+    it == "Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision." ||
+        it == "Candidat sans écriture ni adoption. Aucune réussite future n'alimente le journal."
 }.map(::revisionPresentationText)

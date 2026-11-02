@@ -135,7 +135,9 @@ object AmbitionScenes {
             p?.coverage.orEmpty().filter { it.seal in setOf(PathSeal.OUT_OF_SCOPE, PathSeal.ACCOMPANIED) }
                 .map { "${capacityName(it.requirement.selection.capacityId)} : ${seal(it.seal).labelFr}. ${it.reasonsFr.joinToString(" ")}" },
             p?.reasonsFr.orEmpty().map(::words), p?.unknownsFr.orEmpty().map(::words),
-            (p?.limitsFr.orEmpty().map(::words) + "Pas de préparation spécifique à ce défi : seulement une préparation générale.").distinct(),
+            (p?.limitsFr.orEmpty().filterNot {
+                it == "Candidat sans écriture ni adoption. Aucune réussite future n'alimente le journal."
+            }.map(::words) + "Pas de préparation spécifique à ce défi : seulement une préparation générale.").distinct(),
             confirmed && refusal == null && p != null,
             when {
                 refusal != null -> "Je ne propose pas ça, par sécurité."
@@ -156,10 +158,12 @@ object AmbitionScenes {
             CapacityNature.UNKNOWN -> "Inconnu"
         }, value?.let { "${BigDecimal.valueOf(it.value).stripTrailingZeros().toPlainString()} ${it.unit}" },
             state?.observedAt, sources(state?.sources.orEmpty(), zone),
-            if (value == null) "Pas assez de mesures comparables pour le dire." else "Mesure notée. Elle ne dit pas ton niveau.",
+            if (value == null) "Pas assez de mesures comparables pour le dire."
+            else if (nature == CapacityNature.MEASUREMENT) "Mesure notée. Elle ne dit pas ton niveau."
+            else "Repère noté. Il ne dit pas ton niveau.",
             when (state?.freshness) {
-                CapacityFreshness.CURRENT_BY_RULE -> "Mesure récente."
-                CapacityFreshness.HISTORICAL_BY_RULE -> "Mesure ancienne, gardée en repère."
+                CapacityFreshness.CURRENT_BY_RULE -> if (nature == CapacityNature.MEASUREMENT) "Mesure récente." else "Repère récent."
+                CapacityFreshness.HISTORICAL_BY_RULE -> if (nature == CapacityNature.MEASUREMENT) "Mesure ancienne, gardée en repère." else "Repère ancien, gardé en référence."
                 else -> "Validité non établie."
             }, when (state?.comparison) {
                 CapacityComparison.EXACT -> "Comparable."

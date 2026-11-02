@@ -49,6 +49,9 @@ class AmbitionAtelierSceneTest {
         assertEquals(project.seal.name, scene.path.seal!!.name)
         assertTrue(scene.path.coverage.any { it.seal == CoverageSeal.OUT_OF_SCOPE })
         assertTrue(scene.path.sessions.isNotEmpty())
+        val traceGuarantee = "Candidat sans écriture ni adoption. Aucune réussite future n'alimente le journal."
+        assertTrue(project.limitsFr.contains(traceGuarantee))
+        assertFalse(scene.path.limitsFr.contains(traceGuarantee))
         assertEquals(project.sessions.map { it.plan }, scene.path.sessions.map { it.candidate.plan })
         assertEquals(project.sessions.map { it.sources.map { r -> r.id } }, scene.path.sessions.map { it.sources.map { r -> r.id } })
         assertTrue(scene.path.sessions.all { it.timingFr.contains("horaire à confirmer") || it.timingFr.contains("sans date") })
@@ -67,6 +70,13 @@ class AmbitionAtelierSceneTest {
             assertEquals(label, row.natureFr)
             assertEquals(observed.sources.map { it.id }, row.sources.map { it.id })
             assertEquals("Écart à la cible non évalué", row.gapFr)
+            assertEquals("Repère noté. Il ne dit pas ton niveau.", row.messageFr)
+            for (freshness in CapacityFreshness.entries) {
+                val timed = report.copy(states = report.states.map { if (it.value != null) it.copy(freshness = freshness) else it })
+                val timedRow = AmbitionScenes.atelier(spec, project.copy(capacities = timed), AtelierStep.KNOWN, true).state.rows.single { it.valueFr != null }
+                assertFalse(timedRow.freshnessFr.contains("Mesure"))
+                if (freshness == CapacityFreshness.POLICY_UNDECIDED) assertEquals("Validité non établie.", timedRow.freshnessFr)
+            }
         }
     }
 

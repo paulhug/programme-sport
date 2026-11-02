@@ -160,6 +160,7 @@ private fun placementOverlapLabel(time: LocalTime, earlier: Boolean): String =
 
 /** Translate existing rejection text only; its code and confirmation guard remain the model's. */
 private fun placementReasonText(text: String): String = when (text) {
+    "Cette heure existe deux fois ; choisir explicitement son décalage UTC." -> "Cette heure existe deux fois : choisis avant ou après le changement d'heure."
     "Cette séance et son enveloppe ne sont plus produites par le C4 courant." -> "Cette séance a changé : relis-la avant de choisir l'heure."
     "Le fuseau choisi doit être celui de l’enveloppe et des disponibilités canoniques." -> "Le fuseau doit correspondre au jour proposé et à tes disponibilités."
     "Recomposer le chemin pour un autre jour ; une enveloppe conditionnelle n’est pas déplacée implicitement." -> "Pour un autre jour, retourne au chemin et demande une nouvelle lecture."

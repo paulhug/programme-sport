@@ -208,8 +208,8 @@ internal fun AmbitionDetail2027(
             }
             if (notesOpen) Text(notes, Modifier.testTag("ambition-detail-saved-notes"))
         }
-        scene.limitsFr.filterNot { !scene.isCurrent && it == "Ton journal a changé : je relis." }
-            .forEach { Text(revisionPresentationText(it), style = MaterialTheme.typography.bodySmall) }
+        revisionPresentationLimits(scene.limitsFr.filterNot { !scene.isCurrent && it == "Ton journal a changé : je relis." })
+            .forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         SectionHeader("Agir sur cette ambition")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onPreparePause, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-pause"), enabled = scene.canRequestPause) {
