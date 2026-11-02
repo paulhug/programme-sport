@@ -1,0 +1,257 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :exercise-media-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-media-v2:compileKotlin UP-TO-DATE
+> Task :exercise-media-v2:compileJava NO-SOURCE
+> Task :exercise-media-v2:processResources UP-TO-DATE
+> Task :exercise-media-v2:classes UP-TO-DATE
+> Task :exercise-media-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources UP-TO-DATE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :experience-2027:compileKotlin UP-TO-DATE
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar UP-TO-DATE
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:compileKotlin UP-TO-DATE
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig UP-TO-DATE
+> Task :app-ui:generateDebugResources UP-TO-DATE
+> Task :app-ui:packageDebugResources UP-TO-DATE
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:parseDebugLocalResources UP-TO-DATE
+> Task :app-ui:generateDebugRFile UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+> Task :connectors:compileDebugKotlin UP-TO-DATE
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:kspDebugKotlin UP-TO-DATE
+> Task :data-local:compileDebugKotlin UP-TO-DATE
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app-ui:compileDebugKotlin
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt:95:162 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionController.kt:59:25 Condition is always 'true'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSceneViewport.kt:4:42 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:79:58 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:2006:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackupImportFile'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt:110:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/Brief2027.kt:56:25 Condition is always 'false'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:63:76 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:73:112 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:97:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:141:48 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:252:110 Unnecessary safe call on a non-null receiver of type 'GoalProgram'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt:244:105 Unnecessary non-null assertion (!!) on a non-null receiver of type 'VoyagePeriod'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/EnduranceProgressScreen.kt:146:220 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt:329:94 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:124:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:148:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:1375:34 Unnecessary safe call on a non-null receiver of type 'HealthExclusionCounts'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:155:23 Unnecessary safe call on a non-null receiver of type 'HealthAccess'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:164:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthAccess'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:178:5 Expression is unused.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:257:48 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDataCoverageScreen.kt:211:44 Unnecessary safe call on a non-null receiver of type 'HealthCoverageProducer'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthRecordViews.kt:158:92 Cast is redundant.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceService.kt:227:42 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:904:122 Expression is unused.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:905:62 Expression is unused.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmarkController.kt:113:5 Expression is unused.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:206:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TileObservation'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:216:36 Unnecessary safe call on a non-null receiver of type 'TileObservation'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:359:26 'constructor(): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:362:14 'fun setPrefetchesTiles(p0: Boolean): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:381:23 'fun setPrefetchesTiles(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:481:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:482:81 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:327:30 Unnecessary safe call on a non-null receiver of type 'RunningRoute'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:708:33 Unnecessary safe call on a non-null receiver of type 'RegionalMapStore.Open'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:883:40 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt:53:72 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt:72:39 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:211:35 'class LocationProvider : Any' is deprecated. Deprecated in Java.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:211:52 'static field AVAILABLE: Int' is deprecated. Deprecated in Java.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt:339:35 Unnecessary safe call on a non-null receiver of type 'OutdoorJournalReceipt'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:117:22 Unnecessary safe call on a non-null receiver of type 'Intent'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:127:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Intent'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt:928:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'OsmLookup'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:105:93 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:142:74 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:206:217 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:54:131 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:74:64 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressRestActivity2027.kt:153:83 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/RawModelSmokeTestScreen.kt:37:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:60:40 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:68:32 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:71:82 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:73:77 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:85:72 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/RunningProgramsScreen.kt:32:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt:197:79 Redundant call of conversion method.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:65 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:100 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:116 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:119:134 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:207:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:212:30 Unnecessary safe call on a non-null receiver of type 'Pair<Recommendation, CoachTrajectory>'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:271:39 Unchecked cast of 'MutableState<ClaudeTodayCheckpoint>' to 'MutableState<ClaudeTodayCheckpoint?>'.
+w: file:///workspace/claude-docs-reception/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt:292:109 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :app-ui:javaPreCompileDebug UP-TO-DATE
+> Task :app-ui:compileDebugJavaWithJavac UP-TO-DATE
+> Task :connectors:writeDebugAarMetadata UP-TO-DATE
+> Task :data-local:writeDebugAarMetadata UP-TO-DATE
+> Task :app-ui:checkDebugAarMetadata UP-TO-DATE
+> Task :app-ui:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app-ui:compileDebugNavigationResources UP-TO-DATE
+> Task :app-ui:mergeDebugResources UP-TO-DATE
+> Task :app-ui:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:processDebugManifest UP-TO-DATE
+> Task :data-local:extractDeepLinksDebug UP-TO-DATE
+> Task :data-local:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugMainManifest UP-TO-DATE
+> Task :app-ui:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugManifestForPackage UP-TO-DATE
+> Task :connectors:mapDebugSourceSetPaths UP-TO-DATE
+> Task :connectors:compileDebugLibraryResources UP-TO-DATE
+> Task :data-local:mapDebugSourceSetPaths UP-TO-DATE
+> Task :data-local:compileDebugLibraryResources UP-TO-DATE
+> Task :app-ui:processDebugResources UP-TO-DATE
+> Task :app-ui:bundleDebugClassesToRuntimeJar
+> Task :app-ui:bundleDebugClassesToCompileJar
+> Task :app-ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :app-ui:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app-ui:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app-ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets UP-TO-DATE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+
+> Task :app-ui:testDebugUnitTest
+
+CloudKeyCheckTest > claudeChecksBothModelsWithItsHeaders STARTED
+
+CloudKeyCheckTest > anUnknownModelIsNamed STARTED
+
+CloudKeyCheckTest > mistralOkWhenTheConfiguredModelExists STARTED
+
+CloudKeyCheckTest > refusedKeyNetworkAndOtherStatusesAreDistinct STARTED
+
+[Incubating] Problems report is available at: file:///workspace/claude-docs-reception/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 37s
+93 actionable tasks: 4 executed, 89 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

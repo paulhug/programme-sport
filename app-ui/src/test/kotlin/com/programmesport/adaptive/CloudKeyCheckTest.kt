@@ -42,6 +42,8 @@ class CloudKeyCheckTest {
         val r = CloudKeyCheck.claude("sk-test") { u -> Fake(200, list(AnthropicProtocol.SONNET), u).also { fake = it } }
         assertEquals(CloudKeyCheck.Verdict.MODEL_UNKNOWN, r.verdict)
         assertEquals(listOf(AnthropicProtocol.HAIKU), r.missingModels)
+        assertTrue(r.messageFr.contains(AnthropicProtocol.HAIKU))
+        assertFalse("Un seul modèle absent ne doit pas annoncer une panne de toute l’IA en ligne", r.messageFr.contains("L'IA en ligne échouera"))
         assertEquals("sk-test", fake!!.headers["x-api-key"]); assertEquals("2023-06-01", fake!!.headers["anthropic-version"])
     }
 
