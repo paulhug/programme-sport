@@ -48,7 +48,8 @@ class D37PlacementTransactionTest {
         }
         suspend fun configureNight() {
             val (_, project) = current()
-            val candidate = project.sessions.first { it.plan.id.startsWith("custom-running-easy-") }
+            val candidate = project.sessions.firstOrNull { it.plan.id.startsWith("custom-running-easy-") }
+                ?: error("Actual requirements=${project.requirements}; sessions=${project.sessions.map { it.plan.id }}; reasons=${project.reasonsFr}")
             val day = LocalDate.parse(candidate.envelope!!.civilDay)
             val choice = PathPlacement.Choice(day, LocalTime.of(20, 17), "UTC", live.wall)
             var receipt: ActionReceipt? = null
@@ -70,17 +71,41 @@ class D37PlacementTransactionTest {
             } finally { controller.dispose() }
             live.wall += 10
         }
-        suspend fun adoptNight(): ActionReceipt {
+        suspend fun configureDescent() {
+            val (_, project) = current()
+            val candidate = project.sessions.firstOrNull { it.plan.id.startsWith("custom-running-easy-") }
+                ?: error("Actual requirements=${project.requirements}; sessions=${project.sessions.map { it.plan.id }}; reasons=${project.reasonsFr}")
+            val day = LocalDate.parse(candidate.envelope!!.civilDay)
+            val choice = PathPlacement.Choice(day, LocalTime.of(20, 17), "UTC", live.wall)
+            val segment = candidate.plan.steps.first { it.block == Block.MAIN && it.exercise == "run" }
+            val controller = D37PracticeController(scope, repo, pack, AmbitionProtocols::selections,
+                { it.practiceRuntime }, {}, {}, live.clock)
+            try {
+                controller.open(goalId, candidate.id)!!.join()
+                assertNull(controller.state.value.errorFr)
+                assertTrue(controller.state.value.kinds.toString(), D37PracticeKind.TECHNICAL_DESCENT in controller.state.value.kinds)
+                controller.chooseTime(choice)!!.join()
+                val before = repo.backup()
+                controller.prepareDescent(choice, D37TechnicalDescentInput(segment.id, "SYNTHETIC-marked-dry-route",
+                    TechnicalDescent.TerrainStage.DRY_ROLLING, false))!!.join()
+                assertEquals(controller.state.value.errorFr, ActionPhase.PREPARED, controller.state.value.action?.phase)
+                assertEquals(before, repo.backup())
+                controller.confirm()!!.join()
+                assertEquals(controller.state.value.errorFr, ActionPhase.DONE, controller.state.value.action?.phase)
+            } finally { controller.dispose() }
+            live.wall += 10
+        }
+        suspend fun adoptPractice(): ActionReceipt {
             val review = repo.preparePathDecision(goalId, PathDecision.ADOPT, pack)
             val gateway = AssistantGateway(live.clock)
             val receipt = repo.confirmPathDecision(review, gateway, gateway.approveReviewed(review.request, false), pack)
             live.wall += 10 // Follow the actual immutable metadata head, not a future fixed-clock head.
             return receipt
         }
-        suspend fun ready(): Pair<PathProject, PathPlacement.Review> {
+        suspend fun ready(kind: D37PracticeMarkers.Kind = D37PracticeMarkers.Kind.NIGHT_REHEARSAL): Pair<PathProject, PathPlacement.Review> {
             val (read, project) = current()
             val candidate = project.sessions.single { c -> c.plan.steps.any {
-                D37PracticeMarkers.read(it.id)?.kind == D37PracticeMarkers.Kind.NIGHT_REHEARSAL
+                D37PracticeMarkers.read(it.id)?.kind == kind
             } }
             val declaration = requireNotNull(read.goal.ambitionConfiguration).choices.single { D37PracticeDeclaration.validChoice(it) }
             val start = declaration.conditions.getValue("start_at")!!.toLong()
@@ -91,7 +116,8 @@ class D37PlacementTransactionTest {
             return project to (result as PathPlacement.Result.Ready).review
         }
     }
-    private fun runCase(body: suspend Fixture.() -> Unit) = runBlocking {
+    private fun runCase(phrase: String = "Je veux courir 10 km sur route en moins de 50 minutes et réussir un trail de nuit.",
+        body: suspend Fixture.() -> Unit) = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val name = "SYNTHETIC-d37-transaction-${UUID.randomUUID()}.db"
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
@@ -105,7 +131,6 @@ class D37PlacementTransactionTest {
             val easy = Activity("SYNTHETIC-easy", "run", live.wall - 345600000, "UTC", duration = 2700,
                 distanceM = 6000.0, rpe = 4.0, sources = listOf(Source(Origin.MANUAL, "SYNTHETIC", at = live.wall - 345600000)))
             repo.put("activity", easy.id, Codec.json.encodeToString(easy), easy.at)
-            val phrase = "Je veux courir 10 km sur route en moins de 50 minutes et réussir un trail de nuit."
             val initial = CheminProjector.project(AmbitionUnderstanding.understand(phrase), repo.ambitionFacts(pack))
             val adoption = repo.prepareAmbition(initial, 0, pack)
             val gateway = AssistantGateway(live.clock)
@@ -119,7 +144,7 @@ class D37PlacementTransactionTest {
         val beforeActivities = repo.currentKinds(setOf("activity"))
         val beforeEvidence = repo.currentKinds(setOf("test", "observation", "session"))
         configureNight()
-        adoptNight()
+        adoptPractice()
         assertEquals(beforeActivities, repo.currentKinds(setOf("activity")))
         val (project, ready) = ready()
         var receipt: ActionReceipt? = null
@@ -154,8 +179,30 @@ class D37PlacementTransactionTest {
         } finally { controller.dispose() }
     }
 
+    @Test fun declaredTechnicalDescentAlsoReplaysThroughC7AndOneCanonicalPlacement() = runCase(
+        "Je veux courir 10 km sur route en moins de 50 minutes et réussir les descentes techniques en trail.") {
+        val beforeActivities = repo.currentKinds(setOf("activity"))
+        val evidence = repo.currentKinds(setOf("test", "observation", "session"))
+        configureDescent(); adoptPractice()
+        val (_, ready) = ready(D37PracticeMarkers.Kind.TECHNICAL_DESCENT)
+        assertTrue(ready.candidate.plan.steps.any { D37PracticeMarkers.read(it.id)?.kind == D37PracticeMarkers.Kind.TECHNICAL_DESCENT })
+        val draft = repo.prepareAction(CapabilityValue.WeekPlan(ready.adoption), pack = pack, practiceReview = ready)
+        assertEquals(beforeActivities, repo.currentKinds(setOf("activity")))
+        val gateway = AssistantGateway(live.clock)
+        val receipt = repo.confirmAction(draft, gateway, gateway.approveReviewed(draft.request, false))
+        val added = repo.currentKinds(setOf("activity")).filter { row -> beforeActivities.none { it.id == row.id } }
+        assertEquals(1, added.size)
+        val activity = Codec.json.decodeFromString<Activity>(added.single().payload)
+        assertEquals(ActivityState.PLANNED, activity.state)
+        assertEquals(ready.startAt, activity.at)
+        assertEquals(ready.candidate.plan.steps, activity.targets)
+        assertEquals(evidence, repo.currentKinds(setOf("test", "observation", "session")))
+        repo.undoJournalChange(receipt.undo)
+        assertEquals(beforeActivities, repo.currentKinds(setOf("activity")))
+    }
+
     @Test fun missingRuntimeOrMissingPlacementReviewCannotCreateAnyActivity() = runCase {
-        configureNight(); adoptNight()
+        configureNight(); adoptPractice()
         val (_, ready) = ready()
         val before = repo.backup()
         assertTrue(runCatching { repo.prepareAction(CapabilityValue.WeekPlan(ready.adoption), pack = pack) }.isFailure)
@@ -166,7 +213,7 @@ class D37PlacementTransactionTest {
     }
 
     @Test fun runtimeRevokedAfterPlacementReviewIsRecheckedInsideTheSingleUseTransaction() = runCase {
-        configureNight(); adoptNight()
+        configureNight(); adoptPractice()
         val (_, ready) = ready()
         val draft = repo.prepareAction(CapabilityValue.WeekPlan(ready.adoption), pack = pack, practiceReview = ready)
         val before = repo.backup()
