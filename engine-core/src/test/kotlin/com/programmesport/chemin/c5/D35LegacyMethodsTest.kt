@@ -1,7 +1,10 @@
 package com.programmesport.chemin.c5
 
 import com.programmesport.*
+import com.programmesport.chemin.AmbitionUnderstanding
 import com.programmesport.chemin.Magnitude
+import com.programmesport.chemin.c6.AmbitionAdoption
+import kotlinx.serialization.encodeToString
 import com.programmesport.chemin.c4.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -121,6 +124,52 @@ class D35LegacyMethodsTest {
         for (conditions in listOf(r.selection.conditions - "grip_category", r.selection.conditions + ("kipping" to "true"))) {
             assertEquals(PathSeal.OUT_OF_SCOPE, offer("pullup_max", f, r.copy(selection = r.selection.copy(conditions = conditions))).seal)
         }
+    }
+
+    @Test fun currentC2RepsDipsTargetBuildsARealProjectFromExplicitCanonicalMeasurement() {
+        val spec = AmbitionUnderstanding.understand("Je veux faire 12 dips.")
+        assertEquals(Magnitude.Kind.REPS, spec.target!!.kind)
+        assertEquals("12", spec.target!!.value)
+        assertEquals("reps", spec.target!!.unit)
+        val fixture = facts("dips_max")
+        val input = fixture.journal.input
+        fun row(kind: String, id: String, payload: String, at: Long = now - day) =
+            Entry("canonical-$kind-$id", id, kind, at, at, "UTC", payload)
+        val entries = input.activities.map { row("activity", it.id, Codec.json.encodeToString(it), it.at) } +
+            input.sessions.map { row("session", it.id, Codec.json.encodeToString(it), it.started) } +
+            fixture.journal.tests.map { row("test", it.id, Codec.json.encodeToString(it), it.at) } +
+            input.equipment.map { row("equipment", it.id, Codec.json.encodeToString(it)) } +
+            row("settings", "preferences", Codec.json.encodeToString(input.settings))
+        val canonical = AmbitionAdoption.facts(pack, entries, now)
+        assertTrue(canonical.journal.entries.any { it.kind == "test" && it.entity == "ref-dips_max" })
+        val r = CheminProjector.requirements(listOf(spec), pack).single { it.selection.capacityId == "muscle.strength_endurance" }
+        val selected = requirement("dips_max").selection
+        for (unit in listOf("reps", "répétitions")) {
+            val project = CheminProjector.project(spec.copy(target = spec.target!!.copy(unit = unit)), canonical, mapOf(r.id to selected))
+            assertTrue(project.unknownsFr.toString(), project.sessions.isNotEmpty())
+            val dose = project.sessions.first { it.methodId == D35LegacyMethods.descriptor(selected)!!.id }
+            assertTrue(dose.plan.steps.any { it.block == Block.MAIN && it.exercise == "dips" })
+            assertEquals("12", project.requirements.single { it.id == r.id }.target!!.value)
+        }
+    }
+
+    @Test fun repetitionUnitAliasDoesNotAdmitLoadsOrMultipleFirstPullups() {
+        val f = facts("dips_max")
+        for (unit in listOf("reps", "répétitions")) {
+            val accepted = offer("dips_max", f, requirement("dips_max").copy(target = Magnitude(Magnitude.Kind.REPS, "12", unit, "12 dips")))
+            assertTrue(accepted.blockersFr.toString(), accepted.plans.isNotEmpty())
+        }
+        assertTrue(offer("dips_max", f, requirement("dips_max").copy(target =
+            Magnitude(Magnitude.Kind.REPS, "12", "kg", "12 kg"))).plans.isEmpty())
+        val firstFacts = facts("pullup_max", history = false).let { it.copy(journal = it.journal.copy(tests = emptyList())) }
+        val first = requirement("pullup_max", first = true)
+        for (unit in listOf("reps", "répétitions")) {
+            assertTrue(offer("pullup_max", firstFacts, first.copy(target = Magnitude(Magnitude.Kind.REPS, "1", unit, "1 traction"))).plans.isNotEmpty())
+            assertEquals(PathSeal.OUT_OF_SCOPE, offer("pullup_max", firstFacts, first.copy(target =
+                Magnitude(Magnitude.Kind.REPS, "15", unit, "15 tractions"))).seal)
+        }
+        assertEquals(PathSeal.OUT_OF_SCOPE, offer("pullup_max", firstFacts, first.copy(target =
+            Magnitude(Magnitude.Kind.REPS, "1", "kg", "1 kg"))).seal)
     }
 
     @Test fun wrongStaleAmbiguousAndUnmeasuredReferencesNeverSupplyDoses() {
