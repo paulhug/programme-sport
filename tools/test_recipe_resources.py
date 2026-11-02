@@ -51,21 +51,40 @@ class RecipeResourcesTest(unittest.TestCase):
                 shutil.copy2(source, target)
         catalogue = destination / "content/src/main/resources/base-fr.json"
         data = json.loads(catalogue.read_text())
+        index = destination / "experience-2027/src/main/resources/pedagogy/index.txt"
+        indexed = {line.strip() for line in index.read_text().splitlines()
+                   if line.strip() and not line.lstrip().startswith("#")}
+        guide_dir = destination / "exercise-visual-2027/src/main/resources/guides"
+        guide_ids = {json.loads(p.read_bytes())["exerciseId"] for p in guide_dir.glob("*.json")}
+        covered = indexed | guide_ids | {"swim_freestyle"}
+        uncovered = {exercise["id"] for exercise in data["exercises"]} - covered
+        # The fixture may remove only the four known D35 gaps before #303 lands.
+        # When #303 adds their sheets, the real 207-entry catalogue is retained.
+        assert uncovered <= UNCOVERED_D35, f"Unexpected gaps: {sorted(uncovered)}"
         data["exercises"] = [exercise for exercise in data["exercises"]
-                             if exercise["id"] not in UNCOVERED_D35]
+                             if exercise["id"] not in uncovered]
         content = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
         catalogue.write_bytes(content)
         (catalogue.parent / "base-fr.sha256").write_text(hashlib.sha256(content).hexdigest() + "\n")
         return destination
 
-    def test_all_203_and_the_bounded_editorial_are_exact_and_optional_coached_is_kept(self):
+    def test_complete_synthetic_resources_are_exact_and_optional_coached_is_kept(self):
         with tempfile.TemporaryDirectory() as temp:
             root = self.resource_root(Path(temp) / "resources")
             path = Path(temp) / "fixture.zip"
             self.fixture(path, root=root)
             result = recipe.check_resources(path, root=root)
-            self.assertEqual((203, 191, 11, 58, 664), tuple(result[k] for k in
-                ("catalogueIds", "essentialSheets", "fullGuides", "coachedTrue", "editorialEntries")))
+            catalogue = json.loads((root / "content/src/main/resources/base-fr.json").read_text())
+            sheets = root / "experience-2027/src/main/resources/pedagogy"
+            indexed = [line.strip() for line in (sheets / "index.txt").read_text().splitlines()
+                       if line.strip() and not line.lstrip().startswith("#")]
+            guides = root / "exercise-visual-2027/src/main/resources/guides"
+            coached = sum(json.loads((sheets / f"{id}.json").read_text()).get("coached", False)
+                          for id in indexed)
+            self.assertEqual(
+                (len(catalogue["exercises"]), len(indexed), len(list(guides.glob("*.json"))), coached, 664),
+                tuple(result[k] for k in
+                      ("catalogueIds", "essentialSheets", "fullGuides", "coachedTrue", "editorialEntries")))
             self.assertTrue(result["byteExactPackaging"])
             self.assertFalse(result["pedagogicalReview"])
 
@@ -87,6 +106,23 @@ class RecipeResourcesTest(unittest.TestCase):
                 self.fixture(path, root=root, **args)
                 with self.assertRaises(ValueError):
                     recipe.check_resources(path, root=root)
+
+    def test_missing_catalogue_only_entry_is_rejected_as_before(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = self.resource_root(Path(temp) / "resources")
+            catalogue = root / "content/src/main/resources/base-fr.json"
+            data = json.loads(catalogue.read_text())
+            self.assertTrue(any(exercise["id"] == "swim_freestyle" for exercise in data["exercises"]))
+            data["exercises"] = [e for e in data["exercises"] if e["id"] != "swim_freestyle"]
+            content = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
+            catalogue.write_bytes(content)
+            (catalogue.parent / "base-fr.sha256").write_text(hashlib.sha256(content).hexdigest() + "\n")
+            path = Path(temp) / "fixture.zip"
+            self.fixture(path, root=root)
+            with self.assertRaises(ValueError) as raised:
+                recipe.check_resources(path, root=root)
+            self.assertIn("exercices catalogue-seul absents du catalogue=['swim_freestyle']",
+                          str(raised.exception))
 
     def test_missing_essential_sheet_reports_the_catalogue_exercise_id(self):
         with tempfile.TemporaryDirectory() as temp:
