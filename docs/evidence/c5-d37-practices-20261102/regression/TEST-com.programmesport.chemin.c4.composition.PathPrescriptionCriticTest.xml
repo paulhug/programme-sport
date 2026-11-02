@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.composition.PathPrescriptionCriticTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T17:41:40.156Z" hostname="307fb7d058d1" time="0.045">
+  <properties/>
+  <testcase name="legitimate method cannot authorize a forged dose or source" classname="com.programmesport.chemin.c4.composition.PathPrescriptionCriticTest" time="0.025"/>
+  <testcase name="real solver prescriptions pass independent replay" classname="com.programmesport.chemin.c4.composition.PathPrescriptionCriticTest" time="0.009"/>
+  <testcase name="stale revision and false budget envelope fail closed" classname="com.programmesport.chemin.c4.composition.PathPrescriptionCriticTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

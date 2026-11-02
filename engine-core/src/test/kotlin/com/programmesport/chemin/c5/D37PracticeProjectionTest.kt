@@ -32,7 +32,7 @@ class D37PracticeProjectionTest {
     }
     private data class Fixture(val facts: PathFacts, val base: PathProject, val project: PathProject,
         val selected: PathSessionCandidate, val choice: AmbitionProtocolChoice, val goal: Goal)
-    private fun fixture(): Fixture {
+    private fun fixture(goalModifiedAt: Long = now): Fixture {
         val initial = AmbitionAdoption.facts(pack, heads(), now)
         val plain = CheminProjector.project(running, initial)
         assertEquals(5, plain.sessions.size)
@@ -44,11 +44,11 @@ class D37PracticeProjectionTest {
         val request = NightRehearsal.Request(day.atTime(20, 17).toInstant(ZoneOffset.UTC).toEpochMilli(), "UTC",
             "SYNTHETIC-known-route", day, true, NightRehearsal.Checklist(true, true, true, true), NightRehearsal.Fatigue.UNKNOWN)
         val choice = D37PracticeDeclaration.nightChoice(sourceRequirement.id, chosen, request, now)
-        val goal = AmbitionAdoption.goal(CheminProjector.project(night, initial), 0, now).copy(
+        val goal = AmbitionAdoption.goal(CheminProjector.project(night, initial), 0, now).copy(modified = goalModifiedAt,
             ambitionConfiguration = AmbitionConfiguration(night.phrase, pack.version, AmbitionProtocols.packFingerprint(pack), listOf(choice)))
-        val goalHead = entry("goal", goal.id, Codec.json.encodeToString(goal))
-        val facts = AmbitionAdoption.facts(pack, heads() + goalHead, now).copy(practiceRuntime =
-            D37PracticeRuntime("SYNTHETIC-live-privacy", now, D37PracticeRuntime.Mode.NOT_READ))
+        val goalHead = entry("goal", goal.id, Codec.json.encodeToString(goal)).copy(recorded = goalModifiedAt)
+        val facts = AmbitionAdoption.facts(pack, heads() + goalHead, goalModifiedAt).copy(practiceRuntime =
+            D37PracticeRuntime("SYNTHETIC-live-privacy", goalModifiedAt, D37PracticeRuntime.Mode.NOT_READ))
         val selection = D37PracticeDeclaration.selection(goalHead, goal, choice)!!
         val selected = mapOf("a1/terrain.night" to selection)
         val requirements = CheminProjector.requirements(listOf(running, night), pack, selected)
@@ -103,5 +103,53 @@ class D37PracticeProjectionTest {
         assertEquals(ActivityState.PLANNED, ready.review.adoption.activities.single().state)
         val refused = PathPlacement.prepare(f.project, changed, applied.id, choice, changed.journal.entries.map { it.id })
         assertTrue(refused is PathPlacement.Result.Rejected)
+    }
+
+    @Test fun classifiedSleepRequiresAnExistingAuthorizedOriginBeforeAnyValueIsAdmitted() {
+        val f = fixture()
+        val signal = D37ShortSleepSignal(now - 1000, LocalDate.of(2026, 11, 2), true, true)
+        val classified = D37PracticeRuntime("SYNTHETIC-private-revision", now,
+            D37PracticeRuntime.Mode.AUTHORIZED_CLASSIFICATION, "SYNTHETIC-existing-classifier",
+            SourceRef("SYNTHETIC-already-read", "SYNTHETIC-source", "SYNTHETIC-r1", signal.at), signal)
+        assertNotNull(classified.refusal(f.facts))
+        assertNull(classified.source(f.facts))
+        val authorized = f.facts.copy(journal = f.facts.journal.copy(health = HealthReadGrant.window(0, now + 1)))
+        assertNull(classified.refusal(authorized))
+        assertNotNull(classified.source(authorized))
+        assertNotNull(classified.copy(origin = null).refusal(authorized))
+        assertNotNull(classified.copy(classifierId = null).refusal(authorized))
+        assertNotNull(classified.copy(sleep = signal.copy(alreadyRead = false)).refusal(authorized))
+        assertNotNull(classified.copy(mode = D37PracticeRuntime.Mode.NOT_READ).refusal(authorized))
+        assertNotNull(classified.copy(checkedAt = now - AmbitionAdoption.REVIEW_MILLIS - 1).refusal(authorized))
+        val metadata = classified.source(authorized).toString()
+        assertFalse(metadata.contains("SYNTHETIC-private-revision"))
+        assertFalse(metadata.contains("SYNTHETIC-existing-classifier"))
+        assertFalse(metadata.contains("SYNTHETIC-source"))
+    }
+
+    @Test fun heldPathRoundTripKeepsPracticeTargetsButDoesNotPersistTheRuntimeContext() {
+        val f = fixture()
+        val decision = HeldPathDecision("SYNTHETIC-decision", "SYNTHETIC-proposal", PathDecision.ADOPT, now,
+            "SYNTHETIC-facts", AmbitionProtocols.packFingerprint(pack), "Fixture d’adoption volontaire.")
+        val held = HeldPathCodec.capture(f.project, f.facts.journal, pack, now, decision)
+        assertEquals(f.project, HeldPathCodec.readProject(held))
+        assertEquals(f.facts.journal, HeldPathCodec.readBefore(held, f.facts.journal.entries))
+        val encoded = Codec.json.encodeToString(held)
+        assertFalse(encoded.contains("SYNTHETIC-live-privacy"))
+        assertFalse(encoded.contains("livePrivacyRevision"))
+        assertFalse(encoded.contains("NOT_READ"))
+    }
+
+    @Test fun realPreparationClockAndSubsequentMetadataHeadDoNotInvalidateUnchangedConfirmedConditions() {
+        val f = fixture(goalModifiedAt = now + 17)
+        assertEquals(1, f.project.sessions.count { c -> c.plan.steps.any { it.id.startsWith(D37PracticeHistory.NIGHT) } })
+        val newHead = f.facts.journal.entries.single { it.kind == "goal" }.copy(id = "SYNTHETIC-real-metadata-head", recorded = now + 30)
+        val refreshed = AmbitionAdoption.facts(pack, f.facts.journal.entries.map { if (it.kind == "goal") newHead else it }, now + 30)
+            .copy(practiceRuntime = f.facts.practiceRuntime!!.copy(checkedAt = now + 30))
+        val selection = D37PracticeDeclaration.selection(newHead, f.goal, f.choice)!!
+        val current = CheminProjector.project(listOf(running, night), refreshed, mapOf("a1/terrain.night" to selection))
+        val applied = current.sessions.single { c -> c.plan.steps.any { it.id.startsWith(D37PracticeHistory.NIGHT) } }
+        assertTrue(applied.sources.any { it.kind == "goal" && it.revision == newHead.id })
+        assertFalse(applied.sources.any { it.kind == "goal" && it.revision != newHead.id })
     }
 }

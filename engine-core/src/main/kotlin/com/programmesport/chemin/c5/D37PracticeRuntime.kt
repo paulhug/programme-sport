@@ -34,7 +34,7 @@ data class D37PracticeRuntime(
             origin?.id.orEmpty(), origin?.revision.orEmpty(), origin?.at?.toString().orEmpty(),
             facts.journal.input.settings.assistantHealthAccess.toString(), privacy.granted.toString(),
             privacy.fromInclusive?.toString().orEmpty(), privacy.untilExclusive?.toString().orEmpty()).joinToString("\u0000")
-        return SourceRef("practice_runtime", AssistantGateway.digest(identity.toByteArray(Charsets.UTF_8)), livePrivacyRevision, origin?.at)
+        return SourceRef("practice_runtime", AssistantGateway.digest(identity.toByteArray(Charsets.UTF_8)), "d37-context-v1", null)
     }
     override fun toString() = "D37PracticeRuntime(PRIVATE)"
 }

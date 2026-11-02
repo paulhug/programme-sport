@@ -119,7 +119,10 @@ object D37PracticeDeclaration {
                 it.id == choice.requirementId && it.selection.capacityId == s.capacityId }) return null
         val c = choice.conditions.mapValues { it.value!! }
         val confirmed = c.getValue("confirmed_at").toLong()
-        if (confirmed != goal.modified || confirmed > facts.at || facts.at > c.getValue("expires_at").toLong()) return null
+        // Repository prepares the Goal a few milliseconds after the closed draft. Metadata writes may
+        // also produce another real head. The canonical confirmed payload, not clock equality, is proof.
+        if (confirmed > goal.modified || goal.modified > head.recorded || confirmed > facts.at ||
+            facts.at > c.getValue("expires_at").toLong()) return null
         if (s.scopeId == NightRehearsal.SCOPE && facts.practiceRuntime?.refusal(facts) != null) return null
         if (s.scopeId == NightRehearsal.SCOPE && facts.practiceRuntime == null) return null
         return Resolved(r, goal, head, choice, c, SourceRef("goal", goal.id, head.id, goal.modified))
