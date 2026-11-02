@@ -1,0 +1,202 @@
+{
+  "distinctPassed": 39,
+  "refreshed": 5,
+  "reused": 34,
+  "methods": [
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionPlacement2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest",
+      "method": "aRevisionErrorOrAnEditedChoiceCannotConfirmAnOldReview"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionPlacement2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest",
+      "method": "narrowLargeTextKeepsBothThemesReadableAndClosingWritesNothing"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionPlacement2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest",
+      "method": "exactOffGridTimeIsNotChosenByDefaultAndOnlyP4ConfirmCanRequestAWrite"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionPlacement2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest",
+      "method": "thePhoneZoneIsHiddenAndOneGuaranteeFollowsThePrimaryAction"
+    },
+    {
+      "artifact": "copilot-cw047/final-dst/TEST-com.programmesport.adaptive.AmbitionPlacement2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionPlacement2027JourneyTest",
+      "method": "autumnOverlapRequiresThePersonsExplicitOffsetWithoutPickingTheFirstOccurrence"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "undecidedValidityNeverClaimsThatAnUnknownOrUnruledAgeIsTooOld"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "emptyPhraseCannotBeConfirmedAndDoesNotShowAnotherProjectsSeal"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "guardedRefusalHasAnExplicitReasonAndNeverAnAdoption"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "publicQuestionsExcludeDeferredDiagnosticsBeforeApplyingTheThreeQuestionLimit"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "changingPhraseCannotReuseAPreviousComputedPath"
+    },
+    {
+      "artifact": "copilot-cw047/initial-dst-selector/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "estimationAndDeclarationKeepTheirNatureInsteadOfBecomingMeasured"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "oneSheetHasFourNamedStagesAndRequiresUnderstandingConfirmation"
+    },
+    {
+      "artifact": "copilot-cw047/initial-dst-selector/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "measuredFortySecondsRetainsNatureDateSourceWithoutCallingItReadiness"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "emptyJournalKeepsUnknownAndDoesNotInventDiscoverySessionsOrChapters"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "testNamesComeFromTheLoadedCatalogueAndUnknownCapacityCodesStayInTheTrace"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionAtelierSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionAtelierSceneTest",
+      "method": "fiveAmbitionsPreserveUnderstandingAndNeverInventEventFactsOrC5Methods"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "anyCanonicalGoalEditRequiresTheExactNewSnapshot"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "storedNotesCannotBecomeAPlanningSealMeasureOrRevision"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "pausedOrFinishedAmbitionKeepsProofsButHasNoNextActiveSession"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "differentPhraseAndOrdinaryGoalCannotReuseAnAmbitionProjection"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "changedFactsOrTimeNeverLeaveAnOldSealProofOrPlanningVisible"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "aCurrentGuardRefusalIsShownWithoutReusingPreviouslyProposedSessions"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "canonicalDeadlineIsShownWithoutInventingOneFromThePhraseOrNotes"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "exactFreshGoalDisplaysRealFortySecondProofAndConditionalPath"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.experience.ambition.AmbitionPageSceneTest.xml",
+      "classname": "com.programmesport.experience.ambition.AmbitionPageSceneTest",
+      "method": "compositeCoverageRemainsExplicitlyGlobalAndProofsBelongToThisGoal"
+    },
+    {
+      "artifact": "copilot-cw047/initial-dst-selector/TEST-com.programmesport.adaptive.AmbitionDetail2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest",
+      "method": "revisionKeepsOneGuaranteeBelowTheDecisionAndDoesNotConfirmOnOpening"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionDetail2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest",
+      "method": "changingTheFactsRemovesOldCandidatesAndKeepsNotesExplicitlyHistorical"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionDetail2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest",
+      "method": "pauseAndAbandonOnlyPrepareTheExistingP4CardUntilTheHostCommits"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionDetail2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest",
+      "method": "largeTextInBothThemesDoesNotClipTheCanonicalTitleOrInventProgress"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionDetail2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest",
+      "method": "loadingShowsOneJournalMessageWithoutStackingStaleCoverageOrProofStates"
+    },
+    {
+      "artifact": "copilot-cw047/initial-dst-selector/TEST-com.programmesport.adaptive.AmbitionDetail2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionDetail2027JourneyTest",
+      "method": "realCurrentPathOpensTheExactPlanAndProofKeepsItsMeasuredNature"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionAtelier2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionAtelier2027JourneyTest",
+      "method": "unknownAndMeasuredProofsRemainDistinctAndARefusalCannotPrepareAdoption"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionAtelier2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionAtelier2027JourneyTest",
+      "method": "onlyCanonicalGoalsAndTheHostsDraftAppearInTheAmbitionList"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionAtelier2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionAtelier2027JourneyTest",
+      "method": "oneSheetKeepsThePhraseAndReopensEveryStepWithoutWriting"
+    },
+    {
+      "artifact": "reused-green/TEST-com.programmesport.adaptive.AmbitionAtelier2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionAtelier2027JourneyTest",
+      "method": "unplacedCandidatesUseTheExistingPreviewAndP4NeedsAnExplicitConfirmation"
+    },
+    {
+      "artifact": "final-protocol/TEST-com.programmesport.adaptive.AmbitionProtocol2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest",
+      "method": "unknownRemainsUnknownAndMeasuringOpensTheExactExistingPackProtocol"
+    },
+    {
+      "artifact": "final-protocol/TEST-com.programmesport.adaptive.AmbitionProtocol2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest",
+      "method": "explicitProtocolLoadAndGripChangeAdmissionWithoutRetrofittingAnOldMeasurement"
+    },
+    {
+      "artifact": "final-protocol/TEST-com.programmesport.adaptive.AmbitionProtocol2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest",
+      "method": "threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent"
+    },
+    {
+      "artifact": "final-protocol/TEST-com.programmesport.adaptive.AmbitionProtocol2027JourneyTest.xml",
+      "classname": "com.programmesport.adaptive.AmbitionProtocol2027JourneyTest",
+      "method": "aComparableMeasuredReferenceIsNotAskedAgainAndQualifiedD35OptionsRemainAvailable"
+    }
+  ]
+}

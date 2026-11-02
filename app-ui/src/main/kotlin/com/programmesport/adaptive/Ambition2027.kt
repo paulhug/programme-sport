@@ -41,6 +41,7 @@ internal fun Ambition2027(
             }
         }
         Button(onNewAmbition, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-new")) { Text("Nouvelle ambition") }
+        Text("Rien ne change sans ta validation.", Modifier.testTag("ambition-list-guarantee"))
         if (draftPhrase != null) {
             OutlinedButton(onResumeDraft, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-resume-draft")) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -52,7 +53,6 @@ internal fun Ambition2027(
         if (goals.isEmpty()) {
             Text("Aucune ambition enregistrée pour le moment.", style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag("ambition-list-empty"))
-            Text("Ton brouillon reste distinct des ambitions adoptées. Aucune séance n'est ajoutée sans ta validation.")
         } else {
             Text("Enregistrées dans ton journal", style = MaterialTheme.typography.titleMedium)
             goals.forEach { goal ->

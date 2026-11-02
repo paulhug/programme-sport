@@ -47,7 +47,7 @@ class AmbitionPageSceneTest {
         assertFalse(scene.path.canRequestAdoption)
         assertEquals("Écart à la cible non évalué.", scene.cap.gapFr)
         assertTrue(scene.cap.trajectoryFr.contains("Données insuffisantes"))
-        assertTrue(scene.cap.chapterPositionFr.contains("non mesurée"))
+        assertEquals("Étape proposée, sans durée annoncée.", scene.cap.chapterPositionFr)
         assertFalse(scene.writes)
     }
 
@@ -65,7 +65,7 @@ class AmbitionPageSceneTest {
             assertTrue(scene.path.sessions.isEmpty())
             assertTrue(scene.path.chapters.isEmpty())
             assertEquals(goal.notes, scene.savedNotesFr)
-            assertTrue(scene.notesLabelFr.contains("pas le planning actuel"))
+            assertEquals("Tes notes sur cette ambition", scene.notesLabelFr)
         }
         val later = AmbitionPageScenes.read(goal, revision, at + 28 * 86_400_000L, AmbitionPageProjection(goal, project))
         assertFalse(later.isCurrent)
@@ -100,7 +100,7 @@ class AmbitionPageSceneTest {
         assertTrue(fresh.path.sessions.isEmpty())
         assertEquals(goal.notes, fresh.savedNotesFr)
         assertTrue(fresh.revisions.isEmpty())
-        assertTrue(fresh.revisionsNoticeFr.contains("ne prouve pas une révision"))
+        assertEquals("Pas encore de révision.", fresh.revisionsNoticeFr)
     }
 
     @Test fun differentPhraseAndOrdinaryGoalCannotReuseAnAmbitionProjection() {
@@ -135,7 +135,7 @@ class AmbitionPageSceneTest {
         assertTrue(scene.isCurrent)
         assertNull(scene.seal)
         assertEquals(project.seal.name, scene.sharedProjectSeal!!.name)
-        assertTrue(scene.sealExplanationFr.contains("projet commun"))
+        assertEquals("Ce verdict vaut pour toutes tes ambitions ensemble.", scene.sealExplanationFr)
         assertTrue(scene.proofs.all { it.nature == CapacityNature.UNKNOWN })
         assertTrue(scene.proofs.none { it.valueFr == "40 secondes" })
         assertTrue(scene.demands.rows.all { it.id.startsWith("a1/") })

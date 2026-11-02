@@ -23,3 +23,19 @@ data class AmbitionRevisionScene(val goalId: String, val titleFr: String,
     val canPrepareReconfirmation: Boolean = false) {
     val writes: Boolean get() = false
 }
+
+/** CW047 wording only; canonical decisions and historical scene content remain intact. */
+object AmbitionRevisionPresentation {
+    fun text(value: String): String = when (value) {
+        "L'ambition est enregistrée ; aucun document de chemin n'a encore été adopté." -> "Tu n'as pas encore adopté de chemin pour cette ambition."
+        "Le contenu du chemin reste inchangé ; une reconfirmation volontaire avec les faits relus est possible." -> "Ton chemin n'a pas besoin de changer. Tu peux le relire et le confirmer."
+        "Le chemin adopté est conservé ; aucune nouvelle décision n'est proposée depuis les faits relus." -> "Ton chemin n'a pas besoin de changer : rien de nouveau ne le justifie."
+        "De nouveaux faits justifient de comparer le chemin adopté à une proposition actuelle." -> "Ton chemin pourrait changer : compare-le à la proposition. Rien ne bouge sans ta validation."
+        "Une douleur ou restriction active suspend immédiatement les candidates incompatibles." -> "Par sécurité, les séances concernées sont suspendues tant que la douleur est là."
+        "Le moteur ne fournit pas de révision admissible depuis les références actuelles." -> "Je ne peux pas réviser ce chemin pour l'instant."
+        "Chemin adopté · document conservé" -> "Ton chemin adopté"
+        "Même contenu · contexte actuel à confirmer" -> "Même chemin, à confirmer"
+        "Proposition calculée avec les faits actuels" -> "Proposition d'après ton journal actuel"
+        else -> value
+    }
+}
