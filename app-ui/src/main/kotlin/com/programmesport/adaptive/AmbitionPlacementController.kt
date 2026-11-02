@@ -170,12 +170,17 @@ internal class AmbitionPlacementController(
                 if (latestIds?.let { it != fresh.allIds } == true)
                     refuse(PathPlacement.Code.STALE_SNAPSHOT, "Le journal a changé : relire le créneau.")
                 prepared = Prepared(fresh, ready, draft); loaded = fresh
-                val chosenCivil = java.time.Instant.ofEpochMilli(ready.review.startAt).atZone(ZoneId.of(zoneId))
-                    .format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy HH:mm xxx '('VV')'", java.util.Locale.FRENCH))
+                val chosenMoment = java.time.Instant.ofEpochMilli(ready.review.startAt).atZone(ZoneId.of(zoneId))
+                val validOffsets = chosenMoment.zone.rules.getValidOffsets(chosenMoment.toLocalDateTime())
+                val occurrence = if (ready.review.choice.offsetSeconds != null && validOffsets.size == 2)
+                    if (ready.review.choice.offsetSeconds == validOffsets.first().totalSeconds) " (avant le changement d’heure)"
+                    else " (après le changement d’heure)" else ""
+                val zoneLabel = if (chosenMoment.zone.rules != ZoneId.systemDefault().rules) " · $zoneId" else ""
+                val chosenCivil = chosenMoment.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy à HH:mm", java.util.Locale.FRENCH)) + occurrence + zoneLabel
                 val view = ActionPresentation.prepared(ActionFacts(draft.capability, selected.plan.name,
                     draft.changes(ZoneId.of(zoneId)).map { ActionChange(it.labelFr, it.beforeFr, it.afterFr) } +
-                        ActionChange("Date, heure et décalage", "Aucun créneau adopté", chosenCivil),
-                    "Une seule activité prévue, prescription inchangée. Aucune activité réalisée ni autre enveloppe adoptée."))
+                        ActionChange("Jour et heure", "Aucun créneau adopté", chosenCivil),
+                    "La séance reste exactement celle proposée."))
                     .copy(verbFr = "Valider ce créneau")
                 mutableState.value = AmbitionPlacementState(fresh.goal, fresh.displayedProject, candidateId, ready, view,
                     reviewCurrent = true)
