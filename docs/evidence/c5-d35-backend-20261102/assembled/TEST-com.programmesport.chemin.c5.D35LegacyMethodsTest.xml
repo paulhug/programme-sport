@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D35LegacyMethodsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-02T09:03:49.899Z" hostname="307fb7d058d1" time="0.106">
+  <properties/>
+  <testcase name="fieldProxyFeedsRunZonesExactly" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.013"/>
+  <testcase name="pullupRepetitionsGoalProducesCoachSessions" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.017"/>
+  <testcase name="dipsGoalProducesCoachSessions" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.009"/>
+  <testcase name="restrictionsAndMeasuredMaximumFilterWholeUnchangedPlans" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.012"/>
+  <testcase name="pushupGoalProducesCoachSessions" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.009"/>
+  <testcase name="c3ReadsExactGuidedSourcesAndVerticalPullupWithoutPromotingOtherScopes" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.018"/>
+  <testcase name="wrongStaleAmbiguousAndUnmeasuredReferencesNeverSupplyDoses" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.014"/>
+  <testcase name="plankGoalProducesCoachSessions" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.007"/>
+  <testcase name="firstPullupAssessmentRunsOnPullupMax" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
