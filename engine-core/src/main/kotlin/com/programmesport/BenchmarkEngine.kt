@@ -807,6 +807,7 @@ object BenchmarkReview {
         val last =
             history.find { it.id == latestId }
                 ?: return BenchmarkComparison(null, null, null, 0, null)
+        if (PersonalBenchmarkRecords.excludes(last.protocol)) return BenchmarkComparison(last, null, null, 0, null)
         val c = last.conditions
         if (last.context != "standardized" || c == null || (c.course == null && !knownWeight(last)))
             return BenchmarkComparison(last, null, null, 0, null)
@@ -823,6 +824,7 @@ object BenchmarkReview {
     }
 
     fun comparable(history: List<TestResult>, last: TestResult): List<TestResult> {
+        if (PersonalBenchmarkRecords.excludes(last.protocol)) return emptyList()
         val c = last.conditions ?: return emptyList()
         return history.filter {
             it.context == "standardized" &&
