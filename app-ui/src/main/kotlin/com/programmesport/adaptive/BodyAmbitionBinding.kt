@@ -61,8 +61,8 @@ internal object BodyAmbitionBinding {
                 val spec = goal.heldPath?.let { HeldPathCodec.readProject(it).ambitions.single { ambition -> ambition.phrase == goal.name } }
                     ?: AmbitionUnderstanding.understand(goal.name)
                 require(spec.phrase == goal.name && spec.qualification.proceeds)
-                // Isolated bridge: phase2 replaces this with selections(goal, facts), not a fallback.
-                val selections = AmbitionProtocols.selections(goal, pack)
+                // Resolve references against this same canonical read; stale sources never become defaults.
+                val selections = AmbitionProtocols.selections(goal, facts)
                 val requirements = CheminProjector.requirements(listOf(spec), pack, selections).map { requirement ->
                     if (goal.ambitionConfiguration == null) requirement.copy(selection = requirement.selection.copy(
                         scopeId = null, metric = null, conditions = emptyMap())) else requirement

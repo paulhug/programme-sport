@@ -1,0 +1,4 @@
+04a6571001ea245d767bdadbdb96aa5c8de8a5e3663270bb72d110babd059ff8  engine-core/src/main/kotlin/com/programmesport/chemin/c7/RevisionChange.kt
+4df30c954457c6f3930f5ff9da084a46dedaa246164afe102bac6e92e80da70d  engine-core/src/main/kotlin/com/programmesport/chemin/c7/PathRevisionDecision.kt
+7d046a2bde36a88a98ff184d72745c4231bef23073cf16f9462abe71b863aaee  engine-core/src/test/kotlin/com/programmesport/chemin/c7/SelectedAmbitionConfigurationRevisionTest.kt
+97e41d0d374ec7aec02da289fa11a724ebc934c11add190ee158d542bf288228  engine-core/src/test/kotlin/com/programmesport/chemin/c7/UnusedAmbitionConfigurationFingerprintTest.kt

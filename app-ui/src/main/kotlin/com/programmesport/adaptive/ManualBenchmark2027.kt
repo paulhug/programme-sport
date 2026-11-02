@@ -1,14 +1,16 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import com.programmesport.chemin.c5.D35ManualProtocols
+import com.programmesport.chemin.c5.D37PersonalDescent
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -34,6 +36,8 @@ internal fun ManualBenchmark2027(
     var terrain by remember(controller) { mutableStateOf("") }
     var modality by remember(controller) { mutableStateOf<String?>(null) }
     var segment by remember(controller) { mutableStateOf("") }
+    var segmentDirection by remember(controller) { mutableStateOf<String?>(null) }
+    var poles by remember(controller) { mutableStateOf<Boolean?>(null) }
     var ascent by remember(controller) { mutableStateOf("") }
     var weather by remember(controller) { mutableStateOf("") }
     var warmed by remember(controller) { mutableStateOf(false) }
@@ -61,6 +65,8 @@ internal fun ManualBenchmark2027(
         "run_continuous_minutes" -> ManualProtocolConditions(protocol.id, terrain = terrain.trim())
         "ascent_rate_segment" -> ManualProtocolConditions(protocol.id, modality = modality, segmentId = segment.trim(),
             ascentM = ascent.trim().replace(',', '.').toDoubleOrNull(), weather = weather.trim())
+        D37PersonalDescent.ID -> ManualProtocolConditions(protocol.id, segmentId = segment.trim(),
+            weather = weather.takeIf { it.isNotBlank() }, segmentDirection = segmentDirection, poles = poles)
         else -> ManualProtocolConditions(protocol.id)
     }
 
@@ -122,6 +128,32 @@ internal fun ManualBenchmark2027(
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal))
             OutlinedTextField(weather, { weather = it; changed() }, Modifier.fillMaxWidth().testTag("manual-benchmark-weather"),
                 enabled = !busy, label = { Text("Météo constatée") }, singleLine = true)
+        }
+        if (protocol.id == D37PersonalDescent.ID) {
+            Text(D37PracticeTexts.PERSONAL_LIMIT)
+            OutlinedTextField(segment, { segment = it; changed() }, Modifier.fillMaxWidth().testTag("manual-benchmark-segment"),
+                enabled = !busy, label = { Text("Segment choisi · nom ou repères précis") }, singleLine = true)
+            Text("Sens réellement parcouru, par rapport aux repères choisis")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf("forward" to "Aller", "reverse" to "Retour").forEach { (key, label) ->
+                    FilterChip(segmentDirection == key, { segmentDirection = key; changed() }, { Text(label) }, enabled = !busy,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("manual-benchmark-direction-$key"))
+                }
+            }
+            Text("Bâtons utilisés pendant ce passage")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(true to "Oui", false to "Non").forEach { (choice, label) ->
+                    FilterChip(poles == choice, { poles = choice; changed() }, { Text(label) }, enabled = !busy,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("manual-benchmark-poles-${if (choice) "yes" else "no"}"))
+                }
+            }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .toggleable(weather == "dry", enabled = !busy, role = Role.Checkbox,
+                    onValueChange = { weather = if (it) "dry" else ""; changed() })
+                .testTag("manual-benchmark-dry")) {
+                Checkbox(weather == "dry", onCheckedChange = null, enabled = !busy)
+                Text("Temps sec constaté pendant ce passage")
+            }
         }
         Row {
             Checkbox(warmed, { warmed = it; changed() }, enabled = !busy, modifier = Modifier.testTag("manual-benchmark-warmup"))
