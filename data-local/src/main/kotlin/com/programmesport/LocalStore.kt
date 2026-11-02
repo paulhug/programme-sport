@@ -815,8 +815,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         db.withTransaction { readAmbitionPathInside(goalId, pack, clock.millis()) }
     }
 
-    private suspend fun heldBefore(held: HeldAmbitionPath): SelfJournal = HeldPathCodec.readBefore(held,
-        held.referenceEventIds.chunked(400).flatMap { ids -> dao.byIds(ids).map { it.entry() } })
+    private suspend fun heldReferenceEntries(held: HeldAmbitionPath): List<Entry> =
+        held.referenceEventIds.chunked(400).flatMap { ids -> dao.byIds(ids).map { it.entry() } }
+
+    private suspend fun heldBefore(held: HeldAmbitionPath): SelfJournal =
+        HeldPathCodec.readBefore(held, heldReferenceEntries(held))
 
     private suspend fun readAmbitionPathInside(goalId: String, pack: Pack, at: Long): HeldPathRead {
         val heads = dao.currentIncludingDeleted()
@@ -849,8 +852,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         val lastAdopt = history.indexOfLast { it.decision.decision != PathDecision.KEEP_CURRENT }
         val refused = history.drop((lastAdopt + 1).coerceAtLeast(0))
             .filter { it.decision.decision == PathDecision.KEEP_CURRENT }.map { it.decision.proposalId }.toSet()
-        return HeldPathRead(goal, held?.let(HeldPathCodec::readProject), held?.let { heldBefore(it) },
-            AmbitionAdoption.facts(pack, heads.map { it.entry() }, at), held?.lastDecision, history.toList(), refused)
+        val references = held?.let { heldReferenceEntries(it) }.orEmpty()
+        return HeldPathRead(goal, held?.let(HeldPathCodec::readProject), held?.let { HeldPathCodec.readBefore(it, references) },
+            AmbitionAdoption.facts(pack, heads.map { it.entry() }, at), held?.lastDecision, history.toList(), refused, references)
     }
 
     /** Rebuilds the native proposal from fresh facts. No caller-supplied plan/proposal is trusted. */
