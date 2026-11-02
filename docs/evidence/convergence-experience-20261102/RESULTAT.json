@@ -41,8 +41,15 @@
     },
     {
       "sourceBranch": "ccr-2063f853-zxv9rl",
-      "source": "3c4174e284533026428e57250279e17c0b027bab",
-      "result": "Claude C4 withdrawn; independent verifier adapted and proposed scenarios archived; no prefix table or invented timing received"
+      "source": "dcbf8e6a89506f0d358c8cb583f29ba748757727",
+      "result": "Claude C4 withdrawn; independent verifier adapted and proposed scenarios archived; no prefix table or invented timing received",
+      "c4WithdrawalSource": "3c4174e284533026428e57250279e17c0b027bab",
+      "documentaryReceipt": "a63dc479bf2df28b698aaa11110da855825b491e",
+      "decisionsReceivedAsDocumentation": [
+        "D-35",
+        "D-36"
+      ],
+      "newRuntimeActivated": false
     },
     {
       "pr": 278,
@@ -168,5 +175,31 @@
     "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionPageScene.kt": "e940323e565d60fdce18655d45dc3c0e1bd544816f1ac6c60f7c228059327b2e",
     "experience-2027/src/main/kotlin/com/programmesport/experience/assistant/AssistantReadiness.kt": "3b4e87d62a755ba42233ff0feec074b19da67d17567c35a7417f0a09a0c7ebd6"
   },
-  "convergencePr": "https://github.com/paulhug/programme-sport/pull/285"
+  "convergencePr": "https://github.com/paulhug/programme-sport/pull/285",
+  "followups": [
+    {
+      "branch": "codex/ambition-c6-placement-integration-20261102",
+      "owner": "Codex c3_situation",
+      "state": "DEVELOPMENT_RUNNING",
+      "files": [
+        "AppModel.kt",
+        "MainActivity.kt",
+        "new application placement journey"
+      ],
+      "independentReviewer": "Codex s25_packaging",
+      "componentProofs": {
+        "core": 8,
+        "ui": 4,
+        "p4": 7
+      },
+      "integratedInThisCheckpoint": false
+    },
+    {
+      "branch": "codex/ambition-c6-language-20261102",
+      "owner": "Codex s25_routing",
+      "state": "DEVELOPMENT_RUNNING",
+      "authority": "Claude experience visa #280",
+      "integratedInThisCheckpoint": false
+    }
+  ]
 }
