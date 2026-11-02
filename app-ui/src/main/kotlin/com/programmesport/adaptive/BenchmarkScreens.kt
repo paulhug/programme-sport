@@ -12,7 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.programmesport.*
-import com.programmesport.chemin.c5.D35ManualProtocols
+import com.programmesport.chemin.c5.ManualBenchmarkProtocols
 import kotlinx.coroutines.delay
 
 @Composable
@@ -56,14 +56,14 @@ fun BenchmarkHub(
         val id = request ?: return@LaunchedEffect
         if (id.startsWith("result:")) {
             val result = state.tests.firstOrNull { it.id == id.removePrefix("result:") }
-            if(result != null && vm.pack.tests.any { it.id == result.protocol && (it.guided != null || D35ManualProtocols.supports(it)) }) {
+            if(result != null && vm.pack.tests.any { it.id == result.protocol && (it.guided != null || ManualBenchmarkProtocols.supports(it)) }) {
                 selected = result.protocol; focusedResult = result.id; view = "results"; requestedOrigin = result.protocol
             } else vm.message.value = "Ce résultat ou son protocole n’est plus disponible."
         }
         else if (id.startsWith("battery:")) { batteryId = id.removePrefix("battery:"); batteryItemId = null; batteryAwaitingReturn = false; batteriesOpen = true; selected = null }
         else if (id == "batteries") { batteriesOpen = true; selected = null }
         else if (id == "compose-battery") { batteryCompose = true; batteriesOpen = true; selected = null }
-        else if (vm.pack.tests.any { it.id == id && (it.guided != null || D35ManualProtocols.supports(it)) }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
+        else if (vm.pack.tests.any { it.id == id && (it.guided != null || ManualBenchmarkProtocols.supports(it)) }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
         else {
             selected = null; focusedResult = null; requestedOrigin = null
             vm.message.value = "Ce protocole et sa version ne sont plus disponibles."
@@ -84,7 +84,7 @@ fun BenchmarkHub(
     var family by rememberSaveable { mutableStateOf("all") }
     var query by rememberSaveable { mutableStateOf("") }
     val protocols = vm.pack.tests.filter { it.guided != null }
-    val manualProtocols = vm.pack.tests.filter(D35ManualProtocols::supports)
+    val manualProtocols = vm.pack.tests.filter(ManualBenchmarkProtocols::supports)
     val protocol = protocols.find { it.id == selected }
     val now = System.currentTimeMillis()
     val planning = remember(state.entries, now / 60000) { BenchmarkPlanning(vm.pack, now) }
