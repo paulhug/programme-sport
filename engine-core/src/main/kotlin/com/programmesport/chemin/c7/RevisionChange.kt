@@ -1,6 +1,7 @@
 package com.programmesport.chemin.c7
 
 import com.programmesport.*
+import com.programmesport.chemin.c6.AmbitionDeclarationDrafts
 import java.security.MessageDigest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
@@ -96,7 +97,10 @@ object JournalFingerprint {
         }
         fun json(value: JsonElement) = feed(ordered(value).toString())
         feed("c7-facts-v2")
-        journal.entries.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }.sortedWith(compareBy({ it.kind }, { it.entity }, { it.id })).forEach { entry ->
+        // Unselected declaration metadata is not a sporting fact. Keep its raw Entry in facts and
+        // AmbitionAdoption.revision: readers authenticate selected sources and P4 checks every head.
+        // Goal.ambitionConfiguration remains hashed below, including an explicit selection/change.
+        journal.entries.filterNot { it.kind in setOf("assistant_turn", "conversation_meta", AmbitionDeclarationDrafts.SOURCE_KIND) }.sortedWith(compareBy({ it.kind }, { it.entity }, { it.id })).forEach { entry ->
             if (entry.kind == "goal") {
                 // A held-path/decision write changes canonical heads, NOT the sporting fact. P4 still checks all heads.
                 feed("goal:${entry.entity}:${entry.deleted}")
