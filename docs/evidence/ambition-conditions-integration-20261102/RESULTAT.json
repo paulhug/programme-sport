@@ -1,0 +1,40 @@
+{
+  "base": "b206a581b688981e6a18945813ce44de8c38f064",
+  "hostDistinctTests": [
+    {
+      "class": "com.programmesport.adaptive.AmbitionAtelierControllerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionConfiguredPageBindingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionDraftStoreTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "hostGreen": 12,
+  "sourceProofsReused": 23,
+  "sdk": "official Samsung 1.1.0 AAR",
+  "verification": "strict",
+  "workers": 1,
+  "reopen": "second Room connection, same process; no process death or native qualification",
+  "heldPathPersisted": false
+}

@@ -476,6 +476,8 @@ fun SportApp(
     var ambitionOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
     var ambitionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
+    var ambitionTestReturnGoalId by rememberSaveable { mutableStateOf<String?>(null) }
+    var ambitionTestReturnAtelier by rememberSaveable { mutableStateOf(false) }
     var ambitionPlacementOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionPlacementCandidateId by rememberSaveable { mutableStateOf<String?>(null) }
     val placementController = vm.ambitionPlacement
@@ -507,6 +509,37 @@ fun SportApp(
     val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
     val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
     val adoptedAmbitionId by ambitionController.adoptedGoalId.collectAsStateWithLifecycle()
+    val ambitionClarifications by ambitionController.clarifications.collectAsStateWithLifecycle()
+    val ambitionEditingGoalId by ambitionController.editingGoalId.collectAsStateWithLifecycle()
+    val ambitionNotice by ambitionController.notice.collectAsStateWithLifecycle()
+    val closeAmbitionAtelier = {
+        if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+            ambitionController.closeEditor(); ambitionOpen = false
+        }
+    }
+    val openAmbitionTest: (String) -> Unit = { protocolId ->
+        if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING &&
+            ambitionScene.understanding.canConfirm) {
+            if (vm.pack.tests.any { it.id == protocolId && it.guided != null }) {
+                ambitionController.dismissReview()
+                ambitionTestReturnGoalId = ambitionGoalId
+                ambitionTestReturnAtelier = ambitionOpen
+                ambitionOpen = false; ambitionGoalId = null
+                testRequest = protocolId; testsOpen = true
+            } else vm.message.value = "Ce test n'est pas disponible dans le catalogue actuel. Aucune mesure n'est créée."
+        }
+    }
+    val restoreAmbitionAfterTest: () -> Boolean = {
+        val previousGoal = ambitionTestReturnGoalId
+        val previousAtelier = ambitionTestReturnAtelier
+        if (previousGoal == null && !previousAtelier) false else {
+            ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
+            ambitionGoalId = previousGoal
+            if (previousAtelier) { ambitionOpen = true; ambitionController.refresh() }
+            else previousGoal?.let(vm::readAmbitionPage)
+            true
+        }
+    }
 
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -527,6 +560,7 @@ fun SportApp(
             ambitionCatalogue = false
             ambitionGoalId = id
             coachOpen = false
+            ambitionController.closeEditor()
         }
     }
     var coachReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -575,7 +609,10 @@ fun SportApp(
     BackHandler(enabled = programsHubOpen && detailId == null && !programsOpen && !testsOpen && !coachOpen && !goalProgramsOpen) {
         programsHubOpen = false; leaveSearchIfClear()
     }
-    BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false; leaveSearchIfClear() }
+    BackHandler(enabled = testsOpen && detailId == null && !programsOpen) {
+        testsOpen = false
+        if (!restoreAmbitionAfterTest()) leaveSearchIfClear()
+    }
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false; leaveSearchIfClear() }
     BackHandler(enabled = liveVisible && detailId == null && !routeOpen && chosenPlan == null) { minimizeLive() }
     var history by rememberSaveable { mutableStateOf(false) }
@@ -618,6 +655,7 @@ fun SportApp(
     val goToTab: (Int) -> Unit = { target ->
         ambitionGoalId = null
         ambitionOpen = false
+        ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
         threadReturnTab = null; threadReturnView = null
         searchReturn = false
         liveReturnRoute = false
@@ -655,6 +693,7 @@ fun SportApp(
     val selectFeature: (String) -> Unit = { feature ->
         ambitionGoalId = null
         ambitionOpen = false
+        ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
         searchReturn = false
         liveReturnRoute = false
         healthMetricKey = null
@@ -751,16 +790,34 @@ fun SportApp(
         ambitionGoalId = null
     }
     if (ambitionOpen) {
-        ModalBottomSheet(onDismissRequest = { ambitionController.dismissReview(); ambitionOpen = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        val writingAtelier by rememberUpdatedState(ambitionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
+        ModalBottomSheet(onDismissRequest = closeAmbitionAtelier,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+                confirmValueChange = { value -> value != SheetValue.Hidden || !writingAtelier })) {
             AmbitionAtelier2027(ambitionScene, ambitionController::edit, ambitionController::confirmUnderstanding,
                 ambitionController::showStep,
-                onClose = { ambitionController.dismissReview(); ambitionOpen = false },
-                onSession = { candidate -> ambitionOpen = false; showPlan(candidate.plan) },
+                onClose = closeAmbitionAtelier,
+                onSession = { candidate ->
+                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                        ambitionController.dismissReview(); ambitionOpen = false; showPlan(candidate.plan)
+                    }
+                },
                 onPrepareAdoption = ambitionController::prepareAdoption,
                 action = ambitionAction, onConfirmAction = ambitionController::confirmAdoption,
                 onDismissAction = ambitionController::dismissReview,
-                onOpenThread = { ambitionOpen = false; tab = 0; jourView = "thread" },
+                clarification = ambitionClarifications,
+                onConfigurationChange = ambitionController::updateProtocolChoice,
+                onOpenTest = openAmbitionTest,
+                phraseEditable = ambitionEditingGoalId == null,
+                prepareLabelFr = if (ambitionEditingGoalId == null) "Préparer l'adoption de cette ambition" else "Revoir les conditions de cette ambition",
+                noticeFr = ambitionNotice,
+                closeLabelFr = if (ambitionEditingGoalId == null) "Garder le brouillon et fermer" else "Fermer sans valider les conditions",
+                onOpenThread = {
+                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                        ambitionController.closeEditor(); ambitionOpen = false; ambitionGoalId = null
+                        tab = 0; jourView = "thread"
+                    }
+                },
                 modifier = Modifier.fillMaxHeight(0.95f))
         }
     }
@@ -1135,6 +1192,7 @@ fun SportApp(
                 } else AmbitionDetail2027(page,
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
+                    onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },
                     onSession = { candidate ->
                         ambitionPlacementCandidateId = candidate.id
                         ambitionPlacementOpen = true
@@ -1299,10 +1357,10 @@ fun SportApp(
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                     if (!ambitionCatalogue) {
                         Column(Modifier.weight(1f)) {
-                            Ambition2027(state.goals.filter(com.programmesport.chemin.c6.AmbitionAdoption::isAmbition), onNewAmbition = { ambitionController.edit(""); ambitionOpen = true },
+                            Ambition2027(state.goals.filter(com.programmesport.chemin.c6.AmbitionAdoption::isAmbition), onNewAmbition = { ambitionController.closeEditor(); ambitionController.edit(""); ambitionOpen = true },
                                 onOpenGoal = { goal -> ambitionGoalId = goal.id },
                                 modifier = Modifier.weight(1f),
-                                draftPhrase = ambitionScene.phrase.takeIf { it.isNotBlank() && adoptedAmbitionId == null },
+                                draftPhrase = ambitionScene.phrase.takeIf { it.isNotBlank() && adoptedAmbitionId == null && ambitionEditingGoalId == null },
                                 onResumeDraft = { ambitionOpen = true },
                                 zoneId = state.settings.timeZoneId ?: "UTC")
                             TextButton({ ambitionCatalogue = true }, Modifier.fillMaxWidth()) { Text("Voir les préparations et objectifs existants") }
@@ -1331,7 +1389,7 @@ fun SportApp(
                 }
             } else if (testsOpen) {
                 screenStates.SaveableStateProvider("benchmarks") {
-                    BenchmarkHub(vm, state, { testsOpen = false; leaveSearchIfClear() }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }, assessmentStarted = {
+                    BenchmarkHub(vm, state, { testsOpen = false; if (!restoreAmbitionAfterTest()) leaveSearchIfClear() }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }, assessmentStarted = {
                         testsOpen = false
                         liveOpen = true
                     }, openBatteryPlace = { place ->
@@ -1343,7 +1401,7 @@ fun SportApp(
                             com.programmesport.experience.programs.BatteryPlace.EQUIPMENT -> selectFeature("equipment")
                             com.programmesport.experience.programs.BatteryPlace.RUN_SESSIONS -> selectFeature("running-program")
                         }
-                    }, returnToPrograms = { testsOpen = false; programsOpen = false; programsHubOpen = true }) {
+                    }, returnToPrograms = { testsOpen = false; if (!restoreAmbitionAfterTest()) { programsOpen = false; programsHubOpen = true } }) {
                         testsOpen = false
                         programsHubOpen = false
                         tab = 0

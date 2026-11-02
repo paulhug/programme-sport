@@ -1,0 +1,32 @@
+{
+  "source": "f04c0eead10b04831c7f34b92469e27068fa16f0",
+  "received": "8f2cd2a4f",
+  "unchangedFiles": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelier2027.kt",
+      "sourceBlob": "4f77df42bf12f8520712a2aaea52849ddbf12a75",
+      "receivedBlob": "4f77df42bf12f8520712a2aaea52849ddbf12a75"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionDetail2027.kt",
+      "sourceBlob": "83b530aa9dc0d08d0681a3826f3a8285e57ac758",
+      "receivedBlob": "83b530aa9dc0d08d0681a3826f3a8285e57ac758"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProtocol2027.kt",
+      "sourceBlob": "98c8f4900e4860179072182f0271fa05dfb63665",
+      "receivedBlob": "98c8f4900e4860179072182f0271fa05dfb63665"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionProtocol2027JourneyTest.kt",
+      "sourceBlob": "329a797e9ea06249faf824d820808ebf2c160311",
+      "receivedBlob": "329a797e9ea06249faf824d820808ebf2c160311"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionProtocolScene.kt",
+      "sourceBlob": "848cfd886d7516c6cc12894b97b132e5b156dfe2",
+      "receivedBlob": "848cfd886d7516c6cc12894b97b132e5b156dfe2"
+    }
+  ],
+  "testsReused": 4
+}
