@@ -324,7 +324,7 @@ internal fun Today2027(
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
             // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
             MorningBrief2027(motion)
-            if (onReviewPath != null && (pathFeed.notices.isNotEmpty() || pathFeed.unavailable.isNotEmpty()))
+            if (onReviewPath != null && pathFeed.hasVisibleBriefContent)
                 AmbitionPathDay2027(pathFeed, onReviewPath)
             WeekReviewEntry()
             // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.

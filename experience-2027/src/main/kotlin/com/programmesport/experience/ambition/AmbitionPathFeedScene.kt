@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 enum class AmbitionPathDecisionKind(val labelFr: String) {
-    ADOPTED("Chemin adopté"), REVISED("Chemin révisé"), KEPT("Chemin conservé"), RECONFIRMED("Même chemin relu")
+    ADOPTED("Chemin adopté"), REVISED("Chemin révisé"), KEPT("Chemin conservé"), RECONFIRMED("Chemin relu")
 }
 
 /** A canonical decision, separate from sporting events: no duration, distance or completion count. */
@@ -24,11 +24,12 @@ data class AmbitionPathNoticeScene(val goalId: String, val goalTitleFr: String, 
     val canonicalRevision: String, val safetyHold: Boolean, val messageFr: String,
     val sources: List<HeldPathSourceRef>)
 
-data class AmbitionPathFeedError(val goalId: String, val messageFr: String)
+data class AmbitionPathFeedError(val goalId: String, val messageFr: String, val visibleInFeed: Boolean = true)
 
 data class AmbitionPathFeedScene(val events: List<AmbitionPathDecisionScene> = emptyList(),
     val notices: List<AmbitionPathNoticeScene> = emptyList(), val unavailable: List<AmbitionPathFeedError> = emptyList()) {
     val writes: Boolean get() = false
+    val hasVisibleBriefContent: Boolean get() = notices.isNotEmpty() || unavailable.any { it.visibleInFeed }
 }
 
 /** Input is the current surviving canonical history, in supersedes order, never a concatenation of refreshes. */
@@ -52,10 +53,10 @@ object AmbitionPathFeedScenes {
             AmbitionPathDecisionScene(goalId, titleFr, fact.eventRevision, fact.decision.id, fact.recordedAt,
                 at.toLocalDate(), at.format(DateTimeFormatter.ofPattern("d MMM uuuu · HH:mm", Locale.FRENCH)), kind,
                 when (kind) {
-                    AmbitionPathDecisionKind.ADOPTED -> "Document conditionnel adopté après validation. Aucune séance placée."
-                    AmbitionPathDecisionKind.REVISED -> "Nouveau document de chemin adopté après validation. Aucune séance placée ou modifiée."
-                    AmbitionPathDecisionKind.KEPT -> "Proposition refusée ; le document adopté est conservé. Les restrictions actuelles restent applicables."
-                    AmbitionPathDecisionKind.RECONFIRMED -> "Contenu inchangé confirmé avec les faits relus. Aucune progression déduite."
+                    AmbitionPathDecisionKind.ADOPTED -> "Tu as adopté ce chemin."
+                    AmbitionPathDecisionKind.REVISED -> "Tu as adopté le chemin révisé. Tes séances prévues n'ont pas bougé."
+                    AmbitionPathDecisionKind.KEPT -> "Tu as gardé ton chemin."
+                    AmbitionPathDecisionKind.RECONFIRMED -> "Tu as relu ton chemin : il reste le même."
                 }, fact.decision.refs)
         }
     }

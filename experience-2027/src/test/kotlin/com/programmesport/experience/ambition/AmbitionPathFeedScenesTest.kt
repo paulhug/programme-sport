@@ -19,7 +19,7 @@ class AmbitionPathFeedScenesTest {
         assertEquals(input.map { it.eventRevision }, rows.map { it.eventRevision })
         assertTrue(rows.all { it.at == at && it.goalId == "goal" })
         assertEquals(4, rows.map { it.key }.distinct().size)
-        assertTrue(rows.last().detailFr.contains("Aucune séance"))
+        assertEquals("Tu as adopté le chemin révisé. Tes séances prévues n'ont pas bougé.", rows.last().detailFr)
     }
 
     @Test fun survivingHistoryIsRebuiltIdempotentlyAndUndoDoesNotLeaveARevision() {

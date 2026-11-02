@@ -194,13 +194,13 @@ internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: 
                 Text("Décisions du chemin", style = MaterialTheme.typography.titleMedium)
                 AmbitionPathDecisions2027(decisions, onReviewPath)
             }
-            if (pathFeed.unavailable.isNotEmpty()) AmbitionPathDay2027(
+            if (pathFeed.unavailable.any { it.visibleInFeed }) AmbitionPathDay2027(
                 pathFeed.copy(events = emptyList(), notices = emptyList()), onReviewPath, Modifier.padding(horizontal = 16.dp))
         }
         healthBand?.invoke(scene.buckets[focusIndex])
         Futures(scene, data.conditions, data.arms,simulationContent)
         Legend(scene.summary)
-        if (pathCounts.isNotEmpty()) Text("Cercle creux : décision de chemin, distincte d’une activité sportive.",
+        if (pathCounts.isNotEmpty()) Text("Cercle creux : une décision sur ton chemin.",
             Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(24.dp))
     }

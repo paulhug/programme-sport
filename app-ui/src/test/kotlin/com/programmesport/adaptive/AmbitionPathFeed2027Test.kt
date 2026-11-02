@@ -39,8 +39,9 @@ class AmbitionPathFeed2027Test {
 
     @Test fun briefAndUnavailableStateRemainReadableAt360And200PercentAndOpenTheRealGoalId() {
         val scene = AmbitionPathFeedScene(notices = listOf(AmbitionPathNoticeScene("canonical-goal", "SYNTHETIC · mon ambition de course",
-            "proposal", "head", true, "Ton chemin a bougé : des restrictions actuelles suspendent les candidates incompatibles.", emptyList())),
-            unavailable = listOf(AmbitionPathFeedError("unreadable-goal", "La comparaison ne peut pas être vérifiée avec les faits actuels.")))
+            "proposal", "head", true, "Par sécurité, les séances concernées sont suspendues tant que la douleur est là.", emptyList())),
+            unavailable = listOf(AmbitionPathFeedError("unreadable-goal", "Je ne peux pas relire ce chemin pour l'instant."),
+                AmbitionPathFeedError("internal-goal", "Source manquante : état interne conservé.", visibleInFeed = false)))
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
@@ -56,8 +57,10 @@ class AmbitionPathFeed2027Test {
         readable(scene.notices.single().messageFr)
         compose.onNodeWithTag("path-unavailable-unreadable-goal-open").performScrollTo().assertIsDisplayed().performClick()
         assertEquals("unreadable-goal", opened)
-        compose.onNodeWithText("La comparaison ne peut pas être vérifiée avec les faits actuels.").assertExists()
-        readable(scene.unavailable.single().messageFr)
+        compose.onNodeWithText("Je ne peux pas relire ce chemin pour l'instant.").assertExists()
+        readable(scene.unavailable.first().messageFr)
+        compose.onNodeWithTag("path-unavailable-internal-goal").assertDoesNotExist()
+        assertEquals("L’état interne n’est pas supprimé.", 2, scene.unavailable.size)
     }
 
     @Test fun chronologicalDecisionRowsRemainDistinctFromPerformanceAtLargeTextAndOnlyNavigate() {

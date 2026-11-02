@@ -19,7 +19,7 @@ internal fun AmbitionPathDay2027(scene: AmbitionPathFeedScene, onReviewPath: (St
             PathFeedRow(notice.goalTitleFr, notice.messageFr, null,
                 "path-notice-${notice.goalId}", { onReviewPath(notice.goalId) })
         }
-        scene.unavailable.forEach { error ->
+        scene.unavailable.filter { it.visibleInFeed }.forEach { error ->
             PathFeedRow("Chemin à relire", error.messageFr, null,
                 "path-unavailable-${error.goalId}", { onReviewPath(error.goalId) })
         }
@@ -33,7 +33,7 @@ internal fun AmbitionPathDecisions2027(events: List<AmbitionPathDecisionScene>, 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         events.forEach { event ->
             PathFeedRow("${event.kind.labelFr} · ${event.goalTitleFr}", event.detailFr,
-                "${event.atFr} · décision validée", "path-event-${event.decisionId}", { onReviewPath(event.goalId) })
+                event.atFr, "path-event-${event.decisionId}", { onReviewPath(event.goalId) })
         }
     }
 }

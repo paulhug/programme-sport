@@ -25,7 +25,7 @@ internal object AmbitionPathFeedBinding {
                 events += scene.events.asReversed(); notices += scene.notices; errors += scene.unavailable
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                errors += AmbitionPathFeedError(id, "Le chemin de cette ambition n’a pas pu être relu. Ouvre sa carte pour vérifier son état.")
+                errors += AmbitionPathFeedError(id, "Je n'ai pas pu relire ce chemin. Ouvre l'ambition pour vérifier.")
             }
         }
         // Stable sort preserves supersedes order at equal timestamps; UUIDs never define chronology.
@@ -41,7 +41,7 @@ internal object AmbitionPathFeedBinding {
         return try { current(read, events) } catch (error: Exception) {
             if (error is CancellationException) throw error
             AmbitionPathFeedScene(events, unavailable = listOf(AmbitionPathFeedError(goal.id,
-                "Les décisions enregistrées restent consultables ; l’état actuel du chemin n’a pas pu être vérifié.")))
+                "Tes décisions restent visibles. Je n'ai pas pu relire le chemin.")))
         }
     }
 
@@ -55,7 +55,7 @@ internal object AmbitionPathFeedBinding {
             read.refusedProposalIds, ambitions)
         if (assessment.kind == PathRevisionKind.UNAVAILABLE || assessment.criticFindings.isNotEmpty())
             return AmbitionPathFeedScene(events, unavailable = listOf(AmbitionPathFeedError(goal.id,
-                "La comparaison du chemin est indisponible avec les faits actuels. Aucune conclusion de stabilité n’est affichée.")))
+                "Je ne peux pas relire ce chemin pour l'instant.")))
         val safety = assessment.kind == PathRevisionKind.SAFETY_HOLD
         // KEEP suppresses the proposal, never the current safety restriction. This second read supplies
         // authenticated safety causes only; no adoption action or rejected proposal is reintroduced.
@@ -74,11 +74,11 @@ internal object AmbitionPathFeedBinding {
         }
         val causes = proposal.causes.filter { it.references.isNotEmpty() && it.references.all(::real) }
         if (causes.isEmpty()) return AmbitionPathFeedScene(events, unavailable = listOf(AmbitionPathFeedError(goal.id,
-            "La proposition attend une source consultable avant d’apparaître dans le brief.")))
+            "La proposition attend une source consultable avant d’apparaître dans le brief.", visibleInFeed = false)))
         val references = causes.flatMap { it.references }.distinct().map { HeldPathSourceRef(it.kind, it.id, it.revision, it.at) }
         return AmbitionPathFeedScene(events, listOf(AmbitionPathNoticeScene(goal.id, goal.name, proposal.id,
             read.facts.canonicalRevision, safety,
-            if (safety) "Ton chemin a bougé : des restrictions actuelles suspendent les candidates incompatibles."
-            else "Ton chemin a bougé : de nouveaux faits justifient une proposition à examiner, sans adoption automatique.", references)))
+            if (safety) "Par sécurité, les séances concernées sont suspendues tant que la douleur est là."
+            else "Ton chemin pourrait changer : je te propose de le relire. Rien ne bouge sans ta validation.", references)))
     }
 }
