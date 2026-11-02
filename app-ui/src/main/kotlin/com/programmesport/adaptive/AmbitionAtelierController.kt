@@ -98,7 +98,7 @@ internal class AmbitionAtelierController(
         try {
             val choices = configuration.value?.choices.orEmpty().filterNot { it.requirementId == choice.requirementId } + choice
             val selected = AmbitionProtocols.configure(phrase, pack, choices)
-            AmbitionProtocols.selections(phrase, pack, selected)
+            // Keep only the typed draft here; the asynchronous projection resolves sources from fresh facts.
             project = null; questions = emptyList(); configuration.value = selected; notice.value = null
             publish(); persist(); compose()
         } catch (e: Exception) { failure(e, "Ces conditions doivent être relues avant de continuer.") }
@@ -143,7 +143,7 @@ internal class AmbitionAtelierController(
                     val head = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == goalId && !it.deleted }
                     val goal = Codec.json.decodeFromString<Goal>(requireNotNull(head) { "Cette ambition n'est plus disponible." }.payload)
                     require(com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal)) { "Cet objectif n'est pas une ambition adoptée." }
-                    goal to readProjection(facts, goal.name, goal.ambitionConfiguration)
+                    goal to readProjection(facts, goal.name, goal.ambitionConfiguration, goal.id)
                 }
                 if (generation != token) return@launch
                 editingGoalId.value = loaded.first.id
@@ -184,14 +184,14 @@ internal class AmbitionAtelierController(
                 val prepared = withContext(Dispatchers.Default) {
                     val facts = repo.ambitionFacts(pack)
                     val current = CheminProjector.project(AmbitionUnderstanding.understand(text), facts,
-                        AmbitionProtocols.selections(text, pack, selected))
+                        AmbitionProtocols.selections(text, facts, selected, setOfNotNull(existingGoal)))
                     val findings = PathStructureCritic.check(current, facts)
                     require(findings.isEmpty()) { "Le chemin ne peut pas être adopté : vérification incomplète." }
                     if (existingGoal == null) Prepared(current,
                         adoption = repo.prepareAmbition(current, 0, pack, configuration = selected),
-                        questions = AmbitionProtocols.catalogue(facts, text, selected))
+                        questions = AmbitionProtocols.catalogue(facts, text, selected, setOfNotNull(existingGoal)))
                     else Prepared(current, configuration = repo.prepareAmbitionConfiguration(existingGoal, selected, pack),
-                        questions = AmbitionProtocols.catalogue(facts, text, selected))
+                        questions = AmbitionProtocols.catalogue(facts, text, selected, setOfNotNull(existingGoal)))
                 }
                 if (generation != token) return@launch
                 project = prepared.project; review = prepared.adoption; configurationReview = prepared.configuration; questions = prepared.questions
@@ -247,12 +247,13 @@ internal class AmbitionAtelierController(
         val token = ++generation
         val text = phrase
         val selected = configuration.value
+        val existingGoal = editingGoalId.value
         work?.cancel(); busy.value = true
         work = scope.launch {
             try {
                 val composed = withContext(Dispatchers.Default) {
                     val facts = repo.ambitionFacts(pack)
-                    readProjection(facts, text, selected)
+                    readProjection(facts, text, selected, existingGoal)
                 }
                 if (generation == token) {
                     project = composed.project; questions = composed.questions; notice.value = composed.noticeFr; publish()
@@ -262,17 +263,18 @@ internal class AmbitionAtelierController(
         }
     }
 
-    private fun readProjection(facts: PathFacts, text: String, selected: AmbitionConfiguration?): Composed {
-        val selections = try { AmbitionProtocols.selections(text, pack, selected) }
+    private fun readProjection(facts: PathFacts, text: String, selected: AmbitionConfiguration?, existingGoal: String?): Composed {
+        val exclusions = setOfNotNull(existingGoal)
+        val selections = try { AmbitionProtocols.selections(text, facts, selected, exclusions) }
         catch (e: IllegalArgumentException) {
             if (selected == null) throw e
             // Fresh inventory is only for explicit repair. NEVER compose with legacy defaults here.
-            return Composed(null, AmbitionProtocols.catalogue(facts, text, null),
+            return Composed(null, AmbitionProtocols.catalogue(facts, text, null, exclusions),
                 (e.message ?: "Les choix conservés doivent être relus.") + " Aucun chemin actuel n'est affiché ; choisis à nouveau les conditions avant la revue.")
         }
         val current = CheminProjector.project(AmbitionUnderstanding.understand(text), facts, selections)
         require(PathStructureCritic.check(current, facts).isEmpty()) { "La vérification du chemin a refusé cette proposition." }
-        return Composed(current, AmbitionProtocols.catalogue(facts, text, selected))
+        return Composed(current, AmbitionProtocols.catalogue(facts, text, selected, exclusions))
     }
 
     private fun factsZone() = project?.capacities?.zoneId ?: "UTC"

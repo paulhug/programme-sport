@@ -39,12 +39,32 @@ internal fun AmbitionProtocolQuestion2027(
         shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Préciser ${question.titleFr}", style = MaterialTheme.typography.titleMedium)
-            Text("Ces choix décrivent ta demande. Ils ne mesurent pas ta capacité.", Modifier.testTag("ambition-protocol-declaration"))
+            Text(if (question.options.isEmpty() && question.declarationSupported) "Quelle déclaration veux-tu utiliser ?" else "Précise comment tu veux le mesurer.",
+                Modifier.testTag("ambition-protocol-declaration"))
             TextButton({ details = !details }, Modifier.heightIn(min = 48.dp).testTag("ambition-protocol-why-${question.requirementId}")) {
                 Text("Pourquoi je te le demande")
             }
             if (details) { Text(question.whyFr); Text(question.consequenceFr) }
-            Text("Protocole et version", style = MaterialTheme.typography.labelLarge)
+            if (question.declarationSupported) {
+                Text("Déclaration enregistrée à utiliser", style = MaterialTheme.typography.labelLarge)
+                Text("Choisis laquelle utiliser.")
+                if (question.declarations.isEmpty()) Text("Je n’ai pas de déclaration enregistrée pour ce besoin.")
+                question.declarations.forEach { source ->
+                    OutlinedButton({
+                        protocolId = null; protocolVersion = null; fields = emptyMap()
+                        onConfigurationChange(AmbitionProtocolChoice(question.requirementId, declarationRef = source.reference))
+                    }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .semantics { selected = question.selected?.declarationRef == source.reference }
+                        .testTag("ambition-declaration-option-${question.requirementId}-${source.reference.id}-${source.reference.sourceRequirementId ?: "lesson"}")) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Utiliser · ${source.labelFr}")
+                            if (source.detailFr.isNotBlank()) Text(source.detailFr)
+                            Text(source.recordedAtFr, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            if (question.options.isNotEmpty()) Text("Protocole et version", style = MaterialTheme.typography.labelLarge)
             question.options.forEach { option ->
                 OutlinedButton({ protocolId = option.protocol.id; protocolVersion = option.protocol.version; fields = emptyMap() },
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { this.selected = selectedOption?.protocol?.id == option.protocol.id }
@@ -77,7 +97,7 @@ internal fun AmbitionProtocolQuestion2027(
                     Text(requireNotNull(option.measureLabelFr))
                 }
             }
-            Button({ declared?.let(onConfigurationChange) }, enabled = complete,
+            if (question.options.isNotEmpty()) Button({ declared?.let(onConfigurationChange) }, enabled = complete,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-save-${question.requirementId}")) {
                 Text("Utiliser ces conditions déclarées")
             }
@@ -85,7 +105,7 @@ internal fun AmbitionProtocolQuestion2027(
                 protocolId = null; protocolVersion = null; fields = emptyMap()
                 onConfigurationChange(AmbitionProtocolChoice(question.requirementId))
             }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-unknown-${question.requirementId}")) { Text("Je ne sais pas") }
-            if (question.selected?.let { it.protocolId == null } == true) Text("D'accord, on laisse ça inconnu. Rien n'est deviné.")
+            if (question.selected?.let { it.protocolId == null && it.declarationRef == null } == true) Text("D'accord, on laisse ça inconnu. Rien n'est deviné.")
         }
     }
 }

@@ -27,7 +27,7 @@ internal object AmbitionPageBinding {
         val goal = read.goal
         require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n'est pas une ambition du Chemin." }
         val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
-        val selections = try { AmbitionProtocols.selections(goal, pack) }
+        val selections = try { AmbitionProtocols.selections(goal, facts) }
         catch (e: IllegalArgumentException) {
             if (goal.ambitionConfiguration == null) throw e
             return unavailable(goal, facts.canonicalRevision, facts.at,
