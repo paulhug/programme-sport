@@ -54,4 +54,46 @@ class LoadedWalkIntentTransitionsTest {
         assertTrue(report.sources.any { it.id == unknown.id })
         assertFalse(report.writes)
     }
+    @Test fun theCandidateCannotCreateATwoAxisTransitionIntoTheFollowingWeek() {
+        val f = LoadedCarryFixture(Instant.parse("2026-11-22T12:00:00Z").toEpochMilli())
+        val prior = f.walk("SYNTHETIC-tuesday", kg = 5.0, at = f.now - 5 * f.day)
+        val next = f.walk("SYNTHETIC-next-thursday", kg = 7.0, at = f.now + 4 * f.day, state = ActivityState.PLANNED)
+        val report = LoadedWalkPrograms.build(f.pack, f.journal(listOf(prior, next)), f.now, f.now,
+            LoadedWalkRequest(5.0, LoadedTerrain.FLAT, CarryChange.DURATION, 4320, f.heat()))
+        assertNull("The next week would begin by changing both 5→7 kg and 72→60 min", report.plan)
+        assertTrue(report.sources.any { it.id == next.id })
+        assertFalse(report.writes)
+    }
+
+    @Test fun differentWeeksMayChooseDifferentAxesWithoutUsingIntentionsAsDemonstratedProgression() {
+        val f = LoadedCarryFixture(Instant.parse("2026-11-22T12:00:00Z").toEpochMilli())
+        val prior = f.walk("SYNTHETIC-tuesday", kg = 5.0, at = f.now - 5 * f.day)
+        val next = f.walk("SYNTHETIC-next-thursday", seconds = 4320, kg = 7.0, at = f.now + 4 * f.day, state = ActivityState.PROPOSED)
+        val report = LoadedWalkPrograms.build(f.pack, f.journal(listOf(prior, next)), f.now, f.now,
+            LoadedWalkRequest(5.0, LoadedTerrain.FLAT, CarryChange.DURATION, 4320, f.heat()))
+        assertNotNull("This week changes duration; next week changes only weight: ${report.blockers}", report.plan)
+        assertEquals(4320L, report.dose!!.totalSeconds)
+        assertEquals(5.0, report.dose!!.carriedKg, 0.0)
+        assertFalse(report.writes)
+    }
+
+    @Test fun calendarTransitionsUseTheProducedDoseRatherThanTheRequestedRoundingBound() {
+        val f = LoadedCarryFixture(Instant.parse("2026-11-22T12:00:00Z").toEpochMilli())
+        val prior = f.walk("SYNTHETIC-tuesday", seconds = 3601, kg = 5.0, at = f.now - 5 * f.day)
+        val request = LoadedWalkRequest(5.0, LoadedTerrain.FLAT, CarryChange.DURATION, 4321, f.heat())
+        val alone = LoadedWalkPrograms.build(f.pack, f.journal(listOf(prior)), f.now, f.now, request)
+        assertNotNull(alone.blockers.toString(), alone.plan)
+        assertEquals(4320L, alone.dose!!.totalSeconds)
+        val next = f.walk("SYNTHETIC-next-thursday", seconds = 4321, kg = 7.0,
+            at = f.now + 4 * f.day, state = ActivityState.PLANNED)
+        val incompatible = LoadedWalkPrograms.build(f.pack, f.journal(listOf(prior, next)), f.now, f.now, request)
+        assertNull("The actual 4320→4321 s change cannot be hidden by comparing the 4321 s request bound", incompatible.plan)
+        val compatible = LoadedWalkPrograms.build(f.pack, f.journal(listOf(prior, next.copy(duration = 4320))), f.now, f.now, request)
+        assertNotNull(compatible.blockers.toString(), compatible.plan)
+        assertEquals(4320L, compatible.dose!!.totalSeconds)
+        assertEquals(5.0, compatible.dose!!.carriedKg, 0.0)
+        assertTrue(compatible.sources.any { it.id == next.id })
+        assertFalse(compatible.writes)
+    }
+
 }
