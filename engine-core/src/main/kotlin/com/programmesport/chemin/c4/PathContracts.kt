@@ -16,15 +16,20 @@ data class PathRequirement(val id: String, val ambitionIndex: Int, val selection
 
 enum class PathSeal { BUILT, ADAPTED, ACCOMPANIED, OUT_OF_SCOPE, REFUSED }
 enum class MethodSupport { QUALIFIED_SCOPED, PROXY, UNSUPPORTED }
+enum class MethodBasis { TEST, CANONICAL_DECLARATION }
+enum class CanonicalDeclarationKind { AMBITION_CONFIGURATION, AQUATIC_LESSON }
 
 /** Admission is established by PathMethods from Claude's decisions and named protocol tests. */
 data class PathMethod(val id: String, val version: String, val solverId: String,
     val selection: CapacitySelection, val protocolIds: Set<String>, val support: MethodSupport,
-    val namedTests: List<String>, val authority: String, val limitsFr: List<String>)
+    val namedTests: List<String>, val authority: String, val limitsFr: List<String>,
+    val basis: MethodBasis = MethodBasis.TEST,
+    val declarationKind: CanonicalDeclarationKind? = null)
 
 data class MethodOffer(val requirementIds: Set<String>, val method: PathMethod?, val seal: PathSeal,
     val plans: List<Plan>, val goal: Goal?, val sources: List<SourceRef>,
-    val blockersFr: List<String>, val measurementsFr: List<String>)
+    val blockersFr: List<String>, val measurementsFr: List<String>,
+    val declarationCriteriaFr: List<String> = emptyList())
 
 data class PathCoverage(val requirement: PathRequirement, val seal: PathSeal, val methodIds: List<String>,
     val reasonsFr: List<String>)
