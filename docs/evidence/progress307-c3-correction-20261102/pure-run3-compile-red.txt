@@ -1,0 +1,78 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources UP-TO-DATE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+
+> Task :experience-2027:compileKotlin
+e: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt:101:35 No value passed for parameter 'activities'.
+e: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt:101:35 No value passed for parameter 'goals'.
+e: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt:101:35 No value passed for parameter 'pain'.
+e: file:///workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt:101:35 No value passed for parameter 'settings'.
+
+> Task :experience-2027:compileKotlin FAILED
+
+[Incubating] Problems report is available at: file:///workspace/progress307-c3-correction/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':experience-2027:compileKotlin' (registered by plugin 'org.jetbrains.kotlin.jvm').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: NO_VALUE_FOR_PARAMETER
+       Kotlin compiler error
+         No value passed for parameter 'activities'.
+         Location: /workspace/progress307-c3-correction/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt line 101
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 19s
+16 actionable tasks: 1 executed, 15 up-to-date

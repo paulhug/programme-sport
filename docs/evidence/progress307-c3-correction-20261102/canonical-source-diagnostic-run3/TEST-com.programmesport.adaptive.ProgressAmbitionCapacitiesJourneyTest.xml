@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T18:11:19.338Z" hostname="307fb7d058d1" time="5.444">
+  <properties/>
+  <testcase name="theRealProgressEntryOpensTheExactCanonicalSourceAndReturnsToTheSameAmbitionAndPeriod" classname="com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest" time="4.928"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

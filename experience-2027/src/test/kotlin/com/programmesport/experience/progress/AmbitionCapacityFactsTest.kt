@@ -75,7 +75,7 @@ class AmbitionCapacityFactsTest {
         assertTrue(grip.requirements.any { it.capacityId == "muscle.grip_endurance" })
         // Le run ne fournit aucune preuve au grip : sa capacité exigée reste inconnue.
         assertTrue(grip.requirements.first { it.capacityId == "muscle.grip_endurance" }.facts.isEmpty())
-        assertEquals("Aucune mesure comparable reçue sur ce contrat : la capacité reste inconnue, jamais estimée par défaut.",
+        assertEquals("Pas encore de mesure comparable.",
             grip.requirements.first { it.capacityId == "muscle.grip_endurance" }.unknownFr)
     }
 
@@ -98,12 +98,13 @@ class AmbitionCapacityFactsTest {
         assertEquals(AmbitionCapacityFacts.FactComparability.DIFFERENT_VERSION, byId.getValue("h2").comparability)
         assertTrue(byId.getValue("h2").reasonFr!!.contains("version"))
         assertEquals(AmbitionCapacityFacts.FactComparability.DIFFERENT_CONDITIONS, byId.getValue("h3").comparability)
-        assertTrue(byId.getValue("h3").reasonFr!!.contains("pronation"))
+        assertEquals("Faite dans d’autres conditions.", byId.getValue("h3").reasonFr)
         assertEquals(AmbitionCapacityFacts.FactComparability.NOT_RESPECTED, byId.getValue("h4").comparability)
         // Le fait courant est le comparable le plus récent, daté et sourcé.
         val current = read.requirements.first { it.capacityId == "muscle.grip_endurance" }.current!!
         assertEquals("h1", current.id)
-        assertTrue(current.sourceFr.contains("hang_max"))
+        assertEquals(pack.tests.single { it.id == "hang_max" }.name, current.sourceFr)
+        assertTrue(current.sources.all { it.revision == null })
     }
 
     @Test fun correctionReplacesAndWithdrawalRemovesWithoutGhostProgress() {

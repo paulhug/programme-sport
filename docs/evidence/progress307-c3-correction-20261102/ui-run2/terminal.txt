@@ -1,0 +1,202 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :exercise-media-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-media-v2:compileKotlin UP-TO-DATE
+> Task :exercise-media-v2:compileJava NO-SOURCE
+> Task :exercise-media-v2:processResources UP-TO-DATE
+> Task :exercise-media-v2:classes UP-TO-DATE
+> Task :exercise-media-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources UP-TO-DATE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :experience-2027:compileKotlin UP-TO-DATE
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar UP-TO-DATE
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:compileKotlin UP-TO-DATE
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig UP-TO-DATE
+> Task :app-ui:generateDebugResources UP-TO-DATE
+> Task :app-ui:packageDebugResources UP-TO-DATE
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:parseDebugLocalResources UP-TO-DATE
+> Task :app-ui:generateDebugRFile UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+> Task :connectors:compileDebugKotlin UP-TO-DATE
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:kspDebugKotlin UP-TO-DATE
+> Task :data-local:compileDebugKotlin UP-TO-DATE
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app-ui:compileDebugKotlin UP-TO-DATE
+> Task :app-ui:javaPreCompileDebug UP-TO-DATE
+> Task :app-ui:compileDebugJavaWithJavac UP-TO-DATE
+> Task :connectors:writeDebugAarMetadata UP-TO-DATE
+> Task :data-local:writeDebugAarMetadata UP-TO-DATE
+> Task :app-ui:checkDebugAarMetadata UP-TO-DATE
+> Task :app-ui:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app-ui:compileDebugNavigationResources UP-TO-DATE
+> Task :app-ui:mergeDebugResources UP-TO-DATE
+> Task :app-ui:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:extractDeepLinksDebug UP-TO-DATE
+> Task :connectors:processDebugManifest UP-TO-DATE
+> Task :data-local:extractDeepLinksDebug UP-TO-DATE
+> Task :data-local:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugMainManifest UP-TO-DATE
+> Task :app-ui:processDebugManifest UP-TO-DATE
+> Task :app-ui:processDebugManifestForPackage UP-TO-DATE
+> Task :connectors:mapDebugSourceSetPaths UP-TO-DATE
+> Task :connectors:compileDebugLibraryResources UP-TO-DATE
+> Task :data-local:mapDebugSourceSetPaths UP-TO-DATE
+> Task :data-local:compileDebugLibraryResources UP-TO-DATE
+> Task :app-ui:processDebugResources UP-TO-DATE
+> Task :app-ui:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app-ui:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app-ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :app-ui:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app-ui:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app-ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets UP-TO-DATE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:mergeDebugAssets UP-TO-DATE
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+
+> Task :app-ui:testDebugUnitTest
+
+ProgressAmbitionCapacitiesJourneyTest > correctionAndWithdrawalUpdateTheReadWithoutGhostProgress STARTED
+
+ProgressAmbitionCapacitiesJourneyTest > twoAmbitionsReadFactuallyWithoutCrossAttributionAndPeriodsFilter STARTED
+
+ProgressAmbitionCapacitiesJourneyTest > theRealProgressEntryOpensTheExactCanonicalSourceAndReturnsToTheSameAmbitionAndPeriod STARTED
+
+ProgressAmbitionCapacitiesJourneyTest > theRealProgressEntryOpensTheExactCanonicalSourceAndReturnsToTheSameAmbitionAndPeriod FAILED
+    java.lang.AssertionError: Action performScrollTo() failed.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Mes ambitions et mes capacités' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+        at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:82)
+        at com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest$theRealProgressEntryOpensTheExactCanonicalSourceAndReturnsToTheSameAmbitionAndPeriod$1.invokeSuspend(ProgressAmbitionCapacitiesJourneyTest.kt:176)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+        at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+        at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+        at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+        at com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.theRealProgressEntryOpensTheExactCanonicalSourceAndReturnsToTheSameAmbitionAndPeriod(ProgressAmbitionCapacitiesJourneyTest.kt:156)
+
+ProgressAmbitionCapacitiesJourneyTest > emptyStateIsHonestWithoutInventedEntries STARTED
+
+4 tests completed, 1 failed
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///workspace/progress307-c3-correction/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///workspace/progress307-c3-correction/app-ui/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 15s
+93 actionable tasks: 1 executed, 92 up-to-date
