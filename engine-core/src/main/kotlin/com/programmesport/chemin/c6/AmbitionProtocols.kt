@@ -36,13 +36,13 @@ object AmbitionProtocols {
         val raw = requirement.selection
         val legacy = D35LegacyMethods.bindings.singleOrNull { binding ->
             binding.capacity == raw.capacityId &&
-                (binding.capacity != "muscle.strength_endurance" || raw.scopeId == binding.scope ||
-                    raw.facets["pattern"] == "vertical" && binding.facets["pattern"] == "vertical") &&
+                (raw.scopeId == null || raw.scopeId == binding.scope) &&
+                (binding.capacity != "muscle.strength_endurance" || raw.facets == binding.facets) &&
                 raw.facets.all { binding.facets[it.key] == it.value } &&
                 D35LegacyMethods.supports(protocol, binding) &&
                 (binding.scope != D35LegacyMethods.FIRST_SCOPE || requirement.target == null ||
                     requirement.target.kind == com.programmesport.chemin.Magnitude.Kind.REPS &&
-                    requirement.target.value.toDoubleOrNull() == 1.0 && requirement.target.unit == "répétitions")
+                    requirement.target.value.toDoubleOrNull() == 1.0 && requirement.target.unit in setOf("reps", "répétitions"))
         }
         if (legacy != null) return CapacitySelection(legacy.capacity, legacy.facets, legacy.scope, legacy.metric,
             mapOf("protocol" to protocol.id, "protocol_version" to protocol.version) + when {
