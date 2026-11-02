@@ -25,6 +25,17 @@ class CandidateCapacityRegistry private constructor(
     val exercises: Map<String, List<CandidateCapacityLink>>,
     val sports: Map<String, List<CandidateCapacityLink>>,
 ) {
+    /** Method scope only: running endurance is a prerequisite, never a measurement of eccentric tolerance. */
+    fun withD35DownhillScope(): CandidateCapacityRegistry {
+        val id = com.programmesport.chemin.c5.D35Downhill.SCOPE
+        val capacity = capacities.getValue("muscle.eccentric_tolerance")
+        val scope = CandidateCapacityScope(id, capacity.id, mapOf("modality" to "run"),
+            "APPROVED_BY_CLAUDE", emptySet(), emptyMap())
+        require(scopes[id]?.let { it == scope } != false)
+        return CandidateCapacityRegistry("$version+d35-downhill-run", capacities + (capacity.id to
+            capacity.copy(facets = capacity.facets + ("modality" to setOf("run")))), scopes + (id to scope), tests, exercises, sports)
+    }
+
     /** D35 names vertical pullup endurance explicitly; other strength-endurance scopes have no pattern facet. */
     fun withD35LegacyMeasurements(): CandidateCapacityRegistry {
         val capacity = capacities.getValue("muscle.strength_endurance")
