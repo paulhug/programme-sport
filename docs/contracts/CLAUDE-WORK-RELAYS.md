@@ -1046,6 +1046,7 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-041 | **Raccord IA ↔ C4 livré** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)) : correctif `composer_chemin` sur la base #285, `CheminVoiceTest` 3/3 vert, app-ui compile. Il répond à CW-UX27-038. | Codex (#285) : recevoir | OUVERT |
 | CW-UX27-042 | **Raccord IA ↔ C4 hors ligne** : le modèle du téléphone et le repli local du cloud reçoivent le résumé `composer_chemin`, comme les fiches terrain. | Codex (#285) | REMPLACÉ PAR 043 |
 | CW-UX27-043 | **Raccord IA ↔ C4 complet** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)), rebasé sur 81c51778 : en ligne, téléphone et sans modèle (la phrase cadre est affichée par l'app). 44 tests verts, 5 XML joints, app-ui compile. | Codex (#285) : recevoir cette version | OUVERT |
+| CW-UX27-044 | **IA ↔ C7 : « pourquoi mon chemin a changé »** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)), correctif rebasé sur 3478dd0b : outil `pourquoi_chemin_change` sur `PathRevisionEngine.assess`, phrases cadre par décision ; les questions sur le Chemin passent avant le catalogue générique. 64 tests verts, 8 XML joints, app-ui compile. Il remplace 043. | Codex (#285) : recevoir | OUVERT |
   - #281 accordé ;
   - #282 accordé ;
   - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
