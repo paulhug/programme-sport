@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
+import com.programmesport.AmbitionProtocolChoice
 import com.programmesport.CapacityAnswer
 import com.programmesport.CapacityNature
 import com.programmesport.chemin.c4.PathSessionCandidate
@@ -53,19 +54,29 @@ internal fun AmbitionAtelier2027(
     onOpenThread: (() -> Unit)? = null,
     onQuestionAnswer: ((String, CapacityAnswer) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    clarification: AmbitionClarificationScene? = null,
+    onConfigurationChange: ((AmbitionProtocolChoice) -> Unit)? = null,
+    onOpenTest: ((String) -> Unit)? = null,
+    phraseEditable: Boolean = true,
+    prepareLabelFr: String = "Préparer l'adoption de cette ambition",
+    noticeFr: String? = null,
+    closeLabelFr: String = "Garder le brouillon et fermer",
 ) {
     BackHandler(onBack = onClose)
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val phraseFocus = remember { FocusRequester() }
-    fun editPhrase() { scope.launch { scroll.scrollTo(0); phraseFocus.requestFocus() } }
+    val clarificationRows = if (onConfigurationChange != null) clarification?.questions.orEmpty().take(3) else emptyList()
+    fun editPhrase() { if (!phraseEditable) return; scope.launch { scroll.scrollTo(0); phraseFocus.requestFocus() } }
     Column(modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp).testTag("ambition-atelier"),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FitText("L'Atelier", MaterialTheme.typography.headlineMedium)
-        TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-close")) { Text("Garder le brouillon et fermer") }
-        Text("Une phrase pour commencer. Tu peux corriger ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
+        TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-close")) { Text(closeLabelFr) }
+        Text(if (phraseEditable) "Une phrase pour commencer. Tu peux corriger ce que j'ai compris."
+            else "La phrase de ton ambition est conservée. Tu peux préciser ses conditions de comparaison.", style = MaterialTheme.typography.bodyLarge)
+        noticeFr?.let { Text(it, Modifier.testTag("ambition-notice").semantics { liveRegion = LiveRegionMode.Polite }) }
         OutlinedTextField(scene.phrase, onPhrase, Modifier.fillMaxWidth().focusRequester(phraseFocus).testTag("ambition-phrase"),
-            label = { Text("Ton ambition") }, placeholder = { Text("Ce que tu aimerais accomplir…") }, minLines = 2,
+            label = { Text("Ton ambition") }, placeholder = { Text("Ce que tu aimerais accomplir…") }, minLines = 2, readOnly = !phraseEditable,
             supportingText = { Text("Tes mots restent la référence. Rien n'est adopté ici sans validation.") })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.testTag("ambition-steps")) {
@@ -116,8 +127,8 @@ internal fun AmbitionAtelier2027(
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("Résultat" to scene.understanding.outcomeFr, "Échéance" to scene.understanding.horizonFr,
                                 "Cible" to (scene.understanding.targetFr ?: "À préciser si utile")).forEach { (label, value) ->
-                                OutlinedButton({ editPhrase() }, Modifier.heightIn(min = 48.dp).semantics {
-                                    contentDescription = "$label : $value. Corriger dans ta phrase."
+                                OutlinedButton({ editPhrase() }, enabled = phraseEditable, modifier = Modifier.heightIn(min = 48.dp).semantics {
+                                    contentDescription = if (phraseEditable) "$label : $value. Corriger dans ta phrase." else "$label : $value. Phrase de l’ambition conservée."
                                 }) { Column { Text(label, style = MaterialTheme.typography.labelMedium); Text(value) } }
                             }
                         }
@@ -126,7 +137,7 @@ internal fun AmbitionAtelier2027(
                             Text("Les grandeurs que tu as dites", style = MaterialTheme.typography.titleSmall)
                             scene.understanding.magnitudesFr.forEach { Text(it, style = SportType.metric) }
                         }
-                        TextButton({ editPhrase() }, Modifier.heightIn(min = 48.dp)) { Text("Corriger ma phrase") }
+                        if (phraseEditable) TextButton({ editPhrase() }, Modifier.heightIn(min = 48.dp)) { Text("Corriger ma phrase") }
                         Button(onConfirm, enabled = scene.understanding.canConfirm,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-confirm-understanding")) {
                             Text(scene.understanding.confirmLabelFr)
@@ -170,8 +181,17 @@ internal fun AmbitionAtelier2027(
                                 Text(proof.comparisonFr, style = MaterialTheme.typography.bodySmall)
                                 ProofSources(proof.sources)
                             }
+                            if (onConfigurationChange != null) clarificationRows
+                                .filter { it.requirementId == proof.id }.forEach { question ->
+                                    AmbitionProtocolQuestion2027(question, onConfigurationChange, onOpenTest)
+                                }
                         }
-                        scene.state.questions.forEach { question ->
+                        if (onConfigurationChange != null) clarificationRows
+                            .filter { question -> scene.state.rows.none { it.id == question.requirementId } }.forEach { question ->
+                                AmbitionProtocolQuestion2027(question, onConfigurationChange, onOpenTest)
+                            }
+                        if (clarification?.moreQuestions == true) Text("D’autres précisions pourront être reprises plus tard.")
+                        scene.state.questions.take((3 - clarificationRows.size).coerceAtLeast(0)).forEach { question ->
                             AmbitionBlock("ambition-question-${question.id}") {
                                 Text(question.promptFr, style = MaterialTheme.typography.titleMedium)
                                 var details by rememberSaveable(question.id) { mutableStateOf(false) }
@@ -239,7 +259,7 @@ internal fun AmbitionAtelier2027(
                                     confirmEnabled = scene.path.canRequestAdoption)
                             }
                         } else if (scene.path.canRequestAdoption) {
-                            Button(onPrepareAdoption, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-prepare-adoption")) { Text("Préparer l'adoption de cette ambition") }
+                            Button(onPrepareAdoption, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-prepare-adoption")) { Text(prepareLabelFr) }
                         }
                     }
                 }

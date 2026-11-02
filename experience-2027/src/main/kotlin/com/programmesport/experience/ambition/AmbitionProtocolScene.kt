@@ -1,0 +1,46 @@
+package com.programmesport.experience.ambition
+
+import com.programmesport.AmbitionProtocolChoice
+import com.programmesport.Pack
+import com.programmesport.TestProtocol
+import com.programmesport.chemin.c6.AmbitionProtocolQuestion
+
+/** Presentation of the runtime-qualified inventory supplied by AmbitionProtocols, never a method registry. */
+data class AmbitionConditionValueScene(val value: String, val labelFr: String)
+data class AmbitionConditionFieldScene(val key: String, val labelFr: String,
+    val options: List<AmbitionConditionValueScene>)
+data class AmbitionProtocolOptionScene(val protocol: TestProtocol,
+    val fields: List<AmbitionConditionFieldScene>, val whyFr: String, val consequenceFr: String)
+data class AmbitionProtocolQuestionScene(val requirementId: String, val titleFr: String,
+    val options: List<AmbitionProtocolOptionScene>, val selected: AmbitionProtocolChoice?,
+    val whyFr: String, val consequenceFr: String)
+data class AmbitionClarificationScene(val questions: List<AmbitionProtocolQuestionScene>,
+    val moreQuestions: Boolean = false) {
+    val writes: Boolean get() = false
+}
+
+object AmbitionProtocolScenes {
+    /** The canonical catalogue establishes usefulness/admission. Only exact current pack protocols are rendered. */
+    fun read(pack: Pack, atelier: AmbitionAtelierScene, questions: List<AmbitionProtocolQuestion>, requestedEdit: Boolean = false): AmbitionClarificationScene {
+        if (!atelier.understanding.confirmed || atelier.refusal != null) return AmbitionClarificationScene(emptyList())
+        val names = atelier.demands.rows.associate { it.id to it.labelFr }
+        val available = questions.filter { requestedEdit || it.needsClarification }.distinctBy { it.requirement.id }.mapNotNull { question ->
+            if (question.whyFr.isBlank() || question.consequenceFr.isBlank()) return@mapNotNull null
+            val options = question.options.mapNotNull option@{ option ->
+                val protocol = pack.tests.singleOrNull { it.id == option.protocol.id && it.version == option.protocol.version }
+                    ?.takeIf { it == option.protocol } ?: return@option null
+                AmbitionProtocolOptionScene(protocol, option.conditionKeys.sorted().map { key ->
+                    AmbitionConditionFieldScene(key, when (key) {
+                        "grip" -> "Type de prise exact"; "load" -> "Charge du protocole"; "terrain" -> "Terrain demandé"
+                        else -> "Condition du protocole"
+                    }, option.conditionOptions[key].orEmpty().map { value -> AmbitionConditionValueScene(value, when (value) {
+                        "road" -> "Route"; "flat" -> "Terrain plat"; "bodyweight" -> "Poids du corps"; else -> value
+                    }) })
+                }, option.whyFr, option.consequenceFr)
+            }
+            options.takeIf { it.isNotEmpty() }?.let { AmbitionProtocolQuestionScene(question.requirement.id,
+                names[question.requirement.id] ?: "Capacité à préciser", it, question.selected, question.whyFr, question.consequenceFr) }
+        }
+        return AmbitionClarificationScene(available.take(3), available.size > 3)
+    }
+}
