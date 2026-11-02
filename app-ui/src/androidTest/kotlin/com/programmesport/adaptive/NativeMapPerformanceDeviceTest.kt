@@ -195,9 +195,13 @@ class NativeMapPerformanceDeviceTest {
     @Test fun openingThenRealPanAndPinchWithOptInOsmNetwork() = runBlocking {
         org.junit.Assume.assumeTrue("REAL_OSM_NETWORK_OPT_IN_REQUIRED",
             InstrumentationRegistry.getArguments().getString("nativeMapRealOsmNetwork")=="true")
-        check(android.os.Build.HARDWARE in setOf("ranchu","goldfish")) {"DISPOSABLE_D20_EMULATOR_REQUIRED"}
         val instrumentation=InstrumentationRegistry.getInstrumentation()
         val app=instrumentation.targetContext
+        val emulator=android.os.Build.HARDWARE in setOf("ranchu","goldfish")
+        val disposablePhysical=InstrumentationRegistry.getArguments()
+            .getString("nativeMapDisposablePhysicalProfile")=="true" &&
+            !app.getSystemService(android.os.UserManager::class.java).isSystemUser
+        check(emulator || disposablePhysical) {"DISPOSABLE_EMULATOR_OR_EXPLICIT_SECONDARY_ANDROID_PROFILE_REQUIRED"}
         instrumentation.runOnMainSync {check(nativeMapSupported(app))}
         val standard=MapLibre.getModuleProvider()
         // Explicit production request, with its default real MapTileHttp fetch. No fetch injection.
