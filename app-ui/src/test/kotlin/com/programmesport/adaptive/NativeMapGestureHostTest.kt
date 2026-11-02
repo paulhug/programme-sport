@@ -61,4 +61,55 @@ class NativeMapGestureHostTest {
         node.performTouchInput { click() }
         compose.runOnIdle { assertTrue(host.tapAllowed) }
     }
+    @Test fun capturedLongPressMovesTheDraftWithoutPanningAndFinishesOnce() {
+        lateinit var host: NativeMapGestureHost
+        val nativeEvents = mutableListOf<Int>()
+        val moves = mutableListOf<Pair<Float, Float>>()
+        val ends = mutableListOf<Boolean>()
+        compose.setContent { MaterialTheme {
+            AndroidView(factory = { context -> NativeMapGestureHost(context).also { h ->
+                host = h; h.onSelectionMove = { x, y -> moves += x to y }; h.onSelectionEnd = { ends += it }
+                h.addView(object : View(context) {
+                    override fun onTouchEvent(e: MotionEvent): Boolean { nativeEvents += e.actionMasked; return true }
+                }, FrameLayout.LayoutParams(-1, -1))
+            } }, modifier = Modifier.size(300.dp).testTag("draft-map"))
+        } }
+        val node = compose.onNodeWithTag("draft-map")
+        node.performTouchInput { down(center) }
+        compose.runOnIdle { assertTrue(host.beginSelection()) }
+        node.performTouchInput { moveBy(Offset(40f, 30f)); up() }
+        compose.runOnIdle {
+            assertTrue(moves.isNotEmpty()); assertEquals(listOf(false), ends)
+            assertEquals(1, nativeEvents.count { it == MotionEvent.ACTION_CANCEL })
+            assertFalse(nativeEvents.contains(MotionEvent.ACTION_MOVE)); assertFalse(host.tapAllowed)
+        }
+        node.performTouchInput { swipe(center, center + Offset(50f, 0f)) }
+        compose.runOnIdle { assertTrue(nativeEvents.contains(MotionEvent.ACTION_MOVE)); assertEquals(listOf(false), ends) }
+    }
+
+    @Test fun aSecondFingerCancelsTheDraftWithoutPublishingOrEnablingATap() {
+        lateinit var host: NativeMapGestureHost
+        val ends = mutableListOf<Boolean>()
+        compose.setContent { MaterialTheme {
+            AndroidView(factory = { context -> NativeMapGestureHost(context).also { h ->
+                host = h; h.onSelectionEnd = { ends += it }
+                h.addView(object : View(context) { override fun onTouchEvent(e: MotionEvent) = true }, FrameLayout.LayoutParams(-1, -1))
+            } }, modifier = Modifier.size(300.dp).testTag("cancel-map"))
+        } }
+        val node = compose.onNodeWithTag("cancel-map")
+        node.performTouchInput { down(0, center) }
+        compose.runOnIdle { assertTrue(host.beginSelection()) }
+        node.performTouchInput { down(1, center + Offset(30f, 0f)); moveBy(Offset(10f, 0f)); up(1); up(0) }
+        compose.runOnIdle { assertEquals(listOf(true), ends); assertFalse(host.tapAllowed); assertFalse(host.beginSelection()) }
+        node.performTouchInput { click() }
+        compose.runOnIdle { assertTrue(host.tapAllowed); assertEquals(listOf(true), ends) }
+        node.performTouchInput { down(center) }
+        compose.runOnIdle {
+            assertTrue(host.beginSelection())
+            host.cancelSelection() // The owner pauses while the finger is still down.
+            assertFalse("a late SDK long press must not reopen a retired sequence", host.beginSelection())
+        }
+        node.performTouchInput { moveBy(Offset(20f, 0f)); up() }
+        compose.runOnIdle { assertEquals(listOf(true, true), ends); assertFalse(host.tapAllowed) }
+    }
 }
