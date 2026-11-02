@@ -61,7 +61,7 @@ private val Amber = Color(0xFFFF9446)
 private val Gold = Color(0xFFE9B865)
 private val Scan = Color(0xFF8C7BFF)
 
-private fun layerColor(l: BodyLayer) = when (l) { BodyLayer.LOAD -> Ember; BodyLayer.LOADS -> Gold; BodyLayer.MOBILITY -> Scan; BodyLayer.PAIN -> Color(0xFFFF4D6D) }
+private fun layerColor(l: BodyLayer) = when (l) { BodyLayer.LOAD -> Ember; BodyLayer.LOADS -> Gold; BodyLayer.MOBILITY -> Scan; BodyLayer.PAIN -> Color(0xFFFF4D6D); BodyLayer.DEMANDS -> Gold }
 private fun changeColor(c: Change) = when (c) { Change.UP, Change.NEW -> Gold; Change.DOWN, Change.GONE -> Scan; Change.SAME -> Color.White.copy(alpha = .6f) }
 
 /**
@@ -86,23 +86,41 @@ internal sealed interface BodySceneState {
 
 /** Hôte : la couche, la fenêtre, la comparaison et la région ouverte vivent au-dessus du calcul et survivent au retour. */
 @Composable
-internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (String?) -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit) {
+internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (String?) -> Unit, act: (AskAction) -> Unit,
+    ambitions: BodyAmbitionState = BodyAmbitionState.Unavailable, navigation: BodyAmbitionNavigation? = null,
+    openAmbition: (String) -> Unit = { act(AskAction.Open(SelfNode.Goal(it))) }, openPlan: (String) -> Unit) {
     if (world == null) {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
         return
     }
-    var layerName by rememberSaveable { mutableStateOf(BodyLayer.LOAD.name) }
+    val bodyNavigation = navigation ?: rememberBodyAmbitionNavigation()
+    var layerName by bodyNavigation::layerName
     var spanName by rememberSaveable { mutableStateOf(BodySpan.WEEK.name) }
     var untilDay by rememberSaveable { mutableStateOf<String?>(null) }
     var compare by rememberSaveable { mutableStateOf(false) }
+    var voyageUnitName by rememberSaveable { mutableStateOf<String?>(null) }
+    var voyageKey by rememberSaveable { mutableStateOf<String?>(null) }
     val layer = BodyLayer.valueOf(layerName); val span = BodySpan.valueOf(spanName)
+    if (layer == BodyLayer.DEMANDS) {
+        Column(Modifier.fillMaxWidth().testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                BodyLayer.entries.forEach { item -> FilterChip(item == layer, { layerName = item.name }, { Text(item.labelFr) }, Modifier.heightIn(min = 48.dp).testTag("body-layer-${item.name}")) }
+            }
+            val taxonomy = world.anatomy?.taxonomy
+            if (taxonomy != null) BodyAmbition2027(ambitions, bodyNavigation, taxonomy, openRegion, openAmbition)
+            else Text("La carte du corps n'est pas encore prête.")
+        }
+        region?.let { id -> DigitalBody.story(world, id)?.let { story ->
+            RegionSheet(story, { openRegion(null) }, act, openPlan, ambitions, bodyNavigation.goalId, openAmbition)
+        } }
+        return
+    }
     val first = remember(world) { DigitalBody.firstDay(world) }
     // Journal vide : aucune période à parcourir, aucune comparaison possible. Les commandes de temps se taisent ;
     // deux gestes réels les remplacent (revue des états vides, 30/10).
     val emptyJournal = first == null
     // Le voyage dans le temps : des périodes civiles réelles ; il ne choisit qu'une fenêtre pour le même moteur.
-    var voyageUnitName by rememberSaveable { mutableStateOf<String?>(null) }
-    var voyageKey by rememberSaveable { mutableStateOf<String?>(null) }
+
     val voyageUnit = voyageUnitName?.let(VoyageUnit::valueOf)
     val periods = remember(world, voyageUnit) { voyageUnit?.let { BodyVoyage.periods(world, it) }.orEmpty() }
     val voyage = periods.firstOrNull { it.key == voyageKey }
@@ -246,7 +264,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     }
     region?.let { id ->
         val story = remember(world, id) { DigitalBody.story(world, id) }
-        if (story != null) RegionSheet(story, { openRegion(null) }, act, openPlan)
+        if (story != null) RegionSheet(story, { openRegion(null) }, act, openPlan, ambitions, bodyNavigation.goalId, openAmbition)
     }
 }
 
@@ -391,7 +409,8 @@ private val DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
 
 /** L'histoire d'une région, de ses muscles à la vie sportive. Chaque ligne s'ouvre ; le retour ramène ici. */
 @Composable
-private fun RegionSheet(story: RegionStory, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit) {
+private fun RegionSheet(story: RegionStory, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit,
+    ambitions: BodyAmbitionState, ambitionId: String?, openAmbition: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("region-sheet")) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -400,6 +419,7 @@ private fun RegionSheet(story: RegionStory, dismiss: () -> Unit, act: (AskAction
                 Text(story.nameFr, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("region-title"))
                 Text(story.exposureFr, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("region-exposure"))
             }
+            BodyAmbitionRegion(ambitions, story.id, ambitionId, openAmbition)
             LocalAsk.current?.let { ask ->
                 story.exercises.firstOrNull()?.let { e -> TextButton({ ask(SelfNode.Exercise(e.id)) }) { Text("✦ Demander à propos de ${e.nameFr}") } }
             }
