@@ -183,3 +183,11 @@ C0 ontologie et cartographie ; C1 corpus d'évaluation ; C2 comprendre et qualif
 ### D. Ce qui reste permis après le gel
 
 Corriger un défaut, compléter une fonctionnalité **listée** qui ne marche qu'à moitié, du contenu de pack (méthodes, fiches, exercices) qui ne demande aucun code moteur, et la finition visuelle et des textes.
+
+## Règle de test et d'APK (rappel du propriétaire, 02/11)
+
+1. **APK propriétaire seulement à une grosse étape :** un lot de corrections, de grosses nouveautés ou une avancée importante. Jamais une APK par correction, ni une par jour.
+2. **Entre deux, la qualification ne passe pas par le propriétaire :** Codex utilise ses émulateurs, l'émulateur Android Studio et le S21+, qui est l'appareil de test physique.
+3. **Le propriétaire fait les retours de bêta** sur les grosses versions uniquement.
+4. **Chaque APK propriétaire porte un numéro de version incrémenté.**
+
