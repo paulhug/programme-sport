@@ -22,3 +22,7 @@ Le lot writer compte onze méthodes distinctes (Drafts3 + Repository5 + Main2 + 
 ## Limites
 
 Robolectric API34/36 et seconde connexion Room dans le même processus : ni mort de processus physique ni qualification native/S21/S25. D37 pratique/writer/runtime et D36/IA ne sont pas activés ici. Le pack personnel D37 reste un repère, jamais une capacité C3. Les Goal déclaratifs legacy restent acceptés, sans création nouvelle de Goal profil ni migration implicite.
+
+## Dernière réception centrale préservée
+
+Après les parcours verts, merge propre de la candidate réelle `8ca027c3b` : documents D38–D40, instrumentation carte #336 et correctif Body #339 (quatre tests propres déjà verts). Les deux seuls fichiers du périmètre B5 touchés par cette réception gardent le hunk `selections(goal,facts)` ; LocalStore ajoute uniquement l’API read-only `goalIdentityCreation` déjà fournie et qualifiée par root. Aucune transaction ni garde B5 modifiée, aucune suite rejouée pour ces deltas indépendants. Les empreintes finales décrivent cet arbre assemblé.
