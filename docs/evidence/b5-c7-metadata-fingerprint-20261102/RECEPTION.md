@@ -1,5 +1,7 @@
 # B5 — frontière metadata / empreinte sportive C7
 
+> Validation initiale du profil inutilisé. Le complément nécessaire pour une source sélectionnée périmée et les six cas finaux sont dans [SELECTED-SOURCES.md](SELECTED-SOURCES.md).
+
 Source : `0816d97f03e29b8ac004209b71e1dffc0adf157e`, base `0d05bf6c0cd353fe77080676eb1046711a71a4ac`. Seuls `RevisionChange.kt` et un nouveau test moteur sont modifiés.
 
 `JournalFingerprint.of` ignore exactement `AmbitionDeclarationDrafts.SOURCE_KIND` (`ambition_configuration`). Les Entry restent dans les faits et la révision brute conserve toutes les têtes. La configuration d’un Goal sélectionné reste hashée. Aucun guard P4, Goal, activité, capacité, dose ou lecteur n’est modifié.
