@@ -85,6 +85,7 @@ internal fun Progress2027(
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) { rhythm() }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Analyses détaillées")
+            ListRow("", "Mes ambitions et mes capacités", "Ce qui a été mesuré, démontré ou reste inconnu", icon = SportIcons.Progress) { section("ambitions") }
             ListRow("", "Tous mes objectifs et mesures", "Historique, projections et corrections", icon = SportIcons.Goals) { section("overview") }
             ListRow("", "Forme et capacités", "Corps · cardio · force · endurance · souplesse", Modifier.testTag("capacities-progress"), icon = SportIcons.Progress) { section("capacities") }
             ListRow("", "Évolution corporelle", "Mesures déclarées et corrections", icon = SportIcons.Body) { section("body") }
