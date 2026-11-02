@@ -526,6 +526,7 @@ fun SportApp(
     var ambitionPlacementOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionPlacementCandidateId by rememberSaveable { mutableStateOf<String?>(null) }
     var ambitionPracticeOpen by rememberSaveable { mutableStateOf(false) }
+    var practicePreview by remember(ambitionPlacementOpen) { mutableStateOf<Plan?>(null) }
     val placementController = vm.ambitionPlacement
     val placementState by placementController.state.collectAsStateWithLifecycle()
     val practiceController = if (ambitionPracticeOpen) vm.ambitionPractice else null
@@ -1009,7 +1010,9 @@ fun SportApp(
                 busy = placementState.busy, errorFr = placementState.errorFr,
                 onPreview = { proposed -> if (!writingPlacement) {
                     placementController.dismissReview()
-                    showPlan(proposed.plan)
+                    if (proposed.plan.steps.any { com.programmesport.chemin.c5.D37PracticeMarkers.read(it.id) != null })
+                        practicePreview = proposed.plan
+                    else showPlan(proposed.plan)
                 } })
             }
         }
@@ -1030,6 +1033,7 @@ fun SportApp(
                 onUndo = { vm.journalUndo.value?.let(vm::undoJournalChange) })
         }
     }
+    practicePreview?.let { plan -> AmbitionRevisionPreview2027(plan, vm.pack) { practicePreview = null } }
     val recipeCapture by RecipeCapture.allowed.collectAsState()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()

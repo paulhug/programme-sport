@@ -29,6 +29,7 @@ class D37PlacementTransactionTest {
         var wall = Instant.parse("2026-11-02T00:00:00Z").toEpochMilli()
         var available = true
         var reads = 0
+        var advanceOnRead = 0L
         val clock = object : Clock() {
             override fun getZone(): ZoneId = ZoneOffset.UTC
             override fun withZone(zone: ZoneId): Clock = Clock.fixed(instant(), zone)
@@ -36,6 +37,7 @@ class D37PlacementTransactionTest {
         }
         fun read(@Suppress("UNUSED_PARAMETER") facts: PathFacts): D37PracticeRuntime? {
             reads++
+            wall += advanceOnRead
             return if (!available) null else D37PracticeRuntime("SYNTHETIC:sleep-not-read", wall, D37PracticeRuntime.Mode.NOT_READ)
         }
     }
@@ -199,6 +201,16 @@ class D37PlacementTransactionTest {
         assertEquals(evidence, repo.currentKinds(setOf("test", "observation", "session")))
         repo.undoJournalChange(receipt.undo)
         assertEquals(beforeActivities, repo.currentKinds(setOf("activity")))
+    }
+
+    @Test fun aRealLiveCheckAdvancingTheClockCannotBackdateTheNewHeldDocument() = runCase {
+        configureNight()
+        live.advanceOnRead = 3 // A real live check completes after the initial read clock.
+        adoptPractice()
+        val read = repo.readAmbitionPath(goalId, pack)
+        val held = requireNotNull(read.goal.heldPath)
+        assertTrue(requireNotNull(read.current).at <= held.adoptedAt)
+        assertTrue(requireNotNull(read.current).at <= held.lastDecision.at)
     }
 
     @Test fun missingRuntimeOrMissingPlacementReviewCannotCreateAnyActivity() = runCase {

@@ -12,6 +12,7 @@ import com.programmesport.chemin.c5.D37PracticeMarkers
 import com.programmesport.chemin.c6.PathPlacement
 import com.programmesport.experience.actions.ActionPhase
 import java.time.*
+import java.util.UUID
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -53,25 +54,39 @@ class D37MainPracticeJourneyTest {
 
     @Test fun mainChoosesNightConditionsThenExplicitC7AndP4PlaceOneActivityWhichUndoAndReopenKeepConsistent() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        await("Main initialization completed before loading a closed historical fixture") { vm.state.value.loaded && !vm.busy.value }
         val now = System.currentTimeMillis()
         val zone = ZoneId.of("UTC")
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val phrase = "Je veux courir 10 km sur route en moins de 50 minutes et réussir un trail de nuit."
-        val goalId = compose.repositoryFixture {
-            vm.repo.reset()
-            // No same-day race against the wall clock: the actual C4 chooses a future civil day.
-            vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(easyPace = 390, timeZoneId = zone.id,
-                weeklyMinutes = (1..7).associateWith { if (it == today.dayOfWeek.value) 0 else 180 },
-                windows = listOf("00:00", "23:59"), assistantHealthAccess = false)), now)
-            d37SyntheticRunningReference(vm.repo, vm.pack, now - 2 * 86_400_000L)
-            val easy = Activity("SYNTHETIC-main-d37-easy", "run", now - 4 * 86_400_000L, zone.id, duration = 2700,
-                distanceM = 6000.0, rpe = 4.0, sources = listOf(Source(Origin.MANUAL, "SYNTHETIC", at = now - 4 * 86_400_000L)))
-            vm.repo.put("activity", easy.id, Codec.json.encodeToString(easy), easy.at)
-            val project = CheminProjector.project(AmbitionUnderstanding.understand(phrase), vm.repo.ambitionFacts(vm.pack))
-            val adoption = vm.repo.prepareAmbition(project, 0, vm.pack)
-            val gateway = AssistantGateway()
-            vm.repo.confirmAmbition(adoption, gateway, gateway.approveReviewed(adoption.request, false), vm.pack).entity
+        val fixtureApp = compose.activity.applicationContext
+        val seeded = compose.repositoryFixture {
+            val app = fixtureApp
+            val seedName = "SYNTHETIC-d37-closed-fixture-${UUID.randomUUID()}.db"
+            val seedDb = Room.databaseBuilder(app, LocalDatabase::class.java, seedName).build()
+            try {
+                val seed = Repository(seedDb)
+                // Ten minutes is the valid daily minimum, insufficient for this whole prescribed easy outing.
+                // The actual C4 must choose a future civil day; no forbidden zero budget or date override.
+                seed.put("settings", "preferences", Codec.json.encodeToString(Settings(easyPace = 390, timeZoneId = zone.id,
+                    weeklyMinutes = (1..7).associateWith { if (it == today.dayOfWeek.value) 10 else 180 },
+                    windows = listOf("00:00", "23:59"), assistantHealthAccess = false)), now)
+                d37SyntheticRunningReference(seed, vm.pack, now - 2 * 86_400_000L)
+                val easy = Activity("SYNTHETIC-main-d37-easy", "run", now - 4 * 86_400_000L, zone.id, duration = 2700,
+                    distanceM = 6000.0, rpe = 4.0, sources = listOf(Source(Origin.MANUAL, "SYNTHETIC", at = now - 4 * 86_400_000L)))
+                seed.put("activity", easy.id, Codec.json.encodeToString(easy), easy.at)
+                val project = CheminProjector.project(AmbitionUnderstanding.understand(phrase), seed.ambitionFacts(vm.pack))
+                val adoption = seed.prepareAmbition(project, 0, vm.pack)
+                val gateway = AssistantGateway()
+                val id = seed.confirmAmbition(adoption, gateway, gateway.approveReviewed(adoption.request, false), vm.pack).entity
+                val backup = seed.backup()
+                assertTrue(Journal.validate(backup.entries).isEmpty())
+                id to backup
+            } finally { seedDb.close(); app.deleteDatabase(seedName) }
         }
+        // Main sees only closed benchmark heads, never historical synthetic live-clock transitions.
+        compose.repositoryFixture { vm.repo.reset(); vm.repo.restore(seeded.second) }
+        val goalId = seeded.first
         await("Main has the actual adopted ambition") { vm.state.value.loaded && vm.state.value.goals.any { it.id == goalId } && has("nav-today") }
         val sportsBefore = compose.repositoryFixture { vm.repo.currentKinds(sports) }
         val initialGoal = compose.repositoryFixture { vm.repo.readAmbitionPath(goalId, vm.pack).goal }
@@ -122,7 +137,10 @@ class D37MainPracticeJourneyTest {
         tap("ambition-detail-review-path", "ambition-detail")
         await("explicit C7 comparison") { !vm.ambitionRevision.busy.value && has("ambition-revision") }
         tap("ambition-revision-prepare-adopt", "ambition-revision")
-        await("C7 adoption P4 prepared") { vm.ambitionRevision.action.value?.phase == ActionPhase.PREPARED }
+        await("C7 adoption P4 prepared or explicit refusal") {
+            vm.ambitionRevision.action.value?.phase == ActionPhase.PREPARED || vm.ambitionRevision.errorFr.value != null
+        }
+        assertEquals(vm.ambitionRevision.errorFr.value, ActionPhase.PREPARED, vm.ambitionRevision.action.value?.phase)
         assertEquals(configured, compose.repositoryFixture { vm.repo.readAmbitionPath(goalId, vm.pack).goal })
         confirm("ambition-revision")
         await("new night path adopted explicitly") {
@@ -137,6 +155,12 @@ class D37MainPracticeJourneyTest {
         assertEquals(day.toString(), fresh.envelope?.civilDay)
         tap("ambition-detail-session-${fresh.id}", "ambition-detail")
         await("fresh night placement sheet") { has("ambition-placement") && vm.ambitionPlacement.state.value.candidate == fresh }
+        tap("ambition-placement-preview", "ambition-placement")
+        await("practice preview stays documentary before placement") { has("ambition-revision-preview") }
+        compose.onNodeWithTag("training-preview").assertDoesNotExist()
+        compose.onAllNodesWithText("Commencer", substring = false).assertCountEquals(0)
+        assertEquals(sportsBefore, compose.repositoryFixture { vm.repo.currentKinds(sports) })
+        tap("ambition-revision-preview-close")
         tap("ambition-placement-confirm-date", "ambition-placement")
         type("ambition-placement-time", time.toString(), "ambition-placement")
         tap("ambition-placement-prepare", "ambition-placement")

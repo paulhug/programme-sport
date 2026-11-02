@@ -876,8 +876,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     suspend fun preparePathDecision(goalId: String, decision: PathDecision, pack: Pack): PathDecisionReview = mutex.withLock {
         pathDecisionReview = null
         db.withTransaction {
+            val read = readAmbitionPathInside(goalId, pack, clock.millis())
+            // The live protection check may advance the clock; adoption must follow its actual facts.
             val now = clock.millis()
-            val read = readAmbitionPathInside(goalId, pack, now)
             val selections = AmbitionProtocols.selections(read.goal, read.facts)
             val current = read.current
             val understanding = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))
