@@ -67,7 +67,8 @@ class BodyAmbitionBindingTest {
     @Test fun staleConfigurationAndFuturePlannedFactsNeverBecomeMeasuredAndDeletedIdentityKeepsItsTintSlot() = fixture { repo ->
         val removed = goal(1, "Je veux tenir un dead hang de 60 secondes en pronation.")
         val active = goal(2, "Je veux courir 5 km en 25 minutes.")
-        repo.createGoals(listOf(removed, active))
+        val repetitions = goal(3, "Je veux faire 20 pompes.")
+        repo.createGoals(listOf(removed, active, repetitions))
         repo.deleteGoal(removed.id)
         val protocol = pack.tests.single { it.id == "run_5k" }
         val future = TestResult("SYNTHETIC-future", protocol.id, 1200.0, now + 1000, true, true, version = protocol.version)
@@ -75,14 +76,16 @@ class BodyAmbitionBindingTest {
         val plan = Plan("SYNTHETIC-planned", "Future", "run", emptyList())
         repo.put("plan", plan.id, Codec.json.encodeToString(plan), now)
         val first = BodyAmbitionBinding.read(repo, pack, AnatomyV2.default.taxonomy)
-        assertEquals(1, first.goals.single().tintOrdinal)
-        assertTrue(first.goals.single().demands.all { it.proof?.sources.orEmpty().none { ref -> ref.id == future.id || ref.id == plan.id } })
+        assertEquals(1, first.filtered(active.id).single().tintOrdinal)
+        assertTrue(first.goals.flatMap { it.demands }.all { it.proof?.sources.orEmpty().none { ref -> ref.id == future.id || ref.id == plan.id } })
+        val endurance = first.filtered(repetitions.id).single().demands.single { it.selection.capacityId == "muscle.strength_endurance" }
+        assertTrue("CW039 repetitions must not inherit the old push-strength anatomy", endurance.regions.isEmpty())
         val stale = active.copy(ambitionConfiguration = active.ambitionConfiguration!!.copy(packFingerprint = "0".repeat(64)))
         repo.put("goal", active.id, Codec.json.encodeToString(stale), now)
         val before = repo.backup()
         val scene = BodyAmbitionBinding.read(repo, pack, AnatomyV2.default.taxonomy)
-        assertTrue(scene.goals.single().demands.isEmpty())
-        assertNotNull(scene.goals.single().unavailableFr)
+        assertTrue(scene.filtered(active.id).single().demands.isEmpty())
+        assertNotNull(scene.filtered(active.id).single().unavailableFr)
         assertEquals(before, repo.backup())
     }
 }
