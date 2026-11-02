@@ -188,6 +188,9 @@ internal class D37PracticeController(private val scope: CoroutineScope, private 
                 val permit = gateway.approveReviewed(checked.review.request, false)
                 val receipt = withContext(Dispatchers.IO) { repo.confirmAmbitionConfiguration(checked.review, gateway, permit, pack) }
                 committed = receipt
+                // This write has replaced our source head. Drop that obsolete snapshot before
+                // leaving WRITING, so its own Room emission cannot cancel DONE or onSaved.
+                loaded = null
                 mutable.update { it.copy(action = it.action?.let { view -> ActionPresentation.done(view, receipt.message, 0) }, busy = false) }
                 onReceipt(receipt)
                 // Read the actual appended head. Never synthesize the event identity used by C3/C4.
