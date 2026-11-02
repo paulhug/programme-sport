@@ -5,6 +5,7 @@ import com.programmesport.chemin.AmbitionUnderstanding
 import com.programmesport.chemin.c4.*
 import com.programmesport.chemin.c4.reception.PathStructureCritic
 import com.programmesport.chemin.c6.AmbitionAdoption
+import com.programmesport.chemin.c6.AmbitionProtocols
 import com.programmesport.chemin.c6.PathPlacement
 import com.programmesport.experience.actions.*
 import java.time.Clock
@@ -88,7 +89,7 @@ internal class AmbitionPlacementController(
             refuse(PathPlacement.Code.INVALID_PROJECT, "Relire cet objectif comme ambition libre avant de placer une séance.")
         val spec = AmbitionUnderstanding.understand(goal.name)
         if (!spec.qualification.proceeds) refuse(PathPlacement.Code.INVALID_PROJECT, "La compréhension de cette ambition doit être clarifiée.")
-        val project = CheminProjector.project(spec, facts)
+        val project = CheminProjector.project(spec, facts, AmbitionProtocols.selections(goal, pack))
         val findings = PathStructureCritic.check(project, facts)
         if (findings.isNotEmpty()) throw Refusal(PathPlacement.Result.Rejected(PathPlacement.Code.INVALID_PROJECT, findings.map { it.textFr }))
         return Loaded(head, goal, facts, project, after, current.map { it.id }.sorted())

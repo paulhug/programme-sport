@@ -197,6 +197,7 @@ object Journal {
                                     g.name.isNotBlank() &&
                                     listOfNotNull(g.created,g.modified,g.deadline,g.baselineAt).all { it in -62135596800000L..253402300799999L } &&
                                     g.baseline?.isFinite() != false &&
+                                    g.ambitionConfiguration?.validShape() != false &&
                                     g.priority in 0.5..1.5 &&
                                     g.target?.isFinite() != false &&
                                     g.exerciseTarget?.valid() != false &&

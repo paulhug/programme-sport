@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T04:05:13.598Z" hostname="307fb7d058d1" time="4.886">
+  <properties/>
+  <testcase name="unknownRemainsUnknownAndMeasuringOpensTheExactExistingPackProtocol" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="3.938"/>
+  <testcase name="explicitProtocolLoadAndGripChangeAdmissionWithoutRetrofittingAnOldMeasurement" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.317"/>
+  <testcase name="threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.153"/>
+  <testcase name="aComparableMeasuredReferenceIsNotAskedAgainAndDocumentaryMethodsStayAbsent" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

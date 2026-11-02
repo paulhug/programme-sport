@@ -44,6 +44,7 @@ internal fun AmbitionDetail2027(
     onInspectProof: ((String) -> Unit)? = null,
     refreshing: Boolean = false,
     zoneId: String = "UTC",
+    onClarifyConditions: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
@@ -90,6 +91,11 @@ internal fun AmbitionDetail2027(
                 enabled = !refreshing) { Text(if (refreshing) "Lecture de ton journal en cours…" else "Relire le chemin avec mon journal") }
             if (!scene.isCurrent) Text("Le chemin et les preuves actuels restent à relire. Les notes conservées ne les remplacent pas.",
                 modifier = Modifier.testTag("ambition-detail-stale"))
+        }
+        onClarifyConditions?.let { clarify ->
+            OutlinedButton(clarify, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-clarify")) {
+                Text("Préciser les conditions de cette ambition")
+            }
         }
         SpaceTabs(Universe.TRAINING, listOf("chemin" to "Chemin", "preuves" to "Preuves", "revisions" to "Révisions"), tab, { tab = it })
         when (tab) {

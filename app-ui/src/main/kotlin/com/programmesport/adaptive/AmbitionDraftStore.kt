@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import android.content.Context
 import com.programmesport.Codec
+import com.programmesport.AmbitionConfiguration
 import com.programmesport.EncryptedOutingPersistence
 import java.io.File
 import java.nio.channels.FileChannel
@@ -15,7 +16,11 @@ import kotlinx.serialization.encodeToString
 
 /** Editing state only. Restoring this never restores a project, review, prescription or write permission. */
 @Serializable
-internal data class AmbitionDraft(val phrase: String, val step: String, val understandingConfirmed: Boolean) {
+internal data class AmbitionDraft(val phrase: String, val step: String, val understandingConfirmed: Boolean,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val configuration: AmbitionConfiguration? = null,
+) {
     init {
         require(phrase.length <= 4_000) { "La phrase du brouillon est trop longue." }
         require(step.matches(Regex("[A-Za-z][A-Za-z0-9_]{0,63}"))) { "Étape du brouillon invalide." }
