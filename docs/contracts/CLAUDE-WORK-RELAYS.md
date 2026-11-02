@@ -1125,3 +1125,9 @@ Source documentaire finale : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Les cor
 | CW-UX27-037 | **Visas Claude, deuxième passe** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md#deuxième-passe-0211-nuit)) : #276 et #279 accordés ; #274 et #280 accordés avec reformulations à appliquer à la réception. Aucun code de Claude. | Work, Codex, MiniMax | OUVERT |
 
 | CW-UX27-038 | **Assistant ↔ C4** ([IA-C4-ASSISTANT](../le-chemin/IA-C4-ASSISTANT.md)) : un seul outil `composer_chemin` sur `CheminProjector`, phrases cadre par sceau, 5 tests à la réception de #280. Claude branche après fusion de #280. | Codex, Work | OUVERT |
+
+| CW-UX27-039 | **Visa de compréhension #295** ([VISAS](../VISAS-CLAUDE-20261102.md#295--c2--répétitions-dun-geste-nommé-visa-de-compréhension-0211-matin)) : accordé ; distinction pompes/dips par confirmation de protocole dans C6, aucun nouveau contrat C2. | Codex | OUVERT |
+| CW-UX27-040 | **Revue esthétique C6** ([REVUE-C6-CLAUDE-20261102](../REVUE-C6-CLAUDE-20261102.md)) : visa avec corrections avant APK de jalon. Une seule garantie par écran (C6-1), plus de langue du moteur à l'écran (C6-2), 35 reformulations. | Codex (#285) | OUVERT |
+| CW-UX27-041 | **Raccord IA ↔ C4 livré** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)) : correctif `composer_chemin` sur la base #285, `CheminVoiceTest` 3/3 vert, app-ui compile. Il répond à CW-UX27-038. | Codex (#285) : recevoir | OUVERT |
+| CW-UX27-042 | **Raccord IA ↔ C4 hors ligne** : le modèle du téléphone et le repli local du cloud reçoivent le résumé `composer_chemin`, comme les fiches terrain. | Codex (#285) | REMPLACÉ PAR 043 |
+| CW-UX27-043 | **Raccord IA ↔ C4 complet** ([raccord-ia-c4](../le-chemin/raccord-ia-c4/README.md)), rebasé sur 81c51778 : en ligne, téléphone et sans modèle (la phrase cadre est affichée par l'app). 44 tests verts, 5 XML joints, app-ui compile. | Codex (#285) : recevoir cette version | OUVERT |
