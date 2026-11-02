@@ -22,10 +22,16 @@ object AmbitionUnderstanding {
         if (!q.proceeds) return AmbitionSpec(phrase, q, null, emptyList(), emptyList(), emptyList(), magnitudes, null, horizon, emptyList())
 
         val f = AmbitionText.fold(phrase)
-        val archetypes = archetypes(f)
+        val statedRepetitions = magnitudes.filter { it.kind == Magnitude.Kind.REPS }.singleOrNull()
+            ?.takeIf { magnitudes.none { it.kind == Magnitude.Kind.LOAD || it.kind == Magnitude.Kind.SETS } }
+        val recognized = archetypes(f)
+        val archetypes = if (recognized.isEmpty() && outcome(f, recognized) == AmbitionOutcome.CAPACITY_THRESHOLD &&
+            repetitionGesture(f, statedRepetitions) == "dip")
+            listOf("strength_general") else recognized
         val disciplines = disciplines(f, archetypes)
         val outcome = outcome(f, archetypes)
-        val capacities = capacities(f, archetypes, disciplines, outcome)
+        val repetitionTarget = statedRepetitions?.takeIf { it == target(outcome, magnitudes) }
+        val capacities = capacities(f, archetypes, disciplines, outcome, repetitionTarget)
         val qualification = if (accompanied(f, archetypes, disciplines)) Qualification(Disposition.ACCOMPANIED, "supervision",
             "Cette pratique s'apprend ou se reprend avec un encadrement qualifié : je prépare le corps, pas la technique ni la sécurité sur place.") else q
         return AmbitionSpec(phrase, qualification, outcome, archetypes, disciplines, capacities, magnitudes,
@@ -200,7 +206,7 @@ object AmbitionUnderstanding {
     private const val AERO = "energy.aerobic_base"
     private fun aero(mod: String) = "$AERO[modality=$mod]"
 
-    private fun capacities(f: String, arch: List<String>, disc: List<String>, outcome: AmbitionOutcome): List<String> {
+    private fun capacities(f: String, arch: List<String>, disc: List<String>, outcome: AmbitionOutcome, repetitionTarget: Magnitude?): List<String> {
         val c = linkedSetOf<String>()
         val time = outcome == AmbitionOutcome.TIME
         for (a in arch) when (a) {
@@ -318,7 +324,7 @@ object AmbitionUnderstanding {
                 }
             }
             "rom_target" -> rom(f, c, arch.size > 1)
-            "strength_general" -> strength(f, c, arch.size > 1)
+            "strength_general" -> strength(f, c, arch.size > 1, repetitionTarget)
             "explore_discipline" -> explore(f, c)
         }
         if (arch.isEmpty()) general(f, c)
@@ -347,8 +353,33 @@ object AmbitionUnderstanding {
         }
     }
 
-    private fun strength(f: String, c: MutableSet<String>, combined: Boolean) {
+    /** CANDIDATE C2/D35: a directly named repetition target, never a force/load equivalence.
+     * No scope, test, personal measurement or dose is selected by this lexical recognition. */
+    private fun repetitionGesture(f: String, target: Magnitude?): String? {
+        if (target == null || target.value.toIntOrNull()?.let { it > 0 } != true) return null
+        val named = Regex("""\b\d+\s*(pompes?|tractions?|dips?)\b""")
+            .matchEntire(AmbitionText.fold(target.raw))?.groupValues?.get(1)?.removeSuffix("s") ?: return null
+        val gestures = Regex("""\b(pompes?|tractions?|dips?)\b""").findAll(f)
+            .map { it.value.removeSuffix("s") }.toSet()
+        if (gestures != setOf(named) || any(f,
+                """\b(force|lest\w*|charges?|kg|kilos?|rm|relative|relative_strength|assiste\w*|elastique\w*|kipping|explosif\w*|renfo\w*|squats?|developpe|muscle-up)\b""",
+                """\b(pas|non|ni|ou|entre|series?)\b""", """[-−]\s*\d""", """\d[.,]\d""", """\d\s*x\s*\d""",
+                """par (jour|semaine)|tous les jours""")) return null
+        return named
+    }
+
+    private fun strength(f: String, c: MutableSet<String>, combined: Boolean, repetitionTarget: Magnitude?) {
+        val repeated = repetitionGesture(f, repetitionTarget)
         when {
+            repeated != null -> {
+                c += when {
+                    repeated == "traction" && repetitionTarget?.value?.toIntOrNull() == 1 -> "muscle.pull_strength[pattern=vertical]"
+                    repeated == "traction" -> "muscle.strength_endurance[pattern=vertical]"
+                    else -> "muscle.strength_endurance"
+                }
+                // Keep the existing complementary need; repetitions do not certify core stability.
+                if (repeated == "pompe" || repeated == "traction" && has(f, """strict""")) c += "muscle.core_stability"
+            }
             combined && has(f, """traction""") -> { c += "muscle.pull_strength"; c += "muscle.relative_strength" }
             combined && has(f, """gainage""") -> c += "muscle.core_stability"
             any(f, """renforcement musculaire complet""", """renfo(rcement)? (complet|general|global)""") -> { c += "muscle.pull_strength"; c += "muscle.push_strength"; c += "muscle.squat_strength"; c += "muscle.hinge_strength"; c += "muscle.core_stability" }
