@@ -76,6 +76,11 @@ object D37PracticeDeclaration {
             NightRehearsal.Fatigue.entries.any { it.name == c["fatigue"] }
     }
 
+    /** Pre-P4 shape/binding validation only. It cannot manufacture a canonical source or selection. */
+    fun validChoice(requirement: PathRequirement, choice: AmbitionProtocolChoice): Boolean =
+        validChoice(choice) && requirement.id == choice.requirementId && requirement.selection.facets.isEmpty() &&
+            requirement.selection.capacityId == capacity(choice.conditions["scope_id"].orEmpty())
+
     /** Presentation only: identities, hashes and replay guards remain in the trace, never in the P4 prose. */
     fun describeChoice(choice: AmbitionProtocolChoice): String? {
         if (!validChoice(choice)) return null
@@ -119,6 +124,10 @@ object D37PracticeDeclaration {
     /** Used by the owner's canonical selection bridge; never chooses a declaration on the person's behalf. */
     fun selection(head: Entry, goal: Goal, choice: AmbitionProtocolChoice): CapacitySelection? {
         if (head.deleted || head.kind != "goal" || head.entity != goal.id || !validChoice(choice)) return null
+        val canonical = runCatching { Codec.json.decodeFromString<Goal>(head.payload) }.getOrNull() ?: return null
+        val configuration = goal.ambitionConfiguration ?: return null
+        if (canonical != goal || !configuration.validShape() ||
+            configuration.choices.singleOrNull { it.requirementId == choice.requirementId } != choice) return null
         val scope = choice.conditions.getValue("scope_id")!!
         return CapacitySelection(capacity(scope)!!, scopeId = scope, metric = scope.substringAfter(':'), conditions =
             choice.conditions.filterKeys { it != "scope_id" }.mapValues { it.value!! } + mapOf(
@@ -141,7 +150,7 @@ object D37PracticeDeclaration {
         if (!validChoice(choice) || selection(head, goal, choice) != s) return null
         val understood = AmbitionUnderstanding.understand(goal.name)
         if (!understood.qualification.proceeds || CheminProjector.requirements(listOf(understood), facts.pack).none {
-                it.id == choice.requirementId && it.selection.capacityId == s.capacityId }) return null
+                validChoice(it, choice) }) return null
         val c = choice.conditions.mapValues { it.value!! }
         val confirmed = c.getValue("confirmed_at").toLong()
         // Repository prepares the Goal a few milliseconds after the closed draft. Metadata writes may

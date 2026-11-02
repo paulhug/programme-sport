@@ -196,4 +196,31 @@ class D37PracticeProjectionTest {
         assertTrue(D37PracticeProjection.replayPlacement(ready.review, revoked, revoked.journal.entries.map { it.id }, bridge).isNotEmpty())
         assertTrue(D37PracticeProjection.replayPlacement(ready.review, facts.copy(practiceRuntime = null), facts.journal.entries.map { it.id }, bridge).isNotEmpty())
     }
+
+    @Test fun aDraftCannotBorrowTheExistingGoalHeadToLookLikeACanonicalDeclaration() {
+        val f = fixture()
+        val head = f.facts.journal.entries.single { it.kind == "goal" && it.entity == f.goal.id }
+        assertNotNull(D37PracticeDeclaration.selection(head, f.goal, f.choice))
+        val pending = f.choice.copy(conditions = f.choice.conditions + ("route_id" to "SYNTHETIC-draft-only"))
+        assertNull(D37PracticeDeclaration.selection(head, f.goal, pending))
+        val goalAfter = f.goal.copy(ambitionConfiguration = f.goal.ambitionConfiguration!!.copy(choices = listOf(pending)))
+        assertNull(D37PracticeDeclaration.selection(head, goalAfter, pending))
+        val before = f.goal.copy(ambitionConfiguration = null)
+        val beforeHead = head.copy(payload = Codec.json.encodeToString(before))
+        assertNull(D37PracticeDeclaration.selection(beforeHead, f.goal, f.choice))
+    }
+
+    @Test fun preP4BindingRejectsAnotherCapacityOrRequirementAndNeverDropsFacets() {
+        val f = fixture()
+        val raw = CheminProjector.requirements(listOf(night), pack).single { it.id == f.choice.requirementId }
+        assertTrue(D37PracticeDeclaration.validChoice(raw, f.choice))
+        assertFalse(D37PracticeDeclaration.validChoice(raw.copy(id = "SYNTHETIC-other-requirement"), f.choice))
+        assertFalse(D37PracticeDeclaration.validChoice(raw.copy(selection = CapacitySelection("muscle.pull_strength")), f.choice))
+        assertFalse(D37PracticeDeclaration.validChoice(raw.copy(selection = raw.selection.copy(facets = mapOf("modality" to "trail"))), f.choice))
+        // Only validation: the new draft still cannot borrow a prior real Goal head.
+        val pending = f.choice.copy(conditions = f.choice.conditions + ("route_id" to "SYNTHETIC-pending-route"))
+        assertTrue(D37PracticeDeclaration.validChoice(raw, pending))
+        val head = f.facts.journal.entries.single { it.kind == "goal" }
+        assertNull(D37PracticeDeclaration.selection(head, f.goal, pending))
+    }
 }
