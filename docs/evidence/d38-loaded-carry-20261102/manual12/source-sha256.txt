@@ -1,0 +1,6 @@
+95f0608303ea5145fc017b234aa5512d54368e4c66bd65e8a89a15e8e66ce38b  domain-model/src/main/kotlin/com/programmesport/BenchmarkModel.kt
+28192dc70359f45f2d3c4562416e411354a325a33f3f8bde082c1c6bb065dfb8  content/src/main/resources/base-fr.json
+90c8f3b8c55f2723795d3bc78860fbce00d4758d953bd05dc6e2da147644229d  engine-core/src/main/kotlin/com/programmesport/chemin/c5/D38PersonalLoadedWalk.kt
+4cd9076f52c5e77b273330e9ca4d7eda67c5fa90fa0e6d8e81f70dfbf335ad1b  engine-core/src/main/kotlin/com/programmesport/chemin/c5/ManualBenchmarkProtocols.kt
+67bbbd91107b6fe2ede5c065fcdf2fb11d8431049292d608ffd0eb6a0215930a  app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmarkController.kt
+b53ca3cbab980098e495f816430eb398ff7db6b92322f0cd44feb6a6a6ac8c83  app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmark2027.kt

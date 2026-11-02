@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LoadedWalkProgramsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-02T18:05:27.165Z" hostname="307fb7d058d1" time="0.245">
+  <properties/>
+  <testcase name="oneVariableBudgetIsCheckedAcrossTheDeclaredCivilIsoWeek" classname="com.programmesport.LoadedWalkProgramsTest" time="0.137"/>
+  <testcase name="heatPainUnknownDeclarationsAndContradictoryHeadsRemainActualRefusals" classname="com.programmesport.LoadedWalkProgramsTest" time="0.02"/>
+  <testcase name="hillyLoadedWalkNeedsTwoRevisionBoundFlatPainFreeDeclarationsAndExistingHealthAuthorization" classname="com.programmesport.LoadedWalkProgramsTest" time="0.011"/>
+  <testcase name="loadedWalkRespectsBodyweightCap" classname="com.programmesport.LoadedWalkProgramsTest" time="0.012"/>
+  <testcase name="cadenceIncludesPlannedHeadsButNeverCountsAFutureCompletionAsDemonstrated" classname="com.programmesport.LoadedWalkProgramsTest" time="0.008"/>
+  <testcase name="noHistoryFutureCompletionsAndStrengthCarriesNeverFabricateStartingDuration" classname="com.programmesport.LoadedWalkProgramsTest" time="0.011"/>
+  <testcase name="loadedWalkChangesOneVariableAtATime" classname="com.programmesport.LoadedWalkProgramsTest" time="0.038"/>
+  <testcase name="inaccessibleHealthWeightStaysUnknownAndNoGrantOrMeasurementIsInvented" classname="com.programmesport.LoadedWalkProgramsTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

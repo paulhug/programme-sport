@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import com.programmesport.*
 import com.programmesport.chemin.c5.ManualBenchmarkProtocols
 import com.programmesport.chemin.c5.D37PersonalDescent
+import com.programmesport.chemin.c5.D38PersonalLoadedWalk
 import java.time.Instant
 import java.time.Clock
 import java.time.LocalDate
@@ -25,6 +26,7 @@ internal data class ManualBenchmarkDraft(
     val warmupConfirmed: Boolean = false,
     val protocolConfirmed: Boolean = false,
     val offsetSeconds: Int? = null,
+    val reportedEffort: String = "",
 ) {
     override fun toString() = "ManualBenchmarkDraft(REDACTED)"
 }
@@ -83,11 +85,19 @@ internal class ManualBenchmarkController(
             }) { "Cette heure a eu lieu deux fois. Choisis le décalage correspondant à ta mesure." }
         }
         require(at <= clock.millis()) { "La mesure doit déjà avoir eu lieu." }
+        val effort = if (protocol.id == D38PersonalLoadedWalk.ID) {
+            requireNotNull(draft.reportedEffort.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..10.0 }) {
+                "Saisis ton ressenti réel de 0 à 10 ; une case vide reste inconnue."
+            }
+        } else {
+            require(draft.reportedEffort.isBlank()) { "Pas de ressenti à noter." }
+            null
+        }
         val result = TestResult(nextId(), protocol.id, value, at, true, true,
             context = "standardized", version = protocol.version, attempt = null,
             conditions = ManualBenchmarkProtocols.benchmarkConditions(draft.conditions),
             lowerIsBetter = protocol.id in setOf("split_longitudinal_gap", "split_straddle_gap"),
-            seconds = if (protocol.id == D37PersonalDescent.ID) value else null)
+            seconds = if (protocol.id in setOf(D37PersonalDescent.ID, D38PersonalLoadedWalk.ID)) value else null, rpe = effort)
         require(ManualBenchmarkProtocols.qualified(pack, result, clock.millis()) != null) {
             "La valeur ne respecte pas les limites de ce protocole. Aucun résultat n'est enregistré."
         }

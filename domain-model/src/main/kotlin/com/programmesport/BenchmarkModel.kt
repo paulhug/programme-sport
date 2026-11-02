@@ -70,6 +70,10 @@ data class ManualProtocolConditions(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val poles: Boolean? = null,
+    /** Actual chosen bag mass for a personal itinerary; absence remains unknown. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val carriedKg: Double? = null,
 )
 
 @Serializable
