@@ -1,0 +1,31 @@
+{
+  "request": {
+    "scenario": "adb-readonly-preflight-v1",
+    "issue": 347,
+    "source_sha": "93610454699eff1129615082a1c3d1e8f33c4819",
+    "repository": "paulhug/programme-sport"
+  },
+  "key": "54c5006fa1225c5e5f1eb4d70e1be1816485b6a79eac751d6cda444af932e534",
+  "utc": "2026-11-02T19:50:25.875986+00:00",
+  "transport": "owner-authorized local invocation; not automatic cloud",
+  "source_sha_role": "reference only; no checkout/build/instrumentation",
+  "adb_state": "device",
+  "model": "SM-G996B",
+  "android": "15",
+  "api": 35,
+  "abi": "arm64-v8a",
+  "bench_head": "dacc9b45ba41cf53d92dfd277327782976f33546",
+  "tools": {
+    "android_studio": true,
+    "java": true,
+    "gradle_cached": true,
+    "sdk_platform_37": true,
+    "aapt2": true,
+    "apksigner": true,
+    "zipalign": true
+  },
+  "verdict": "PASS",
+  "source_code_executed": false,
+  "apk_installed": false,
+  "personal_data_read": false
+}

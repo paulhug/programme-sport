@@ -1,0 +1,9 @@
+{
+  "approved_reference_shas": [],
+  "sdk": "C:\\D20-TOOLS-REVIEW-REQUIRED\\Android-Sdk",
+  "bench": "C:\\D20-REVIEW-REQUIRED\\programme-sport-banc",
+  "git": "C:\\D20-TOOLS-REVIEW-REQUIRED\\Git\\cmd\\git.exe",
+  "studio": "C:\\D20-TOOLS-REVIEW-REQUIRED\\Android-Studio\\bin\\studio64.exe",
+  "java": "C:\\D20-TOOLS-REVIEW-REQUIRED\\Android-Studio\\jbr\\bin\\java.exe",
+  "gradle": "C:\\D20-TOOLS-REVIEW-REQUIRED\\gradle-9.6.0\\bin\\gradle.bat"
+}
