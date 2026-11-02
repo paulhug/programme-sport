@@ -10,7 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -138,16 +137,20 @@ class NativeMapPerformanceDeviceTest {
             assertTrue(opening.tiles.ok>0);assertTrue(opening.tiles.bytes>0)
             report("native_map_opening",opening)
             hold.set(true)
-            val node=compose.onNodeWithTag("map-gestures")
+            val nativeInput=AtomicReference<NativeMapTestTouchInput>()
+            active.onActivity { activity ->
+                nativeInput.set(NativeMapTestTouchInput(requireNotNull(findMap(activity.window.decorView)),compose))
+            }
+            val input=nativeInput.get()
             var panChanged=false
             val panStart=AtomicReference<org.maplibre.android.camera.CameraPosition>()
             active.onActivity {panStart.set(map.get().cameraPosition)}
-            node.performTouchInput {down(Offset(width*.85f,center.y))}
+            input.down(input.width*.85f,input.height*.5f)
             try {
                 probe.renderer.begin(NativeTileDiagnostics.snapshot())
                 repeat(16) {
                     Thread.sleep(32) // Real time: give native rendering work a chance during finger-down.
-                    node.performTouchInput {moveBy(Offset(-width/24f,0f),delayMillis=32)}
+                    input.moveBy(-input.width/24f,0f)
                 }
                 assertTrue("No native render callbacks during pan",sample().frames>0)
                 await {pending.get()>0}
@@ -156,29 +159,26 @@ class NativeMapPerformanceDeviceTest {
                 active.onActivity {panChanged=panStart.get().target!=map.get().cameraPosition.target}
                 assertTrue("Pan did not move the native camera",panChanged)
                 report("native_map_pan_finger_down",pan)
-            } finally {node.performTouchInput {up()}}
+            } finally {input.releaseAll()}
 
             var zoomStart=0.0
             active.onActivity {zoomStart=map.get().cameraPosition.zoom}
-            node.performTouchInput {
-                down(0,center-Offset(width*.08f,0f));down(1,center+Offset(width*.08f,0f))
-            }
+            input.down(input.width*.42f,input.height*.5f,0)
+            input.down(input.width*.58f,input.height*.5f,1)
             try {
                 probe.renderer.begin(NativeTileDiagnostics.snapshot())
                 repeat(16) {step->
                     Thread.sleep(32)
-                    node.performTouchInput {
-                        val spread=width*(.08f+(step+1)*.012f)
-                        moveTo(0,center-Offset(spread,0f),delayMillis=32)
-                        moveTo(1,center+Offset(spread,0f),delayMillis=0)
-                    }
+                    val spread=input.width*(.08f+(step+1)*.012f)
+                    input.moveTo(input.width*.5f-spread,input.height*.5f,0)
+                    input.moveTo(input.width*.5f+spread,input.height*.5f,1)
                 }
                 val zoom=sample()
                 assertTrue("No native render callbacks during pinch",zoom.frames>0)
                 assertTrue(pending.get()>0)
                 active.onActivity {assertTrue(kotlin.math.abs(map.get().cameraPosition.zoom-zoomStart)>.1)}
                 report("native_map_zoom_fingers_down",zoom)
-            } finally {node.performTouchInput {up(1);up(0)}}
+            } finally {input.releaseAll()}
             release.complete(Unit)
             await {sample().fullFrames>0 && pending.get()==0}
             assertEquals(0L,sample().failures)
@@ -282,43 +282,44 @@ class NativeMapPerformanceDeviceTest {
             // A fully session-cached run is not accepted as an actual network observation.
             assertTrue("No real HTTP200 observed; use a fresh process, do not clear production caches",
                 sample().tiles.ok>0 && sample().tiles.bytes>0)
-            val node=compose.onNodeWithTag("map-gestures")
+            val nativeInput=AtomicReference<NativeMapTestTouchInput>()
+            active.onActivity { activity ->
+                nativeInput.set(NativeMapTestTouchInput(requireNotNull(findMap(activity.window.decorView)),compose))
+            }
+            val input=nativeInput.get()
             val panStart=AtomicReference<org.maplibre.android.camera.CameraPosition>()
             active.onActivity {panStart.set(map.get().cameraPosition)}
             phase="pan_finger_down"
-            node.performTouchInput {down(Offset(width*.85f,center.y))}
+            input.down(input.width*.85f,input.height*.5f)
             try {
                 probe.renderer.begin(NativeTileDiagnostics.snapshot())
                 repeat(16) {
                     Thread.sleep(32)
-                    node.performTouchInput {moveBy(Offset(-width/24f,0f),delayMillis=32)}
+                    input.moveBy(-input.width/24f,0f)
                 }
                 report("native_map_real_osm_pan_finger_down")
                 assertTrue("No native render callbacks during pan",sample().frames>0)
                 assertTrue(gestures.get()>0)
                 active.onActivity {assertTrue("Pan did not move the native camera",
                     panStart.get().target!=map.get().cameraPosition.target)}
-            } finally {node.performTouchInput {up()}}
+            } finally {input.releaseAll()}
             var zoomStart=0.0
             active.onActivity {zoomStart=map.get().cameraPosition.zoom}
             phase="zoom_fingers_down"
-            node.performTouchInput {
-                down(0,center-Offset(width*.08f,0f));down(1,center+Offset(width*.08f,0f))
-            }
+            input.down(input.width*.42f,input.height*.5f,0)
+            input.down(input.width*.58f,input.height*.5f,1)
             try {
                 probe.renderer.begin(NativeTileDiagnostics.snapshot())
                 repeat(16) {step->
                     Thread.sleep(32)
-                    node.performTouchInput {
-                        val spread=width*(.08f+(step+1)*.012f)
-                        moveTo(0,center-Offset(spread,0f),delayMillis=32)
-                        moveTo(1,center+Offset(spread,0f),delayMillis=0)
-                    }
+                    val spread=input.width*(.08f+(step+1)*.012f)
+                    input.moveTo(input.width*.5f-spread,input.height*.5f,0)
+                    input.moveTo(input.width*.5f+spread,input.height*.5f,1)
                 }
                 report("native_map_real_osm_zoom_fingers_down")
                 assertTrue("No native render callbacks during pinch",sample().frames>0)
                 active.onActivity {assertTrue(kotlin.math.abs(map.get().cameraPosition.zoom-zoomStart)>.1)}
-            } finally {node.performTouchInput {up(1);up(0)}}
+            } finally {input.releaseAll()}
             phase="settled"
             await {sample().fullFrames>0 && GuardedMapResources.activeRequests==0}
             report("native_map_real_osm_settled")
