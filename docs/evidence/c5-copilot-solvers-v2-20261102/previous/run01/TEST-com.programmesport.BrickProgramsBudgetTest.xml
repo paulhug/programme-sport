@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.BrickProgramsBudgetTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:19:06.175Z" hostname="307fb7d058d1" time="0.239">
+  <properties/>
+  <testcase name="bike run and run bike preserve their declared phases inside 30 45 and 60 minute budgets" classname="com.programmesport.BrickProgramsBudgetTest" time="0.124"/>
+  <testcase name="swim bike preserves both phases and refuses unconfirmed discipline equipment" classname="com.programmesport.BrickProgramsBudgetTest" time="0.05"/>
+  <testcase name="phase volume uses only its own admissible history and prudent defaults otherwise" classname="com.programmesport.BrickProgramsBudgetTest" time="0.024"/>
+  <testcase name="pain and pause refuse the whole chain without dropping a phase" classname="com.programmesport.BrickProgramsBudgetTest" time="0.014"/>
+  <testcase name="return after interruption scales only running volume and creates no catch up debt" classname="com.programmesport.BrickProgramsBudgetTest" time="0.01"/>
+  <testcase name="run phase refuses when its authorized pace reference is absent" classname="com.programmesport.BrickProgramsBudgetTest" time="0.008"/>
+  <testcase name="too small budget refuses instead of removing a declared phase" classname="com.programmesport.BrickProgramsBudgetTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

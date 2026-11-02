@@ -1,0 +1,40 @@
+{
+  "source": "614af0d497359b5fd1f94619db4203bc8244d7ef",
+  "artifacts": [
+    {
+      "original": "docs/evidence/c5-copilot-solvers-20261102/RECEPTION.md",
+      "artifact": "previous/RECEPTION.md",
+      "sha256": "a4d1ceadd677db82ddd8b835c2d42b873f78bfde2f8a5f4a78d0f7de6230856d"
+    },
+    {
+      "original": "docs/evidence/c5-copilot-solvers-20261102/SHA256SUMS",
+      "artifact": "previous/SHA256SUMS",
+      "sha256": "b6d7d1d5c25a01f7a505256946eb1e9b6ea49a8cd86ee756b5dee0ed4b571332"
+    },
+    {
+      "original": "docs/evidence/c5-copilot-solvers-20261102/brick-unequal-red/TEST-com.programmesport.BrickUnequalBudgetReceptionTest.xml",
+      "artifact": "previous/brick-unequal-red/TEST-com.programmesport.BrickUnequalBudgetReceptionTest.xml",
+      "sha256": "7c2b543650b34e9b5d58b204305ac526a539d456444e0267bd4f3aa5eff0e6ff"
+    },
+    {
+      "original": "docs/evidence/c5-copilot-solvers-20261102/brick-unequal-red/gradle.log",
+      "artifact": "previous/brick-unequal-red/gradle.log",
+      "sha256": "fdc26fe98d1187ee93d125c22dc63f5e4bc844b0a73d0baabd1081865aa9b793"
+    },
+    {
+      "original": "docs/evidence/c5-copilot-solvers-20261102/run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml",
+      "artifact": "previous/run01/TEST-com.programmesport.BrickProgramsBudgetTest.xml",
+      "sha256": "1cd8187cb362ec47196b720beeb6d43d1515bae99c790108c0f8741b86a1a966"
+    },
+    {
+      "original": "docs/evidence/c5-copilot-solvers-20261102/run01/TEST-com.programmesport.PersonalHyroxChainTest.xml",
+      "artifact": "previous/run01/TEST-com.programmesport.PersonalHyroxChainTest.xml",
+      "sha256": "758d928da85fc1d5cb90e4ddc12db6c67134397a55f53e098e87547c24efbd60"
+    },
+    {
+      "original": "docs/evidence/c5-copilot-solvers-20261102/run01/gradle.log",
+      "artifact": "previous/run01/gradle.log",
+      "sha256": "33e59d6e0eb7bde6def16a22212ddafffd5a7a08f3ea63c43623bf4bafa506ab"
+    }
+  ]
+}

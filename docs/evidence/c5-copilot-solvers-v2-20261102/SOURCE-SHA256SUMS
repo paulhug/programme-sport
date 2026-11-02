@@ -1,0 +1,5 @@
+69b381f73a00eb2dda7cf91d2f5ff868d93b6c0b24238a69ee4f3b13148edf74  engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt
+ffc30b1684e40d0f33cbd49d9eecbe5ff4d70e4b1c242663bad372a2344df738  engine-core/src/test/kotlin/com/programmesport/PersonalHyroxChainTest.kt
+f1aa4943a7fea7f0385f542b93414d3a8e43f9f63aa9901cfe8e3b87914c3253  engine-core/src/main/kotlin/com/programmesport/BrickPrograms.kt
+3d37a045459a0a022c73a200bebebe1b1f0764a85f6c606560599a3f01eb648a  engine-core/src/test/kotlin/com/programmesport/BrickProgramsBudgetTest.kt
+9bfb8f6cec0689d57c34f848b9df1e73768725792b399f375fbaad1bb841721f  engine-core/src/test/kotlin/com/programmesport/BrickUnequalBudgetReceptionTest.kt
