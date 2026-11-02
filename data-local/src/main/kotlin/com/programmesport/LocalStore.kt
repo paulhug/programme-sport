@@ -221,6 +221,9 @@ interface EventDao {
     @Query("SELECT * FROM journal WHERE kind='goal' AND entity=:entity ORDER BY recorded DESC,id DESC LIMIT :limit OFFSET :offset")
     suspend fun goalHistory(entity: String, limit: Int, offset: Int): List<EventRow>
 
+    @Query("SELECT * FROM journal WHERE kind='goal' AND entity=:entity ORDER BY recorded ASC, id ASC LIMIT 1")
+    suspend fun firstRawGoal(entity: String): EventRow?
+
     @Query("SELECT * FROM journal WHERE kind=:kind AND entity=:entity ORDER BY recorded DESC,id DESC LIMIT :limit OFFSET :offset")
     suspend fun entityHistory(kind: String, entity: String, limit: Int, offset: Int): List<EventRow>
 
@@ -1660,6 +1663,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val old=dao.head("settings:preferences")?.takeUnless {it.deleted}?.let {Codec.json.decodeFromString<Settings>(it.payload)} ?: Settings()
             append("settings","preferences",Codec.json.encodeToString(transform(old)),clock.millis())
         }
+    }
+
+    /** Earliest raw identity witness, including tombstones. Never infer completeness from a history page. */
+    suspend fun goalIdentityCreation(entity: String): Long? = mutex.withLock {
+        val first = dao.firstRawGoal(entity) ?: return@withLock null
+        if (first.deleted) return@withLock null
+        runCatching { Codec.json.decodeFromString<Goal>(first.payload) }.getOrNull()
+            ?.takeIf { it.id == entity }?.created
     }
 
     suspend fun goalHistory(entity: String, offset: Int = 0, limit: Int = 20) = withContext(Dispatchers.Default) {

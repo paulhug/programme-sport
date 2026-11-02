@@ -90,7 +90,7 @@ class BodyAmbitionBindingTest {
         assertNotNull(scene.filtered(active.id).single().unavailableFr)
         assertEquals(before, repo.backup())
     }
-    @Test fun reAdoptingAnIdentityKeepsOtherAmbitionsInTheirOriginalTintSlot() = runBlocking {
+    private fun identityTintJourney(extraRevisions: Int) = runBlocking {
         var tick = now - 2000
         val clock = object : Clock() {
             override fun getZone(): ZoneId = ZoneOffset.UTC
@@ -116,10 +116,23 @@ class BodyAmbitionBindingTest {
             repo.deleteGoal(a)
             tick += 500
             assertEquals(a, adopt(phrase))
+            if (extraRevisions > 0) {
+                val saved = repo.readAmbitionPath(a, pack).goal
+                repeat(extraRevisions) { index ->
+                    tick += 10
+                    repo.put("goal", a, Codec.json.encodeToString(saved.copy(notes = "SYNTHETIC note $index")), saved.created)
+                }
+                // Two real events per adoption; this page begins with the deletion.
+                assertEquals(103, repo.backup().entries.count { it.kind == "goal" && it.entity == a })
+                assertEquals(99, repo.goalHistory(a, limit = 100).size)
+            }
             val reread = BodyAmbitionBinding.read(repo, pack, AnatomyV2.default.taxonomy)
             assertEquals(1, reread.filtered(b).single().tintOrdinal)
             assertEquals(0, reread.filtered(a).single().tintOrdinal)
         } finally { db.close() }
     }
+
+    @Test fun reAdoptingAnIdentityKeepsOtherAmbitionsInTheirOriginalTintSlot() = identityTintJourney(0)
+    @Test fun aTruncatedMappedHistoryCannotReassignAnUnchangedAmbitionsTint() = identityTintJourney(98)
 
 }
