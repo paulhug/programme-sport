@@ -17,7 +17,7 @@ class PathPrescriptionCriticTest {
         context = "standardized", version = protocol.version, attempt = "test-run",
         conditions = BenchmarkConditions("route", warmupDose = 1, course = BenchmarkCourse("road", true, true, 300, 390)),
         seconds = 3600.0, distanceM = protocol.guided!!.distanceM, lowerIsBetter = true)
-    private val facts = PathFacts(pack, SelfJournal(Input(emptyList(), emptyList(), emptyList(),
+    private val facts = PathFacts(pack, SelfJournal(Input(listOf(Activity("easy-run", "run", now - 4 * 86_400_000L, "UTC", duration = 1800, rpe = 4.0, sources = emptyList())), emptyList(), emptyList(),
         pack.equipment.map { it.copy(confirmed = true) }, Settings(easyPace = 390, timeZoneId = "UTC")), tests = listOf(reference)), now, "canonical", true)
     private fun project(): PathProject {
         val ambition = AmbitionSpec("Courir dix kilomètres", Qualification.OK, AmbitionOutcome.FINISH,
@@ -28,12 +28,13 @@ class PathPrescriptionCriticTest {
 
     @Test fun `real solver prescriptions pass independent replay`() {
         val project = project()
-        assertTrue(project.sessions.isNotEmpty())
+        assertTrue("reasons=${project.reasonsFr}; limits=${project.limitsFr}", project.sessions.isNotEmpty())
         assertEquals(emptyList<String>(), PathPrescriptionCritic.violations(project, facts))
     }
 
     @Test fun `legitimate method cannot authorize a forged dose or source`() {
         val project = project()
+        assertTrue("reasons=${project.reasonsFr}; limits=${project.limitsFr}", project.sessions.isNotEmpty())
         val session = project.sessions.first()
         val forged = session.copy(plan = session.plan.copy(steps = session.plan.steps.map { it.copy(sets = 999) }))
         assertTrue(PathMethods.admits(PathMethods.evaluate(listOf(requirement), facts).single().method!!))
@@ -46,6 +47,7 @@ class PathPrescriptionCriticTest {
         val project = project()
         assertTrue(PathPrescriptionCritic.violations(project.copy(canonicalRevision = "old"), facts).any { "Révision" in it })
         assertTrue(PathPrescriptionCritic.violations(project.copy(at = now - 1), facts).isNotEmpty())
+        assertTrue("reasons=${project.reasonsFr}; limits=${project.limitsFr}", project.sessions.isNotEmpty())
         val session = project.sessions.first()
         val falseEnvelope = session.copy(envelope = session.envelope!!.copy(estimatedMinutes = 1, declaredBudgetMinutes = 180, committedMinutes = 0))
         assertTrue(PathPrescriptionCritic.violations(project.copy(sessions = listOf(falseEnvelope)), facts).any { "estimation ou budget" in it })

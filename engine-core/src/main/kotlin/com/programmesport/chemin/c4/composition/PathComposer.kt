@@ -7,7 +7,8 @@ import com.programmesport.chemin.c4.*
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.math.max
+import java.time.Clock
+import java.time.ZoneOffset
 
 /** Pure candidate composition. Admission belongs to PathMethods; this critic cannot widen its scope.
  * The ledger is a conservative feasibility envelope, NOT a second SportPlanner or a future journal.
@@ -105,7 +106,7 @@ object PathComposer {
                     attempts++
                     val failures = critique(plan, offer, facts)
                     if (failures.isNotEmpty()) { reasons += failures; continue }
-                    val qualities = qualities(plan, facts.pack)
+                    val qualities = hardQualities(plan, facts.pack)
                     val minutes = Coach.estimateMinutes(plan)
                     val date = (0 until HORIZON).map { today.plusDays(it.toLong()) }.firstOrNull { day ->
                         day !in unresolved && day !in ledger.map { it.first } &&
@@ -113,14 +114,14 @@ object PathComposer {
                             (input.settings.weeklyMinutes?.get(day.dayOfWeek.value)?.let { minutes + (used[day] ?: 0) <= it } ?: true) &&
                             (input.settings.coachMaxMinutes?.let { minutes <= it } ?: true) &&
                             ledger.all { (previous, previousQualities) ->
-                                val shared = qualities + previousQualities // conservative common recovery across ambitions
+                                val shared = qualities.intersect(previousQualities) // only shared hard work has a hardHours interval
                                 val days = java.time.temporal.ChronoUnit.DAYS.between(previous, day)
                                 days > 0 && (CivilInstant.startOfDay(day, zone) - CivilInstant.startOfDay(previous.plusDays(1), zone)) / 3_600_000.0 >= recoveryHours(shared, facts.pack)
                             } && occupied.none { occurrence ->
                                 val dayStart = CivilInstant.startOfDay(day, zone)
                                 val dayEnd = CivilInstant.startOfDay(day.plusDays(1), zone)
                                 maxOf(dayStart - (occurrence.startAt + occurrence.minutes * 60_000L), occurrence.startAt - dayEnd, 0L) / 3_600_000.0 <
-                                    recoveryHours(qualities + facts.pack.sports.find { it.id == occurrence.sport }?.qualities.orEmpty().keys, facts.pack)
+                                    recoveryHours(qualities.intersect(facts.pack.sports.find { it.id == occurrence.sport }?.qualities.orEmpty().filterValues { it > 0 }.keys), facts.pack)
                             }
                     }
                     if (date == null) { reasons += "${plan.id} : aucune enveloppe commune admissible dans les $HORIZON prochains jours (budget, fenêtres horaires, engagements ou récupération)."; continue }
@@ -188,11 +189,12 @@ object PathComposer {
 
     private fun rank(seal: PathSeal) = when (seal) { PathSeal.BUILT -> 0; PathSeal.ADAPTED -> 1; PathSeal.ACCOMPANIED -> 2; PathSeal.OUT_OF_SCOPE -> 3; PathSeal.REFUSED -> 4 }
     private fun offerSeal(offer: MethodOffer): PathSeal = if (offer.method?.support == MethodSupport.PROXY && offer.seal == PathSeal.BUILT) PathSeal.ADAPTED else offer.seal
-    private fun qualities(plan: Plan, pack: Pack): Set<String> = plan.steps.flatMap { step ->
+    private fun hardQualities(plan: Plan, pack: Pack): Set<String> = plan.steps.filter { it.hard }.flatMap { step ->
         pack.exercises.find { it.id == step.exercise }?.transfers.orEmpty().filterValues { it > 0 }.keys
-    }.toSet() + pack.sports.find { it.id == plan.sport }?.qualities.orEmpty().filterValues { it > 0 }.keys
+    }.toSet()
+    // softDays is maintenance debt, never a recovery interval (Engine.replay).
     private fun recoveryHours(qualities: Set<String>, pack: Pack): Double = pack.qualities.filter { it.id in qualities }
-        .maxOfOrNull { max(it.hardHours, it.softDays * 24) } ?: 0.0
+        .maxOfOrNull { it.hardHours } ?: 0.0
 
     private fun critique(plan: Plan, offer: MethodOffer, facts: PathFacts): List<String> {
         val failures = mutableListOf<String>()
@@ -208,12 +210,15 @@ object PathComposer {
         }
         val recovery = offer.goal?.let { CoachRecovery.review(facts.pack, input, it, facts.at) }
         if (plan.steps.any { it.hard } && (recovery == null || recovery.blocksHardWork)) failures += "${plan.id} : récupération sans référence admissible pour le travail difficile."
-        val q = qualities(plan, facts.pack)
-        val recent = input.activities.filter { it.at <= facts.at && ActivityFacts.isObserved(it) }
-        if (recent.any { activity ->
-                val aq = facts.pack.sports.find { it.id == activity.sport }?.qualities.orEmpty().keys + activity.sets.flatMap { row -> facts.pack.exercises.find { it.id == row.exercise }?.transfers.orEmpty().keys }
-                (facts.at - activity.at).toDouble() / 3_600_000 < recoveryHours(q.intersect(aq), facts.pack)
-            }) failures += "${plan.id} : récupération encore requise depuis une activité réelle ; recomposer après récupération."
+        val q = hardQualities(plan, facts.pack)
+        if (q.isNotEmpty()) {
+            val state = Engine(facts.pack, Clock.fixed(Instant.ofEpochMilli(facts.at), ZoneOffset.UTC)).replay(input)
+            if (facts.pack.qualities.filter { it.id in q }.any { definition ->
+                    val observed = state[definition.id]
+                    observed != null && (observed.fatigue >= facts.pack.policy.maxFatigue ||
+                        observed.hardAt?.let { facts.at - it < definition.hardHours * 3_600_000 } == true)
+                }) failures += "${plan.id} : récupération du travail difficile encore requise selon Engine ; recomposer après récupération."
+        }
         return failures.distinct()
     }
 }

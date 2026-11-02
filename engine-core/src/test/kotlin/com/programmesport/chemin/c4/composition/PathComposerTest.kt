@@ -109,15 +109,19 @@ class PathComposerTest {
     }
 
     @Test fun `shared recovery ledger spaces candidates without future journal evidence`() {
-        val conservative = pack.copy(qualities = pack.qualities.map { it.copy(softDays = 3.0, hardHours = 72.0) })
-        val f = facts().copy(pack = conservative)
-        val result = compose(f)
+        val conservative = pack.copy(qualities = pack.qualities.map { it.copy(softDays = 14.0, hardHours = 72.0) })
+        val initial = facts().copy(pack = conservative)
+        val activity = Activity("easy-reference", "run", now - 4 * 86_400_000L, "UTC", duration = 1200, rpe = 4.0, sources = emptyList())
+        val f = initial.copy(journal = initial.journal.copy(input = initial.journal.input.copy(activities = listOf(activity))))
+        val hardPlan = plan.copy(steps = plan.steps.map { it.copy(hard = true) })
+        val goal = PathMethods.evaluate(listOf(requirement), f).single().goal
+        val result = compose(f, offers = listOf(offer(hardPlan).copy(goal = goal)))
         val dates = result.sessions.map {
             java.time.LocalDate.parse(it.envelope!!.civilDay)
         }
-        assertEquals(4, dates.size)
+        assertEquals("reasons=${result.reasonsFr}; limits=${result.limitsFr}", 4, dates.size)
         dates.zipWithNext().forEach { (a, b) -> assertTrue(java.time.temporal.ChronoUnit.DAYS.between(a, b) >= 3) }
-        assertTrue(f.journal.input.activities.isEmpty())
+        assertEquals(listOf(activity), f.journal.input.activities)
         assertTrue(f.journal.tests.isEmpty())
     }
 
@@ -154,6 +158,14 @@ class PathComposerTest {
         assertTrue(result.sessions.isNotEmpty())
         assertFalse(result.sessions.any { it.envelope?.civilDay == "2026-10-25" })
         assertTrue(result.sessions.all { it.envelope?.zoneId == "Europe/Paris" && it.startAt == null })
+    }
+
+    @Test fun `maintenance softDays never adds a recovery interval to easy work`() {
+        val longMaintenance = pack.copy(qualities = pack.qualities.map { it.copy(softDays = 14.0, hardHours = 72.0) })
+        val result = compose(facts().copy(pack = longMaintenance))
+        assertEquals("reasons=${result.reasonsFr}", 5, result.sessions.size)
+        val dates = result.sessions.map { java.time.LocalDate.parse(it.envelope!!.civilDay) }
+        dates.zipWithNext().forEach { (a, b) -> assertEquals(1L, java.time.temporal.ChronoUnit.DAYS.between(a, b)) }
     }
 
 }
