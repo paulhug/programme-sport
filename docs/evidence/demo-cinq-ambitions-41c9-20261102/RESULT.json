@@ -1,0 +1,67 @@
+{
+  "productionSource": "41c9ee83f9bbb23df1a5c75467c333c2a404b829",
+  "verdict": "PARTIAL_REHEARSAL_NOT_GREEN",
+  "qualification": "Robolectric SDK36 MainActivity + same-process disk Room",
+  "tests": 6,
+  "failures": 6,
+  "errors": 0,
+  "skipped": 0,
+  "productionChanged": false,
+  "nativeExecuted": false,
+  "physicalDemoExecuted": false,
+  "sourceInspectionExecuted": false,
+  "placementExecuted": false,
+  "c7NewFactsExecuted": false,
+  "testSourceSha256": "c172ea2b4f7d1461aefe7854a07091d83e8fcc9f5bbddcdd8b7701f6c1f559fc",
+  "failuresByMethod": {
+    "splitFreePhraseKeepsBothAxesAndUnmeasuredLimitsHonestThroughP4": "java.lang.AssertionError: DEMO_SEAL_MISMATCH phrase=Réussir le grand écart expected=[BUILT] actual=OUT_OF_SCOPE; limits=[Mobilité thoracique : Hors champ. Aucune méthode admissible pour ce périmètre exact., Stabilité articulaire : Hors champ. Aucune méthode admissible pour ce périmètre exact.]",
+    "fiveAdoptedAmbitionsExposeCommonRevisionSafetyAndTheActualOfflineAssistantGap": "java.lang.AssertionError: Assistant terminal reply or honest unavailable : toujours faux après 20000 ms.",
+    "marathonFreePhraseP4UndoReadoptionAndActualCandidate": "java.lang.AssertionError: DEMO_SEAL_MISMATCH phrase=Marathon de Paris en 3 h 15 l'an prochain expected=[BUILT] actual=OUT_OF_SCOPE; limits=[Endurance aérobie : Hors champ. Aucune méthode admissible pour ce périmètre exact., Seuil : Hors champ. Aucune méthode admissible pour ce périmètre exact., Puissance aérobie maximale : Hors champ. Aucune méthode admissible pour ce périmètre exact., Tolérance aux impacts : Hors champ. Aucune méthode admissible pour ce périmètre exact., Récupération cardiaque : Hors champ. Aucune méthode admissible pour ce périmètre exact.]",
+    "kiteFreePhraseKeepsTechniqueAccompaniedAndSourcesExact": "java.lang.AssertionError: DEMO_SEAL_MISMATCH phrase=Me mettre au kitesurf cet été expected=[ADAPTED] actual=OUT_OF_SCOPE; limits=[Force de préhension : Hors champ. Aucune méthode admissible pour ce périmètre exact., Équilibre : Hors champ. Aucune méthode admissible pour ce périmètre exact., Endurance aérobie : Hors champ. Aucune méthode admissible pour ce périmètre exact., Capacité à préciser : Hors champ. Aucune méthode admissible pour ce périmètre exact.]",
+    "apneaFreePhraseRemainsAccompaniedAndNeverManufacturesAnAquaticSession": "java.lang.AssertionError: DEMO_SEAL_MISMATCH phrase=Tenir une minute en apnée expected=[ACCOMPANIED] actual=OUT_OF_SCOPE; limits=[Apnée statique à sec : Hors champ. Aucune méthode admissible pour ce périmètre exact., Contrôle respiratoire : Hors champ. Aucune méthode admissible pour ce périmètre exact., Récupération cardiaque : Hors champ. Aucune méthode admissible pour ce périmètre exact.]",
+    "diagonaleFreePhraseNeverInventsUltraNightOrTechnicalDescentProgram": "java.lang.AssertionError: DEMO_SEAL_MISMATCH phrase=Terminer la Diagonale des Fous dans deux ans expected=[ADAPTED, ACCOMPANIED] actual=OUT_OF_SCOPE; limits=[Endurance de très longue durée : Hors champ. Aucune méthode admissible pour ce périmètre exact., Dénivelé positif : Hors champ. Aucune méthode admissible pour ce périmètre exact., Descente technique : Hors champ. Aucune méthode admissible pour ce périmètre exact., Tolérance excentrique : Hors champ. Aucune méthode admissible pour ce périmètre exact., Pratique de nuit : Hors champ. Aucune méthode admissible pour ce périmètre exact., Endurance aérobie : Hors champ. Aucune méthode admissible pour ce périmètre exact., Endurance de portage chargé : Hors champ. Aucune méthode admissible pour ce périmètre exact.]"
+  },
+  "fixtureRun1Run2": "INCOMPLETE_GUIDED_ATTEMPTS",
+  "fiveProductBugsEstablished": false,
+  "cw044Received": false,
+  "sketchesProven": false,
+  "fixtureAuthentication": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "canonicalJournalInspected": true,
+    "hang": "MEASUREMENT/EXACT/40",
+    "run10k": "MEASUREMENT/EXACT/HISTORICAL_BY_RULE/3600",
+    "sourceSha256": "729a68ba250440d886f601ae9002609ef796b9976cc3196bfdd8bcdc9b896777"
+  },
+  "assistantInteractionCounterproof": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "fixtureAuthenticated": true,
+    "actualTap": true,
+    "sendBounds": [
+      343,
+      712,
+      395,
+      764
+    ],
+    "undoBounds": [
+      333,
+      713,
+      391,
+      764
+    ],
+    "undoSecondsLeft": 8,
+    "inputConsumed": false,
+    "pending": null,
+    "failed": null,
+    "turns": 0,
+    "cloudEnabled": false,
+    "responderPolicy": "ENGINE",
+    "cw044SemanticAnswerExecuted": false,
+    "sourceSha256": "bf864f9966f4e8f0452cd23304bc360112e9016d05856b5c1cf9c62408e2ef60"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "RECEPTION.md": "e57c92e1ed3520f2753fa18527ea0ae68dc3cd348853807af2022586bbb9abc6",
+  "RESULT.json": "ea7da03df5b145ce8c9b7fe9fcbc70b044074d2c953c83e798c8e4ef5f7d392d",
+  "assistant-tap-red/TEST-com.programmesport.adaptive.FiveAmbitionsApplicationJourneyTest.xml": "6c1f55c85295b54160e3a899dd5a7ac7263400b9171db7891366feaec4bfd639",
+  "assistant-tap-red/command.sh": "b42020cc13673b190ab8c8e49398603ea8b0f88782e34030d5e87818206477d0",
+  "assistant-tap-red/source.kt.txt": "bf864f9966f4e8f0452cd23304bc360112e9016d05856b5c1cf9c62408e2ef60",
+  "command.sh": "fe0c0e639ca629c1241a4b9516cfd5656dd22de35764654eb05255de70a1ec83",
+  "fixture-auth-green/TEST-com.programmesport.adaptive.FiveAmbitionsApplicationJourneyTest.xml": "2f78dafee0f5ffa47f0f6f4f532597446a47bffd6749c3889954eb714ab7e7cb",
+  "fixture-auth-green/command.sh": "eb3fb5637ed99f4c84fa0faba404965f5c691010570f3d1d47f742bce58c8264",
+  "fixture-auth-green/source.kt.txt": "729a68ba250440d886f601ae9002609ef796b9976cc3196bfdd8bcdc9b896777",
+  "run1-harness-red/TEST-com.programmesport.adaptive.FiveAmbitionsApplicationJourneyTest.xml": "0d2a618b55618188f1c7021d8dd162b066110feba475de190b1e694767848dad",
+  "run1-harness-red/source.kt.txt": "9b27dec4b749119622bd91058a2d1deab865ffa568a97e075addb5410207aad8",
+  "run2-partial-red/TEST-com.programmesport.adaptive.FiveAmbitionsApplicationJourneyTest.xml": "db221464d23d7026ee43a7cd22c791a8c57dcdd40ea03f3cbc5284ddaf4c10df",
+  "run2-partial-red/source.kt.txt": "c172ea2b4f7d1461aefe7854a07091d83e8fcc9f5bbddcdd8b7701f6c1f559fc"
+}
