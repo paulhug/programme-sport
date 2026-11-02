@@ -154,6 +154,10 @@ def _pedagogy_coverage_diagnostic(catalogue_ids, index, sheet_paths, sheet_ids,
     competing_catalogue_only = sorted(
         catalogue_only & (indexed | set(guides_by_id))
     )
+    # The previous gate also required these catalogue-only identities to exist.
+    # Reporting missing pedagogical sheets is not enough: a missing catalogue entry
+    # must remain a refusal even though no sheet/guide is expected for that entry.
+    missing_catalogue_only = sorted(catalogue_only - catalogue)
     identity_mismatches = sorted(
         f"{path.name} (ID déclaré={sheet_ids[path.stem]!r})"
         for path in sheet_paths
@@ -173,6 +177,8 @@ def _pedagogy_coverage_diagnostic(catalogue_ids, index, sheet_paths, sheet_ids,
         details.append("conflits fiche essentielle/guide complet=[" + "; ".join(conflicts) + "]")
     if competing_catalogue_only:
         details.append(f"exercices catalogue-seul avec fiche concurrente={competing_catalogue_only!r}")
+    if missing_catalogue_only:
+        details.append(f"exercices catalogue-seul absents du catalogue={missing_catalogue_only!r}")
     if identity_mismatches:
         details.append(f"identités de fiches incohérentes={identity_mismatches!r}")
     return "; ".join(details)
