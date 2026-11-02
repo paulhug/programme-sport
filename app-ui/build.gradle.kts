@@ -160,8 +160,8 @@ dependencies {
 // from the installed target at runtime, never an app constant inlined into tests.
 androidComponents.onVariants { variant ->
  variant.androidTest?.let { test ->
-  test.buildConfigFields.put("D20_SOURCE_REVISION", BuildConfigField("String", "\"$recipeSource\"", null))
-  test.buildConfigFields.put("D20_ISOLATED_FIXTURE", BuildConfigField("boolean", (variant.buildType == "d20").toString(), null))
+  requireNotNull(test.buildConfigFields) { "D20_TEST_BUILD_CONFIG_REQUIRED" }.put("D20_SOURCE_REVISION", BuildConfigField("String", "\"$recipeSource\"", null))
+  requireNotNull(test.buildConfigFields) { "D20_TEST_BUILD_CONFIG_REQUIRED" }.put("D20_ISOLATED_FIXTURE", BuildConfigField("boolean", (variant.buildType == "d20").toString(), null))
   if (variant.buildType == "d20") test.applicationId.set("com.programmesport.adaptive.d20.test")
  }
 }

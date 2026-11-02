@@ -1,0 +1,34 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+w: file:///workspace/chemin-c4-c/app-ui/build.gradle.kts:124:46: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+e: file:///workspace/chemin-c4-c/app-ui/build.gradle.kts:163:25: Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'MapProperty<String, BuildConfigField<out Serializable>>?'.
+e: file:///workspace/chemin-c4-c/app-ui/build.gradle.kts:164:25: Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'MapProperty<String, BuildConfigField<out Serializable>>?'.
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '/workspace/chemin-c4-c/app-ui/build.gradle.kts' line: 124
+
+* What went wrong:
+Script compilation errors:
+
+  Line 124:   sourceSets.getByName("androidTest").assets.srcDir("../regional-archives")
+                                                         ^ 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+  Line 163:   test.buildConfigFields.put("D20_SOURCE_REVISION", BuildConfigField("String", "\"$recipeSource\"", null))
+                                    ^ Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'MapProperty<String, BuildConfigField<out Serializable>>?'.
+
+  Line 164:   test.buildConfigFields.put("D20_ISOLATED_FIXTURE", BuildConfigField("boolean", (variant.buildType == "d20").toString(), null))
+                                    ^ Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'MapProperty<String, BuildConfigField<out Serializable>>?'.
+
+3 errors
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6s
