@@ -191,6 +191,10 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         compose.awaitOrDump("product ready", 20_000) { vm.state.value.loaded && vm.state.value.goals.size == 1 }
         compose.openProductDestination("programs")
         compose.onNodeWithTag("ambition-goal-${oldGoal.id}").performScrollTo().performClick()
+        compose.awaitOrDump("stale page and its real repair action loaded", 20_000) {
+            vm.ambitionPage.value?.goalId == oldGoal.id &&
+                compose.onAllNodesWithTag("ambition-detail-clarify").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("ambition-detail-clarify").performScrollTo().performClick()
         compose.awaitOrDump("stale configuration stays editable without a current path", 20_000) {
             !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.editingGoalId.value == oldGoal.id && vm.ambitionAtelier.notice.value != null
