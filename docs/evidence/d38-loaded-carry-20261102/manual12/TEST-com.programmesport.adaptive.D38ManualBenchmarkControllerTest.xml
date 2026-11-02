@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D38ManualBenchmarkControllerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T18:17:10.584Z" hostname="307fb7d058d1" time="1.62">
+  <properties/>
+  <testcase name="durationMassAndEffortMustBeActualExplicitInputsBeforeReview" classname="com.programmesport.adaptive.D38ManualBenchmarkControllerTest" time="0.048"/>
+  <testcase name="confirmedPersonalTimingUsesTheExistingRoomStreamIdempotentlyWithoutCreatingAnActivityOrGoal" classname="com.programmesport.adaptive.D38ManualBenchmarkControllerTest" time="1.566"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
