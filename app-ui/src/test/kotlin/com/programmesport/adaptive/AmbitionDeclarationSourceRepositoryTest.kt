@@ -48,7 +48,7 @@ class AmbitionDeclarationSourceRepositoryTest {
     @After fun close() = db.close()
     private suspend fun confirm(review: AmbitionDeclarationReview): ActionReceipt {
         val gateway = AssistantGateway(clock)
-        return repo.confirmAmbitionDeclaration(review, gateway, gateway.approveReviewed(review.request, false), pack)
+        return repo.confirmAmbitionDeclaration(review, gateway, gateway.approveReviewed(review.request, review.request.operation == AssistantOperation.DELETE), pack)
     }
 
     @Test fun creatingMetadataViaP4AddsNoCoachGoalPriorityDoseOrSportingFactAndRestoresExactly() = runBlocking {
@@ -61,6 +61,8 @@ class AmbitionDeclarationSourceRepositoryTest {
         val after = repo.ambitionFacts(pack)
         assertEquals(before.journal.input, after.journal.input)
         assertEquals(before.journal.tests, after.journal.tests)
+        assertEquals(com.programmesport.chemin.c7.JournalFingerprint.of(before.journal), com.programmesport.chemin.c7.JournalFingerprint.of(after.journal))
+        assertNotEquals(before.canonicalRevision, after.canonicalRevision)
         val afterCoach = Coach.build(pack, after.journal.input, after.journal.tests, clock.now, zone = ZoneOffset.UTC)
         assertEquals(coach.periodization, afterCoach.periodization)
         assertEquals(coach.candidates, afterCoach.candidates)
@@ -92,6 +94,12 @@ class AmbitionDeclarationSourceRepositoryTest {
             .choices.single().conditions["sequence"])
         repo.undoJournalChange(requireNotNull(edited.undo))
         assertEquals(before.payload, repo.currentKinds(setOf(kind)).single().payload)
+        val unverifiedDelete = repo.prepareDeleteAmbitionDeclaration(created.entity, pack)
+        val gateway = AssistantGateway(clock)
+        assertEquals(GatewayDecision.REQUIRE_SYSTEM_AUTH, gateway.inspect(unverifiedDelete.request))
+        assertTrue(runCatching { repo.confirmAmbitionDeclaration(unverifiedDelete, gateway,
+            gateway.approveReviewed(unverifiedDelete.request, false), pack) }.isFailure)
+        assertEquals(before.payload, repo.currentKinds(setOf(kind)).single().payload)
         val deletion = confirm(repo.prepareDeleteAmbitionDeclaration(created.entity, pack))
         assertTrue(repo.currentKinds(setOf(kind)).isEmpty())
         repo.undoJournalChange(requireNotNull(deletion.undo))
@@ -116,5 +124,36 @@ class AmbitionDeclarationSourceRepositoryTest {
         assertTrue(runCatching { confirm(valid) }.isFailure)
         assertEquals(heads, repo.backup().entries)
         assertEquals(1, repo.currentKinds(setOf(kind)).size)
+    }
+
+    @Test fun rawJournalAndRestoreKeepTheSourceGrammarClosedAndAnOldBackupReadable() = runBlocking {
+        val legacy = repo.backup()
+        val good = draft()
+        val choice = good.choices.single()
+        val invalid = listOf(
+            good.copy(choices = emptyList()),
+            good.copy(choices = listOf(choice.copy(protocolId = "pushup_max", protocolVersion = "1"))),
+            good.copy(choices = listOf(choice.copy(conditions = emptyMap(),
+                declarationRef = AmbitionDeclarationReference("AMBITION_CONFIGURATION", "other", "revision", 1, "declaration")))),
+            good.copy(choices = listOf(choice.copy(conditions = choice.conditions + ("dose" to "999")))),
+            good.copy(choices = listOf(choice.copy(conditions = choice.conditions + ("sequence" to null)))),
+        )
+        invalid.forEachIndexed { index, bad ->
+            assertTrue(runCatching { repo.put(kind, "SYNTHETIC-invalid-$index", Codec.json.encodeToString(bad), clock.now) }.isFailure)
+        }
+        assertTrue(repo.currentKinds(setOf(kind)).isEmpty())
+        val old = good.copy(packVersion = "historical-pack", packFingerprint = "0".repeat(64))
+        // Old declarations can remain readable; only current, explicitly rereviewed metadata can be admitted.
+        repo.put(kind, "SYNTHETIC-historical", Codec.json.encodeToString(old), clock.now)
+        assertTrue(runCatching { repo.prepareAmbitionDeclaration(old, pack, "SYNTHETIC-historical") }.isFailure)
+        val otherDb = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val restored = Repository(otherDb, clock)
+            restored.restore(legacy)
+            assertEquals(emptyList<Entry>(), restored.currentKinds(setOf(kind, "goal")))
+            restored.restore(repo.backup())
+            assertEquals(old, Codec.json.decodeFromString<AmbitionConfiguration>(restored.currentKinds(setOf(kind)).single().payload))
+            assertEquals(emptyList<Entry>(), restored.currentKinds(setOf("goal", "test", "activity", "session")))
+        } finally { otherDb.close() }
     }
 }

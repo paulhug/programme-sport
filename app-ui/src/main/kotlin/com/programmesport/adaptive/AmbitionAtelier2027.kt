@@ -62,6 +62,7 @@ internal fun AmbitionAtelier2027(
     noticeFr: String? = null,
     closeLabelFr: String = "Garder le brouillon et fermer",
     onInspectSource: ((ProofSource) -> Unit)? = null,
+    sourceManagement: (@Composable () -> Unit)? = null,
 ) {
     BackHandler(onBack = onClose)
     val scroll = rememberScrollState()
@@ -83,6 +84,7 @@ internal fun AmbitionAtelier2027(
         OutlinedTextField(scene.phrase, onPhrase, Modifier.fillMaxWidth().focusRequester(phraseFocus).testTag("ambition-phrase"),
             label = { Text("Ton ambition") }, placeholder = { Text("Ce que tu aimerais accomplir…") }, minLines = 2, readOnly = !phraseEditable,
             supportingText = { Text("Tes mots restent la référence. Rien n'est adopté ici sans validation.") })
+        sourceManagement?.invoke()
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.testTag("ambition-steps")) {
             scene.steps.forEach { step ->

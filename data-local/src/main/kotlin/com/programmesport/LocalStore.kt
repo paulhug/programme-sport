@@ -760,6 +760,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val previous = dao.head("${AmbitionDeclarationDrafts.SOURCE_KIND}:$id")
             require(sourceId == null || previous != null && !previous.deleted) { "Déclaration introuvable ou supprimée." }
             val frozen = Codec.json.decodeFromString<AmbitionConfiguration>(Codec.json.encodeToString(configuration))
+            AmbitionDeclarationDrafts.validate(frozen, pack)
             require(previous == null || Codec.json.decodeFromString<AmbitionConfiguration>(previous.payload) != frozen) { "Aucune condition n’a changé." }
             AmbitionDeclarationReview(id, previous, frozen,
                 dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }, clock.millis(), pack)

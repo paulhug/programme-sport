@@ -8,7 +8,7 @@ import com.programmesport.chemin.c5.D35CanonicalDeclarations
 /** Form validation only. A draft is neither a canonical source nor an admitted method. */
 object AmbitionDeclarationDrafts {
     /** Separate metadata identity; never a Goal or a test. Admission is owned by the D35 adapter. */
-    const val SOURCE_KIND = "ambition_configuration"
+    const val SOURCE_KIND = D35CanonicalDeclarations.CONFIGURATION_KIND
     fun configure(label: String, scopeId: String, fields: Map<String, String>, pack: Pack,
         sourceRequirementId: String = "declaration"): AmbitionConfiguration {
         require(D35CanonicalDeclarations.validDefinitionFields(scopeId, fields)) {

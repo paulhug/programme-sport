@@ -1,0 +1,139 @@
+package com.programmesport.adaptive
+
+import android.app.KeyguardManager
+import androidx.compose.ui.test.*
+import androidx.lifecycle.ViewModelProvider
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import com.programmesport.chemin.c6.AmbitionDeclarationDrafts
+import com.programmesport.experience.actions.ActionPhase
+import java.time.ZoneOffset
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.SQLiteMode
+import org.robolectric.shadows.ShadowBiometricPrompt
+
+/** Real product source creation, never a seeded Goal masquerading as a declaration. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = AmbitionPlacementJourneyApplication::class)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class AmbitionDeclarationCreationApplicationJourneyTest {
+    @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
+
+    @Test fun theFirstDeclarationIsCreatedEditedDeletedUndoneThenExplicitlyChosenAndAdoptedWithoutAProfileGoal() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val now = System.currentTimeMillis()
+        val kind = AmbitionDeclarationDrafts.SOURCE_KIND
+        val sports = setOf("test", "activity", "session", "observation", "benchmark")
+        compose.repositoryFixture {
+            vm.repo.reset()
+            vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(easyPace = 390, coachMaxMinutes = 180,
+                timeZoneId = "UTC", weeklyMinutes = (1..7).associateWith { 180 }, windows = listOf("00:00", "23:59"))), now)
+            vm.pack.equipment.forEach { vm.repo.put("equipment", it.id, Codec.json.encodeToString(it.copy(confirmed = true)), now) }
+        }
+        compose.runOnIdle { Shadows.shadowOf(compose.activity.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true) }
+        val before = compose.repositoryFixture { vm.repo.ambitionFacts(vm.pack) }
+        val beforeCoach = Coach.build(vm.pack, before.journal.input, before.journal.tests, now, zone = ZoneOffset.UTC)
+        val sportBefore = compose.repositoryFixture { vm.repo.currentKinds(sports) }
+        compose.awaitOrDump("product ready", 20_000) { vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() }
+        compose.openProductDestination("programs")
+        compose.onNodeWithTag("ambition-new").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-new").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-label").performScrollTo().performTextReplacement("SYNTHETIC · mon vélo puis course")
+        compose.onNodeWithTag("ambition-declaration-kind-personal_multisport_brick").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-sequence-bike→run").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-prepare").performScrollTo().performClick()
+        compose.awaitOrDump("source P4 prepared, no source written", 20_000) { vm.ambitionDeclarations.action.value?.phase == ActionPhase.PREPARED }
+        assertTrue(compose.repositoryFixture { vm.repo.currentKinds(setOf(kind, "goal")) }.isEmpty())
+        compose.activityRule.scenario.recreate()
+        compose.awaitOrDump("source draft restored without its P4 review", 20_000) {
+            vm.ambitionDeclarations.action.value == null && compose.onAllNodesWithTag("ambition-declaration-prepare").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue(compose.repositoryFixture { vm.repo.currentKinds(setOf(kind, "goal")) }.isEmpty())
+        compose.onNodeWithTag("ambition-declaration-label").assertTextContains("SYNTHETIC · mon vélo puis course")
+        compose.runOnIdle { Shadows.shadowOf(compose.activity.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true) }
+        compose.onNodeWithTag("ambition-declaration-prepare").performScrollTo().performClick()
+        compose.awaitOrDump("fresh source P4 after recreation", 20_000) { vm.ambitionDeclarations.action.value?.phase == ActionPhase.PREPARED }
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("first actual source", 20_000) { vm.ambitionDeclarations.records.value.size == 1 && vm.ambitionDeclarations.action.value?.phase == ActionPhase.DONE }
+        val initial = compose.repositoryFixture { vm.repo.currentKinds(setOf(kind)).single() }
+        val original = Codec.json.decodeFromString<AmbitionConfiguration>(initial.payload)
+        assertNull(vm.ambitionAtelier.configuration.value)
+        val afterSource = compose.repositoryFixture { vm.repo.ambitionFacts(vm.pack) }
+        assertEquals(before.journal.input, afterSource.journal.input)
+        val actualCoach = Coach.build(vm.pack, afterSource.journal.input, afterSource.journal.tests, now, zone = ZoneOffset.UTC)
+        assertEquals(beforeCoach.periodization, actualCoach.periodization)
+        assertEquals(beforeCoach.candidates, actualCoach.candidates)
+        assertTrue(vm.state.value.goals.isEmpty())
+
+        compose.onNodeWithTag("ambition-declaration-edit-${initial.entity}").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-label").performScrollTo().performTextReplacement("SYNTHETIC · modification volontaire")
+        compose.onNodeWithTag("ambition-declaration-sequence-run→bike").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-prepare").performScrollTo().performClick()
+        compose.awaitOrDump("edit P4 prepared", 20_000) { vm.ambitionDeclarations.action.value?.phase == ActionPhase.PREPARED }
+        assertEquals(initial.id, compose.repositoryFixture { vm.repo.currentKinds(setOf(kind)).single().id })
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("edit written with canonical undo", 20_000) { vm.ambitionDeclarations.action.value?.phase == ActionPhase.DONE && vm.journalUndoSecondsLeft.value > 0 }
+        compose.onNodeWithTag("action-undo").performScrollTo().performClick()
+        compose.awaitOrDump("source edit undone", 20_000) {
+            vm.ambitionDeclarations.records.value.singleOrNull()?.configuration == original && vm.journalUndo.value == null
+        }
+
+        compose.onNodeWithTag("ambition-declaration-delete-${initial.entity}").performScrollTo().performClick()
+        compose.awaitOrDump("delete P4 prepared", 20_000) { vm.ambitionDeclarations.action.value?.phase == ActionPhase.PREPARED }
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("system authentication requested without deletion", 20_000) { ShadowBiometricPrompt.getCurrentPrompt() != null }
+        assertEquals(1, compose.repositoryFixture { vm.repo.currentKinds(setOf(kind)).size })
+        compose.runOnIdle { ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully() }
+        compose.awaitOrDump("delete only after system proof", 20_000) { vm.ambitionDeclarations.action.value?.phase == ActionPhase.DONE && vm.ambitionDeclarations.records.value.isEmpty() }
+        compose.onNodeWithTag("action-undo").performScrollTo().performClick()
+        compose.awaitOrDump("deleted source restored by canonical undo", 20_000) { vm.ambitionDeclarations.records.value.singleOrNull()?.configuration == original }
+        val restored = compose.repositoryFixture { vm.repo.currentKinds(setOf(kind)).single() }
+        assertTrue(compose.repositoryFixture { vm.repo.currentKinds(setOf("goal")) }.isEmpty())
+
+        compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement(DeclarationReferenceFixtures.PHRASE)
+        compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
+        compose.awaitOrDump("new canonical source offered without a default", 20_000) { !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.clarifications.value.questions.any { it.declarations.isNotEmpty() } }
+        val question = vm.ambitionAtelier.clarifications.value.questions.single { it.declarations.isNotEmpty() }
+        val option = question.declarations.single()
+        assertNull(question.selected)
+        assertEquals(restored.id, option.reference.revision)
+        compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-option-${question.requirementId}-${restored.entity}-${option.reference.sourceRequirementId}").performScrollTo().performClick()
+        compose.awaitOrDump("exact new source chosen", 20_000) { !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.configuration.value?.choices?.singleOrNull()?.declarationRef == option.reference }
+        val chosen = vm.ambitionAtelier.configuration.value
+        assertTrue(chosen!!.choices.single().conditions.isEmpty())
+        assertNull(chosen.choices.single().protocolId)
+        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
+        compose.awaitOrDump("adoption P4 distinct from source creation", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
+        assertTrue(vm.state.value.goals.isEmpty())
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("one actual ambition, no profile Goal", 20_000) { vm.state.value.goals.size == 1 && vm.ambitionPage.value?.goalId == vm.state.value.goals.single().id }
+        val goal = vm.state.value.goals.single()
+        assertNotEquals(restored.entity, goal.id)
+        assertEquals(chosen, goal.ambitionConfiguration)
+        assertEquals(sportBefore, compose.repositoryFixture { vm.repo.currentKinds(sports) })
+        val app = ApplicationProvider.getApplicationContext<AmbitionPlacementJourneyApplication>()
+        val second = Room.databaseBuilder(app, LocalDatabase::class.java, app.databaseName).build()
+        try {
+            val reopened = Repository(second)
+            val read = compose.repositoryFixture { reopened.readAmbitionPath(goal.id, vm.pack) }
+            assertEquals(chosen, read.goal.ambitionConfiguration)
+            assertEquals(listOf(restored), compose.repositoryFixture { reopened.currentKinds(setOf(kind)) })
+            assertEquals(1, read.facts.journal.input.goals.size)
+            assertTrue(read.facts.journal.tests.isEmpty())
+        } finally { second.close() }
+    }
+}

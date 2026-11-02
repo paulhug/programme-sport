@@ -25,9 +25,13 @@ class AmbitionDeclarationReview internal constructor(
     val after get() = configurationAfter?.let { describe(it) } ?: "Supprimer cette déclaration ; ses références devront être relues."
     val keptFr = "Les ambitions, les mesures et les séances restent inchangées. Cette déclaration n’est pas sélectionnée automatiquement."
     val provenance = "Conditions déclarées par vous, sans mesure ni aptitude déduite."
-    fun changes(@Suppress("UNUSED_PARAMETER") zone: ZoneId) = listOf(
-        ActionFieldChange("Déclaration", before, after),
-        ActionFieldChange("Ambitions, mesures et séances", "inchangées", "inchangées"))
+    fun changes(@Suppress("UNUSED_PARAMETER") zone: ZoneId) = buildList {
+        add(ActionFieldChange("Déclaration", before, after))
+        if (configurationBefore != null && configurationAfter != null &&
+            configurationBefore!!.packFingerprint != configurationAfter!!.packFingerprint)
+            add(ActionFieldChange("Conditions de préparation", "À relire après le changement du catalogue", "Relues dans le catalogue actuel"))
+        add(ActionFieldChange("Ambitions, mesures et séances", "inchangées", "inchangées"))
+    }
     private fun describe(config: AmbitionConfiguration): String {
         val fields = config.choices.single().conditions
         val kind = when (fields["scope_id"]) {
@@ -43,13 +47,13 @@ class AmbitionDeclarationReview internal constructor(
         val values = mapOf("bike" to "vélo", "run" to "course", "swim" to "natation", "true" to "oui",
             "burpee" to "burpees", "reverse_lunge" to "fentes arrière", "pushup" to "pompes",
             "step_up" to "montées de marche", "wall_ball" to "wall-ball", "kb_swing" to "balancements de kettlebell",
-            "farmer" to "marche du fermier", "sled_push" to "poussée de traîneau")
+            "farmer" to "marche du fermier", "sled_push" to "poussée de traîneau") + SwimSchool.focuses
         return config.phrase + " · " + kind + " · " + fields.filterKeys { it != "scope_id" }.entries.joinToString(" ; ") {
             val value = it.value.orEmpty().split('→').joinToString(" puis ") { part -> values[part] ?: part }
             "${labels[it.key] ?: "Condition déclarée"} : $value"
         }
     }
-    val request = GatewayRequest(AssistantOperation.WRITE_LOCAL, AssistantGateway.digest(
+    val request = GatewayRequest(if (configuration == null) AssistantOperation.DELETE else AssistantOperation.WRITE_LOCAL, AssistantGateway.digest(
         Codec.json.encodeToString(listOf(UUID.randomUUID().toString(), entity, previous?.id.orEmpty(),
             previous?.payload.orEmpty(), afterPayload.orEmpty(), packFingerprint, issuedAt.toString(),
             Codec.json.encodeToString(guards.entries.sortedBy { it.key }.map { listOf(it.key, it.value) })))
