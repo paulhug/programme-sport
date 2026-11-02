@@ -184,8 +184,18 @@ class LoadedWalkProgramsTest {
     @Test fun visibleLimitsUseTheActualCapDurationAndChosenWeekWithoutEngineFieldNames() {
         val maximum = build(f.journal(observations = listOf(f.weight(50.0))), request(11.0))
         assertEquals("Au-delà de 10 kg, fais-le avec un club ou un guide.", maximum.blockers.single())
+        val fractional = build(f.journal(observations = listOf(f.weight(50.5))), request(11.0))
+        assertEquals("Au-delà de 10,1 kg, fais-le avec un club ou un guide.", fractional.blockers.single())
         val duration = build(f.journal(listOf(f.walk(kg = 5.0))), request(5.0, CarryChange.DURATION))
         assertEquals("Choisis ta durée (au plus 72 min).", duration.blockers.single())
+        val sunday = LoadedCarryFixture(Instant.parse("2026-11-22T12:00:00Z").toEpochMilli())
+        val baseline = sunday.walk("SYNTHETIC-baseline-for-limit", kg = 5.0, at = sunday.now - 8 * sunday.day)
+        val prior = sunday.walk("SYNTHETIC-last-for-limit", seconds = 4320, kg = 5.0, at = sunday.now - 5 * sunday.day)
+        val longest = sunday.walk("SYNTHETIC-long-unloaded", seconds = 6600, at = sunday.now - 20 * sunday.day)
+        val prompt = LoadedWalkPrograms.build(sunday.pack, sunday.journal(listOf(longest, baseline, prior)), sunday.now, sunday.now,
+            LoadedWalkRequest(5.0, LoadedTerrain.FLAT, CarryChange.DURATION, heat = sunday.heat()))
+        assertEquals("Choisis ta durée (au plus 72 min).", prompt.blockers.single())
+        assertTrue(prompt.sources.any { it.id == baseline.id && it.revision == "revision-activity-${baseline.id}" })
         val planned = f.walk("SYNTHETIC-later-week", seconds = 4320, kg = 5.0,
             at = Instant.parse("2026-11-25T12:00:00Z").toEpochMilli(), state = ActivityState.PLANNED)
         val later = Instant.parse("2026-11-29T12:00:00Z").toEpochMilli()

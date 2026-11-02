@@ -161,7 +161,6 @@ internal fun ManualBenchmark2027(
             }
         }
         if (protocol.id == D38PersonalLoadedWalk.ID) {
-            Text("Compare seulement tes fois précédentes.")
             OutlinedTextField(segment, { segment = it; changed() }, Modifier.fillMaxWidth().testTag("manual-benchmark-segment"),
                 enabled = !busy, label = { Text("Itinéraire précis · départ, arrivée et sens") }, singleLine = true)
             OutlinedTextField(carriedKg, { carriedKg = it; changed() }, Modifier.fillMaxWidth().testTag("manual-benchmark-carried-kg"),

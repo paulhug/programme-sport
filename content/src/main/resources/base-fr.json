@@ -15228,7 +15228,7 @@
       "metric": "loaded_walk_seconds",
       "unit": "s",
       "instruction": "Toujours le même itinéraire, dans le même sens, avec le même poids. Note ton temps et ton effort (0 à 10). On compare seulement avec tes fois précédentes.\nChaleur forte : renonce. Douleur de dos, de hanche, de genou ou de pied : portage en pause.\nRègle le sac près du dos.\nRépartis et immobilise son contenu.\nAjuste les bretelles sans comprimer.\nUtilise la ceinture prévue par ton sac.\nVérifie le confort et arrête si une douleur apparaît.",
-      "warmup": "Prépare-toi progressivement sans forcer, sur une marche déjà prévue.",
+      "warmup": "Prépare-toi progressivement sans forcer.",
       "version": "d38-personal-loaded-walk-v1",
       "audioRequired": false,
       "guided": null

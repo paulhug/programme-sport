@@ -55,7 +55,7 @@ internal object LoadedCarryFacts {
         return runCatching { ZoneId.of(declared) }.getOrNull()
     }
 
-    fun amount(value: Double): String = BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',')
+    fun amount(value: Double): String = BigDecimal.valueOf(value).round(java.math.MathContext(12, java.math.RoundingMode.DOWN)).stripTrailingZeros().toPlainString().replace('.', ',')
     fun minutes(seconds: Long): String = amount(seconds / 60.0)
     fun date(at: Long, zone: ZoneId): String = Instant.ofEpochMilli(at).atZone(zone)
         .format(DateTimeFormatter.ofPattern("d MMMM uuuu 'à' HH:mm", Locale.FRENCH))

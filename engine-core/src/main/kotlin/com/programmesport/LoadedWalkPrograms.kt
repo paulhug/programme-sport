@@ -59,6 +59,7 @@ object LoadedWalkPrograms {
             val baselines = weekBaselines(loaded, startAt, zone)
             if (prior != null && baselines.map { it.carriedKg to ActiveDuration.admissibleSeconds(it) }.distinct().size != 1)
                 return refused("Tes repères de début de semaine sont à vérifier.", sources)
+            baselines.minByOrNull { it.id }?.let { baseline -> sources += listOfNotNull(activitySource(baseline)) }
             val weeklyCap = baselines.firstOrNull()?.let { ActiveDuration.admissibleSeconds(it)!! * 120 / 100 } ?: bound
             val available = journal.input.settings.coachMaxMinutes?.takeIf { it > 0 }?.times(60L) ?: MAX_TOTAL_SECONDS
             val ceiling = minOf(MAX_TOTAL_SECONDS, previousSeconds?.let { it * 120 / 100 } ?: bound, weeklyCap, available)
