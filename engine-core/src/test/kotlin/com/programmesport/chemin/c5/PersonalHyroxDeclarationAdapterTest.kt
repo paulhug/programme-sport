@@ -77,6 +77,8 @@ class PersonalHyroxDeclarationAdapterTest {
         assertEquals(offered.blockersFr.toString(), listOf(actual), offered.plans)
         assertEquals(Codec.json.encodeToString(actual), Codec.json.encodeToString(offered.plans.single()))
         assertEquals(f.solverGoal, offered.goal)
+        assertEquals(D35CanonicalDeclarations.HYROX_VERSION, requireNotNull(offered.method).version)
+        assertEquals("1", f.requirement.selection.conditions["declaration_version"])
         assertTrue(PathMethods.inputsAdmitted(requireNotNull(offered.method), f.facts))
         assertTrue(offered.sources.any { it == SourceRef(f.source.kind, f.source.entity, f.source.id, f.source.at) })
         val (project, current) = adopted(f)
@@ -148,22 +150,35 @@ class PersonalHyroxDeclarationAdapterTest {
         assertNull(refused.method); assertTrue(refused.plans.isEmpty())
     }
 
-    // Pre-change fixture exporter only; replaced by the compatibility reader after capturing actual v1 production output.
-    @Test fun captureTheActualQualifiedV1HeldForTheCompatibilityCounterproof() {
-        val probe = fixture()
-        val default = requireNotNull(HyroxPrograms.build(pack, probe.facts.journal.input.copy(goals = listOf(probe.solverGoal)), at, probe.solverGoal.id).plan)
-        val sequence = HyroxChain.of(default).phases.mapNotNull { it.exerciseId }
-        val f = fixture(sequence)
-        val (project, facts) = adopted(f)
-        assertTrue(project.sessions.isNotEmpty())
-        assertTrue(project.sessions.all { it.methodVersion == D35CanonicalDeclarations.VERSION })
-        val held = hold(project, facts)
-        assertEquals(project, HeldPathCodec.readProject(held))
-        val data = buildJsonObject {
-            put("held", Codec.json.encodeToJsonElement(HeldAmbitionPath.serializer(), held))
-            put("heads", JsonArray(facts.journal.entries.map { Codec.json.encodeToJsonElement(Entry.serializer(), it) }))
-            put("at", JsonPrimitive(at))
-        }
-        java.io.File("/tmp/b5-hyrox-v1-held.json").writeText(data.toString())
+    @Test fun aRealHeldV1RemainsReadableAndRequiresVoluntaryMethodV2Adoption() {
+        val text = requireNotNull(javaClass.getResourceAsStream("/chemin/hyrox-held-v1.json"))
+            .bufferedReader().use { it.readText() }
+        val data = Codec.json.parseToJsonElement(text).jsonObject
+        val held = Codec.json.decodeFromJsonElement(HeldAmbitionPath.serializer(), data.getValue("held"))
+        val heads = data.getValue("heads").jsonArray.map { Codec.json.decodeFromJsonElement(Entry.serializer(), it) }
+        val old = HeldPathCodec.readProject(held)
+        assertTrue(old.sessions.isNotEmpty())
+        assertTrue(old.sessions.all { it.methodVersion == "d35-c5-declarations-v1" })
+        val frozen = Codec.json.encodeToString(held)
+        val before = HeldPathCodec.readBefore(held, heads)
+        val facts = AmbitionAdoption.facts(pack, heads, data.getValue("at").jsonPrimitive.long)
+        assertEquals(before, facts.journal)
+        val goal = facts.journal.input.goals.single()
+        val selections = AmbitionProtocols.selections(goal, facts)
+        val fresh = CheminProjector.project(old.ambitions, facts, selections)
+        assertTrue(fresh.reasonsFr.toString(), fresh.sessions.isNotEmpty())
+        assertTrue(fresh.sessions.all { it.methodVersion == D35CanonicalDeclarations.HYROX_VERSION })
+        assertNotEquals(old.sessions.first().plan, fresh.sessions.first().plan)
+        assertTrue(PathPrescriptionCritic.violations(old, facts).isNotEmpty())
+        val assessment = PathRevisionEngine.assess(old, before, facts, selections)
+        assertEquals(assessment.reasonsFr.toString(), PathRevisionKind.RECOMPOSE, assessment.kind)
+        val proposal = requireNotNull(assessment.proposal) { assessment.criticFindings.toString() }
+        assertEquals(old, proposal.current)
+        assertTrue(proposal.needsConfirmation)
+        assertFalse(proposal.writes); assertFalse(assessment.writes)
+        assertTrue(requireNotNull(proposal.recomposed).sessions.all { it.methodVersion == D35CanonicalDeclarations.HYROX_VERSION })
+        assertEquals(old, HeldPathCodec.readProject(held))
+        assertEquals(frozen, Codec.json.encodeToString(held))
+        assertEquals("1", selections.values.single { it.scopeId == D35CanonicalDeclarations.HYROX }.conditions["declaration_version"])
     }
 }
