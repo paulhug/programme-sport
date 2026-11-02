@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LargeSportBackupRestoreTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T23:45:20.295Z" hostname="307fb7d058d1" time="13.38">
+  <properties/>
+  <testcase name="authenticated416EventArchiveOver50MiBReopensWithExactHistoryAndHeldPath" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="12.897"/>
+  <system-out><![CDATA[SYNTHETIC_LARGE_RESTORE phase=canonical-small-fixture elapsedMs=0
+SYNTHETIC_LARGE_RESTORE phase=stream-real-v1-archive elapsedMs=1619
+SYNTHETIC_LARGE_RESTORE plainBytes=54111865 encryptedBytes=54111926 events=416 expectedHeads=4 plainSha256=366db6114cb8a8a59445480a95a041aa9fce8084b6126ab5f91b89ddf12a2e2e encryptedSha256=f91d53f539c804591c02691abb0e60a622ae8d433c9c123331bd254d10b943b2
+SYNTHETIC_LARGE_RESTORE phase=authenticate-and-stage elapsedMs=2353
+SYNTHETIC_LARGE_RESTORE phase=canonical-large-restore elapsedMs=4698
+SYNTHETIC_LARGE_RESTORE phase=close-and-second-room elapsedMs=6474
+SYNTHETIC_LARGE_RESTORE phase=idempotent-retry-after-reopen elapsedMs=6480
+SYNTHETIC_LARGE_RESTORE phase=exact-journal-and-projection elapsedMs=10206
+SYNTHETIC_LARGE_RESTORE journalSha256=8e71e89f246ea3c23a0f01161cbeb78c730ede0ea65266b33b1bf30d39051f08
+SYNTHETIC_LARGE_RESTORE phase=passed-and-staging-clean elapsedMs=11601
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
