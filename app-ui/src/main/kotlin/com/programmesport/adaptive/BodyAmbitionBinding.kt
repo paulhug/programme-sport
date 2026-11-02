@@ -79,7 +79,7 @@ internal object BodyAmbitionBinding {
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: IllegalArgumentException) {
                 BodyAmbitionGoal(goal.id, goal.name, tint, emptyList(),
-                    "Les choix de cette ambition doivent être relus dans l'Atelier avant d'afficher ses exigences.")
+                    "Les exigences de cette ambition ne peuvent pas être relues exactement. Ouvre l'Atelier pour vérifier sa compréhension et ses choix.")
             }
         }
         coroutineContext.ensureActive()

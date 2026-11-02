@@ -44,7 +44,9 @@ internal fun BodyAmbition2027(state: BodyAmbitionState, navigation: BodyAmbition
                     scene.goals.forEach { goal ->
                         FilterChip(selected == goal.id, { navigation.goalId = goal.id }, { Text(goal.nameFr) },
                             Modifier.heightIn(min = 48.dp).testTag("body-ambition-filter-${goal.id}"),
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = ambitionTint(goal.tintOrdinal).copy(alpha = .18f)))
+                            colors = FilterChipDefaults.filterChipColors(labelColor = ambitionTint(goal.tintOrdinal),
+                                selectedLabelColor = ambitionTint(goal.tintOrdinal),
+                                selectedContainerColor = ambitionTint(goal.tintOrdinal).copy(alpha = .18f)))
                     }
                 }
                 if (scene.goals.isEmpty()) Text("Aucune ambition active enregistrée. Les exigences apparaîtront après confirmation d'une ambition dans l'Atelier.")
@@ -167,6 +169,6 @@ private fun ambitionTint(index: Int?): Color {
         1 -> if (dark) Color(0xFF8BD47F) else Color(0xFF2E7A28)
         2 -> if (dark) Color(0xFF7FB8FF) else Color(0xFF1A6FB0)
         3 -> if (dark) Color(0xFFF29BC0) else Color(0xFFA33468)
-        else -> MaterialTheme.colorScheme.secondaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 }
