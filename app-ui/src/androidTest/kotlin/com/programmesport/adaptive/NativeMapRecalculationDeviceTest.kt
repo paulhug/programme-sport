@@ -30,8 +30,11 @@ class NativeMapRecalculationDeviceTest {
         override fun before() {
             check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture")=="true")
             val app=InstrumentationRegistry.getInstrumentation().targetContext
+            if (app.packageName == D20FixturePolicy.APP) requireNativeD20Fixture()
+            else {
             check(app.packageName=="com.programmesport.adaptive.debug")
             check(File(app.noBackupFilesDir,"native-durability-disposable").readText()=="fixture-only")
+            }
         }
     }
     @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
