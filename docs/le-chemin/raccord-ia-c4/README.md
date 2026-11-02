@@ -1,6 +1,6 @@
 # Raccord IA ↔ C4 (D-36) — à recevoir par Codex dans #285
 
-Base : `codex/convergence-experience-20261102` @ c60ea135. Appliquer avec `git apply --3way composer_chemin.patch`.
+Base : `codex/convergence-experience-20261102` @ 81c51778. Appliquer avec `git apply --3way composer_chemin.patch`.
 
 ## Ce que contient le correctif
 
@@ -13,6 +13,8 @@ Base : `codex/convergence-experience-20261102` @ c60ea135. Appliquer avec `git a
   - Lecture seule : il vérifie que `writes` reste faux.
 - `AmbitionScenes.capacityLabelFr` : libellé lisible d'une capacité, rendu public pour l'Assistant.
 - `AppModel` : l'outil est ajouté aux outils de l'IA en ligne.
+
+- **Sans modèle (ajout du 02/11)** : quand aucun modèle n'est installé ou que le modèle local est désactivé, une question sur le Chemin affiche directement la phrase cadre et le résumé lisible (`CheminVoice.forPerson`), sans les consignes destinées au modèle. Moteur déterministe, aucune écriture.
 
 ## Preuves
 
