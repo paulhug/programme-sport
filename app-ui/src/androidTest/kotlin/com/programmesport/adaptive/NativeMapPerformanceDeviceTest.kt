@@ -51,9 +51,12 @@ class NativeMapPerformanceDeviceTest {
     @Before fun requireDisposableFixture() {
         check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture")=="true")
         val app=InstrumentationRegistry.getInstrumentation().targetContext
+        if (app.packageName == D20FixturePolicy.APP) requireNativeD20Fixture()
+        else {
         check(app.packageName=="com.programmesport.adaptive.debug")
         val marker=File(app.noBackupFilesDir,"native-durability-disposable")
         check(marker.isFile && marker.readText()=="fixture-only") {"DISPOSABLE_D20_CLONE_REQUIRED"}
+        }
     }
 
     @Test fun openingThenRealPanAndPinchWithPendingSyntheticTiles() = runBlocking {
@@ -197,11 +200,14 @@ class NativeMapPerformanceDeviceTest {
             InstrumentationRegistry.getArguments().getString("nativeMapRealOsmNetwork")=="true")
         val instrumentation=InstrumentationRegistry.getInstrumentation()
         val app=instrumentation.targetContext
+        if (app.packageName == D20FixturePolicy.APP) requireNativeD20Fixture(realNetwork=true)
+        else {
         val emulator=android.os.Build.HARDWARE in setOf("ranchu","goldfish")
         val disposablePhysical=InstrumentationRegistry.getArguments()
             .getString("nativeMapDisposablePhysicalProfile")=="true" &&
             !app.getSystemService(android.os.UserManager::class.java).isSystemUser
         check(emulator || disposablePhysical) {"DISPOSABLE_EMULATOR_OR_EXPLICIT_SECONDARY_ANDROID_PROFILE_REQUIRED"}
+        }
         instrumentation.runOnMainSync {check(nativeMapSupported(app))}
         val standard=MapLibre.getModuleProvider()
         // Explicit production request, with its default real MapTileHttp fetch. No fetch injection.

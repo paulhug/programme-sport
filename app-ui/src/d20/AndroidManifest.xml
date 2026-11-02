@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+ <application android:label="Programme Sport · D20 jetable" tools:replace="android:label">
+  <meta-data android:name="com.programmesport.d20.kind" android:value="isolated-v1"/>
+  <meta-data android:name="com.programmesport.d20.source" android:value="${d20SourceRevision}"/>
+ </application>
+</manifest>
