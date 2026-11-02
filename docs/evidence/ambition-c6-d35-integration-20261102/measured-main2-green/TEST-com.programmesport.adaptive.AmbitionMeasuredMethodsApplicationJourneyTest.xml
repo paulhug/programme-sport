@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T09:43:56.480Z" hostname="307fb7d058d1" time="11.681">
+  <properties/>
+  <testcase name="anExactMeasuredPlankOpensTheRealGuidedTestThenAdoptsAndReopensItsConditionsWithoutEditingFacts" classname="com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest" time="8.8"/>
+  <testcase name="aDeclaredNonTechnicalRunningDescentUsesOnlyTheActualPrerequisiteAndKeepsItsFirstTenMinutesAfterReopening" classname="com.programmesport.adaptive.AmbitionMeasuredMethodsApplicationJourneyTest" time="2.432"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -10,7 +10,8 @@ data class AmbitionConditionValueScene(val value: String, val labelFr: String)
 data class AmbitionConditionFieldScene(val key: String, val labelFr: String,
     val options: List<AmbitionConditionValueScene>)
 data class AmbitionProtocolOptionScene(val protocol: TestProtocol,
-    val fields: List<AmbitionConditionFieldScene>, val whyFr: String, val consequenceFr: String)
+    val fields: List<AmbitionConditionFieldScene>, val whyFr: String, val consequenceFr: String,
+    val labelFr: String? = null, val measureLabelFr: String? = "Le mesurer plutôt")
 data class AmbitionProtocolQuestionScene(val requirementId: String, val titleFr: String,
     val options: List<AmbitionProtocolOptionScene>, val selected: AmbitionProtocolChoice?,
     val whyFr: String, val consequenceFr: String)
@@ -31,14 +32,19 @@ object AmbitionProtocolScenes {
                     ?.takeIf { it == option.protocol } ?: return@option null
                 AmbitionProtocolOptionScene(protocol, option.conditionKeys.sorted().map { key ->
                     AmbitionConditionFieldScene(key, when (key) {
+                        "description" -> "Conditions exactes du test enregistré"
+                        "grip_category" -> "Largeur de prise déclarée"; "strict" -> "Traction stricte"; "kipping" -> "Avec élan"
+                        "slope_percent" -> "Pente descendante en % (plus de 0, au plus 10)"; "technical" -> "Descente technique"
                         "grip" -> "Type de prise exact"; "load" -> "Charge du protocole"; "terrain" -> "Terrain demandé"
                         "side" -> "Côté demandé"; "surface" -> "Sol pour comparer"; "segment_id" -> "Segment de montée"; "modality" -> "Marche ou course"
                         else -> "Condition du protocole"
                     }, option.conditionOptions[key].orEmpty().map { value -> AmbitionConditionValueScene(value, when (value) {
                         "road" -> "Route"; "flat" -> "Terrain plat"; "bodyweight" -> "Poids du corps"
+                        "narrow" -> "Prise serrée"; "shoulder" -> "Largeur des épaules"; "wider" -> "Prise plus large"
+                        "true" -> "Oui"; "false" -> "Non"; "track" -> "Piste"; "trail" -> "Sentier"; "treadmill" -> "Tapis"
                         "left" -> "Gauche"; "right" -> "Droit"; "walk" -> "Marche"; "run" -> "Course"; else -> value
                     }) })
-                }, option.whyFr, option.consequenceFr)
+                }, option.whyFr, option.consequenceFr, option.labelFr, option.measureLabelFr)
             }
             options.takeIf { it.isNotEmpty() }?.let { AmbitionProtocolQuestionScene(question.requirement.id,
                 names[question.requirement.id] ?: "Capacité à préciser", it, question.selected, question.whyFr, question.consequenceFr) }
