@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NanoAssistantTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-02T00:10:57.939Z" hostname="307fb7d058d1" time="2.033">
+  <properties/>
+  <testcase name="lossOfWifiCancelsTheDownloadAndAUserRetryCanSucceed" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.01"/>
+  <testcase name="absentNanoDoesNotStartAGeneration" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.002"/>
+  <testcase name="mandatoryContextIsNeverTruncatedAndOversizeOrUnknownWindowNeverGenerates" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.002"/>
+  <testcase name="longHistoryDropsOldestWholeExchangesAndReserves256TokensInTheActualWindow" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.001"/>
+  <testcase name="statusIsBoundedAndNeverLoadsGeneratesOrDownloadsEvenWhenCloudWouldHavePriority" classname="com.programmesport.adaptive.NanoAssistantTest" time="2.004"/>
+  <testcase name="stopPreservesPartialAndSuppressesLateCallbackThenAllowsANewTurn" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.003"/>
+  <testcase name="stopDuringTokenCountingDoesNotStartAGenerationOrWaitForTheOwnerTimeout" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.002"/>
+  <testcase name="wifiLostBetweenTheInitialCheckAndTheDownloadDoesNotStartIt" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.003"/>
+  <testcase name="inputMustBeStrictlyBelow3000EvenIfTheModelWindowIsLarger" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.0"/>
+  <testcase name="queriesDoNotInstantiateAClientUntilExplicitlyRequested" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.0"/>
+  <testcase name="preparationIsVoluntaryRequiresWifiAndConfirmsAvailabilityAfterProgress" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.001"/>
+  <testcase name="historyAndIdentityArePreservedWithoutClaimingNativeReuse" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.001"/>
+  <testcase name="providerErrorsAreExplainedWithoutLeakingMessagesOrStartingAnotherModel" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.0"/>
+  <testcase name="failedOrUnconfirmedDownloadNeverClaimsAvailability" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.001"/>
+  <testcase name="ownerCancellationRemainsCancellationAndClosesTheClient" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.002"/>
+  <testcase name="actualStatusIsRequiredAndDownloadableNeverMeansInstalled" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.0"/>
+  <testcase name="cancellingPreparationRemainsCancellationAndAnUnsupportedDeviceDoesNotDownload" classname="com.programmesport.adaptive.NanoAssistantTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

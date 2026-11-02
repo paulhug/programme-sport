@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantStreamingBoundTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T00:31:38.576Z" hostname="307fb7d058d1" time="3.025">
+  <properties/>
+  <testcase name="streamedTextIsNeverCoveredByTheWaitFallback" classname="com.programmesport.adaptive.AssistantStreamingBoundTest" time="2.293"/>
+  <testcase name="silentStreamingFallsBackToAVisibleStopAfterTheBound" classname="com.programmesport.adaptive.AssistantStreamingBoundTest" time="0.37"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
