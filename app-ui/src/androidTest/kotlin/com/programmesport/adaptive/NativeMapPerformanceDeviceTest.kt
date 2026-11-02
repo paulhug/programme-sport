@@ -189,6 +189,145 @@ class NativeMapPerformanceDeviceTest {
         assertNull(probe.renderer.snapshot(SystemClock.elapsedRealtimeNanos(),NativeTileDiagnostics.snapshot()))
     }
 
+    /** Actual OSM requests through the production guarded transport. Never runs by default.
+     * No injected position, fake response, cache reset, provider tuning or production permission.
+     */
+    @Test fun openingThenRealPanAndPinchWithOptInOsmNetwork() = runBlocking {
+        org.junit.Assume.assumeTrue("REAL_OSM_NETWORK_OPT_IN_REQUIRED",
+            InstrumentationRegistry.getArguments().getString("nativeMapRealOsmNetwork")=="true")
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val app=instrumentation.targetContext
+        val emulator=android.os.Build.HARDWARE in setOf("ranchu","goldfish")
+        val disposablePhysical=InstrumentationRegistry.getArguments()
+            .getString("nativeMapDisposablePhysicalProfile")=="true" &&
+            !app.getSystemService(android.os.UserManager::class.java).isSystemUser
+        check(emulator || disposablePhysical) {"DISPOSABLE_EMULATOR_OR_EXPLICIT_SECONDARY_ANDROID_PROFILE_REQUIRED"}
+        instrumentation.runOnMainSync {check(nativeMapSupported(app))}
+        val standard=MapLibre.getModuleProvider()
+        // Explicit production request, with its default real MapTileHttp fetch. No fetch injection.
+        instrumentation.runOnMainSync {
+            MapLibre.setModuleProvider(object:ModuleProvider by standard {
+                override fun createHttpRequest():HttpRequest=GuardedTileRequest()
+            })
+        }
+        val probe=OutdoorPositionProbe()
+        val map=AtomicReference<MapLibreMap>()
+        val gestures=AtomicInteger()
+        var scene:NativeMapScene?=null
+        var phase="opening"
+        fun sample()=requireNotNull(probe.renderer.snapshot(SystemClock.elapsedRealtimeNanos(),NativeTileDiagnostics.snapshot()))
+        fun report(key:String) {
+            val result=sample()
+            val load=MapLoadCenter.state.value
+            // The existing diagnostic keeps only the latest eight rows. These are bounded
+            // process samples, NOT exhaustive/per-phase queue or network latency statistics.
+            val rows=load.observations.filter {it.provider==TileProvider.OSM}
+            val metrics=JSONObject().put("provider","real_osm_production_guarded_transport")
+                .put("phase",phase).put("cache_state","existing_session_unchanged")
+                .put("location_following",false).put("observed_ms",result.observedMs ?: JSONObject.NULL)
+                .put("style_ready_ms",result.styleReadyMs ?: JSONObject.NULL)
+                .put("first_post_style_frame_ms",result.firstFrameMs ?: JSONObject.NULL)
+                .put("first_complete_sdk_frame_ms",result.firstFullFrameMs ?: JSONObject.NULL)
+                .put("style_to_complete_sdk_frame_ms",result.styleToFirstFullFrameMs ?: JSONObject.NULL)
+                .put("first_sdk_tile_loaded_ms",result.firstTileLoadedMs ?: JSONObject.NULL)
+                .put("first_visible_tile_pixels_ms","non_mesure").put("display_gpu_fps","non_mesure")
+                .put("sdk_frame_callbacks",result.frames).put("sdk_complete_callbacks",result.fullFrames)
+                .put("load_failures",result.failures)
+                .put("callback_interval_count",result.intervals.count)
+                .put("callback_interval_total_ns",result.intervals.totalNanos)
+                .put("callback_interval_min_ns",result.intervals.minNanos ?: JSONObject.NULL)
+                .put("callback_interval_max_ns",result.intervals.maxNanos ?: JSONObject.NULL)
+                .put("callback_interval_saturated",result.intervals.saturated)
+                .put("transport_200",result.tiles.ok).put("transport_304",result.tiles.revalidated)
+                .put("transport_429",result.tiles.throttled).put("transport_503",result.tiles.unavailable)
+                .put("transport_bytes",result.tiles.bytes).put("transport_failures",result.tiles.failed)
+                .put("process_requested",load.requested).put("process_completed",load.completed)
+                .put("last_max8_osm_sample_count",rows.size)
+                .put("last_max8_osm_queue_ms_sum",rows.sumOf {it.queueMs})
+                .put("last_max8_osm_network_ms_sum",rows.sumOf {it.networkMs})
+                .put("last_max8_osm_memory_count",rows.count {it.memory})
+                .put("last_max8_osm_cancelled_count",rows.count {it.cancelled})
+            result.tileEvents.forEach {(operation,count)->metrics.put("sdk_tile_${operation.name}",count)}
+            instrumentation.sendStatus(0,Bundle().apply {putString(key,metrics.toString())})
+        }
+        fun await(condition:()->Boolean) {
+            val deadline=SystemClock.elapsedRealtime()+60_000
+            while(!condition()) {
+                check(SystemClock.elapsedRealtime()<deadline) {"REAL_OSM_MAP_OBSERVATION_TIMEOUT"}
+                compose.mainClock.advanceTimeByFrame()
+                Thread.sleep(16)
+            }
+        }
+        probe.renderer.begin(NativeTileDiagnostics.snapshot())
+        try {
+            val active=NativeMapScene(compose).also {scene=it}
+            active.onActivity {activity->activity.setContent {MaterialTheme {
+                MapLibreRouteRenderer(GeoPoint(45.0,6.0),14.0,listOf(MapLayer.OSM),true,
+                    null,emptyList(),false,null,null,false,null,null,null,
+                    {_,_->},{},null,{},Modifier.fillMaxSize(),positionProbe=probe,
+                    onUserGesture={gestures.incrementAndGet()})
+            }}}
+            await {
+                active.onActivity {activity->findMap(activity.window.decorView)?.getMapAsync {map.set(it)}}
+                map.get()!=null && sample().firstFullFrameMs!=null && sample().firstTileLoadedMs!=null
+            }
+            report("native_map_real_osm_opening")
+            assertNotNull(sample().styleReadyMs)
+            // A fully session-cached run is not accepted as an actual network observation.
+            assertTrue("No real HTTP200 observed; use a fresh process, do not clear production caches",
+                sample().tiles.ok>0 && sample().tiles.bytes>0)
+            val node=compose.onNodeWithTag("map-gestures")
+            val panStart=AtomicReference<org.maplibre.android.camera.CameraPosition>()
+            active.onActivity {panStart.set(map.get().cameraPosition)}
+            phase="pan_finger_down"
+            node.performTouchInput {down(Offset(width*.85f,center.y))}
+            try {
+                probe.renderer.begin(NativeTileDiagnostics.snapshot())
+                repeat(16) {
+                    Thread.sleep(32)
+                    node.performTouchInput {moveBy(Offset(-width/24f,0f),delayMillis=32)}
+                }
+                report("native_map_real_osm_pan_finger_down")
+                assertTrue("No native render callbacks during pan",sample().frames>0)
+                assertTrue(gestures.get()>0)
+                active.onActivity {assertTrue("Pan did not move the native camera",
+                    panStart.get().target!=map.get().cameraPosition.target)}
+            } finally {node.performTouchInput {up()}}
+            var zoomStart=0.0
+            active.onActivity {zoomStart=map.get().cameraPosition.zoom}
+            phase="zoom_fingers_down"
+            node.performTouchInput {
+                down(0,center-Offset(width*.08f,0f));down(1,center+Offset(width*.08f,0f))
+            }
+            try {
+                probe.renderer.begin(NativeTileDiagnostics.snapshot())
+                repeat(16) {step->
+                    Thread.sleep(32)
+                    node.performTouchInput {
+                        val spread=width*(.08f+(step+1)*.012f)
+                        moveTo(0,center-Offset(spread,0f),delayMillis=32)
+                        moveTo(1,center+Offset(spread,0f),delayMillis=0)
+                    }
+                }
+                report("native_map_real_osm_zoom_fingers_down")
+                assertTrue("No native render callbacks during pinch",sample().frames>0)
+                active.onActivity {assertTrue(kotlin.math.abs(map.get().cameraPosition.zoom-zoomStart)>.1)}
+            } finally {node.performTouchInput {up(1);up(0)}}
+            phase="settled"
+            await {sample().fullFrames>0 && GuardedMapResources.activeRequests==0}
+            report("native_map_real_osm_settled")
+            assertEquals(0L,sample().failures)
+        } finally {
+            try {report("native_map_real_osm_terminal_observation")} finally {
+                try {scene?.close()} finally {
+                    probe.renderer.end()
+                    instrumentation.runOnMainSync {MapLibre.setModuleProvider(standard)}
+                }
+            }
+        }
+        assertNull(probe.renderer.snapshot(SystemClock.elapsedRealtimeNanos(),NativeTileDiagnostics.snapshot()))
+    }
+
     private fun findMap(view:View):MapView? {
         if(view is MapView)return view
         if(view is ViewGroup)for(index in 0 until view.childCount)findMap(view.getChildAt(index))?.let {return it}

@@ -43,6 +43,11 @@ object NightRehearsal {
             return refused("Sommeil court déjà lu avec ton autorisation : la proposition de nuit est retirée.")
         if (D37PracticeHistory.hardOn(activities, journal, now, nightOf, zone))
             return refused("La nuit suit une séance difficile : garde la sortie de jour.")
+        // No canonical target classification means unknown, never an empty or EASY day.
+        // RPE, provider names and imported prose cannot manufacture an effort classification.
+        if (activities.any { D37PracticeHistory.relevant(it, now) &&
+                D37PracticeHistory.day(it.at, zone) == nightOf && it.targets.isEmpty() })
+            return refused("Une activité de cette journée a un effort inconnu : garde la sortie de jour.")
         val cadence = cadenceDays(nightOf, request.deadline)
         if (!D37PracticeHistory.spacing(activities, D37PracticeHistory.NIGHT, now, request.startAt, zone, cadence, nightOf))
             return refused("Garde au moins $cadence jours entre les sorties de nuit, prévues ou réalisées.")

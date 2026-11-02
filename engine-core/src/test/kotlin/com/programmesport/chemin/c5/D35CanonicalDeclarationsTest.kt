@@ -44,9 +44,10 @@ class D35CanonicalDeclarationsTest {
     }
 
     @Test fun personalChainUsesHyroxPrograms() {
-        val (r, f) = selected(D35CanonicalDeclarations.HYROX, chainFields())
+        val (r, f) = selected(D35CanonicalDeclarations.HYROX, mapOf("sequence" to "run→burpee→run"))
         val o = offer(r, f)
-        val direct = HyroxPrograms.build(pack, f.journal.input, at, goal.id)
+        val direct = HyroxPrograms.build(pack, f.journal.input, at, goal.id,
+            sequence = r.selection.conditions.getValue("sequence").split('→'))
         assertEquals(o.blockersFr.toString(), listOf(direct.plan), o.plans)
         assertEquals(1, o.plans.size); assertTrue(o.blockersFr.isEmpty())
         assertNull(o.goal!!.quality); assertEquals(goal.id, o.goal!!.id)
@@ -55,7 +56,7 @@ class D35CanonicalDeclarationsTest {
         assertTrue(o.method!!.protocolIds.isEmpty()); assertTrue(f.journal.tests.isEmpty())
         assertTrue(o.sources.any { it.kind == "goal" && it.id == goal.id && it.revision == "revision-${goal.id}" })
         assertTrue(PathMethods.inputsAdmitted(o.method!!, f)); assertTrue(o.declarationCriteriaFr.isNotEmpty())
-        val wrong = r.selection.conditions + ("sequence" to "run→burpee→run")
+        val wrong = r.selection.conditions + ("sequence" to "run→skierg→run")
         val bad = r.copy(selection = r.selection.copy(conditions = wrong))
         assertTrue(offer(bad, f).plans.isEmpty())
     }
@@ -64,6 +65,7 @@ class D35CanonicalDeclarationsTest {
         for (sequence in listOf("bike→run", "swim→bike", "run→bike")) {
             val (r, f) = selected(D35CanonicalDeclarations.BRICK, mapOf("sequence" to sequence))
             val o = offer(r, f)
+            assertEquals(D35CanonicalDeclarations.VERSION, o.method!!.version)
             val direct = BrickPrograms.build(pack, f.journal.input, at, goal.id, BrickPrograms.Kind.CUSTOM, sequence.split('→'))
             assertEquals(o.blockersFr.toString(), listOf(direct.plan), o.plans)
             assertEquals(1, o.plans.size); assertTrue(o.blockersFr.isEmpty())
@@ -78,6 +80,7 @@ class D35CanonicalDeclarationsTest {
         val (r, f) = selected(D35CanonicalDeclarations.BURPEE, mapOf("repetitions" to reps.toString()))
         val o = offer(r, f)
         assertEquals(listOf(plan), o.plans); assertTrue(o.blockersFr.isEmpty())
+        assertEquals(D35CanonicalDeclarations.VERSION, o.method!!.version)
         val (wrong, changed) = selected(D35CanonicalDeclarations.BURPEE, mapOf("repetitions" to (reps + 1).toString()))
         assertTrue(offer(wrong, changed).plans.isEmpty()) // The adapter never edits the solver dose to satisfy a declaration.
         for (station in listOf("sled_push", "sled_pull", "wall_ball", "rower", "farmer", "walking_lunge", "skierg")) {
@@ -96,6 +99,7 @@ class D35CanonicalDeclarationsTest {
             swimFocus = "BREATHING", poolLengthM = 25.0), pack, true)
         assertEquals(o.blockersFr.toString(), listOf(direct), o.plans)
         assertEquals(PathSeal.ACCOMPANIED, o.seal)
+        assertEquals(D35CanonicalDeclarations.VERSION, o.method!!.version)
         assertTrue(o.measurementsFr.contains(AquaticLearning.SAFETY))
         val lesson = AquaticLesson("real-lesson", AquaticSkill.FLOATING, at - 1000, "Travailler le retour debout", teacherPlanned = true)
         assertTrue(AquaticLearning.valid(lesson))
@@ -196,7 +200,8 @@ class D35CanonicalDeclarationsTest {
         val o = offer(req.copy(selection = option.selection), f)
         assertTrue(o.blockersFr.toString(), o.plans.isNotEmpty())
         assertEquals(source.entity, o.goal!!.id); assertNull(o.goal!!.quality)
-        val direct = HyroxPrograms.build(pack, f.journal.input.copy(goals = listOf(o.goal!!)), at, source.entity)
+        val direct = HyroxPrograms.build(pack, f.journal.input.copy(goals = listOf(o.goal!!)), at, source.entity,
+            sequence = option.selection.conditions.getValue("sequence").split('→'))
         assertEquals(listOf(direct.plan), o.plans)
         val project = CheminProjector.project(ambition, f, mapOf(req.id to option.selection))
         assertTrue(project.reasonsFr.toString(), project.sessions.isNotEmpty())

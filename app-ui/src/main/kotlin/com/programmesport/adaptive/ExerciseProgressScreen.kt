@@ -31,6 +31,10 @@ fun ProgressScreen(
     deleteMeasure: (Observation) -> Unit = {},
     openHealth: () -> Unit = {},
     manageGoal: ((String) -> Unit)? = null,
+    onInspectSource: ((com.programmesport.experience.ambition.ProofSource) -> Unit)? = null,
+    readAmbitionFacts: (suspend () -> com.programmesport.chemin.c4.PathFacts)? = null,
+    ambitionHeadRevisions: kotlinx.coroutines.flow.Flow<List<String>>? = null,
+    readAmbitionRevision: (suspend () -> String)? = null,
 ) {
     var section by rememberSaveable { mutableStateOf("summary") }
     val holder = rememberSaveableStateHolder()
@@ -49,6 +53,9 @@ fun ProgressScreen(
                     ProgressRestActivity2027(state.activities, period, openHealth)
                 }
                 "body" -> BodyProgress2027(state.observations, measure, editMeasure, deleteMeasure, openHealth)
+                "ambitions" -> ProgressAmbitionCapacities2027(state.goals, pack, onInspectSource = onInspectSource,
+                    readAmbitionFacts = readAmbitionFacts, ambitionHeadRevisions = ambitionHeadRevisions,
+                    readAmbitionRevision = readAmbitionRevision)
                 "overview" ->
                     OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure, editMeasure, deleteMeasure) {section="quality"}
                 "quality" ->

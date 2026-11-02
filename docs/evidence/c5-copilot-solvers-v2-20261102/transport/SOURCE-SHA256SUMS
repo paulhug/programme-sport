@@ -1,0 +1,4 @@
+16f6f012376e831155ba6ed85a3f5c87c7556aa8cdc234af056d54d1245de697  engine-core/src/test/kotlin/com/programmesport/PersonalHyroxPrescriptionReceptionTest.kt
+69b381f73a00eb2dda7cf91d2f5ff868d93b6c0b24238a69ee4f3b13148edf74  engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt
+c3967cf2bba614b6a297ba573d7e197679c816e09c1d7f56c83219ab2005c450  engine-core/src/main/kotlin/com/programmesport/StepPrescriptions.kt
+82fd6068218590aba27cee323c7864827b45678697195a6f68f2dec56607945e  engine-core/src/main/kotlin/com/programmesport/HyroxChain.kt

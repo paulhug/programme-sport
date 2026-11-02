@@ -159,7 +159,7 @@ object D37PracticeDeclaration {
             facts.at > c.getValue("expires_at").toLong()) return null
         if (s.scopeId == NightRehearsal.SCOPE && facts.practiceRuntime?.refusal(facts) != null) return null
         if (s.scopeId == NightRehearsal.SCOPE && facts.practiceRuntime == null) return null
-        return Resolved(r, goal, head, choice, c, SourceRef("goal", goal.id, head.id, goal.modified))
+        return Resolved(r, goal, head, choice, c, SourceRef("goal", goal.id, head.id, head.recorded))
     }
 
     fun inputsAdmitted(method: PathMethod, facts: PathFacts): Boolean = descriptor(method.selection) == method &&

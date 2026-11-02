@@ -27,6 +27,7 @@ object TechnicalDescent {
         if (request.dry != true) return refused("Commence sur sol sec. Sol mouillé ou état inconnu : la descente technique attend.")
         if (request.stage == null || !request.stageExplicitlyConfirmed || request.poles == null)
             return refused("Déclare le terrain choisi et les bâtons oui ou non. Aucun passage de palier n'est automatique.")
+        D35Downhill.spacingBlockers(journal, now, request.startAt).firstOrNull()?.let { return refused(it) }
         if (!D37PracticeHistory.spacing(activities, D37PracticeHistory.DESCENT, now, request.startAt, zone, 7))
             return refused("Garde au moins 7 jours entre les pratiques de descente technique, prévues ou réalisées.")
         val tomorrow = D37PracticeHistory.day(request.startAt, zone).plusDays(1)

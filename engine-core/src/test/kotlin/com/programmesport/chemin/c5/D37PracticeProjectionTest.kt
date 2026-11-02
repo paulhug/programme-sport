@@ -151,6 +151,8 @@ class D37PracticeProjectionTest {
         val current = CheminProjector.project(listOf(running, night), refreshed, mapOf("a1/terrain.night" to selection))
         val applied = current.sessions.single { c -> c.plan.steps.any { it.id.startsWith(D37PracticeHistory.NIGHT) } }
         assertTrue(applied.sources.any { it.kind == "goal" && it.revision == newHead.id })
+        assertEquals(newHead.recorded, applied.sources.single { it.kind == "goal" }.at)
+        assertEquals(now.toString(), f.choice.conditions["confirmed_at"])
         assertFalse(applied.sources.any { it.kind == "goal" && it.revision != newHead.id })
         // An ephemeral P4 review window is not the validity policy of the persisted voluntary conditions.
         val laterAt = now + AmbitionAdoption.REVIEW_MILLIS + 1

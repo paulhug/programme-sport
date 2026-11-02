@@ -1,0 +1,34 @@
+{
+  "source": "41c9ee83f9bbb23df1a5c75467c333c2a404b829",
+  "sourceClean": true,
+  "apk": "/workspace/progress307-c3-correction/app-ui/build/outputs/apk/debug/app-ui-debug.apk",
+  "apkBytes": 193695556,
+  "apkSha256": "e63a141eba0096d27fe55b4fce06267c8ed1dad0923829a4753396bfc382e124",
+  "sourceRevisionFoundInDex": [
+    "classes17.dex"
+  ],
+  "package": "com.programmesport.adaptive.debug",
+  "versionCode": 59,
+  "versionName": "0.48.1-cw029",
+  "signerCertificateSha256": "fa430cbab363d5be9a5977fc32cfef502c138efd2dbfc1b398a9c58912471ad3",
+  "existingDebugSignerUnchanged": true,
+  "tests": {
+    "count": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "type": "Robolectric SDK36 MainActivity"
+  },
+  "sdkOfficial110Packaged": true,
+  "samsungAuthorizationVerified": false,
+  "physicalSmokeExecuted": false,
+  "nativeExecuted": false,
+  "artifactPurpose": "internal disposable Debug; not owner delivery",
+  "build": {
+    "dependencyVerification": "strict",
+    "workers": 1,
+    "flock": "/tmp/experience2027-gradle.lock",
+    "exitCode": 0,
+    "duration": "4m27s"
+  }
+}

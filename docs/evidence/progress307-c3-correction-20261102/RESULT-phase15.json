@@ -1,0 +1,56 @@
+{
+  "status": "QUALIFIED_TARGETED_JVM_ROBOLECTRIC",
+  "distinct_tests": 15,
+  "tests": [
+    "com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest#correctionAndWithdrawalUpdateTheReadWithoutGhostProgress",
+    "com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest#emptyStateIsHonestWithoutInventedEntries",
+    "com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest#theRealProgressEntryOpensTheExactCanonicalSourceAndReturnsToTheSameAmbitionAndPeriod",
+    "com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest#twoAmbitionsReadFactuallyWithoutCrossAttributionAndPeriodsFilter",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#aFreeContextHangCannotBecomeMeasuredWhenCanonicalC3RejectsIt",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#aFutureHangCannotBecomeMeasuredWhenCanonicalC3RejectsIt",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#canonicalScoringDistinguishesSplitDistanceGapFromHoldSecondsAndRunningTime",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#continuousRunningPrerequisiteCannotMeasureEccentricTolerance",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest#sameCapacityAndScopeCannotBorrowTheOtherAmbitionsAdoptedState",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#correctionReplacesAndWithdrawalRemovesWithoutGhostProgress",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#factsSeparateComparableFromVersionConditionsAndRespect",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#nonAmbitionGoalsAndUnreadablePathsNeverAppear",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#observationsStayUnattachedUnlessTheContractNamesTheirMetric",
+    "com.programmesport.experience.progress.AmbitionCapacityFactsTest#twoAmbitionsKeepTheirOwnRequirementsWithoutCrossAttribution",
+    "com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest#exactC3SourcesAndObservedDateSurviveCoincidentTestsAndLaterImportMetadata"
+  ],
+  "suites": [
+    {
+      "path": "final-green/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "scope": "11 pure C3/presentation contract tests + 4 UI SDK34/Room methods; no native device, no full suite",
+  "strict": true,
+  "official_sdk": true,
+  "gradle_workers": 1,
+  "flock": "/tmp/experience2027-gradle.lock"
+}

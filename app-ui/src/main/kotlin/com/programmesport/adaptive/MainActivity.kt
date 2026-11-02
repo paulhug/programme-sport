@@ -1629,6 +1629,12 @@ fun SportApp(
                                     { vm.deleteObservation(it) },
                                     openHealth = { selectFeature("health") },
                                     manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
+                                    onInspectSource = proofInspector::open,
+                                    readAmbitionFacts = { vm.repo.ambitionFacts(vm.pack) },
+                                    ambitionHeadRevisions = remember(vm.repo) {
+                                        vm.repo.objectSearchRevisions(Journal.kinds - setOf("assistant_turn", "conversation_meta"))
+                                    },
+                                    readAmbitionRevision = vm.repo::ambitionRevision,
                                 ) }
                         // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
                         5 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Ambitions", "exercises" to "Exercices"), "sessions") { key ->

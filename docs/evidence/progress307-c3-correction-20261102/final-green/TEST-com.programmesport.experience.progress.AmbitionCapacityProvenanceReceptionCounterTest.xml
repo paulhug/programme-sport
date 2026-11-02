@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T17:17:12.497Z" hostname="307fb7d058d1" time="0.44">
+  <properties/>
+  <testcase name="exactC3SourcesAndObservedDateSurviveCoincidentTestsAndLaterImportMetadata" classname="com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest" time="0.439"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
