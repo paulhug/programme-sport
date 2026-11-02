@@ -23,7 +23,8 @@ object PathMethods {
 
     /** Pure admission check: every field must equal the versioned authorized descriptor. */
     fun admits(method: PathMethod): Boolean = descriptor(method.selection) == method ||
-        com.programmesport.chemin.c5.D35Methods.descriptor(method.selection) == method
+        com.programmesport.chemin.c5.D35Methods.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35LegacyMethods.descriptor(method.selection) == method
 
     private fun descriptor(s: CapacitySelection): PathMethod? {
         val running = s.capacityId == "energy.aerobic_base" && s.scopeId == RUN_SCOPE && s.facets == mapOf("modality" to "run")
@@ -57,6 +58,7 @@ object PathMethods {
     private fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
         val s = r.selection
         if (com.programmesport.chemin.c5.D35Methods.handles(s)) return com.programmesport.chemin.c5.D35Methods.evaluate(r, f)
+        if (com.programmesport.chemin.c5.D35LegacyMethods.handles(s)) return com.programmesport.chemin.c5.D35LegacyMethods.evaluate(r, f)
         fun absent(reason: String, measurement: String? = null, method: PathMethod? = null, goal: Goal? = null) =
             MethodOffer(setOf(r.id), method, if (method == null) PathSeal.OUT_OF_SCOPE else PathSeal.BUILT,
                 emptyList(), goal, emptyList(), listOf(reason), listOfNotNull(measurement))

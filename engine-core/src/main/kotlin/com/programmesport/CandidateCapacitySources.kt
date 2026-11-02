@@ -57,7 +57,9 @@ internal object CandidateCapacitySources {
                 BenchmarkReducer.validResult(test) && test.value >= 0 && test.respected && test.warmupDone &&
                 test.context == "standardized" && test.attempt == test.id && test.deviations.isEmpty() && test.conditions != null &&
                 (protocol.guided?.mode?.isRun != true ||
-                    (course?.flat == true && course.measured))
+                    (course?.flat == true && course.measured)) &&
+                (com.programmesport.chemin.c5.D35LegacyMethods.bindings.none { it.id == test.protocol } ||
+                    com.programmesport.chemin.c5.D35LegacyMethods.qualified(protocol, test, prepared.now))
             val conditions = buildMap {
                 put("protocol", test.protocol); put("protocolVersion", test.version)
                 put("protocol_version", test.version)
