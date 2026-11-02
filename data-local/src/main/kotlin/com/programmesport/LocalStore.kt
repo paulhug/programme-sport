@@ -1,6 +1,10 @@
 package com.programmesport
 
 import android.content.Context
+import com.programmesport.chemin.c4.PathFacts
+import com.programmesport.chemin.c4.PathProject
+import com.programmesport.chemin.c4.CheminProjector
+import com.programmesport.chemin.c6.AmbitionAdoption
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -410,10 +414,39 @@ abstract class LocalDatabase : RoomDatabase() {
 /** Ephemeral receipt: not serialized, not a backup format, not a general restoration API. */
 class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long, internal val created: List<EventRow> = emptyList())
 
+/** Ephemeral native review; only Repository can issue it, and a new review replaces it. */
+class AmbitionReview internal constructor(
+    val goal: Goal,
+    internal val previous: EventRow?,
+    internal val guards: Map<String, String>,
+    internal val turn: EventRow?,
+    internal val issuedAt: Long,
+) {
+    val capability = "create_goal"
+    val entity get() = goal.id
+    val objectFr get() = goal.name
+    val before = if (previous == null) "Cette ambition n’est pas enregistrée." else "Cette ambition est supprimée."
+    val after = "1 ambition enregistrée comme objectif libre, avec les notes du chemin conditionnel. Aucune activité, séance ni jalon créé."
+    val provenance = "Chemin recalculé depuis le journal canonique · ${java.time.Instant.ofEpochMilli(issuedAt)}"
+    val keptFr = "Les activités, séances, objectifs existants et leurs révisions sont conservés. Aucun créneau n’est adopté."
+    fun changes(zone: ZoneId): List<ActionFieldChange> = listOf(
+        ActionFieldChange("Ambition", before, goal.name),
+        ActionFieldChange("Objectif libre", "non actif", "actif · cible chiffrée, unité et échéance non inventées"),
+        ActionFieldChange("Notes du chemin", "non enregistrées", requireNotNull(goal.notes)),
+        ActionFieldChange("Activités, séances et jalons", "inchangés", "inchangés"),
+    )
+    val request = GatewayRequest(AssistantOperation.WRITE_LOCAL, AssistantGateway.digest(
+        Codec.json.encodeToString(listOf(UUID.randomUUID().toString(), capability,
+            Codec.json.encodeToString(goal), Codec.json.encodeToString(guards.entries.sortedBy { it.key }.map { listOf(it.key, it.value) }),
+            previous?.id.orEmpty(), turn?.id.orEmpty(), issuedAt.toString())).toByteArray(Charsets.UTF_8)),
+        DataSensitivity.PERSONAL)
+}
+
 class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
     private val mutex = Mutex()
     private val assistantCommitGate = AssistantCommitBoundary.forDatabase(db)
     private val dao = db.events()
+    private var ambitionReview: AmbitionReview? = null
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
@@ -526,6 +559,78 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 if(!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let {dao.metadata(it)}
         dao.head(Head("$kind:$entity", e.id))
         return e
+    }
+
+    /** Exact C6 source revision; see AmbitionAdoption.revision for its stable wire contract. */
+    suspend fun ambitionRevision(): String = mutex.withLock {
+        db.withTransaction { AmbitionAdoption.revision(dao.currentIncludingDeleted().map { it.entry() }) }
+    }
+
+    /** Use this snapshot to compose the reviewed C4 project; no archive or health grant is read. */
+    suspend fun ambitionFacts(pack: Pack, at: Long = clock.millis()): PathFacts = mutex.withLock {
+        require(at in 0..clock.millis())
+        db.withTransaction { AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, at) }
+    }
+
+    /** Read-only preparation of one selected ambition, never adoption of C4 session envelopes. */
+    suspend fun prepareAmbition(project: PathProject, ambitionIndex: Int, pack: Pack,
+        turnId: String? = null): AmbitionReview = mutex.withLock {
+        ambitionReview = null
+        db.withTransaction {
+            val now = clock.millis()
+            require(project.at in (now - AmbitionAdoption.REVIEW_MILLIS)..now) { "Le chemin a expiré : relisez une projection fraîche." }
+            val heads = dao.currentIncludingDeleted()
+            val facts = AmbitionAdoption.facts(pack, heads.map { it.entry() }, project.at)
+            require(project.canonicalRevision == facts.canonicalRevision) { "Le journal a changé : recalculez le chemin." }
+            val ambitions = project.ambitions.map { com.programmesport.chemin.AmbitionUnderstanding.understand(it.phrase) }
+            require(ambitions == project.ambitions) { "La compréhension de l’ambition a changé : relisez-la." }
+            val rebuilt = CheminProjector.project(ambitions, facts,
+                project.requirements.associate { it.id to it.selection })
+            require(rebuilt == project) { "Le chemin ne correspond pas aux faits canoniques : recalculez-le." }
+            val goal = AmbitionAdoption.goal(rebuilt, ambitionIndex, now)
+            val previous = dao.head("goal:${goal.id}")
+            require(previous == null || previous.deleted) { "Cette ambition est déjà adoptée. Relisez l’objectif existant." }
+            val turn = turnId?.let { requireNotNull(dao.head("assistant_turn:$it")) }
+            require(turn == null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
+            AmbitionReview(goal, previous, heads.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+                .associate { "${it.kind}:${it.entity}" to it.id }, turn, now).also { ambitionReview = it }
+        }
+    }
+
+    suspend fun cancelAmbitionReview(review: AmbitionReview) = mutex.withLock {
+        if (ambitionReview === review) ambitionReview = null
+    }
+
+    /** UI validation issues a normal WRITE_LOCAL permit. Failed attempts consume this review too. */
+    suspend fun confirmAmbition(review: AmbitionReview, gateway: AssistantGateway,
+        permit: AssistantGateway.Permit?): ActionReceipt = mutex.withLock {
+        require(ambitionReview === review) { "Cet aperçu n’est plus courant : relisez l’ambition." }
+        ambitionReview = null
+        require(gateway.consume(review.request, permit)) { "Confirmation absente, expirée ou déjà utilisée." }
+        require(clock.millis() in review.issuedAt until review.issuedAt + AmbitionAdoption.REVIEW_MILLIS) { "Cet aperçu a expiré : relisez l’ambition." }
+        db.withTransaction {
+            val guards = dao.currentIncludingDeleted().filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+                .associate { "${it.kind}:${it.entity}" to it.id }
+            require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) { "Le journal a changé : relisez l’ambition." }
+            review.turn?.let { require(dao.head("assistant_turn:${it.entity}") == it) { "La conversation a changé." } }
+            val written = append("goal", review.entity, Codec.json.encodeToString(review.goal), review.goal.created,
+                sourceId = "chemin-c6:${review.entity}")
+            val message = "Ambition adoptée : 1 objectif libre, aucune activité, séance ni jalon créé."
+            val expected = mutableMapOf("goal:${review.entity}" to written.id)
+            val before = listOfNotNull(review.previous, review.turn)
+            review.turn?.let { previous ->
+                val turn = Codec.json.decodeFromString<AssistantTurn>(previous.payload)
+                val updated = turn.copy(confirmed = true, receipt = "$message · révision ${written.id}",
+                    actions = (listOf(AssistantAction(AssistantActions.OPEN_GOAL, "Voir l’ambition", review.entity)) +
+                        turn.actions.filterNot { it.kind == AssistantActions.REVIEW }).distinct())
+                val receiptRow = append("assistant_turn", turn.id, Codec.json.encodeToString(updated), turn.at,
+                    source = previous.source, sourceId = previous.sourceId)
+                expected["assistant_turn:${turn.id}"] = receiptRow.id
+            }
+            val created = if (review.previous == null) listOf(requireNotNull(dao.head("goal:${review.entity}"))) else emptyList()
+            ActionReceipt(review.capability, review.entity, written.id, message,
+                JournalUndo(before, expected, clock.millis() + 8_000, created))
+        }
     }
 
     private suspend fun actionGuards(): Map<String,String> =
