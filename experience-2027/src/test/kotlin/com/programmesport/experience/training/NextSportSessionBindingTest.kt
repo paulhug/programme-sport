@@ -195,7 +195,8 @@ class NextSportSessionBindingTest {
         assertNotNull("l'écart doit être dit", scene.gapFr)
         assertTrue(scene.gapFr!!.contains("60 min demandées"))
         val durations = proposal.durations!!
-        assertTrue("l'écart dit la durée réellement produite", scene.gapFr.contains("${durations.estimatedMinutes} min de séance réelle"))
+        val gapFr = scene.gapFr
+        assertTrue("l'écart dit la durée réellement produite", gapFr!!.contains("${durations.estimatedMinutes} min de séance réelle"))
         // Le reliquat n'est pas comblé : la durée affichée reste celle du contenu réel.
         assertEquals(
             com.programmesport.PlanDurationPresentation.minutes(proposal.plan!!),
