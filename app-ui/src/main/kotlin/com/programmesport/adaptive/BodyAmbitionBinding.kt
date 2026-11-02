@@ -91,8 +91,12 @@ internal object BodyAmbitionBinding {
 /** Changing a head immediately hides the previous scene, before asynchronous reading starts. */
 @Composable
 internal fun BodyAmbitionHost(repo: Repository, pack: Pack, taxonomy: AnatomyTaxonomy,
-    canonicalHeads: Any, content: @Composable (BodyAmbitionState) -> Unit) {
-    val key = remember(repo, pack, taxonomy, canonicalHeads) { Any() }
+    canonicalHeads: List<Entry>, content: @Composable (BodyAmbitionState) -> Unit) {
+    val headIds = remember(canonicalHeads) {
+        canonicalHeads.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+            .map { Triple(it.kind, it.entity, it.id) }
+    }
+    val key = remember(repo, pack, taxonomy, headIds) { Any() }
     var result by remember { mutableStateOf<Pair<Any, BodyAmbitionState>?>(null) }
     LaunchedEffect(key) {
         result = key to BodyAmbitionState.Reading
