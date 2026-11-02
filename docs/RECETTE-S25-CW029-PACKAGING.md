@@ -11,16 +11,21 @@ Le raccord existant choisit les vrais sources Samsung uniquement si `samsungSdkA
 Le blob privé autorisé est `cc5663cca21cae8b2acf1f0558b98d3bb574bbb8`.
 `-PrequireSamsungSdk=true` interdit maintenant un repli involontaire vers withoutSamsung.
 
-Constat local du 2 novembre : aucun AAR Samsung trouvé sous `/workspace`, blob absent du clone.
-Le connecteur GitHub `fetch_blob` échoue à décoder le binaire (UnicodeDecodeError) ; la CLI
-signale une authentification GH_TOKEN invalide. Cela ne prouve aucune absence du blob distant.
-Le parent poursuit sa récupération autorisée. Aucun miroir ni faux SDK utilisé.
+Récupération du 2 novembre : `git fetch --no-tags origin
+cc5663cca21cae8b2acf1f0558b98d3bb574bbb8` a reçu le blob officiel directement du dépôt
+canonique, après activation de l'accès réseau du bac à sable. Le connecteur `fetch_blob`
+échouait à décoder le binaire ; aucun changement d’authentification n’a été nécessaire.
+Le fichier privé hors Git est maintenant disponible sous
+`/workspace/sport-build/private-sdk/samsung-health-data-api-1.1.0.aar` (mode 0600).
+Empreinte, taille et les trois classes requises ont été vérifiées sur cet AAR réel avec
+`check_samsung_debug_inputs.py`. Aucun miroir ni faux SDK utilisé.
 L’environnement cloud ne fournit aucune signature Samsung adaptée démontrée. La clé Debug
 Android ordinaire ne prouve pas une autorisation Samsung. Aucun changement de clé dans ce lot.
 
 Après récupération officielle, commandes à exécuter par l’intégrateur dans son créneau mémoire :
 
 ```sh
+export SAMSUNG_SDK_AAR=/workspace/sport-build/private-sdk/samsung-health-data-api-1.1.0.aar
 python3 tools/check_samsung_debug_inputs.py --aar "$SAMSUNG_SDK_AAR"
 ./gradlew --no-daemon --max-workers=1 -PrequireSamsungSdk=true :app-ui:generateDebugBuildConfig
 python3 tools/check_samsung_debug_inputs.py --aar "$SAMSUNG_SDK_AAR" \
