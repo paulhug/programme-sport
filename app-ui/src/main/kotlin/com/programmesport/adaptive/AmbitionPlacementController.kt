@@ -25,6 +25,7 @@ internal data class AmbitionPlacementState(
     val busy: Boolean = false,
     val reviewCurrent: Boolean = false,
     val errorFr: String? = null,
+    val practiceAvailable: Boolean = false,
 ) {
     val candidate get() = project?.sessions?.singleOrNull { it.id == selectedCandidateId }
 }
@@ -66,7 +67,7 @@ internal class AmbitionPlacementController(
                 val refused = rejected(PathPlacement.Code.STALE_SNAPSHOT, "Le journal a changé : relire l’ambition et choisir à nouveau son créneau.")
                 mutableState.update { it.copy(reviewCurrent = false, result = refused,
                     action = it.action?.let { view -> ActionPresentation.refused(view, refused.reasonsFr.single()) },
-                    errorFr = refused.reasonsFr.single()) }
+                    errorFr = refused.reasonsFr.single(), practiceAvailable = false) }
             }
         }
     }
@@ -100,7 +101,8 @@ internal class AmbitionPlacementController(
         if (findings.isNotEmpty()) throw Refusal(PathPlacement.Result.Rejected(PathPlacement.Code.INVALID_PROJECT, findings.map { it.textFr }))
         val eligible = held.current?.let { document ->
             val review = HeldPathPlacement.review(document, requireNotNull(held.before), project, facts,
-                requireNotNull(goal.heldPath).packFingerprint)
+                requireNotNull(goal.heldPath).packFingerprint,
+                canonicalHeld = goal.heldPath, canonicalReferenceEntries = held.canonicalReferenceEntries)
             if (review.candidates.isEmpty()) throw Refusal(PathPlacement.Result.Rejected(
                 PathPlacement.Code.INVALID_PROJECT, review.reasonsFr + "Revois ou reconfirme le chemin depuis sa page avant de choisir une nouvelle séance."))
             review.candidates.map { it.id }.toSet()
@@ -128,7 +130,13 @@ internal class AmbitionPlacementController(
                 if (candidateId != null && candidateId !in fresh.allowedCandidateIds)
                     refuse(PathPlacement.Code.UNKNOWN_CANDIDATE, "Cette séance candidate n’est plus proposée.")
                 loaded = fresh
-                mutableState.value = AmbitionPlacementState(fresh.goal, fresh.displayedProject, candidateId)
+                val practiceAvailable = fresh.project.requirements.any {
+                    it.selection.capacityId in setOf("terrain.technical_descent", "terrain.night")
+                } && fresh.project.sessions.singleOrNull { it.id == candidateId }?.let {
+                    com.programmesport.chemin.c5.D37ExistingEasyOuting.fromCandidate(it, fresh.project, fresh.facts) != null
+                } == true
+                mutableState.value = AmbitionPlacementState(fresh.goal, fresh.displayedProject, candidateId,
+                    practiceAvailable = practiceAvailable)
             } catch (e: Exception) { fail(e, token) }
             finally { finish(token) }
         }.also { work = it }
@@ -160,7 +168,8 @@ internal class AmbitionPlacementController(
                 if (clock.millis() !in chosenAt until chosenAt + AmbitionAdoption.REVIEW_MILLIS)
                     refuse(PathPlacement.Code.STALE_CHOICE, "Le choix a expiré pendant la préparation : confirmer à nouveau date et heure.")
                 val draft = withContext(Dispatchers.IO) {
-                    repo.prepareAction(CapabilityValue.WeekPlan(ready.review.adoption), pack = pack).also {
+                    repo.prepareAction(CapabilityValue.WeekPlan(ready.review.adoption), pack = pack,
+                        practiceReview = ready.review).also {
                         if (allIds() != fresh.allIds) refuse(PathPlacement.Code.STALE_SNAPSHOT, "Le journal a changé pendant l’aperçu P4.")
                     }
                 }

@@ -97,7 +97,8 @@ internal object AmbitionRevisionBinding {
             AmbitionPageProjection(documentGoal, held), zone(read), protocolNames = read.facts.pack.tests.associate { it.id to it.name })
         require(document.isCurrent) { "Le document adopté ne peut pas être relu exactement pour cette ambition." }
         val placement = HeldPathPlacement.review(held, requireNotNull(read.before), fresh, read.facts,
-            requireNotNull(read.goal.heldPath).packFingerprint)
+            requireNotNull(read.goal.heldPath).packFingerprint,
+            canonicalHeld = read.goal.heldPath, canonicalReferenceEntries = read.canonicalReferenceEntries)
         val candidates = if (comparison.stage == AmbitionRevisionStage.UNAVAILABLE) emptyList() else
             currentPage.path.sessions.filter { session -> placement.candidates.any { it == session.candidate } }
         val waiting = if (candidates.isEmpty() && document.path.sessions.isNotEmpty())

@@ -525,8 +525,36 @@ fun SportApp(
     var ambitionTestReturnAtelier by rememberSaveable { mutableStateOf(false) }
     var ambitionPlacementOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionPlacementCandidateId by rememberSaveable { mutableStateOf<String?>(null) }
+    var ambitionPracticeOpen by rememberSaveable { mutableStateOf(false) }
     val placementController = vm.ambitionPlacement
     val placementState by placementController.state.collectAsStateWithLifecycle()
+    val practiceController = if (ambitionPracticeOpen) vm.ambitionPractice else null
+    val practiceState = practiceController?.state?.collectAsStateWithLifecycle()?.value
+    val practiceSavedGoalId by vm.ambitionPracticeSavedGoalId.collectAsStateWithLifecycle()
+    LaunchedEffect(practiceController, ambitionGoalId, ambitionPlacementCandidateId) {
+        val goalId = ambitionGoalId
+        val candidateId = ambitionPlacementCandidateId
+        if (practiceController != null && goalId != null && candidateId != null) practiceController.open(goalId, candidateId)
+    }
+    DisposableEffect(practiceController) { onDispose { practiceController?.discardReview() } }
+    LaunchedEffect(practiceSavedGoalId) {
+        practiceSavedGoalId?.let { id ->
+            practiceController?.close()
+            ambitionPracticeOpen = false
+            ambitionPlacementOpen = false
+            ambitionPlacementCandidateId = null
+            ambitionGoalId = id
+            vm.readAmbitionPage(id)
+            vm.ambitionPracticeSavedGoalId.value = null
+        }
+    }
+    val closeAmbitionPractice = {
+        if (practiceController?.state?.value?.action?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+            practiceController?.close()
+            ambitionPracticeOpen = false
+            ambitionPlacementOpen = ambitionGoalId != null && ambitionPlacementCandidateId != null
+        }
+    }
     LaunchedEffect(ambitionPlacementOpen, ambitionGoalId, ambitionPlacementCandidateId) {
         if (ambitionPlacementOpen) ambitionGoalId?.let { placementController.open(it, ambitionPlacementCandidateId) }
     }
@@ -855,7 +883,7 @@ fun SportApp(
             else -> Unit // Les recalculs typés restent dans l'hôte de consultation, sans écriture.
         }
     }
-    BackHandler(enabled = ambitionGoalId != null && ambitionRevisionGoalId == null && chosenPlan == null && detailId == null && !ambitionOpen && !ambitionPlacementOpen) {
+    BackHandler(enabled = ambitionGoalId != null && ambitionRevisionGoalId == null && chosenPlan == null && detailId == null && !ambitionOpen && !ambitionPlacementOpen && !ambitionPracticeOpen) {
         ambitionGoalId = null
     }
     if (ambitionRevisionGoalId != null) {
@@ -961,7 +989,17 @@ fun SportApp(
                 Text(if (placementState.busy) "Relecture de cette séance depuis les faits actuels…"
                     else placementState.errorFr ?: "Cette séance n'est plus proposée ; relis le chemin de l'ambition.")
                 TextButton(closeAmbitionPlacement, Modifier.testTag("ambition-placement-back")) { Text("Retour à l'ambition") }
-            } else AmbitionPlacement2027(candidate, placementState.result, placementState.action,
+            } else Column {
+                if (placementState.practiceAvailable && placementState.action == null && !placementState.busy && placementState.errorFr == null) {
+                    TextButton({
+                        placementController.dismissReview()
+                        ambitionPlacementOpen = false
+                        ambitionPracticeOpen = true
+                    }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-practice-open")) {
+                        Text("Choisir une pratique pour cette sortie")
+                    }
+                }
+                AmbitionPlacement2027(candidate, placementState.result, placementState.action,
                 placementState.reviewCurrent,
                 onPrepare = { id, date, time, zone, offset -> placementController.prepare(id, date, time, zone, offset); Unit },
                 onConfirm = { placementController.confirm(); Unit },
@@ -973,6 +1011,23 @@ fun SportApp(
                     placementController.dismissReview()
                     showPlan(proposed.plan)
                 } })
+            }
+        }
+    }
+    if (practiceController != null && practiceState != null) {
+        val practiceWritingNow by rememberUpdatedState(practiceState.action?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
+        ModalBottomSheet(onDismissRequest = closeAmbitionPractice,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+                confirmValueChange = { value -> value != SheetValue.Hidden || !practiceWritingNow })) {
+            D37Practice2027(practiceState,
+                onChooseTime = { practiceController.chooseTime(it); Unit },
+                onPrepareDescent = { choice, input -> practiceController.prepareDescent(choice, input); Unit },
+                onPrepareNight = { choice, input -> practiceController.prepareNight(choice, input); Unit },
+                onInvalidateClock = { practiceController.invalidate(); Unit },
+                onDiscardReview = practiceController::discardReview,
+                onConfirm = { practiceController.confirm(); Unit },
+                onClose = closeAmbitionPractice,
+                onUndo = { vm.journalUndo.value?.let(vm::undoJournalChange) })
         }
     }
     val recipeCapture by RecipeCapture.allowed.collectAsState()
