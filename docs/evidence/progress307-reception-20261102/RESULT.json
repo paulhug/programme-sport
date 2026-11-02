@@ -1,0 +1,26 @@
+{
+  "decision": "RECEPTION_REFUSED_NOT_READY",
+  "author_source": "ad74bcedbe9f50ed6000724b1accacbad5408dfb",
+  "author_pure_cases_verified": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "xml": "run2/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml"
+  },
+  "valid_counterexamples_reproduced_red": [
+    "aFreeContextHangCannotBecomeMeasuredWhenCanonicalC3RejectsIt",
+    "aFutureHangCannotBecomeMeasuredWhenCanonicalC3RejectsIt",
+    "continuousRunningPrerequisiteCannotMeasureEccentricTolerance"
+  ],
+  "counter_precondition": "Canonical C3 value=null; expected projection.current=null; actual CapacityFact non-null",
+  "own_harness_errors_preserved": [
+    "initial compile helper used MethodOffer.value; zero tests executed",
+    "initial manual prerequisite fixture attempt invalid before domain assertion; only that method rerun after fixture correction"
+  ],
+  "ui_cases_run_by_reviewer": 0,
+  "ui_author_claim": 3,
+  "previous_23_replayed": false,
+  "global_557_replayed": false,
+  "production_repair": false,
+  "copilot_threads_read_and_classified": 8
+}

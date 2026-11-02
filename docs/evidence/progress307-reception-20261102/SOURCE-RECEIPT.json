@@ -1,0 +1,53 @@
+{
+  "status": "RECEPTION_REFUSED_AT_AD74",
+  "source_pr": 307,
+  "author_base": "81c517784b1d69eee677d49dfa925ea463b1e561",
+  "author_head": "ad74bcedbe9f50ed6000724b1accacbad5408dfb",
+  "candidate_base": "359942ae8b49a37d4b5c2f8c83630f9c80fa428a",
+  "source_files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt",
+      "author_blob": "5ea92fe53b3d32c84a1c44de3ede7642e785e33a",
+      "received_blob": "5ea92fe53b3d32c84a1c44de3ede7642e785e33a",
+      "received_sha256": "b34e8a29141b85f4ebc745ccc9953c16c943098ee9e5880f40ec368e1dd28c85"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+      "author_blob": "2802ad8a9d5c05d410c1c80804c1f3e02461b79d",
+      "received_blob": "2802ad8a9d5c05d410c1c80804c1f3e02461b79d",
+      "received_sha256": "e7afa597098e88afbc0ac20a098531dc791734e4a85181c56d095e3eaa382f12"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressAmbitionCapacities2027.kt",
+      "author_blob": "8e47fd732f67405741d9ea1e28765de48b367191",
+      "received_blob": "8e47fd732f67405741d9ea1e28765de48b367191",
+      "received_sha256": "d4c20477fd609ec1c0235ecb4262672bbbbbb821034ff94a8ebeff4e16fa9f19"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressAmbitionCapacitiesJourneyTest.kt",
+      "author_blob": "56e89cd456a47e94b493be15e73a70a94a8e9aef",
+      "received_blob": "56e89cd456a47e94b493be15e73a70a94a8e9aef",
+      "received_sha256": "312d8cdbadaa08efafb4cf38b5065227d371fc311bccac41d3dcd73dfa667e08"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt",
+      "author_blob": "d94994fa8192b33ebec31dbbcfb0133d9a745f6c",
+      "received_blob": "d94994fa8192b33ebec31dbbcfb0133d9a745f6c",
+      "received_sha256": "a4aed3e11d4161dde43dc72b267a27fac46ab0bcd72fdc7dfca9ef9502bd4ed1"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/AmbitionCapacityFactsTest.kt",
+      "author_blob": "ed376a6023ba37ce555bc834985f3acb564bbb9c",
+      "received_blob": "ed376a6023ba37ce555bc834985f3acb564bbb9c",
+      "received_sha256": "d68467826e5e93bb3dbcda9fd05293f2f5aab91c37121a5ae98f17deb3d0c765"
+    }
+  ],
+  "production_fix_performed": false,
+  "ui_three_author_cases_replayed": false,
+  "global_557_or_previous_23_replayed": false,
+  "counter_test": {
+    "path": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/AmbitionCapacityFactsReceptionCounterTest.kt",
+    "sha256": "6d1a838a03d8c37e5e26b7873a1ebd6f11b62b669dbc7061d9a0a182a26d124d"
+  },
+  "received_source_commit": "52ed0ebb8603d10fb2f7c5135ccab02d0061a3f9"
+}

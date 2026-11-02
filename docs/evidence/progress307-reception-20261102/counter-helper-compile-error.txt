@@ -1,0 +1,184 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (Read-only file system)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :domain-model:compileKotlin
+w: file:///workspace/progress307-reception/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-reception/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///workspace/progress307-reception/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-reception/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-reception/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///workspace/progress307-reception/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :anatomy-v2:compileKotlin
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources
+> Task :anatomy-v2:classes
+> Task :anatomy-v2:jar
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :editorial-2027:compileKotlin
+w: file:///workspace/progress307-reception/editorial-2027/src/main/kotlin/com/programmesport/editorial/citation/CitationHistory.kt:57:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources
+> Task :editorial-2027:classes
+> Task :editorial-2027:jar
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :engine-core:compileKotlin
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:174:25 Condition is always 'true'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:177:50 Condition is always 'true'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:139:148 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt:149:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:111:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:112:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:216:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:217:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:305:31 Condition is always 'true'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:307:41 Condition is always 'true'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:128:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:33 Condition is always 'true'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:53 Condition is always 'true'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:388:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:805:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:225:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///workspace/progress307-reception/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources
+> Task :engine-core:classes
+> Task :engine-core:jar
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :map-v2:compileKotlin
+w: file:///workspace/progress307-reception/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:173:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+w: file:///workspace/progress307-reception/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:177:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar
+
+> Task :experience-2027:compileKotlin
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt:388:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/copilot/AskComposer.kt:520:71 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:529:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:530:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackfillWindow'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:495:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:529:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:558:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:562:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt:182:37 Condition is always 'true'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt:202:63 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt:460:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///workspace/progress307-reception/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:430:98 Unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources
+> Task :experience-2027:classes
+> Task :experience-2027:jar
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources
+> Task :content:classes
+> Task :content:jar
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :exercise-visual-2027:compileKotlin
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:652:65 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:652:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:661:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:661:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:670:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:670:144 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigureScene2027.kt:139:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StanceSpec'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationCoverage2027.kt:27:9 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:59:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:99:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:122:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:153:114 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:181:121 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:205:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:235:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:254:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:285:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:96:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:139:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:158:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:226:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:48:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:113:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:177:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:52:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:86:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:126:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:157:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:48:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:125:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:146:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:544:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:550:122 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///workspace/progress307-reception/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:609:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources
+> Task :exercise-visual-2027:classes
+> Task :exercise-visual-2027:jar
+
+> Task :experience-2027:compileTestKotlin
+e: file:///workspace/progress307-reception/experience-2027/src/test/kotlin/com/programmesport/experience/progress/AmbitionCapacityFactsReceptionCounterTest.kt:44:96 Unresolved reference 'value' on receiver of type 'MethodOffer'.
+
+> Task :experience-2027:compileTestKotlin FAILED
+
+[Incubating] Problems report is available at: file:///workspace/progress307-reception/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':experience-2027:compileTestKotlin' (registered by plugin 'org.jetbrains.kotlin.jvm').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
+       Kotlin compiler error
+         Unresolved reference 'value' on receiver of type 'MethodOffer'.
+         Location: /workspace/progress307-reception/experience-2027/src/test/kotlin/com/programmesport/experience/progress/AmbitionCapacityFactsReceptionCounterTest.kt line 44
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 14s
+25 actionable tasks: 25 executed

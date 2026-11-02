@@ -1,0 +1,62 @@
+[
+  {
+    "path": "COPILOT-THREADS.json",
+    "bytes": 6343,
+    "sha256": "05545c583728cd03078c14e395a4e0f9df801ffa9a7c223d5659abdcaa3c8a14"
+  },
+  {
+    "path": "RECEPTION.md",
+    "bytes": 7742,
+    "sha256": "1c4b010edc19b07dd774f867cb89f58ffe60c0e239646ce35521893abcbe286f"
+  },
+  {
+    "path": "RESULT.json",
+    "bytes": 1100,
+    "sha256": "3174b2206a01f8900b44bb914af0235243934cc5fd933a04d2a5b57d3782dde6"
+  },
+  {
+    "path": "SOURCE-RECEIPT.json",
+    "bytes": 2751,
+    "sha256": "d1445474be3d2e79d5f32d254f6e0ce153d1d239dbf9da89c755f80d94e94498"
+  },
+  {
+    "path": "counter-helper-compile-error.txt",
+    "bytes": 20543,
+    "sha256": "38b41cd0446dc46ce16618dbcd6bb0be8fdf53e69bb0695b7b2e9ef25d1e9d6b"
+  },
+  {
+    "path": "prerequisite-only/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+    "bytes": 5373,
+    "sha256": "22b5307324a2e9a86fbde0c9d4421325cfea007f51f3831b1dd56d170d675da7"
+  },
+  {
+    "path": "prerequisite-only/command.sh",
+    "bytes": 896,
+    "sha256": "d78c65973234b5917e867d5e673c6fe7056c5143b5cf55ced13cea7e421678fc"
+  },
+  {
+    "path": "prerequisite-only/terminal.txt",
+    "bytes": 11377,
+    "sha256": "ddbc2e8b2c3e69ea47b9d3ab56669a64e248641ff1beac4937e10df04bee55e6"
+  },
+  {
+    "path": "run2/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+    "bytes": 15891,
+    "sha256": "46dbe63ab52da28c2390a726e596cd4f4145ae04ecbab6bd01a5e24139527e4d"
+  },
+  {
+    "path": "run2/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml",
+    "bytes": 1187,
+    "sha256": "14889f3c6a876c27a3245b220a034e1825d18741471c97e0e70b186eeecf4222"
+  },
+  {
+    "path": "run2/command.sh",
+    "bytes": 908,
+    "sha256": "5715136ae5ef409f15f309dc50afd16327d9c982888d8d58686b1da9f829b4d7"
+  },
+  {
+    "path": "run2/terminal.txt",
+    "bytes": 11747,
+    "sha256": "f67db3301dbae593e2b4f738394a7d1a7a50d4a9f046dc3a6c7d2236021cc0ff"
+  }
+]
