@@ -159,7 +159,10 @@ internal object AmbitionRevisionBinding {
         .getOrDefault(ZoneId.of("UTC"))
     private fun date(at: Long, zone: ZoneId) = Instant.ofEpochMilli(at).atZone(zone).format(DateTimeFormatter.ofPattern("uuuu-MM-dd 'à' HH:mm"))
     /** Display vocabulary only, never a parser or a decision rule. */
-    private fun displayText(text: String): String = text.replace("no_heavy", "pas d'effort intense")
+    private fun displayText(text: String): String = if (text.contains(
+        " : prescription, méthode, exigences ou sources différentes des offres recalculées des solveurs autorisés."))
+        "Cette séance a changé : relis la proposition."
+    else text.replace("no_heavy", "pas d'effort intense")
         .replace("no_run", "pas de course").replace("no_impact", "sans impact")
         .replace("no_overhead", "pas d'effort au-dessus de la tête").replace("no_deep_squat", "pas de squat profond")
         .replace("guérison déclarée", "levée déclarée de la douleur")

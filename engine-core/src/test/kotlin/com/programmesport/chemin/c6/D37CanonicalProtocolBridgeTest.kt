@@ -82,8 +82,27 @@ class D37CanonicalProtocolBridgeTest {
             AmbitionProtocols.configure(spec.phrase, pack, listOf(f.choice.copy(requirementId = other.id)))
         }
         val summary = AmbitionProtocols.describe(f.configuration, pack)
-        assertTrue(summary.contains("Fatigue : inconnue"))
+        assertTrue(summary.contains("Fatigue déclarée : inconnue"))
+        assertEquals(listOf("• ☑ Éclairages chargés", "• ☑ Itinéraire parcouru de jour",
+            "• ☑ Contact et heure de retour", "• ☑ Vêtement chaud"), summary.lines().filter { it.startsWith("• ") })
         listOf("scope_id", "candidate_id", "base_hash", "confirmed_at", f.head.id).forEach { assertFalse(summary.contains(it)) }
+    }
+
+    @Test fun technicalSafetySummaryUsesOneCheckPerLineAndNeverChecksAnUnconfirmedCondition() {
+        val f = fixture()
+        val candidate = f.base.sessions.first { it.plan.id.startsWith("custom-running-easy-") }
+        val segment = candidate.plan.steps.first { it.block == Block.MAIN && it.exercise == "run" }
+        val request = TechnicalDescent.Request(f.choice.conditions.getValue("start_at")!!.toLong(), "UTC", segment.id,
+            "SYNTHETIC-known-descent", true, true, false, TechnicalDescent.TerrainStage.DRY_ROLLING, true, false)
+        val choice = D37PracticeDeclaration.technicalChoice("SYNTHETIC-technical-requirement", candidate, request, now)
+        val before = choice.conditions.toMap()
+        val summary = requireNotNull(D37PracticeDeclaration.describeChoice(choice))
+        assertEquals(listOf("• ☑ Descente existante", "• ☑ Sentier balisé", "• ☐ Sol sec : non confirmé",
+            "• ☑ Palier choisi"), summary.lines().filter { it.startsWith("• ") })
+        assertTrue(summary.lines().contains("Terrain choisi : sec et roulant."))
+        assertTrue(summary.lines().contains("Sans bâtons."))
+        assertFalse(summary.contains("• ☑ Sol sec"))
+        assertEquals(before, choice.conditions)
     }
 
     @Test fun addingOnlyPracticeToALegacyConfigurationMustNotSilentlyLoseItsExistingEasyCandidate() {

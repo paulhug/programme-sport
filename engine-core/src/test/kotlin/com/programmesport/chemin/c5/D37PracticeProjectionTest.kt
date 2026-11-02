@@ -187,7 +187,7 @@ class D37PracticeProjectionTest {
         assertTrue(ready.toString(), ready is PathPlacement.Result.Ready)
         assertEquals(applied.plan.steps, (ready as PathPlacement.Result.Ready).review.adoption.activities.single().targets)
         val words = D37PracticeDeclaration.describeChoice(choice)!!
-        assertTrue(words.contains("Fatigue : inconnue"))
+        assertTrue(words.contains("Fatigue déclarée : inconnue"))
         listOf("scope_id", "candidate_id", "base_hash", "confirmed_at").forEach { assertFalse(words.contains(it)) }
         val bridge = { _: Goal, fresh: PathFacts ->
             val currentHead = fresh.journal.entries.single { it.kind == "goal" && it.entity == goal.id }

@@ -85,22 +85,25 @@ object D37PracticeDeclaration {
     fun describeChoice(choice: AmbitionProtocolChoice): String? {
         if (!validChoice(choice)) return null
         val c = choice.conditions
-        fun checked(key: String) = if (c[key] == "true") "confirmé" else "non confirmé"
+        fun checked(key: String, label: String) =
+            if (c[key] == "true") "• ☑ $label" else "• ☐ $label : non confirmé"
         return if (c["scope_id"] == TechnicalDescent.SCOPE) {
             val terrain = when (c["terrain_stage"]) {
                 TechnicalDescent.TerrainStage.DRY_ROLLING.name -> "sec et roulant"
                 TechnicalDescent.TerrainStage.ROOTS_AND_STONES.name -> "racines et cailloux"
                 else -> "raide"
             }
-            "Descente technique sur une partie déjà prévue. Itinéraire déclaré : ${c["route_id"]}. " +
-                "Descente existante : ${checked("existing_descent")} ; sentier balisé : ${checked("marked_trail")} ; sol sec : ${checked("dry")}. " +
-                "Terrain choisi : $terrain ; palier : ${checked("stage_confirmed")} ; ${if (c["poles"] == "true") "avec" else "sans"} bâtons."
+            listOf("Descente technique sur une partie déjà prévue.", "Itinéraire déclaré : ${c["route_id"]}.",
+                checked("existing_descent", "Descente existante"), checked("marked_trail", "Sentier balisé"),
+                checked("dry", "Sol sec"), "Terrain choisi : $terrain.", checked("stage_confirmed", "Palier choisi"),
+                "${if (c["poles"] == "true") "Avec" else "Sans"} bâtons.").joinToString("\n")
         } else {
             val day = LocalDate.parse(c.getValue("night_of")).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.FRENCH))
-            val fatigue = when (c["fatigue"]) { NightRehearsal.Fatigue.STRONG.name -> "forte"; NightRehearsal.Fatigue.NOT_STRONG.name -> "pas de fatigue forte déclarée"; else -> "inconnue" }
-            "Répétition de nuit, nuit du $day. Itinéraire déjà connu déclaré : ${c["route_id"]}. " +
-                "Éclairages chargés : ${checked("lights")} ; itinéraire parcouru de jour : ${checked("route_known")} ; " +
-                "contact et heure de retour : ${checked("contact")} ; vêtement chaud : ${checked("warm")}. Fatigue : $fatigue."
+            val fatigue = when (c["fatigue"]) { NightRehearsal.Fatigue.STRONG.name -> "forte"; NightRehearsal.Fatigue.NOT_STRONG.name -> "pas de fatigue forte"; else -> "inconnue" }
+            listOf("Répétition de nuit, nuit du $day.", "Itinéraire déjà connu déclaré : ${c["route_id"]}.",
+                checked("lights", "Éclairages chargés"), checked("route_known", "Itinéraire parcouru de jour"),
+                checked("contact", "Contact et heure de retour"), checked("warm", "Vêtement chaud"),
+                "Fatigue déclarée : $fatigue.").joinToString("\n")
         }
     }
 
