@@ -124,6 +124,14 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         val goal = vm.state.value.goals.single()
         assertNotEquals(restored.entity, goal.id)
         assertEquals(chosen, goal.ambitionConfiguration)
+        val body = compose.repositoryFixture { BodyAmbitionBinding.read(vm.repo, vm.pack, com.programmesport.anatomy.AnatomyV2.default.taxonomy) }
+        val bodyGoal = body.goals.single()
+        assertEquals(goal.id, bodyGoal.id)
+        assertNull(bodyGoal.unavailableFr)
+        val declaredDemand = bodyGoal.demands.single { it.selection.capacityId == "skill.hybrid_transitions" }
+        assertEquals(restored.id, declaredDemand.selection.conditions["declaration_revision"])
+        assertNull(declaredDemand.proof!!.value)
+        assertEquals(com.programmesport.experience.body.BodyAmbitionMark.UNKNOWN, declaredDemand.mark)
         assertEquals(sportBefore, compose.repositoryFixture { vm.repo.currentKinds(sports) })
         val app = ApplicationProvider.getApplicationContext<AmbitionPlacementJourneyApplication>()
         val second = Room.databaseBuilder(app, LocalDatabase::class.java, app.databaseName).build()
