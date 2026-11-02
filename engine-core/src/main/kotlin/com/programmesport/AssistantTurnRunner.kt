@@ -180,7 +180,9 @@ object AssistantTurnRunner {
         val intent = plan.topic.label
         val detail = AssistantBrevity.detailRequested(text)
 
-        if (plan.capability != null) {
+        // D-36 : une question sur le Chemin d'ambitions va aux outils du Chemin, pas au catalogue générique.
+        val cheminAsked = CheminQuestion.matches(text) && externalTools.any { it.spec.name == "composer_chemin" || it.spec.name == "pourquoi_chemin_change" }
+        if (plan.capability != null && !cheminAsked) {
             return Outcome(plan.fallback, plan, AssistantEngineReport(
                 engine=AssistantEngine.DETERMINISTIC, reason=if(plan.capability.succeeded)AssistantFallbackReason.COMPUTED_ANSWER else AssistantFallbackReason.NONE,
                 detail="Catalogue : ${plan.capability.capability} ; ${plan.capability.error?.name ?: "résultat du moteur"}. Aucune écriture.", intent=intent))
@@ -200,6 +202,12 @@ object AssistantTurnRunner {
 
         if (backend == null || !modelEnabled) {
             val reason = if (backend == null) AssistantFallbackReason.MODEL_NOT_INSTALLED else AssistantFallbackReason.LOCAL_MODEL_DISABLED
+            // D-36 : sans modèle, une question sur le Chemin reçoit la phrase cadre et le résumé, lus par l'app.
+            cheminOffline(text, externalTools, raw = true)?.let { summary ->
+                return Outcome(com.programmesport.chemin.c4.CheminVoice.forPerson(summary), plan, AssistantEngineReport(
+                    engine = AssistantEngine.DETERMINISTIC, modelId = backend?.modelId.orEmpty(), reason = reason,
+                    detail = "Chemin composé par le moteur (composer_chemin) ; aucune écriture.", intent = intent))
+            }
             return Outcome(plan.fallback, plan, AssistantEngineReport(
                 engine = AssistantEngine.DETERMINISTIC, modelId = backend?.modelId.orEmpty(), reason = reason,
                 detail = AssistantEngineDiagnosis.explanation(reason), intent = intent,
@@ -238,11 +246,13 @@ object AssistantTurnRunner {
         // D-30 : le modèle du téléphone n'a pas d'outils ; sur un sujet de terrain, il reçoit la fiche vérifiée et s'appuie dessus.
         val offlineGuide = if (permittedHealthAnswer == null) FieldGuides.forOfflineQuestion(text)?.let { FieldGuides.excerptFr(it) } else null
         val guideNote = offlineGuide?.let { "\n\n$it\nAppuie-toi sur cette fiche plutôt que sur ta mémoire, et dis qu'elle est dans Fiches terrain." }.orEmpty()
+        // D-36 : hors ligne, une question sur le Chemin reçoit le résumé fermé de composer_chemin (même sortie qu'en ligne).
+        val cheminNote = if (permittedHealthAnswer == null) cheminOffline(text, externalTools) else null
         val healthTail = if(permittedHealthAnswer!=null)
             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
-        val message = head + (if (backend.supportsTools) "" else guideNote) + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
-        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + guideNote + "\n\n" + AssistantBrevity.instruction(detail) else null
+        val message = head + (if (backend.supportsTools) "" else guideNote + cheminNote.orEmpty()) + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
+        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + guideNote + cheminNote.orEmpty() + "\n\n" + AssistantBrevity.instruction(detail) else null
         val started = clock()
         val requestedModelId = backend.modelId
         val reply = try {
@@ -319,6 +329,16 @@ object AssistantTurnRunner {
             AssistantEngine.LOCAL_MODEL, AssistantFallbackReason.NONE,
             AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),
         ))
+    }
+
+    private suspend fun cheminOffline(text: String, tools: List<ExternalTool>, raw: Boolean = false): String? {
+        if (!CheminQuestion.matches(text)) return null
+        val wanted = if (CheminQuestion.asksWhyChanged(text)) "pourquoi_chemin_change" else "composer_chemin"
+        val tool = tools.firstOrNull { it.spec.name == wanted } ?: tools.firstOrNull { it.spec.name == "composer_chemin" } ?: return null
+        val out = runCatching { tool.run(kotlinx.serialization.json.JsonObject(emptyMap())).text }
+            .getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; return null }
+        if (raw) return out
+        return "\n\nRésultat de ${tool.spec.name} (vérifié par l'app) :\n$out\nRéponds à partir de ce résultat seulement, en commençant par sa phrase cadre."
     }
 
     private fun failed(

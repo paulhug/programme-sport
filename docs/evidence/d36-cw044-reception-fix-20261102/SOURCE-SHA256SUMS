@@ -1,0 +1,10 @@
+95d1dfc80683786129633aaba103c3bc144212a6221cba506bc23d3e755e6ebf  app-ui/src/main/kotlin/com/programmesport/adaptive/CheminTool.kt
+18bd4afe17f2d119fb64e1aa918accd1c53ea063c46678143f7711dc04468c74  app-ui/src/test/kotlin/com/programmesport/adaptive/CheminToolContractTest.kt
+c246a1455f3f6e9357cf66b763c327f27fb0d83e57f715be288714637151cdda  app-ui/src/test/kotlin/com/programmesport/adaptive/PourquoiCheminToolContractTest.kt
+b06631d836c9d9b28fe60042881f25215532b39de5c4034bd03ee900323829d2  engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+525af72e7a45f09ca00decdb819c9197ca3c8c473ba797242a195cd1042170a1  engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminOutputContract.kt
+bfa9481798d5bbf276f98669549bb6a7b19130f9fe3367790eb96a4a340d1099  engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminQuestion.kt
+0926984e7f8f4526a83e45e0837c3f7faf944df649d070e210a0e8775dc299dd  engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt
+236152ddf7383883922b647af68a78463178eb32de4a813b18216beed03c84ac  engine-core/src/test/kotlin/com/programmesport/OfflineCheminTest.kt
+4bf6e8dca02f0b91af9c57a67c50ecf3ae9c7ab340009dcdbc993904d06cb1cb  engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceContractTest.kt
+2e6b5463517a96a22c7f796a0e1a0c8d52250f84d8bb5347a28023d6e24e5d78  engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt

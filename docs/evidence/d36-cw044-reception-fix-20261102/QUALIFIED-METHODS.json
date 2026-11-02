@@ -1,0 +1,167 @@
+{
+  "status": "THREE_COUNTERPROOFS_ONLY_NOT_D36_ACTIVATION",
+  "distinctGreenMethods": [
+    {
+      "class": "com.programmesport.chemin.c4.CheminVoiceTest",
+      "method": "cleanerRemovesInternalCodesAndPercentages",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-final-seven/engine/TEST-com.programmesport.chemin.c4.CheminVoiceTest.xml",
+      "phase": "green-final-seven"
+    },
+    {
+      "class": "com.programmesport.chemin.c4.CheminVoiceTest",
+      "method": "summaryOfOneCommonProjectNeverCarriesAppointmentsLoadsPercentagesOrIds",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-final-seven/engine/TEST-com.programmesport.chemin.c4.CheminVoiceTest.xml",
+      "phase": "green-final-seven"
+    },
+    {
+      "class": "com.programmesport.chemin.c4.CheminVoiceTest",
+      "method": "everySealHasAnOfflineFrameWithoutNumbersOrPromises",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-final-seven/engine/TEST-com.programmesport.chemin.c4.CheminVoiceTest.xml",
+      "phase": "green-final-seven"
+    },
+    {
+      "class": "com.programmesport.chemin.c4.CheminVoiceContractTest",
+      "method": "summaryDoesNotForwardDatesLoadsAndPacesThroughFreeTextFields",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-final-seven/engine/TEST-com.programmesport.chemin.c4.CheminVoiceContractTest.xml",
+      "phase": "green-final-seven"
+    },
+    {
+      "class": "com.programmesport.adaptive.CheminToolContractTest",
+      "method": "ordinaryReadOnlyCompositionReturnsNoActionAndDoesNotMutateTheSnapshot",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-final-seven/app/TEST-com.programmesport.adaptive.CheminToolContractTest.xml",
+      "phase": "green-final-seven"
+    },
+    {
+      "class": "com.programmesport.adaptive.CheminToolContractTest",
+      "method": "moreThanSixteenActiveAmbitionsAreNotSilentlyClaimedAsOneCompleteProject",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-final-seven/app/TEST-com.programmesport.adaptive.CheminToolContractTest.xml",
+      "phase": "green-final-seven"
+    },
+    {
+      "class": "com.programmesport.adaptive.CheminToolContractTest",
+      "method": "staleNonNullConfigurationDoesNotFallBackToAnInferredRunningProtocol",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-final-seven/app/TEST-com.programmesport.adaptive.CheminToolContractTest.xml",
+      "phase": "green-final-seven"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "sans modele, le moteur repond et dit pourquoi",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "replyProvenanceDoesNotFollowALaterModelSelection",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "une reponse entierement inventee est ecartee, avec sa cause et sa sortie brute",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "une phrase inventee est retiree sans perdre le reste, et le tour suivant le dit au modele",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "une generation interrompue garde ce qui a ete dit et le signale",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "une reponse affichee telle quelle ne force aucune reconstruction",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "le calcul exact vient du moteur sans inference ni fragments inventes",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "legacyReplyAndFailureKeepTheIdentityAtRequestTime",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "la conversation rejoue les tours precedents et compte ceux deja echanges",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.AssistantTurnRunnerTest",
+      "method": "un delai depasse retombe sur le moteur avec la cause exacte",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.AssistantTurnRunnerTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.OfflineCheminTest",
+      "method": "theCloudFallbackCarriesItToo",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.OfflineCheminTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.OfflineCheminTest",
+      "method": "thePhoneModelGetsTheClosedSummary",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.OfflineCheminTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.OfflineCheminTest",
+      "method": "whyChangedUsesTheRevisionTool",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.OfflineCheminTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.OfflineCheminTest",
+      "method": "withoutAnyModelTheAppShowsTheFrameItself",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.OfflineCheminTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.OfflineCheminTest",
+      "method": "aHikingPathOrAnOrdinaryQuestionDoesNotCallIt",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.OfflineCheminTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.chemin.c4.CheminRevisionVoiceTest",
+      "method": "everyRevisionKindHasAFrameAndLinesStayClean",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.chemin.c4.CheminRevisionVoiceTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.chemin.c4.CheminRevisionVoiceTest",
+      "method": "whyQuestionsRouteToTheRevisionTool",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/engine/TEST-com.programmesport.chemin.c4.CheminRevisionVoiceTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "method": "aRealHeldPathWithStaleConfigurationIsNotReportedAsNeverAdopted",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/app/TEST-com.programmesport.adaptive.PourquoiCheminToolContractTest.xml",
+      "phase": "green-reused-nineteen"
+    },
+    {
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "method": "revisionAndKeepAreReadExactlyWithoutWritingOrReplacingTheHeldPath",
+      "evidence": "docs/evidence/d36-cw044-reception-fix-20261102/green-reused-nineteen/app/TEST-com.programmesport.adaptive.PourquoiCheminToolContractTest.xml",
+      "phase": "green-reused-nineteen"
+    }
+  ],
+  "notQualified": [
+    "health source authorization",
+    "real lazy cloud fallback",
+    "C7 free prose boundary",
+    "ACCOMPANIED wording"
+  ]
+}
