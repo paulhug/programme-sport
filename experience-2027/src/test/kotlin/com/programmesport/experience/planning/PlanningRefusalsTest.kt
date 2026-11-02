@@ -51,7 +51,7 @@ class PlanningRefusalsTest {
         val i = input.copy(refusals = listOf(skipped))
         val e = PlanningRefusals.explain(i).single { it.goalId == "g-10k" }
         assertEquals(1, e.placedFor); assertNull(e.whyNoneFr)
-        assertEquals(listOf("Le mar. 20 oct., vos 20 min déclarées ne suffisaient pas pour une séance de 45 min. Le Coach a cherché un autre jour."), e.skippedFr)
+        assertEquals(listOf("Le mar. 20 oct., tes 20 min déclarées ne suffisaient pas pour une séance de 45 min. Le Coach a cherché un autre jour."), e.skippedFr)
         assertEquals("1 jour écarté", PlanningAgenda.scene(i).unplaced!!.countFr)
         val sheet = PlanningGoals.sheet("g-10k", PlanningAgenda.scene(i), i)!!
         assertNull(sheet.whyFr)

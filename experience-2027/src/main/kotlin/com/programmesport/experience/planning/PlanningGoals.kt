@@ -9,7 +9,7 @@ package com.programmesport.experience.planning
  * visé par un créneau n'est dit que lorsque le moteur l'expose (`placedForGoalId`, relais CW-PLANNING-002).
  */
 
-/** Un objectif de la bande « Pour vos objectifs ». */
+/** Un objectif de la bande « Pour tes objectifs ». */
 data class GoalLine(
     val goalId: String,
     val titleFr: String,
@@ -22,10 +22,10 @@ data class GoalLine(
 /** Un programme et ses objectifs, ou les objectifs hors programme ; [titleFr] nul quand aucun programme n'est en jeu. */
 data class GoalGroup(val titleFr: String?, val goals: List<GoalLine>)
 
-/** « Pour vos objectifs » : sous les jours, au-dessus des séances non placées. */
+/** « Pour tes objectifs » : sous les jours, au-dessus des séances non placées. */
 data class GoalsBand(
     val titleFr: String,
-    /** « Tous vos objectifs actifs » / « Les objectifs choisis pour le Coach ». */
+    /** « Tous tes objectifs actifs » / « Les objectifs choisis pour le Coach ». */
     val subtitleFr: String?,
     val groups: List<GoalGroup>,
     /** Aucun objectif suivi : la phrase remplace les groupes. */
@@ -46,7 +46,7 @@ data class GoalSheet(
     val noneFr: String?,
     /** Pourquoi aucune séance (refus typé, PR #127) ; null : il en a une, ou aucune cause n'est établie. */
     val whyFr: String? = null,
-    /** Les jours écartés en chemin (« Le mar. 27 oct., vos 20 min déclarées ne suffisaient pas… »). */
+    /** Les jours écartés en chemin (« Le mar. 27 oct., tes 20 min déclarées ne suffisaient pas… »). */
     val skippedFr: List<String> = emptyList(),
     /** « Voir les séances non placées », quand il y en a et que l'objectif n'a pas de séance utile (ou qu'on l'ignore). */
     val seeUnplacedFr: String?,
@@ -56,8 +56,8 @@ data class GoalSheet(
 )
 
 object PlanningGoals {
-    const val TITLE = "Pour vos objectifs"
-    const val ALL_ACTIVE = "Tous vos objectifs actifs"
+    const val TITLE = "Pour tes objectifs"
+    const val ALL_ACTIVE = "Tous tes objectifs actifs"
     const val CHOSEN = "Les objectifs choisis pour le Coach"
     const val CHOOSE = "Choisir les objectifs du Coach"
     const val NONE_ACTIVE = "Aucun objectif actif : le Coach ne propose pas de séance complémentaire."
@@ -66,7 +66,7 @@ object PlanningGoals {
     const val OPEN_GOAL = "Voir l'objectif"
     const val SEE_UNPLACED = "Voir les séances non placées"
     const val OVERLINE = "Objectif"
-    const val NOTE = "Le Coach place ses séances autour de vos cours, une par jour au plus. Une séance sans créneau n'est pas placée : sa raison est dite sous l'agenda."
+    const val NOTE = "Le Coach place tes séances autour de tes cours, une par jour au plus. Une séance sans créneau n'est pas placée : sa raison est dite sous l'agenda."
 
     /** La bande, ou null tant que l'hôte ne transmet pas les objectifs ([PlanningInput2027.goals]). */
     fun band(input: PlanningInput2027): GoalsBand? {
