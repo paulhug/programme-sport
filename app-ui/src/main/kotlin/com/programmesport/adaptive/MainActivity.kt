@@ -473,6 +473,20 @@ fun SportApp(
     // the adaptive running programme — and is now reached through the hub rather than
     // being one of two similarly-named destinations in "Plus".
     var programsHubOpen by rememberSaveable { mutableStateOf(false) }
+    var ambitionOpen by rememberSaveable { mutableStateOf(false) }
+    var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
+    var ambitionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
+    val ambitionPage by vm.ambitionPage.collectAsStateWithLifecycle()
+    val ambitionPageReading by vm.ambitionPageReading.collectAsStateWithLifecycle()
+    LaunchedEffect(ambitionGoalId, state.entries) {
+        ambitionGoalId?.let(vm::readAmbitionPage)
+    }
+
+    val ambitionController = vm.ambitionAtelier
+    val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
+    val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
+    val adoptedAmbitionId by ambitionController.adoptedGoalId.collectAsStateWithLifecycle()
+
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
     var assistantInitialPrompt by rememberSaveable { mutableStateOf("") }
@@ -484,6 +498,16 @@ fun SportApp(
     var historyCatchUpChannel by rememberSaveable { mutableStateOf<String?>(null) }
     var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(adoptedAmbitionId) {
+        adoptedAmbitionId?.let { id ->
+            // Leave the sheet so the existing canonical receipt/Undo snackbar remains reachable.
+            ambitionOpen = false
+            programsHubOpen = true
+            ambitionCatalogue = false
+            ambitionGoalId = id
+            coachOpen = false
+        }
+    }
     var coachReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantSettingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -571,6 +595,8 @@ fun SportApp(
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
     val goToTab: (Int) -> Unit = { target ->
+        ambitionGoalId = null
+        ambitionOpen = false
         threadReturnTab = null; threadReturnView = null
         searchReturn = false
         liveReturnRoute = false
@@ -606,6 +632,8 @@ fun SportApp(
         jourView = "thread"; threadFocus = day.toString()
     }
     val selectFeature: (String) -> Unit = { feature ->
+        ambitionGoalId = null
+        ambitionOpen = false
         searchReturn = false
         liveReturnRoute = false
         healthMetricKey = null
@@ -642,7 +670,7 @@ fun SportApp(
             "exercises" -> goToTab(2)
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
-            "programs" -> programsHubOpen = true
+            "programs", "ambitions" -> { programsHubOpen = true; ambitionCatalogue = false }
             "running-program" -> programsOpen = true
             "body" -> modal = "body"
             "equipment" -> { librarySection = "equipment"; tab = 2 }
@@ -696,6 +724,23 @@ fun SportApp(
             com.programmesport.experience.training.OnDemandAction2027.TAKE_LUC_LEGER -> selectFeature("tests")
             com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION -> { resumeLive(); liveOpen = true }
             else -> Unit // Les recalculs typés restent dans l'hôte de consultation, sans écriture.
+        }
+    }
+    BackHandler(enabled = ambitionGoalId != null && chosenPlan == null && detailId == null && !ambitionOpen) {
+        ambitionGoalId = null
+    }
+    if (ambitionOpen) {
+        ModalBottomSheet(onDismissRequest = { ambitionController.dismissReview(); ambitionOpen = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            AmbitionAtelier2027(ambitionScene, ambitionController::edit, ambitionController::confirmUnderstanding,
+                ambitionController::showStep,
+                onClose = { ambitionController.dismissReview(); ambitionOpen = false },
+                onSession = { candidate -> ambitionOpen = false; showPlan(candidate.plan) },
+                onPrepareAdoption = ambitionController::prepareAdoption,
+                action = ambitionAction, onConfirmAction = ambitionController::confirmAdoption,
+                onDismissAction = ambitionController::dismissReview,
+                onOpenThread = { ambitionOpen = false; tab = 0; jourView = "thread" },
+                modifier = Modifier.fillMaxHeight(0.95f))
         }
     }
     val recipeCapture by RecipeCapture.allowed.collectAsState()
@@ -938,6 +983,7 @@ fun SportApp(
                 QuickAction2027("Activité libre", SportIcons.Edit, "activity") { activity = null; modal = "activity" },
                 QuickAction2027("Douleur", SportIcons.Protection, "pain") { pain = null; modal = "pain" },
                 QuickAction2027("Revue de semaine", SportIcons.Today, "week-review") { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true },
+                QuickAction2027("Nouvelle ambition", SportIcons.Edit, "ambition") { ambitionOpen = true },
                 QuickAction2027("Assistant", SportIcons.Assistant, "assistant") { goToTab(7) },
             )
             // L'orbe incarné : l'intention vient du brief (calculé hors fil principal) ; sans lui, le geste de toujours.
@@ -1034,6 +1080,22 @@ fun SportApp(
                     minimize = minimizeLive,
                 )
                 }
+            } else if (ambitionGoalId != null) {
+                val page = ambitionPage?.takeIf { it.goalId == ambitionGoalId }
+                if (page == null) Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    TextButton({ ambitionGoalId = null }) { Text("Retour aux ambitions") }
+                    Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
+                } else AmbitionDetail2027(page,
+                    onBack = { ambitionGoalId = null },
+                    onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
+                    onSession = { candidate -> showPlan(candidate.plan) },
+                    onPreparePause = { vm.prepareCapabilityAction(CapabilityRequest.PauseGoal(page.goalId)) },
+                    onConfirmAction = { vm.actionDraft.value?.let(vm::confirmCapabilityAction) },
+                    onDismissAction = vm::dismissActionDraft,
+                    onUndoAction = { vm.actionReceipt.value?.undo?.let(vm::undoJournalChange) },
+                    onOpenThread = { goToTab(0); jourView = "thread" },
+                    refreshing = ambitionPageReading,
+                    zoneId = state.settings.timeZoneId ?: "UTC")
             } else if (coachOpen) {
                 screenStates.SaveableStateProvider("coach") {
                     CoachScreen(vm,state,closeCoach,showPlan,
@@ -1183,9 +1245,19 @@ fun SportApp(
             } else if (programsHubOpen && !testsOpen) {
                 screenStates.SaveableStateProvider("programs-hub") {
                     // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
-                    Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "programs") { key ->
+                    Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Ambitions", "exercises" to "Exercices"), "programs") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
-                    ProgramsHost(vm, state,
+                    if (!ambitionCatalogue) {
+                        Column(Modifier.weight(1f)) {
+                            Ambition2027(state.goals.filter(com.programmesport.chemin.c6.AmbitionAdoption::isAmbition), onNewAmbition = { ambitionController.edit(""); ambitionOpen = true },
+                                onOpenGoal = { goal -> ambitionGoalId = goal.id },
+                                modifier = Modifier.weight(1f),
+                                draftPhrase = ambitionScene.phrase.takeIf { it.isNotBlank() && adoptedAmbitionId == null },
+                                onResumeDraft = { ambitionOpen = true },
+                                zoneId = state.settings.timeZoneId ?: "UTC")
+                            TextButton({ ambitionCatalogue = true }, Modifier.fillMaxWidth()) { Text("Voir les préparations et objectifs existants") }
+                        }
+                    } else ProgramsHost(vm, state,
                         openTests = { id -> testRequest = id; testsOpen = true },
                         createGoal = { coachRoadmapId = null; coachOpen = true }) { entry ->
                         when (entry.destination) {
@@ -1318,7 +1390,7 @@ fun SportApp(
                                     manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
                                 ) }
                         // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
-                        5 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "sessions") { key ->
+                        5 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Ambitions", "exercises" to "Exercices"), "sessions") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                         TrainingHomeHost(vm, state, showPlan, selectFeature, orbRequest = orbRequest,
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
@@ -1358,7 +1430,7 @@ fun SportApp(
                             },
                             openMobility = vm.pack.templates.firstOrNull { it.id == "mobility" }?.let { t -> { showPlan(t) } },
                         ) }
-                        2 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "exercises") { key ->
+                        2 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Ambitions", "exercises" to "Exercices"), "exercises") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                             LibraryScreen(
                                 vm,

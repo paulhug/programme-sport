@@ -55,6 +55,8 @@ open class SportApplication : Application() {
      * C'est ce qui manquait pour voir le crash de « Vérifier maintenant » en JVM : toute la
      * suite tournait sur un fournisseur absent, donc sur un seul des six chemins possibles.
      */
+    internal open fun createAmbitionDraftPersistence(): AmbitionDraftPersistence = EncryptedAmbitionDraftStore(this)
+
     protected open fun createHealthGateway(): HealthGateway = AndroidHealthGateway(this)
 
     private val healthGateway by lazy { createHealthGateway() }
@@ -610,6 +612,30 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         proposalStamp = ProposalFreshness.stamp(trajectory, pack, input, tests, now)
     }
     val repo = (app as SportApplication).repo
+    internal val ambitionAtelier by lazy {
+        AmbitionAtelierController(viewModelScope, repo, pack, (app as SportApplication).createAmbitionDraftPersistence(),
+            onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message },
+            onError = { reason -> message.value = reason })
+    }
+    internal val ambitionPage = MutableStateFlow<com.programmesport.experience.ambition.AmbitionPageScene?>(null)
+    internal val ambitionPageReading = MutableStateFlow(false)
+    private var ambitionPageJob: Job? = null
+    private var ambitionPageRequest = 0L
+    internal fun readAmbitionPage(id: String) {
+        val request = ++ambitionPageRequest
+        ambitionPageJob?.cancel()
+        ambitionPage.value = null
+        ambitionPageReading.value = true
+        ambitionPageJob = viewModelScope.launch {
+            try {
+                val page = withContext(Dispatchers.Default) { AmbitionPageBinding.read(repo, pack, id) }
+                if (ambitionPageRequest == request) ambitionPage.value = page
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                message.value = e.message?.take(220) ?: "Cette ambition ne peut pas être relue."
+            } finally { if (ambitionPageRequest == request) ambitionPageReading.value = false }
+        }
+    }
     internal val objectSearch by lazy { AppObjectSearch(pack, repo) }
     val activeSession = (app as SportApplication).activeSession
     private val sessionOwner = activeSession.runtime.attach()

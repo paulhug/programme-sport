@@ -257,14 +257,14 @@ private fun AmbitionBlock(tag: String, description: String? = null, content: @Co
 }
 
 @Composable
-private fun ProofSources(sources: List<ProofSource>) {
+internal fun ProofSources(sources: List<ProofSource>) {
     sources.forEach { source ->
         Text(source.labelFr, style = MaterialTheme.typography.bodySmall)
     }
 }
 
 @Composable
-private fun NatureMark(nature: CapacityNature) {
+internal fun NatureMark(nature: CapacityNature) {
     val ink = MaterialTheme.colorScheme.onSurface
     Canvas(Modifier.size(48.dp).clearAndSetSemantics { }) {
         val r = size.minDimension / 3
@@ -279,7 +279,7 @@ private fun NatureMark(nature: CapacityNature) {
 }
 
 @Composable
-private fun CoverageSeal2027(seal: CoverageSeal?, explanation: String) {
+internal fun CoverageSeal2027(seal: CoverageSeal?, explanation: String) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(AmbitionInstrument).padding(18.dp)
         .semantics(mergeDescendants = true) { contentDescription = "${seal?.labelFr ?: "Couverture à déterminer"}. $explanation" }
         .testTag("ambition-coverage-seal"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
