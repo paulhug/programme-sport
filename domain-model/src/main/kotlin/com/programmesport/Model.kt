@@ -556,6 +556,10 @@ data class Goal(
     val programId: String? = null,
     val inheritProgramPriority: Boolean = false,
     val inheritProgramDeadline: Boolean = false,
+    /** Optional declared protocol context; absent in old Goal JSON and never read from notes. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val ambitionConfiguration: AmbitionConfiguration? = null,
 )
 
 @Serializable

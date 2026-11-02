@@ -5,6 +5,7 @@ import com.programmesport.chemin.c4.PathFacts
 import com.programmesport.chemin.c4.PathProject
 import com.programmesport.chemin.c4.CheminProjector
 import com.programmesport.chemin.c6.AmbitionAdoption
+import com.programmesport.chemin.c6.AmbitionProtocols
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -417,12 +418,14 @@ class JournalUndo internal constructor(internal val before: List<EventRow>, inte
 
 /** Ephemeral native review; only Repository can issue it, and a new review replaces it. */
 class AmbitionReview internal constructor(
-    val goal: Goal,
+    goal: Goal,
     internal val previous: EventRow?,
     internal val guards: Map<String, String>,
     internal val turn: EventRow?,
     internal val issuedAt: Long,
 ) {
+    internal val goalPayload = Codec.json.encodeToString(goal)
+    val goal: Goal get() = Codec.json.decodeFromString(goalPayload)
     val capability = "create_goal"
     val entity get() = goal.id
     val objectFr get() = goal.name
@@ -438,9 +441,33 @@ class AmbitionReview internal constructor(
     )
     val request = GatewayRequest(AssistantOperation.WRITE_LOCAL, AssistantGateway.digest(
         Codec.json.encodeToString(listOf(UUID.randomUUID().toString(), capability,
-            Codec.json.encodeToString(goal), Codec.json.encodeToString(guards.entries.sortedBy { it.key }.map { listOf(it.key, it.value) }),
+            goalPayload, Codec.json.encodeToString(guards.entries.sortedBy { it.key }.map { listOf(it.key, it.value) }),
             previous?.id.orEmpty(), turn?.id.orEmpty(), issuedAt.toString())).toByteArray(Charsets.UTF_8)),
         DataSensitivity.PERSONAL)
+}
+
+/** One ephemeral P4 review for declared protocol context; never a saved permission/project. */
+class AmbitionConfigurationReview internal constructor(
+    internal val previous: EventRow, after: Goal,
+    internal val guards: Map<String, String>, internal val issuedAt: Long, pack: Pack,
+) {
+    internal val afterPayload = Codec.json.encodeToString(after)
+    internal val packFingerprint = AmbitionProtocols.packFingerprint(pack)
+    val goalBefore: Goal get() = Codec.json.decodeFromString(previous.payload)
+    val goalAfter: Goal get() = Codec.json.decodeFromString(afterPayload)
+    val capability = "configure_ambition"
+    val entity get() = previous.entity
+    val objectFr get() = goalBefore.name
+    val before = AmbitionProtocols.describe(goalBefore.ambitionConfiguration, pack)
+    val after = AmbitionProtocols.describe(goalAfter.ambitionConfiguration, pack)
+    val keptFr = "La phrase, les mesures et les prescriptions restent inchangées. Ces choix sont seulement déclarés."
+    val provenance = "Objectif canonique relu ; protocole et catalogue vérifiés."
+    fun changes(zone: ZoneId) = listOf(ActionFieldChange("Protocole et conditions déclarés", before, after),
+        ActionFieldChange("Mesures, cible, activités et séances", "inchangées", "inchangées"))
+    val request = GatewayRequest(AssistantOperation.WRITE_LOCAL, AssistantGateway.digest(
+        Codec.json.encodeToString(listOf(UUID.randomUUID().toString(), previous.id, previous.payload, afterPayload,
+            Codec.json.encodeToString(guards.entries.sortedBy { it.key }.map { listOf(it.key, it.value) }),
+            issuedAt.toString())).toByteArray(Charsets.UTF_8)), DataSensitivity.PERSONAL)
 }
 
 class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
@@ -448,6 +475,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     private val assistantCommitGate = AssistantCommitBoundary.forDatabase(db)
     private val dao = db.events()
     private var ambitionReview: AmbitionReview? = null
+    private var ambitionConfigurationReview: AmbitionConfigurationReview? = null
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
@@ -575,7 +603,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     /** Read-only preparation of one selected ambition, never adoption of C4 session envelopes. */
     suspend fun prepareAmbition(project: PathProject, ambitionIndex: Int, pack: Pack,
-        turnId: String? = null): AmbitionReview = mutex.withLock {
+        turnId: String? = null, configuration: AmbitionConfiguration? = null): AmbitionReview = mutex.withLock {
         ambitionReview = null
         db.withTransaction {
             val now = clock.millis()
@@ -585,10 +613,13 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             require(project.canonicalRevision == facts.canonicalRevision) { "Le journal a changé : recalculez le chemin." }
             val ambitions = project.ambitions.map { com.programmesport.chemin.AmbitionUnderstanding.understand(it.phrase) }
             require(ambitions == project.ambitions) { "La compréhension de l’ambition a changé : relisez-la." }
-            val rebuilt = CheminProjector.project(ambitions, facts,
-                project.requirements.associate { it.id to it.selection })
+            require(ambitionIndex in ambitions.indices) { "Choisissez une ambition à adopter." }
+            require(configuration == null || ambitions.size == 1 && ambitionIndex == 0) { "Précisez une seule ambition à la fois." }
+            val configured = AmbitionProtocols.selections(ambitions[ambitionIndex].phrase, pack, configuration)
+            val rebuilt = CheminProjector.project(ambitions, facts, configured)
             require(rebuilt == project) { "Le chemin ne correspond pas aux faits canoniques : recalculez-le." }
-            val goal = AmbitionAdoption.goal(rebuilt, ambitionIndex, now)
+            val frozenConfiguration = configuration?.let { AmbitionProtocols.configure(it.phrase, pack, it.choices) }
+            val goal = AmbitionAdoption.goal(rebuilt, ambitionIndex, now).copy(ambitionConfiguration = frozenConfiguration)
             val previous = dao.head("goal:${goal.id}")
             require(previous == null || previous.deleted) { "Cette ambition est déjà adoptée. Relisez l’objectif existant." }
             val turn = turnId?.let { requireNotNull(dao.head("assistant_turn:$it")) }
@@ -604,7 +635,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     /** UI validation issues a normal WRITE_LOCAL permit. Failed attempts consume this review too. */
     suspend fun confirmAmbition(review: AmbitionReview, gateway: AssistantGateway,
-        permit: AssistantGateway.Permit?): ActionReceipt = mutex.withLock {
+        permit: AssistantGateway.Permit?, pack: Pack? = null): ActionReceipt = mutex.withLock {
         require(ambitionReview === review) { "Cet aperçu n’est plus courant : relisez l’ambition." }
         ambitionReview = null
         require(gateway.consume(review.request, permit)) { "Confirmation absente, expirée ou déjà utilisée." }
@@ -614,7 +645,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 .associate { "${it.kind}:${it.entity}" to it.id }
             require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) { "Le journal a changé : relisez l’ambition." }
             review.turn?.let { require(dao.head("assistant_turn:${it.entity}") == it) { "La conversation a changé." } }
-            val written = append("goal", review.entity, Codec.json.encodeToString(review.goal), review.goal.created,
+            if (review.goal.ambitionConfiguration != null)
+                AmbitionProtocols.selections(review.goal, requireNotNull(pack) { "Relisez le catalogue courant avant confirmation." })
+            val written = append("goal", review.entity, review.goalPayload, review.goal.created,
                 sourceId = "chemin-c6:${review.entity}")
             val message = "Ambition adoptée : 1 objectif libre, aucune activité, séance ni jalon créé."
             val expected = mutableMapOf("goal:${review.entity}" to written.id)
@@ -631,6 +664,47 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val created = if (review.previous == null) listOf(requireNotNull(dao.head("goal:${review.entity}"))) else emptyList()
             ActionReceipt(review.capability, review.entity, written.id, message,
                 JournalUndo(before, expected, clock.millis() + 8_000, created))
+        }
+    }
+
+    suspend fun prepareAmbitionConfiguration(goalId: String, configuration: AmbitionConfiguration?,
+        pack: Pack): AmbitionConfigurationReview = mutex.withLock {
+        ambitionConfigurationReview = null
+        db.withTransaction {
+            val previous = requireNotNull(dao.head("goal:$goalId")) { "Ambition introuvable." }
+            require(!previous.deleted) { "Cette ambition a été supprimée." }
+            val goal = Codec.json.decodeFromString<Goal>(previous.payload)
+            require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n’est pas une ambition du Chemin." }
+            AmbitionProtocols.selections(goal.name, pack, configuration)
+            val frozen = configuration?.let { AmbitionProtocols.configure(goal.name, pack, it.choices) }
+            require(frozen != goal.ambitionConfiguration) { "Aucun choix de protocole n’a changé." }
+            val guards = dao.currentIncludingDeleted().filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+                .associate { "${it.kind}:${it.entity}" to it.id }
+            AmbitionConfigurationReview(previous, goal.copy(ambitionConfiguration = frozen, modified = clock.millis()),
+                guards, clock.millis(), pack).also { ambitionConfigurationReview = it }
+        }
+    }
+
+    suspend fun cancelAmbitionConfigurationReview(review: AmbitionConfigurationReview) = mutex.withLock {
+        if (ambitionConfigurationReview === review) ambitionConfigurationReview = null
+    }
+
+    suspend fun confirmAmbitionConfiguration(review: AmbitionConfigurationReview, gateway: AssistantGateway,
+        permit: AssistantGateway.Permit?, pack: Pack): ActionReceipt = mutex.withLock {
+        require(ambitionConfigurationReview === review) { "Cet aperçu n’est plus courant." }
+        ambitionConfigurationReview = null
+        require(gateway.consume(review.request, permit)) { "Confirmation absente, expirée ou déjà utilisée." }
+        require(clock.millis() in review.issuedAt until review.issuedAt + AmbitionAdoption.REVIEW_MILLIS) { "Cet aperçu a expiré." }
+        db.withTransaction {
+            val guards = dao.currentIncludingDeleted().filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
+                .associate { "${it.kind}:${it.entity}" to it.id }
+            require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) { "Le journal ou l’ambition a changé : relisez les choix." }
+            require(AmbitionProtocols.packFingerprint(pack) == review.packFingerprint) { "Le catalogue a changé : relisez la configuration." }
+            AmbitionProtocols.selections(review.goalAfter, pack)
+            val written = append("goal", review.entity, review.afterPayload, review.goalAfter.created,
+                source = review.previous.source, sourceId = review.previous.sourceId)
+            ActionReceipt(review.capability, review.entity, written.id,
+                "Protocole et conditions déclarés conservés. Aucune mesure ni séance ajoutée.", undoReceipt(listOf(review.previous)))
         }
     }
 
