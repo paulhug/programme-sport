@@ -118,12 +118,12 @@ internal fun BodyAmbitionRegion(state: BodyAmbitionState, region: String, goalId
 @Composable
 private fun BodyAmbitionProof(goal: BodyAmbitionGoal, demand: BodyAmbitionDemand, zoneId: String, locationFr: String? = null) {
     Column(Modifier.fillMaxWidth().testTag("body-ambition-proof-${goal.id}-${demand.id}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(demand.labelFr, style = MaterialTheme.typography.titleSmall)
+        Text(demand.displayLabelFr, style = MaterialTheme.typography.titleSmall)
         Text(goal.nameFr, style = MaterialTheme.typography.bodySmall)
         locationFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         val proof = demand.proof
         val value = proof?.value
-        Text(if (value == null) "Pas encore mesuré." else
+        Text(if (value == null) "Aucune mesure comparable établie." else
             "${when (proof.nature) { CapacityNature.MEASUREMENT -> "Mesuré"; CapacityNature.ESTIMATION -> "Estimé"; CapacityNature.DECLARATION -> "Déclaré"; CapacityNature.UNKNOWN -> "Inconnu" }} : ${BigDecimal.valueOf(value.value).stripTrailingZeros().toPlainString()} ${value.unit}")
         Text(when (proof?.comparison) {
             CapacityComparison.EXACT -> "Comparable."
@@ -144,9 +144,27 @@ private fun BodyAmbitionProof(goal: BodyAmbitionGoal, demand: BodyAmbitionDemand
         if (demand.selection.conditions.isNotEmpty()) Text("Conditions demandées", style = MaterialTheme.typography.labelMedium)
         demand.selection.conditions.forEach { (key, value) -> Text("${conditionName(key)} : ${conditionValue(value)}", style = MaterialTheme.typography.bodySmall) }
         proof?.evidence.orEmpty().forEach { reading ->
-            if (reading.evidence.conditions.isNotEmpty()) {
-                Text("Conditions du relevé", style = MaterialTheme.typography.labelMedium)
-                reading.evidence.conditions.forEach { (key, value) -> Text("${conditionName(key)} : ${conditionValue(value)}", style = MaterialTheme.typography.bodySmall) }
+            val evidence = reading.evidence
+            Column(Modifier.fillMaxWidth().testTag("body-ambition-evidence-${goal.id}-${demand.id}-${evidence.id}"),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Relevé conservé", style = MaterialTheme.typography.labelMedium)
+                evidence.data.forEach { datum ->
+                    Text("Valeur du relevé : ${BigDecimal.valueOf(datum.value).stripTrailingZeros().toPlainString()} ${datum.unit}",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                evidence.sources.forEach { source ->
+                    Text("${when (source.kind) { "test" -> "Test enregistré"; "set" -> "Série enregistrée"; "activity" -> "Activité enregistrée"; "observation" -> "Observation enregistrée"; else -> "Source enregistrée" }} · ${source.id}" +
+                        (source.at?.let { " · ${formatter.format(Instant.ofEpochMilli(it))}" } ?: " · date non fournie"),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                Text(when (reading.comparison) {
+                    CapacityComparison.EXACT -> "Comparable."
+                    CapacityComparison.DIFFERENT -> "Faite dans d'autres conditions."
+                    CapacityComparison.UNRESOLVED -> "Pas sûr que ce soit comparable."
+                }, style = MaterialTheme.typography.bodySmall)
+                evidence.conditions.forEach { (key, value) ->
+                    Text("${conditionName(key)} : ${conditionValue(value)}", style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
         if (proof?.nature == CapacityNature.DECLARATION) Text("Une déclaration ne vaut pas mesure réalisée.", style = MaterialTheme.typography.bodySmall)
