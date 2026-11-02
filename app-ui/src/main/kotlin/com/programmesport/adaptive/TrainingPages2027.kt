@@ -227,6 +227,12 @@ internal fun TrainingRecap2027(
         RecapHero(report, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Session(report.sessionId), "cette séance").testTag("training-recap"))
         // Une séance terminée ou arrêtée laisse sa signature ; une séance encore ouverte n'en a pas encore.
         RecapNext(next, openNext)
+        // #300 — « Ma prochaine séance » : la suite sportive est un bloc À PART, après « Et maintenant ».
+        // D-14 garde sa phrase mot pour mot ; ce bloc, lui, porte la proposition (durée réelle,
+        // écart expliqué, contenu). Rien n'est inscrit : c'est une proposition, pas un planning.
+        next?.sport?.let { sport ->
+            Box(Modifier.padding(top = 12.dp)) { NextSportSession2027(sport) }
+        }
         if (report.closed) SessionSignature2027(report)
         assessment?.invoke()
         if (report.lines.isNotEmpty()) SectionHeader("Le détail")
