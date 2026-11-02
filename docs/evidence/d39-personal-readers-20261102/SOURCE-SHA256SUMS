@@ -1,0 +1,4 @@
+5d4b73f8f6a49518eb979d9b0368b77ec14befb0b5d50eb9811936c7f0304851  engine-core/src/main/kotlin/com/programmesport/BodyCompositionPersonalReader.kt
+2b9e719aa1d854626abb9f0b4d08f57b9aac398146d18fb3cf5fdb9d8bd5e1d2  engine-core/src/main/kotlin/com/programmesport/Hrr60PersonalReader.kt
+f2d9558a9a357f29a7eda88a5543986c8fe5b5300cfcdd35af27f1717ac5338b  engine-core/src/test/kotlin/com/programmesport/BodyCompositionPersonalReaderTest.kt
+d7d55a77c56e7b65456813dc4bee09f33a58831cca0c69e441991a91cd9d5531  engine-core/src/test/kotlin/com/programmesport/Hrr60PersonalReaderTest.kt
