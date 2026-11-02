@@ -75,8 +75,21 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         return@withContext DashboardRead(emptyList(), emptyList(), true)
     }
     /** Deterministic whole-window refusals (budgets, navigation) are remembered for this exact
-     *  receipt; a transient one (index pending, write during the read) is returned but never remembered. */
+     *  receipt; a transient one (index pending, write during the read) is returned but never remembered.
+     *  The days fully projected before the refusal are published as a rescue by-product: a summary
+     *  whose range they cover can be built from these exact facts without re-decoding the archive. */
+    val rescueTypes = linkedMapOf<LocalDate, LinkedHashMap<String, LinkedHashSet<String>>>()
+    val rescueDayRecords = linkedMapOf<LocalDate, LinkedHashSet<String>>()
+    val rescueDayDescriptors = linkedMapOf<LocalDate, MutableList<HealthMetricDescriptor>>()
+    var rescueCoveredFrom: LocalDate? = null
     fun refusedRead(): DashboardRead {
+        if (query.isBlank()) rescueCoveredFrom?.let { covered ->
+            HealthDenseRescueMemory.publish(data, HealthDenseRescue(receipt, covered, through, start, until, zone,
+                allValues.values.toList(), intervalValues.values.toList(),
+                rescueDayDescriptors.mapValues { (_, list) -> list.toList() },
+                rescueTypes.mapValues { (_, byMetric) -> byMetric.mapValues { it.value.toSet() } },
+                rescueDayRecords.mapValues { it.value.toSet() }))
+        }
         HealthReadRefusals.remember(data,cacheKey)
         return DashboardRead(emptyList(), emptyList(), true)
     }
@@ -129,21 +142,33 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         // A limited period has no reassuring partial total or trend. The archive remains accessible.
         if (records.limited) return@withContext refusedRead()
         if(records.records.any {it.navigationIssue!=null})return@withContext refusedRead()
-        records.records.flatMap { scalars?.get(it.revision) ?: HealthDashboard.values(it, corrections, includeExcluded=true) }.forEach { v ->
-            if(v.metric in HealthIntervalTotals.metrics) intervalValues[v.id]=v
-            if (v.at >= start && v.at < until && HealthDashboard.matches(query, "${v.label} ${v.family} ${v.source}", v.at, zone)) {
-                allValues[v.id]=v
-                if(v.personalDecision!=HealthPointDecision.EXCLUDED) values[v.id] = v
+        // Rescue by-product: per-day record facts, accumulated exactly as the summary would read them.
+        val dayTypes = rescueTypes.getOrPut(day) { linkedMapOf() }
+        val dayRecords = rescueDayRecords.getOrPut(day) { LinkedHashSet() }
+        val dayDescriptors = rescueDayDescriptors.getOrPut(day) { arrayListOf() }
+        records.records.forEach { record ->
+            dayRecords.add(record.revision)
+            (catalogs?.get(record.revision) ?: HealthMetricExplorer.descriptors(record)).filter {
+                HealthDashboard.matches(query, "${it.label} ${it.family} ${it.source}", it.at, zone)
+            }.forEach { descriptor ->
+                val old = descriptors[descriptor.key]
+                if (old == null || descriptor.at > old.at) descriptors[descriptor.key] = descriptor
+                dayDescriptors.add(descriptor)
+                dayTypes.getOrPut(descriptor.metric) { LinkedHashSet() }.add(record.raw.key.type)
             }
-        }
-        records.records.flatMap { catalogs?.get(it.revision) ?: HealthMetricExplorer.descriptors(it) }.filter {
-            HealthDashboard.matches(query, "${it.label} ${it.family} ${it.source}", it.at, zone)
-        }.forEach { descriptor ->
-            val old = descriptors[descriptor.key]
-            if (old == null || descriptor.at > old.at) descriptors[descriptor.key] = descriptor
+            (scalars?.get(record.revision) ?: HealthDashboard.values(record, corrections, includeExcluded=true)).forEach { v ->
+                if(v.metric in HealthIntervalTotals.metrics) intervalValues[v.id]=v
+                if (v.at >= start && v.at < until && HealthDashboard.matches(query, "${v.label} ${v.family} ${v.source}", v.at, zone)) {
+                    allValues[v.id]=v
+                    if(v.personalDecision!=HealthPointDecision.EXCLUDED) values[v.id] = v
+                }
+                dayTypes.getOrPut(v.metric) { LinkedHashSet() }.add(record.raw.key.type)
+            }
         }
         HealthEpisodes.build(records.records.filter { it.raw.key.type in HealthBrowseProjection.eventTypes }, zone = zone, corrections = corrections)
             .filter { it.kind != HealthEpisodeKind.UNASSIGNED && HealthDashboard.matches(query, it.title + " " + it.seeds.joinToString { seed -> "${seed.raw.provenance.application} ${seed.raw.provenance.model}" }, it.start, zone) }.forEach { episodes[it.id] = it }
+        // The day is fully projected before any cumulative ceiling is checked: rescue coverage is exact.
+        rescueCoveredFrom = day
         if (allValues.size > 20_000 || intervalValues.size > 20_000 || episodes.size > 10_000 || descriptors.size > 2000) return@withContext refusedRead()
         progress(day)
     }
