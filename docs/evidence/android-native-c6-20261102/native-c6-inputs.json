@@ -1,0 +1,17 @@
+{
+  "applicationSource": "0dea7886f769bd7f0673958c0323e9fce002e3ad",
+  "nativeTestSourceSha256": "d0f76ed24fd962d7de63163478b4e4f002b8fb9e5b12cdc101cb128fe806d299",
+  "selection": "com.programmesport.adaptive.NativeFunctionalConvergenceTest#ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical",
+  "inputs": {
+    "application": {
+      "path": "/workspace/sport-native-qualification/fixtures-0dea/app-ui-debug.apk",
+      "bytes": 191878316,
+      "sha256": "74a9e2050bee2123ce62d7921865933a0e54662b62df73811304e852e96397c7"
+    },
+    "instrumentation": {
+      "path": "/workspace/sport-native-qualification/fixtures-c6/app-ui-debug-androidTest.apk",
+      "bytes": 4609794,
+      "sha256": "aa2c04b8054a7fafde8e96b6f5bb4719809a2d5b69de2dd0f13ad087c45ce51e"
+    }
+  }
+}

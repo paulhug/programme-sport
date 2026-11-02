@@ -1,0 +1,17 @@
+{
+  "applicationSource": "0dea7886f769bd7f0673958c0323e9fce002e3ad",
+  "instrumentationSource": "0dea7886f769bd7f0673958c0323e9fce002e3ad",
+  "c6NewDeviceMethodIncluded": false,
+  "inputs": {
+    "application": {
+      "path": "/workspace/android-native-qualification/app-ui/build/outputs/apk/debug/app-ui-debug.apk",
+      "bytes": 191878316,
+      "sha256": "74a9e2050bee2123ce62d7921865933a0e54662b62df73811304e852e96397c7"
+    },
+    "instrumentation": {
+      "path": "/workspace/android-native-qualification/app-ui/build/outputs/apk/androidTest/debug/app-ui-debug-androidTest.apk",
+      "bytes": 3556141,
+      "sha256": "1b339c26f32529415f34da8ca31b235d8ab9d6c0bde924d58ce118527c1cdb2a"
+    }
+  }
+}

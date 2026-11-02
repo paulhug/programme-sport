@@ -1,0 +1,37 @@
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.NativeFunctionalConvergenceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.programmesport.adaptive.NativeFunctionalConvergenceTest:
+INSTRUMENTATION_STATUS: test=ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: native_failure_frames=[{"method":"com.programmesport.adaptive.NativeFunctionalConvergenceTest.ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical","file":"NativeFunctionalConvergenceTest.kt","line":1342},{"method":"org.junit.runners.model.FrameworkMethod$1.runReflectiveCall","file":"FrameworkMethod.java","line":59},{"method":"org.junit.internal.runners.model.ReflectiveCallable.run","file":"ReflectiveCallable.java","line":12},{"method":"org.junit.runners.model.FrameworkMethod.invokeExplosively","file":"FrameworkMethod.java","line":56},{"method":"org.junit.internal.runners.statements.InvokeMethod.evaluate","file":"InvokeMethod.java","line":17},{"method":"org.junit.rules.TestWatcher$1.evaluate","file":"TestWatcher.java","line":61},{"method":"org.junit.rules.ExternalResource$1.evaluate","file":"ExternalResource.java","line":54},{"method":"org.junit.rules.ExternalResource$1.evaluate","file":"ExternalResource.java","line":54},{"method":"org.junit.runners.ParentRunner$3.evaluate","file":"ParentRunner.java","line":306},{"method":"org.junit.runners.BlockJUnit4ClassRunner$1.evaluate","file":"BlockJUnit4ClassRunner.java","line":100},{"method":"org.junit.runners.ParentRunner.runLeaf","file":"ParentRunner.java","line":366},{"method":"org.junit.runners.BlockJUnit4ClassRunner.runChild","file":"BlockJUnit4ClassRunner.java","line":103},{"method":"org.junit.runners.BlockJUnit4ClassRunner.runChild","file":"BlockJUnit4ClassRunner.java","line":63},{"method":"org.junit.runners.ParentRunner$4.run","file":"ParentRunner.java","line":331},{"method":"org.junit.runners.ParentRunner$1.schedule","file":"ParentRunner.java","line":79},{"method":"org.junit.runners.ParentRunner.runChildren","file":"ParentRunner.java","line":329},{"method":"org.junit.runners.ParentRunner.access$100","file":"ParentRunner.java","line":66},{"method":"org.junit.runners.ParentRunner$2.evaluate","file":"ParentRunner.java","line":293},{"method":"org.junit.runners.ParentRunner$3.evaluate","file":"ParentRunner.java","line":306},{"method":"org.junit.runners.ParentRunner.run","file":"ParentRunner.java","line":413}]
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.NativeFunctionalConvergenceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: ANDROID_P4_CONFIRM_NOT_FOUND
+	at com.programmesport.adaptive.NativeFunctionalConvergenceTest.ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical(NativeFunctionalConvergenceTest.kt:1342)
+
+INSTRUMENTATION_STATUS: stream=
+Error in ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical(com.programmesport.adaptive.NativeFunctionalConvergenceTest):
+java.lang.IllegalArgumentException: ANDROID_P4_CONFIRM_NOT_FOUND
+	at com.programmesport.adaptive.NativeFunctionalConvergenceTest.ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical(NativeFunctionalConvergenceTest.kt:1342)
+
+INSTRUMENTATION_STATUS: test=ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 410.779
+There was 1 failure:
+1) ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical(com.programmesport.adaptive.NativeFunctionalConvergenceTest)
+java.lang.IllegalArgumentException: ANDROID_P4_CONFIRM_NOT_FOUND
+	at com.programmesport.adaptive.NativeFunctionalConvergenceTest.ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical(NativeFunctionalConvergenceTest.kt:1342)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

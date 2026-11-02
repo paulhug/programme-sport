@@ -1,0 +1,16 @@
+{
+  "source": "Google official repository metadata over TLS",
+  "emulator": {
+    "version": "37.2.13.0",
+    "bytes": 349658551,
+    "sha1": "f41f9e31eb5ca64926603c03265c50bbc0ff4172"
+  },
+  "image": {
+    "api": 34,
+    "tag": "default",
+    "abi": "x86_64",
+    "revision": 4,
+    "bytes": 720747116,
+    "sha1": "5f6a249f9bc3b1b4c459b13ce2eb646c9680bed1"
+  }
+}

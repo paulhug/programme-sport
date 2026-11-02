@@ -17,6 +17,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.programmesport.*
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -1205,6 +1207,199 @@ class NativeFunctionalConvergenceTest {
         assertTrue(after.activities.single {it.id==planned.id}.sources.containsAll(planned.sources))
         assertFalse(after.activities.single {it.id==planned.id}.state==ActivityState.COMPLETED)
         // Intentionally shortened without invented performance. The full set/pause path is separate.
+    }
+
+    /** Real Activity + encrypted journal; all records and the declared civil zone are synthetic.
+     * Keep this owned fixture at 08:xx civil time, so the explicitly entered 10:17 is future on
+     * every UTC run date. This declares fixture settings; it never changes the device clock.
+     */
+    @Test fun ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical() {
+        val vm = model()
+        File(compose.activity.filesDir, "native-c6-undo-timing.json").delete()
+        val now = System.currentTimeMillis()
+        val utcHour = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneOffset.UTC).hour
+        val offsetHours = Math.floorMod(8 - utcHour + 12, 24) - 12
+        val zone = java.time.ZoneId.of(if (offsetHours == 0) "Etc/GMT" else
+            "Etc/GMT" + if (offsetHours > 0) "-$offsetHours" else "+${-offsetHours}")
+        val protocol = vm.pack.tests.single { it.id == "run_10k" }
+        val reference = TestResult("SYNTHETIC-native-c6-reference", protocol.id, 3600.0, now - 2 * 86_400_000L,
+            true, true, context = "standardized", version = protocol.version, attempt = "SYNTHETIC-native-c6-reference",
+            conditions = BenchmarkConditions("route mesurée", warmupDose = 1,
+                course = BenchmarkCourse("road", true, true, 300, 390)), seconds = 3600.0,
+            distanceM = 10000.0, lowerIsBetter = true)
+        val easy = Activity("SYNTHETIC-native-c6-easy", "run", now - 4 * 86_400_000L, zone.id,
+            duration = 2700, distanceM = 6000.0, rpe = 4.0,
+            sources = listOf(Source(Origin.MANUAL, "SYNTHETIC", at = now - 4 * 86_400_000L)))
+        runBlocking {
+            vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings.serializer(), Settings(
+                easyPace = 390, timeZoneId = zone.id, weeklyMinutes = (1..7).associateWith { 180 },
+                windows = listOf("00:00", "23:59"))), now)
+            vm.repo.put("test", reference.id, Codec.json.encodeToString(TestResult.serializer(), reference), reference.at)
+            vm.repo.put("activity", easy.id, Codec.json.encodeToString(Activity.serializer(), easy), easy.at)
+            vm.pack.equipment.forEach { vm.repo.put("equipment", it.id,
+                Codec.json.encodeToString(Equipment.serializer(), it.copy(confirmed = true)), now) }
+        }
+        waitFor("C6 synthetic journal loaded") { vm.state.value.loaded && vm.state.value.tests.any { it.id == reference.id } }
+        tap("nav-training"); tap("space-tab-programs"); tap("ambition-new")
+        val phrase = "Je veux courir 10 km sur route en moins de 50 minutes."
+        compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement(phrase)
+        tap("ambition-confirm-understanding")
+        waitFor("C6 path ready for review") { vm.ambitionAtelier.presentation.value.path.canRequestAdoption }
+        tap("ambition-step-path"); tap("ambition-prepare-adoption")
+        waitFor("C6 adoption reviewed without a goal write") {
+            vm.ambitionAtelier.action.value?.phase == com.programmesport.experience.actions.ActionPhase.PREPARED
+        }
+        assertTrue(runBlocking { Snapshot(vm.repo.current(), true).goals.isEmpty() })
+        tap("action-confirm")
+        waitFor("C6 canonical ambition page") { vm.ambitionPage.value?.isCurrent == true }
+        val goal = requireNotNull(vm.ambitionPage.value).goal
+        assertEquals(phrase, goal.name); assertEquals("free", goal.metric); assertNull(goal.target)
+        // A second production SQLCipher/Keystore reader, not a claim of process death.
+        val fresh = LocalDatabase.open(compose.activity)
+        try { assertEquals(goal, runBlocking { Snapshot(Repository(fresh).current(), true).goals.single() }) }
+        finally { fresh.close() }
+        // Let the first receipt expire before navigation, avoiding a snackbar over the next tap.
+        waitFor("C6 initial undo window closed") { vm.journalUndo.value == null }
+        tap("ambition-detail-back"); tap("ambition-goal-${goal.id}")
+        waitFor("C6 goal reread") { vm.ambitionPage.value?.goal == goal && vm.ambitionPage.value?.isCurrent == true }
+        val candidate = requireNotNull(vm.ambitionPage.value).path.sessions.first().candidate
+        val exactSteps = Codec.json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Step.serializer()), candidate.plan.steps)
+        tap("ambition-detail-session-${candidate.id}")
+        waitTag("ambition-placement")
+        compose.onNodeWithTag("ambition-placement-prepare").performScrollTo().assertIsNotEnabled()
+        tap("ambition-placement-preview"); waitTag("training-preview"); tap("training-preview-close")
+        tap("ambition-placement-confirm-date")
+        compose.onNodeWithTag("ambition-placement-time").performScrollTo().performTextReplacement("10:17")
+        val beforePlacement = runBlocking { vm.repo.current() }
+        val priorHistoryIds = runBlocking { vm.repo.backup().entries.map { it.id }.toSet() }
+        tap("ambition-placement-prepare")
+        waitFor("C6 placement P4 ready") { vm.ambitionPlacement.state.value.reviewCurrent }
+        assertEquals(beforePlacement, runBlocking { vm.repo.current() })
+        val review = vm.ambitionPlacement.state.value.result as com.programmesport.chemin.c6.PathPlacement.Result.Ready
+        assertEquals("10:17", review.review.choice.localTime.toString())
+        // Passive, bounded clock witness. Read the receipt's immutable deadline without changing
+        // it or invoking undo; timestamps are persisted only after the real gesture/failure.
+        val times = java.util.concurrent.atomic.AtomicLongArray(8)
+        val plannedWitness = java.util.concurrent.atomic.AtomicReference<Activity?>()
+        val plannedCount = java.util.concurrent.atomic.AtomicInteger(-1)
+        val expectedId = review.review.adoption.activities.single().id
+        val androidQueries = org.json.JSONArray()
+        val androidGesture = org.json.JSONObject()
+        val timingScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined + kotlinx.coroutines.SupervisorJob())
+        timingScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            val receipt = requireNotNull(vm.journalUndo.first { it != null })
+            val deadline = JournalUndo::class.java.getDeclaredField("expiresAt").apply { isAccessible = true }.getLong(receipt)
+            times.set(0, deadline - 8_000); times.set(1, deadline); times.set(2, System.currentTimeMillis())
+        }
+        timingScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            val observed = vm.state.first { state -> state.activities.any { it.id == expectedId && it.state == ActivityState.PLANNED } }
+            plannedCount.set(observed.activities.count { it.state == ActivityState.PLANNED })
+            plannedWitness.set(observed.activities.single { it.id == expectedId && it.state == ActivityState.PLANNED })
+        }
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val ownedPackage = InstrumentationRegistry.getInstrumentation().targetContext.packageName
+        data class AndroidButton(val bounds: android.graphics.Rect, val visible: Boolean, val enabled: Boolean,
+            val clickable: Boolean)
+        fun androidButton(text: String): AndroidButton? {
+            val root = automation.rootInActiveWindow ?: return null
+            if (root.packageName?.toString() != ownedPackage) return null
+            val matches = root.findAccessibilityNodeInfosByText(text)
+            var node = matches.firstOrNull { it.text?.toString() == text && it.packageName?.toString() == ownedPackage }
+                ?: return null
+            while (!node.isClickable) {
+                val parent = node.parent ?: break
+                if (parent.packageName?.toString() != ownedPackage) break
+                node = parent
+            }
+            return AndroidButton(android.graphics.Rect().also(node::getBoundsInScreen), node.isVisibleToUser,
+                node.isEnabled, node.isClickable)
+        }
+        fun touch(button: AndroidButton) {
+            check(button.visible && button.enabled && button.clickable && !button.bounds.isEmpty)
+            val downAt = android.os.SystemClock.uptimeMillis()
+            val x = button.bounds.exactCenterX(); val y = button.bounds.exactCenterY()
+            fun inject(action: Int, at: Long) {
+                val event = android.view.MotionEvent.obtain(downAt, at, action, x, y, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                try { check(automation.injectInputEvent(event, true)) { "ANDROID_TOUCH_REJECTED" } }
+                finally { event.recycle() }
+            }
+            inject(android.view.MotionEvent.ACTION_DOWN, downAt)
+            Thread.sleep(30)
+            inject(android.view.MotionEvent.ACTION_UP, android.os.SystemClock.uptimeMillis())
+        }
+        try {
+            // Compose is used only BEFORE the commit. Its idle wait consumed the whole real
+            // undo window in the preceding attempt; both critical taps now use Android events.
+            compose.onNodeWithTag("action-confirm").performScrollTo().assertIsDisplayed()
+            phase = "C6 Android P4 confirm"
+            val confirmEnd = android.os.SystemClock.uptimeMillis() + 30_000
+            var confirm = androidButton("Valider")
+            while (confirm?.let { it.visible && it.enabled && it.clickable && !it.bounds.isEmpty } != true &&
+                android.os.SystemClock.uptimeMillis() < confirmEnd) {
+                Thread.sleep(20); confirm = androidButton("Valider")
+            }
+            touch(requireNotNull(confirm) { "ANDROID_P4_CONFIRM_NOT_FOUND" })
+            val receiptEnd = android.os.SystemClock.uptimeMillis() + 120_000
+            while (times.get(1) == 0L && android.os.SystemClock.uptimeMillis() < receiptEnd) Thread.sleep(10)
+            assertTrue("CANONICAL_RECEIPT_NOT_OBSERVED", times.get(1) > 0)
+            phase = "C6 Android undo window"
+            var undoButton: AndroidButton? = null
+            while (System.currentTimeMillis() < times.get(1)) {
+                val started = System.currentTimeMillis()
+                val observed = androidButton("Annuler")
+                val finished = System.currentTimeMillis()
+                if (times.get(3) == 0L) times.set(3, started)
+                times.set(4, finished)
+                val bounds = observed?.bounds
+                val probe = org.json.JSONObject().put("started_epoch_ms", started).put("finished_epoch_ms", finished)
+                    .put("present", observed != null).put("visible", observed?.visible == true)
+                    .put("enabled", observed?.enabled == true).put("clickable", observed?.clickable == true)
+                    .put("bounds", org.json.JSONArray(listOf(bounds?.left ?: 0, bounds?.top ?: 0, bounds?.right ?: 0, bounds?.bottom ?: 0)))
+                if (androidQueries.length() < 16) androidQueries.put(probe) else androidQueries.put(15, probe)
+                if (observed != null && observed.visible && observed.enabled && observed.clickable && !observed.bounds.isEmpty &&
+                    finished < times.get(1)) { undoButton = observed; break }
+                Thread.sleep(20)
+            }
+            assertNotNull("ANDROID_UNDO_NOT_USABLE_DURING_CANONICAL_WINDOW", undoButton)
+            times.set(5, 1)
+            androidGesture.put("bounds", org.json.JSONArray(listOf(undoButton!!.bounds.left, undoButton!!.bounds.top,
+                undoButton!!.bounds.right, undoButton!!.bounds.bottom)))
+            times.set(6, System.currentTimeMillis())
+            assertTrue("ANDROID_UNDO_GESTURE_EXPIRED", times.get(6) < times.get(1))
+            touch(undoButton!!)
+            times.set(7, System.currentTimeMillis())
+            waitFor("C6 canonical placement undo") {
+                !vm.busy.value && vm.journalUndo.value == null &&
+                    vm.state.value.activities.none { it.state == ActivityState.PLANNED }
+            }
+            // Every original invariant is checked after the gesture; no assertion is dropped.
+            assertEquals(1, plannedCount.get())
+            val planned = requireNotNull(plannedWitness.get()) { "COMMITTED_PLANNED_STATE_NOT_OBSERVED" }
+            assertTrue(compose.onAllNodesWithTag("ambition-placement").fetchSemanticsNodes().isEmpty())
+            assertEquals(review.review.startAt, planned.at); assertEquals(zone.id, planned.zone)
+            assertEquals(exactSteps, Codec.json.encodeToString(kotlinx.serialization.builtins.ListSerializer(Step.serializer()), planned.targets))
+            assertTrue(planned.sets.isEmpty())
+            assertTrue(runBlocking { vm.repo.currentKinds(setOf("session")).isEmpty() })
+            val history = runBlocking { vm.repo.backup().entries }
+            val created = history.filter { it.id !in priorHistoryIds && it.kind == "activity" && !it.deleted }
+            val head = created.single()
+            assertEquals(planned, Codec.json.decodeFromString(Activity.serializer(), head.payload))
+            val tombstone = history.last { it.kind == "activity" && it.entity == planned.id }
+            assertTrue(tombstone.deleted); assertEquals(head.id, tombstone.supersedes)
+            assertEquals(beforePlacement, runBlocking { vm.repo.current() })
+            assertEquals(reference, runBlocking { vm.repo.currentKinds(setOf("test")).map {
+                Codec.json.decodeFromString(TestResult.serializer(), it.payload) }.single() })
+        } finally {
+            timingScope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+            File(compose.activity.filesDir, "native-c6-undo-timing.json").writeText(org.json.JSONObject()
+                .put("receipt_created_epoch_ms", times.get(0)).put("receipt_expires_epoch_ms", times.get(1))
+                .put("receipt_observed_epoch_ms", times.get(2)).put("button_query_started_epoch_ms", times.get(3))
+                .put("button_query_finished_epoch_ms", times.get(4)).put("button_visible", times.get(5) == 1L)
+                .put("gesture_started_epoch_ms", times.get(6)).put("gesture_finished_epoch_ms", times.get(7))
+                .put("critical_driver", "AndroidUiAutomationTouch").put("android_queries", androidQueries)
+                .put("android_gesture", androidGesture).put("planned_state_count", plannedCount.get()).toString())
+        }
     }
 
     @Test fun programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol() {

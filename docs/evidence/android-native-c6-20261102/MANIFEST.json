@@ -1,0 +1,147 @@
+[
+  {
+    "path": "RECEPTION.md",
+    "bytes": 5121,
+    "sha256": "38a623a02575d2a6ed97d1e8076a6dfe7f8547d43d464389b1a9cd4b4534a2ff"
+  },
+  {
+    "path": "google-artifacts.json",
+    "bytes": 365,
+    "sha256": "0d3a1d3e1e1c113e18b5e2b71d29134d0a3640640b7602aed41e80fd1bb2a32c"
+  },
+  {
+    "path": "native-c6/environment.json",
+    "bytes": 654,
+    "sha256": "37bcdb53e7ef7b92df5d2f439e4b1458bd953d43374d86a6cc093b5fff99e1af"
+  },
+  {
+    "path": "native-c6/instrumentation.txt",
+    "bytes": 5593,
+    "sha256": "22a87a6ab8b3a036c1476a2f10f628ed07b94a72e415329eb210c83e37860a19"
+  },
+  {
+    "path": "native-c6/progress.json",
+    "bytes": 551,
+    "sha256": "e9e5cd08cdfb122a6fded1e1c11d97bfbca54024ea09708bcc384d460a1e0562"
+  },
+  {
+    "path": "native-c6/results.json",
+    "bytes": 735,
+    "sha256": "38768c2a0517eb0fee612296f5085e428603bbc934a248fd231416450539c57c"
+  },
+  {
+    "path": "native-c6-android-touch/environment.json",
+    "bytes": 654,
+    "sha256": "37bcdb53e7ef7b92df5d2f439e4b1458bd953d43374d86a6cc093b5fff99e1af"
+  },
+  {
+    "path": "native-c6-android-touch/final-accessibility-window.xml",
+    "bytes": 4116,
+    "sha256": "d9d21b7ebc3cc3b1f9f38d87e1cf5f59853920d20d475e358586c30341f42c2b"
+  },
+  {
+    "path": "native-c6-android-touch/instrumentation.txt",
+    "bytes": 4041,
+    "sha256": "d224928f28226dfd3d0e42171f41ffc6f20fab6ba943b663e3235df05c098dc5"
+  },
+  {
+    "path": "native-c6-android-touch/progress.json",
+    "bytes": 552,
+    "sha256": "fd64656a4abdfee586d23c2a0cdb32761172884242085207cde06d81dc4b4ed9"
+  },
+  {
+    "path": "native-c6-android-touch/results.json",
+    "bytes": 736,
+    "sha256": "24b8d3e429e1eb8d6381b0afdbc8935c658575c7000e9156ccf33b79eafa1e08"
+  },
+  {
+    "path": "native-c6-android-touch/system-anr-events.txt",
+    "bytes": 358,
+    "sha256": "c321c0ee412fb50a6df65b3185a602167a7a19ae9fa28ff73d936b6b8e251934"
+  },
+  {
+    "path": "native-c6-android-touch/undo-timing.json",
+    "bytes": 352,
+    "sha256": "344dc90b6392f5c2bd05f7bb7808c756f65465fbd7d305dbe3378623c7738a22"
+  },
+  {
+    "path": "native-c6-android-touch-inputs.json",
+    "bytes": 912,
+    "sha256": "9b6467d76aa031103c3a2f291bb16117ca88e85dd81f162256d9002a8c5f2429"
+  },
+  {
+    "path": "native-c6-inputs.json",
+    "bytes": 780,
+    "sha256": "5af54a408adfb6f41a11854c17c592c671bfff163679153447b87b76c672bb0f"
+  },
+  {
+    "path": "native-c6-measured/environment.json",
+    "bytes": 654,
+    "sha256": "37bcdb53e7ef7b92df5d2f439e4b1458bd953d43374d86a6cc093b5fff99e1af"
+  },
+  {
+    "path": "native-c6-measured/instrumentation.txt",
+    "bytes": 4294,
+    "sha256": "ca7d6114a725390034702c7a04c74a4dec0b40a63be7b3f9a9622dee81e9d5ec"
+  },
+  {
+    "path": "native-c6-measured/progress.json",
+    "bytes": 542,
+    "sha256": "cae08956458ab0ef40ea05cd7d09c7c2b881a237ac63f9f9ee0d9e035806fbbc"
+  },
+  {
+    "path": "native-c6-measured/results.json",
+    "bytes": 726,
+    "sha256": "adde6fed797066567468d835ffbb2e558b9a470897371c9bfa811aea222ab1a1"
+  },
+  {
+    "path": "native-c6-measured/undo-timing.json",
+    "bytes": 300,
+    "sha256": "e427b46f97fe239f8e96b5983d84570bef000e6e1e4bcde56d46dc02ce4c442e"
+  },
+  {
+    "path": "native-c6-measured-inputs.json",
+    "bytes": 800,
+    "sha256": "8253e2f7663da4012455c4d15d09efa5edb914a6630c195eb18754250ad7d71f"
+  },
+  {
+    "path": "native-map-raster/environment.json",
+    "bytes": 654,
+    "sha256": "37bcdb53e7ef7b92df5d2f439e4b1458bd953d43374d86a6cc093b5fff99e1af"
+  },
+  {
+    "path": "native-map-raster/instrumentation.txt",
+    "bytes": 2214,
+    "sha256": "9ca89a674cfb6aa2bde1124596bb5d9f25737f94085dfbfef60f7fb964c36b35"
+  },
+  {
+    "path": "native-map-raster/progress.json",
+    "bytes": 541,
+    "sha256": "2c7de4315a1cce7385249455f5c02b34672cbe5880cafb41bd5de24e1930dd96"
+  },
+  {
+    "path": "native-map-raster-inputs.json",
+    "bytes": 707,
+    "sha256": "b54ffc75259f47ac252ecb81384c6ddad569c6481d44b6674174d01c89496313"
+  },
+  {
+    "path": "native-map-vulkan/environment.json",
+    "bytes": 654,
+    "sha256": "37bcdb53e7ef7b92df5d2f439e4b1458bd953d43374d86a6cc093b5fff99e1af"
+  },
+  {
+    "path": "native-map-vulkan/instrumentation.txt",
+    "bytes": 874,
+    "sha256": "0e72339db78f6c3de13aea39b5b1d36cb4c381bb6f42503445325fd1e4bfcb47"
+  },
+  {
+    "path": "native-map-vulkan/progress.json",
+    "bytes": 550,
+    "sha256": "df1f4d20fbe43fee473a23e06b552e49277ac5f55a59ae63a3f26c08110d7e98"
+  },
+  {
+    "path": "native-map-vulkan/results.json",
+    "bytes": 734,
+    "sha256": "b172b33d38afc96fb4c6bc26651dd39ae0f021de001161da97f92924f3b54a02"
+  }
+]

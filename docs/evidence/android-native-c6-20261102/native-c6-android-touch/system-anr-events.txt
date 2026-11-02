@@ -1,0 +1,3 @@
+--------- beginning of events
+         1793597837.722   511  1130 I am_anr  : [0,725,com.android.systemui,818462221,executing service com.android.systemui/.keyguard.KeyguardService]
+         1793597882.637   511  1563 I am_anr  : [0,899,com.android.phone,952647245,executing service com.android.phone/com.android.internal.telephony.data.CellularDataService]

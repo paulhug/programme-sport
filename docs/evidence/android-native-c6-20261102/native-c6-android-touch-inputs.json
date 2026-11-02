@@ -1,0 +1,19 @@
+{
+  "applicationSource": "b8b8aebe8e375321500a5a165c81737864645c47",
+  "nativeTestBase": "83d20c94fdd9e2e186f7b8f08a6c11892d287e11",
+  "nativeTestSourceSha256": "7eee5ab572c2aeff9032096d4738c021bd9ff5600f68ff2f18fe471b74b4159c",
+  "criticalDriver": "AndroidUiAutomationTouch",
+  "selection": "com.programmesport.adaptive.NativeFunctionalConvergenceTest#ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical",
+  "inputs": {
+    "application": {
+      "path": "/workspace/sport-native-qualification/fixtures-b8b8-measured/app-ui-debug.apk",
+      "bytes": 214480012,
+      "sha256": "f1bcdff68fdcc7ec3d67db91b9438dd809789c3a4c058ac331e27b847fe34b7c"
+    },
+    "instrumentation": {
+      "path": "/workspace/sport-native-qualification/fixtures-android-touch/app-ui-debug-androidTest.apk",
+      "bytes": 4628786,
+      "sha256": "1c66e0b1950667498085e0e18a6b35117b04fb65ece3ee4019c007b2fe6071b4"
+    }
+  }
+}

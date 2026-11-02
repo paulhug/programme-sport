@@ -1,0 +1,32 @@
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.NativePlatformDurabilityTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.programmesport.adaptive.NativePlatformDurabilityTest:
+INSTRUMENTATION_STATUS: test=nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.programmesport.adaptive.NativePlatformDurabilityTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.Error: No Vulkan compatible GPU found
+	at org.maplibre.android.maps.renderer.MapRenderer.nativeOnSurfaceCreated(Native Method)
+	at org.maplibre.android.maps.renderer.MapRenderer.onSurfaceCreated(MapRenderer.java:113)
+	at org.maplibre.android.maps.renderer.textureview.TextureViewMapRenderer.onSurfaceCreated(TextureViewMapRenderer.java:57)
+	at org.maplibre.android.maps.renderer.MapRendererFactory$1.onSurfaceCreated(MapRendererFactory.java:34)
+	at org.maplibre.android.maps.renderer.textureview.VulkanTextureViewRenderThread.run(VulkanTextureViewRenderThread.java:106)
+
+INSTRUMENTATION_STATUS: stream=
+Process crashed while executing nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation(com.programmesport.adaptive.NativePlatformDurabilityTest):
+java.lang.Error: No Vulkan compatible GPU found
+	at org.maplibre.android.maps.renderer.MapRenderer.nativeOnSurfaceCreated(Native Method)
+	at org.maplibre.android.maps.renderer.MapRenderer.onSurfaceCreated(MapRenderer.java:113)
+	at org.maplibre.android.maps.renderer.textureview.TextureViewMapRenderer.onSurfaceCreated(TextureViewMapRenderer.java:57)
+	at org.maplibre.android.maps.renderer.MapRendererFactory$1.onSurfaceCreated(MapRendererFactory.java:34)
+	at org.maplibre.android.maps.renderer.textureview.VulkanTextureViewRenderThread.run(VulkanTextureViewRenderThread.java:106)
+
+INSTRUMENTATION_STATUS: test=nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
