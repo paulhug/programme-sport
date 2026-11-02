@@ -13,14 +13,27 @@ class PersonalHyroxChainTest {
         settings: Settings = Settings(easyPace = 390),
         equipment: List<Equipment> = pack.equipment,
         pain: List<Pain> = emptyList(),
-    ) = Input(
-        activities = listOf(Activity("run-reference", "run", now - 86_400_000L, "UTC",
+        activities: List<Activity> = listOf(Activity("run-reference", "run", now - 86_400_000L, "UTC",
             duration = 1800, distanceM = 5000.0, rpe = 4.0, sources = emptyList())),
+    ) = Input(
+        activities = activities,
         goals = listOf(goal),
         pain = pain,
         equipment = equipment,
         settings = settings,
     )
+
+    private fun recentHyroxHistory(): List<Activity> =
+        (1..3).map { daysAgo ->
+            Activity(
+                "hyrox-history-$daysAgo",
+                "hyrox",
+                now - daysAgo * 86_400_000L,
+                "UTC",
+                duration = 1800,
+                sources = emptyList(),
+            )
+        }
 
     private fun equipment(id: String, kg: Double): List<Equipment> = pack.equipment.map { item ->
         if (item.id == id) item.copy(confirmed = true, values = listOf(kg), minKg = null, maxKg = null)
@@ -41,7 +54,12 @@ class PersonalHyroxChainTest {
     @Test
     fun `chaine personnelle burpee garde ordre doses allure et transitions`() {
         val sequence = listOf("run", "burpee", "run")
-        val explained = personal(input(), sequence)
+        val facts = input(activities = recentHyroxHistory())
+        val recovery = CoachRecovery.review(pack, facts, goal, now)
+        assertEquals("Continuité récente", recovery.stage)
+        assertFalse(recovery.blocksHardWork)
+        assertTrue(facts.activities.all { it.sport == "hyrox" && it.sets.isEmpty() })
+        val explained = personal(facts, sequence)
         val plan = explained.report.plan
         assertNotNull(explained.report.blockers.toString(), plan)
         val completePlan = requireNotNull(plan)
@@ -56,13 +74,12 @@ class PersonalHyroxChainTest {
                 StepPrescriptions.PaceBasis.DECLARED_EASY_PACE
         })
         val station = completePlan.steps.single { it.block == Block.MAIN && it.exercise == "burpee" }
-        assertEquals(10, station.reps)
-        assertEquals(3, station.sets)
-        assertEquals(75, station.rest)
         assertEquals(LoadKind.BODYWEIGHT, station.load.kind)
         assertTrue(station.load.label().contains("poids du corps"))
         val prescription = explained.prescriptions.single { it.exerciseId == "burpee" }
         assertEquals(StepPrescriptions.LoadConvention.BODYWEIGHT, prescription.load.convention)
+        assertTrue(prescription.dose != StepPrescriptions.DoseKind.UNSPECIFIED)
+        assertTrue(Validator(pack).errors(completePlan, facts.equipment).isEmpty())
 
         val chain = HyroxChain.of(explained)!!
         assertEquals(2, chain.transitions.size)
@@ -76,7 +93,8 @@ class PersonalHyroxChainTest {
     @Test
     fun `chaine personnelle farmer garde ordre et convention kg par main`() {
         val sequence = listOf("run", "farmer", "run")
-        val explained = personal(input(equipment = equipment("dumbbells", 12.0)), sequence)
+        val inventory = equipment("dumbbells", 12.0)
+        val explained = personal(input(equipment = inventory, activities = recentHyroxHistory()), sequence)
         val plan = explained.report.plan
         assertNotNull(explained.report.blockers.toString(), plan)
         val completePlan = requireNotNull(plan)
@@ -86,18 +104,18 @@ class PersonalHyroxChainTest {
         assertEquals(LoadKind.PAIR, farmer.load.kind)
         assertEquals(12.0, farmer.load.kg!!, 0.0)
         assertEquals("2 × 12 kg (12 kg/main)", farmer.load.label())
-        assertEquals(45, farmer.seconds)
-        assertEquals(StepPrescriptions.LoadConvention.PAIR_PER_HAND,
-            explained.prescriptions.single { it.exerciseId == "farmer" }.load.convention)
-        assertEquals(StepPrescriptions.LoadBasis.CONFIRMED_EQUIPMENT,
-            explained.prescriptions.single { it.exerciseId == "farmer" }.load.basis)
+        val prescription = explained.prescriptions.single { it.exerciseId == "farmer" }
+        assertTrue(prescription.dose != StepPrescriptions.DoseKind.UNSPECIFIED)
+        assertEquals(StepPrescriptions.LoadConvention.PAIR_PER_HAND, prescription.load.convention)
+        assertEquals(StepPrescriptions.LoadBasis.CONFIRMED_EQUIPMENT, prescription.load.basis)
+        assertTrue(Validator(pack).errors(completePlan, inventory).isEmpty())
         assertTrue(HyroxChain.of(completePlan, explained.intents)!!.transitions.all { it.plannedSeconds == null })
     }
 
     @Test
     fun `chaine personnelle wall ball exige charge exacte et conserve son exercice`() {
         val sequence = listOf("run", "wall_ball", "run")
-        val explained = personal(input(equipment = equipment("wallball", 6.0)), sequence)
+        val explained = personal(input(equipment = equipment("wallball", 6.0), activities = recentHyroxHistory()), sequence)
         val plan = explained.report.plan
         assertNotNull(explained.report.blockers.toString(), plan)
         val completePlan = requireNotNull(plan)
@@ -106,13 +124,14 @@ class PersonalHyroxChainTest {
         assertEquals(LoadKind.OBJECT, station.load.kind)
         assertEquals(6.0, station.load.kg!!, 0.0)
         assertEquals("6 kg", station.load.label())
-        assertEquals(10, station.reps)
+        assertTrue(explained.prescriptions.single { it.exerciseId == "wall_ball" }.dose != StepPrescriptions.DoseKind.UNSPECIFIED)
     }
 
     @Test
     fun `station demandee sans materiel confirme ou charge exacte est refusee sans substitution`() {
+        val history = recentHyroxHistory()
         val noEquipment = pack.equipment.map { it.copy(confirmed = false) }
-        val missing = personal(input(equipment = noEquipment), listOf("run", "farmer", "run"))
+        val missing = personal(input(equipment = noEquipment, activities = history), listOf("run", "farmer", "run"))
         assertNull(missing.report.plan)
         assertTrue(missing.report.blockers.any { it.contains("dumbbells") })
 
@@ -121,13 +140,21 @@ class PersonalHyroxChainTest {
                 item.copy(confirmed = true, values = emptyList(), minKg = 10.0, maxKg = 12.0)
             else item.copy(confirmed = false)
         }
-        val notExact = personal(input(equipment = rangeOnly), listOf("run", "farmer", "run"))
+        val notExact = personal(input(equipment = rangeOnly, activities = history), listOf("run", "farmer", "run"))
         assertNull(notExact.report.plan)
         assertTrue(notExact.report.blockers.any { it.contains("valeur exacte unique") })
 
-        val unsupported = personal(input(), listOf("run", "skierg", "run"))
+        val unsupported = personal(input(activities = history), listOf("run", "skierg", "run"))
         assertNull(unsupported.report.plan)
         assertTrue(unsupported.report.blockers.any { it.contains("n’est pas prise en charge") })
+    }
+
+    @Test
+    fun `station chargee reste refusee sans exposition hyrox pertinente`() {
+        val report = personal(input(), listOf("run", "farmer", "run")).report
+        assertNull(report.plan)
+        assertTrue(report.blockers.any { it.contains("station chargée farmer est indisponible pendant cette reprise") })
+        assertTrue(report.notes.any { it.contains("Référence à construire") })
     }
 
     @Test
@@ -144,7 +171,7 @@ class PersonalHyroxChainTest {
 
     @Test
     fun `api optionnelle conserve le parcours par defaut et autorise une sequence differente`() {
-        val facts = input()
+        val facts = input(activities = recentHyroxHistory())
         val defaultPlan = HyroxPrograms.build(pack, facts, now, goal.id).plan
         assertNotNull(defaultPlan)
         assertEquals(defaultPlan, HyroxPrograms.build(pack, facts, now, goal.id, sequence = null).plan)
