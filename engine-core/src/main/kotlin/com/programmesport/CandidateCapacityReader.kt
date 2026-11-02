@@ -7,11 +7,11 @@ object CandidateCapacityReader {
         require(answer in question.answers)
         return when (answer) {
             CapacityAnswer.I_DO_NOT_KNOW -> CapacityAnswerReading(question.id, answer, "UNKNOWN_RETAINED",
-                "L'information reste inconnue. Aucune valeur ni dose n'est déduite de cette réponse.")
+                "D'accord, on laisse ça inconnu. Rien n'est deviné.")
             CapacityAnswer.ANSWERED -> CapacityAnswerReading(question.id, answer, "CANONICAL_UPDATE_AND_REREAD_REQUIRED",
-                "La réponse reste déclarative ; relire la preuve après mise à jour canonique par le parcours autorisé. Aucun changement de capacité implicite.")
+                "Noté comme déclaré. Une mesure le confirmera.")
             CapacityAnswer.MEASURE_INSTEAD -> CapacityAnswerReading(question.id, answer, "QUALIFICATION_AND_PREREQUISITES_REQUIRED",
-                "Relire qualification et prérequis du protocole existant. Aucune séance n'est créée.")
+                "Le test existe ; on vérifie qu'il te convient avant de le proposer.")
         }
     }
 
@@ -152,7 +152,7 @@ object CandidateCapacityReader {
             sources, readings,
             (readings.flatMap { it.evidence.limits } + reasons + listOf("NO_READINESS_OR_PATH_INFERENCE")).distinct().sorted(),
             reasons.distinct().sorted(),
-            if (winner == null) "Données insuffisantes pour ${selection.capacityId} : ${reasons.distinct().sorted().joinToString()}. Les indicateurs conservés ne comblent pas cet inconnu."
+            if (winner == null) "Pas assez de mesures comparables pour le dire."
             else "${values.single().value} ${values.single().unit}, observé le ${civilDate(latestAt!!, context.zone)}, source ${sources.joinToString { it.id }}. Grandeur ${values.single().metric} seulement ; validité ${rule?.id ?: "à arbitrer"}. Aucun niveau de préparation déduit.")
     }
 
