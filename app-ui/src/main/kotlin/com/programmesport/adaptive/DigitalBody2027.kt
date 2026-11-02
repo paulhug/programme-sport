@@ -64,6 +64,26 @@ private val Scan = Color(0xFF8C7BFF)
 private fun layerColor(l: BodyLayer) = when (l) { BodyLayer.LOAD -> Ember; BodyLayer.LOADS -> Gold; BodyLayer.MOBILITY -> Scan; BodyLayer.PAIN -> Color(0xFFFF4D6D) }
 private fun changeColor(c: Change) = when (c) { Change.UP, Change.NEW -> Gold; Change.DOWN, Change.GONE -> Scan; Change.SAME -> Color.White.copy(alpha = .6f) }
 
+/**
+ * Les états de la lecture du Corps numérique : en cours, lisible, ou impossible.
+ *
+ * L'absence de données est un état lisible (la phrase d'absence du moteur : rien n'est estimé) ;
+ * un échec de lecture est un état à part : il est dit, et aucune lecture n'est montrée.
+ */
+internal sealed interface BodySceneState {
+    /** Lecture en cours : rien n'est encore connu, donc rien n'est dessiné. */
+    data object Reading : BodySceneState
+
+    /**
+     * La lecture a réussi. [figure] peut être absent : les LECTURES restent vraies et affichées
+     * (elles viennent du journal), seule la figure n'a pas pu être dessinée.
+     */
+    data class Read(val scene: BodyLayerScene, val figure: NativeDrawOps?) : BodySceneState
+
+    /** La lecture a échoué : aucune lecture n'est montrée, l'échec est dit. */
+    data class Failed(val reason: String) : BodySceneState
+}
+
 /** Hôte : la couche, la fenêtre, la comparaison et la région ouverte vivent au-dessus du calcul et survivent au retour. */
 @Composable
 internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (String?) -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit) {
@@ -92,7 +112,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             untilDay?.let { u -> span.days?.let { d -> val until = LocalDate.parse(u); BodyWindow(span, until, until.minusDays(d)) } } ?: base
         }
     }
-    val scene by produceState<Pair<BodyLayerScene, NativeDrawOps?>?>(null, world, layer, window, compare, region) {
+    val readingState by produceState<BodySceneState>(BodySceneState.Reading, world, layer, window, compare, region) {
         value = withContext(Dispatchers.Default) {
             runCatching {
                 val s = DigitalBody.scene(world, layer, window, compare && layer != BodyLayer.PAIN)
@@ -100,10 +120,15 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                 val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
                     region?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
                         .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
-                s to runCatching { compileHolo(highs) }.getOrNull()
-            }.getOrNull()
+                BodySceneState.Read(s, runCatching { compileHolo(highs) }.getOrNull())
+            }.getOrElse {
+                BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")
+            }
         }
     }
+    val reading: BodySceneState = readingState
+    val scene = (reading as? BodySceneState.Read)?.scene
+    val figure = (reading as? BodySceneState.Read)?.figure
     val motion = rememberSportMotion()
     var sharing by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -135,11 +160,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         }
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(290.dp).semantics { contentDescription = scene?.first?.summaryFr ?: "Lecture du corps" }.testTag("digital-body-figure"),
+                Box(Modifier.fillMaxWidth().height(290.dp).semantics { contentDescription = scene?.summaryFr ?: (reading as? BodySceneState.Failed)?.reason ?: "Lecture du corps" }.testTag("digital-body-figure"),
                     contentAlignment = Alignment.Center) {
-                    val ops = scene?.second
+                    val ops = figure
                     // Pendant un recalcul, l'ancienne figure s'estompe et le dit : jamais une couche affichée sous le nom d'une autre.
-                    val stale = scene?.first?.let { it.layer != layer || it.window != window } ?: false
+                    val stale = scene?.let { it.layer != layer || it.window != window } ?: false
                     if (stale) Text("Lecture…", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f),
                         modifier = Modifier.align(Alignment.TopEnd).testTag("digital-body-reading"))
                     if (ops != null) Canvas(Modifier.fillMaxSize().then(if (stale) Modifier.graphicsLayer { alpha = .35f } else Modifier)) {
@@ -149,7 +174,15 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                             val step = 9.dp.toPx(); var x = -size.height
                             while (x < size.width) { drawLine(Color.White.copy(alpha = .05f), Offset(x, size.height), Offset(x + size.height, 0f), 1.2f); x += step }
                         }
-                    } else CircularProgressIndicator(color = Amber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                    } else when (val state = reading) {
+                        // Les données restent vraies même sans figure : la figure absente est dite, elle ne tourne pas.
+                        is BodySceneState.Read -> Text("Figure indisponible — les lectures ci-dessous restent exactes.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .82f),
+                            modifier = Modifier.testTag("digital-body-no-figure"))
+                        is BodySceneState.Failed -> Text(state.reason, style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("digital-body-error"))
+                        BodySceneState.Reading -> CircularProgressIndicator(color = Amber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                    }
                 }
                 if (emptyJournal) {
                     Text("Ton corps s'allumera avec ta première séance enregistrée. Avant, rien n'est estimé.",
@@ -199,7 +232,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                 }
             }
         }
-        val s = scene?.first?.takeIf { it.layer == layer && it.window == window }
+        val s = scene?.takeIf { it.layer == layer && it.window == window }
         if (s != null) {
             // Le résumé et la phrase d'absence peuvent être identiques : on ne dit pas deux fois la même chose.
             if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body-summary"))
@@ -208,7 +241,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             if (!emptyJournal) TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") }
             val shareText = voyage?.let { BodyVoyage.shareFr(it, s) }
             if (shareText != null) OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).testTag("body-share")) { Text("Montrer cette période") }
-            if (sharing && shareText != null && scene?.second != null) BodyShareSheet(shareText, scene!!.second!!, voyage!!.labelFr) { sharing = false }
+            if (sharing && shareText != null && figure != null) BodyShareSheet(shareText, figure, voyage!!.labelFr) { sharing = false }
         }
     }
     region?.let { id ->
