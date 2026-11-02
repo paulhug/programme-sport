@@ -30,3 +30,8 @@ inchangé ; les six tests finaux couvrent le chemin de secours modifié. Sept ca
 ainsi prouvés. Les commandes, XML et empreintes du code final sont joints.
 Le gain de décodage est conservé par le test livré, sans prétendre une nouvelle mesure matérielle.
 Ces preuves ne qualifient ni Galaxy, ni SQLCipher Android, ni la mort du processus.
+
+Après assemblage avec Progrès reçu #288 (`37fdf1e7`), les trois méthodes de
+`ProgressLongitudinalReceptionTest` passent également sur `9596c151e36dc4688fdcd8f0ac888ea06a965470`
+(2 min 18, même SDK officiel strict). Leurs fonctions de lecture Santé ont réellement changé ;
+les onze autres preuves Progrès inchangées ne sont pas rejouées. Revue indépendante favorable.

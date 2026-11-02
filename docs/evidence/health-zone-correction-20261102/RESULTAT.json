@@ -52,5 +52,12 @@
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReadCache.kt": "c76aa41a863836af69aebdb4b9d5493044fffa3e6e3f303756afc5e61de9e8bb",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt": "0f3e8a42bf315311dde260f5813b98a8685f213026abc3161df6c1ecf09de203"
   },
-  "native": false
+  "native": false,
+  "integrated_code": "9596c151e36dc4688fdcd8f0ac888ea06a965470",
+  "integrated_progress_tests": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
 }
