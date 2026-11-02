@@ -156,4 +156,40 @@ class AmbitionDeclarationSourceRepositoryTest {
             assertEquals(emptyList<Entry>(), restored.currentKinds(setOf("goal", "test", "activity", "session")))
         } finally { otherDb.close() }
     }
+
+    @Test fun editingASelectedMetadataSourceDoesNotRewriteItsGoalAndPageAndBodyFailClosed() = runBlocking {
+        val source = confirm(repo.prepareAmbitionDeclaration(draft(), pack))
+        val phrase = DeclarationReferenceFixtures.PHRASE
+        val facts = repo.ambitionFacts(pack)
+        val question = com.programmesport.chemin.c6.AmbitionProtocols.catalogue(facts, phrase)
+            .single { row -> row.declarations.any { it.reference.id == source.entity } }
+        val reference = question.declarations.single().reference
+        val cfg = com.programmesport.chemin.c6.AmbitionProtocols.configure(phrase, pack,
+            listOf(AmbitionProtocolChoice(question.requirement.id, declarationRef = reference)))
+        val project = com.programmesport.chemin.c4.CheminProjector.project(
+            com.programmesport.chemin.AmbitionUnderstanding.understand(phrase), facts,
+            com.programmesport.chemin.c6.AmbitionProtocols.selections(phrase, facts, cfg))
+        val review = repo.prepareAmbition(project, 0, pack, configuration = cfg)
+        val gateway = AssistantGateway(clock)
+        val adopted = repo.confirmAmbition(review, gateway, gateway.approveReviewed(review.request, false), pack)
+        clock.now += 10
+        val goalHead = repo.currentHead("goal", adopted.entity)!!
+        val goal = Codec.json.decodeFromString<Goal>(goalHead.payload)
+        val body = BodyAmbitionBinding.read(repo, pack, com.programmesport.anatomy.AnatomyV2.default.taxonomy)
+        assertNull(body.goals.single().unavailableFr)
+        assertTrue(body.goals.single().demands.any { it.selection.conditions["declaration_revision"] == reference.revision })
+        clock.now += 10
+        confirm(repo.prepareAmbitionDeclaration(draft("run→bike"), pack, source.entity))
+        clock.now += 10
+        assertEquals(goalHead, repo.currentHead("goal", goal.id))
+        assertTrue(runCatching { com.programmesport.chemin.c6.AmbitionProtocols.selections(goal, repo.ambitionFacts(pack)) }.isFailure)
+        val unavailable = AmbitionPageBinding.read(repo, pack, goal.id)
+        assertFalse(unavailable.isCurrent)
+        assertTrue(unavailable.path.sessions.isEmpty())
+        val bodyAfter = BodyAmbitionBinding.read(repo, pack, com.programmesport.anatomy.AnatomyV2.default.taxonomy)
+        assertNotNull(bodyAfter.goals.single().unavailableFr)
+        assertTrue(bodyAfter.goals.single().demands.isEmpty())
+        assertEquals(cfg, Codec.json.decodeFromString<Goal>(repo.currentHead("goal", goal.id)!!.payload).ambitionConfiguration)
+        assertTrue(repo.currentKinds(setOf("activity", "session", "test", "observation")).isEmpty())
+    }
 }
