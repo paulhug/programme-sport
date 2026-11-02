@@ -41,6 +41,12 @@ class PedagogyTest {
         }
     }
 
+    @Test fun downhillSheetRetainsSlopeAndDelayedSorenessLimits() {
+        val guide = requireNotNull(EssentialGuides.of("downhill_walk"))
+        assertTrue(guide.setup.any { it.contains("10 % maximum") })
+        assertTrue(guide.stopFr.contains("J+2") && guide.stopFr.contains("courbatures"))
+    }
+
     @Test fun aGuideNeverPrescribesNorPromisesNorAttributes() {
         val dose = Regex("(?i)\\b\\d+\\s*(séries?|répétitions?|rép\\.|reps?|kg|kilos?|km|kilomètres?|minutes?|min|semaines?|fois par)\\b")
         val promise = Regex("(?i)\\b(guéri\\w*|soign\\w*|trait(e|er|ement)\\b|élimin\\w*|brûl\\w*|détox\\w*|garanti\\w*|miracle\\w*|sans risque)")

@@ -3,7 +3,7 @@
   "exerciseId": "downhill_walk",
   "purposeFr": "Marcher sur une descente régulière en gardant le contrôle de chaque pas.",
   "setup": [
-    "Choisis une descente connue, régulière et non technique.",
+    "Choisis une descente connue, régulière et non technique, avec une pente de 10 % maximum.",
     "Vérifie que tu peux t’arrêter et que tes appuis restent stables."
   ],
   "execution": [
@@ -28,7 +28,7 @@
     }
   ],
   "feelFr": "Un travail des jambes pour contrôler la descente, jamais une douleur articulaire à traverser.",
-  "stopFr": "Arrête en cas de douleur articulaire, de douleur au genou ou de perte de contrôle.",
+  "stopFr": "Arrête en cas de douleur articulaire, de douleur au genou ou de perte de contrôle. Note tes courbatures à J+2.",
   "easierFr": "Choisis une pente moins marquée et arrête si tu ne peux pas marcher confortablement.",
   "harderFr": "Conserve une marche contrôlée ; ne transforme pas cet exercice en descente rapide ou technique.",
   "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
