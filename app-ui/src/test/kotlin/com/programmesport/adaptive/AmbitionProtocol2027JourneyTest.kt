@@ -17,6 +17,7 @@ import com.programmesport.*
 import com.programmesport.chemin.AmbitionUnderstanding
 import com.programmesport.chemin.c4.*
 import com.programmesport.chemin.c6.*
+import com.programmesport.chemin.c5.D35ManualProtocols
 import com.programmesport.experience.ambition.*
 import org.junit.Assert.*
 import org.junit.Rule
@@ -68,7 +69,8 @@ class AmbitionProtocol2027JourneyTest {
             }
         }
     }
-    private val id get() = clarification.questions.first().requirementId
+    private val id get() = project.requirements.single { it.selection.capacityId == "muscle.grip_endurance" }.id
+    private fun inGripQuestion(tag: String) = hasTestTag(tag) and hasAnyAncestor(hasTestTag("ambition-protocol-question-$id"))
     private fun selectProtocol() = compose.onNodeWithTag("ambition-protocol-option-$id-hang_max").performScrollTo().performClick()
 
     @Test fun explicitProtocolLoadAndGripChangeAdmissionWithoutRetrofittingAnOldMeasurement() {
@@ -83,10 +85,10 @@ class AmbitionProtocol2027JourneyTest {
         compose.onNodeWithTag("ambition-protocol-save-$id").performScrollTo().performClick()
         assertEquals(protocol.id, lastChoice!!.protocolId)
         assertEquals(protocol.version, lastChoice!!.protocolVersion)
-        val readableName = clarification.questions.first().options.single { it.protocol.id == protocol.id }.labelFr ?: protocol.name
-        compose.onNodeWithTag("ambition-protocol-selected").assertTextEquals("Choisi · $readableName")
+        val readableName = clarification.questions.single { it.requirementId == id }.options.single { it.protocol.id == protocol.id }.labelFr ?: protocol.name
+        compose.onNode(inGripQuestion("ambition-protocol-selected")).assertTextEquals("Choisi · $readableName")
         compose.onNodeWithText("Version ${protocol.version}").assertDoesNotExist()
-        compose.onNodeWithTag("ambition-protocol-declaration").assertTextEquals("Précise comment tu veux le mesurer.")
+        compose.onNode(inGripQuestion("ambition-protocol-declaration")).assertTextEquals("Précise comment tu veux le mesurer.")
         assertEquals(mapOf("grip" to "pronation", "load" to "bodyweight"), lastChoice!!.conditions)
         val gripRequirement = project.requirements.single { it.selection.capacityId == "muscle.grip_endurance" }
         val offered = PathMethods.evaluate(listOf(gripRequirement), facts).single()
@@ -110,21 +112,29 @@ class AmbitionProtocol2027JourneyTest {
         assertEquals(listOf(legacy), facts.journal.tests)
     }
 
-    @Test fun aComparableMeasuredReferenceIsNotAskedAgainAndDocumentaryMethodsStayAbsent() {
+    @Test fun aComparableMeasuredReferenceIsNotAskedAgainAndQualifiedD35OptionsRemainAvailable() {
         val choice = AmbitionProtocolChoice(id, protocol.id, protocol.version, mapOf("grip" to "pronation", "load" to "bodyweight"))
         val configured = AmbitionProtocols.configure(spec.phrase, pack, listOf(choice))
         val measuredFacts = facts.copy(journal = facts.journal.copy(tests = listOf(legacy.copy(conditions = BenchmarkConditions("pronation", warmupDose = 1)))))
         val current = CheminProjector.project(spec, measuredFacts, AmbitionProtocols.selections(spec.phrase, pack, configured))
         val currentAtelier = AmbitionScenes.atelier(spec, current, AtelierStep.KNOWN, true)
         val inventory = AmbitionProtocols.catalogue(measuredFacts, spec.phrase, configured)
-        assertTrue(AmbitionProtocolScenes.read(pack, currentAtelier, inventory).questions.isEmpty())
-        assertEquals(1, AmbitionProtocolScenes.read(pack, currentAtelier, inventory, requestedEdit = true).questions.size)
+        val visible = AmbitionProtocolScenes.read(pack, currentAtelier, inventory).questions
+        assertTrue(visible.none { it.requirementId == id })
+        val otherQuestions = inventory.filter { it.requirement.id != id }
+        assertTrue("Other qualified requirements remain in the catalogue", otherQuestions.isNotEmpty())
+        assertTrue(otherQuestions.all { it.needsClarification })
+        assertEquals(otherQuestions.map { it.requirement.id }.toSet(), visible.map { it.requirementId }.toSet())
+        assertEquals(1, AmbitionProtocolScenes.read(pack, currentAtelier, inventory, requestedEdit = true).questions.count { it.requirementId == id })
         val split = AmbitionUnderstanding.understand("SYNTHÉTIQUE · Réussir le grand écart")
-        assertTrue(AmbitionProtocols.catalogue(facts, split.phrase).isEmpty())
+        val hip = AmbitionProtocols.catalogue(facts, split.phrase).single { question -> question.options.any { it.protocol.id == "split_straddle_gap" } }
+        val manual = hip.options.single { it.protocol.id == "split_straddle_gap" }.protocol
+        assertEquals(pack.tests.single { it.id == manual.id }, manual)
+        assertTrue(D35ManualProtocols.supports(manual))
     }
 
     @Test fun threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent() {
-        val base = AmbitionProtocols.catalogue(facts, spec.phrase).single()
+        val base = AmbitionProtocols.catalogue(facts, spec.phrase).single { it.requirement.id == id }
         val many = (0..3).map { index -> base.copy(requirement = base.requirement.copy(id = "synthetic-$index")) }
         clarification = AmbitionProtocolScenes.read(pack, atelier, many)
         atelier = atelier.copy(state = atelier.state.copy(questions = listOf(QuestionScene("legacy", "Legacy", "Why", "Effect", listOf(CapacityAnswer.I_DO_NOT_KNOW)))))
