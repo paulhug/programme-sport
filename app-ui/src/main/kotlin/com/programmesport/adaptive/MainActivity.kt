@@ -544,7 +544,7 @@ fun SportApp(
             ambitionScene.understanding.canConfirm) {
             val requestedProtocol = vm.pack.tests.singleOrNull { it.id == protocolId }
             if (requestedProtocol != null && requestedProtocol.guided == null &&
-                !com.programmesport.chemin.c5.D35ManualProtocols.supports(requestedProtocol)) {
+                !com.programmesport.chemin.c5.ManualBenchmarkProtocols.supports(requestedProtocol)) {
                 vm.message.value = "Ce protocole est présent, mais sa saisie n'est pas encore raccordée. Aucun résultat n'est créé."
             } else if (requestedProtocol != null) {
                 ambitionController.dismissReview()
