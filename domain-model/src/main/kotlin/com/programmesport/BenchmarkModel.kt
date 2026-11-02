@@ -44,6 +44,24 @@ data class BenchmarkConditions(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val battery: BenchmarkBatteryContext? = null,
+    /** Optional measured manual protocol context. Legacy/guided results keep their exact encoding. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val manual: ManualProtocolConditions? = null,
+)
+
+/** Closed fields only; the D35 backend validates exact protocol/version and comparability. */
+@Serializable
+data class ManualProtocolConditions(
+    val protocol: String,
+    val axis: String? = null,
+    val side: String? = null,
+    val surface: String? = null,
+    val terrain: String? = null,
+    val modality: String? = null,
+    val segmentId: String? = null,
+    val ascentM: Double? = null,
+    val weather: String? = null,
 )
 
 @Serializable
