@@ -4,7 +4,8 @@ import com.programmesport.chemin.Magnitude.Kind
 
 /**
  * Lecture des grandeurs et de l'horizon d'une phrase. Règle d'or (plan directeur §4.7, C2 : « 0 chiffre absent de la
- * phrase ») : une grandeur n'existe que si son extrait figure tel quel dans la phrase. Rien n'est déduit d'un format
+ * phrase ») : une grandeur n'existe que si son extrait figure tel quel dans la phrase. Les durées lexicales
+ * d’apnée sont normalisées à partir des mots exprimés. Rien n'est déduit d'un format
  * d'événement ici (un marathon ne « fait » pas 42,195 km tant que la phrase ne le dit pas).
  */
 internal object AmbitionMagnitudes {
@@ -62,6 +63,17 @@ internal object AmbitionMagnitudes {
             if (taken.any { it.first <= m.range.last && m.range.first <= it.last }) continue
             val mag = rule.make(m) ?: continue
             taken += m.range; out += m.range.first to mag
+        }
+        if (Regex("""\bapnee\b""").containsMatchIn(AmbitionText.fold(phrase))) {
+            val lexical = listOf(
+                Regex("""\bune\s+minute\s+trente\b(?![-\s]+(?:et|un|deux|trois|quatre|cinq|six|sept|huit|neuf|\d)\b)""", I) to ("90" to "s"),
+                Regex("""\bune\s+minute\b(?!\s+(?:dix|quinze|vingt|trente|quarante|cinquante|et|\d))""", I) to ("1" to "min")
+            )
+            for ((regex, value) in lexical) for (m in regex.findAll(phrase)) {
+                if (taken.any { it.first <= m.range.last && m.range.first <= it.last }) continue
+                taken += m.range
+                out += m.range.first to Magnitude(Kind.DURATION, value.first, value.second, m.value)
+            }
         }
         return out.sortedBy { it.first }.map { it.second }
     }

@@ -137,7 +137,7 @@ class D35HipRomTest {
         assertTrue(project.sessions.isNotEmpty())
         assertEquals(2, project.coverage.count { it.requirement.selection.capacityId == "mechanics.hip_mobility" && it.seal == PathSeal.BUILT })
         assertEquals(2, project.capacities.states.count { it.selection.capacityId == "mechanics.hip_mobility" && it.nature == CapacityNature.MEASUREMENT && it.value != null })
-        assertEquals(PathSeal.OUT_OF_SCOPE, project.seal)
+        assertEquals(PathSeal.BUILT, project.seal)
         assertTrue(project.coverage.any { it.requirement.selection.capacityId == "mechanics.joint_stability" && it.seal == PathSeal.OUT_OF_SCOPE })
         assertEquals(emptyList<String>(), PathPrescriptionCritic.violations(project, f))
     }

@@ -43,7 +43,7 @@ data class Qualification(val disposition: Disposition, val category: String?, va
 
 /**
  * Une grandeur lue dans la phrase. [raw] est l'extrait exact de la phrase ; [value] est sa forme normalisée
- * (`3:15:00` pour « 3 h 15 », `22.5` pour « 22,5 »). Invariant vérifié par test : chaque chiffre de [value] provient de [raw].
+ * (`3:15:00` pour « 3 h 15 », `22.5` pour « 22,5 »). Les durées lexicales d’apnée sont normalisées à partir des mots de [raw].
  */
 data class Magnitude(val kind: Kind, val value: String, val unit: String, val raw: String) {
     enum class Kind { TIME, DURATION, DISTANCE, ELEVATION, LOAD, REPS, SETS, PERCENT, TEMPERATURE, STEPS, FREQUENCY, PACE, RANK, GRADE }
