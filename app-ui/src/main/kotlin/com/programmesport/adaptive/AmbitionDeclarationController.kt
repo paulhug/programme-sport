@@ -27,8 +27,7 @@ internal class AmbitionDeclarationController(
     val confirmationDigest: String? get() = review?.request?.payloadDigest
     val requiresAuthentication: Boolean get() = review?.request?.operation == AssistantOperation.DELETE
     private val observer = scope.launch {
-        repo.visible.map { entries -> entries.filter { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND }.map { it.id }.sorted() }
-            .distinctUntilChanged().collectLatest {
+        repo.objectSearchRevisions(setOf(AmbitionDeclarationDrafts.SOURCE_KIND)).collectLatest {
                 reading.value = true; records.value = emptyList()
                 try {
                     records.value = withContext(Dispatchers.IO) {

@@ -12,7 +12,7 @@ object AmbitionDeclarationDrafts {
     fun configure(label: String, scopeId: String, fields: Map<String, String>, pack: Pack,
         sourceRequirementId: String = "declaration"): AmbitionConfiguration {
         require(D35CanonicalDeclarations.validDefinitionFields(scopeId, fields)) {
-            "Renseignez exactement les conditions de cette déclaration."
+            "Renseigne exactement les conditions de cette déclaration."
         }
         return AmbitionConfiguration(label, pack.version, AmbitionProtocols.packFingerprint(pack),
             listOf(AmbitionProtocolChoice(sourceRequirementId, conditions = fields.toMap() + ("scope_id" to scopeId))))
@@ -23,14 +23,14 @@ object AmbitionDeclarationDrafts {
         require(configuration.validShape()) { "Déclaration invalide." }
         require(configuration.packVersion == pack.version &&
             configuration.packFingerprint == AmbitionProtocols.packFingerprint(pack)) {
-            "Le catalogue a changé : relisez les conditions déclarées."
+            "Le catalogue a changé : relis les conditions déclarées."
         }
-        require(configuration.choices.size == 1) { "Confirmez une seule déclaration à la fois." }
+        require(configuration.choices.size == 1) { "Confirme une seule déclaration à la fois." }
         val choice = configuration.choices.single()
         require(choice.protocolId == null && choice.protocolVersion == null && choice.declarationRef == null) {
-            "Une déclaration décrit vos conditions ; elle ne désigne ni test ni autre source."
+            "Une déclaration décrit tes conditions ; elle ne désigne ni test ni autre source."
         }
-        val scope = requireNotNull(choice.conditions["scope_id"]) { "Choisissez le type de déclaration." }
+        val scope = requireNotNull(choice.conditions["scope_id"]) { "Choisis le type de déclaration." }
         val fields = choice.conditions.filterKeys { it != "scope_id" }.mapValues { (_, value) ->
             requireNotNull(value) { "Ces conditions doivent être renseignées avant confirmation." }
         }

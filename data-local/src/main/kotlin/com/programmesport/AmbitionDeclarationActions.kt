@@ -24,7 +24,7 @@ class AmbitionDeclarationReview internal constructor(
     val before get() = configurationBefore?.let { describe(it) } ?: "Aucune déclaration enregistrée."
     val after get() = configurationAfter?.let { describe(it) } ?: "Supprimer cette déclaration ; ses références devront être relues."
     val keptFr = "Les ambitions, les mesures et les séances restent inchangées. Cette déclaration n’est pas sélectionnée automatiquement."
-    val provenance = "Conditions déclarées par vous, sans mesure ni aptitude déduite."
+    val provenance = "Conditions déclarées par toi, sans mesure ni aptitude déduite."
     fun changes(@Suppress("UNUSED_PARAMETER") zone: ZoneId) = buildList {
         add(ActionFieldChange("Déclaration", before, after))
         if (configurationBefore != null && configurationAfter != null &&
