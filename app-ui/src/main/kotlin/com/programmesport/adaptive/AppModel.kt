@@ -150,6 +150,10 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
         )
 }
 
+internal data class AmbitionPathFeedReadState(val headIds: List<String> = emptyList(),
+    val scene: com.programmesport.experience.ambition.AmbitionPathFeedScene = com.programmesport.experience.ambition.AmbitionPathFeedScene(),
+    val loading: Boolean = false)
+
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantViewports = AssistantViewportStore(app.applicationContext)
@@ -645,6 +649,29 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onError = { reason -> message.value = reason })
     }
     internal val ambitionRevision by ambitionRevisionOwner
+    internal val ambitionPathFeedRead = MutableStateFlow(AmbitionPathFeedReadState())
+    private var ambitionPathFeedJob: Job? = null
+    private var ambitionPathFeedGeneration = 0L
+    internal fun readAmbitionPathFeed(headIds: List<String>, goalIds: List<String>) {
+        val token = ++ambitionPathFeedGeneration
+        ambitionPathFeedJob?.cancel()
+        val ids = goalIds.distinct().sorted()
+        // A changed canonical snapshot immediately removes the previous scene, including errors.
+        ambitionPathFeedRead.value = AmbitionPathFeedReadState(headIds.toList(), loading = ids.isNotEmpty())
+        if (ids.isEmpty()) return
+        ambitionPathFeedJob = viewModelScope.launch {
+            try {
+                val scene = withContext(Dispatchers.Default) { AmbitionPathFeedBinding.load(repo, pack, ids) }
+                if (token == ambitionPathFeedGeneration)
+                    ambitionPathFeedRead.value = AmbitionPathFeedReadState(headIds.toList(), scene)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (token == ambitionPathFeedGeneration) ambitionPathFeedRead.value = AmbitionPathFeedReadState(headIds.toList(),
+                    com.programmesport.experience.ambition.AmbitionPathFeedScene(unavailable = ids.map {
+                        com.programmesport.experience.ambition.AmbitionPathFeedError(it, "Je ne peux pas relire ce chemin pour le moment.") }))
+            }
+        }
+    }
     internal val ambitionPage = MutableStateFlow<com.programmesport.experience.ambition.AmbitionPageScene?>(null)
     internal val ambitionPageReading = MutableStateFlow(false)
     private var ambitionPageJob: Job? = null
@@ -1150,6 +1177,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        ambitionPathFeedJob?.cancel()
         if (ambitionPlacementOwner.isInitialized()) ambitionPlacementOwner.value.dispose()
         if (proofSourceOwner.isInitialized()) proofSourceOwner.value.close()
         if (ambitionRevisionOwner.isInitialized()) ambitionRevisionOwner.value.close()
