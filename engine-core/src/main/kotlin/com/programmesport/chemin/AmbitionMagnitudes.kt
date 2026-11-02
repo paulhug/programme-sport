@@ -40,7 +40,7 @@ internal object AmbitionMagnitudes {
         // 3x12 · 3×8 · 10×90 s (séries × répétitions)
         Rule(Regex("""\b(\d{1,2})${SP}[x×]${SP}(\d{1,3})\b(?!${SP}(?:km|m|s|sec|min))""", I)) { m -> Magnitude(Kind.SETS, "${m.groupValues[1]}x${m.groupValues[2]}", "sets x reps", m.value) },
         // 5 reps · 100 reps · 8 tractions · 50 thrusters
-        Rule(Regex("""\b(\d{1,4})${SP}(?:reps?|répétitions?|repetitions?|tractions?|pompes?|burpees?|thrusters?|squats?)\b""", I)) { m -> Magnitude(Kind.REPS, m.groupValues[1], "reps", m.value) },
+        Rule(Regex("""\b(\d{1,4})${SP}(?:reps?|répétitions?|repetitions?|tractions?|pompes?|dips?|burpees?|thrusters?|squats?)\b""", I)) { m -> Magnitude(Kind.REPS, m.groupValues[1], "reps", m.value) },
         // 12 % · ±5 %
         Rule(Regex("""(\d{1,3})${SP}%""")) { m -> Magnitude(Kind.PERCENT, m.groupValues[1], "%", m.value) },
         // 28 °C
