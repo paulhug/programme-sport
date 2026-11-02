@@ -2,7 +2,8 @@ package com.programmesport
 
 /** Descriptive goal tracking only. Never creates a score, a session, a forecast or a completion. */
 object RunningGoals {
-    private val ids = listOf("cooper_720", "leger_20m", "run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k")
+    private val ids = listOf("cooper_720", "leger_20m", "run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k",
+        "run_half_marathon_21100", "run_marathon_42195")
     fun protocols(pack: Pack): List<TestProtocol> = ids.mapNotNull { id -> pack.tests.find { it.id == id && it.guided?.mode?.isRun == true } }
     fun unit(p: TestProtocol): String = when (p.guided!!.mode) {
         BenchmarkMode.RUN_TIME -> "s"

@@ -1,0 +1,9 @@
+6be46757034bd0bc95614e1097a872ebff83cbfa31f3de1884a971697e73f08a  content/src/main/resources/base-fr.json
+9991e18c1332e064c93f657add36fa4296993d30e3f4a7e6b5468a1040ba3718  content/src/main/resources/base-fr.sha256
+95f080f91cc85d60aa56261e91933e69c779ce598258acd09a284aa0d9950719  domain-model/src/main/kotlin/com/programmesport/BenchmarkModel.kt
+3e358f2dc845022ae03325b7133b4b153bbd4eecfc7bc3061cd42b1bf10434bb  engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt
+14eda18c6141d8f1fab04fe8dc7a83efb680a0535e3c2af84eaa071e43d7167c  engine-core/src/main/kotlin/com/programmesport/CandidateCapacitySources.kt
+52f5a608cb6a64cdfc4f0870d626ac2b6f6072e4f599990ec4cd93ca8ac02f1d  engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminProjector.kt
+e648d0def5a99dfd9c3e0e048cc41507de10036782dc82a412d05ec6affcddfe  engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathComposer.kt
+f5ab4cf14cbe4e6013bab22626faae7b35c7eaa89aa86655b6f8ae7f87385e93  engine-core/src/main/kotlin/com/programmesport/chemin/c4/methods/PathMethods.kt
+ef6274326bbaabeeca89548ed6024fc3b75111a165128af8c9c58de824a97372  engine-core/src/main/resources/chemin/c4/evidence-registry.json

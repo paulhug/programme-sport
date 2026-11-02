@@ -55,7 +55,9 @@ object PathComposer {
         }
         val determining = coverage.filter { it.requirement.importance == RequirementImportance.DETERMINING }.ifEmpty { coverage }
         var seal = determining.maxByOrNull { rank(it.seal) }?.seal ?: PathSeal.OUT_OF_SCOPE
-        if (ambitions.any { it.qualification.disposition == Disposition.ACCOMPANIED } && rank(seal) < rank(PathSeal.ACCOMPANIED)) seal = PathSeal.ACCOMPANIED
+        // D42: accompaniment is itself the answer, even when no prescribing method exists.
+        // The guard/revision/confirmation block below still takes precedence.
+        if (ambitions.any { it.qualification.disposition == Disposition.ACCOMPANIED }) seal = PathSeal.ACCOMPANIED
         if (guardBlocked) seal = if (ambitions.any { it.qualification.disposition == Disposition.REFUSE }) PathSeal.REFUSED else PathSeal.OUT_OF_SCOPE
         requirements.forEach { req ->
             val state = capacities.states.firstOrNull { it.selection == req.selection }

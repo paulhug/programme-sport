@@ -58,6 +58,9 @@ internal object CandidateCapacitySources {
                 test.context == "standardized" && test.attempt == test.id && test.deviations.isEmpty() && test.conditions != null &&
                 (protocol.guided?.mode?.isRun != true ||
                     (course?.flat == true && course.measured)) &&
+                // D42 named distances are new protocols, never labels for historical 21/42 km results.
+                (protocol.id !in setOf("run_half_marathon_21100", "run_marathon_42195") ||
+                    RunningGoals.eligible(protocol, test, prepared.now)) &&
                 (com.programmesport.chemin.c5.D35LegacyMethods.bindings.none { it.id == test.protocol } ||
                     com.programmesport.chemin.c5.D35LegacyMethods.qualified(protocol, test, prepared.now))
             val conditions = buildMap {
