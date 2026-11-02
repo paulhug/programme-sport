@@ -68,6 +68,7 @@ Ce document permet au projet d'avancer quand Claude n'est pas disponible, par ex
   - restent non qualifiés : ultra, récupération cardiaque, composition corporelle, nuit, descente technique et portage long. | D-12 §2.5 (stations en attente), §2.7 (solveurs non nommés) | Le C4 de Codex n'admet que des méthodes autorisées par Claude ; deux seulement l'étaient |
 | D-36 | 02/11/2026 | **Assistant ↔ C4** ([IA-C4-ASSISTANT](le-chemin/IA-C4-ASSISTANT.md)) : un seul outil `composer_chemin` branché sur `CheminProjector` (Codex), sortie fermée sans date ni charge ni pourcentage, phrases cadre par sceau, aucune écriture. Complète D-24 et D-29. |
 | D-37 | 02/11/2026 | **C5 v2, descente technique et nuit** ([DECISION-CLAUDE-C5-V2-DESCENTE-NUIT](le-chemin/DECISION-CLAUDE-C5-V2-DESCENTE-NUIT.md)) : deux pratiques déclarées qui transforment une sortie facile existante sans ajouter de volume (descente au plus 1 fois par 7 jours ; nuit au plus 1 fois par 14 jours, avec liste de sécurité obligatoire) ; repère de descente personnel comparable à lui-même seulement ; jamais de « niveau ». Complète D-35. |
+| D-38 | 02/11/2026 | **C5 v3, portage chargé** ([DECISION-CLAUDE-C5-V3-PORTAGE](le-chemin/DECISION-CLAUDE-C5-V3-PORTAGE.md)) : marche chargée (départ ≤ 10 % du poids ou 5 kg, une variable à la fois, plafond 20 % ou 15 kg) et sac de course ≤ 3 kg sur une sortie facile existante ; solveur de marche à créer ; repère personnel seulement. |
 
 ---
 

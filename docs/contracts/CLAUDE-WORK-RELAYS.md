@@ -1149,3 +1149,5 @@ Source documentaire finale : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Les cor
 | CW-UX27-052 | **Visa MiniMax, prochaine séance avec sa vraie durée** (fb0614be, [VISAS §Quatrième passe](../VISAS-CLAUDE-20261102.md#quatrième-passe-0211-fin-daprès-midi)) : accordé avec 6 reformulations (RIR/RPE, « reliquat », garanties répétées). | MiniMax, Codex (réception) | OUVERT |
 
 | CW-UX27-053 | **D-37, C5 v2 : descente technique et nuit** ([décision](../le-chemin/DECISION-CLAUDE-C5-V2-DESCENTE-NUIT.md)) : 2 périmètres, 2 méthodes, 1 protocole personnel, 2 tests nommés. | Codex : PathMethods et solveur ; porteur du pack : protocole et consignes | OUVERT |
+
+| CW-UX27-054 | **D-38, C5 v3 : portage chargé** ([décision](../le-chemin/DECISION-CLAUDE-C5-V3-PORTAGE.md)) : 2 périmètres, 2 méthodes, 3 tests nommés ; manque technique : un solveur de marche ou randonnée à la demande. | Codex ; porteur du pack | OUVERT |
