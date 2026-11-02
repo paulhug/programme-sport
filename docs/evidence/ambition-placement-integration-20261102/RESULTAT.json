@@ -39,7 +39,9 @@
     "failures": 0,
     "errors": 0,
     "skipped": 0,
-    "xml": "MAIN-ACTIVITY-1-GREEN.xml"
+    "xml": "MAIN-ACTIVITY-1-GREEN.xml",
+    "integratedLanguageRerun": true,
+    "distinctMethods": 1
   },
   "sdk": {
     "bytes": 501608,
@@ -58,5 +60,9 @@
     "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "7b14df9c2817f65da0f39f742032a1e962b64c96783e4d5c4220a35a2f076601",
     "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPlacementApplicationJourneyTest.kt": "c6e71cd929500404c58a4c01eb1af639a18223ce4fcc0f4f94f006f9f3c80ae4"
   },
-  "scopeLimit": "Second Room connection in the same JVM process; no physical process death, hardware Keystore, S21+/S25+, GPU or Samsung authorization qualified. No main/#277 merge or user APK."
+  "scopeLimit": "Second Room connection in the same JVM process; no physical process death, hardware Keystore, S21+/S25+, GPU or Samsung authorization qualified. No main/#277 merge or user APK.",
+  "qualifiedAssemblyCommit": "184048563ebba3f81d4d7b5da5cf58d68eaeac8e",
+  "preservedConvergenceHead": "8bc3dd105f2304fadc28c90a31f6743a5421f4e3",
+  "preservedApprovedLanguageSource": "5b8a09caa462ef0e069b0a177ed0cfa9164c033c",
+  "preservedLanguageReception": "38d8482f9"
 }

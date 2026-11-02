@@ -2,7 +2,7 @@
 
 Depuis la page d'une ambition adoptée, choisir une séance candidate ouvre la feuille de placement. Son aperçu utilise `TrainingPreviewHost` existant. La personne confirme le jour de l'enveloppe et saisit son heure exacte, puis prépare et valide la carte P4. Le dépôt ajoute une seule activité PLANNED avec les étapes de prescription inchangées. Le reçu ferme la feuille et conserve « Annuler » dans la surface canonique pendant la fenêtre existante de huit secondes.
 
-Base : `43dc1979a08462336fee48e48f55f53d30cd8516`. Raccord hôte/parcours : `6ca47c300641f30eef4f20ecf8b3b29d76ad520d`.
+Base : `43dc1979a08462336fee48e48f55f53d30cd8516`. Raccord hôte/parcours : `6ca47c300641f30eef4f20ecf8b3b29d76ad520d`. Arbre assemblé qualifié : `184048563ebba3f81d4d7b5da5cf58d68eaeac8e`, avec conservation intégrale du HEAD de convergence `8bc3dd105f2304fadc28c90a31f6743a5421f4e3` (documents D35/D36/visas et langage approuvé reçu dans `38d8482f9`).
 
 Les trois composants sont reçus par leurs seuls commits fonctionnels, sans reprise de vieux fichiers partagés :
 
@@ -14,7 +14,7 @@ Les trois composants sont reçus par leurs seuls commits fonctionnels, sans repr
 
 Les six fichiers source/test sont identiques octet pour octet à leurs sources ; les empreintes et XML sont conservés dans `RESULTAT.json` et `components/`.
 
-**Nouveau parcours : un test MainActivity réussi**, sans suite générale. La capsule synthétique passe par les vraies têtes canoniques : test 10 km standardisé, sortie réalisée et disponibilité déclarée. Elle effectue l'adoption de l'ambition dans l'application puis choisit une candidate C4, ouvre l'aperçu réel, confirme le jour, saisit `10:17`, prépare P4 sans écriture puis valide. Elle vérifie une seule PLANNED, l'heure exacte et le JSON intégral des étapes, la relecture par une seconde connexion Room sur disque, puis le geste « Annuler » et son tombstone canonique. L'ambition et les autres têtes restent inchangées. Voir `MAIN-ACTIVITY-1-GREEN.xml` et `main-activity-run.txt`.
+**Nouveau parcours : un test MainActivity réussi**, sans suite générale. La capsule synthétique passe par les vraies têtes canoniques : test 10 km standardisé, sortie réalisée et disponibilité déclarée. Elle effectue l'adoption de l'ambition dans l'application puis choisit une candidate C4, ouvre l'aperçu réel, confirme le jour, saisit `10:17`, prépare P4 sans écriture puis valide. Elle vérifie une seule PLANNED, l'heure exacte et le JSON intégral des étapes, la relecture par une seconde connexion Room sur disque, puis le geste « Annuler » et son tombstone canonique. L'ambition et les autres têtes restent inchangées. Voir `MAIN-ACTIVITY-1-GREEN.xml` et `main-activity-run.txt`. Le même et unique parcours a aussi été rejoué après l’assemblage du langage approuvé et des documents récents : vert, 2 min 25 s. La première preuve verte avant ce regroupement est conservée dans `intermediate/before-language-GREEN.xml` ; elle ne compte pas comme une deuxième méthode de test.
 
 Deux échecs intermédiaires du test sont conservés. La relecture utilisait `sportSnapshot().input.activities`, qui exclut volontairement les intentions PLANNED des activités réalisées. Le test relit désormais les têtes `activity` depuis Room, comme le contrat existant ; aucun moteur ni garde n'a été affaibli. Le sélecteur de candidate a aussi cessé d'exiger une forme « facile » non requise par ce parcours. La tentative initiale de nommer une tâche Samsung inexistante a échoué avant compilation ; aucun flavor n'a été créé.
 
