@@ -183,9 +183,13 @@ object BrickPrograms {
         val shell = Plan("brick-duration-shell", "Enchaînement", "hyrox", warmup + cooldown)
         val fixedMinutes = Coach.estimateMinutes(shell)
         val occurrences = disciplines.groupingBy { it }.eachCount()
+        val measuredByDiscipline = disciplines.distinct().associateWith {
+            demonstratedSeconds(input, it, now)
+        }
+        val prudentRunReset = recovery.stage == "Repères à renouveler"
         val phaseCaps = disciplines.map { discipline ->
-            val demonstrated = if (discipline == "run" && recovery.stage == "Repères à renouveler") null
-                else demonstratedSeconds(input, discipline, now)
+            val demonstrated = if (discipline == "run" && prudentRunReset) null
+                else measuredByDiscipline[discipline]
             val base = demonstrated?.let { (it * DEMONSTRATED_FACTOR).toLong() }
                 ?: prudentSeconds(discipline).toLong()
             val recovered = if (discipline == "run" && recovery.volumePercent != null)
@@ -207,8 +211,14 @@ object BrickPrograms {
             phaseCaps,
             availableWorkSeconds.coerceAtMost(phaseCaps.sumOf { it.toLong() }),
         )
-        disciplines.distinct().filter { demonstratedSeconds(input, it, now) == null }.forEach { discipline ->
-            notes += "Aucune durée admissible de $discipline démontrée : volume prudent de démarrage, sans niveau supposé."
+        disciplines.distinct().forEach { discipline ->
+            val demonstrated = measuredByDiscipline[discipline]
+                ?.takeUnless { discipline == "run" && prudentRunReset }
+            if (demonstrated == null) {
+                notes += "Aucune durée admissible de $discipline démontrée : volume prudent de démarrage, sans niveau supposé."
+            } else {
+                notes += "Volume $discipline borné à sa dernière durée admissible (${demonstrated / 60} min × $DEMONSTRATED_FACTOR), sans transfert d'une autre discipline."
+            }
         }
         val phases = mutableListOf<MultisportContract.Phase>()
         disciplines.forEachIndexed { index, discipline ->

@@ -74,6 +74,8 @@ class BrickProgramsBudgetTest {
         assertEquals(30 * 60, withBikeHistory.single { it.discipline == "run" }.step.seconds)
         assertTrue(withBikeHistory.single { it.discipline == "bike" }.metrics.speedKmh == null)
         assertNull(withBikeHistory.single { it.discipline == "bike" }.metrics.watts)
+        val report = BrickPrograms.build(pack, input(activities = listOf(activity("bike", 60))), now, goal.id)
+        assertTrue(report.notes.any { it.contains("bike") && it.contains("60 min × 1.25") })
     }
 
     @Test
@@ -92,6 +94,15 @@ class BrickProgramsBudgetTest {
         )
         assertNull(refusedSwim.plan)
         assertTrue(refusedSwim.blockers.any { it.contains("bassin") })
+
+        val pausedSwim = input().copy(settings = Settings(
+            easyPace = 390, availability = mapOf("swim" to "paused"),
+        ))
+        val refusedPause = BrickPrograms.build(
+            pack, pausedSwim, now, goal.id, BrickPrograms.Kind.CUSTOM, listOf("swim", "bike"),
+        )
+        assertNull(refusedPause.plan)
+        assertTrue(refusedPause.blockers.any { it.contains("natation") })
 
         val noBike = input(equipment = pack.equipment.map { it.copy(confirmed = it.id != "bike") })
         val refusedBike = BrickPrograms.build(
@@ -114,6 +125,10 @@ class BrickProgramsBudgetTest {
         val refusedPause = BrickPrograms.build(pack, paused, now, goal.id)
         assertNull(refusedPause.plan)
         assertTrue(refusedPause.blockers.any { it.contains("vélo") })
+
+        val live = BrickPrograms.build(pack, input().copy(live = true), now, goal.id)
+        assertNull(live.plan)
+        assertTrue(live.blockers.any { it.contains("séance en cours") })
     }
 
     @Test
