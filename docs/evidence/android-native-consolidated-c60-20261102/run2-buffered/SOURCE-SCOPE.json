@@ -1,0 +1,11 @@
+{
+  "production_base": "c60ea135ca76db6c484c58eae8233bec653fcd2d",
+  "buffer_author_commit": "d05a957e1aabf6fb5a7f5962a992dc299e2f3a4c",
+  "native_production_head": "1e662253e2f48d5d00693be220ebc563866cb210",
+  "status": "INCOMPLETE_NOT_GREEN",
+  "native_attempts": 2,
+  "third_run_performed": false,
+  "backup_test_source_commit": "08128e710835351e4baf417874981d99d2dd1ecc",
+  "backup_test_sha256": "f191ea96f62e5946fc35718bb81bed6f119c382ad1f40c4adf8d346549cbe1d8",
+  "experimental_c6": "Never executed on consolidated checkpoint; historical APK included the unselected method; excluded from published backup-only source harness"
+}

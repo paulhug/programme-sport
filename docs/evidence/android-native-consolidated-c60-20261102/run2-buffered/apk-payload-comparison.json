@@ -1,0 +1,26 @@
+{
+  "app-ui-debug.apk": {
+    "old_file_bytes": 192970292,
+    "new_file_bytes": 216017644,
+    "old_compressed_payload_bytes": 192687768,
+    "new_compressed_payload_bytes": 192687784,
+    "new_entries": [],
+    "removed_entries": [],
+    "changed_crc_entries": [
+      "classes2.dex",
+      "classes17.dex"
+    ]
+  },
+  "app-ui-debug-androidTest.apk": {
+    "old_file_bytes": 3697805,
+    "new_file_bytes": 4863638,
+    "old_compressed_payload_bytes": 3680675,
+    "new_compressed_payload_bytes": 3680675,
+    "new_entries": [],
+    "removed_entries": [],
+    "changed_crc_entries": [
+      "classes3.dex",
+      "classes4.dex"
+    ]
+  }
+}

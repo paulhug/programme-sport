@@ -1,0 +1,15 @@
+{
+  "pid": 5743,
+  "worker_tid": 5779,
+  "frames": "Entry.serializer.deserialize -> StagedEntries.get on DefaultDispatcher",
+  "first": {
+    "state": "R",
+    "ticks": 36595
+  },
+  "second": {
+    "state": "R",
+    "ticks": 36857
+  },
+  "elapsed_seconds": 2.785530563996872,
+  "delta_ticks": 262
+}

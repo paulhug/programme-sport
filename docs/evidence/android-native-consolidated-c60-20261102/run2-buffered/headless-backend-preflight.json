@@ -1,0 +1,9 @@
+{
+  "scope": "HEADLESS_BACKEND_ONLY_UI_NOT_QUALIFIED",
+  "gradle_lock_held": true,
+  "boot_completed": true,
+  "fixture_only": true,
+  "activity_manager": true,
+  "keystore2": true,
+  "user_unlocked": true
+}

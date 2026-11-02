@@ -1,0 +1,16 @@
+{
+  "tid": 2836,
+  "scope": "instrumentation runner thread; initial top -p2798 sampled main thread only",
+  "first": {
+    "user_ticks": 109188,
+    "system_ticks": 8244,
+    "state": "R"
+  },
+  "second": {
+    "user_ticks": 109435,
+    "system_ticks": 8256,
+    "state": "R"
+  },
+  "host_interval_seconds": 2.614957868005149,
+  "delta_ticks": 259
+}

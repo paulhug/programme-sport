@@ -1,0 +1,10 @@
+[
+  {
+    "selection": "com.programmesport.adaptive.NativeFunctionalConvergenceTest#ambitionPhraseReviewReopenAndExplicitPlacementStayCanonical",
+    "refused_before_adb": true
+  },
+  {
+    "selection": "com.programmesport.adaptive.NativeAmbitionBackupRoundTripDeviceTest",
+    "refused_before_adb": true
+  }
+]

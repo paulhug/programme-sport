@@ -1,0 +1,237 @@
+[
+  {
+    "path": "CODEX-TEST-RELAY.md",
+    "bytes": 4009,
+    "sha256": "68051f0736712f7557385ab73aabebce23942d359be6e0db9d8b89d618621c4c"
+  },
+  {
+    "path": "RECEPTION.md",
+    "bytes": 7895,
+    "sha256": "ab186679dab9cdcbcd1891320829fb085776bf3adbd2e8b9e293bee993a4c7b4"
+  },
+  {
+    "path": "apk-class-check-only.json",
+    "bytes": 6168,
+    "sha256": "2016d32acc2016af52f7687c38ae311000fd70da2dcf128f01bb4f51a8f3f2ed"
+  },
+  {
+    "path": "backup-parser-diagnostic-identities.json",
+    "bytes": 2198,
+    "sha256": "70316b42a9e8b3915ce1c8595fcb45332764b8c7910c882bd5286afad04258dd"
+  },
+  {
+    "path": "backup-runner-cpu-delta.json",
+    "bytes": 350,
+    "sha256": "ae3142405fe94cf9fded937eaeb994398818b5a2ef228d03282dc2fedab733e6"
+  },
+  {
+    "path": "cold4-boot-anr-events.txt",
+    "bytes": 182,
+    "sha256": "114a5f07b8f00d5344a65145bfc674237d7144edc430c4f48cbf137b865529b2"
+  },
+  {
+    "path": "cold4-boot-identity.json",
+    "bytes": 148,
+    "sha256": "611625e0d53539b5685d2dacdd3f02243224cde095a13b93c9e7019829ab9717"
+  },
+  {
+    "path": "cold4-boot.json",
+    "bytes": 93,
+    "sha256": "807debf5c84cfc7c49231afe0dc961e54ee02cfcc8fa254c6a72ec6086da9de0"
+  },
+  {
+    "path": "cold4-runtime.json",
+    "bytes": 595,
+    "sha256": "bde94c12b975bd17d2df6f9f653d3575222983eadd03f7a24247e4b5e905a800"
+  },
+  {
+    "path": "exclusive-anr-system-summary.txt",
+    "bytes": 5589,
+    "sha256": "9c7efd659f0c8b4f29c06985d7a4e6466d1f68e71db9acf08d16df98ddc0e0ad"
+  },
+  {
+    "path": "exclusive-boot-anr-events.txt",
+    "bytes": 182,
+    "sha256": "5e813367993f5f2354f633c66c0c0ac5b1c88d736716496ed82af20a1f70de1d"
+  },
+  {
+    "path": "exclusive-boot.json",
+    "bytes": 93,
+    "sha256": "7a5b9b066088bee55ba1cd83182b1e27c980f648f144fb68f3627345de6e2f3a"
+  },
+  {
+    "path": "frozen-inputs.json",
+    "bytes": 1640,
+    "sha256": "65e418ffed31fdcf31180c93184700bce7b7255162db34b6f2f3e52de28deb5a"
+  },
+  {
+    "path": "headless-backend-preflight.json",
+    "bytes": 208,
+    "sha256": "8542101e7c3219efccdb946ba1ea31966d8e18cf1d4d47bc54bf92eb27a097d4"
+  },
+  {
+    "path": "headless-inputs.json",
+    "bytes": 1854,
+    "sha256": "e74abc174bc1cd7e3551cbf492287fd84fa9958d03c9f3df7e1a9cf9be1b708f"
+  },
+  {
+    "path": "headless-selection-guards.json",
+    "bytes": 311,
+    "sha256": "587d568b382e5ce52de4ec6d009aa871ebc5f92c84fe9e3e4d8ca37aa4c93d4e"
+  },
+  {
+    "path": "headless-ui-anr-events.txt",
+    "bytes": 358,
+    "sha256": "ba5de55a6a210ce1cb644a67f662e10727f0c4b48ccfae072689503c1db1b429"
+  },
+  {
+    "path": "pedagogy-gate-exit.json",
+    "bytes": 84,
+    "sha256": "f3a111e999d0f359a021fd190fe55705eea796da746637c63223815d35a6cbf6"
+  },
+  {
+    "path": "pedagogy-gate.txt",
+    "bytes": 608,
+    "sha256": "04a723d3ef10c2c30a846a7ba88efc7d299e2d8ba01b190f8007e745c7d3cd6b"
+  },
+  {
+    "path": "run1-parser-diagnostic/DIAGNOSTIC-STOP.json",
+    "bytes": 425,
+    "sha256": "aa1e32d201e3f37b0b0cf8ef3f2dee4eb194a8160acc01f18eb13af1cf7f7a8e"
+  },
+  {
+    "path": "run1-parser-diagnostic/environment.json",
+    "bytes": 721,
+    "sha256": "c93d6d0f1d086c88aa7c018e2cfedeba7b958cee1cb30b8763149c369577831d"
+  },
+  {
+    "path": "run1-parser-diagnostic/metrics-before-diagnostic-stop.json",
+    "bytes": 243,
+    "sha256": "f5cbe98f0e02e975dc3cb1b9dadf49ae751e47c6f399124d031d5daf9191c43c"
+  },
+  {
+    "path": "run1-parser-diagnostic/native-ambition-backup-roundtrip.json",
+    "bytes": 243,
+    "sha256": "f5cbe98f0e02e975dc3cb1b9dadf49ae751e47c6f399124d031d5daf9191c43c"
+  },
+  {
+    "path": "run1-parser-diagnostic/progress-before-diagnostic-stop.json",
+    "bytes": 525,
+    "sha256": "1059bf81f1d77d998dfd8d2bd55dd925ea78aa7367080adffd9d3169350ced7b"
+  },
+  {
+    "path": "run2-buffered/SOURCE-SCOPE.json",
+    "bytes": 634,
+    "sha256": "447b288e35e348a3d027cddb14bf195071afadf8794e55d5103d2507d83fb39d"
+  },
+  {
+    "path": "run2-buffered/apk-class-check-only.json",
+    "bytes": 6157,
+    "sha256": "0f2aef57677c60bab8503ab669288eccbe645b76b92c9551f54f29c08e2e257d"
+  },
+  {
+    "path": "run2-buffered/apk-payload-comparison.json",
+    "bytes": 642,
+    "sha256": "d6e6453c7866f88403cb8f0eb390c6b845b502c2349d9af2a7d636e3bbadedb4"
+  },
+  {
+    "path": "run2-buffered/case-diagnostics.json",
+    "bytes": 199,
+    "sha256": "d8d63450f13474e4b033bdd7aaa039da1ebef65b28799850f4e062902ee51a8d"
+  },
+  {
+    "path": "run2-buffered/current-thread-identities.json",
+    "bytes": 7088,
+    "sha256": "f6d3990cb46f12920fded26028cf146e69616da524fc94c0e696d3f0c145baf1"
+  },
+  {
+    "path": "run2-buffered/current-worker-cpu.json",
+    "bytes": 299,
+    "sha256": "b3ce4d8ca2052910c3636513a00b7509efef77926f496db6d8928026ac36f62a"
+  },
+  {
+    "path": "run2-buffered/current-worker-identities.json",
+    "bytes": 5404,
+    "sha256": "78b6b79b76eb5553792752440ca81414b982a8ee814e2158ee752aa7ee4a4520"
+  },
+  {
+    "path": "run2-buffered/environment.json",
+    "bytes": 721,
+    "sha256": "c93d6d0f1d086c88aa7c018e2cfedeba7b958cee1cb30b8763149c369577831d"
+  },
+  {
+    "path": "run2-buffered/frozen-inputs.json",
+    "bytes": 2156,
+    "sha256": "374ac36e3afc57d5de30f41b577bc884ab56b3e017a9e4044b0231f1cd525d2f"
+  },
+  {
+    "path": "run2-buffered/headless-backend-preflight.json",
+    "bytes": 208,
+    "sha256": "8542101e7c3219efccdb946ba1ea31966d8e18cf1d4d47bc54bf92eb27a097d4"
+  },
+  {
+    "path": "run2-buffered/headless-backup-campaign.txt",
+    "bytes": 96,
+    "sha256": "817f5f27177cdfa2cbb59107537c1dff17ecc721a35bdadf56dfac606c946909"
+  },
+  {
+    "path": "run2-buffered/headless-ui-anr-events.txt",
+    "bytes": 646,
+    "sha256": "750c97750321de8b4d6ec65134ea8ca253d64ad70fb7546994bb8eb576e6a5b6"
+  },
+  {
+    "path": "run2-buffered/live-native-platform-progress.json",
+    "bytes": 525,
+    "sha256": "1b25c96bbe1eedb41c8be556625b6427f9c1870af0153a0a25b9c3d798af5769"
+  },
+  {
+    "path": "run2-buffered/native-ambition-backup-roundtrip.json",
+    "bytes": 295,
+    "sha256": "59912cf41342760531af288a0b08a92721a1341622b0dc3e49fc80e907545e6c"
+  },
+  {
+    "path": "run2-buffered/pedagogy-gate-exit.json",
+    "bytes": 39,
+    "sha256": "2c365ca2a6eac7f1568f8864cd493f50b71f29eb3f7716474ecbcb00756f3af4"
+  },
+  {
+    "path": "run2-buffered/pedagogy-gate.txt",
+    "bytes": 608,
+    "sha256": "04a723d3ef10c2c30a846a7ba88efc7d299e2d8ba01b190f8007e745c7d3cd6b"
+  },
+  {
+    "path": "run2-buffered/progress-unavailable.json",
+    "bytes": 55,
+    "sha256": "13a0c1b90c41461547959736b04b38327d8c5f770f58345ed19dd8826fc2c24b"
+  },
+  {
+    "path": "run2-buffered/samsung-input-check.txt",
+    "bytes": 176,
+    "sha256": "d64cbf46bc8ca1a6bec585b8516fe9209f8cb2e5408e55e100a2cc71764e9100"
+  },
+  {
+    "path": "run2-buffered/source-inputs.json",
+    "bytes": 1723,
+    "sha256": "d0e743c01ff502fc0b027fbe13a1d3a432332089de63472628d57493070d3546"
+  },
+  {
+    "path": "run2-buffered/termination.json",
+    "bytes": 158,
+    "sha256": "4886919f643b8f4cee865ba9c1d4fb3c5e57507c48af6b53bd947e324d163231"
+  },
+  {
+    "path": "run2-buffered/timeout.json",
+    "bytes": 165,
+    "sha256": "a4c6d4714ea7ecdd11e8e28b925f485c59c873e8c7d6cf5b491fdb34e7af14e6"
+  },
+  {
+    "path": "samsung-input-check.txt",
+    "bytes": 176,
+    "sha256": "d64cbf46bc8ca1a6bec585b8516fe9209f8cb2e5408e55e100a2cc71764e9100"
+  },
+  {
+    "path": "source-inputs.json",
+    "bytes": 1302,
+    "sha256": "e661b8617cf610d0dcf82608a64f3666c559f3723c63e1740e1cdd0105a52dc1"
+  }
+]

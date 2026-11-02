@@ -1,0 +1,49 @@
+{
+  "source_head": "1e662253e2f48d5d00693be220ebc563866cb210",
+  "patch_files": [
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+      "sha256": "7eee5ab572c2aeff9032096d4738c021bd9ff5600f68ff2f18fe471b74b4159c"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeAmbitionBackupRoundTripDeviceTest.kt",
+      "sha256": "f191ea96f62e5946fc35718bb81bed6f119c382ad1f40c4adf8d346549cbe1d8"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "sha256": "8ed2b6381e059a8f298726651d74a36103122c3bed7881371f3dc43d04e7f66f"
+    }
+  ],
+  "wip_preserved_branch": "codex/native-c6-counterproof-wip-20261102",
+  "wip_preserved_commit": "a4ecb59b88602e3327b7da924f4c2d9a791f2f24",
+  "expected_pedagogy_gap": [
+    "hamstring_stretch",
+    "adductor_straddle_stretch",
+    "couch_stretch",
+    "downhill_walk"
+  ],
+  "map_sources_or_libraries_changed_since_b8b8": false,
+  "status": "BUILT_NATIVE_NOT_YET_QUALIFIED",
+  "backup_source_commit": "08128e710835351e4baf417874981d99d2dd1ecc",
+  "gradle_script_sha256": "246a2dd9d596b6222164b8e3e5fc063e2e928024245b9151f4af49fbea06cbd6",
+  "native_sequence_script_sha256": "d59acfa2fd5491bc80e4ff414dead54eaedc913fc7147e4bd2e276a0cc7499d3",
+  "base_head": "c60ea135ca76db6c484c58eae8233bec653fcd2d",
+  "backend_patch_source": "d05a957e1aabf6fb5a7f5962a992dc299e2f3a4c",
+  "backend_patch_file_sha256": "7502232acadc86363c7cef0b4b88ee74be29ec4fe9483c2cfb0caac7148de461",
+  "scenario_unchanged_sha256": "f191ea96f62e5946fc35718bb81bed6f119c382ad1f40c4adf8d346549cbe1d8",
+  "timeout_seconds": 3600,
+  "qualification_scope": "HEADLESS_BACKEND_ONLY_UI_NOT_QUALIFIED",
+  "apks": [
+    {
+      "name": "app-ui-debug.apk",
+      "bytes": 216017644,
+      "sha256": "684c8ca0248ceb3fe39a294b3f0a1aec6847bf3b0e8b6b4d2388572d1287e6ed"
+    },
+    {
+      "name": "app-ui-debug-androidTest.apk",
+      "bytes": 4863638,
+      "sha256": "3655a563e772f1ec3c5e16a6a1b964ea608d0f074ab090dd229257f391bd2ebf"
+    }
+  ],
+  "runner_current_sha256": "8ed2b6381e059a8f298726651d74a36103122c3bed7881371f3dc43d04e7f66f"
+}

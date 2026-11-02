@@ -205,10 +205,13 @@ def main():
     p.add_argument('--output',required=True,type=pathlib.Path);p.add_argument('--timeout',type=int,default=3600)
     p.add_argument('--force-stop',action='store_true')
     p.add_argument('--retain-health-fixture',action='store_true')
+    p.add_argument('--headless-backend', action='store_true', help='Only the exact disposable backup method; records system UI errors without claiming UI qualification')
     p.add_argument('--classes',default='com.programmesport.adaptive.NativePlatformDurabilityTest',help='Targeted platform suite or #method')
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
-    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.(?:NativePlatformDurabilityTest|NativeFunctionalConvergenceTest|NativeOutsideAppTest|NativeOutdoorReliabilityTest)(#\w+)?',x) for x in a.classes.split(',')):
+    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.(?:NativePlatformDurabilityTest|NativeFunctionalConvergenceTest|NativeOutsideAppTest|NativeOutdoorReliabilityTest|NativeAmbitionBackupRoundTripDeviceTest)(#\w+)?',x) for x in a.classes.split(',')):
         raise ValueError('Only the disposable platform suite may run')
+    if a.headless_backend and a.classes != 'com.programmesport.adaptive.NativeAmbitionBackupRoundTripDeviceTest#encryptedOver50MiBRetainsDurablePathAndRejectsBrokenArchivesWithoutPartialWrites':
+        raise ValueError('Headless mode requires the exact disposable backup method')
     adb=[a.adb,'-P',str(a.server_port),'-s',a.serial]
     def call(*args,check=True,timeout=90):
         r=subprocess.run(adb+list(args),capture_output=True,text=True,timeout=timeout)
@@ -220,6 +223,9 @@ def main():
         if marker!='fixture-only':raise RuntimeError('Existing application refused: native fixture marker absent')
     environment={k:call('shell','getprop',v).strip() for k,v in (
         ('api','ro.build.version.sdk'),('abi','ro.product.cpu.abi'),('model','ro.product.model'),('hardware','ro.hardware'),('emulator','ro.kernel.qemu'))}
+    if a.headless_backend and (environment['emulator'] != '1' or environment['hardware'] not in {'ranchu', 'goldfish'}):
+        raise ValueError('Headless backend profile requires the owned emulator')
+    environment['qualification_scope'] = 'HEADLESS_BACKEND_ONLY_UI_NOT_QUALIFIED' if a.headless_backend else 'Android instrumentation'
     environment['Galaxy_physique']='NON TESTÉ' if environment['emulator']=='1' else 'explicit device; see hardware'
     environment['animation_scales']={key:call('shell','settings','get','global',key).strip()
         for key in ('animator_duration_scale','window_animation_scale','transition_animation_scale')}
@@ -332,11 +338,12 @@ def main():
                 print('NATIVE_FUNCTIONAL_BODY '+json.dumps(body,ensure_ascii=False),flush=True)
     (a.output/'instrumentation.txt').write_text(log)
     result=json.loads(call('shell','run-as',PACKAGE,'cat','files/native-platform-results.json'))
+    result['qualification_scope'] = environment['qualification_scope']
     result.update({'application_apk_sha256':hashlib.sha256(a.apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(a.test_apk.read_bytes()).hexdigest()})
     (a.output/'results.json').write_text(json.dumps(result,indent=2)+'\n')
     print('NATIVE_PLATFORM_CASES '+json.dumps(case_diagnostics(result,log),ensure_ascii=False),flush=True)
     print('NATIVE_EXTERNAL_UI '+json.dumps(external_ui.metadata),flush=True)
-    if external_ui.metadata['target_error_seen'] or external_ui.metadata['other_error_seen']:
+    if external_ui.metadata['target_error_seen'] or (external_ui.metadata['other_error_seen'] and not a.headless_backend):
         raise RuntimeError('An unhandled application error dialog invalidates the native receipt')
     module.classify(result)
     if 'NativeOutdoorReliabilityTest' in a.classes and not (a.output/'outdoor-metrics.json').is_file():

@@ -1,0 +1,2 @@
+HEADLESS_BACKEND_PREFLIGHT_PASS; backup only; UI remains unqualified
+BACKUP_HEADLESS_TERMINAL 1

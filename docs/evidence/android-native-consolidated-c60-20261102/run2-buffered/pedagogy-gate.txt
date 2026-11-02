@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workspace/native-consolidated/tools/check_samsung_recipe_apk.py", line 224, in <module>
+    main()
+  File "/workspace/native-consolidated/tools/check_samsung_recipe_apk.py", line 218, in main
+    result["experience2027Resources"] = check_resources(args.apk)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/native-consolidated/tools/check_samsung_recipe_apk.py", line 131, in check_resources
+    raise ValueError("Pedagogy coverage differs from the real catalogue")
+ValueError: Pedagogy coverage differs from the real catalogue

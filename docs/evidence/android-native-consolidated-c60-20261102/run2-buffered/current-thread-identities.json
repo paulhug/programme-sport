@@ -1,0 +1,53 @@
+{
+  "observed_utc": "2026-11-02T10:53:28.953093+00:00",
+  "runner_header": "\"roidJUnitRunner\" sysTid=5777",
+  "relevant_frames": [
+    "#15 pc 00000000000844d8  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BlockingCoroutine.joinBlocking)",
+    "#21 pc 0000000000084704  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl)",
+    "#27 pc 0000000000084a3c  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt.runBlockingImpl)",
+    "#33 pc 0000000000084968  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK)",
+    "#39 pc 0000000000084a74  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt.runBlockingK)",
+    "#45 pc 000000000008493c  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default)",
+    "#51 pc 0000000000084a58  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt.runBlockingK$default)",
+    "#57 pc 000000000002ba50  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (com.programmesport.adaptive.NativeAmbitionBackupRoundTripDeviceTest.encryptedOver50MiBRetainsDurablePathAndRejectsBrokenArchivesWithoutPartialWrites)",
+    "#71 pc 00000000000ed5d8  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.model.FrameworkMethod$1.runReflectiveCall)",
+    "#77 pc 00000000000e5714  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.internal.runners.model.ReflectiveCallable.run)",
+    "#83 pc 00000000000ed83c  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.model.FrameworkMethod.invokeExplosively)",
+    "#89 pc 00000000000e66dc  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.internal.runners.statements.InvokeMethod.evaluate)",
+    "#95 pc 00000000000ec220  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$3.evaluate)",
+    "#101 pc 00000000000eafe8  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.BlockJUnit4ClassRunner$1.evaluate)",
+    "#107 pc 00000000000ecc5c  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner.runLeaf)",
+    "#113 pc 00000000000eb6f4  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.BlockJUnit4ClassRunner.runChild)",
+    "#119 pc 00000000000eb6d4  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.BlockJUnit4ClassRunner.runChild)",
+    "#125 pc 00000000000ec280  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$4.run)",
+    "#131 pc 00000000000ec1a8  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$1.schedule)",
+    "#137 pc 00000000000ecbf0  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner.runChildren)",
+    "#143 pc 00000000000ec8c0  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner.access$100)",
+    "#149 pc 00000000000ec1e0  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$2.evaluate)",
+    "#155 pc 00000000000ec220  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$3.evaluate)",
+    "#161 pc 00000000000ecb70  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner.run)",
+    "#167 pc 00000000000b2dc4  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (androidx.test.ext.junit.runners.AndroidJUnit4.run)",
+    "#173 pc 00000000000ed334  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.Suite.runChild)",
+    "#179 pc 00000000000ed314  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.Suite.runChild)",
+    "#185 pc 00000000000ec280  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$4.run)",
+    "#191 pc 00000000000ec1a8  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$1.schedule)",
+    "#197 pc 00000000000ecbf0  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner.runChildren)",
+    "#203 pc 00000000000ec8c0  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner.access$100)",
+    "#209 pc 00000000000ec1e0  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$2.evaluate)",
+    "#215 pc 00000000000ec220  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$3.evaluate)",
+    "#221 pc 00000000000ecb70  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner.run)",
+    "#227 pc 00000000000e9230  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runner.JUnitCore.run)"
+  ],
+  "cpu": {
+    "first": {
+      "state": "S",
+      "ticks": 87896
+    },
+    "second": {
+      "state": "S",
+      "ticks": 87896
+    },
+    "elapsed_seconds": 2.614422165992437,
+    "delta_ticks": 0
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "source": "debuggerd -b (backtrace only), owned synthetic app",
+  "header": "----- pid 2798 at 2026-11-02 10:19:30.331662478+0000 -----",
+  "runner_header": "\"roidJUnitRunner\" sysTid=2836",
+  "selected_frames": [
+    "apex/com.android.i18n/lib64/libicu_jni.so (NativeConverter_decode(_JNIEnv*, _jclass*, long, _jbyteArray*, int, _jcharArray*, int, _jintArray*, unsigned char)+820) (BuildId: 2203a171c4131ed29cc17e799b171e0d)",
+    "memfd:jit-cache (deleted) (offset 0x2000000) (com.android.icu.charset.CharsetDecoderICU.decodeLoop+372)",
+    "memfd:jit-cache (deleted) (offset 0x2000000) (sun.nio.cs.StreamDecoder.read+629)",
+    "memfd:jit-cache (deleted) (offset 0x2000000) (sun.nio.cs.StreamDecoder.read0+165)",
+    "memfd:jit-cache (deleted) (offset 0x2000000) (sun.nio.cs.StreamDecoder.read+73)",
+    "memfd:jit-cache (deleted) (offset 0x2000000) (com.programmesport.StreamingBackup$JsonValues.advance+185)",
+    "memfd:jit-cache (deleted) (offset 0x2000000) (com.programmesport.StreamingBackup$JsonValues.value+308)",
+    "data/app/~~4OyHpoou3MIrKpBXmcaKsg==/com.programmesport.adaptive.debug-Cx3KM6PzSpHtojyq-hByXg==/base.apk (com.programmesport.StreamingBackup.inspect)",
+    "data/app/~~4OyHpoou3MIrKpBXmcaKsg==/com.programmesport.adaptive.debug-Cx3KM6PzSpHtojyq-hByXg==/base.apk (com.programmesport.BackupImportFile.inspect)",
+    "data/app/~~4OyHpoou3MIrKpBXmcaKsg==/com.programmesport.adaptive.debug-Cx3KM6PzSpHtojyq-hByXg==/base.apk (com.programmesport.BackupImportFile.inspect$default)",
+    "data/app/~~53V_gxwADzWoLBUs4v7iUw==/com.programmesport.adaptive.debug.test-Nl_Vl1GA3La5sAjCFunOkw==/base.apk (com.programmesport.adaptive.NativeAmbitionBackupRoundTripDeviceTest$encryptedOver50MiBRetainsDurablePathAndRejectsBrokenArchivesWithoutPartialWrites$1.invokeSuspend)"
+  ],
+  "cpu_observation": {
+    "tid": 2836,
+    "scope": "instrumentation runner thread; initial top -p2798 sampled main thread only",
+    "first": {
+      "user_ticks": 109188,
+      "system_ticks": 8244,
+      "state": "R"
+    },
+    "second": {
+      "user_ticks": 109435,
+      "system_ticks": 8256,
+      "state": "R"
+    },
+    "host_interval_seconds": 2.614957868005149,
+    "delta_ticks": 259
+  }
+}

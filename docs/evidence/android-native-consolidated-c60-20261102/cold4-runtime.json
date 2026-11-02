@@ -1,0 +1,32 @@
+{
+  "old_emulator_pid": 1992408,
+  "new_launcher_pid": 2783641,
+  "old_vcpu": 2,
+  "new_vcpu": 4,
+  "host_cpu_quota": 4,
+  "command": [
+    "/workspace/sport-native-qualification/sdk/emulator/emulator",
+    "-avd",
+    "c6_api34",
+    "-port",
+    "5580",
+    "-no-window",
+    "-no-audio",
+    "-no-snapshot",
+    "-no-boot-anim",
+    "-no-metrics",
+    "-gpu",
+    "swiftshader",
+    "-feature",
+    "Vulkan",
+    "-accel",
+    "off",
+    "-cores",
+    "4",
+    "-memory",
+    "1536",
+    "-skip-adb-auth"
+  ],
+  "android_timeouts_changed": false,
+  "application_undo_window_changed": false
+}

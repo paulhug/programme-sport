@@ -1,0 +1,47 @@
+         1793612583.734   523   539 W ActivityManager: Slow operation: 99ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+         1793612583.734   523   539 W ActivityManager: Slow operation: 100ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+         1793612584.229   523  1151 E ActivityManager: ANR in com.android.systemui
+         1793612584.229   523  1151 E ActivityManager: PID: 742
+         1793612584.229   523  1151 E ActivityManager: Reason: executing service com.android.systemui/.keyguard.KeyguardService
+         1793612584.229   523  1151 E ActivityManager: ErrorId: c5686ee5-b3c3-4dc6-acb4-0236c7e14db7
+         1793612584.229   523  1151 E ActivityManager: Frozen: false
+         1793612584.229   523  1151 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+         1793612584.229   523  1151 E ActivityManager: ----- Output from /proc/pressure/memory -----
+         1793612584.229   523  1151 E ActivityManager: some avg10=0.00 avg60=0.00 avg300=0.00 total=83019
+         1793612584.229   523  1151 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=14211
+         1793612584.229   523  1151 E ActivityManager: ----- End output from /proc/pressure/memory -----
+         1793612584.229   523  1151 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+         1793612584.229   523  1151 E ActivityManager: some avg10=86.11 avg60=59.40 avg300=22.05 total=79849962
+         1793612584.229   523  1151 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+         1793612584.229   523  1151 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+         1793612584.229   523  1151 E ActivityManager: ----- Output from /proc/pressure/io -----
+         1793612584.229   523  1151 E ActivityManager: some avg10=3.39 avg60=7.21 avg300=3.72 total=14882691
+         1793612584.229   523  1151 E ActivityManager: full avg10=0.05 avg60=1.32 avg300=0.73 total=3200022
+         1793612584.229   523  1151 E ActivityManager: ----- End output from /proc/pressure/io -----
+         1793612584.229   523  1151 E ActivityManager: 
+         1793612584.229   523  1151 E ActivityManager: CPU usage from 2220ms to 23791ms later (2026-11-02 09:42:41.898 to 2026-11-02 09:43:03.469):
+         1793612584.229   523  1151 E ActivityManager:   60% 523/system_server: 19% user + 40% kernel / faults: 4843 minor 123 major
+         1793612584.229   523  1151 E ActivityManager:   17% 1054/com.android.launcher3: 6.8% user + 10% kernel / faults: 8239 minor 21 major
+         1793612584.229   523  1151 E ActivityManager:   13% 742/com.android.systemui: 4.8% user + 8.4% kernel / faults: 1894 minor 14 major
+         1793612584.229   523  1151 E ActivityManager:   5.2% 909/com.android.phone: 2.3% user + 2.9% kernel / faults: 1346 minor 9 major
+         1793612584.229   523  1151 E ActivityManager:   4.5% 129/logd: 0.9% user + 3.5% kernel / faults: 160 minor
+         1793612584.229   523  1151 E ActivityManager:   4.4% 67/kworker/1:1H-kverityd: 0% user + 4.4% kernel
+         1793612584.229   523  1151 E ActivityManager:   3.9% 384/surfaceflinger: 1.9% user + 1.9% kernel / faults: 47 minor
+         1793612584.229   523  1151 E ActivityManager:   3.7% 338/android.hardware.sensors-service.multihal: 1.4% user + 2.3% kernel
+         1793612584.229   523  1151 E ActivityManager:   2.6% 400/logcat: 0.4% user + 2.1% kernel
+         1793612584.229   523  1151 E ActivityManager:   2.4% 529/kworker/0:3H-kblockd: 0% user + 2.4% kernel
+         1793612584.229   523  1151 E ActivityManager: 99% TOTAL: 27% user + 64% kernel + 0.1% iowait + 4.1% irq + 2.9% softirq
+         1793612584.229   523  1151 E ActivityManager: CPU usage from 136758ms to -5375ms ago (1970-01-01 00:00:00.000 to 2026-11-02 09:42:45.052):
+         1793612584.229   523  1151 E ActivityManager: 87% TOTAL: 24% user + 56% kernel + 2.5% iowait + 2.9% irq + 1.9% softirq
+         1793612584.371   523   539 W ActivityManager: Slow operation: 169ms so far, now at attachApplicationLocked: immediately before bindApplication
+         1793612584.534   523   900 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 1178
+         1793612584.574   523   539 W ActivityManager: Slow operation: 290ms so far, now at attachApplicationLocked: immediately after bindApplication
+         1793612584.574   523   539 W ActivityManager: Slow operation: 371ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+         1793612584.936   523   539 W ActivityManager: Slow operation: 361ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+         1793612584.948   523   539 W ActivityManager: Slow operation: 374ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+         1793612586.193   523  1151 D ActivityManager: Completed ANR of com.android.systemui in 26516ms, latency 107ms
+         1793612586.546   523   555 W ActivityManager: Slow operation: 101ms so far, now at startProcess: done creating new process record
+         1793612586.546   523   555 W ActivityManager: Slow operation: 101ms so far, now at startProcess: stepping in to startProcess
+         1793612586.587   523   555 I ActivityManager: com.android.devicelockcontroller is exempt from freezer
+         1793612586.618   523   555 W ActivityManager: Slow operation: 173ms so far, now at startProcess: done starting proc!
+         1793612586.621   523   556 W ActivityManager: Slow operation: 74ms so far, now at startProcess: asking zygote to start proc

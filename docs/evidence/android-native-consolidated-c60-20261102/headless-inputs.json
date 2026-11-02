@@ -1,0 +1,45 @@
+{
+  "source_head": "c60ea135ca76db6c484c58eae8233bec653fcd2d",
+  "patch_files": [
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+      "sha256": "7eee5ab572c2aeff9032096d4738c021bd9ff5600f68ff2f18fe471b74b4159c"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeAmbitionBackupRoundTripDeviceTest.kt",
+      "sha256": "f191ea96f62e5946fc35718bb81bed6f119c382ad1f40c4adf8d346549cbe1d8"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "sha256": "6355f1803b15cb534e937ad31768bd4b6a47a87a911d2713a3aca8b5d7a6750d"
+    }
+  ],
+  "wip_preserved_branch": "codex/native-c6-counterproof-wip-20261102",
+  "wip_preserved_commit": "a4ecb59b88602e3327b7da924f4c2d9a791f2f24",
+  "expected_pedagogy_gap": [
+    "hamstring_stretch",
+    "adductor_straddle_stretch",
+    "couch_stretch",
+    "downhill_walk"
+  ],
+  "map_sources_or_libraries_changed_since_b8b8": false,
+  "status": "PREPARING_NOT_NATIVE_QUALIFIED",
+  "backup_source_commit": "08128e710835351e4baf417874981d99d2dd1ecc",
+  "gradle_script_sha256": "246a2dd9d596b6222164b8e3e5fc063e2e928024245b9151f4af49fbea06cbd6",
+  "native_sequence_script_sha256": "d59acfa2fd5491bc80e4ff414dead54eaedc913fc7147e4bd2e276a0cc7499d3",
+  "apks": [
+    {
+      "name": "app-ui-debug.apk",
+      "bytes": 192970292,
+      "sha256": "9c1b6b40ac3c5d9ec56d2a094d47392b0e489cc3cb13ee7d2dfc28d0484ed4d4"
+    },
+    {
+      "name": "app-ui-debug-androidTest.apk",
+      "bytes": 3697805,
+      "sha256": "82438ac1e16740b864f604dbf182b53c08322ee06996d924123b4754e29d0a2d"
+    }
+  ],
+  "runner_current_sha256": "8ed2b6381e059a8f298726651d74a36103122c3bed7881371f3dc43d04e7f66f",
+  "qualification_scope": "HEADLESS_BACKEND_ONLY_UI_NOT_QUALIFIED",
+  "ui_preflight": "FAILED_SYSTEMUI_ANR_C6_NOT_RUN"
+}

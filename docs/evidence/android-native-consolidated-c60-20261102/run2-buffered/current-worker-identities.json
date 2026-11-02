@@ -1,0 +1,48 @@
+[
+  {
+    "thread": "\"roidJUnitRunner\" sysTid=5777",
+    "frames": [
+      "#15 pc 00000000000844d8  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BlockingCoroutine.joinBlocking)",
+      "#21 pc 0000000000084704  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl)",
+      "#27 pc 0000000000084a3c  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt.runBlockingImpl)",
+      "#33 pc 0000000000084968  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK)",
+      "#39 pc 0000000000084a74  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt.runBlockingK)",
+      "#45 pc 000000000008493c  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default)",
+      "#51 pc 0000000000084a58  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.BuildersKt.runBlockingK$default)",
+      "#57 pc 000000000002ba50  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (com.programmesport.adaptive.NativeAmbitionBackupRoundTripDeviceTest.encryptedOver50MiBRetainsDurablePathAndRejectsBrokenArchivesWithoutPartialWrites)",
+      "#71 pc 00000000000ed5d8  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.model.FrameworkMethod$1.runReflectiveCall)",
+      "#77 pc 00000000000e5714  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.internal.runners.model.ReflectiveCallable.run)",
+      "#83 pc 00000000000ed83c  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.model.FrameworkMethod.invokeExplosively)",
+      "#89 pc 00000000000e66dc  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.internal.runners.statements.InvokeMethod.evaluate)",
+      "#95 pc 00000000000ec220  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner$3.evaluate)",
+      "#101 pc 00000000000eafe8  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.BlockJUnit4ClassRunner$1.evaluate)",
+      "#107 pc 00000000000ecc5c  /data/app/~~C95r0MLyOX5HAny0nbK3qQ==/com.programmesport.adaptive.debug.test-lnThOfKL_qkbPaslVGcUmw==/base.apk (org.junit.runners.ParentRunner.runLeaf)"
+    ]
+  },
+  {
+    "thread": "\"DefaultDispatch\" sysTid=5779",
+    "frames": [
+      "#11 pc 00000000020666c7  /memfd:jit-cache (deleted) (offset 0x2000000) (com.programmesport.Entry$$serializer.deserialize+1031)",
+      "#13 pc 000000000200ab4e  /memfd:jit-cache (deleted) (offset 0x2000000) (com.programmesport.Entry$$serializer.deserialize+126)",
+      "#19 pc 000000000201f7be  /memfd:jit-cache (deleted) (offset 0x2000000) (com.programmesport.StagedEntries.get+862)"
+    ]
+  },
+  {
+    "thread": "\"DefaultDispatch\" sysTid=5780",
+    "frames": [
+      "#15 pc 00000000000d3d6c  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park)",
+      "#21 pc 00000000000d3f20  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark)",
+      "#27 pc 00000000000d3dec  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker)",
+      "#33 pc 00000000000d3dd4  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run)"
+    ]
+  },
+  {
+    "thread": "\"DefaultDispatch\" sysTid=5781",
+    "frames": [
+      "#15 pc 00000000000d3d6c  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park)",
+      "#21 pc 00000000000d3f20  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark)",
+      "#27 pc 00000000000d3dec  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker)",
+      "#33 pc 00000000000d3dd4  /data/app/~~djKdwvmhFRNqofdoz1mEqA==/com.programmesport.adaptive.debug-zhtdQeAb7bXS8XWHXxTMcA==/base.apk (kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run)"
+    ]
+  }
+]
