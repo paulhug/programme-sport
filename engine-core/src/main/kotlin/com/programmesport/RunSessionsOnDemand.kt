@@ -40,6 +40,15 @@ import com.programmesport.StepPrescriptions.WorkType
  */
 object RunSessionsOnDemand {
 
+    /** D37 only transforms the explicitly supplied outing; no builder or automatic adoption is invoked. */
+    fun technicalDescent(existing: com.programmesport.chemin.c5.D37ExistingEasyOuting, journal: SelfJournal, now: Long,
+        request: com.programmesport.chemin.c5.TechnicalDescent.Request): com.programmesport.chemin.c5.D37PracticeReport =
+        com.programmesport.chemin.c5.TechnicalDescent.apply(existing, journal, now, request)
+
+    fun nightRehearsal(existing: com.programmesport.chemin.c5.D37ExistingEasyOuting, journal: SelfJournal, now: Long,
+        request: com.programmesport.chemin.c5.NightRehearsal.Request): com.programmesport.chemin.c5.D37PracticeReport =
+        com.programmesport.chemin.c5.NightRehearsal.apply(existing, journal, now, request)
+
     /** D35 bounded segment inside the existing EASY outing; no additional volume. */
     fun downhillExposure(pack: Pack, journal: SelfJournal, now: Long,
         request: com.programmesport.chemin.c5.D35Downhill.Request): com.programmesport.chemin.c5.D35Downhill.Report =
