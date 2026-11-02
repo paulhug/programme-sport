@@ -10,6 +10,7 @@ import com.programmesport.chemin.c6.AmbitionDeclarationDrafts
 object D35CanonicalDeclarations {
     const val CONFIGURATION_KIND = "ambition_configuration"
     const val VERSION = "d35-c5-declarations-v1"
+    const val HYROX_VERSION = "d35-c5-personal-hyrox-v2"
     const val HYROX = "skill.hybrid_transitions:personal_hyrox_chain"
     const val BRICK = "skill.hybrid_transitions:personal_multisport_brick"
     const val BURPEE = "muscle.strength_endurance:hybrid_station_burpee"
@@ -63,7 +64,7 @@ object D35CanonicalDeclarations {
             c["declaration_id"].isNullOrBlank() || c["declaration_revision"].isNullOrBlank() ||
             d.kind == CanonicalDeclarationKind.AMBITION_CONFIGURATION && c["source_requirement_id"].isNullOrBlank() ||
             c["declaration_version"] != "1" || !metadataValid(d, c)) return null
-        return PathMethod("d35-declared-${d.metric}", VERSION, d.solverId, s, emptySet(), MethodSupport.QUALIFIED_SCOPED,
+        return PathMethod("d35-declared-${d.metric}", if (d.scopeId == HYROX) HYROX_VERSION else VERSION, d.solverId, s, emptySet(), MethodSupport.QUALIFIED_SCOPED,
             listOf("$TEST#${d.test}"), AUTHORITY,
             listOf("Déclaration canonique choisie explicitement, identité et révision exactes ; aucune mesure ni aptitude physiologique déduite.",
                 when (d.scopeId) {
@@ -156,7 +157,8 @@ object D35CanonicalDeclarations {
         var blockers: List<String> = emptyList()
         val plan = when (d.scopeId) {
             HYROX, BURPEE -> {
-                val report = HyroxPrograms.build(f.pack, input, f.at, goal.id)
+                val report = HyroxPrograms.build(f.pack, input, f.at, goal.id,
+                    sequence = if (d.scopeId == HYROX) c.getValue("sequence").split('→') else null)
                 blockers = report.blockers
                 report.plan?.takeIf { p ->
                     if (d.scopeId == HYROX) HyroxChain.of(p).phases.mapNotNull { it.exerciseId }.joinToString("→") == c["sequence"]

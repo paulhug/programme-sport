@@ -1,0 +1,4 @@
+c5044c659e8d0db46b2a1b2896d8d2ab3a6fa359004ff8c5afeea7658771327a  engine-core/src/main/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarations.kt
+9dd123193b4ebfc90a4a808617aab0aa74379748a43c211d67ec71b6a96dedb9  engine-core/src/test/kotlin/com/programmesport/chemin/c5/D35CanonicalDeclarationsTest.kt
+621cecf43117a47175e516da5ae46ac10d41caac7d5b39a71f239f738c7f3611  engine-core/src/test/kotlin/com/programmesport/chemin/c5/PersonalHyroxDeclarationAdapterTest.kt
+538fd730d8152f92eed19b4154ac593e1f2ef3f7da180334cfbf76269753ea80  engine-core/src/test/resources/chemin/hyrox-held-v1.json
