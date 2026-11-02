@@ -1,0 +1,29 @@
+Compiled from "MapView.java"
+public interface org.maplibre.android.maps.MapView$OnTileActionListener {
+  public abstract void onTileAction(org.maplibre.android.tile.TileOperation, int, int, int, int, int, java.lang.String);
+}
+Compiled from "MapView.java"
+public interface org.maplibre.android.maps.MapView$OnDidFinishRenderingFrameListener {
+  public abstract void onDidFinishRenderingFrame(boolean, double, double);
+}
+Compiled from "TileOperation.java"
+public final class org.maplibre.android.tile.TileOperation extends java.lang.Enum<org.maplibre.android.tile.TileOperation> {
+  public static final org.maplibre.android.tile.TileOperation RequestedFromCache;
+  public static final org.maplibre.android.tile.TileOperation RequestedFromNetwork;
+  public static final org.maplibre.android.tile.TileOperation LoadFromNetwork;
+  public static final org.maplibre.android.tile.TileOperation LoadFromCache;
+  public static final org.maplibre.android.tile.TileOperation StartParse;
+  public static final org.maplibre.android.tile.TileOperation EndParse;
+  public static final org.maplibre.android.tile.TileOperation Error;
+  public static final org.maplibre.android.tile.TileOperation Cancelled;
+  public static final org.maplibre.android.tile.TileOperation NullOp;
+  public static org.maplibre.android.tile.TileOperation[] values();
+  public static org.maplibre.android.tile.TileOperation valueOf(java.lang.String);
+  static {};
+}
+  public void addOnDidFinishRenderingFrameListener(org.maplibre.android.maps.MapView$OnDidFinishRenderingFrameListener);
+  public void removeOnDidFinishRenderingFrameListener(org.maplibre.android.maps.MapView$OnDidFinishRenderingFrameListener);
+  public void addOnDidFinishRenderingFrameListener(org.maplibre.android.maps.MapView$OnDidFinishRenderingFrameWithStatsListener);
+  public void removeOnDidFinishRenderingFrameListener(org.maplibre.android.maps.MapView$OnDidFinishRenderingFrameWithStatsListener);
+  public void addOnTileActionListener(org.maplibre.android.maps.MapView$OnTileActionListener);
+  public void removeOnTileActionListener(org.maplibre.android.maps.MapView$OnTileActionListener);

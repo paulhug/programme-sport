@@ -1,0 +1,4 @@
+494225cddb78aa69bdea38f61f85e385cc7b619705f90dac96f7177a5beef5d0  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapPerformanceDeviceTest.kt
+0e2b86a35f27ef7ad473476e34df07a17c4887d454848823f1c84078106d62cf  app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+983499dfde4c30460cc9402470d4cb62b8cd97b644b32f6922d91b4dece0b50b  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeRenderWitness.kt
+5d332e4f48273d5ba5f15a7c37597e8066da84c6b4949f27cb41759b38e24193  app-ui/src/test/kotlin/com/programmesport/adaptive/NativeRenderWitnessTest.kt

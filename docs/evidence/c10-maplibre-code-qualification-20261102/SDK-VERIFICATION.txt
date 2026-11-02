@@ -1,0 +1,8 @@
+MapLibre org.maplibre.gl:android-sdk:13.6.1, locked in app-ui/gradle.lockfile.
+Actual cached AAR SHA256:3863ef506991b590270e1418129a44b98d73da31251c011dc440ea6121fb01aa
+Same expected SHA256 in gradle/verification-metadata.xml.
+MapView tile callback: TileOperation +5ints +String (7 arguments).
+TileOperation matches all9NativeTileOperation cases exactly.
+Frame callback: boolean,double,double (3 arguments); exact add/remove methods available.
+Signatures extracted with javap from classes.jar inside the actual verified AAR; no stub or alternate SDK.
+Gradle compileSDK37, official Samsung AAR required, strict dependency verification; no SDK/lock/dependency/signature changes.
