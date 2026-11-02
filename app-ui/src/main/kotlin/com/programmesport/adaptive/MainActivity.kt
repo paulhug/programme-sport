@@ -1200,7 +1200,8 @@ fun SportApp(
                 if (page == null) Column(Modifier.fillMaxSize().padding(16.dp)) {
                     TextButton({ ambitionGoalId = null }) { Text("Retour aux ambitions") }
                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
-                } else AmbitionDetail2027(page,
+                } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+                AmbitionDetail2027(page,
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
                     onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },
@@ -1216,6 +1217,7 @@ fun SportApp(
                     onOpenThread = { goToTab(0); jourView = "thread" },
                     refreshing = ambitionPageReading,
                     zoneId = state.settings.timeZoneId ?: "UTC")
+                }
             } else if (coachOpen) {
                 screenStates.SaveableStateProvider("coach") {
                     CoachScreen(vm,state,closeCoach,showPlan,
