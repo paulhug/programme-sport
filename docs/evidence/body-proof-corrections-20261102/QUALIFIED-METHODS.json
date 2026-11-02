@@ -1,0 +1,60 @@
+{
+  "distinctPassed": 11,
+  "methods": [
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbitionBindingTest",
+      "method": "reAdoptingAnIdentityKeepsOtherAmbitionsInTheirOriginalTintSlot",
+      "artifact": "green/TEST-com.programmesport.adaptive.BodyAmbitionBindingTest.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbitionBindingTest",
+      "method": "staleConfigurationAndFuturePlannedFactsNeverBecomeMeasuredAndDeletedIdentityKeepsItsTintSlot",
+      "artifact": "green/TEST-com.programmesport.adaptive.BodyAmbitionBindingTest.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbitionBindingTest",
+      "method": "twoCanonicalAmbitionsUseExactC3SourcesAndFiltersWithoutWritesOrLocalizingRunning",
+      "artifact": "green/TEST-com.programmesport.adaptive.BodyAmbitionBindingTest.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
+      "method": "bothHipAxesHaveDistinctReadableLabels",
+      "artifact": "final-hip/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
+      "method": "filtersRegionProofAndReturnRemainReadableAt200PercentLight",
+      "artifact": "green/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
+      "method": "eachRecordedReadingKeepsItsOwnValueSourceAndConditions",
+      "artifact": "green/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
+      "method": "anUnresolvedMeasurementDoesNotMeanThatNoMeasurementWasRecorded",
+      "artifact": "green/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
+      "method": "filtersRegionProofAndReturnRemainReadableAt200PercentDark",
+      "artifact": "green/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbitionHostRevisionTest",
+      "method": "rawHeadsRefreshTheBodyEvenWhenDashboardRowsNeverChange",
+      "artifact": "green/TEST-com.programmesport.adaptive.BodyAmbitionHostRevisionTest.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "method": "canonicalRequirementsOpenTheirAmbitionAndReturnToTheSameRegionAt200Percent",
+      "artifact": "main/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml"
+    },
+    {
+      "classname": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "method": "canonicalRequirementsKeepTheSameReturnInDarkAt200Percent",
+      "artifact": "main/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml"
+    }
+  ]
+}
