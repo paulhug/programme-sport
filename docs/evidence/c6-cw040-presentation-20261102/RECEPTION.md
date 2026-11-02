@@ -33,3 +33,7 @@ Le premier échec ENOSPC, survenu avant les cas app, est conservé dans `initial
 La revue parent du diff confirme la conservation des gardes matching/projection/heure, des statuts freshness/comparison et des callbacks. La map de noms facultative ne choisit aucune méthode ni protocole.
 
 Qualification Android exécutée ici sous Robolectric : aucune qualification physique ou création d'APK revendiquée par ce lot.
+
+## Corrections Copilot et CW047
+
+Les quatre remarques Copilot320 et neuf titres CW047 sont appliqués (code8de6088c9). Cinq méthodes affectées sont vertes,34 autres résultats inchangés réutilisés : toujours39 distinctes. Les textes de mesure restent réservés à MEASUREMENT ; les garanties sont seulement filtrées en présentation ; les instants/guards et traces brutes restent identiques. Voir `copilot-cw047/RECEPTION.md`, manifeste, sommes sources, XML et commandes. Aucun Corps numérique dans ce lot.
