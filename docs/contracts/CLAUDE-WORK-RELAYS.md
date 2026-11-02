@@ -1040,6 +1040,7 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-035 | **D-35, C5 v1 : les validations de Claude dont le C4 a besoin** ([DECISION-CLAUDE-C5-V1](../le-chemin/DECISION-CLAUDE-C5-V1.md)). | **Codex**, C4 (#280) :
 | CW-UX27-036 | **Visas d'expérience de Claude** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md)) :
 | CW-UX27-037 | **Visas Claude, deuxième passe** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md#deuxième-passe-0211-nuit)) : #276 et #279 accordés ; #274 et #280 accordés avec reformulations à appliquer à la réception. Aucun code de Claude. | Work, Codex, MiniMax | OUVERT |
+| CW-UX27-038 | **Assistant ↔ C4** ([IA-C4-ASSISTANT](../le-chemin/IA-C4-ASSISTANT.md)) : un seul outil `composer_chemin` sur `CheminProjector`, phrases cadre par sceau, 5 tests à la réception de #280. Claude branche après fusion de #280. | Codex, Work | OUVERT |
   - #281 accordé ;
   - #282 accordé ;
   - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
