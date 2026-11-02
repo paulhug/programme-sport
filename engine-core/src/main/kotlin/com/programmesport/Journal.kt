@@ -7,6 +7,7 @@ object Journal {
     val kinds =
         setOf(
             "aquatic_lesson",
+            "ambition_configuration",
             "workout_template",
             "workout_draft",
             "running_opponent",
@@ -109,6 +110,15 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "ambition_configuration" -> {
+                            val value = Codec.json.decodeFromString<AmbitionConfiguration>(e.payload)
+                            require(value.validShape() && value.choices.size == 1)
+                            val choice = value.choices.single()
+                            require(choice.protocolId == null && choice.protocolVersion == null && choice.declarationRef == null)
+                            val scope = requireNotNull(choice.conditions["scope_id"])
+                            val fields = choice.conditions.filterKeys { it != "scope_id" }.mapValues { requireNotNull(it.value) }
+                            require(com.programmesport.chemin.c5.D35CanonicalDeclarations.validDefinitionFields(scope, fields))
+                        }
                         "aquatic_lesson" -> {
                             val value = Codec.json.decodeFromString<AquaticLesson>(e.payload)
                             require(value.id == e.entity && AquaticLearning.valid(value))

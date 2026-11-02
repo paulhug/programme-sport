@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T18:13:33.001Z" hostname="307fb7d058d1" time="0.718">
+  <properties/>
+  <testcase name="editingASelectedMetadataSourceDoesNotRewriteItsGoalAndPageAndBodyFailClosed" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="0.715"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -49,7 +49,7 @@ internal object AmbitionPathFeedBinding {
         val held = read.current ?: return AmbitionPathFeedScene(events)
         val before = requireNotNull(read.before)
         val ambitions = listOf(AmbitionUnderstanding.understand(goal.name))
-        val selections = AmbitionProtocols.selections(goal, read.facts.pack)
+        val selections = AmbitionProtocols.selections(goal, read.facts)
         val assessment = PathRevisionEngine.assess(held, before, read.facts, selections,
             read.refusedProposalIds, ambitions)
         if (assessment.kind == PathRevisionKind.UNAVAILABLE || assessment.criticFindings.isNotEmpty())

@@ -553,6 +553,16 @@ fun SportApp(
     val proofInspector = vm.proofInspector
     val inspectedProof by proofInspector.state.collectAsStateWithLifecycle()
     DisposableEffect(proofInspector) { onDispose { proofInspector.close() } }
+    val journalUndo by vm.journalUndo.collectAsStateWithLifecycle()
+    val journalUndoSecondsLeft by vm.journalUndoSecondsLeft.collectAsStateWithLifecycle()
+    val declarationController = vm.ambitionDeclarations
+    DisposableEffect(declarationController) { onDispose { declarationController.dismissReview() } }
+    LaunchedEffect(ambitionOpen) { declarationController.dismissReview() }
+    val declarationRecords by declarationController.records.collectAsStateWithLifecycle()
+    val declarationReading by declarationController.reading.collectAsStateWithLifecycle()
+    val declarationAction by declarationController.action.collectAsStateWithLifecycle()
+    val declarationReceipt by declarationController.receipt.collectAsStateWithLifecycle()
+    val declarationNotice by declarationController.notice.collectAsStateWithLifecycle()
     val ambitionController = vm.ambitionAtelier
     val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
     val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
@@ -561,7 +571,9 @@ fun SportApp(
     val ambitionEditingGoalId by ambitionController.editingGoalId.collectAsStateWithLifecycle()
     val ambitionNotice by ambitionController.notice.collectAsStateWithLifecycle()
     val closeAmbitionAtelier = {
-        if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+        if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING &&
+            declarationAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+            protectedAction.cancel(); declarationController.dismissReview()
             ambitionController.closeEditor(); ambitionOpen = false
         }
     }
@@ -878,26 +890,49 @@ fun SportApp(
         ProofSource2027(inspection, proofInspector::close, proofInspector::openCurrentVersion)
     }
     if (ambitionOpen) {
-        val writingAtelier by rememberUpdatedState(ambitionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
+        val writingAtelier by rememberUpdatedState(ambitionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING ||
+            declarationAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
         ModalBottomSheet(onDismissRequest = closeAmbitionAtelier,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
                 confirmValueChange = { value -> value != SheetValue.Hidden || !writingAtelier })) {
-            AmbitionAtelier2027(ambitionScene, ambitionController::edit, ambitionController::confirmUnderstanding,
-                ambitionController::showStep,
+            AmbitionAtelier2027(ambitionScene,
+                { if (!writingAtelier) ambitionController.edit(it) },
+                { if (!writingAtelier) ambitionController.confirmUnderstanding() },
+                { if (!writingAtelier) ambitionController.showStep(it) },
                 onClose = closeAmbitionAtelier,
                 onSession = { candidate ->
-                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                    if (!writingAtelier) {
                         ambitionController.dismissReview(); ambitionOpen = false; showPlan(candidate.plan)
                     }
                 },
-                onPrepareAdoption = ambitionController::prepareAdoption,
-                action = ambitionAction, onConfirmAction = ambitionController::confirmAdoption,
-                onDismissAction = ambitionController::dismissReview,
+                onPrepareAdoption = { if (!writingAtelier) { declarationController.dismissReview(); ambitionController.prepareAdoption() } },
+                action = ambitionAction, onConfirmAction = { if (!writingAtelier) ambitionController.confirmAdoption() },
+                onDismissAction = { if (!writingAtelier) ambitionController.dismissReview() },
+                sourceManagement = {
+                    AmbitionDeclarations2027(declarationRecords, declarationReading,
+                        declarationAction?.copy(undoSecondsLeft = journalUndoSecondsLeft.takeIf {
+                            it > 0 && declarationReceipt?.undo === journalUndo }), declarationNotice,
+                        enabled = ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING,
+                        onPrepare = { label, scopeId, fields, id ->
+                            ambitionController.dismissReview(); declarationController.prepare(label, scopeId, fields, id)
+                        }, onDelete = { id -> ambitionController.dismissReview(); declarationController.prepareDelete(id) },
+                        onDismiss = declarationController::dismissReview,
+                        onUndo = {
+                            journalUndo?.takeIf { it === declarationReceipt?.undo }?.let { vm.undoJournalChange(it); declarationController.dismissReview() }
+                        },
+                        onConfirm = {
+                            declarationController.confirmationDigest?.let { digest ->
+                                if (declarationController.requiresAuthentication)
+                                    protectedAction.request("Supprimer cette déclaration") { declarationController.confirm(digest, true) }
+                                else declarationController.confirm(digest)
+                            }
+                        })
+                },
                 clarification = ambitionClarifications,
-                onConfigurationChange = ambitionController::updateProtocolChoice,
-                onOpenTest = openAmbitionTest,
+                onConfigurationChange = { if (!writingAtelier) ambitionController.updateProtocolChoice(it) },
+                onOpenTest = { if (!writingAtelier) openAmbitionTest(it) },
                 onInspectSource = { source ->
-                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                    if (!writingAtelier) {
                         ambitionController.dismissReview(); proofInspector.open(source)
                     }
                 },
@@ -906,7 +941,7 @@ fun SportApp(
                 noticeFr = ambitionNotice,
                 closeLabelFr = if (ambitionEditingGoalId == null) "Garder le brouillon et fermer" else "Fermer sans valider les conditions",
                 onOpenThread = {
-                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                    if (!writingAtelier) {
                         ambitionController.closeEditor(); ambitionOpen = false; ambitionGoalId = null
                         tab = 0; jourView = "thread"
                     }
@@ -968,7 +1003,6 @@ fun SportApp(
             }
         }
     }
-    val journalUndo by vm.journalUndo.collectAsStateWithLifecycle()
     LaunchedEffect(message,journalUndo) {
         message?.let { text ->
             val receipt=journalUndo?.takeUnless {vm.actionReceipt.value?.undo===it}

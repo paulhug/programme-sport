@@ -1,0 +1,1 @@
+Fixture refusée avant toute navigation pack-stale : prepareAmbition a détecté une révision brute différente pendant le bootstrap AppModel. Aucun défaut produit de réparation démontré. Attendre loaded et le produit prêt avant reset/création de la fixture ancienne ; garder la garde de production intacte.
