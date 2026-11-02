@@ -150,6 +150,20 @@ class BrickProgramsBudgetTest {
     }
 
     @Test
+    fun `unequal bike history and short budget refuse when allocation would undercut a phase`() {
+        val report = BrickPrograms.build(
+            pack,
+            input(minutes = 30, activities = listOf(activity("bike", 120))),
+            now,
+            goal.id,
+        )
+
+        assertNull(report.plan)
+        assertNull(report.session)
+        assertTrue(report.blockers.any { it.contains("chaque phase à au moins 5 minutes") })
+    }
+
+    @Test
     fun `run phase refuses when its authorized pace reference is absent`() {
         val noPace = input().copy(settings = Settings(coachMaxMinutes = null))
         val report = BrickPrograms.build(pack, noPace, now, goal.id)

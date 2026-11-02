@@ -211,6 +211,10 @@ object BrickPrograms {
             phaseCaps,
             availableWorkSeconds.coerceAtMost(phaseCaps.sumOf { it.toLong() }),
         )
+        if (plannedSeconds.any { it < MIN_PHASE_SECONDS }) {
+            blockers += "Le budget de ${budgetMinutes} min ne permet pas de garder chaque phase à au moins 5 minutes sans dépasser sa référence propre. Augmente le budget ; aucun volume d'une discipline n'est transféré à l'autre."
+            return Report(goal, null, null, blockers, notes)
+        }
         disciplines.distinct().forEach { discipline ->
             val demonstrated = measuredByDiscipline[discipline]
                 ?.takeUnless { discipline == "run" && prudentRunReset }
