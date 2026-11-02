@@ -220,7 +220,9 @@ object AssistantTurnRunner {
             webSearch = verdict?.needsWeb == true,
             toolbox = toolbox,
         )
-        val capabilityMode=plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null
+        // « détaille », « continue », « et ensuite ? » : la suite de l'échange, jamais le catalogue de capacités (campagne S25+, 01/11).
+        val continuation = permittedPrevious.isNotEmpty() && AssistantBrevity.isContinuation(text)
+        val capabilityMode=plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null && !continuation
         val capabilityPrompt=if(capabilityMode) try {
             "\n\n"+CapabilityCatalog.modelInstruction()+"\n"+
                 AssistantOrchestrator.request(text,permittedWorld.goals,permittedWorld.programs,emptyList(),permittedPrevious,

@@ -92,4 +92,8 @@ object AssistantBrevity {
             if (BULLET.containsMatchIn(line)) listOf(Unit(line, list = true))
             else line.split(SENTENCE_END).map { it.trim() }.filter { it.isNotEmpty() }.map { Unit(it, list = false) }
         }
+
+    /** Une relance courte qui demande la suite de la réponse précédente, sans nouveau sujet. */
+    fun isContinuation(text: String): Boolean = Regex(
+        """(?i)^\s*(d[ée]taille[sz]?|d[ée]veloppe[sz]?|continue[sz]?|vas-y|va ?s-y|la suite|et (puis|ensuite|apr[eè]s)|encore|plus de d[ée]tails?|explique(-moi)?( plus| davantage)?|pr[ée]cise|ok|oui|d'accord)\s*[.!?]*\s*$""").matches(text)
 }

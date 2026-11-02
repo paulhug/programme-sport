@@ -49,3 +49,10 @@ class OfflineFieldGuideTest {
         assertFalse(phone.messages.single().contains("Fiche terrain"))
     }
 }
+
+class ContinuationTest {
+    @Test fun followUpsAreContinuations() {
+        listOf("detaille", "Détaille", "continue", "et ensuite ?", "oui", "explique plus").forEach { org.junit.Assert.assertTrue(it, AssistantBrevity.isContinuation(it)) }
+        listOf("comment allumer un feu ?", "détaille ma séance de demain", "oui mais pour le vélo ?").forEach { org.junit.Assert.assertFalse(it, AssistantBrevity.isContinuation(it)) }
+    }
+}
