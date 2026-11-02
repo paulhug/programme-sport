@@ -110,3 +110,36 @@ Grille : DIRECTION-CLAUDE §5 (tutoiement D-16, honnêteté des états, aucun ch
 | « inconnue — cette séance n'a pas de durée mesurée » | « durée non mesurée » |
 | « Proposition : rien n'est ajouté à ton journal ni à ton planning. » | « Proposition : rien n'est ajouté sans ta validation. » (une seule garantie, règle C6-1) |
 | « quantité non précisée » | Bon tel quel. |
+
+## Cinquième passe (02/11, soir) — D-38 marche chargée (`codex/d38-loaded-walk-20261102`)
+
+**Accordé avec reformulations.** Le comportement est exactement celui de D-38. La langue ne va pas : mots du moteur (« canonique », « raccord prudent », « fabriquée », « inférer »), un nom de champ à l'écran (`Activity.carriedKg`) et des justifications à rallonge.
+
+**Règles :**
+- Une phrase courte qui dit ce que la personne doit faire, ou pourquoi c'est refusé. Pas de justification du moteur.
+- Jamais un nom de champ ou de classe à l'écran : « Index temporaire invalide » et `Activity.carriedKg` restent dans la trace.
+
+| Texte actuel | Texte à mettre |
+| --- | --- |
+| « Aucune marche réellement faite et admissible dans le journal : aucune durée de départ n'est fabriquée. » | « Fais d'abord une marche sans sac et note-la : elle donnera la durée de départ. » |
+| « Cette charge dépasse le plafond de prudence (20 % du poids connu, sinon 15 kg) : portage accompagné par un club ou un guide. » | « Au-delà de {plafond} kg, fais-le avec un club ou un guide. » |
+| « Cette semaine civile a déjà fait varier l'autre paramètre : conserve la charge ou la durée, pas les deux dans la même semaine. » | « Cette semaine, tu as déjà changé {la charge / la durée}. Garde l'autre identique. » |
+| « Choisis explicitement la charge réelle du sac ; un plafond n'est pas une charge mesurée. » | « Indique le poids réel de ton sac. » |
+| « Choisis explicitement la durée souhaitée ; +20 % est un plafond, pas une quantité automatiquement ajoutée. » | « Choisis ta durée (au plus {max} min). » |
+| « Choisis une échéance canonique explicite ; aucun horizon n'est transformé en date. » | « Choisis une date d'échéance. » |
+| « Déclare les conditions de chaleur du jour de la sortie ; une information inconnue n'est pas une absence de chaleur. » | « Fera-t-il très chaud ce jour-là ? » (oui / non / je ne sais pas) |
+| « Déclare le terrain plat ou vallonné, sans l'inférer du texte. » | « Terrain : plat ou vallonné ? » |
+| « Déclare le temps disponible ; aucun budget de marche n'est déduit. » | « Combien de temps as-tu ? » |
+| « Déclare le fuseau de cette sortie avant de préparer le portage. » | Utiliser le fuseau du téléphone sans le demander. Ne le demander qu'en cas de voyage déclaré. |
+| « Déclare le sac de course réel, strictement positif et au plus 3 kg ; courir avec plus de 3 kg n'est pas proposé. » | « Poids de ton sac de course (3 kg au plus). » |
+| « Il faut au moins 4 jours entre sorties chargées, réalisées ou déjà prévues. » | « Prochaine sortie avec sac possible le {date}. » (même forme pour 7 jours) |
+| « La charge du dernier portage est inconnue : aucune progression ni charge zéro n'est déduite. » | « Quel poids portais-tu la dernière fois ? » |
+| « La durée complète inclut la préparation et le retour ; elle reste bornée par une marche réellement faite et 2 h dans ce raccord prudent. » / « Durée totale bornée… » / « La sortie complète doit rester positive et au plus 2 h dans ce raccord prudent. » | Une seule phrase : « 2 h au plus, préparation comprise. » |
+| « La durée entière souhaitée dépasse le temps disponible déclaré ; aucun bloc n'est rogné en silence. » | « C'est plus long que ton temps disponible : réduis la durée. » |
+| « La préparation, le retour et le bloc de marche existants ne tiennent pas dans la durée déjà réalisée… » / « La structure complète ne conserve pas exactement la durée précédente… » / « La structure de marche existante n'est pas compatible avec ce portage. » / « La durée démontrée ne permet pas de composer une sortie complète. » | « Je ne peux pas préparer cette sortie avec sac pour l'instant. » (le détail reste dans « Pourquoi ? ») |
+| « La référence exacte de l'échéance a changé ou n'est pas disponible. » | « Ton échéance a changé : relis-la. » |
+| « Farmer et suitcase servent la force de soutien, jamais de preuve d'endurance de portage. » | « Les portés lourds (farmer, valise) renforcent, mais ne remplacent pas la marche avec sac. » |
+| « Choisis et identifie précisément ton itinéraire… Compare uniquement… » (protocole) | « Toujours le même itinéraire, dans le même sens, avec le même poids. Note ton temps et ton effort (0 à 10). On compare seulement avec tes fois précédentes. » |
+| « Ce protocole ne demande pas de ressenti d'effort. » / « Cette pratique demande une sortie facile déjà prescrite. » / « Cette pratique est en pause ou indisponible dans tes préférences. » | « Pas de ressenti à noter. » / « Il faut d'abord une sortie facile prévue. » / « Pratique en pause dans tes réglages. » |
+
+D-37 (descente personnelle) et la réception HYROX/enchaînements : aucun texte visible nouveau sur ces branches, rien à viser.
