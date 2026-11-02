@@ -91,3 +91,22 @@ Le protocole doit alors refuser avant installation ; aucun ancien paquet ne doit
 être remplacé/désinstallé. Aucun correctif du provider/manifeste test hors bail,
 aucune installation ou preuve physique revendiquée. Ce complément est documentaire,
 sans modification de code qualifié ni nouveau Gradle.
+
+
+## Correction de la collision établie par Root avant réception
+
+Après la revue initiale, Root a confirmé l'ancien runner installé sur le S21+ :
+l'authority fixe présente dans le manifeste D20 généré initial entre donc réellement
+en collision avec celle du runner historique. L'ancien manifeste généré reste
+conservé dans `final/` ; aucune installation n'a été tentée pour le reproduire.
+
+Bail additionnel Root : overlay AndroidTest D20. Solution minimale : supprimer
+seulement NativeDocumentProvider de cet overlay, sans changer le manifeste
+AndroidTest commun ni l'authority Debug. Les trois classes carte ne construisent
+aucun URI documentaire. Les scénarios documents sont explicitement non pris en
+charge par D20 ; NativeFunctionalConvergenceTest conserve sa garde Debug préalable
+à l'URI historique. Aucun helper d'URI ni provider n'est réécrit, aucun fallback,
+remplacement ou désinstallation de l'ancien runner.
+
+Ce delta de source sera checkpointé propre avant les seules compilations
+AndroidTest D20 et Debug affectées ; pas de rejeu des sept tests ni de signature.

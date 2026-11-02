@@ -63,12 +63,12 @@ Réservée à l'initialisation locale approuvée de #347, après revue des binai
    remplacement de binaire. La première installation doit trouver les deux
    paquets D20 absents partout. Toute présence existante bloque cette recette ;
    aucun `-r`, reset/clean/erase, `pm clear` ou suppression automatique.
-   Vérifier aussi l'absence d'un propriétaire existant de l'authority de test
-   `com.programmesport.adaptive.native-test-documents`. Le manifeste androidTest
-   historique conserve cette authority fixe : un ancien Debug.androidTest installé
-   peut empêcher D20.test de s'installer. Dans ce cas, **refuser avant installation**,
-   sans remplacer/désinstaller l'ancien paquet. Cette collision potentielle n'est
-   pas corrigée ni qualifiée matériellement dans ce lot.
+   L'overlay androidTest **D20 seulement** supprime le provider de documents
+   historique. Debug conserve exactement son authority
+   `com.programmesport.adaptive.native-test-documents` ; D20.test ne doit ni la
+   déclarer ni l'utiliser. L'ancien runner peut donc rester installé. Tout autre
+   conflit de paquet/provider doit toujours être refusé avant installation,
+   sans remplacer/désinstaller l'ancien paquet.
 2. Vérifier les IDs des deux APK et leur SHA source identique. Installer seulement
    ces deux nouveaux paquets, sans option de remplacement et sans toucher au
    Debug personnel. Aucun nouveau profil et aucune nouvelle permission Santé/GPS.
