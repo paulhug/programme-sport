@@ -8,6 +8,10 @@ import com.programmesport.chemin.c6.AmbitionAdoption
 import com.programmesport.chemin.c6.HeldPathCodec
 import com.programmesport.chemin.c6.AmbitionProtocols
 import com.programmesport.chemin.c6.AmbitionDeclarationDrafts
+import com.programmesport.chemin.c6.PathPlacement
+import com.programmesport.chemin.c5.D37PracticeRuntime
+import com.programmesport.chemin.c5.D37PracticeProjection
+import com.programmesport.chemin.c5.D37PracticeMarkers
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -485,7 +489,10 @@ class AmbitionConfigurationReview internal constructor(
             issuedAt.toString())).toByteArray(Charsets.UTF_8)), DataSensitivity.PERSONAL)
 }
 
-class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
+class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC(),
+    /** Ephemeral live protection only. The callback must not call this repository recursively. */
+    private val readPracticeProtection: (suspend (PathFacts) -> D37PracticeRuntime?)? = null,
+) : ActiveSessionStore {
     private val mutex = Mutex()
     private val assistantCommitGate = AssistantCommitBoundary.forDatabase(db)
     private val dao = db.events()
@@ -615,7 +622,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     /** Use this snapshot to compose the reviewed C4 project; no archive or health grant is read. */
     suspend fun ambitionFacts(pack: Pack, at: Long = clock.millis()): PathFacts = mutex.withLock {
         require(at in 0..clock.millis())
-        db.withTransaction { AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, at) }
+        db.withTransaction { withPracticeProtection(AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, at)) }
+    }
+
+    private suspend fun withPracticeProtection(facts: PathFacts): PathFacts {
+        val reader = readPracticeProtection ?: return facts
+        val protection = reader(facts)
+        // A live check cannot be attached to an older facts clock. No runtime/permission is stored.
+        return facts.copy(at = clock.millis(), practiceRuntime = protection)
     }
 
     /** Read-only preparation of one selected ambition, never adoption of C4 session envelopes. */
@@ -815,8 +829,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         db.withTransaction { readAmbitionPathInside(goalId, pack, clock.millis()) }
     }
 
-    private suspend fun heldBefore(held: HeldAmbitionPath): SelfJournal = HeldPathCodec.readBefore(held,
-        held.referenceEventIds.chunked(400).flatMap { ids -> dao.byIds(ids).map { it.entry() } })
+    private suspend fun heldReferenceEntries(held: HeldAmbitionPath): List<Entry> =
+        held.referenceEventIds.chunked(400).flatMap { ids -> dao.byIds(ids).map { it.entry() } }
+
+    private suspend fun heldBefore(held: HeldAmbitionPath): SelfJournal =
+        HeldPathCodec.readBefore(held, heldReferenceEntries(held))
 
     private suspend fun readAmbitionPathInside(goalId: String, pack: Pack, at: Long): HeldPathRead {
         val heads = dao.currentIncludingDeleted()
@@ -849,16 +866,19 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         val lastAdopt = history.indexOfLast { it.decision.decision != PathDecision.KEEP_CURRENT }
         val refused = history.drop((lastAdopt + 1).coerceAtLeast(0))
             .filter { it.decision.decision == PathDecision.KEEP_CURRENT }.map { it.decision.proposalId }.toSet()
-        return HeldPathRead(goal, held?.let(HeldPathCodec::readProject), held?.let { heldBefore(it) },
-            AmbitionAdoption.facts(pack, heads.map { it.entry() }, at), held?.lastDecision, history.toList(), refused)
+        val references = held?.let { heldReferenceEntries(it) }.orEmpty()
+        return HeldPathRead(goal, held?.let(HeldPathCodec::readProject), held?.let { HeldPathCodec.readBefore(it, references) },
+            withPracticeProtection(AmbitionAdoption.facts(pack, heads.map { it.entry() }, at)),
+            held?.lastDecision, history.toList(), refused, references)
     }
 
     /** Rebuilds the native proposal from fresh facts. No caller-supplied plan/proposal is trusted. */
     suspend fun preparePathDecision(goalId: String, decision: PathDecision, pack: Pack): PathDecisionReview = mutex.withLock {
         pathDecisionReview = null
         db.withTransaction {
+            val read = readAmbitionPathInside(goalId, pack, clock.millis())
+            // The live protection check may advance the clock; adoption must follow its actual facts.
             val now = clock.millis()
-            val read = readAmbitionPathInside(goalId, pack, now)
             val selections = AmbitionProtocols.selections(read.goal, read.facts)
             val current = read.current
             val understanding = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))
@@ -931,10 +951,23 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val guards = dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }
             require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) {
                 "Le journal a changé : relisez le chemin." }
-            AmbitionProtocols.selections(review.goalAfter,
-                AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
+            val freshFacts = withPracticeProtection(AmbitionAdoption.facts(pack,
+                dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
+            // The current head is still goalBefore. Do not lend its event identity to a future DTO.
+            AmbitionProtocols.selections(review.goalBefore, freshFacts)
             val held = requireNotNull(review.goalAfter.heldPath)
-            HeldPathCodec.readProject(held)
+            val heldProject = HeldPathCodec.readProject(held)
+            if (review.decision.decision != PathDecision.KEEP_CURRENT) {
+                val nightCandidates = heldProject.sessions.filter { candidate -> candidate.plan.steps.any {
+                    D37PracticeMarkers.read(it.id)?.kind == D37PracticeMarkers.Kind.NIGHT_REHEARSAL
+                } }
+                if (nightCandidates.isNotEmpty()) {
+                    val source = freshFacts.practiceRuntime?.source(freshFacts)
+                    require(source != null && nightCandidates.all { candidate ->
+                        candidate.sources.filter { it.kind == "practice_runtime" }.singleOrNull() == source
+                    }) { "Les protections ont changé : relis le chemin avant de l'adopter." }
+                }
+            }
             heldBefore(held)
             val written = append("goal", review.entity, review.afterPayload, review.goalAfter.created,
                 source = review.previous.source, sourceId = review.previous.sourceId)
@@ -952,7 +985,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             .associate { "${it.kind}:${it.entity}" to it.id }
 
     /** Read-only binding to canonical revisions, shared by the UI and Copilot. */
-    suspend fun prepareAction(value: CapabilityValue, turnId:String?=null, pack:Pack?=null): ActionDraft = mutex.withLock {
+    suspend fun prepareAction(value: CapabilityValue, turnId:String?=null, pack:Pack?=null,
+        practiceReview: PathPlacement.Review? = null): ActionDraft = mutex.withLock {
         db.withTransaction {
             val week=(value as? CapabilityValue.WeekPlan)?.proposal
             val budget=value as? CapabilityValue.WeeklyBudget
@@ -963,10 +997,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 require(turn==null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
                 if(week!=null) {
                     require(current.map {it.id}.sorted()==week.journalRevisions) { "Le journal a changé : relisez la semaine." }
-                    validateWeek(week,requireNotNull(pack))
+                    require(practiceReview == null || practiceReview.adoption == week) { "La revue ne correspond pas à la séance choisie." }
+                    validateWeek(week,requireNotNull(pack),practiceReview)
                     return@withTransaction ActionDraft("accept_week","week-${week.from}","Aucune de ces séances n’est adoptée.",
                         "${week.activities.size} séance(s) prévue(s)","SportPlanner · créneaux et prescriptions calculés ; journal relu", "",guards,
-                        turn=turn,week=week,pack=pack)
+                        turn=turn,week=week,pack=pack,practiceReview=practiceReview)
                 }
                 val change=requireNotNull(budget)
                 val currentSettings=currentSettings()
@@ -1043,9 +1078,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    private suspend fun validateWeek(week:WeekAdoption,pack:Pack) {
+    private suspend fun validateWeek(week:WeekAdoption,pack:Pack,practiceReview:PathPlacement.Review?=null) {
         val now=clock.millis()
         require(week.activities.isNotEmpty() && week.activities.size<=14 && week.activities.map {it.id}.distinct().size==week.activities.size)
+        if (D37PracticeProjection.requiresPlacementReplay(week.activities)) {
+            val review = requireNotNull(practiceReview) { "Relis la pratique et son créneau avant de confirmer." }
+            require(review.adoption == week) { "La revue ne correspond plus à la séance choisie." }
+            val facts = withPracticeProtection(AmbitionAdoption.facts(pack,
+                dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
+            val blockers = D37PracticeProjection.replayPlacement(review, facts,
+                dao.current().map { it.id }.sorted(), AmbitionProtocols::selections)
+            require(blockers.isEmpty()) { blockers.joinToString(" ") }
+        }
         require(dao.currentKinds(listOf("session")).none {Codec.json.decodeFromString<Session>(it.payload).finished==null}) { "Une séance est active." }
         require(dao.currentKinds(listOf("benchmark")).none {Codec.json.decodeFromString<BenchmarkRun>(it.payload).finished==null}) { "Un test est actif." }
         val pains=dao.currentKinds(listOf("pain")).map {Codec.json.decodeFromString<Pain>(it.payload)}
@@ -1071,7 +1115,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         val written=mutableListOf<Entry>()
         val week=draft.week
         if(week!=null) {
-            validateWeek(week,requireNotNull(draft.pack))
+            validateWeek(week,requireNotNull(draft.pack),draft.practiceReview)
             week.activities.forEach { activity ->
                 val old=dao.head("activity:${activity.id}")
                 if(old!=null) before+=old

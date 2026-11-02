@@ -104,6 +104,22 @@ class AmbitionRevisionControllerTest {
         }
     }
 
+    @Test fun prescriptionDiagnosticKeepsItsIdentityInTheEngineButNotInTheDisplayedRevision() {
+        val original = adoptedRun()
+        val read = compose.repositoryFixture { repo.readAmbitionPath(original.id, pack) }
+        val sessionId = "SYNTHETIC-internal-session-identity"
+        val diagnostic = "$sessionId : prescription, méthode, exigences ou sources différentes des offres recalculées des solveurs autorisés."
+        val assessment = com.programmesport.chemin.c7.PathRevisionEngine.Assessment(null,
+            com.programmesport.chemin.c7.PathRevisionKind.UNAVAILABLE, listOf(diagnostic), listOf(diagnostic))
+        val scene = AmbitionRevisionBinding.scene(read, null, assessment)
+        assertEquals(AmbitionRevisionStage.UNAVAILABLE, scene.stage)
+        assertFalse(scene.canPrepareAdoption)
+        assertEquals("Cette séance a changé : relis la proposition.", scene.noticeFr)
+        assertTrue(scene.limitsFr.contains("Cette séance a changé : relis la proposition."))
+        assertFalse(scene.limitsFr.any { sessionId in it })
+        assertEquals(listOf(diagnostic), assessment.criticFindings)
+    }
+
     @Test fun isolatedCompletedActivityHasAnExplicitP4ReconfirmationThenAllowsTheNextExactPlacement() {
         val original = adoptedRun()
         openPlacement(original)

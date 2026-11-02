@@ -7,6 +7,7 @@ import com.programmesport.chemin.c5.D35ManualProtocols
 import com.programmesport.chemin.c5.D35LegacyMethods
 import com.programmesport.chemin.c5.D35Downhill
 import com.programmesport.chemin.c5.D35CanonicalDeclarations
+import com.programmesport.chemin.c5.D37PracticeDeclaration
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -124,6 +125,56 @@ object AmbitionProtocols {
         return result
     }
 
+    /** Draft for one explicitly selected outing practice. The P4 before/after must confirm
+     * these exact retained choices too; this function neither writes nor claims a future head. */
+    fun configurePractice(goal: Goal, adopted: PathProject?, facts: PathFacts,
+        choice: AmbitionProtocolChoice): AmbitionConfiguration {
+        val head = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == goal.id && !it.deleted }
+        require(head != null && Codec.json.decodeFromString<Goal>(head.payload) == goal &&
+            AmbitionAdoption.isAmbition(goal) && Coach.active(goal)) { "Relis cette ambition active avant de choisir une pratique." }
+        val required = requirements(goal.name, facts.pack)
+        require(required.singleOrNull { it.id == choice.requirementId }?.let {
+            D37PracticeDeclaration.validChoice(it, choice)
+        } == true) { "Cette pratique ne correspond pas au besoin de l’ambition." }
+        val retained = goal.ambitionConfiguration?.let { previous ->
+            validate(goal.name, facts.pack, previous)
+            selections(goal, facts) // Refuse stale references before preparing another edit.
+            previous.choices
+        } ?: run {
+            val held = requireNotNull(goal.heldPath) { "Adopte d’abord un chemin avant de reprendre ses choix." }
+            require(adopted != null && HeldPathCodec.readProject(held) == adopted &&
+                held.packVersion == facts.pack.version && held.packFingerprint == packFingerprint(facts.pack) &&
+                adopted.ambitions.singleOrNull() == AmbitionUnderstanding.understand(goal.name)) {
+                "Relis et confirme le chemin actuel avant de reprendre ses choix."
+            }
+            val previous = adopted.requirements.mapNotNull { old ->
+                val s = old.selection
+                if (s.scopeId == null && s.metric == null && s.conditions.isEmpty()) return@mapNotNull null
+                val current = requireNotNull(required.singleOrNull { it.id == old.id }) { "Un besoin adopté doit être relu." }
+                val protocol = s.conditions["protocol"]
+                val version = s.conditions["protocol_version"]
+                val option = options(facts.pack, current).singleOrNull {
+                    it.protocol.id == protocol && it.protocol.version == version
+                }
+                val fields = s.conditions.filterKeys { it !in reserved }
+                require(option != null && fields.keys == option.conditionKeys) {
+                    "Confirme les protocoles dans l’Atelier avant de choisir cette pratique."
+                }
+                AmbitionProtocolChoice(old.id, option.protocol.id, option.protocol.version, fields)
+            }
+            val restored = selections(goal.name, facts, configure(goal.name, facts.pack, previous))
+            require(adopted.requirements.all { restored[it.id] == it.selection }) {
+                "Les choix repris diffèrent du document adopté : confirme-les dans l’Atelier."
+            }
+            previous
+        }
+        // One practice replaces earlier outing-specific practices, including expired ones.
+        // The existing P4 configuration diff exposes every removed and retained choice.
+        return configure(goal.name, facts.pack, retained.filterNot {
+            it.requirementId == choice.requirementId || D37PracticeDeclaration.validChoice(it)
+        } + choice)
+    }
+
     private fun validate(phrase: String, pack: Pack, configuration: AmbitionConfiguration) {
         require(configuration.validShape()) { "Configuration d’ambition invalide." }
         require(configuration.phrase == phrase) { "La phrase a changé : relire les choix de protocole." }
@@ -135,6 +186,12 @@ object AmbitionProtocols {
             val requirement = requireNotNull(byId[choice.requirementId]) { "Cette capacité n’appartient plus à l’ambition." }
             // A reference is wire metadata only here. Actual authority is resolved from fresh facts below.
             if (choice.declarationRef != null) return@forEach
+            if (D37PracticeDeclaration.validChoice(choice)) {
+                require(D37PracticeDeclaration.validChoice(requirement, choice)) {
+                    "Cette pratique ne correspond pas au besoin de l’ambition."
+                }
+                return@forEach
+            }
             val available = options(pack, requirement)
             val option = choice.protocolId?.let { id -> requireNotNull(available.singleOrNull {
                 it.protocol.id == id && it.protocol.version == choice.protocolVersion
@@ -172,7 +229,7 @@ object AmbitionProtocols {
     /** Null is legacy/unconfigured. A stale non-null declaration is NEVER silently replaced by defaults. */
     fun selections(goal: Goal, pack: Pack): Map<String, CapacitySelection> = selections(goal.name, pack, goal.ambitionConfiguration)
     fun selections(goal: Goal, facts: PathFacts): Map<String, CapacitySelection> =
-        readSelections(goal.name, facts.pack, goal.ambitionConfiguration, facts, setOf(goal.id))
+        readSelections(goal.name, facts.pack, goal.ambitionConfiguration, facts, setOf(goal.id), goal)
     fun selections(phrase: String, pack: Pack, configuration: AmbitionConfiguration?): Map<String, CapacitySelection> =
         readSelections(phrase, pack, configuration, null, emptySet())
     fun selections(phrase: String, facts: PathFacts, configuration: AmbitionConfiguration?,
@@ -180,7 +237,7 @@ object AmbitionProtocols {
         readSelections(phrase, facts.pack, configuration, facts, excludedEntityIds)
 
     private fun readSelections(phrase: String, pack: Pack, configuration: AmbitionConfiguration?,
-        facts: PathFacts?, excludedEntityIds: Set<String>): Map<String, CapacitySelection> {
+        facts: PathFacts?, excludedEntityIds: Set<String>, canonicalGoal: Goal? = null): Map<String, CapacitySelection> {
         if (configuration == null) return emptyMap()
         validate(phrase, pack, configuration)
         val byId = requirements(phrase, pack).associateBy { it.id }
@@ -198,6 +255,17 @@ object AmbitionProtocols {
                         reference.sourceRequirementId == option.sourceRequirementId
                 }
                 requireNotNull(exact) { "La déclaration choisie a changé, a été supprimée ou désigne cette ambition. Choisis une source actuelle avant de confirmer." }.selection
+            } else if (choice != null && D37PracticeDeclaration.validChoice(choice)) {
+                // A reviewed draft can validate its closed shape, never borrow the current head.
+                // Only the Goal overload may resolve an exact persisted Goal/configuration/choice.
+                val current = canonicalGoal?.takeIf { it.name == phrase && it.ambitionConfiguration == configuration }
+                val head = current?.let { goal -> facts?.journal?.entries?.singleOrNull {
+                    it.kind == "goal" && it.entity == goal.id && !it.deleted
+                } }
+                if (head == null || current == null) base
+                else D37PracticeDeclaration.selection(head, current, choice)?.takeIf {
+                    it.capacityId == requirement.selection.capacityId && it.facets == requirement.selection.facets
+                } ?: base
             } else if (choice?.protocolId == null) base else {
                 val protocol = pack.tests.single { it.id == choice.protocolId && it.version == choice.protocolVersion }
                 val directShape = descriptor(requirement, protocol)?.takeIf { admitted(pack, requirement, it) != null }
@@ -300,6 +368,7 @@ object AmbitionProtocols {
                 return@joinToString declarationDescriptions[ref]?.let { "Déclaration choisie · $it" }
                     ?: "Déclaration choisie auparavant · source à relire"
             }
+            D37PracticeDeclaration.describeChoice(choice)?.let { return@joinToString it }
             val protocol = pack.tests.firstOrNull { it.id == choice.protocolId && it.version == choice.protocolVersion }
             val name = protocol?.let { "${it.name} · ${it.version}" }
                 ?: choice.protocolId?.let { "$it · ${choice.protocolVersion} (ancien catalogue)" } ?: "Protocole inconnu"

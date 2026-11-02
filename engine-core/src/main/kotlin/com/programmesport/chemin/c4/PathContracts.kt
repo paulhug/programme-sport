@@ -6,7 +6,9 @@ import com.programmesport.chemin.Magnitude
 
 /** Read-only handoff between C2, C3 and C4; no adoption, persistence or invented journal fact. */
 data class PathFacts(val pack: Pack, val journal: SelfJournal, val at: Long, val canonicalRevision: String,
-    val understandingConfirmed: Boolean) {
+    val understandingConfirmed: Boolean,
+    /** Fresh caller context only; no Health read, implicit grant or durable payload. */
+    val practiceRuntime: com.programmesport.chemin.c5.D37PracticeRuntime? = null) {
     init { require(canonicalRevision.isNotBlank()) }
 }
 

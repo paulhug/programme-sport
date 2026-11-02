@@ -18,7 +18,11 @@ data class HeldPathRead(
     val lastDecision: HeldPathDecision?,
     val history: List<PathDecisionHistory>,
     val refusedProposalIds: Set<String>,
-)
+    /** Actual immutable rows read by Repository, before codec reconstruction/metadata stripping. */
+    val canonicalReferenceEntries: List<Entry> = emptyList(),
+) {
+    override fun toString() = "HeldPathRead(REDACTED)"
+}
 data class PathDecisionHistory(val eventId: String, val recordedAt: Long, val decision: HeldPathDecision)
 
 /** Frozen, single-use native P4 review. Contains no permission until the user confirms. */

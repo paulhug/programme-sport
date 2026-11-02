@@ -18,7 +18,7 @@ object PathComposer {
     private const val HORIZON = 14
 
     fun compose(ambitions: List<AmbitionSpec>, requirements: List<PathRequirement>, facts: PathFacts,
-        capacities: CandidateCapacityReport, offers: List<MethodOffer>): PathProject {
+        capacities: CandidateCapacityReport, offers: List<MethodOffer>, applyDeclaredPractices: Boolean = true): PathProject {
         val reasons = mutableListOf<String>()
         val unknowns = mutableListOf<String>()
         val limits = mutableListOf("Candidat sans écriture ni adoption. Aucune réussite future n'alimente le journal.",
@@ -152,8 +152,9 @@ object PathComposer {
             PathChapter("development", "Développer puis vérifier", requirementIds,
                 measurementCriteria, milestones.map { it.criterionFr } + "Recomposer depuis les résultats réellement observés et les mêmes protocoles ; aucune durée de progression garantie.", true))
         if (sessions.isNotEmpty()) reasons += "Toutes les ambitions partagent un seul ledger de budget et de récupération ; ${sessions.size} séance(s) conditionnelle(s), sans programmation concurrente."
-        return PathProject(ambitions, facts.at, facts.canonicalRevision, requirements, capacities, coverage, seal,
+        val composed = PathProject(ambitions, facts.at, facts.canonicalRevision, requirements, capacities, coverage, seal,
             chapters, milestones, sessions, reasons.distinct(), unknowns.distinct(), limits.distinct())
+        return if (applyDeclaredPractices) com.programmesport.chemin.c5.D37PracticeProjection.project(composed, facts) else composed
     }
 
     private fun protocolCriteria(offers: List<MethodOffer>, pack: Pack): List<String> =
