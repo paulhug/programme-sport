@@ -49,6 +49,7 @@ fun ProgressScreen(
                     ProgressRestActivity2027(state.activities, period, openHealth)
                 }
                 "body" -> BodyProgress2027(state.observations, measure, editMeasure, deleteMeasure, openHealth)
+                "ambitions" -> ProgressAmbitionCapacities2027(state.goals, state.tests, state.observations, pack, history)
                 "overview" ->
                     OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure, editMeasure, deleteMeasure) {section="quality"}
                 "quality" ->
