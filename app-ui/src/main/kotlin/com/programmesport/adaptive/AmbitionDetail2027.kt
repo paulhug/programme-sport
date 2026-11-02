@@ -45,6 +45,7 @@ internal fun AmbitionDetail2027(
     refreshing: Boolean = false,
     zoneId: String = "UTC",
     onClarifyConditions: (() -> Unit)? = null,
+    onInspectSource: ((ProofSource) -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
@@ -121,7 +122,7 @@ internal fun AmbitionDetail2027(
                         if (scene.path.milestones.isNotEmpty()) SectionHeader("Les jalons proposés")
                         scene.path.milestones.forEach { milestone ->
                             Text(milestone.criterionFr, Modifier.testTag("ambition-detail-milestone-${milestone.id}"))
-                            ProofSources(milestone.sources)
+                            ProofSources(milestone.sources, onInspectSource)
                         }
                         if (scene.path.sessions.isNotEmpty()) {
                             SectionHeader("Les séances candidates")
@@ -137,7 +138,7 @@ internal fun AmbitionDetail2027(
                                     Text("Ouvrir l'aperçu existant", style = MaterialTheme.typography.labelMedium)
                                 }
                             }
-                            ProofSources(session.sources)
+                            ProofSources(session.sources, onInspectSource)
                         }
                         if (scene.path.notPreparedFr.isNotEmpty()) SectionHeader("Ce que le chemin ne prépare pas")
                         scene.path.notPreparedFr.forEach { Text(it) }
@@ -154,7 +155,7 @@ internal fun AmbitionDetail2027(
                     if (scene.isCurrent) {
                         scene.state.emptyFr?.let { Text(it) }
                         if (scene.proofs.isEmpty()) Text("Aucune preuve actuelle n'est fournie pour cette ambition.")
-                        scene.proofs.forEach { proof -> DetailProof(proof, onInspectProof) }
+                        scene.proofs.forEach { proof -> DetailProof(proof, onInspectProof, onInspectSource) }
                         if (scene.demands.rows.isNotEmpty()) SectionHeader("Ce que l'ambition demande")
                         scene.demands.rows.forEach { demand ->
                             Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -225,7 +226,7 @@ private fun DetailPanel(tag: String, modifier: Modifier = Modifier, content: @Co
 }
 
 @Composable
-private fun DetailProof(proof: ProofRow, inspect: ((String) -> Unit)?) {
+private fun DetailProof(proof: ProofRow, inspect: ((String) -> Unit)?, onInspectSource: ((ProofSource) -> Unit)?) {
     val description = "${proof.labelFr}, ${proof.natureFr}. ${proof.valueFr.orEmpty()} ${proof.messageFr} ${proof.gapFr}. ${proof.sources.joinToString { it.labelFr }}"
     DetailPanel("ambition-detail-proof-${proof.id}", Modifier
         .then(if (inspect != null) Modifier.clickable { inspect(proof.id) } else Modifier)
@@ -245,6 +246,6 @@ private fun DetailProof(proof: ProofRow, inspect: ((String) -> Unit)?) {
         Text(proof.gapFr)
         Text(proof.freshnessFr, style = MaterialTheme.typography.bodySmall)
         Text(proof.comparisonFr, style = MaterialTheme.typography.bodySmall)
-        ProofSources(proof.sources)
+        ProofSources(proof.sources, onInspectSource)
     }
 }

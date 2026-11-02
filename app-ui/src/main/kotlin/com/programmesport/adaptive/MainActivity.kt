@@ -505,6 +505,9 @@ fun SportApp(
         ambitionGoalId?.let(vm::readAmbitionPage)
     }
 
+    val proofInspector = vm.proofInspector
+    val inspectedProof by proofInspector.state.collectAsStateWithLifecycle()
+    DisposableEffect(proofInspector) { onDispose { proofInspector.close() } }
     val ambitionController = vm.ambitionAtelier
     val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
     val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
@@ -793,6 +796,9 @@ fun SportApp(
     BackHandler(enabled = ambitionGoalId != null && chosenPlan == null && detailId == null && !ambitionOpen && !ambitionPlacementOpen) {
         ambitionGoalId = null
     }
+    inspectedProof?.let { inspection ->
+        ProofSource2027(inspection, proofInspector::close, proofInspector::openCurrentVersion)
+    }
     if (ambitionOpen) {
         val writingAtelier by rememberUpdatedState(ambitionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
         ModalBottomSheet(onDismissRequest = closeAmbitionAtelier,
@@ -812,6 +818,11 @@ fun SportApp(
                 clarification = ambitionClarifications,
                 onConfigurationChange = ambitionController::updateProtocolChoice,
                 onOpenTest = openAmbitionTest,
+                onInspectSource = { source ->
+                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                        ambitionController.dismissReview(); proofInspector.open(source)
+                    }
+                },
                 phraseEditable = ambitionEditingGoalId == null,
                 prepareLabelFr = if (ambitionEditingGoalId == null) "Préparer l'adoption de cette ambition" else "Revoir les conditions de cette ambition",
                 noticeFr = ambitionNotice,
@@ -1193,10 +1204,12 @@ fun SportApp(
                 if (page == null) Column(Modifier.fillMaxSize().padding(16.dp)) {
                     TextButton({ ambitionGoalId = null }) { Text("Retour aux ambitions") }
                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
-                } else AmbitionDetail2027(page,
+                } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+                AmbitionDetail2027(page,
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
                     onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },
+                    onInspectSource = proofInspector::open,
                     onSession = { candidate ->
                         ambitionPlacementCandidateId = candidate.id
                         ambitionPlacementOpen = true
@@ -1208,6 +1221,7 @@ fun SportApp(
                     onOpenThread = { goToTab(0); jourView = "thread" },
                     refreshing = ambitionPageReading,
                     zoneId = state.settings.timeZoneId ?: "UTC")
+                }
             } else if (coachOpen) {
                 screenStates.SaveableStateProvider("coach") {
                     CoachScreen(vm,state,closeCoach,showPlan,
