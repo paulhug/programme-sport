@@ -79,17 +79,14 @@ object CheminProjector {
 
     private fun defaultSelection(capacity: String, facets: Map<String, String>, spec: AmbitionSpec, pack: Pack): CapacitySelection {
         if (capacity != "energy.aerobic_base" || facets["modality"] != "run") return CapacitySelection(capacity, facets)
-        val explicitDistances = spec.magnitudes.filter { it.kind == Magnitude.Kind.DISTANCE }.mapNotNull { d ->
+        // C2 alone resolves both named and numeric distances. An unresolved quantity must
+        // stay unresolved here, including a named event followed by an unsupported unit.
+        val resolvedDistances = spec.magnitudes.filter { it.kind == Magnitude.Kind.DISTANCE }.map { d ->
             d.value.toDoubleOrNull()?.let { if (d.unit == "km") it * 1000 else if (d.unit == "m") it else null }
-        }.distinct()
-        val road = spec.archetypes.any { it in setOf("road_5k", "road_10k", "road_half", "road_marathon") }
-        val distance = if (explicitDistances.isNotEmpty()) explicitDistances.singleOrNull() else when {
-            "road_5k" in spec.archetypes -> 5000.0
-            "road_10k" in spec.archetypes -> 10000.0
-            "road_half" in spec.archetypes -> 21_100.0 // D42 names this distance; never use the historical 21 km protocol.
-            "road_marathon" in spec.archetypes -> 42_195.0
-            else -> null
+                ?.takeIf { it.isFinite() && it > 0 }
         }
+        val road = spec.archetypes.any { it in setOf("road_5k", "road_10k", "road_half", "road_marathon") }
+        val distance = if (resolvedDistances.any { it == null }) null else resolvedDistances.filterNotNull().distinct().singleOrNull()
         val protocol = RunningGoals.protocols(pack).firstOrNull { it.guided?.mode == BenchmarkMode.RUN_TIME && it.guided?.distanceM == distance }
         return if (road && protocol != null) CapacitySelection(capacity, facets, PathMethods.RUN_SCOPE, protocol.metric,
             mapOf("protocol" to protocol.id, "protocol_version" to protocol.version, "terrain" to "road"))

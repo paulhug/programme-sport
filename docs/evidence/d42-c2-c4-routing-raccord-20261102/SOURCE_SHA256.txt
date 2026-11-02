@@ -1,0 +1,4 @@
+2cf4a38405c96ea71c9e30e9678d56c67ec6bf49773b3462df1d9a2f2826ee7a  engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminProjector.kt
+e63b456f0e4b7f847d3ae1869980b7d4cf5c9871ad8d3a18b4e4a066824290c2  engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt
+79f2172becc0802dfe45e22d6209a672bb0aabba7cbec9f5d25a6b3785a33a68  engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionUnderstanding.kt
+e9264ef39fd0958b5dc1e20afd9247a62b2ca31e85daf380f791206bab042d6b  engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionSpec.kt
