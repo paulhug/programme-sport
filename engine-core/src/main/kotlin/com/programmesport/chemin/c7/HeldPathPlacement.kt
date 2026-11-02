@@ -41,7 +41,7 @@ object HeldPathPlacement {
             return refuse("La proposition et son enveloppe doivent être produites intégralement par le C4 courant.")
         val remaining = held.sessions.toMutableList()
         val matches = fresh.sessions.mapNotNull { candidate ->
-            val index = remaining.indexOfFirst { compatible(it, candidate) }
+            val index = remaining.indexOfFirst { sameContentForFreshEnvelope(it, candidate) }
             if (index < 0) null else Match(remaining.removeAt(index).id, candidate)
         }
         return Review(matches, if (matches.isEmpty()) listOf(
@@ -54,7 +54,7 @@ object HeldPathPlacement {
      * as rules. Full Plan (including its own instructions/reasons) and all other fields stay exact.
      * samePrescription deliberately remains stricter and is never used to retime the held path.
      */
-    private fun compatible(held: PathSessionCandidate, fresh: PathSessionCandidate): Boolean {
+    internal fun sameContentForFreshEnvelope(held: PathSessionCandidate, fresh: PathSessionCandidate): Boolean {
         if (held.startAt != null || fresh.startAt != null) return false
         val old = held.envelope ?: return false
         val next = fresh.envelope ?: return false
