@@ -1,0 +1,56 @@
+{
+  "sourceBase": "43ac57e40d0e695f38b078927448dfa7ee112049",
+  "c3Source": "07c387cc4d7198a58f066fb0f193274f45e10e76",
+  "methodAuthority": "D12 \u00a72.1,\u00a72.7",
+  "jvmOnly": true,
+  "tests": [
+    {
+      "name": "com.programmesport.chemin.c4.CheminProjectorJourneyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.chemin.c4.PathMethodsTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.chemin.c4.composition.PathComposerTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.CandidateCapacityReaderTest",
+      "tests": "43",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.chemin.c4.composition.PathPrescriptionCriticTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "xmlTests": 74,
+  "upstreamSelfModelTestsReportedByAgent": 51,
+  "noFullSuite": true,
+  "noNativeExecution": true,
+  "distinctTestsIncludingReusedSelfModel": 125,
+  "selfModelReportedClasses": {
+    "SelfModelTest": 14,
+    "SelfModelBTest": 11,
+    "SelfModelCTest": 11,
+    "SelfModelDTest": 5,
+    "SelfModelETest": 7,
+    "SelfModelERestrictionsTest": 3
+  }
+}
