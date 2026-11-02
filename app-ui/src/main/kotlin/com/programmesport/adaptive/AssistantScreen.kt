@@ -76,8 +76,9 @@ internal fun AssistantScreenConnected(vm: AppModel, state: Snapshot, dismiss: ()
     initialContext: AssistantContextSelection? = null, contextRequestId: Long = 0,
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit,
     origin: AssistantOrigin? = null,
+    receipt: @Composable () -> Unit = {},
     navigate: (AssistantNavigation) -> Unit = {}) =
-    AssistantScreenWithSwitch(vm, state, dismiss, initialPrompt, initialContext, contextRequestId, onSessionSwitchAction, navigate, origin)
+    AssistantScreenWithSwitch(vm, state, dismiss, initialPrompt, initialContext, contextRequestId, onSessionSwitchAction, navigate, origin, receipt)
 
 @Composable
 private fun AssistantScreenWithSwitch(
@@ -90,6 +91,7 @@ private fun AssistantScreenWithSwitch(
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
     navigate: (AssistantNavigation) -> Unit = {},
     origin: AssistantOrigin? = null,
+    receipt: @Composable () -> Unit = {},
 ) {
     // P1 : ouvert depuis un objet, le Copilote garde l'objet visible et le retour vers lui ; Retour Android y ramène aussi.
     origin?.let { androidx.activity.compose.BackHandler(onBack = it.back) }
@@ -393,6 +395,8 @@ private fun AssistantScreenWithSwitch(
             val separateReturn = compact && origin != null && maxHeight >= 200.dp
             Column {
                 if (separateReturn) AssistantOriginReturnChip(requireNotNull(origin))
+                // The receipt reserves space above input, inside the existing IME boundary.
+                receipt()
                 Composer(
                     maxInputHeight = maxInputHeight,
                     compact = compact,

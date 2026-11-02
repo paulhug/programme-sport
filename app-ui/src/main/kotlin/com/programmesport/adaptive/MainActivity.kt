@@ -1166,8 +1166,9 @@ fun SportApp(
             )
             }
         } },
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = { Column { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
+        snackbarHost = { if (!assistantOpen) SnackbarHost(snackbar) },
+        bottomBar = { Column {
+            if (!(routeOpen && routeOutingVisible) && !liveVisible) {
             state.live?.takeIf { state.loaded && !liveVisible && state.liveBenchmark == null }?.let { live ->
                 var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
                 LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(30_000); minute = System.currentTimeMillis() / 60_000 } }
@@ -1221,7 +1222,9 @@ fun SportApp(
             val generatingAssistant = vm.assistantPending.collectAsState().value != null
             val brief = remember(selfHost.world) { selfHost.world?.let(com.programmesport.experience.copilot.MorningBrief::compose) }
             val orbIntent = com.programmesport.experience.copilot.OrbIntents.of(live?.let { (orb as? OrbState.Resume)?.labelFr ?: "" }, brief, generatingAssistant, selfHost.world)
-            Dock2027(spaces, primary, goToTab, orb, {
+            // Keep the receipt and composer usable in short/large-text or IME viewports.
+            // The conversation retains its own back/origin navigation while this temporary dock is occupied.
+            if (!assistantOpen || (snackbar.currentSnackbarData == null && !assistantKeyboardVisible)) Dock2027(spaces, primary, goToTab, orb, {
                 when (val t = orbIntent.tap) {
                     is com.programmesport.experience.copilot.OrbTap.Open -> askAct(t.action)
                     else -> startOrResume()
@@ -1353,6 +1356,7 @@ fun SportApp(
                     } }
                     AssistantScreenConnected(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null; assistantOriginKey=null; leaveSearchIfClear()}, assistantInitialPrompt,
                         origin = origin,
+                        receipt = { SnackbarHost(snackbar, Modifier.testTag("assistant-receipt-dock")) },
                         // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
                         initialContext = decodeAssistantContext(assistantInitialContextJson),
                         contextRequestId = assistantContextRequestId, onSessionSwitchAction = dispatchSessionSwitch) { destination ->
