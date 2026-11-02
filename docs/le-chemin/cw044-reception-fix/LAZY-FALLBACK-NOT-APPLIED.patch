@@ -1,0 +1,56 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+@@ -43,6 +43,8 @@
+      * en cours de tour (consigne de longueur locale, sans mention d'outils). null = identique au message en ligne.
+      */
+     val offlineMessage: String? = null,
++    /** WIP interface: invoked only when an existing backend actually hands over to local. */
++    val offlineMessageProvider: (suspend () -> String)? = null,
+ )
+
+ /** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
+@@ -247,17 +249,20 @@
+         val offlineGuide = if (permittedHealthAnswer == null) FieldGuides.forOfflineQuestion(text)?.let { FieldGuides.excerptFr(it) } else null
+         val guideNote = offlineGuide?.let { "\n\n$it\nAppuie-toi sur cette fiche plutôt que sur ta mémoire, et dis qu'elle est dans Fiches terrain." }.orEmpty()
+         // D-36 : hors ligne, une question sur le Chemin reçoit le résumé fermé de composer_chemin (même sortie qu'en ligne).
+-        val cheminNote = if (permittedHealthAnswer == null) cheminOffline(text, externalTools) else null
++        val cheminNote = if (!backend.supportsTools && permittedHealthAnswer == null) cheminOffline(text, externalTools) else null
+         val healthTail = if(permittedHealthAnswer!=null)
+             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
+                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
+         val message = head + (if (backend.supportsTools) "" else guideNote + cheminNote.orEmpty()) + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
+         val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + guideNote + cheminNote.orEmpty() + "\n\n" + AssistantBrevity.instruction(detail) else null
++        val offlineProvider: (suspend () -> String)? = if (backend.supportsTools && permittedHealthAnswer == null) {
++            { head + guideNote + cheminOffline(text, externalTools).orEmpty() + "\n\n" + AssistantBrevity.instruction(detail) }
++        } else null
+         val started = clock()
+         val requestedModelId = backend.modelId
+         val reply = try {
+             if(permittedHealthAnswer!=null)onChunk(permittedHealthAnswer.text)
+-            backend.chat(conversation.copy(offlineMessage = offlineMessage), message, if(permittedHealthAnswer==null && !capabilityMode)onChunk else { _:String -> })
++            backend.chat(conversation.copy(offlineMessage = offlineMessage, offlineMessageProvider = offlineProvider), message, if(permittedHealthAnswer==null && !capabilityMode)onChunk else { _:String -> })
+         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+             // Seul un délai dépassé devient un repli ; une vraie annulation remonte.
+             if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
+@@ -320,7 +320,8 @@
+         val reason = why.joinToString(" ; ").ifBlank { "aucun fournisseur en ligne" }
+         val fallback = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "IA en ligne sans réponse ($reason) et aucun modèle sur le téléphone.")
+         // Le modèle du téléphone n'a ni outils ni recherche web.
+-        return fallback.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk)
++        val localMessage = conversation.offlineMessageProvider?.invoke() ?: conversation.offlineMessage ?: message
++        return fallback.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null, offlineMessageProvider = null), localMessage, onChunk)
+             .let { it.copy(stats = it.stats.copy(backend = "repli : $reason · ${it.stats.backend}")) }.also { lastModel = fallback.modelId }
+     }
+
+@@ -346,7 +347,8 @@
+             }
+         }
+         val backend = local ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucun modèle disponible.")
+-        return backend.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null), conversation.offlineMessage ?: message, onChunk).also { lastModel = backend.modelId }
++        val localMessage = conversation.offlineMessageProvider?.invoke() ?: conversation.offlineMessage ?: message
++        return backend.chat(conversation.copy(toolbox = null, webSearch = false, offlineMessage = null, offlineMessageProvider = null), localMessage, onChunk).also { lastModel = backend.modelId }
+     }
+
+     override fun forget() { local?.forget() }

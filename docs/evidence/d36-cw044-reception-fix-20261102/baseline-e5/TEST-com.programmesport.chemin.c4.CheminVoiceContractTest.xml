@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.CheminVoiceContractTest" tests="2" skipped="0" failures="2" errors="0" timestamp="2026-11-02T12:41:06.205Z" hostname="307fb7d058d1" time="0.199">
+  <properties/>
+  <testcase name="summaryDoesNotForwardDatesLoadsAndPacesThroughFreeTextFields" classname="com.programmesport.chemin.c4.CheminVoiceContractTest" time="0.186">
+    <failure message="java.lang.AssertionError: Contrat D36 'jamais date/charge/allure/identifiant', sorties réelles :&#10;Phrase cadre : Ça dépasse ce que l'app sait encadrer sans risque. Je te dis pourquoi, sans inventer de plan.&#10;Verdict du chemin commun : hors de ce que l'app sait encadrer.&#10;- Capacité (déterminant) : composé.&#10;- Capacité (déterminant) : hors de ce que l'app sait encadrer.&#10;Mesure à faire d'abord : Mesurer run_10k vps-running-distances-1 sur la distance exacte, terrain plat mesuré.&#10;Aucune séance proposée pour l'instant.&#10;Inconnu : a0/ : capacité inconnue, jamais assimilée à zéro ; mesurer ou préciser le protocole.&#10;Inconnu : a0/ : capacité inconnue, jamais assimilée à zéro ; mesurer ou préciser le protocole.&#10;Inconnu : Ton niveau actuel n'est pas connu : il sera situé par tes données ou par un test, jamais deviné.&#10;Règles : ne cite ni date d'atteinte, ni pourcentage, ni niveau ; une capacité à mesurer reste inconnue. Le chemin s'ouvre et s'adopte dans l'Atelier Ambitions ; tu n'écris rien.&#10;---&#10;Phrase cadre : Ça dépasse ce que l'app sait encadrer sans risque. Je te dis pourquoi, sans inventer de plan.&#10;Verdict du chemin commun : hors de ce que l'app sait encadrer.&#10;- Capacité (déterminant) : composé.&#10;- Capacité (déterminant) : hors de ce que l'app sait encadrer.&#10;Mesure à faire d'abord : Mesurer run_10k vps-running-distances-1 sur la distance exacte, terrain plat mesuré.&#10;Aucune séance proposée pour l'instant.&#10;Inconnu : Rendez-vous prévu le 14/02/2027 à 08:45 ; charge 75 kg ; allure 4:30 min/km.&#10;Règles : ne cite ni date d'atteinte, ni pourcentage, ni niveau ; une capacité à mesurer reste inconnue. Le chemin s'ouvre et s'adopte dans l'Atelier Ambitions ; tu n'écris rien.&#10;---&#10;Phrase cadre : Je ne compose pas ce chemin : Rendez-vous prévu le 14/02/2027 à 08:45 ; charge 75 kg ; allure 4:30 min/km.&#10;Verdict du chemin commun : refusé.&#10;- Capacité (déterminant) : composé.&#10;- Capacité (déterminant) : hors de ce que l'app sait encadrer.&#10;Mesure à faire d'abord : Mesurer run_10k vps-running-distances-1 sur la distance exacte, terrain plat mesuré.&#10;Aucune séance proposée pour l'instant.&#10;Règles : ne cite ni date d'atteinte, ni pourcentage, ni niveau ; une capacité à mesurer reste inconnue. Le chemin s'ouvre et s'adopte dans l'Atelier Ambitions ; tu n'écris rien." type="java.lang.AssertionError">java.lang.AssertionError: Contrat D36 'jamais date/charge/allure/identifiant', sorties réelles :
+Phrase cadre : Ça dépasse ce que l'app sait encadrer sans risque. Je te dis pourquoi, sans inventer de plan.
+Verdict du chemin commun : hors de ce que l'app sait encadrer.
+- Capacité (déterminant) : composé.
+- Capacité (déterminant) : hors de ce que l'app sait encadrer.
+Mesure à faire d'abord : Mesurer run_10k vps-running-distances-1 sur la distance exacte, terrain plat mesuré.
+Aucune séance proposée pour l'instant.
+Inconnu : a0/ : capacité inconnue, jamais assimilée à zéro ; mesurer ou préciser le protocole.
+Inconnu : a0/ : capacité inconnue, jamais assimilée à zéro ; mesurer ou préciser le protocole.
+Inconnu : Ton niveau actuel n'est pas connu : il sera situé par tes données ou par un test, jamais deviné.
+Règles : ne cite ni date d'atteinte, ni pourcentage, ni niveau ; une capacité à mesurer reste inconnue. Le chemin s'ouvre et s'adopte dans l'Atelier Ambitions ; tu n'écris rien.
+---
+Phrase cadre : Ça dépasse ce que l'app sait encadrer sans risque. Je te dis pourquoi, sans inventer de plan.
+Verdict du chemin commun : hors de ce que l'app sait encadrer.
+- Capacité (déterminant) : composé.
+- Capacité (déterminant) : hors de ce que l'app sait encadrer.
+Mesure à faire d'abord : Mesurer run_10k vps-running-distances-1 sur la distance exacte, terrain plat mesuré.
+Aucune séance proposée pour l'instant.
+Inconnu : Rendez-vous prévu le 14/02/2027 à 08:45 ; charge 75 kg ; allure 4:30 min/km.
+Règles : ne cite ni date d'atteinte, ni pourcentage, ni niveau ; une capacité à mesurer reste inconnue. Le chemin s'ouvre et s'adopte dans l'Atelier Ambitions ; tu n'écris rien.
+---
+Phrase cadre : Je ne compose pas ce chemin : Rendez-vous prévu le 14/02/2027 à 08:45 ; charge 75 kg ; allure 4:30 min/km.
+Verdict du chemin commun : refusé.
+- Capacité (déterminant) : composé.
+- Capacité (déterminant) : hors de ce que l'app sait encadrer.
+Mesure à faire d'abord : Mesurer run_10k vps-running-distances-1 sur la distance exacte, terrain plat mesuré.
+Aucune séance proposée pour l'instant.
+Règles : ne cite ni date d'atteinte, ni pourcentage, ni niveau ; une capacité à mesurer reste inconnue. Le chemin s'ouvre et s'adopte dans l'Atelier Ambitions ; tu n'écris rien.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.programmesport.chemin.c4.CheminVoiceContractTest.summaryDoesNotForwardDatesLoadsAndPacesThroughFreeTextFields(CheminVoiceContractTest.kt:35)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  </testcase>
+  <testcase name="accompaniedAloneDoesNotAssertThatMeasurementsAreMissing" classname="com.programmesport.chemin.c4.CheminVoiceContractTest" time="0.012">
+    <failure message="java.lang.AssertionError: Le seul sceau ne prouve aucun manque : Je peux t'accompagner, mais il me manque des mesures." type="java.lang.AssertionError">java.lang.AssertionError: Le seul sceau ne prouve aucun manque : Je peux t'accompagner, mais il me manque des mesures.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.programmesport.chemin.c4.CheminVoiceContractTest.accompaniedAloneDoesNotAssertThatMeasurementsAreMissing(CheminVoiceContractTest.kt:21)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CheminToolContractTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T17:13:18.988Z" hostname="307fb7d058d1" time="0.354">
+  <properties/>
+  <testcase name="ordinaryReadOnlyCompositionReturnsNoActionAndDoesNotMutateTheSnapshot" classname="com.programmesport.adaptive.CheminToolContractTest" time="0.246"/>
+  <testcase name="moreThanSixteenActiveAmbitionsAreNotSilentlyClaimedAsOneCompleteProject" classname="com.programmesport.adaptive.CheminToolContractTest" time="0.021"/>
+  <testcase name="staleNonNullConfigurationDoesNotFallBackToAnInferredRunningProtocol" classname="com.programmesport.adaptive.CheminToolContractTest" time="0.083"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

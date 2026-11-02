@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PourquoiCheminToolContractTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:59:29.288Z" hostname="307fb7d058d1" time="3.905">
+  <properties/>
+  <testcase name="aRealHeldPathWithStaleConfigurationIsNotReportedAsNeverAdopted" classname="com.programmesport.adaptive.PourquoiCheminToolContractTest" time="3.048"/>
+  <testcase name="revisionAndKeepAreReadExactlyWithoutWritingOrReplacingTheHeldPath" classname="com.programmesport.adaptive.PourquoiCheminToolContractTest" time="0.404"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
