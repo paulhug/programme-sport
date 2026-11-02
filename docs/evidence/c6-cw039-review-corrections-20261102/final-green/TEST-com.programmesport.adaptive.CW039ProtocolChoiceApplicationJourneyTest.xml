@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CW039ProtocolChoiceApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:22:27.304Z" hostname="307fb7d058d1" time="6.942">
+  <properties/>
+  <testcase name="anExplicitMeasuredManualSquatIsSummarizedWithoutInventingAPrescriptionAndSurvivesAdoption" classname="com.programmesport.adaptive.CW039ProtocolChoiceApplicationJourneyTest" time="6.539"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

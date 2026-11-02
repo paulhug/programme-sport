@@ -36,13 +36,13 @@ object AmbitionProtocols {
         val raw = requirement.selection
         val legacy = D35LegacyMethods.bindings.singleOrNull { binding ->
             binding.capacity == raw.capacityId &&
-                (binding.capacity != "muscle.strength_endurance" || raw.scopeId == binding.scope ||
-                    raw.facets["pattern"] == "vertical" && binding.facets["pattern"] == "vertical") &&
+                (raw.scopeId == null || raw.scopeId == binding.scope) &&
+                (binding.capacity != "muscle.strength_endurance" || raw.facets == binding.facets) &&
                 raw.facets.all { binding.facets[it.key] == it.value } &&
                 D35LegacyMethods.supports(protocol, binding) &&
                 (binding.scope != D35LegacyMethods.FIRST_SCOPE || requirement.target == null ||
                     requirement.target.kind == com.programmesport.chemin.Magnitude.Kind.REPS &&
-                    requirement.target.value.toDoubleOrNull() == 1.0 && requirement.target.unit == "répétitions")
+                    requirement.target.value.toDoubleOrNull() == 1.0 && requirement.target.unit in setOf("reps", "répétitions"))
         }
         if (legacy != null) return CapacitySelection(legacy.capacity, legacy.facets, legacy.scope, legacy.metric,
             mapOf("protocol" to protocol.id, "protocol_version" to protocol.version) + when {
@@ -196,8 +196,10 @@ object AmbitionProtocols {
                 val current = PathMethods.evaluate(listOf(requirement.copy(
                     selection = currentSelections[requirement.id] ?: requirement.selection)), facts).single()
                 val selection = currentSelections[requirement.id] ?: requirement.selection
-                val useful = if (available.all { D35ManualProtocols.supports(it.protocol) } &&
-                    descriptor(requirement, available.first().protocol)?.let { admitted(facts.pack, requirement, it) } == null)
+                val selectedProtocol = configuration?.choices?.singleOrNull { it.requirementId == requirement.id }
+                    ?.protocolId?.let { id -> available.singleOrNull { it.protocol.id == id }?.protocol }
+                val useful = if (selectedProtocol != null && D35ManualProtocols.supports(selectedProtocol) &&
+                    descriptor(requirement, selectedProtocol)?.let { admitted(facts.pack, requirement, it) } == null)
                     manualNeedsMeasure(facts, selection) else current.method == null || current.sources.isEmpty()
                 AmbitionProtocolQuestion(requirement, available,
                     configuration?.choices?.singleOrNull { it.requirementId == requirement.id },

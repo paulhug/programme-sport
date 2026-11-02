@@ -67,7 +67,12 @@ internal fun AmbitionAtelier2027(
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val phraseFocus = remember { FocusRequester() }
-    val clarificationRows = if (onConfigurationChange != null) clarification?.questions.orEmpty().take(3) else emptyList()
+    var editingConfiguration by rememberSaveable(scene.phrase) { mutableStateOf<String?>(null) }
+    val editingQuestion = (clarification?.editableQuestions.orEmpty() + clarification?.selections.orEmpty())
+        .distinctBy { it.requirementId }.singleOrNull { it.requirementId == editingConfiguration }
+    val clarificationRows = if (onConfigurationChange != null)
+        (listOfNotNull(editingQuestion) + clarification?.questions.orEmpty()
+            .filterNot { it.requirementId == editingQuestion?.requirementId }).take(3) else emptyList()
     fun editPhrase() { if (!phraseEditable) return; scope.launch { scroll.scrollTo(0); phraseFocus.requestFocus() } }
     Column(modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp).testTag("ambition-atelier"),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -182,6 +187,17 @@ internal fun AmbitionAtelier2027(
                                 Text(proof.freshnessFr, style = MaterialTheme.typography.bodySmall)
                                 Text(proof.comparisonFr, style = MaterialTheme.typography.bodySmall)
                                 ProofSources(proof.sources, onInspectSource)
+                            }
+                            clarification?.selections?.singleOrNull { it.requirementId == proof.id }?.let { answer ->
+                                val selected = answer.options.singleOrNull { it.protocol.id == answer.selected?.protocolId &&
+                                    it.protocol.version == answer.selected?.protocolVersion }
+                                if (selected != null && editingConfiguration != proof.id) {
+                                    Text("Test choisi · ${selected.labelFr ?: selected.protocol.name}",
+                                        Modifier.testTag("ambition-protocol-selected-${proof.id}"))
+                                    TextButton({ editingConfiguration = proof.id }, Modifier.heightIn(min = 48.dp)
+                                        .testTag("ambition-protocol-edit-${proof.id}")) { Text("Modifier ce choix") }
+                                } else if (editingConfiguration == proof.id) TextButton({ editingConfiguration = null },
+                                    Modifier.heightIn(min = 48.dp).testTag("ambition-protocol-edit-close-${proof.id}")) { Text("Terminer le choix") }
                             }
                             if (onConfigurationChange != null) clarificationRows
                                 .filter { it.requirementId == proof.id }.forEach { question ->

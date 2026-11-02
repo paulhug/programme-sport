@@ -97,6 +97,9 @@ class AmbitionMeasuredMethodsTest {
         val multiple = AmbitionProtocols.catalogue(facts(), "Je veux faire 15 tractions.")
         assertTrue(multiple.flatMap { it.options }.none { it.labelFr?.contains("sous-maximaux") == true })
         val squat = AmbitionProtocols.catalogue(facts(), "Je veux faire 20 squats consécutifs.")
-        assertTrue(squat.flatMap { it.options }.none { it.protocol.id in setOf("pushup_max", "pushup_120", "dips_max", "pullup_max") })
+        // CW039: a generic repetition family may ask for a protocol, but never selects or aliases one itself.
+        assertTrue(squat.all { it.selected == null })
+        assertTrue(AmbitionProtocols.selections("Je veux faire 20 squats consécutifs.", pack, null).isEmpty())
+        assertTrue(squat.flatMap { it.options }.none { it.protocol.id == "pullup_max" })
     }
 }
