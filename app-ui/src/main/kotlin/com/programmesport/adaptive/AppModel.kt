@@ -635,6 +635,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onError = { reason -> message.value = reason })
     }
     internal val ambitionPlacement by ambitionPlacementOwner
+    private val proofSourceOwner = lazy {
+        ProofSourceController(viewModelScope, (app as SportApplication).proofSourceReader, pack)
+    }
+    internal val proofInspector by proofSourceOwner
     internal val ambitionPage = MutableStateFlow<com.programmesport.experience.ambition.AmbitionPageScene?>(null)
     internal val ambitionPageReading = MutableStateFlow(false)
     private var ambitionPageJob: Job? = null
@@ -1141,6 +1145,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         if (ambitionPlacementOwner.isInitialized()) ambitionPlacementOwner.value.dispose()
+        if (proofSourceOwner.isInitialized()) proofSourceOwner.value.close()
         nanoAssistant.forget()
         activeSession.runtime.detach(sessionOwner)
         cancelBackupImport()
