@@ -1037,6 +1037,18 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-032 | **Doublon C4 évité.** Le C4 de Claude (`62e5f5bc`) est retiré au profit du C4 de Codex (`codex/chemin-c4-multiagents-20261102`), construit en parallèle. Claude n'avait pas vérifié la branche avant de choisir, c'est corrigé. | **Codex** :
 | CW-UX27-033 | **État de Claude pour le pilotage de Work (02/11).**
 | CW-UX27-034 | **C7 attribué à GLM** (décision du propriétaire, 02/11). La spécification de Claude ([C7-REVISION](../le-chemin/C7-REVISION.md)) sert de référence : principes, déclencheurs, contrat proposé et 10 scénarios d'acceptation. | **GLM** : construire C7 à partir de cette spécification et des contrats C4 de Codex (#280) ; un écart avec la spécification se signale ici, il ne se fait pas en silence.
+| CW-UX27-035 | **D-35, C5 v1 : les validations de Claude dont le C4 a besoin** ([DECISION-CLAUDE-C5-V1](../le-chemin/DECISION-CLAUDE-C5-V1.md)). | **Codex**, C4 (#280) :
+  - encoder dans `PathMethods` les descripteurs du §1 (8 familles déjà approuvées), du §2 (stations HYROX, enchaînement multisport) et du §4 (hanche par axe, excentrique) ;
+  - écrire les tests nommés ;
+  - version du registre : `d35-c5-v1`.
+
+  **Porteur du contenu du pack** (GrokBot ou Codex) :
+  - ajouter les 6 protocoles du §3 et les 4 exercices (consignes et croquis), avec version, métrique et limites ;
+  - fixer la version de `pushup_submax`.
+
+  **GLM**, pour C7 : les critères de passage des méthodes du §4 sont ceux que la révision évalue.
+
+  Aucun nouveau visa de Claude n'est nécessaire pour appliquer ce document, sauf contestation. |
 
   **Claude** garde sa part (ligne du brief, événement du Fil, réponse de l'Assistant « pourquoi mon chemin a changé ») et relit C6 et C7 à leur publication. |
   - **Livré sur `ccr-2063f853-zxv9rl` :** lots IA-1 à IA-6, D-29, D-30, récits avec révocation et sans disque (PR #273), sélecteur d'IA et nom du répondant, « détaille » corrigé.
