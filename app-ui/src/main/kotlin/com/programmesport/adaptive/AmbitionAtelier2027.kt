@@ -78,12 +78,11 @@ internal fun AmbitionAtelier2027(
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FitText("L'Atelier", MaterialTheme.typography.headlineMedium)
         TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-close")) { Text(closeLabelFr) }
-        Text(if (phraseEditable) "Une phrase pour commencer. Tu peux corriger ce que j'ai compris."
-            else "La phrase de ton ambition est conservée. Tu peux préciser ses conditions de comparaison.", style = MaterialTheme.typography.bodyLarge)
+        if (phraseEditable) Text("Une phrase pour commencer. Tu peux corriger ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
         noticeFr?.let { Text(it, Modifier.testTag("ambition-notice").semantics { liveRegion = LiveRegionMode.Polite }) }
         OutlinedTextField(scene.phrase, onPhrase, Modifier.fillMaxWidth().focusRequester(phraseFocus).testTag("ambition-phrase"),
             label = { Text("Ton ambition") }, placeholder = { Text("Ce que tu aimerais accomplir…") }, minLines = 2, readOnly = !phraseEditable,
-            supportingText = { Text("Tes mots restent la référence. Rien n'est adopté ici sans validation.") })
+            )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.testTag("ambition-steps")) {
             scene.steps.forEach { step ->
@@ -148,6 +147,7 @@ internal fun AmbitionAtelier2027(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-confirm-understanding")) {
                             Text(scene.understanding.confirmLabelFr)
                         }
+                        AtelierGuarantee()
                     }
                     AtelierStep.DEMANDS -> {
                         Text("Ce que ce défi demande.", style = MaterialTheme.typography.bodyLarge)
@@ -167,6 +167,7 @@ internal fun AmbitionAtelier2027(
                         }
                         Text(scene.demands.sourceFr, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("ambition-demand-source"))
                         OutlinedButton({ onStage(AtelierStep.KNOWN) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Lire ce que tu connais de moi") }
+                        AtelierGuarantee()
                     }
                     AtelierStep.KNOWN -> {
                         Text("Où tu en es.", style = MaterialTheme.typography.bodyLarge)
@@ -226,11 +227,12 @@ internal fun AmbitionAtelier2027(
                         scene.state.restrictionsFr.forEach { Text(it, Modifier.testTag("ambition-restriction")) }
                         scene.state.measurementsFr.forEach { Text(it) }
                         OutlinedButton({ onStage(AtelierStep.PATH) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Lire le chemin proposé") }
+                        AtelierGuarantee()
                     }
                     AtelierStep.PATH -> {
                         CoverageSeal2027(scene.path.seal, scene.path.sealExplanationFr)
                         scene.path.sealProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        scene.path.waitingFr?.let { Text(it, Modifier.testTag("ambition-path-waiting")) }
+                        scene.path.waitingFr?.takeUnless { it == scene.path.sealExplanationFr }?.let { Text(it, Modifier.testTag("ambition-path-waiting")) }
                         scene.path.coverage.forEach { coverage ->
                             Text("${coverage.labelFr} · ${coverage.seal.labelFr}", style = MaterialTheme.typography.titleSmall)
                             coverage.reasonsFr.forEach { Text(it) }
@@ -239,7 +241,7 @@ internal fun AmbitionAtelier2027(
                         scene.path.chapters.forEach { chapter ->
                             AmbitionBlock("ambition-chapter-${chapter.id}") {
                                 Text(chapter.titleFr, style = MaterialTheme.typography.titleMedium)
-                                if (chapter.conditional) Text("Conditionnel · aucune durée de progression calculée", style = MaterialTheme.typography.labelMedium)
+                                if (chapter.conditional) Text("Étape proposée, sans durée annoncée.", style = MaterialTheme.typography.labelMedium)
                                 chapter.entryCriteriaFr.forEach { Text("Pour entrer · $it") }
                                 chapter.exitCriteriaFr.forEach { Text("Pour passer ce chapitre · $it") }
                             }
@@ -249,8 +251,6 @@ internal fun AmbitionAtelier2027(
                         }
                         if (scene.path.sessions.isNotEmpty()) {
                             Text("Les prochaines séances candidates", style = MaterialTheme.typography.titleMedium)
-                            Text("Ce sont des propositions sans horaire confirmé. L'adoption ne les ajoute pas au planning.",
-                                modifier = Modifier.testTag("ambition-unplaced-sessions"))
                         }
                         scene.path.sessions.forEach { session ->
                             OutlinedButton({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -278,6 +278,7 @@ internal fun AmbitionAtelier2027(
                         } else if (scene.path.canRequestAdoption) {
                             Button(onPrepareAdoption, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-prepare-adoption")) { Text(prepareLabelFr) }
                         }
+                        AtelierGuarantee()
                     }
                 }
                 HorizontalDivider()
@@ -285,6 +286,11 @@ internal fun AmbitionAtelier2027(
         }
         Spacer(Modifier.height(16.dp))
     }
+}
+
+@Composable
+private fun AtelierGuarantee() {
+    Text("Tes mots restent la référence. Rien n'est adopté sans ta validation.", Modifier.testTag("ambition-atelier-guarantee"))
 }
 
 @Composable
@@ -322,7 +328,7 @@ internal fun NatureMark(nature: CapacityNature) {
 @Composable
 internal fun CoverageSeal2027(seal: CoverageSeal?, explanation: String) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(AmbitionInstrument).padding(18.dp)
-        .semantics(mergeDescendants = true) { contentDescription = "${seal?.labelFr ?: "Couverture à déterminer"}. $explanation" }
+        .semantics(mergeDescendants = true) { contentDescription = "${seal?.labelFr ?: "Chemin à préciser"}. $explanation" }
         .testTag("ambition-coverage-seal"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Canvas(Modifier.size(56.dp).clearAndSetSemantics { }) {
             val r = size.minDimension / 3
@@ -336,7 +342,7 @@ internal fun CoverageSeal2027(seal: CoverageSeal?, explanation: String) {
                 null -> Unit
             }
         }
-        Text(seal?.labelFr ?: "Couverture à déterminer", style = MaterialTheme.typography.titleLarge, color = Color.White)
+        Text(seal?.labelFr ?: "Chemin à préciser", style = MaterialTheme.typography.titleLarge, color = Color.White)
         Text(explanation, style = MaterialTheme.typography.bodyLarge, color = Color.White)
     }
 }

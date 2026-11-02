@@ -658,6 +658,7 @@ fun SportApp(
     var threadReturnView by rememberSaveable { mutableStateOf<String?>(null) }
     // P7 : l'espace Corps s'ouvre sur le Corps numérique ; la région ouverte et son retour survivent aux écrans qu'elle ouvre.
     var bodyView by rememberSaveable { mutableStateOf("digital") }
+    val bodyAmbitionNavigation = rememberBodyAmbitionNavigation()
     var bodyRegion by rememberSaveable { mutableStateOf<String?>(null) }
     var bodyRegionReturn by rememberSaveable { mutableStateOf<String?>(null) }
     // Dernier retour d'un onglet atteint depuis la recherche (Exercices, Santé, Entraînement,
@@ -1041,9 +1042,9 @@ fun SportApp(
         goToTab(origin)
         if(origin == 0) jourView = originView ?: "today"
     }
-    LaunchedEffect(bodyRegionReturn, overlay, tab, bodyView) {
+    LaunchedEffect(bodyRegionReturn, overlay, ambitionGoalId, tab, bodyView) {
         val back = bodyRegionReturn ?: return@LaunchedEffect
-        if (overlay) return@LaunchedEffect
+        if (overlay || ambitionGoalId != null) return@LaunchedEffect
         if (tab == 6 && bodyView == "digital") bodyRegion = back
         bodyRegionReturn = null
     }
@@ -1575,12 +1576,22 @@ fun SportApp(
                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
                         6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), bodyView) { key -> if (key == "progress") tab = 1 else bodyView = key }
                         if (bodyView == "digital") Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 120.dp)) {
-                            DigitalBody2027(selfHost.world, bodyRegion, { bodyRegion = it }, { a ->
-                                // Ce qu'ouvre une région y ramène : la région est rouverte au retour.
-                                if (bodyRegion != null) bodyRegionReturn = bodyRegion
-                                bodyRegion = null
-                                askAct(a)
-                            }) { id -> bodyRegionReturn = bodyRegion; bodyRegion = null; selfHost.plans[id]?.let(showPlan) }
+                            val renderBody: @Composable (BodyAmbitionState) -> Unit = { ambitions ->
+                                DigitalBody2027(selfHost.world, bodyRegion, { bodyRegion = it }, { a ->
+                                    // Ce qu'ouvre une région y ramène : la région est rouverte au retour.
+                                    if (bodyRegion != null) bodyRegionReturn = bodyRegion
+                                    bodyRegion = null
+                                    askAct(a)
+                                }, ambitions = ambitions, navigation = bodyAmbitionNavigation,
+                                    openAmbition = { id ->
+                                        bodyRegionReturn = bodyRegion; bodyRegion = null; ambitionGoalId = id
+                                    }) { id ->
+                                    bodyRegionReturn = bodyRegion; bodyRegion = null; selfHost.plans[id]?.let(showPlan)
+                                }
+                            }
+                            val taxonomy = selfHost.world?.anatomy?.taxonomy
+                            if (taxonomy != null) BodyAmbitionHost(vm.repo, vm.pack, taxonomy, state.entries, renderBody)
+                            else renderBody(BodyAmbitionState.Unavailable)
                         } else
                         Health2027Connected(
                             vm,

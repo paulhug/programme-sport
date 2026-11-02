@@ -48,7 +48,9 @@ object StreamingBackup {
         try {
             val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT)
-            val reader = JsonValues(InputStreamReader(input, decoder), checkActive)
+            // Android's InputStreamReader crosses ICU/JNI even for tiny read() calls.
+            // Decode bounded blocks; JsonValues retains its per-character limits and cancellation checks.
+            val reader = JsonValues(InputStreamReader(input, decoder).buffered(8192), checkActive)
             reader.expect('{')
             var schema: Int? = null
             var at: Long? = null

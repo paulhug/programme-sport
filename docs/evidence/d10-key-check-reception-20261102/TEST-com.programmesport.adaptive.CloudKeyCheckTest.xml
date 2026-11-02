@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudKeyCheckTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:04:56.614Z" hostname="307fb7d058d1" time="0.063">
+  <properties/>
+  <testcase name="claudeChecksBothModelsWithItsHeaders" classname="com.programmesport.adaptive.CloudKeyCheckTest" time="0.053"/>
+  <testcase name="anUnknownModelIsNamed" classname="com.programmesport.adaptive.CloudKeyCheckTest" time="0.001"/>
+  <testcase name="mistralOkWhenTheConfiguredModelExists" classname="com.programmesport.adaptive.CloudKeyCheckTest" time="0.001"/>
+  <testcase name="refusedKeyNetworkAndOtherStatusesAreDistinct" classname="com.programmesport.adaptive.CloudKeyCheckTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

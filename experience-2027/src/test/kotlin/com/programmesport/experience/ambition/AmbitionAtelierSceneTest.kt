@@ -49,6 +49,9 @@ class AmbitionAtelierSceneTest {
         assertEquals(project.seal.name, scene.path.seal!!.name)
         assertTrue(scene.path.coverage.any { it.seal == CoverageSeal.OUT_OF_SCOPE })
         assertTrue(scene.path.sessions.isNotEmpty())
+        val traceGuarantee = "Candidat sans écriture ni adoption. Aucune réussite future n'alimente le journal."
+        assertTrue(project.limitsFr.contains(traceGuarantee))
+        assertFalse(scene.path.limitsFr.contains(traceGuarantee))
         assertEquals(project.sessions.map { it.plan }, scene.path.sessions.map { it.candidate.plan })
         assertEquals(project.sessions.map { it.sources.map { r -> r.id } }, scene.path.sessions.map { it.sources.map { r -> r.id } })
         assertTrue(scene.path.sessions.all { it.timingFr.contains("horaire à confirmer") || it.timingFr.contains("sans date") })
@@ -67,6 +70,13 @@ class AmbitionAtelierSceneTest {
             assertEquals(label, row.natureFr)
             assertEquals(observed.sources.map { it.id }, row.sources.map { it.id })
             assertEquals("Écart à la cible non évalué", row.gapFr)
+            assertEquals("Repère noté. Il ne dit pas ton niveau.", row.messageFr)
+            for (freshness in CapacityFreshness.entries) {
+                val timed = report.copy(states = report.states.map { if (it.value != null) it.copy(freshness = freshness) else it })
+                val timedRow = AmbitionScenes.atelier(spec, project.copy(capacities = timed), AtelierStep.KNOWN, true).state.rows.single { it.valueFr != null }
+                assertFalse(timedRow.freshnessFr.contains("Mesure"))
+                if (freshness == CapacityFreshness.POLICY_UNDECIDED) assertEquals("Validité non établie.", timedRow.freshnessFr)
+            }
         }
     }
 
@@ -74,12 +84,13 @@ class AmbitionAtelierSceneTest {
         val project = project()
         val scene = AmbitionScenes.atelier(spec, project, AtelierStep.PATH, true)
         assertTrue(scene.state.rows.all { it.nature == CapacityNature.UNKNOWN && it.valueFr == null && it.sources.isEmpty() })
-        assertTrue(scene.state.emptyFr!!.contains("aucune semaine de découverte n'est programmée"))
+        assertEquals("Je ne connais pas encore ces capacités. Les mesures utiles restent à réaliser.", scene.state.emptyFr)
         assertEquals(project.chapters.size, scene.path.chapters.size)
         assertTrue(scene.path.sessions.isEmpty())
         assertTrue(scene.path.canRequestAdoption)
-        assertTrue(scene.path.waitingFr!!.contains("aucune séance n'est ajoutée"))
-        assertTrue(scene.path.limitsFr.any { it.contains("uniquement l'ambition") && it.contains("aucune séance n'est ajoutée") })
+        assertEquals("Tu peux enregistrer cette ambition avec ses limites et ses inconnues.", scene.path.waitingFr)
+        assertFalse(scene.writes)
+        assertFalse(scene.path.limitsFr.any { it.contains("Cette lecture n'enregistre rien") })
         assertTrue(scene.state.questions.size <= 3)
         assertTrue(scene.state.questions.all { CapacityAnswer.I_DO_NOT_KNOW in it.answers })
     }
@@ -90,7 +101,7 @@ class AmbitionAtelierSceneTest {
         assertNull(scene.path.seal)
         assertTrue(scene.path.sessions.isEmpty())
         assertTrue(scene.state.rows.all { it.nature == CapacityNature.UNKNOWN })
-        assertTrue(scene.path.waitingFr!!.contains("pas encore calculé"))
+        assertTrue(scene.path.waitingFr!!.contains("pas encore prêt"))
         assertTrue(scene.demands.rows.any { it.facets["axis"] != null })
     }
 
@@ -121,7 +132,7 @@ class AmbitionAtelierSceneTest {
             assertEquals(understood.ambiguitiesFr, scene.understanding.toClarifyFr)
             assertEquals(project.chapters.size, scene.path.chapters.size)
             assertTrue(scene.path.sessions.isEmpty())
-            assertTrue(scene.path.limitsFr.any { it.contains("Sans fiche défi") })
+            assertTrue(scene.path.limitsFr.any { it.contains("Pas de préparation spécifique à ce défi") })
         }
     }
 
@@ -153,4 +164,33 @@ class AmbitionAtelierSceneTest {
         assertFalse(scene.writes)
     }
 
+
+    @Test fun undecidedValidityNeverClaimsThatAnUnknownOrUnruledAgeIsTooOld() {
+        val project = project(true)
+        val measured = project.capacities.states.first { it.value != null }
+        for (dateKnown in listOf(true, false)) {
+            val changed = measured.copy(freshness = CapacityFreshness.POLICY_UNDECIDED,
+                observedAt = measured.observedAt.takeIf { dateKnown },
+                sources = measured.sources.map { it.copy(at = it.at.takeIf { dateKnown }) })
+            val report = project.capacities.copy(states = project.capacities.states.map { if (it == measured) changed else it })
+            val row = AmbitionScenes.atelier(spec, project.copy(capacities = report), AtelierStep.KNOWN, true)
+                .state.rows.single { it.valueFr != null }
+            assertEquals("Validité non établie.", row.freshnessFr)
+            assertFalse(row.freshnessFr.contains("ancienne", ignoreCase = true))
+            assertEquals(changed.sources.map { it.id }, row.sources.map { it.id })
+            assertEquals(changed.observedAt, row.observedAt)
+        }
+    }
+
+    @Test fun testNamesComeFromTheLoadedCatalogueAndUnknownCapacityCodesStayInTheTrace() {
+        val project = project()
+        val names = project.capacities.measurements.associate { it.protocolId to "SYNTHETIC test lisible" }
+        val scene = AmbitionScenes.atelier(spec, project, AtelierStep.KNOWN, true, protocolNames = names)
+        assertTrue(scene.state.measurementsFr.isNotEmpty())
+        assertTrue(scene.state.measurementsFr.all { it.contains("SYNTHETIC test lisible") && !it.contains("Aucune séance") })
+        val unknown = AmbitionScenes.atelier(spec.copy(capacities = listOf("SYNTHETIC.internal.capacity")))
+        assertEquals("SYNTHETIC.internal.capacity", unknown.demands.rows.single().capacityId)
+        assertEquals("Capacité à préciser", unknown.demands.rows.single().labelFr)
+        assertFalse(unknown.state.rows.single().labelFr.contains("SYNTHETIC"))
+    }
 }

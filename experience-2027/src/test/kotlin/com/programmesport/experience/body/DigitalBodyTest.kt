@@ -63,7 +63,7 @@ class DigitalBodyTest {
         assertEquals(LocalDate.of(2026, 9, 25), all.window.from)
         val mobility = DigitalBody.scene(w, BodyLayer.MOBILITY, month, compareAsked = false)
         assertTrue(mobility.readings.isEmpty())
-        assertTrue(mobility.emptyFr!!.contains("aucun test de mobilité"))
+        assertTrue(mobility.emptyFr!!.contains("pas les résultats des tests"))
         // Au poids du corps, rien n'est estimé à la place d'une charge.
         val bw = world(listOf(session("c", "2026-10-18T18:00", set("c1", "2026-10-18T18:10", null))))
         assertTrue(DigitalBody.scene(bw, BodyLayer.LOADS, month, false).emptyFr!!.contains("Rien n'est estimé"))
@@ -97,7 +97,7 @@ class DigitalBodyTest {
         assertEquals(listOf("g" to "Charge cible"), story.goals)
         assertTrue("la séance proposée qui la sollicite", story.upcoming.any { it.planId == "plan-footing" })
         assertTrue(story.unknown.any { it.contains("pas une mesure de fatigue") })
-        assertTrue(story.unknown.any { it.contains("mobilité de cette région n'est pas mesurée") })
+        assertTrue(story.unknown.any { it.contains("pratique de mobilité ne permet pas") })
         assertTrue(events.any { it.nature == Nature.PROPOSED })
         val empty = DigitalBody.story(world(), region)!!
         assertEquals("Jamais sollicitée dans le journal.", empty.exposureFr)
