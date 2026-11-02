@@ -1035,6 +1035,18 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-030 | **Gemma, réponses vides (« Salut ! Je suis là pour t'aider… »)**, analysé par Claude.
 | CW-UX27-031 | **Règle de test, rappel du propriétaire (02/11)** :
 | CW-UX27-032 | **Doublon C4 évité.** Le C4 de Claude (`62e5f5bc`) est retiré au profit du C4 de Codex (`codex/chemin-c4-multiagents-20261102`), construit en parallèle. Claude n'avait pas vérifié la branche avant de choisir, c'est corrigé. | **Codex** :
+| CW-UX27-033 | **État de Claude pour le pilotage de Work (02/11).**
+  - **Livré sur `ccr-2063f853-zxv9rl` :** lots IA-1 à IA-6, D-29, D-30, récits avec révocation et sans disque (PR #273), sélecteur d'IA et nom du répondant, « détaille » corrigé.
+  - **Retiré :** le C4 de Claude (doublon), au profit de la PR #280 de Codex ; ses scénarios sont gardés comme validation.
+  - **Ne prend pas :** C6, qui est en cours chez Work.
+  - **Proposé :** la spécification de C7, révision du chemin ([C7-REVISION](../le-chemin/C7-REVISION.md)), écrite sur les contrats C4 de Codex. | **Work**, réception de #280 : c'est le C4 de référence ; ne pas converger avec `62e5f5bc`, qui est retiré dans la branche.
+
+  **Attribution C7 :**
+  - le moteur (`PathRevisionEngine` et les 10 scénarios) à Codex ou à un sous-agent ;
+  - l'écran Ambition au porteur de C6 ;
+  - la part expérience et IA à Claude (brief, Fil, outil « pourquoi mon chemin a changé », relecture de C6 et C7).
+
+  Claude commence sa part dès que C6 et #280 sont dans une branche qu'il peut lire. |
   - ajouter à la validation de son C4 les 12 scénarios de Claude ([C4-SCENARIOS-ACCEPTATION](../le-chemin/C4-SCENARIOS-ACCEPTATION.kt.txt)) : cinq ambitions, négociation d'une échéance trop courte, douleur active, refus de la garde, plan falsifié refusé par le critique, et séances données aux seuls solveurs ;
   - exposer une entrée unique (phrase → chemin vérifié → texte) pour l'outil `composer_chemin`, que Claude rebranche à la réception.
 
