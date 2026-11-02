@@ -46,6 +46,13 @@ data class NextAfterSessionScene(
     val learned: List<LearnedLine>,
     /** Pourquoi rien n'est retenu, quand la liste est vide ; null s'il y a des constats. */
     val learnedEmptyFr: String?,
+    /**
+     * #300 — la suite SPORTIVE de cette séance (durée réelle, écart expliqué, contenu proposé).
+     * `null` quand aucune proposition sportive n'a été calculée : le bloc « Et maintenant » reste
+     * alors exactement ce qu'il était. Champ optionnel : les consommateurs actuels (C5/C6/C7)
+     * compilent et se comportent comme avant.
+     */
+    val sport: NextSportSessionBinding.Scene? = null,
 )
 
 object NextAfterSession {
@@ -75,14 +82,16 @@ object NextAfterSession {
         now: Long,
         dates: (String) -> Long? = { null },
         debrief: SelfReview? = null,
+        /** #300 — la suite sportive, si elle a été calculée ; elle ne change rien à la phrase D-14. */
+        sport: NextSportSessionBinding.Scene? = null,
     ): NextAfterSessionScene {
         val (learned, learnedEmpty) = learned(debrief)
-        if (pending) return NextAfterSessionScene(null, null, null, NextChange.PENDING, "Calcul de la suite…", learned, learnedEmpty)
+        if (pending) return NextAfterSessionScene(null, null, null, NextChange.PENDING, "Calcul de la suite…", learned, learnedEmpty, sport)
         if (next == null) return NextAfterSessionScene(null, null, null, NextChange.NONE_PLANNED,
-            "Aucune séance n'est prévue pour l'instant.", learned, learnedEmpty)
+            "Aucune séance n'est prévue pour l'instant.", learned, learnedEmpty, sport)
         val whenFr = whenFr(next.at, now, zone)
         if (nextPlan == null) return NextAfterSessionScene(next.titleFr, whenFr, null, NextChange.UNKNOWN,
-            "Son détail se lit dans le planning.", learned, learnedEmpty)
+            "Son détail se lit dans le planning.", learned, learnedEmpty, sport)
         val related = nextPlan.steps.filter { s -> s.adjustment?.let { it.episode == sessionId || sessionId in it.evidence } == true }.map { it.id }.toSet()
         val (change, changeFr) = when {
             related.isNotEmpty() -> {
@@ -94,7 +103,7 @@ object NextAfterSession {
             firstSession -> NextChange.UNCHANGED to "C'est ta première séance : la suite part de ce que tu viens de faire."
             else -> NextChange.UNCHANGED to "Aucune dose de ta prochaine séance ne découle de celle-ci."
         }
-        return NextAfterSessionScene(next.titleFr, whenFr, nextPlan.id, change, changeFr, learned, learnedEmpty)
+        return NextAfterSessionScene(next.titleFr, whenFr, nextPlan.id, change, changeFr, learned, learnedEmpty, sport)
     }
 
     /** Au plus deux constats établis du débrief ; la description de la séance elle-même n'en est pas un. */
