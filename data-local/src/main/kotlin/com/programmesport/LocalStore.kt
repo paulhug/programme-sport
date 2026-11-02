@@ -2569,6 +2569,24 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** One reviewed manual D35 fact. No replacement, resurrection or guided-attempt identity reuse. */
+    suspend fun appendManualTest(pack: Pack, result: TestResult): Entry = mutex.withLock {
+        db.withTransaction {
+            require(result.id.isNotBlank() && result.at in 0..clock.millis() && result.attempt == null &&
+                com.programmesport.chemin.c5.D35ManualProtocols.qualified(pack, result) != null) {
+                "Ce résultat manuel et son protocole doivent être relus avant enregistrement." }
+            require(dao.head("benchmark:${result.id}") == null) { "Cette identité appartient déjà à un test guidé." }
+            val payload = Codec.json.encodeToString(result)
+            val prior = dao.head("test:${result.id}")
+            if (prior != null) {
+                require(!prior.deleted && prior.source == "manual" && prior.sourceId == result.id && prior.payload == payload) {
+                    "Ce résultat existe déjà ou a été supprimé. Aucun ancien relevé ne sera remplacé." }
+                return@withTransaction prior.entry()
+            }
+            append("test", result.id, payload, result.at, source = "manual", sourceId = result.id)
+        }
+    }
+
     suspend fun startBenchmark(run: BenchmarkRun, expectedRevisions: Set<String>) = mutex.withLock {
         db.withTransaction {
             val entries = dao.current().map { it.entry() }

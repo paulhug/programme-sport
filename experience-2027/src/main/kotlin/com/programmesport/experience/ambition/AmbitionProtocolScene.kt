@@ -32,9 +32,11 @@ object AmbitionProtocolScenes {
                 AmbitionProtocolOptionScene(protocol, option.conditionKeys.sorted().map { key ->
                     AmbitionConditionFieldScene(key, when (key) {
                         "grip" -> "Type de prise exact"; "load" -> "Charge du protocole"; "terrain" -> "Terrain demandé"
+                        "side" -> "Côté demandé"; "surface" -> "Sol pour comparer"; "segment_id" -> "Segment de montée"; "modality" -> "Marche ou course"
                         else -> "Condition du protocole"
                     }, option.conditionOptions[key].orEmpty().map { value -> AmbitionConditionValueScene(value, when (value) {
-                        "road" -> "Route"; "flat" -> "Terrain plat"; "bodyweight" -> "Poids du corps"; else -> value
+                        "road" -> "Route"; "flat" -> "Terrain plat"; "bodyweight" -> "Poids du corps"
+                        "left" -> "Gauche"; "right" -> "Droit"; "walk" -> "Marche"; "run" -> "Course"; else -> value
                     }) })
                 }, option.whyFr, option.consequenceFr)
             }

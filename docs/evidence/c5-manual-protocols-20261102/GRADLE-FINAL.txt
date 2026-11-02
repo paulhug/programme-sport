@@ -1,0 +1,13 @@
+Targeted terminal excerpt, full local log: /tmp/c5-manual-tests-dst-qualified.log
+
+> Task :app-ui:testDebugUnitTest
+
+ManualBenchmark2027JourneyTest > displayedMeasurementZoneOffersBothRealOffsetsWithoutChangingTheRepeatedTime STARTED
+
+ManualBenchmarkApplicationJourneyTest > aRealManualMeasurementReturnsToItsAmbitionAndTheCanonicalPageRereadsItsProof STARTED
+
+[Incubating] Problems report is available at: file:///workspace/c5-manual-protocols/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 9s
+93 actionable tasks: 2 executed, 91 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
