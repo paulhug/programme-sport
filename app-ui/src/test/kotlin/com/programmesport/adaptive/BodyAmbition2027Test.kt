@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
@@ -41,13 +42,17 @@ class BodyAmbition2027Test {
     private var region: String? = null
     private lateinit var navigation: BodyAmbitionNavigation
 
-    private fun show(dark: Boolean) = compose.setContent {
-        val density = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
-            MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography) {
-                navigation = rememberBodyAmbitionNavigation()
-                Column(Modifier.size(360.dp, 720.dp).verticalScroll(rememberScrollState())) {
-                    BodyAmbition2027(state, navigation, taxonomy, { region = it }, { opened = it })
+    private lateinit var restoration: StateRestorationTester
+    private fun show(dark: Boolean) {
+        restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography) {
+                    navigation = rememberBodyAmbitionNavigation()
+                    Column(Modifier.size(360.dp, 720.dp).verticalScroll(rememberScrollState())) {
+                        BodyAmbition2027(state, navigation, taxonomy, { region = it }, { opened = it })
+                    }
                 }
             }
         }
@@ -61,7 +66,15 @@ class BodyAmbition2027Test {
         compose.onNodeWithText("Non localisée : aucune correspondance anatomique autorisée.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("body-ambition-open-b").performScrollTo().performClick()
         assertEquals("b", opened)
-        compose.runOnIdle { assertEquals("b", navigation.goalId) }
+        compose.runOnIdle {
+            assertEquals("b", navigation.goalId)
+            navigation.layerName = BodyLayer.DEMANDS.name
+        }
+        restoration.emulateSavedInstanceStateRestore()
+        compose.runOnIdle {
+            assertEquals("b", navigation.goalId)
+            assertEquals(BodyLayer.DEMANDS.name, navigation.layerName)
+        }
         compose.onNodeWithTag("body-ambition-filter-a").performScrollTo().performClick()
         compose.onNodeWithTag("body-ambition-region-region:hip").performScrollTo().performClick()
         assertEquals("region:hip", region)

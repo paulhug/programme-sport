@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
 import com.programmesport.*
 import com.programmesport.anatomy.AnatomyTaxonomy
 import com.programmesport.chemin.AmbitionUnderstanding
@@ -27,11 +28,10 @@ internal class BodyAmbitionNavigation(layer: String, goalId: String?) {
 
 @Composable
 internal fun rememberBodyAmbitionNavigation(): BodyAmbitionNavigation {
-    var layer by rememberSaveable { mutableStateOf(BodyLayer.LOAD.name) }
-    var goal by rememberSaveable { mutableStateOf<String?>(null) }
-    val navigation = remember { BodyAmbitionNavigation(layer, goal) }
-    SideEffect { layer = navigation.layerName; goal = navigation.goalId }
-    return navigation
+    return rememberSaveable(saver = listSaver<BodyAmbitionNavigation, String>(
+        save = { listOf(it.layerName, it.goalId.orEmpty()) },
+        restore = { BodyAmbitionNavigation(it[0], it[1].takeIf(String::isNotEmpty)) },
+    )) { BodyAmbitionNavigation(BodyLayer.LOAD.name, null) }
 }
 
 internal sealed interface BodyAmbitionState {
