@@ -195,3 +195,7 @@ wrist_rocks
 leg_swing
 arm_circle
 combat_shadow
+hamstring_stretch
+adductor_straddle_stretch
+couch_stretch
+downhill_walk
