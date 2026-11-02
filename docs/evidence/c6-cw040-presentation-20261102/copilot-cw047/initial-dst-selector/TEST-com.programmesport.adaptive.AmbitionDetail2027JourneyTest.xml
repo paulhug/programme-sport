@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:02:04.706Z" hostname="307fb7d058d1" time="4.286">
+  <properties/>
+  <testcase name="revisionKeepsOneGuaranteeBelowTheDecisionAndDoesNotConfirmOnOpening" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="3.506"/>
+  <testcase name="realCurrentPathOpensTheExactPlanAndProofKeepsItsMeasuredNature" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.4"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

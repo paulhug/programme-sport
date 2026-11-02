@@ -75,4 +75,26 @@ class CW039ProtocolChoicesTest {
             listOf(AmbitionProtocolChoice(q.requirement.id, p.id, "future", mapOf("description" to "SYNTHETIC")))) }
         assertTrue(facts.journal.tests.isEmpty())
     }
+    @Test fun aSelectedMeasuredManualSquatLeavesClarificationDespiteAlternativeLegacyProtocols() {
+        val phrase = "Je veux faire 20 pompes."
+        val question = repetitions(phrase)
+        val protocol = question.options.single { it.protocol.id == "squat_bodyweight_max" }.protocol
+        val config = AmbitionProtocols.configure(phrase, pack, listOf(AmbitionProtocolChoice(question.requirement.id,
+            protocol.id, protocol.version)))
+        val manual = ManualProtocolConditions(protocol.id)
+        val measured = TestResult("SYNTHETIC-squat", protocol.id, 24.0, facts.at - 86_400_000L, true, true,
+            context = "standardized", version = protocol.version, attempt = null,
+            conditions = com.programmesport.chemin.c5.D35ManualProtocols.benchmarkConditions(manual))
+        assertNotNull("Fixture must be a qualified canonical manual result", com.programmesport.chemin.c5.D35ManualProtocols.qualified(pack, measured))
+        val current = facts.copy(journal = facts.journal.copy(tests = listOf(measured)))
+        val row = AmbitionProtocols.catalogue(current, phrase, config).single { it.requirement.id == question.requirement.id }
+        assertTrue(row.options.any { it.protocol.id == "dips_max" })
+        assertEquals(protocol.id, row.selected!!.protocolId)
+        assertFalse("La mesure manuelle comparable ne doit pas être demandée à nouveau", row.needsClarification)
+        assertTrue(AmbitionProtocols.catalogue(facts, phrase, config).single { it.requirement.id == question.requirement.id }.needsClarification)
+        val selection = AmbitionProtocols.selections(phrase, pack, config).getValue(question.requirement.id)
+        assertNull(PathMethods.evaluate(listOf(question.requirement.copy(selection = selection)), current).single().method)
+        assertEquals(listOf(measured), current.journal.tests)
+    }
+
 }

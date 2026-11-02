@@ -20,7 +20,9 @@ data class AmbitionProtocolQuestionScene(val requirementId: String, val titleFr:
     val whyFr: String, val consequenceFr: String, val declarations: List<AmbitionDeclarationOptionScene> = emptyList(),
     val declarationSupported: Boolean = false)
 data class AmbitionClarificationScene(val questions: List<AmbitionProtocolQuestionScene>,
-    val moreQuestions: Boolean = false, val selections: List<AmbitionProtocolQuestionScene> = emptyList()) {
+    val moreQuestions: Boolean = false, val selections: List<AmbitionProtocolQuestionScene> = emptyList(),
+    /** Inventory for a person's ongoing edit, before the three visible-question limit. Never rendered wholesale. */
+    val editableQuestions: List<AmbitionProtocolQuestionScene> = emptyList()) {
     val writes: Boolean get() = false
 }
 
@@ -61,6 +63,6 @@ object AmbitionProtocolScenes {
         val available = rows.filter { requestedEdit || it.first.needsClarification }.map { it.second }
         val selections = if (requestedEdit) emptyList() else rows
             .filter { !it.first.needsClarification && it.first.selected != null }.map { it.second }
-        return AmbitionClarificationScene(available.take(3), available.size > 3, selections)
+        return AmbitionClarificationScene(available.take(3), available.size > 3, selections, rows.map { it.second })
     }
 }

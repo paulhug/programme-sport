@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import androidx.compose.runtime.rememberCoroutineScope
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -569,6 +571,22 @@ private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStor
             Text(if (running) "$name répond" else "$name à l'arrêt", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(running, { on -> pause(!on); running = on; changed() }, modifier = Modifier.testTag("assistant-cloud-run-$tag"))
         }
+        // D10 : vérification gratuite (liste des modèles), résultat précis à l'écran.
+        val scope = rememberCoroutineScope()
+        var checking by remember { mutableStateOf(false) }
+        var check by remember { mutableStateOf<CloudKeyCheck.Result?>(null) }
+        Secondary(if (checking) "Vérification…" else "Vérifier la connexion $name") {
+            if (!checking) { checking = true; check = null
+                scope.launch {
+                    val key = keys.read()
+                    check = if (key == null) CloudKeyCheck.Result(CloudKeyCheck.Verdict.KEY_REFUSED, "Clé $name illisible sur ce téléphone : enregistre-la à nouveau.")
+                        else if (tag == "mistral") CloudKeyCheck.mistral(key, prefs.model) else CloudKeyCheck.claude(key)
+                    checking = false
+                }
+            }
+        }
+        check?.let { Text(it.messageFr, Modifier.testTag("assistant-cloud-check-$tag"), style = MaterialTheme.typography.bodySmall,
+            color = if (it.verdict == CloudKeyCheck.Verdict.OK) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error) }
         Secondary("Retirer la clé $name") { keys.clear(); hasKey = false; changed() }
     }
     val state = budget

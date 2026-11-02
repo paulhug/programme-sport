@@ -1,0 +1,10 @@
+{
+  "status": "ABORTED_INCOMPLETE_NOT_GREEN",
+  "reason": "Observed CPU-active unbuffered InputStreamReader character decoding in StreamingBackup.JsonValues; canonical insertion not reached",
+  "stop_utc": "2026-11-02T10:19:33.310619+00:00",
+  "production_timeouts_changed": false,
+  "native_timeout_seconds": 3600,
+  "gui_qualification": false,
+  "target_process_pid": 2798,
+  "scope": "synthetic disposable fixture only"
+}

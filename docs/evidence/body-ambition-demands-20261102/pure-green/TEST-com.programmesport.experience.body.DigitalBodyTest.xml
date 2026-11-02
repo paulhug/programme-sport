@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.body.DigitalBodyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T12:46:36.233Z" hostname="307fb7d058d1" time="0.064">
+  <properties/>
+  <testcase name="theLoadLayerIsAnEstimateThatComparesWithThePreviousWindow" classname="com.programmesport.experience.body.DigitalBodyTest" time="0.027"/>
+  <testcase name="declaredLoadsAreNotStrengthAndMobilityIsNeverInvented" classname="com.programmesport.experience.body.DigitalBodyTest" time="0.006"/>
+  <testcase name="declaredPainsLandOnTheirRegionWithHumanRestrictions" classname="com.programmesport.experience.body.DigitalBodyTest" time="0.005"/>
+  <testcase name="aRegionTellsItsStoryFromTheJournalTheCatalogAndThePlanning" classname="com.programmesport.experience.body.DigitalBodyTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

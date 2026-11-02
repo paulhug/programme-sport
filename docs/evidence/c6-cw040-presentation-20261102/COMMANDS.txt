@@ -1,0 +1,22 @@
+flock /tmp/experience2027-gradle.lock bash /tmp/cw040-gradle.sh \
+ :experience-2027:test \
+ --tests com.programmesport.experience.ambition.AmbitionAtelierSceneTest \
+ --tests com.programmesport.experience.ambition.AmbitionPageSceneTest \
+ :app-ui:testDebugUnitTest \
+ --tests com.programmesport.adaptive.AmbitionAtelier2027JourneyTest \
+ --tests com.programmesport.adaptive.AmbitionDetail2027JourneyTest \
+ --tests com.programmesport.adaptive.AmbitionPlacement2027JourneyTest \
+ --tests com.programmesport.adaptive.AmbitionProtocol2027JourneyTest \
+ --init-script /tmp/glm-progress-test-memory.init.gradle \
+ -Dorg.gradle.jvmargs=-Xmx1536m
+
+Script uses Java17/tests21, Gradle9.6, --dependency-verification=strict,
+--no-daemon --max-workers=1. app test heap bounded at1g.
+Not launched before native release.
+
+Relance limitée après observation de trois incompatibilités de fixtures avec le catalogue D35 courant (aucune production modifiée) :
+flock /tmp/experience2027-gradle.lock bash /tmp/cw040-gradle.sh :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AmbitionProtocol2027JourneyTest --init-script /tmp/glm-progress-test-memory.init.gradle -Dorg.gradle.jvmargs=-Xmx1536m > /tmp/cw040-protocol-only.log 2>&1
+
+Relance finale, accès réseau explicite au niveau exec_command, après libération espace et correction de la fixture portant les autres exigences sans en présumer la capacité :
+flock /tmp/experience2027-gradle.lock bash /tmp/cw040-gradle.sh :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AmbitionProtocol2027JourneyTest --init-script /tmp/glm-progress-test-memory.init.gradle -Dorg.gradle.jvmargs=-Xmx1536m > /tmp/cw040-protocol-final.log 2>&1
+Résultat : BUILD SUCCESSFUL in 1m58 ; Protocol4/4, zéro erreur/échec. Total39 distincts (35XML réutilisés +4finals).

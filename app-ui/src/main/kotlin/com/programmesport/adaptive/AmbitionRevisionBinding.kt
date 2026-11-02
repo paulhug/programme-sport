@@ -13,6 +13,7 @@ import java.time.format.DateTimeFormatter
 internal object AmbitionRevisionBinding {
     fun scene(read: HeldPathRead, proposed: PathProject?, assessment: PathRevisionEngine.Assessment?): AmbitionRevisionScene {
         val zone = zone(read)
+        val protocolNames = read.facts.pack.tests.associate { it.id to it.name }
         val proposal = assessment?.proposal
         val held = read.current
         val reconfirmation = if (held != null && proposed != null && assessment?.kind == PathRevisionKind.STABLE)
@@ -61,9 +62,9 @@ internal object AmbitionRevisionBinding {
             AmbitionRevisionStage.PROPOSAL -> "De nouveaux faits justifient de comparer le chemin adopté à une proposition actuelle."
             AmbitionRevisionStage.SAFETY_HOLD -> "Une douleur ou restriction active suspend immédiatement les candidates incompatibles."
             AmbitionRevisionStage.UNAVAILABLE -> "Le moteur ne fournit pas de révision admissible depuis les références actuelles."
-        }, held?.let { version(historicalGoal(read, it), it, "Chemin adopté · document conservé", zone) },
+        }, held?.let { version(historicalGoal(read, it), it, "Chemin adopté · document conservé", zone, protocolNames) },
             proposed?.takeIf { held == null || proposal != null || canReconfirm }?.let {
-                version(read.goal, it, if (canReconfirm) "Même contenu · contexte actuel à confirmer" else "Proposition calculée avec les faits actuels", zone)
+                version(read.goal, it, if (canReconfirm) "Même contenu · contexte actuel à confirmer" else "Proposition calculée avec les faits actuels", zone, protocolNames)
             },
             proposal?.causes.orEmpty().map { cause -> AmbitionRevisionCauseScene(displayText(cause.natureFr),
                 if (cause.kind == RevisionChangeKind.METHOD_QUALIFIED) "Qualification observée le ${date(cause.at, zone)} ; date initiale non fournie" else "Fait daté du ${date(cause.at, zone)}", cause.references.map { sourceLabel(it.kind, it.id, it.at, read, zone) }.distinct()) },
@@ -93,7 +94,7 @@ internal object AmbitionRevisionBinding {
             revisionsNoticeFr = historyNotice)
         val documentGoal = historicalGoal(read, held)
         val document = AmbitionPageScenes.read(documentGoal, held.canonicalRevision, held.at,
-            AmbitionPageProjection(documentGoal, held), zone(read))
+            AmbitionPageProjection(documentGoal, held), zone(read), protocolNames = read.facts.pack.tests.associate { it.id to it.name })
         require(document.isCurrent) { "Le document adopté ne peut pas être relu exactement pour cette ambition." }
         val placement = HeldPathPlacement.review(held, requireNotNull(read.before), fresh, read.facts,
             requireNotNull(read.goal.heldPath).packFingerprint)
@@ -124,9 +125,10 @@ internal object AmbitionRevisionBinding {
         return goal
     }
 
-    private fun version(goal: Goal, project: PathProject, label: String, zone: ZoneId): AmbitionPathVersionScene {
+    private fun version(goal: Goal, project: PathProject, label: String, zone: ZoneId,
+        protocolNames: Map<String, String>): AmbitionPathVersionScene {
         val page = AmbitionPageScenes.read(goal, project.canonicalRevision, project.at,
-            AmbitionPageProjection(goal, project), zone)
+            AmbitionPageProjection(goal, project), zone, protocolNames = protocolNames)
         require(page.isCurrent) { "Le document de chemin ne correspond pas exactement à cette ambition." }
         return AmbitionPathVersionScene(label, "Calculé le ${date(project.at, zone)}",
             page.seal?.let { "Couverture du chemin · ${it.labelFr}" } ?: "Couverture propre à cette ambition non fournie.",

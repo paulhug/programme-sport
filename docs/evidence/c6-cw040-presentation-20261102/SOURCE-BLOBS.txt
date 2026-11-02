@@ -1,0 +1,12 @@
+9908a134c9d8925ee78e99bcbf252e179447191f app-ui/src/main/kotlin/com/programmesport/adaptive/Ambition2027.kt
+067ffb7d5854c74eb5f26afa883b418a5ed6e461 app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelier2027.kt
+9d497f946b8b631c314b00adb4a04e1e96fbb973 app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelierController.kt
+31b1461d928b14690e19577fbd2abc8e5365ab1a app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionDetail2027.kt
+2ad6d47c4909866b64d229125131f8addbd7ec90 app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPageBinding.kt
+f28ba99d02049241e10fe4444a4d8cf06079b8eb app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPlacement2027.kt
+53e0978cee8f85f0f0870ead0921948653c2451e app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPlacementController.kt
+6afe0bab171aa5f96969315c50bd427c43cddf67 app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProtocol2027.kt
+6e1c6733e45311f189030ccc9a5e707222a56729 app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevision2027.kt
+460ead6b8cb9334ba4a1a8d4f631086955f99a36 app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionBinding.kt
+1af5660124252f50ce941ac9f5f82e6a6c0e417a experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt
+5ea73f1243566d7a13000cfa921cfa5a9322499b experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionPageScene.kt

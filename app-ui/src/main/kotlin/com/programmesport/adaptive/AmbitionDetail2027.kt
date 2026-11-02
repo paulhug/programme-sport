@@ -85,18 +85,21 @@ internal fun AmbitionDetail2027(
                     .testTag("ambition-detail-next-session")) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(session.titleFr)
-                        Text("Ouvrir l'aperçu · proposition non placée", style = MaterialTheme.typography.labelMedium)
+                        Text("Ouvrir l'aperçu", style = MaterialTheme.typography.labelMedium)
                     }
                 }
+                Text("Ces séances sont des propositions, pas des rendez-vous.", Modifier.testTag("ambition-detail-guarantee"))
             }
             OutlinedButton(onRefresh, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-refresh"),
-                enabled = !refreshing) { Text(if (refreshing) "Lecture de ton journal en cours…" else "Relire le chemin avec mon journal") }
-            if (!scene.isCurrent) Text("Le chemin et les preuves actuels restent à relire. Les notes conservées ne les remplacent pas.",
+                enabled = !refreshing) { Text(if (refreshing) "Lecture de ton journal…" else "Relire") }
+            if (!scene.isCurrent || scene.cap.nextSession == null)
+                Text("Ces séances sont des propositions, pas des rendez-vous.", Modifier.testTag("ambition-detail-guarantee"))
+            if (!scene.isCurrent && !refreshing) Text("Ton journal a changé : je relis.",
                 modifier = Modifier.testTag("ambition-detail-stale"))
         }
         scene.revision?.let { revision ->
-            Text(revision.statusFr, Modifier.testTag("ambition-detail-path-status"))
-            revision.noticeFr?.let { Text(it) }
+            Text(revisionPresentationText(revision.statusFr), Modifier.testTag("ambition-detail-path-status"))
+            revision.noticeFr?.let { Text(revisionPresentationText(it)) }
             onReviewPath?.let { review ->
                 OutlinedButton(review, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-review-path")) {
                     Text(if (revision.held == null) "Revoir l'adoption du chemin" else "Comparer le chemin adopté aux faits actuels")
@@ -112,19 +115,20 @@ internal fun AmbitionDetail2027(
         when (tab) {
             "chemin" -> {
                 Column(Modifier.testTag("ambition-detail-path"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    CoverageSeal2027(if (scene.isCurrent) scene.seal else null, scene.sealExplanationFr)
-                    scene.sealProvenanceFr?.takeIf { scene.isCurrent }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    if (scene.isCurrent) CoverageSeal2027(scene.seal, revisionPresentationText(scene.sealExplanationFr))
+                    scene.sealProvenanceFr?.takeIf { scene.isCurrent }?.let { Text(revisionPresentationText(it), style = MaterialTheme.typography.bodySmall) }
                     scene.sharedProjectSeal?.takeIf { scene.isCurrent }?.let { shared ->
-                        Text("Couverture du chemin partagé · ${shared.labelFr}", style = MaterialTheme.typography.titleSmall,
+                        Text("Chemin commun · ${shared.labelFr}", style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.testTag("ambition-detail-shared-seal"))
-                        Text("Ce sceau porte sur le projet commun, pas sur cette seule ambition.")
+                        if (scene.sealExplanationFr != "Ce verdict vaut pour toutes tes ambitions ensemble.")
+                            Text("Ce verdict vaut pour toutes tes ambitions ensemble.")
                     }
                     if (scene.isCurrent) {
-                        scene.path.waitingFr?.let { Text(it) }
+                        scene.path.waitingFr?.takeUnless { it == scene.sealExplanationFr }?.let { Text(it) }
                         scene.path.chapters.forEach { chapter ->
                             DetailPanel("ambition-detail-chapter-${chapter.id}") {
                                 Text(chapter.titleFr, style = MaterialTheme.typography.titleMedium)
-                                if (chapter.conditional) Text("Chapitre conditionnel · sans durée de progression mesurée", style = MaterialTheme.typography.labelMedium)
+                                if (chapter.conditional) Text("Étape proposée, sans durée annoncée.", style = MaterialTheme.typography.labelMedium)
                                 chapter.entryCriteriaFr.forEach { Text("Pour entrer · $it") }
                                 chapter.exitCriteriaFr.forEach { Text("Critère de passage · $it") }
                             }
@@ -135,10 +139,8 @@ internal fun AmbitionDetail2027(
                             ProofSources(milestone.sources, onInspectSource)
                         }
                         if (scene.path.sessions.isNotEmpty()) {
-                            SectionHeader("Les séances candidates")
-                            Text("Ces propositions ne sont pas des rendez-vous. Aucune séance n'est ajoutée au planning par cette lecture.",
-                                modifier = Modifier.testTag("ambition-detail-unplaced"))
-                        } else Text("Aucune séance candidate actuelle n'est fournie.", Modifier.testTag("ambition-detail-no-sessions"))
+                            SectionHeader("Les séances proposées")
+                        } else Text("Aucune séance proposée pour le moment.", Modifier.testTag("ambition-detail-no-sessions"))
                         scene.path.sessions.forEach { session ->
                             OutlinedButton({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .testTag("ambition-detail-session-${session.candidate.id}")) {
@@ -177,13 +179,13 @@ internal fun AmbitionDetail2027(
                         Text(scene.demands.sourceFr, style = MaterialTheme.typography.bodySmall)
                         scene.state.restrictionsFr.forEach { Text(it, Modifier.testTag("ambition-detail-restriction")) }
                         scene.state.measurementsFr.forEach { Text(it) }
-                    } else Text("Relis les faits pour afficher les preuves et leur validité actuelles.", Modifier.testTag("ambition-detail-proofs-unavailable"))
+                    } else if (!refreshing) Text("Relire ton journal permet d'afficher les preuves.", Modifier.testTag("ambition-detail-proofs-unavailable"))
                 }
             }
             "revisions" -> {
                 Column(Modifier.testTag("ambition-detail-revisions"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Les révisions du chemin", style = MaterialTheme.typography.titleLarge)
-                    Text(scene.revisionsNoticeFr, Modifier.testTag("ambition-detail-revision-notice"))
+                    Text(revisionPresentationText(scene.revisionsNoticeFr), Modifier.testTag("ambition-detail-revision-notice"))
                     scene.revisions.forEach { revision ->
                         DetailPanel("ambition-detail-revision-${revision.at}") {
                             Text(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
@@ -200,14 +202,14 @@ internal fun AmbitionDetail2027(
             scene.path.unknownsFr.forEach { Text(it) }
         }
         scene.savedNotesFr?.let { notes ->
-            SectionHeader("Le document conservé")
-            Text(scene.notesLabelFr, style = MaterialTheme.typography.bodyMedium)
+            SectionHeader(scene.notesLabelFr)
             TextButton({ notesOpen = !notesOpen }, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-toggle-notes")) {
-                Text(if (notesOpen) "Replier les notes conservées" else "Lire les notes conservées")
+                Text(if (notesOpen) "Replier tes notes" else "Lire tes notes")
             }
             if (notesOpen) Text(notes, Modifier.testTag("ambition-detail-saved-notes"))
         }
-        scene.limitsFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        revisionPresentationLimits(scene.limitsFr.filterNot { !scene.isCurrent && it == "Ton journal a changé : je relis." })
+            .forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         SectionHeader("Agir sur cette ambition")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onPreparePause, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-pause"), enabled = scene.canRequestPause) {
@@ -218,7 +220,6 @@ internal fun AmbitionDetail2027(
                 Text("Abandonner cette ambition")
             }
         }
-        Text("Ces actions ouvrent une carte avec l'avant et l'après. Rien ne change sans ta validation.", style = MaterialTheme.typography.bodyMedium)
         action?.let { view ->
             Box(Modifier.testTag("ambition-detail-action")) {
                 ActionCard2027(view, onConfirmAction, onDismissAction, onUndoAction, confirmEnabled = !refreshing)

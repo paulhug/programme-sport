@@ -21,7 +21,8 @@ internal object AmbitionPageBinding {
             require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n'est pas une ambition du Chemin." }
             if (goal.heldPath == null) throw e
             return unavailable(goal, facts.canonicalRevision, facts.at,
-                facts.journal.input.settings.timeZoneId, e.message ?: "Le document adopté ne peut pas être relu exactement.")
+                facts.journal.input.settings.timeZoneId, e.message ?: "Le document adopté ne peut pas être relu exactement.",
+                pack.tests.associate { it.id to it.name })
         }
         val facts = read.facts
         val goal = read.goal
@@ -32,20 +33,22 @@ internal object AmbitionPageBinding {
             if (goal.ambitionConfiguration == null) throw e
             return unavailable(goal, facts.canonicalRevision, facts.at,
                 facts.journal.input.settings.timeZoneId,
-                (e.message ?: "Les choix de protocole doivent être relus.") + " Précise à nouveau les conditions de l'ambition.")
+                (e.message ?: "Les choix de protocole doivent être relus.") + " Précise à nouveau les conditions de l'ambition.",
+                pack.tests.associate { it.id to it.name })
         }
         val fresh = CheminProjector.project(AmbitionUnderstanding.understand(goal.name), facts, selections)
         require(PathStructureCritic.check(fresh, facts).isEmpty()) {
             "La lecture du chemin doit être actualisée avant d'afficher des séances."
         }
         val page = AmbitionPageScenes.read(goal, facts.canonicalRevision, facts.at,
-            AmbitionPageProjection(goal, fresh), zone)
+            AmbitionPageProjection(goal, fresh), zone, protocolNames = pack.tests.associate { it.id to it.name })
         return AmbitionRevisionBinding.page(read, fresh, page)
     }
 
-    private fun unavailable(goal: Goal, revision: String, at: Long, zoneId: String?, reason: String): AmbitionPageScene {
+    private fun unavailable(goal: Goal, revision: String, at: Long, zoneId: String?, reason: String,
+        protocolNames: Map<String, String>): AmbitionPageScene {
         val zone = runCatching { ZoneId.of(zoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
-        val page = AmbitionPageScenes.read(goal, revision, at, null, zone)
+        val page = AmbitionPageScenes.read(goal, revision, at, null, zone, protocolNames = protocolNames)
         return page.copy(limitsFr = page.limitsFr + reason,
             path = page.path.copy(waitingFr = reason, unknownsFr = page.path.unknownsFr + reason))
     }

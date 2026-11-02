@@ -5,6 +5,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.io.RandomAccessFile
+import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -19,16 +20,32 @@ class StagedEntries private constructor(private val file: File) : AbstractList<E
     @Synchronized override fun get(index: Int): Entry {
         check(!closed)
         data.seek(offsets[index])
-        val bytes = ByteArray(data.readInt())
-        data.readFully(bytes)
-        return Codec.json.decodeFromString(InputLimits.utf8(bytes))
+        val entry = Codec.json.decodeFromString<Entry>(readText())
+        // Repeated metadata/validation passes must not JSON-unescape the large payload again.
+        return entry.copy(payload = readText())
     }
     @Synchronized fun append(entry: Entry) {
         check(!closed)
         require(size < InputLimits.MAX_JOURNAL_ENTRIES) { "Journal trop volumineux pour cette version" }
-        val bytes = Codec.json.encodeToString(entry).toByteArray(Charsets.UTF_8)
+        // This disposable private format has no compatibility contract outside this instance.
+        // Keep offsets only in memory; both headers and payloads remain on disk.
         offsets.add(data.length())
-        data.seek(data.length()); data.writeInt(bytes.size); data.write(bytes)
+        data.seek(data.length())
+        writeText(Codec.json.encodeToString(entry.copy(payload = "")))
+        writeText(entry.payload)
+    }
+    // Preserve all UTF-16 code units, including isolated surrogates admitted in escaped JSON.
+    // Bulk char views avoid both charset replacement and one native write/read per character.
+    private fun writeText(text: String) {
+        val bytes = ByteArray(Math.multiplyExact(text.length, Char.SIZE_BYTES))
+        ByteBuffer.wrap(bytes).asCharBuffer().put(text)
+        data.writeInt(bytes.size); data.write(bytes)
+    }
+    private fun readText(): String {
+        val length = data.readInt()
+        require(length >= 0 && length % Char.SIZE_BYTES == 0) { "Index temporaire invalide" }
+        val bytes = ByteArray(length).also { data.readFully(it) }
+        return ByteBuffer.wrap(bytes).asCharBuffer().toString()
     }
     @Synchronized override fun close() {
         if (!closed) { closed = true; try { data.close() } finally { file.delete() } }
@@ -48,7 +65,9 @@ object StreamingBackup {
         try {
             val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT)
-            val reader = JsonValues(InputStreamReader(input, decoder), checkActive)
+            // Android's InputStreamReader crosses ICU/JNI even for tiny read() calls.
+            // Decode bounded blocks; JsonValues retains its per-character limits and cancellation checks.
+            val reader = JsonValues(InputStreamReader(input, decoder).buffered(8192), checkActive)
             reader.expect('{')
             var schema: Int? = null
             var at: Long? = null

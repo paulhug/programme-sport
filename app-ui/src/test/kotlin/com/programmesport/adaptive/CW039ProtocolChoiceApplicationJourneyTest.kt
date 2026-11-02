@@ -120,4 +120,57 @@ class CW039ProtocolChoiceApplicationJourneyTest {
         } finally { reopened.close() }
         assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(kinds) })
     }
+    @Test fun anExplicitMeasuredManualSquatIsSummarizedWithoutInventingAPrescriptionAndSurvivesAdoption() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val now = System.currentTimeMillis()
+        val p = vm.pack.tests.single { it.id == "squat_bodyweight_max" }
+        val test = TestResult("SYNTHETIC-manual-squat", p.id, 24.0, now - 86_400_000L, true, true,
+            context = "standardized", version = p.version, attempt = null,
+            conditions = com.programmesport.chemin.c5.D35ManualProtocols.benchmarkConditions(ManualProtocolConditions(p.id)))
+        compose.repositoryFixture {
+            vm.repo.reset()
+            vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(timeZoneId = "UTC", coachMaxMinutes = 60)), now)
+            vm.repo.put("test", test.id, Codec.json.encodeToString(test), test.at)
+        }
+        compose.awaitOrDump("loaded actual application", 20_000) { vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() }
+        val before = compose.repositoryFixture { vm.repo.currentKinds(setOf("test", "activity", "session", "observation", "benchmark")) }
+        compose.openProductDestination("programs")
+        compose.onNodeWithTag("ambition-new").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement("Je veux faire 20 pompes.")
+        compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
+        compose.awaitOrDump("manual and Legacy options", 20_000) { !vm.ambitionAtelier.busy.value &&
+            vm.ambitionAtelier.clarifications.value.questions.any { it.options.any { o -> o.protocol.id == p.id } } }
+        val question = vm.ambitionAtelier.clarifications.value.questions.single { it.options.any { o -> o.protocol.id == p.id } }
+        assertNull(question.selected)
+        compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-option-${question.requirementId}-${p.id}").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-save-${question.requirementId}").performScrollTo().performClick()
+        compose.awaitOrDump("comparable squat is a known editable choice", 20_000) {
+            !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.clarifications.value.selections.any {
+                it.requirementId == question.requirementId && it.selected?.protocolId == p.id }
+        }
+        compose.onNodeWithTag("ambition-protocol-selected-${question.requirementId}").performScrollTo().assertExists()
+        val row = vm.ambitionAtelier.presentation.value.state.rows.single { it.id == question.requirementId }
+        assertEquals(CapacityNature.MEASUREMENT, row.nature)
+        assertTrue(row.sources.any { it.id == test.id })
+        assertTrue(vm.ambitionAtelier.presentation.value.path.sessions.isEmpty())
+        val config = vm.ambitionAtelier.configuration.value
+        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
+        compose.awaitOrDump("P4 prepared without write", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
+        assertTrue(vm.state.value.goals.isEmpty())
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("one goal adopted without invented session", 20_000) { vm.state.value.goals.size == 1 && vm.ambitionPage.value != null }
+        val goal = vm.state.value.goals.single()
+        assertEquals(config, goal.ambitionConfiguration)
+        assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(setOf("test", "activity", "session", "observation", "benchmark")) })
+        val app = ApplicationProvider.getApplicationContext<AmbitionPlacementJourneyApplication>()
+        val reopened = Room.databaseBuilder(app, LocalDatabase::class.java, app.databaseName).build()
+        try {
+            val read = compose.repositoryFixture { Repository(reopened).readAmbitionPath(goal.id, vm.pack) }
+            assertEquals(config, read.goal.ambitionConfiguration)
+            assertTrue(read.current!!.sessions.isEmpty())
+        } finally { reopened.close() }
+    }
+
 }

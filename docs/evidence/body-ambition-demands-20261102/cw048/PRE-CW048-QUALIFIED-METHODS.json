@@ -1,0 +1,100 @@
+{
+  "distinctPassed": 19,
+  "methods": [
+    {
+      "artifact": "pure-green/TEST-com.programmesport.experience.body.BodyAmbitionSceneTest.xml",
+      "classname": "com.programmesport.experience.body.BodyAmbitionSceneTest",
+      "method": "allAndIndividualFiltersPreserveExactC3ReadingsWithoutMergingGoals"
+    },
+    {
+      "artifact": "pure-green/TEST-com.programmesport.experience.body.BodyAmbitionSceneTest.xml",
+      "classname": "com.programmesport.experience.body.BodyAmbitionSceneTest",
+      "method": "declaredHistoricalDifferentAndUndecidedValidityNeverBecomeDemonstrated"
+    },
+    {
+      "artifact": "pure-green/TEST-com.programmesport.experience.body.BodyAmbitionSceneTest.xml",
+      "classname": "com.programmesport.experience.body.BodyAmbitionSceneTest",
+      "method": "onlyAuthorizedBroadLocationsAreUsedAndUnknownCapacitiesRemainConsultable"
+    },
+    {
+      "artifact": "pure-green/TEST-com.programmesport.experience.body.DigitalBodyTest.xml",
+      "classname": "com.programmesport.experience.body.DigitalBodyTest",
+      "method": "theLoadLayerIsAnEstimateThatComparesWithThePreviousWindow"
+    },
+    {
+      "artifact": "pure-green/TEST-com.programmesport.experience.body.DigitalBodyTest.xml",
+      "classname": "com.programmesport.experience.body.DigitalBodyTest",
+      "method": "declaredLoadsAreNotStrengthAndMobilityIsNeverInvented"
+    },
+    {
+      "artifact": "pure-green/TEST-com.programmesport.experience.body.DigitalBodyTest.xml",
+      "classname": "com.programmesport.experience.body.DigitalBodyTest",
+      "method": "declaredPainsLandOnTheirRegionWithHumanRestrictions"
+    },
+    {
+      "artifact": "pure-green/TEST-com.programmesport.experience.body.DigitalBodyTest.xml",
+      "classname": "com.programmesport.experience.body.DigitalBodyTest",
+      "method": "aRegionTellsItsStoryFromTheJournalTheCatalogAndThePlanning"
+    },
+    {
+      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml",
+      "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
+      "method": "filtersRegionProofAndReturnRemainReadableAt200PercentLight"
+    },
+    {
+      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml",
+      "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
+      "method": "filtersRegionProofAndReturnRemainReadableAt200PercentDark"
+    },
+    {
+      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+      "classname": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "method": "twoYearsOfBodyAreTraversedAndEveryOpeningReturnsToTheRegion"
+    },
+    {
+      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+      "classname": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "method": "anEmptyJournalLightsNothingAndSaysSo"
+    },
+    {
+      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+      "classname": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "method": "regionsAndLayersExposeOpenAndAskTalkBackActions"
+    },
+    {
+      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+      "classname": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "method": "dark"
+    },
+    {
+      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+      "classname": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "method": "large"
+    },
+    {
+      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.DigitalBodyJourneyTest.xml",
+      "classname": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "method": "reducedMotionKeepsTheBodyReadable"
+    },
+    {
+      "artifact": "intermediate-palette-fixture/TEST-com.programmesport.adaptive.BodyAmbitionBindingTest.xml",
+      "classname": "com.programmesport.adaptive.BodyAmbitionBindingTest",
+      "method": "staleConfigurationAndFuturePlannedFactsNeverBecomeMeasuredAndDeletedIdentityKeepsItsTintSlot"
+    },
+    {
+      "artifact": "intermediate-palette-fixture/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml",
+      "classname": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "method": "canonicalRequirementsOpenTheirAmbitionAndReturnToTheSameRegionAt200Percent"
+    },
+    {
+      "artifact": "intermediate-palette-fixture/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml",
+      "classname": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
+      "method": "canonicalRequirementsKeepTheSameReturnInDarkAt200Percent"
+    },
+    {
+      "artifact": "final-exact-source/TEST-com.programmesport.adaptive.BodyAmbitionBindingTest.xml",
+      "classname": "com.programmesport.adaptive.BodyAmbitionBindingTest",
+      "method": "twoCanonicalAmbitionsUseExactC3SourcesAndFiltersWithoutWritesOrLocalizingRunning"
+    }
+  ]
+}

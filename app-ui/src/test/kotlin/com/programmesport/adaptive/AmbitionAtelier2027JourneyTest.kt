@@ -89,9 +89,9 @@ class AmbitionAtelier2027JourneyTest {
         show()
         listOf(false, true).forEach { theme ->
             dark = theme
-            compose.onNodeWithTag("ambition-unplaced-sessions").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("ambition-atelier-guarantee").performScrollTo().assertIsDisplayed()
             val layout = mutableListOf<TextLayoutResult>()
-            compose.onNodeWithTag("ambition-unplaced-sessions").fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
+            compose.onNodeWithTag("ambition-atelier-guarantee").fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
             assertFalse("360 dp, 200 %, thème sombre=$theme", layout.first().hasVisualOverflow)
         }
         compose.onNodeWithTag("ambition-session-synthetic").performScrollTo().performClick()
@@ -134,6 +134,8 @@ class AmbitionAtelier2027JourneyTest {
         compose.setContent { MaterialTheme(typography = SportTypography) {
             Ambition2027(listOf(goal), {}, { opened = it }, draftPhrase = "SYNTHÉTIQUE · brouillon", onResumeDraft = { resumed = true })
         } }
+        compose.onAllNodesWithTag("ambition-list-guarantee").assertCountEquals(1)
+        compose.onNodeWithTag("ambition-list-guarantee").assertTextEquals("Rien ne change sans ta validation.")
         compose.onNodeWithTag("ambition-resume-draft").performScrollTo().performClick()
         assertTrue(resumed)
         compose.onNodeWithTag("ambition-goal-canonical").performScrollTo().performClick()

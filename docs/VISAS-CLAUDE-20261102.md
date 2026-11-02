@@ -59,3 +59,40 @@ Grille : DIRECTION-CLAUDE §5 (tutoiement D-16, honnêteté des états, aucun ch
 - Lecture étroite (charge, lest, assistance, séries, plusieurs comptes ou nombre non entier : pas cette interprétation) : approuvée. Ça vaut mieux que deviner.
 - **Limite pompes / dips (arbitrage)** : aucun nouveau contrat C2. La distinction se fait dans la carte C6, quand la personne confirme le protocole (`pushup_repetitions` ou `dips_repetitions`). C'est cohérent avec la règle « précisions confirmées » de l'API C4. L'Assistant (D-36) reprend le geste cité dans sa phrase, mais ne choisit jamais le protocole à la place de la personne.
 - Importance : poids égal entre les besoins compris. Pas de pondération dans ce lot.
+
+## Troisième passe (02/11, après-midi)
+
+| PR | Lot | Visa |
+| --- | --- | --- |
+| #322 | Codex : C6, choisir et corriger le protocole de répétitions | **Accordé**. « Test choisi · … » est conforme à CW040. |
+| #321 | Codex : Corps numérique, exigences des ambitions | **Accordé avec reformulations**. Le fond est très juste : « ce n'est pas une mesure de ton corps ». |
+| #307 | GLM : Progrès, mes ambitions et mes capacités | **Accordé avec reformulations**. Des codes internes s'affichent : à corriger avant réception. |
+
+### #321 — reformulations (règle C6-2)
+
+| Texte actuel | Texte à mettre |
+| --- | --- |
+| « Or plein : exigence accompagnée d'une mesure comparable dont la validité est établie. Hachures : estimation comparable. Contour pointillé : inconnu, déclaré, ancien ou validité non établie. » | « Or plein : mesuré. Hachures : estimé. Pointillés : pas encore mesuré, ou mesure trop ancienne. » |
+| « Même importance pour les exigences actuelles. La carte situe des régions larges ; elle ne mesure ni les muscles ni leur préparation. » | « La carte situe des grandes régions. Elle ne mesure pas tes muscles. » |
+| « Non localisée : aucune correspondance anatomique autorisée. » | « Pas de région précise sur le corps. » |
+| « Le catalogue anatomique n'est pas chargé. Les exigences ne peuvent pas encore être localisées. » | « La carte du corps n'est pas encore prête. Les exigences sont dans la liste. » |
+| « Aucune exigence localisée ici pour les ambitions sélectionnées. Les exigences non localisées restent dans la couche Exigences. » | « Rien à situer ici pour ces ambitions. Tout est dans la liste Exigences. » |
+| « Comparabilité non établie. » / « Comparable dans les conditions demandées. » / « Conditions différentes ; aucune équivalence déduite. » / « Inconnu : aucune mesure comparable établie. » / « Référence historique selon la règle de la mesure. » | Mêmes phrases que CW040 : « Pas sûr que ce soit comparable. » / « Comparable. » / « Faite dans d'autres conditions. » / « Pas encore mesuré. » / « Mesure ancienne, gardée en repère. » |
+| « Les séries d'exercices de mobilité que tu as faites. Cette couche montre ta pratique, pas une amplitude mesurée. Les tests de mobilité sont des relevés distincts. » | « Tes exercices de mobilité. Ça montre ta pratique, pas ta souplesse mesurée. » |
+| « Figure en cours ou indisponible. Toutes les exigences restent accessibles ci-dessous. » | « Figure en cours de chargement. Les exigences sont en dessous. » |
+| La constante `authority` (« C0 ontology… blob… ») | Ne jamais l'afficher. Vérifié : elle n'est pas affichée. Ça doit le rester. |
+
+### #307 — reformulations (codes internes à retirer)
+
+| Texte actuel | Texte à mettre |
+| --- | --- |
+| « nature : {enum en minuscules} · source : … » / « À l'adoption du chemin : {enum} » | Libellés : mesuré / estimé / déclaré / inconnu. Jamais le nom d'enum. |
+| « Observation {metric} · {source.name} » / « Test {protocolId} … » | Le nom lisible du test ou de la mesure (libellés du pack ou `capacityLabelFr`). Jamais l'identifiant. |
+| « … contrat … » (« conditions différentes du contrat », « pas un test standardisé du contrat », « la capacité reste inconnue… sur ce contrat ») | « … du test demandé » / « mesure déclarée, pas un test standard » / « Pas encore de mesure comparable. » |
+| « version X du protocole, le contrat demande la version Y » | « Ancienne version du test : pas comparable. » |
+| « Les exigences viennent du chemin confirmé à l'adoption ; les faits viennent du journal réel. Un chemin candidat, une séance prévue ou une proposition de révision ne sont jamais des preuves d'entraînement. » | « Ce que ton chemin demande, et ce que ton journal montre vraiment. Une séance prévue ne compte pas comme faite. » |
+| « Aucune des N capacités exigées n'a encore de mesure comparable : tout reste à mesurer. » | « Rien n'est encore mesuré pour ces N capacités. » |
+| « … sur N avec une mesure comparable ; le reste reste inconnu, jamais inventé. » | « K sur N mesurées. Le reste est à mesurer. » |
+| « Aucun fait sur cette période : rien n'est inventé pour combler. » | « Rien sur cette période. » |
+| « Une correction ou un retrait retire le fait correspondant : la courbe ne garde aucune conclusion devenue injustifiée. » | Supprimer (c'est le comportement normal). |
+| « échauffement, respect du protocole ou tentative non identifiable » | « conditions du test non renseignées » |
