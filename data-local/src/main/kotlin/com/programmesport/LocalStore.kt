@@ -7,6 +7,7 @@ import com.programmesport.chemin.c4.CheminProjector
 import com.programmesport.chemin.c6.AmbitionAdoption
 import com.programmesport.chemin.c6.HeldPathCodec
 import com.programmesport.chemin.c6.AmbitionProtocols
+import com.programmesport.chemin.c6.AmbitionDeclarationDrafts
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -488,6 +489,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     private var ambitionReview: AmbitionReview? = null
     private var pathDecisionReview: PathDecisionReview? = null
     private var ambitionConfigurationReview: AmbitionConfigurationReview? = null
+    private var ambitionDeclarationReview: AmbitionDeclarationReview? = null
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
@@ -745,6 +747,62 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 source = review.previous.source, sourceId = review.previous.sourceId)
             ActionReceipt(review.capability, review.entity, written.id,
                 "Protocole et conditions déclarés conservés. Aucune mesure ni séance ajoutée.", undoReceipt(listOf(review.previous)))
+        }
+    }
+
+    /** Preparation only: this metadata source is never an adopted Goal or an automatic selection. */
+    suspend fun prepareAmbitionDeclaration(configuration: AmbitionConfiguration, pack: Pack,
+        sourceId: String? = null): AmbitionDeclarationReview = mutex.withLock {
+        ambitionDeclarationReview = null
+        db.withTransaction {
+            AmbitionDeclarationDrafts.validate(configuration, pack)
+            val id = sourceId ?: "declaration-${UUID.randomUUID()}"
+            val previous = dao.head("${AmbitionDeclarationDrafts.SOURCE_KIND}:$id")
+            require(sourceId == null || previous != null && !previous.deleted) { "Déclaration introuvable ou supprimée." }
+            val frozen = Codec.json.decodeFromString<AmbitionConfiguration>(Codec.json.encodeToString(configuration))
+            require(previous == null || Codec.json.decodeFromString<AmbitionConfiguration>(previous.payload) != frozen) { "Aucune condition n’a changé." }
+            AmbitionDeclarationReview(id, previous, frozen,
+                dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }, clock.millis(), pack)
+                .also { ambitionDeclarationReview = it }
+        }
+    }
+
+    suspend fun prepareDeleteAmbitionDeclaration(sourceId: String, pack: Pack): AmbitionDeclarationReview = mutex.withLock {
+        ambitionDeclarationReview = null
+        db.withTransaction {
+            val previous = requireNotNull(dao.head("${AmbitionDeclarationDrafts.SOURCE_KIND}:$sourceId")) { "Déclaration introuvable." }
+            require(!previous.deleted) { "Cette déclaration a déjà été supprimée." }
+            require(Codec.json.decodeFromString<AmbitionConfiguration>(previous.payload).validShape()) { "Déclaration illisible." }
+            AmbitionDeclarationReview(sourceId, previous, null,
+                dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }, clock.millis(), pack)
+                .also { ambitionDeclarationReview = it }
+        }
+    }
+
+    suspend fun cancelAmbitionDeclarationReview(review: AmbitionDeclarationReview) = mutex.withLock {
+        if (ambitionDeclarationReview === review) ambitionDeclarationReview = null
+    }
+
+    suspend fun confirmAmbitionDeclaration(review: AmbitionDeclarationReview, gateway: AssistantGateway,
+        permit: AssistantGateway.Permit?, pack: Pack): ActionReceipt = mutex.withLock {
+        require(ambitionDeclarationReview === review) { "Cet aperçu n’est plus courant." }
+        ambitionDeclarationReview = null
+        require(gateway.consume(review.request, permit)) { "Confirmation absente, expirée ou déjà utilisée." }
+        require(clock.millis() in review.issuedAt until review.issuedAt + AmbitionAdoption.REVIEW_MILLIS) { "Cet aperçu a expiré." }
+        db.withTransaction {
+            val kind = AmbitionDeclarationDrafts.SOURCE_KIND
+            require(dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id } == review.guards &&
+                dao.head("$kind:${review.entity}") == review.previous) { "Le journal a changé : relisez la déclaration." }
+            require(AmbitionProtocols.packFingerprint(pack) == review.packFingerprint) { "Le catalogue a changé : relisez la déclaration." }
+            review.configurationAfter?.let { AmbitionDeclarationDrafts.validate(it, pack) }
+            val written = append(kind, review.entity, review.afterPayload ?: requireNotNull(review.previous).payload,
+                review.previous?.at ?: clock.millis(), deleted = review.afterPayload == null,
+                sourceId = "chemin-declaration:${review.entity}")
+            val created = if (review.previous == null) listOf(requireNotNull(dao.head("$kind:${review.entity}"))) else emptyList()
+            ActionReceipt(review.capability, review.entity, written.id,
+                if (review.afterPayload == null) "Déclaration supprimée. Les choix qui la référencent doivent être relus."
+                else "Déclaration enregistrée. Choisissez-la explicitement pour une ambition.",
+                JournalUndo(listOfNotNull(review.previous), mapOf("$kind:${review.entity}" to written.id), clock.millis() + 8_000, created))
         }
     }
 
