@@ -1039,6 +1039,7 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-034 | **C7 attribué à GLM** (décision du propriétaire, 02/11). La spécification de Claude ([C7-REVISION](../le-chemin/C7-REVISION.md)) sert de référence : principes, déclencheurs, contrat proposé et 10 scénarios d'acceptation. | **GLM** : construire C7 à partir de cette spécification et des contrats C4 de Codex (#280) ; un écart avec la spécification se signale ici, il ne se fait pas en silence.
 | CW-UX27-035 | **D-35, C5 v1 : les validations de Claude dont le C4 a besoin** ([DECISION-CLAUDE-C5-V1](../le-chemin/DECISION-CLAUDE-C5-V1.md)). | **Codex**, C4 (#280) :
 | CW-UX27-036 | **Visas d'expérience de Claude** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md)) :
+| CW-UX27-037 | **Visas Claude, deuxième passe** ([VISAS-CLAUDE-20261102](../VISAS-CLAUDE-20261102.md#deuxième-passe-0211-nuit)) : #276 et #279 accordés ; #274 et #280 accordés avec reformulations à appliquer à la réception. Aucun code de Claude. | Work, Codex, MiniMax | OUVERT |
   - #281 accordé ;
   - #282 accordé ;
   - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
