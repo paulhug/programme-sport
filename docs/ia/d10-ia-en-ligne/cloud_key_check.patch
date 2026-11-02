@@ -1,0 +1,168 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt
+index 293c4ec2..7f9a83b7 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt
+@@ -1,5 +1,7 @@
+ package com.programmesport.adaptive
+ 
++import androidx.compose.runtime.rememberCoroutineScope
++
+ import androidx.activity.compose.rememberLauncherForActivityResult
+ import androidx.activity.result.contract.ActivityResultContracts
+ import androidx.compose.foundation.layout.*
+@@ -569,6 +571,22 @@ private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStor
+             Text(if (running) "$name répond" else "$name à l'arrêt", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+             Switch(running, { on -> pause(!on); running = on; changed() }, modifier = Modifier.testTag("assistant-cloud-run-$tag"))
+         }
++        // D10 : vérification gratuite (liste des modèles), résultat précis à l'écran.
++        val scope = rememberCoroutineScope()
++        var checking by remember { mutableStateOf(false) }
++        var check by remember { mutableStateOf<CloudKeyCheck.Result?>(null) }
++        Secondary(if (checking) "Vérification…" else "Vérifier la connexion $name") {
++            if (!checking) { checking = true; check = null
++                scope.launch {
++                    val key = keys.read()
++                    check = if (key == null) CloudKeyCheck.Result(CloudKeyCheck.Verdict.KEY_REFUSED, "Clé $name illisible sur ce téléphone : enregistre-la à nouveau.")
++                        else if (tag == "mistral") CloudKeyCheck.mistral(key, prefs.model) else CloudKeyCheck.claude(key)
++                    checking = false
++                }
++            }
++        }
++        check?.let { Text(it.messageFr, Modifier.testTag("assistant-cloud-check-$tag"), style = MaterialTheme.typography.bodySmall,
++            color = if (it.verdict == CloudKeyCheck.Verdict.OK) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error) }
+         Secondary("Retirer la clé $name") { keys.clear(); hasKey = false; changed() }
+     }
+     val state = budget
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudKeyCheck.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudKeyCheck.kt
+new file mode 100644
+index 00000000..9b52784e
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudKeyCheck.kt
+@@ -0,0 +1,66 @@
++package com.programmesport.adaptive
++
++import com.programmesport.AnthropicProtocol
++import com.programmesport.MistralProtocol
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++import kotlinx.serialization.json.Json
++import kotlinx.serialization.json.contentOrNull
++import kotlinx.serialization.json.jsonArray
++import kotlinx.serialization.json.jsonObject
++import kotlinx.serialization.json.jsonPrimitive
++import java.net.HttpURLConnection
++import java.net.URL
++
++/**
++ * D10 (Claude) : vérifier une clé d'IA en ligne SANS coût. Interroge la liste des modèles du fournisseur
++ * (GET, aucun jeton facturé), puis dit précisément : clé acceptée et modèles disponibles, clé refusée,
++ * modèle configuré inconnu, réseau ou autre statut. La clé ne quitte jamais cette fonction ; rien n'est journalisé.
++ */
++internal object CloudKeyCheck {
++    enum class Verdict { OK, KEY_REFUSED, MODEL_UNKNOWN, NETWORK, OTHER }
++    data class Result(val verdict: Verdict, val messageFr: String, val missingModels: List<String> = emptyList())
++
++    const val MISTRAL_MODELS = "https://api.mistral.ai/v1/models"
++    const val ANTHROPIC_MODELS = "https://api.anthropic.com/v1/models?limit=1000"
++
++    suspend fun mistral(key: String, model: String, connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }) =
++        check("Mistral", MISTRAL_MODELS, mapOf("Authorization" to "Bearer $key"), listOf(model), connect)
++
++    suspend fun claude(key: String, connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }) =
++        check("Claude", ANTHROPIC_MODELS, mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01"),
++            listOf(AnthropicProtocol.SONNET, AnthropicProtocol.HAIKU), connect)
++
++    internal suspend fun check(name: String, url: String, headers: Map<String, String>, wanted: List<String>,
++                               connect: (URL) -> HttpURLConnection): Result = withContext(Dispatchers.IO) {
++        val (status, body) = try {
++            val c = connect(URL(url)).apply {
++                requestMethod = "GET"; connectTimeout = 10_000; readTimeout = 15_000
++                headers.forEach { (k, v) -> setRequestProperty(k, v) }
++            }
++            try {
++                val s = c.responseCode
++                s to (if (s == 200) c.inputStream.bufferedReader().readText() else "")
++            } finally { c.disconnect() }
++        } catch (e: kotlin.coroutines.cancellation.CancellationException) { throw e }
++        catch (_: Exception) {
++            return@withContext Result(Verdict.NETWORK, "$name injoignable : vérifie le réseau. Aucun coût.")
++        }
++        when (status) {
++            200 -> {
++                val ids = runCatching {
++                    Json.parseToJsonElement(body).jsonObject["data"]!!.jsonArray
++                        .mapNotNull { it.jsonObject["id"]?.jsonPrimitive?.contentOrNull }.toSet()
++                }.getOrElse { return@withContext Result(Verdict.OTHER, "$name a répondu, mais la liste des modèles est illisible. Aucun coût.") }
++                val missing = wanted.filter { it !in ids }
++                if (missing.isEmpty()) Result(Verdict.OK, "Clé $name acceptée. Modèles disponibles : ${wanted.joinToString()}. Aucun coût.")
++                else Result(Verdict.MODEL_UNKNOWN, "Clé $name acceptée, mais ce modèle n'est pas disponible sur ton compte : ${missing.joinToString()}. " +
++                    "L'IA en ligne échouera tant qu'il n'est pas corrigé.", missing)
++            }
++            401 -> Result(Verdict.KEY_REFUSED, "Clé $name refusée (401) : elle est fausse, expirée ou révoquée. Remplace-la.")
++            403 -> Result(Verdict.KEY_REFUSED, "Clé $name sans autorisation (403) : vérifie les droits ou la facturation du compte.")
++            429 -> Result(Verdict.OTHER, "$name limite les requêtes (429) : réessaie dans un moment. La clé semble valide.")
++            else -> Result(Verdict.OTHER, "$name a répondu $status. Aucun coût.")
++        }
++    }
++}
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudKeyCheckTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudKeyCheckTest.kt
+new file mode 100644
+index 00000000..eb82ae98
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudKeyCheckTest.kt
+@@ -0,0 +1,55 @@
++package com.programmesport.adaptive
++
++import com.programmesport.AnthropicProtocol
++import kotlinx.coroutines.runBlocking
++import org.junit.Assert.*
++import org.junit.Test
++import java.io.ByteArrayInputStream
++import java.io.IOException
++import java.net.HttpURLConnection
++import java.net.URL
++
++/** D10 : vérification gratuite d'une clé, verdict précis, aucune requête facturée. */
++class CloudKeyCheckTest {
++    private class Fake(private val status: Int, private val body: String, url: URL) : HttpURLConnection(url) {
++        val headers = mutableMapOf<String, String>()
++        override fun setRequestProperty(key: String, value: String) { headers[key] = value }
++        override fun getResponseCode() = status
++        override fun getInputStream() = ByteArrayInputStream(body.toByteArray())
++        override fun getOutputStream() = throw AssertionError("aucun corps envoyé : GET seulement")
++        override fun connect() {}; override fun disconnect() {}; override fun usingProxy() = false
++    }
++    private fun list(vararg ids: String) = """{"data":[${ids.joinToString { "{\"id\":\"$it\"}" }}]}"""
++
++    @Test fun mistralOkWhenTheConfiguredModelExists() = runBlocking {
++        var fake: Fake? = null
++        val r = CloudKeyCheck.mistral("k-0123456789", "mistral-large-4") { u -> Fake(200, list("mistral-small-latest", "mistral-large-4"), u).also { fake = it } }
++        assertEquals(CloudKeyCheck.Verdict.OK, r.verdict)
++        assertEquals("GET", fake!!.requestMethod)
++        assertEquals("Bearer k-0123456789", fake!!.headers["Authorization"])
++        assertTrue(fake!!.url.toString().endsWith("/v1/models"))
++        assertFalse("la clé n'apparaît jamais dans le message", r.messageFr.contains("k-0123456789"))
++    }
++
++    @Test fun anUnknownModelIsNamed() = runBlocking {
++        val r = CloudKeyCheck.mistral("k-0123456789", "mistral-large-4") { u -> Fake(200, list("mistral-large-latest"), u) }
++        assertEquals(CloudKeyCheck.Verdict.MODEL_UNKNOWN, r.verdict)
++        assertEquals(listOf("mistral-large-4"), r.missingModels)
++    }
++
++    @Test fun claudeChecksBothModelsWithItsHeaders() = runBlocking {
++        var fake: Fake? = null
++        val r = CloudKeyCheck.claude("sk-test") { u -> Fake(200, list(AnthropicProtocol.SONNET), u).also { fake = it } }
++        assertEquals(CloudKeyCheck.Verdict.MODEL_UNKNOWN, r.verdict)
++        assertEquals(listOf(AnthropicProtocol.HAIKU), r.missingModels)
++        assertEquals("sk-test", fake!!.headers["x-api-key"]); assertEquals("2023-06-01", fake!!.headers["anthropic-version"])
++    }
++
++    @Test fun refusedKeyNetworkAndOtherStatusesAreDistinct() = runBlocking {
++        assertEquals(CloudKeyCheck.Verdict.KEY_REFUSED, CloudKeyCheck.claude("x") { u -> Fake(401, "", u) }.verdict)
++        assertEquals(CloudKeyCheck.Verdict.KEY_REFUSED, CloudKeyCheck.claude("x") { u -> Fake(403, "", u) }.verdict)
++        assertEquals(CloudKeyCheck.Verdict.OTHER, CloudKeyCheck.claude("x") { u -> Fake(500, "", u) }.verdict)
++        assertEquals(CloudKeyCheck.Verdict.NETWORK, CloudKeyCheck.claude("x") { throw IOException("no route") }.verdict)
++        assertEquals(CloudKeyCheck.Verdict.OTHER, CloudKeyCheck.claude("x") { u -> Fake(200, "pas du json", u) }.verdict)
++    }
++}
