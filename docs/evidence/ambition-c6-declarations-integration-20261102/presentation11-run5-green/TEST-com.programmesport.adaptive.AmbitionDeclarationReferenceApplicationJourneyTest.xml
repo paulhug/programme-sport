@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeclarationReferenceApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T11:59:41.405Z" hostname="307fb7d058d1" time="7.318">
+  <properties/>
+  <testcase name="thePersonChoosesTheSecondCanonicalSourceThenAdoptsAndReopensTheSameReferenceWithoutCopyingItsFields" classname="com.programmesport.adaptive.AmbitionDeclarationReferenceApplicationJourneyTest" time="6.732"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

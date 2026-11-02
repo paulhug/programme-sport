@@ -230,16 +230,7 @@ object AmbitionProtocols {
             val declarations = declarationSources(requirement, facts, excludedEntityIds).map { option ->
                 val reference = AmbitionDeclarationReference(option.kind.name, option.source.id, requireNotNull(option.source.revision),
                     option.sourceVersion, option.sourceRequirementId)
-                val details = option.selection.conditions.filterKeys { it !in setOf("declaration_id", "declaration_revision", "declaration_version", "source_requirement_id") }
-                    .entries.sortedBy { it.key }.joinToString(" · ") { (key, value) -> when (key) {
-                        "sequence" -> "Enchaînement déclaré : " + value.split("→").joinToString(" puis ") { when (it) { "bike" -> "vélo"; "run" -> "course"; "swim" -> "natation"; else -> it } }
-                        "repetitions" -> "$value répétitions déclarées"
-                        "pool_length_m" -> "Bassin déclaré : $value m"
-                        "supervised" -> "Encadrement déclaré : ${if (value == "true") "oui" else "non"}"
-                        "autonomous" -> "Autonomie déclarée : ${if (value == "true") "oui" else "non"}"
-                        "swim_focus" -> "Objectif aquatique déclaré : $value"
-                        else -> value
-                    } }
+                val details = declarationDetailFr(option.selection.conditions)
                 AmbitionDeclarationOption(reference, option.labelFr, details,
                     facts.journal.entries.singleOrNull { it.id == option.source.revision }?.recorded)
             }
@@ -270,12 +261,43 @@ object AmbitionProtocols {
         return "RECORD_BOUND_EXCEEDED" !in report.limits && report.states.single().value == null
     }
 
-    fun describe(configuration: AmbitionConfiguration?, pack: Pack): String {
+    private fun declarationDetailFr(conditions: Map<String, String>): String = conditions
+        .filterKeys { it !in setOf("declaration_id", "declaration_revision", "declaration_version", "source_requirement_id") }
+        .entries.sortedBy { it.key }.joinToString(" · ") { (key, value) -> when (key) {
+            "sequence" -> "Enchaînement déclaré : " + value.split("→").joinToString(" puis ") { phase -> when (phase) {
+                "bike" -> "vélo"; "run" -> "course"; "swim" -> "natation"; "burpee" -> "burpees"
+                "reverse_lunge" -> "fentes arrière"; "pushup" -> "pompes"; "step_up" -> "montées sur support"
+                "wall_ball" -> "lancers de ballon"; "kb_swing" -> "balancements de kettlebell"
+                "farmer" -> "portés"; "sled_push" -> "poussées de traîneau"; else -> "un mouvement"
+            } }
+            "repetitions" -> "$value répétitions déclarées"
+            "pool_length_m" -> "Bassin déclaré : $value m"
+            "supervised" -> "Encadrement déclaré : ${if (value == "true") "oui" else "non"}"
+            "autonomous" -> "Autonomie déclarée : ${if (value == "true") "oui" else "non"}"
+            "swim_focus" -> "Objectif aquatique déclaré : ${SwimSchool.focuses[value] ?: "à préciser"}"
+            else -> "Condition à relire"
+        } }
+
+    /** Presentation only: exact sources name a prepared choice; stale sources are never relabelled from a new head. */
+    fun describe(configuration: AmbitionConfiguration?, facts: PathFacts, excludedEntityIds: Set<String> = emptySet()): String {
+        val descriptions = configuration?.let { config -> requirements(config.phrase, facts.pack).flatMap { requirement ->
+            declarationSources(requirement, facts, excludedEntityIds).map { option ->
+                AmbitionDeclarationReference(option.kind.name, option.source.id, requireNotNull(option.source.revision),
+                    option.sourceVersion, option.sourceRequirementId) to
+                    "${option.labelFr} · ${declarationDetailFr(option.selection.conditions)}"
+            }
+        }.toMap() }.orEmpty()
+        return describe(configuration, facts.pack, descriptions)
+    }
+
+    fun describe(configuration: AmbitionConfiguration?, pack: Pack,
+        declarationDescriptions: Map<AmbitionDeclarationReference, String> = emptyMap()): String {
         if (configuration == null) return "Aucun choix personnel conservé ; lecture historique du Chemin."
         if (configuration.choices.isEmpty()) return "Protocoles et conditions laissés inconnus."
         return configuration.choices.joinToString("\n") { choice ->
             choice.declarationRef?.let { ref ->
-                return@joinToString "Déclaration enregistrée choisie · ${if (ref.kind == "AQUATIC_LESSON") "leçon aquatique" else "ambition source"} · ${ref.id} · version ${ref.version} · révision ${ref.revision}"
+                return@joinToString declarationDescriptions[ref]?.let { "Déclaration choisie · $it" }
+                    ?: "Déclaration choisie auparavant · source à relire"
             }
             val protocol = pack.tests.firstOrNull { it.id == choice.protocolId && it.version == choice.protocolVersion }
             val name = protocol?.let { "${it.name} · ${it.version}" }

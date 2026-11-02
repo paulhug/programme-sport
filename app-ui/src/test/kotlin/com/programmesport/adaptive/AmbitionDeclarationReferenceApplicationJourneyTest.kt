@@ -61,6 +61,9 @@ class AmbitionDeclarationReferenceApplicationJourneyTest {
         val chosen = vm.ambitionAtelier.configuration.value!!
         assertTrue(chosen.choices.single().conditions.isEmpty()); assertNull(chosen.choices.single().protocolId)
         compose.onNodeWithTag("ambition-declaration-selected-${q.requirementId}").assertExists()
+        compose.onNodeWithTag("ambition-declaration-edit-${q.requirementId}").performScrollTo().performClick()
+        compose.onNodeWithText("D'accord, on laisse ça inconnu. Rien n'est deviné.").assertDoesNotExist()
+        compose.onNodeWithText("Terminer le choix").performScrollTo().performClick()
         assertTrue(vm.ambitionAtelier.presentation.value.path.sessions.isNotEmpty())
         assertTrue(vm.ambitionAtelier.presentation.value.path.sessions.all { candidate ->
             candidate.sources.any { it.id == "source-b" && it.revision == source.reference.revision } })

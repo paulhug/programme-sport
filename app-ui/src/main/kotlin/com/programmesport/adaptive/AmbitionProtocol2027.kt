@@ -105,7 +105,7 @@ internal fun AmbitionProtocolQuestion2027(
                 protocolId = null; protocolVersion = null; fields = emptyMap()
                 onConfigurationChange(AmbitionProtocolChoice(question.requirementId))
             }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-unknown-${question.requirementId}")) { Text("Je ne sais pas") }
-            if (question.selected?.let { it.protocolId == null } == true) Text("D'accord, on laisse ça inconnu. Rien n'est deviné.")
+            if (question.selected?.let { it.protocolId == null && it.declarationRef == null } == true) Text("D'accord, on laisse ça inconnu. Rien n'est deviné.")
         }
     }
 }

@@ -458,7 +458,7 @@ class AmbitionReview internal constructor(
 /** One ephemeral P4 review for declared protocol context; never a saved permission/project. */
 class AmbitionConfigurationReview internal constructor(
     internal val previous: EventRow, after: Goal,
-    internal val guards: Map<String, String>, internal val issuedAt: Long, pack: Pack,
+    internal val guards: Map<String, String>, internal val issuedAt: Long, pack: Pack, facts: PathFacts? = null,
 ) {
     internal val afterPayload = Codec.json.encodeToString(after)
     internal val packFingerprint = AmbitionProtocols.packFingerprint(pack)
@@ -467,8 +467,10 @@ class AmbitionConfigurationReview internal constructor(
     val capability = "configure_ambition"
     val entity get() = previous.entity
     val objectFr get() = goalBefore.name
-    val before = AmbitionProtocols.describe(goalBefore.ambitionConfiguration, pack)
-    val after = AmbitionProtocols.describe(goalAfter.ambitionConfiguration, pack)
+    val before = facts?.let { AmbitionProtocols.describe(goalBefore.ambitionConfiguration, it, setOf(goalBefore.id)) }
+        ?: AmbitionProtocols.describe(goalBefore.ambitionConfiguration, pack)
+    val after = facts?.let { AmbitionProtocols.describe(goalAfter.ambitionConfiguration, it, setOf(goalAfter.id)) }
+        ?: AmbitionProtocols.describe(goalAfter.ambitionConfiguration, pack)
     val keptFr = "La phrase, les mesures et les prescriptions restent inchangées. Ces choix sont seulement déclarés."
     val provenance = "Objectif canonique relu ; protocole et catalogue vérifiés."
     fun changes(zone: ZoneId) = listOf(ActionFieldChange("Protocole et conditions déclarés", before, after),
@@ -711,14 +713,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             require(!previous.deleted) { "Cette ambition a été supprimée." }
             val goal = Codec.json.decodeFromString<Goal>(previous.payload)
             require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n’est pas une ambition du Chemin." }
-            AmbitionProtocols.selections(goal.copy(ambitionConfiguration = configuration),
-                AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
+            val facts = AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis())
+            AmbitionProtocols.selections(goal.copy(ambitionConfiguration = configuration), facts)
             val frozen = configuration?.let { AmbitionProtocols.configure(goal.name, pack, it.choices) }
             require(frozen != goal.ambitionConfiguration) { "Aucun choix de protocole n’a changé." }
             val guards = dao.currentIncludingDeleted().filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
                 .associate { "${it.kind}:${it.entity}" to it.id }
             AmbitionConfigurationReview(previous, goal.copy(ambitionConfiguration = frozen, modified = clock.millis()),
-                guards, clock.millis(), pack).also { ambitionConfigurationReview = it }
+                guards, clock.millis(), pack, facts).also { ambitionConfigurationReview = it }
         }
     }
 
