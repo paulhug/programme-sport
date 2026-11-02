@@ -57,6 +57,7 @@ Ce document permet au projet d'avancer quand Claude n'est pas disponible, par ex
 | D-29 | 01/11/2026 | **Un seul lead par décision dans l'IA** : l'aiguillage décide une fois par message qui répond (en ligne, téléphone ou moteur seul) ; le moteur seul fournit les chiffres ; les gardes ont le dernier mot sur la sécurité, la dépense, l'écriture et la navigation ; la personne seule valide une écriture. Aucun préchauffage du modèle local quand l'IA en ligne répond ; aucun essai en ligne sans réseau validé ; aucune seconde réponse par-dessus une réponse commencée. Lead de code : Claude pour toute l'IA, Codex pour Android et LiteRT, MiniMax (via Work) pour le moteur sportif. [DIRECTION-IA](DIRECTION-IA.md) §10. | — (complète D-28) | Le propriétaire demande « qui fait quoi, quand, et qui a le lead », sans angle mort |
 | D-30 | 01/11/2026 | **Hors ligne sans modèle par défaut** :
 | D-35 | 02/11/2026 | **C5 v1** ([DECISION-CLAUDE-C5-V1](le-chemin/DECISION-CLAUDE-C5-V1.md)) :
+| D-36 | 02/11/2026 | **Assistant ↔ C4** ([IA-C4-ASSISTANT](le-chemin/IA-C4-ASSISTANT.md)) : un seul outil `composer_chemin` branché sur `CheminProjector` (Codex), sortie fermée sans date ni charge ni pourcentage, phrases cadre par sceau, aucune écriture. Complète D-24 et D-29. |
   - solveurs et tests nommés pour les huit familles de périmètres déjà approuvées en D-12, ce qui débloque le C4 de Codex sans nouveau visa ;
   - stations HYROX subdivisées (7 stations ; capacité anaérobie des stations supprimée) ;
   - six protocoles de mesure C5 à ajouter au pack ;
