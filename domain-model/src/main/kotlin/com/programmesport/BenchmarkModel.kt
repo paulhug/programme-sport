@@ -62,6 +62,14 @@ data class ManualProtocolConditions(
     val segmentId: String? = null,
     val ascentM: Double? = null,
     val weather: String? = null,
+    /** Personal segment orientation, explicitly declared; never inferred from its name. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val segmentDirection: String? = null,
+    /** null is unknown, not a declaration that poles were absent. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val poles: Boolean? = null,
 )
 
 @Serializable
