@@ -31,7 +31,7 @@ class D35CanonicalDeclarationsTest {
         val source = goal.copy(id = goalId, ambitionConfiguration = AmbitionConfiguration(phrase, pack.version,
             AmbitionProtocols.packFingerprint(pack), listOf(AmbitionProtocolChoice(req.id, conditions = fields + ("scope_id" to scope)))))
         val e = entry("goal", source.id, source) { Codec.json.encodeToString(it) }
-        val facts = AmbitionAdoption.facts(pack, baseEntries() + e, at)
+        val facts = AmbitionAdoption.facts(pack, baseEntries() + e, at).copy(understandingConfirmed = true)
         val options = D35CanonicalDeclarations.options(req, facts).filter { it.selection.scopeId == scope }
         assertEquals(1, options.size)
         return req.copy(selection = options.single().selection) to facts
@@ -100,7 +100,7 @@ class D35CanonicalDeclarationsTest {
         val lesson = AquaticLesson("real-lesson", AquaticSkill.FLOATING, at - 1000, "Travailler le retour debout", teacherPlanned = true)
         assertTrue(AquaticLearning.valid(lesson))
         val e = entry(AquaticLearning.KIND, lesson.id, lesson) { Codec.json.encodeToString(it) }
-        val facts = AmbitionAdoption.facts(pack, baseEntries() + e, at)
+        val facts = AmbitionAdoption.facts(pack, baseEntries() + e, at).copy(understandingConfirmed = true)
         val req = raw(D35CanonicalDeclarations.LEARNING)
         val option = D35CanonicalDeclarations.options(req, facts).single()
         val guide = offer(req.copy(selection = option.selection), facts)
@@ -171,6 +171,118 @@ class D35CanonicalDeclarationsTest {
         for (d in D35CanonicalDeclarations.definitions) {
             assertTrue(registry.scopes.getValue(d.scopeId).protocolIds.isEmpty())
             assertTrue(registry.tests.values.flatMap { it.links }.none { it.scopeId == d.scopeId })
+        }
+    }
+
+    private fun profile(scope: String, fields: Map<String, String>, id: String = "metadata-source"): Entry {
+        val config = AmbitionDeclarationDrafts.configure("Déclaration personnelle volontaire", scope, fields, pack, "source-choice")
+        return entry(D35CanonicalDeclarations.CONFIGURATION_KIND, id, config) { Codec.json.encodeToString(it) }
+    }
+
+    @Test fun metadataConfigurationFeedsActualC4WithoutCreatingAnyCanonicalOrInputGoal() {
+        val ambition = AmbitionUnderstanding.understand(phrase)
+        val req = CheminProjector.requirements(listOf(ambition), pack).single { it.selection.capacityId == "skill.hybrid_transitions" }
+        val source = profile(D35CanonicalDeclarations.HYROX, chainFields())
+        val f = AmbitionAdoption.facts(pack, baseEntries() + source, at).copy(understandingConfirmed = true)
+        val before = Codec.json.encodeToString(f.journal)
+        assertTrue(f.journal.input.goals.isEmpty())
+        assertFalse(f.journal.entries.any { it.kind == "goal" })
+        val option = D35CanonicalDeclarations.options(req, f).single()
+        assertEquals("Déclaration personnelle volontaire", option.labelFr)
+        assertEquals(SourceRef(source.kind, source.entity, source.id, source.at), option.source)
+        assertEquals("source-choice", option.sourceRequirementId)
+        assertEquals(1, option.sourceVersion)
+        val o = offer(req.copy(selection = option.selection), f)
+        assertTrue(o.blockersFr.toString(), o.plans.isNotEmpty())
+        assertEquals(source.entity, o.goal!!.id); assertNull(o.goal!!.quality)
+        val direct = HyroxPrograms.build(pack, f.journal.input.copy(goals = listOf(o.goal!!)), at, source.entity)
+        assertEquals(listOf(direct.plan), o.plans)
+        val project = CheminProjector.project(ambition, f, mapOf(req.id to option.selection))
+        assertTrue(project.reasonsFr.toString(), project.sessions.isNotEmpty())
+        assertTrue(PathPrescriptionCritic.violations(project, f).isEmpty())
+        assertTrue(PathStructureCritic.check(project, f).isEmpty())
+        assertTrue(project.sessions.all { c -> c.sources.any { it == option.source } })
+        val decision = HeldPathDecision("metadata-decision", "metadata-proposal", PathDecision.ADOPT, at, "baseline",
+            AmbitionProtocols.packFingerprint(pack), "Source volontaire exacte")
+        val held = HeldPathCodec.capture(project, f.journal, pack, at, decision)
+        val decoded = Codec.json.decodeFromString<HeldAmbitionPath>(Codec.json.encodeToString(held))
+        assertEquals(project, HeldPathCodec.readProject(decoded))
+        assertEquals(f.journal, HeldPathCodec.readBefore(decoded, f.journal.entries))
+        assertEquals(before, Codec.json.encodeToString(f.journal))
+        assertTrue(f.journal.tests.isEmpty())
+    }
+
+    @Test fun metadataEditsDeletionPackAndForgedSourcesInvalidateExactAdmission() {
+        val req = raw(D35CanonicalDeclarations.HYROX)
+        val source = profile(D35CanonicalDeclarations.HYROX, chainFields())
+        val f = AmbitionAdoption.facts(pack, baseEntries() + source, at).copy(understandingConfirmed = true)
+        val option = D35CanonicalDeclarations.options(req, f).single()
+        val chosen = req.copy(selection = option.selection)
+        val method = offer(chosen, f).method!!
+        val config = Codec.json.decodeFromString<AmbitionConfiguration>(source.payload)
+        val choice = config.choices.single()
+        val forgedReference = AmbitionDeclarationReference("AMBITION_CONFIGURATION", source.entity, source.id, 1, choice.requirementId)
+        val invalid = listOf(
+            source.copy(id = "edited-source-revision"), source.copy(deleted = true, payload = ""),
+            source.copy(payload = Codec.json.encodeToString(config.copy(version = 2))),
+            source.copy(payload = Codec.json.encodeToString(config.copy(packVersion = "unknown"))),
+            source.copy(payload = Codec.json.encodeToString(config.copy(packFingerprint = "0".repeat(64)))),
+            source.copy(payload = Codec.json.encodeToString(config.copy(choices = listOf(choice.copy(protocolId = "run_5k", protocolVersion = "forged"))))),
+            source.copy(payload = Codec.json.encodeToString(config.copy(choices = listOf(choice.copy(conditions = emptyMap(), declarationRef = forgedReference))))),
+            source.copy(payload = Codec.json.encodeToString(config.copy(choices = listOf(choice, choice.copy(requirementId = "another-choice"))))),
+            source.copy(payload = Codec.json.encodeToString(config.copy(choices = listOf(choice.copy(conditions = choice.conditions + ("unknown" to "value")))))))
+        for (bad in invalid) {
+            // Adversarial heads deliberately bypass the journal writer: the reader must reject them too.
+            val changed = f.copy(journal = f.journal.copy(entries = baseEntries() + bad))
+            assertFalse(PathMethods.inputsAdmitted(method, changed))
+            assertTrue(offer(chosen, changed).plans.isEmpty())
+        }
+        val edited = source.copy(id = "edited-source-revision", payload = Codec.json.encodeToString(config.copy(phrase = "Nom volontaire modifié")))
+        val afterEdit = AmbitionAdoption.facts(pack, baseEntries() + edited, at).copy(understandingConfirmed = true)
+        val fresh = D35CanonicalDeclarations.options(req, afterEdit).single()
+        assertEquals("Nom volontaire modifié", fresh.labelFr)
+        assertEquals(edited.id, fresh.source.revision)
+        assertTrue(offer(chosen, afterEdit).plans.isEmpty())
+        assertTrue(offer(req.copy(selection = fresh.selection), afterEdit).plans.isNotEmpty())
+        val afterDelete = AmbitionAdoption.facts(pack, baseEntries() + edited.copy(id = "deleted-source-revision", deleted = true, payload = ""), at)
+        assertTrue(D35CanonicalDeclarations.options(req, afterDelete).isEmpty())
+        assertTrue(offer(req.copy(selection = fresh.selection), afterDelete).plans.isEmpty())
+    }
+
+    @Test fun legacyGoalSourcesRemainAvailableWithoutChoosingAnAmbiguousSourceKind() {
+        val fields = chainFields()
+        val (chosen, legacy) = selected(D35CanonicalDeclarations.HYROX, fields)
+        assertTrue(offer(chosen, legacy).plans.isNotEmpty())
+        assertEquals("goal", D35CanonicalDeclarations.options(raw(D35CanonicalDeclarations.HYROX), legacy).single().source.kind)
+        val source = profile(D35CanonicalDeclarations.HYROX, fields, goal.id)
+        val ambiguous = AmbitionAdoption.facts(pack, legacy.journal.entries + source, at).copy(understandingConfirmed = true)
+        assertTrue(D35CanonicalDeclarations.options(raw(D35CanonicalDeclarations.HYROX), ambiguous).isEmpty())
+        assertTrue(offer(chosen, ambiguous).plans.isEmpty())
+        val separate = source.copy(entity = "separate-source", id = "separate-source-revision")
+        val both = AmbitionAdoption.facts(pack, legacy.journal.entries + separate, at).copy(understandingConfirmed = true)
+        assertEquals(2, D35CanonicalDeclarations.options(raw(D35CanonicalDeclarations.HYROX), both).size)
+        assertTrue(offer(raw(D35CanonicalDeclarations.HYROX), both).plans.isEmpty())
+        assertTrue(offer(chosen, both).plans.isNotEmpty())
+    }
+
+    @Test fun metadataUsesTheSameFourProfileScopesAndNeverCreatesAnAquaticLesson() {
+        val plan = HyroxPrograms.build(pack, baseInput(), at, goal.id).plan!!
+        val reps = plan.steps.filter { it.block == Block.MAIN && it.exercise == "burpee" }.sumOf { it.reps!! * it.sets }
+        val cases = listOf(D35CanonicalDeclarations.HYROX to chainFields(),
+            D35CanonicalDeclarations.BRICK to mapOf("sequence" to "bike→run"),
+            D35CanonicalDeclarations.BURPEE to mapOf("repetitions" to reps.toString()),
+            D35CanonicalDeclarations.SCHOOL to mapOf("autonomous" to "true", "supervised" to "true", "pool_length_m" to "25", "swim_focus" to "BREATHING"))
+        for ((scope, fields) in cases) {
+            val source = profile(scope, fields)
+            val f = AmbitionAdoption.facts(pack, baseEntries() + source, at).copy(understandingConfirmed = true)
+            val req = raw(scope)
+            val option = D35CanonicalDeclarations.options(req, f).single { it.selection.scopeId == scope }
+            val o = offer(req.copy(selection = option.selection), f)
+            assertTrue("$scope ${o.blockersFr}", o.plans.isNotEmpty())
+            assertTrue(PathMethods.inputsAdmitted(o.method!!, f))
+            assertEquals(if (scope == D35CanonicalDeclarations.SCHOOL) PathSeal.ACCOMPANIED else PathSeal.BUILT, o.seal)
+            assertTrue(f.journal.input.goals.isEmpty())
+            assertTrue(D35CanonicalDeclarations.options(raw(D35CanonicalDeclarations.LEARNING), f).isEmpty())
         }
     }
 
