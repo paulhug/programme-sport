@@ -1,0 +1,36 @@
+# INACTIVE TEMPLATE. Never rename/copy before security review and owner setup.
+name: D20 approved PRECHECK request
+run-name: D20 request ${{ github.event.comment.id }}
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+concurrency:
+  group: d20-request-${{ github.event.comment.id }}
+  cancel-in-progress: false
+jobs:
+  request:
+    # HARD DISABLED. Future gate must retain every identity/issue check below.
+    if: ${{ false && github.event.issue.number == 347 && !github.event.issue.pull_request && github.actor == 'paulhug' && github.event.sender.id == 330796707 && startsWith(github.event.comment.body, '/d20 run ') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Produce one approved inert request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I tools/windows-d20/hosted.py request --policy tools/windows-d20/policy.disabled.json --out d20-request
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: d20-request
+          path: d20-request/request.json
+          if-no-files-found: error
+          retention-days: 1

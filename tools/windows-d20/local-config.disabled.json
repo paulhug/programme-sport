@@ -1,0 +1,20 @@
+{
+  "disabled": true,
+  "controlRoot": "C:\\D20-CONTROL-REVIEW-REQUIRED",
+  "pythonExe": "C:\\D20-TOOLS-REVIEW-REQUIRED\\python.exe",
+  "ghExe": "C:\\D20-TOOLS-REVIEW-REQUIRED\\gh.exe",
+  "ghConfigDir": "C:\\D20-AUTH-REVIEW-REQUIRED",
+  "policyPath": "C:\\D20-CONTROL-REVIEW-REQUIRED\\policy.json",
+  "policySha256": "REVIEW_REQUIRED",
+  "preflightPath": "C:\\D20-CONTROL-REVIEW-REQUIRED\\local_preflight.py",
+  "preflightSha256": "REVIEW_REQUIRED",
+  "nativePolicyPath": "C:\\D20-CONTROL-REVIEW-REQUIRED\\native-policy.json",
+  "nativePolicySha256": "REVIEW_REQUIRED",
+  "stateRoot": "C:\\D20-STATE-REVIEW-REQUIRED",
+  "adbReadOnlyServerApproved": false,
+  "adbServerSocket": "REVIEW_REQUIRED",
+  "allowResultComment": false,
+  "workerSha256": "REVIEW_REQUIRED",
+  "contractSha256": "REVIEW_REQUIRED",
+  "receiverSha256": "REVIEW_REQUIRED"
+}
