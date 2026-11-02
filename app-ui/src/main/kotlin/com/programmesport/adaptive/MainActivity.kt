@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.repeatOnLifecycle
 import com.programmesport.*
 import com.programmesport.outing.OutingNotification
 import java.time.*
@@ -41,6 +42,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 
@@ -477,6 +480,29 @@ fun SportApp(
     var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
     var ambitionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
     var ambitionRevisionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
+    val pathFeedRead by vm.ambitionPathFeedRead.collectAsStateWithLifecycle()
+    val pathFeedHeads = remember(state.loaded, state.entries) { state.entries.map { it.id }.sorted() }
+    val pathFeedLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(vm, state.loaded, pathFeedHeads, pathFeedLifecycle) {
+        pathFeedLifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            val goals = if (state.loaded) state.goals.filter {
+                com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it)
+            }.map { it.id } else emptyList()
+            // Resume is a new read even when no canonical head changed. Only real safety
+            // boundaries schedule another read; time alone never writes a revision.
+            while (true) {
+                vm.readAmbitionPathFeed(pathFeedHeads, goals)
+                if (goals.isEmpty()) awaitCancellation()
+                val now = System.currentTimeMillis()
+                val next = AmbitionPathFeedClock.nextDeadline(state.pain, now) ?: awaitCancellation()
+                delay((next - now).coerceAtLeast(1L))
+            }
+        }
+    }
+    // Never render an old scene for a new snapshot, even before its refresh effect has started.
+    val pathFeed = if (state.loaded && !pathFeedRead.loading && pathFeedRead.headIds == pathFeedHeads) pathFeedRead.scene
+        else com.programmesport.experience.ambition.AmbitionPathFeedScene()
+    val openPathReview: (String) -> Unit = { id -> ambitionRevisionGoalId = id }
     val revisionController = vm.ambitionRevision
     val revisionScene by revisionController.presentation.collectAsStateWithLifecycle()
     val revisionAction by revisionController.action.collectAsStateWithLifecycle()
@@ -527,6 +553,16 @@ fun SportApp(
     val proofInspector = vm.proofInspector
     val inspectedProof by proofInspector.state.collectAsStateWithLifecycle()
     DisposableEffect(proofInspector) { onDispose { proofInspector.close() } }
+    val journalUndo by vm.journalUndo.collectAsStateWithLifecycle()
+    val journalUndoSecondsLeft by vm.journalUndoSecondsLeft.collectAsStateWithLifecycle()
+    val declarationController = vm.ambitionDeclarations
+    DisposableEffect(declarationController) { onDispose { declarationController.dismissReview() } }
+    LaunchedEffect(ambitionOpen) { declarationController.dismissReview() }
+    val declarationRecords by declarationController.records.collectAsStateWithLifecycle()
+    val declarationReading by declarationController.reading.collectAsStateWithLifecycle()
+    val declarationAction by declarationController.action.collectAsStateWithLifecycle()
+    val declarationReceipt by declarationController.receipt.collectAsStateWithLifecycle()
+    val declarationNotice by declarationController.notice.collectAsStateWithLifecycle()
     val ambitionController = vm.ambitionAtelier
     val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
     val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
@@ -535,7 +571,9 @@ fun SportApp(
     val ambitionEditingGoalId by ambitionController.editingGoalId.collectAsStateWithLifecycle()
     val ambitionNotice by ambitionController.notice.collectAsStateWithLifecycle()
     val closeAmbitionAtelier = {
-        if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+        if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING &&
+            declarationAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+            protectedAction.cancel(); declarationController.dismissReview()
             ambitionController.closeEditor(); ambitionOpen = false
         }
     }
@@ -852,26 +890,49 @@ fun SportApp(
         ProofSource2027(inspection, proofInspector::close, proofInspector::openCurrentVersion)
     }
     if (ambitionOpen) {
-        val writingAtelier by rememberUpdatedState(ambitionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
+        val writingAtelier by rememberUpdatedState(ambitionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING ||
+            declarationAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
         ModalBottomSheet(onDismissRequest = closeAmbitionAtelier,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
                 confirmValueChange = { value -> value != SheetValue.Hidden || !writingAtelier })) {
-            AmbitionAtelier2027(ambitionScene, ambitionController::edit, ambitionController::confirmUnderstanding,
-                ambitionController::showStep,
+            AmbitionAtelier2027(ambitionScene,
+                { if (!writingAtelier) ambitionController.edit(it) },
+                { if (!writingAtelier) ambitionController.confirmUnderstanding() },
+                { if (!writingAtelier) ambitionController.showStep(it) },
                 onClose = closeAmbitionAtelier,
                 onSession = { candidate ->
-                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                    if (!writingAtelier) {
                         ambitionController.dismissReview(); ambitionOpen = false; showPlan(candidate.plan)
                     }
                 },
-                onPrepareAdoption = ambitionController::prepareAdoption,
-                action = ambitionAction, onConfirmAction = ambitionController::confirmAdoption,
-                onDismissAction = ambitionController::dismissReview,
+                onPrepareAdoption = { if (!writingAtelier) { declarationController.dismissReview(); ambitionController.prepareAdoption() } },
+                action = ambitionAction, onConfirmAction = { if (!writingAtelier) ambitionController.confirmAdoption() },
+                onDismissAction = { if (!writingAtelier) ambitionController.dismissReview() },
+                sourceManagement = {
+                    AmbitionDeclarations2027(declarationRecords, declarationReading,
+                        declarationAction?.copy(undoSecondsLeft = journalUndoSecondsLeft.takeIf {
+                            it > 0 && declarationReceipt?.undo === journalUndo }), declarationNotice,
+                        enabled = ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING,
+                        onPrepare = { label, scopeId, fields, id ->
+                            ambitionController.dismissReview(); declarationController.prepare(label, scopeId, fields, id)
+                        }, onDelete = { id -> ambitionController.dismissReview(); declarationController.prepareDelete(id) },
+                        onDismiss = declarationController::dismissReview,
+                        onUndo = {
+                            journalUndo?.takeIf { it === declarationReceipt?.undo }?.let { vm.undoJournalChange(it); declarationController.dismissReview() }
+                        },
+                        onConfirm = {
+                            declarationController.confirmationDigest?.let { digest ->
+                                if (declarationController.requiresAuthentication)
+                                    protectedAction.request("Supprimer cette déclaration") { declarationController.confirm(digest, true) }
+                                else declarationController.confirm(digest)
+                            }
+                        })
+                },
                 clarification = ambitionClarifications,
-                onConfigurationChange = ambitionController::updateProtocolChoice,
-                onOpenTest = openAmbitionTest,
+                onConfigurationChange = { if (!writingAtelier) ambitionController.updateProtocolChoice(it) },
+                onOpenTest = { if (!writingAtelier) openAmbitionTest(it) },
                 onInspectSource = { source ->
-                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                    if (!writingAtelier) {
                         ambitionController.dismissReview(); proofInspector.open(source)
                     }
                 },
@@ -880,7 +941,7 @@ fun SportApp(
                 noticeFr = ambitionNotice,
                 closeLabelFr = if (ambitionEditingGoalId == null) "Garder le brouillon et fermer" else "Fermer sans valider les conditions",
                 onOpenThread = {
-                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                    if (!writingAtelier) {
                         ambitionController.closeEditor(); ambitionOpen = false; ambitionGoalId = null
                         tab = 0; jourView = "thread"
                     }
@@ -942,7 +1003,6 @@ fun SportApp(
             }
         }
     }
-    val journalUndo by vm.journalUndo.collectAsStateWithLifecycle()
     LaunchedEffect(message,journalUndo) {
         message?.let { text ->
             val receipt=journalUndo?.takeUnless {vm.actionReceipt.value?.undo===it}
@@ -1496,6 +1556,7 @@ fun SportApp(
                                         else state.activities.firstOrNull { it.id == id }?.let { activity = it; modal = "activity-details" }
                                     },
                                     resumeLive = resumeLive, preview = showPlan,
+                                    pathFeed = pathFeed, onReviewPath = openPathReview,
                                     openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin })
                                 else Today(
                                     vm,
@@ -1523,6 +1584,7 @@ fun SportApp(
                                     openExercise = { id -> vm.pack.exercises.firstOrNull { it.id == id }?.let(showExercise) },
                                     openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin },
                                     resumeLive = resumeLive, onSessionSwitchAction = dispatchSessionSwitch,
+                                    pathFeed = pathFeed, onReviewPath = openPathReview,
                                 )
                             }
                         1 ->
@@ -1567,6 +1629,12 @@ fun SportApp(
                                     { vm.deleteObservation(it) },
                                     openHealth = { selectFeature("health") },
                                     manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
+                                    onInspectSource = proofInspector::open,
+                                    readAmbitionFacts = { vm.repo.ambitionFacts(vm.pack) },
+                                    ambitionHeadRevisions = remember(vm.repo) {
+                                        vm.repo.objectSearchRevisions(Journal.kinds - setOf("assistant_turn", "conversation_meta"))
+                                    },
+                                    readAmbitionRevision = vm.repo::ambitionRevision,
                                 ) }
                         // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
                         5 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Ambitions", "exercises" to "Exercices"), "sessions") { key ->
@@ -1898,11 +1966,14 @@ fun Today(
     openGoal: (String?) -> Unit = { navigate("coach") },
     resumeLive: () -> Unit = {},
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
+    pathFeed: com.programmesport.experience.ambition.AmbitionPathFeedScene = com.programmesport.experience.ambition.AmbitionPathFeedScene(),
+    onReviewPath: ((String) -> Unit)? = null,
 ) {
     // Aujourd'hui 2027 : scène composée par `experience-2027`, gestes et effets par son réducteur.
     // Les entrées `routes`, `calibration`, `tests` et `programs` restent dans la signature pour le
     // shell ; Outdoor, prise de repères et programmes s'ouvrent depuis Entraînement.
-    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive, onSessionSwitchAction)
+    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive, onSessionSwitchAction,
+        pathFeed = pathFeed, onReviewPath = onReviewPath)
 }
 
 fun blockLabel(b: Block) =

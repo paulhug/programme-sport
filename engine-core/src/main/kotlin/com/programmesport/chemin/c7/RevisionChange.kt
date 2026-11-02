@@ -1,6 +1,7 @@
 package com.programmesport.chemin.c7
 
 import com.programmesport.*
+import com.programmesport.chemin.c6.AmbitionDeclarationDrafts
 import java.security.MessageDigest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
@@ -96,7 +97,12 @@ object JournalFingerprint {
         }
         fun json(value: JsonElement) = feed(ordered(value).toString())
         feed("c7-facts-v2")
-        journal.entries.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }.sortedWith(compareBy({ it.kind }, { it.entity }, { it.id })).forEach { entry ->
+        // Unselected declaration metadata is not a sporting fact. Keep its raw Entry in facts and
+        // AmbitionAdoption.revision: readers authenticate selected sources and P4 checks every head.
+        // Goal.ambitionConfiguration remains hashed below, including an explicit selection/change.
+        val selectedIds = selectedConfigurationSources(journal).map { it.reference.id }.toSet()
+        journal.entries.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") ||
+            it.kind == AmbitionDeclarationDrafts.SOURCE_KIND && it.entity !in selectedIds }.sortedWith(compareBy({ it.kind }, { it.entity }, { it.id })).forEach { entry ->
             if (entry.kind == "goal") {
                 // A held-path/decision write changes canonical heads, NOT the sporting fact. P4 still checks all heads.
                 feed("goal:${entry.entity}:${entry.deleted}")
@@ -120,6 +126,16 @@ object JournalFingerprint {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 }
+
+private data class SelectedConfigurationSource(val goalId: String, val requirementId: String,
+    val reference: AmbitionDeclarationReference)
+
+private fun selectedConfigurationSources(journal: SelfJournal): List<SelectedConfigurationSource> =
+    journal.input.goals.flatMap { goal -> goal.ambitionConfiguration?.choices.orEmpty().mapNotNull { choice ->
+        choice.declarationRef?.takeIf { it.kind == "AMBITION_CONFIGURATION" }?.let {
+            SelectedConfigurationSource(goal.id, choice.requirementId, it)
+        }
+    } }.distinct()
 
 /** Détecteur de changements : jamais de seuil physiologique, seulement des faits datés. */
 object RevisionFactsReader {
@@ -164,6 +180,17 @@ object RevisionFactsReader {
             }
         }
         fun testResults() {
+            // A protocol version identifies a protocol, never an immutable journal event.
+            // Match the entire result against its unique canonical head; a neighbour at the same
+            // protocol (or a newer recording) is not a witness for this result.
+            fun exactHead(journal: SelfJournal, result: TestResult): Entry? = journal.entries
+                .singleOrNull { it.kind == "test" && it.entity == result.id }
+                ?.takeUnless { it.deleted }
+                ?.takeIf { runCatching { Codec.json.decodeFromString<TestResult>(it.payload) }.getOrNull() == result }
+            fun source(journal: SelfJournal, result: TestResult): SourceRef {
+                val head = exactHead(journal, result)
+                return SourceRef("test", result.id, head?.id, head?.recorded ?: result.at)
+            }
             val beforeAttempts = before.tests.groupBy { it.attempt ?: it.id }
             val afterAttempts = after.tests.groupBy { it.attempt ?: it.id }
             (afterAttempts.keys - beforeAttempts.keys).forEach { attempt ->
@@ -172,24 +199,32 @@ object RevisionFactsReader {
                 val comparable = t.at <= now && protocol != null && BenchmarkReducer.validResult(t) &&
                     t.context == "standardized" && t.respected && t.warmupDone && t.deviations.isEmpty() &&
                     t.conditions != null && (protocol.guided?.mode?.isRun != true || RunningGoals.eligible(protocol, t, now))
+                val reference = source(after, t)
                 changes += RevisionChange("test:$attempt",
                     if (comparable) RevisionChangeKind.TEST_RESULT_APPEARED else RevisionChangeKind.TEST_RESULT_UNCOMPARABLE,
                     if (comparable) "Résultat comparable nouveau au protocole ${t.protocol} (version ${t.version})."
                     else "Résultat reçu au protocole ${t.protocol} sans conditions comparables : visible, jamais une preuve de progression.",
-                    attempt, t.at, listOf(SourceRef("test", attempt, t.version, t.at)))
+                    attempt, reference.at ?: t.at, listOf(reference))
             }
             beforeAttempts.keys.intersect(afterAttempts.keys).forEach { attempt ->
                 val left = beforeAttempts[attempt]!!.maxBy { it.at }
                 val right = afterAttempts[attempt]!!.maxBy { it.at }
-                if (left != right) changes += RevisionChange("corrected:$attempt", RevisionChangeKind.RESULT_CORRECTED,
-                    "Résultat corrigé au protocole ${right.protocol} : la conclusion antérieure n'est plus affirmée.",
-                    attempt, right.at, listOf(SourceRef("test", attempt, right.version, right.at)))
+                if (left != right) {
+                    val reference = source(after, right)
+                    changes += RevisionChange("corrected:$attempt", RevisionChangeKind.RESULT_CORRECTED,
+                        "Résultat corrigé au protocole ${right.protocol} : la conclusion antérieure n'est plus affirmée.",
+                        attempt, reference.at ?: right.at, listOf(reference))
+                }
             }
             (beforeAttempts.keys - afterAttempts.keys).forEach { attempt ->
                 val t = beforeAttempts[attempt]!!.maxBy { it.at }
+                val oldHead = exactHead(before, t)
+                val removed = after.entries.singleOrNull { it.kind == "test" && it.entity == t.id }
+                    ?.takeIf { it.deleted && oldHead != null && it.supersedes == oldHead.id }
+                val reference = removed?.let { SourceRef("test", t.id, it.id, it.recorded) } ?: source(before, t)
                 changes += RevisionChange("withdrawn:$attempt", RevisionChangeKind.RESULT_WITHDRAWN,
                     "Résultat retiré au protocole ${t.protocol} : ses conclusions deviennent injustifiées.",
-                    attempt, now, listOf(SourceRef("test", attempt, t.version, t.at)))
+                    attempt, reference.at ?: now, listOf(reference))
             }
         }
         fun observations() {
@@ -303,7 +338,35 @@ object RevisionFactsReader {
                     "Accès de lecture Santé retiré : les informations qu'il alimentait redeviennent inconnues.",
                     "health", now, emptyList())
         }
-        sessions(); planning(); testResults(); observations(); pain(); engagements(); availability(); ambitions(); healthGrant()
+        fun selectedDeclarations() {
+            selectedConfigurationSources(after).forEach { selected ->
+                val ref = selected.reference
+                val old = before.entries.filter { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND && it.entity == ref.id }
+                val current = after.entries.filter { it.entity == ref.id && it.kind in setOf(AmbitionDeclarationDrafts.SOURCE_KIND, "goal") }
+                // Legacy Goal-backed declarations retain their existing path. Never replace one kind by another.
+                if (old.isEmpty() && current.none { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND }) return@forEach
+                val head = current.singleOrNull()?.takeIf { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND }
+                val config = head?.takeUnless { it.deleted }?.let {
+                    runCatching { Codec.json.decodeFromString<AmbitionConfiguration>(it.payload) }.getOrNull()
+                }
+                val previous = old.singleOrNull { it.id == ref.revision }
+                val exact = ref.validShape() && head != null && !head.deleted && head.id == ref.revision &&
+                    config != null && config.version == ref.version &&
+                    config.choices.singleOrNull()?.requirementId == ref.sourceRequirementId &&
+                    runCatching { AmbitionDeclarationDrafts.validate(config, pack) }.isSuccess &&
+                    (previous == null || previous.id != head.id || previous == head)
+                if (!exact) {
+                    val witnesses = current.filter { it.kind == AmbitionDeclarationDrafts.SOURCE_KIND }
+                        .ifEmpty { old.filter { it.id == ref.revision } }
+                    changes += RevisionChange("selected-declaration:${selected.goalId}:${selected.requirementId}:${ref.id}:${ref.revision}",
+                        RevisionChangeKind.SOURCE_BECAME_UNKNOWN,
+                        "Le profil choisi pour cette ambition a changé ou n'est plus disponible. Relis ce choix.",
+                        ref.id, witnesses.maxOfOrNull { it.recorded } ?: now,
+                        witnesses.map { SourceRef(it.kind, it.entity, it.id, it.recorded) })
+                }
+            }
+        }
+        sessions(); planning(); testResults(); observations(); pain(); engagements(); availability(); ambitions(); healthGrant(); selectedDeclarations()
         val revision = SelfModel.revise(pack, before, after, now)
         // Empreintes C7 : la même échelle que celle qui identifie un chemin composé (JournalFingerprint) ;
         // les empreintes internes de la révision C3 restent disponibles dans `revision`.

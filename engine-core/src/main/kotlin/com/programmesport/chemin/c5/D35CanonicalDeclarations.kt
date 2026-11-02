@@ -4,10 +4,13 @@ import com.programmesport.*
 import com.programmesport.chemin.Magnitude
 import com.programmesport.chemin.c4.*
 import com.programmesport.chemin.c6.AmbitionProtocols
+import com.programmesport.chemin.c6.AmbitionDeclarationDrafts
 
 /** Closed D35 declarations, read from actual canonical heads. They never become TestResults or capacity scores. */
 object D35CanonicalDeclarations {
+    const val CONFIGURATION_KIND = "ambition_configuration"
     const val VERSION = "d35-c5-declarations-v1"
+    const val HYROX_VERSION = "d35-c5-personal-hyrox-v2"
     const val HYROX = "skill.hybrid_transitions:personal_hyrox_chain"
     const val BRICK = "skill.hybrid_transitions:personal_multisport_brick"
     const val BURPEE = "muscle.strength_endurance:hybrid_station_burpee"
@@ -36,6 +39,13 @@ object D35CanonicalDeclarations {
     fun handles(s: CapacitySelection): Boolean = definitions.any { it.capacityId == s.capacityId && it.scopeId == s.scopeId } ||
         s.scopeId?.contains(":hybrid_station_") == true
     private fun definition(s: CapacitySelection) = definitions.singleOrNull { it.capacityId == s.capacityId && it.scopeId == s.scopeId }
+    /** Shape validation for a voluntary profile draft; never a canonical-source admission. */
+    fun validDefinitionFields(scopeId: String, fields: Map<String, String>): Boolean {
+        val d = definitions.singleOrNull { it.scopeId == scopeId && it.kind == CanonicalDeclarationKind.AMBITION_CONFIGURATION }
+            ?: return false
+        return fields.keys == d.keys && metadataValid(d, fields)
+    }
+
     private fun metadataValid(d: Definition, c: Map<String, String>): Boolean = when (d.scopeId) {
         HYROX -> c["sequence"]?.split('→')?.let { phases -> phases.size in 3..16 && phases.all { it in setOf("run", "burpee", "reverse_lunge", "pushup", "step_up", "wall_ball", "kb_swing", "farmer", "sled_push") } && "run" in phases && phases.any { it != "run" } } == true
         BRICK -> c["sequence"] in setOf("bike→run", "swim→bike", "run→bike")
@@ -54,7 +64,7 @@ object D35CanonicalDeclarations {
             c["declaration_id"].isNullOrBlank() || c["declaration_revision"].isNullOrBlank() ||
             d.kind == CanonicalDeclarationKind.AMBITION_CONFIGURATION && c["source_requirement_id"].isNullOrBlank() ||
             c["declaration_version"] != "1" || !metadataValid(d, c)) return null
-        return PathMethod("d35-declared-${d.metric}", VERSION, d.solverId, s, emptySet(), MethodSupport.QUALIFIED_SCOPED,
+        return PathMethod("d35-declared-${d.metric}", if (d.scopeId == HYROX) HYROX_VERSION else VERSION, d.solverId, s, emptySet(), MethodSupport.QUALIFIED_SCOPED,
             listOf("$TEST#${d.test}"), AUTHORITY,
             listOf("Déclaration canonique choisie explicitement, identité et révision exactes ; aucune mesure ni aptitude physiologique déduite.",
                 when (d.scopeId) {
@@ -70,19 +80,25 @@ object D35CanonicalDeclarations {
     private fun resolve(s: CapacitySelection, f: PathFacts): Resolved? {
         val d = definition(s) ?: return null
         if (descriptor(s) == null) return null
-        val kind = if (d.kind == CanonicalDeclarationKind.AMBITION_CONFIGURATION) "goal" else AquaticLearning.KIND
-        val e = heads(f)?.singleOrNull { it.kind == kind && it.entity == s.conditions["declaration_id"] } ?: return null
+        val kinds = if (d.kind == CanonicalDeclarationKind.AMBITION_CONFIGURATION) setOf("goal", CONFIGURATION_KIND) else setOf(AquaticLearning.KIND)
+        // Selection identity predates the metadata kind: a shared entity across kinds is ambiguous, never preferred.
+        val e = heads(f)?.singleOrNull { it.kind in kinds && it.entity == s.conditions["declaration_id"] } ?: return null
         if (e.deleted || e.id != s.conditions["declaration_revision"] || e.recorded !in 0..f.at || e.at !in 0..f.at) return null
         return if (d.kind == CanonicalDeclarationKind.AMBITION_CONFIGURATION) {
-            val goal = runCatching { Codec.json.decodeFromString<Goal>(e.payload) }.getOrNull() ?: return null
-            val config = goal.ambitionConfiguration ?: return null
+            val goal = if (e.kind == "goal") runCatching { Codec.json.decodeFromString<Goal>(e.payload) }.getOrNull() ?: return null else null
+            val config = if (goal != null) goal.ambitionConfiguration ?: return null
+                else runCatching { Codec.json.decodeFromString<AmbitionConfiguration>(e.payload) }.getOrNull() ?: return null
+            if (goal == null && runCatching { AmbitionDeclarationDrafts.validate(config, f.pack) }.isFailure) return null
             val choice = config.choices.singleOrNull { it.requirementId == s.conditions["source_requirement_id"] } ?: return null
             val expected = (d.keys.associateWith { s.conditions.getValue(it) } + ("scope_id" to d.scopeId))
-            if (goal.id != e.entity || !Coach.active(goal) || goal.modified !in 0..f.at || !config.validShape() ||
+            if (goal != null && (goal.id != e.entity || !Coach.active(goal) || goal.modified !in 0..f.at) || !config.validShape() ||
                 config.version.toString() != s.conditions["declaration_version"] || config.packVersion != f.pack.version ||
                 config.packFingerprint != AmbitionProtocols.packFingerprint(f.pack) || choice.protocolId != null ||
                 choice.protocolVersion != null || choice.conditions != expected) return null
-            Resolved(d, e, goal = goal)
+            // Adapter-local solver parameter only. This never enters the canonical journal or global Input.goals.
+            val solverGoal = goal ?: Goal(e.entity, config.phrase, null, "free", null, "", 1.0,
+                null, GoalStatus.ACTIVE, e.at, e.recorded)
+            Resolved(d, e, goal = solverGoal)
         } else {
             val lesson = runCatching { Codec.json.decodeFromString<AquaticLesson>(e.payload) }.getOrNull() ?: return null
             if (lesson.id != e.entity || lesson.version.toString() != s.conditions["declaration_version"] ||
@@ -97,9 +113,11 @@ object D35CanonicalDeclarations {
         val entries = heads(f) ?: return@buildList
         definitions.filter { it.capacityId == r.selection.capacityId && r.selection.facets.isEmpty() &&
             (r.selection.scopeId == null || it.scopeId == r.selection.scopeId) }.forEach { d ->
-            entries.filter { !it.deleted && it.entity !in excludedEntityIds && it.kind == if (d.kind == CanonicalDeclarationKind.AQUATIC_LESSON) AquaticLearning.KIND else "goal" }.forEach sourceLoop@ { e ->
+            entries.filter { !it.deleted && it.entity !in excludedEntityIds && it.kind in if (d.kind == CanonicalDeclarationKind.AQUATIC_LESSON) setOf(AquaticLearning.KIND) else setOf("goal", CONFIGURATION_KIND) }.forEach sourceLoop@ { e ->
                 val goal = if (e.kind == "goal") runCatching { Codec.json.decodeFromString<Goal>(e.payload) }.getOrNull() else null
-                val choices = if (goal != null) goal.ambitionConfiguration?.choices?.filter { it.conditions["scope_id"] == d.scopeId }
+                val config = if (e.kind == CONFIGURATION_KIND) runCatching { Codec.json.decodeFromString<AmbitionConfiguration>(e.payload) }.getOrNull()
+                    else goal?.ambitionConfiguration
+                val choices = if (d.kind == CanonicalDeclarationKind.AMBITION_CONFIGURATION) config?.choices?.filter { it.conditions["scope_id"] == d.scopeId }
                     ?: return@sourceLoop else listOf<AmbitionProtocolChoice?>(null)
                 choices.forEach choiceLoop@ { choice ->
                     val fields = choice?.conditions?.filterKeys { it != "scope_id" }?.mapValues { it.value ?: return@choiceLoop }.orEmpty()
@@ -107,7 +125,7 @@ object D35CanonicalDeclarations {
                         if (choice == null) emptyMap() else mapOf("source_requirement_id" to choice.requirementId)
                     val s = CapacitySelection(d.capacityId, emptyMap(), d.scopeId, d.metric, fields + identity)
                     val resolved = resolve(s, f) ?: return@choiceLoop
-                    add(Option(SourceRef(e.kind, e.entity, e.id, e.at), goal?.name ?: AquaticLearning.guides.getValue(resolved.lesson!!.skill).title, s))
+                    add(Option(SourceRef(e.kind, e.entity, e.id, e.at), resolved.goal?.name ?: AquaticLearning.guides.getValue(resolved.lesson!!.skill).title, s))
                 }
             }
         }
@@ -139,7 +157,8 @@ object D35CanonicalDeclarations {
         var blockers: List<String> = emptyList()
         val plan = when (d.scopeId) {
             HYROX, BURPEE -> {
-                val report = HyroxPrograms.build(f.pack, input, f.at, goal.id)
+                val report = HyroxPrograms.build(f.pack, input, f.at, goal.id,
+                    sequence = if (d.scopeId == HYROX) c.getValue("sequence").split('→') else null)
                 blockers = report.blockers
                 report.plan?.takeIf { p ->
                     if (d.scopeId == HYROX) HyroxChain.of(p).phases.mapNotNull { it.exerciseId }.joinToString("→") == c["sequence"]

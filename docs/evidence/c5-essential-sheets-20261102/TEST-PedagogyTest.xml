@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.pedagogy.PedagogyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-02T11:35:33.064Z" hostname="307fb7d058d1" time="0.241">
+  <properties/>
+  <testcase name="everyPrescribedExerciseHasMoreThanTheCatalogueSheet" classname="com.programmesport.experience.pedagogy.PedagogyTest" time="0.132"/>
+  <testcase name="aGuideNeverPrescribesNorPromisesNorAttributes" classname="com.programmesport.experience.pedagogy.PedagogyTest" time="0.056"/>
+  <testcase name="theSheetUsesTheBestContentAndNeverInventsACorrection" classname="com.programmesport.experience.pedagogy.PedagogyTest" time="0.016"/>
+  <testcase name="everyEssentialGuideIsCompleteAndNamesARealExercise" classname="com.programmesport.experience.pedagogy.PedagogyTest" time="0.018"/>
+  <testcase name="aSheetNeverDropsTheCatalogueCoachingCaution" classname="com.programmesport.experience.pedagogy.PedagogyTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

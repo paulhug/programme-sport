@@ -40,6 +40,11 @@ data class BodyAmbitionDemand(
     /** The entire original C3 reading, including sources, conditions and undecided validity. */
     val proof: CandidateCapacityState?,
 ) {
+    val displayLabelFr: String get() = labelFr + when (selection.capacityId to selection.facets["axis"]) {
+        ("mechanics.hip_mobility" to "abduction") -> " · Facial"
+        ("mechanics.hip_mobility" to "flexion") -> " · Antéro-postérieur"
+        else -> ""
+    }
     val mark: BodyAmbitionMark get() = when {
         proof?.comparison != CapacityComparison.EXACT || proof.freshness != CapacityFreshness.CURRENT_BY_RULE -> BodyAmbitionMark.UNKNOWN
         proof.nature == CapacityNature.MEASUREMENT && proof.value != null -> BodyAmbitionMark.DEMONSTRATED

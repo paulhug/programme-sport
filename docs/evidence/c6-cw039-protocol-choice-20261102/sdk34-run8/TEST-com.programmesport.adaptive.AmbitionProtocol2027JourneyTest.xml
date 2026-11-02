@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T13:07:25.201Z" hostname="307fb7d058d1" time="5.018">
+  <properties/>
+  <testcase name="aKnownChoiceCanBeEditedAndBecomesUnknownWithoutLosingItsQuestionAtTwoHundredPercent" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="4.507"/>
+  <testcase name="threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.139"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

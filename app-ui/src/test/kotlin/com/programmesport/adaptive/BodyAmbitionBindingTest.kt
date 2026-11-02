@@ -90,4 +90,49 @@ class BodyAmbitionBindingTest {
         assertNotNull(scene.filtered(active.id).single().unavailableFr)
         assertEquals(before, repo.backup())
     }
+    private fun identityTintJourney(extraRevisions: Int) = runBlocking {
+        var tick = now - 2000
+        val clock = object : Clock() {
+            override fun getZone(): ZoneId = ZoneOffset.UTC
+            override fun withZone(zone: ZoneId): Clock = this
+            override fun instant(): Instant = Instant.ofEpochMilli(tick)
+        }
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        val repo = Repository(db, clock)
+        suspend fun adopt(phrase: String): String {
+            val configuration = AmbitionProtocols.configure(phrase, pack, emptyList())
+            val project = CheminProjector.project(AmbitionUnderstanding.understand(phrase), repo.ambitionFacts(pack),
+                AmbitionProtocols.selections(phrase, pack, configuration))
+            val review = repo.prepareAmbition(project, 0, pack, configuration = configuration)
+            val gateway = AssistantGateway(clock)
+            return repo.confirmAmbition(review, gateway, gateway.approveReviewed(review.request, false), pack).entity
+        }
+        try {
+            val phrase = "Je veux tenir un dead hang de 60 secondes en pronation."
+            val a = adopt(phrase)
+            tick += 500
+            val b = adopt("Je veux courir 5 km en 25 minutes.")
+            assertEquals(1, BodyAmbitionBinding.read(repo, pack, AnatomyV2.default.taxonomy).filtered(b).single().tintOrdinal)
+            repo.deleteGoal(a)
+            tick += 500
+            assertEquals(a, adopt(phrase))
+            if (extraRevisions > 0) {
+                val saved = repo.readAmbitionPath(a, pack).goal
+                repeat(extraRevisions) { index ->
+                    tick += 10
+                    repo.put("goal", a, Codec.json.encodeToString(saved.copy(notes = "SYNTHETIC note $index")), saved.created)
+                }
+                // Two real events per adoption; this page begins with the deletion.
+                assertEquals(103, repo.backup().entries.count { it.kind == "goal" && it.entity == a })
+                assertEquals(99, repo.goalHistory(a, limit = 100).size)
+            }
+            val reread = BodyAmbitionBinding.read(repo, pack, AnatomyV2.default.taxonomy)
+            assertEquals(1, reread.filtered(b).single().tintOrdinal)
+            assertEquals(0, reread.filtered(a).single().tintOrdinal)
+        } finally { db.close() }
+    }
+
+    @Test fun reAdoptingAnIdentityKeepsOtherAmbitionsInTheirOriginalTintSlot() = identityTintJourney(0)
+    @Test fun aTruncatedMappedHistoryCannotReassignAnUnchangedAmbitionsTint() = identityTintJourney(98)
+
 }

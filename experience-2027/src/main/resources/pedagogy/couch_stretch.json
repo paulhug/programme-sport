@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "exerciseId": "couch_stretch",
+  "purposeFr": "Explorer l’allongement de l’avant de la hanche en position à genou près d’un mur.",
+  "setup": [
+    "Pose un genou sur un support confortable près du mur, le pied derrière toi.",
+    "Pose l’autre pied devant toi et choisis une distance au mur qui reste confortable."
+  ],
+  "execution": [
+    "Redresse doucement le buste en gardant le bassin contrôlé.",
+    "Évite de creuser le bas du dos ou de forcer la flexion du genou.",
+    "Sors lentement de la position avant de changer de côté."
+  ],
+  "breathingFr": "Garde une respiration libre en redressant le buste ; ne retiens pas le souffle pour te rapprocher du mur.",
+  "tempoFr": null,
+  "keyPoints": [
+    "Le genou repose sur un support confortable.",
+    "Le bassin reste contrôlé, sans cambrure forcée."
+  ],
+  "errors": [
+    {
+      "errorFr": "Creuser le dos pour redresser le buste.",
+      "fixFr": "Réduis le redressement et retrouve une position de bassin confortable."
+    },
+    {
+      "errorFr": "Se rapprocher du mur malgré une gêne au genou.",
+      "fixFr": "Éloigne-toi du mur et arrête si la gêne ne disparaît pas."
+    }
+  ],
+  "feelFr": "Une tension supportable à l’avant de la hanche ou de la cuisse, sans douleur au genou.",
+  "stopFr": "Arrête en cas de douleur vive ou articulaire, ou si la douleur dépasse 3 sur 10. Ne force jamais l’amplitude.",
+  "easierFr": "Éloigne le genou du mur et réduis le redressement du buste.",
+  "harderFr": "Garde un bassin stable ; se rapprocher du mur n’est possible que si la position reste confortable.",
+  "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

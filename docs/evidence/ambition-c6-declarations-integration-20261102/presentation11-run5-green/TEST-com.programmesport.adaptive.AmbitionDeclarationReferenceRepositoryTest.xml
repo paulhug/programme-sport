@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeclarationReferenceRepositoryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-02T11:59:48.731Z" hostname="307fb7d058d1" time="0.501">
+  <properties/>
+  <testcase name="changedSourceNeverFallsBackToItsNewHeadAndAnAlreadyPreparedP4CannotWrite" classname="com.programmesport.adaptive.AmbitionDeclarationReferenceRepositoryTest" time="0.319"/>
+  <testcase name="theEditedGoalIsExcludedAndASelfReferenceCannotReplaceItsDefinition" classname="com.programmesport.adaptive.AmbitionDeclarationReferenceRepositoryTest" time="0.18"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

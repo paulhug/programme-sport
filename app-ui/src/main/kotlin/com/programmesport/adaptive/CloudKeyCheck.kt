@@ -55,7 +55,7 @@ internal object CloudKeyCheck {
                 val missing = wanted.filter { it !in ids }
                 if (missing.isEmpty()) Result(Verdict.OK, "Clé $name acceptée. Modèles disponibles : ${wanted.joinToString()}. Aucun coût.")
                 else Result(Verdict.MODEL_UNKNOWN, "Clé $name acceptée, mais ce modèle n'est pas disponible sur ton compte : ${missing.joinToString()}. " +
-                    "L'IA en ligne échouera tant qu'il n'est pas corrigé.", missing)
+                    "Les autres modèles peuvent rester disponibles.", missing)
             }
             401 -> Result(Verdict.KEY_REFUSED, "Clé $name refusée (401) : elle est fausse, expirée ou révoquée. Remplace-la.")
             403 -> Result(Verdict.KEY_REFUSED, "Clé $name sans autorisation (403) : vérifie les droits ou la facturation du compte.")

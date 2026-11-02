@@ -90,6 +90,15 @@ class D37ManualBenchmarkJourneyTest {
         } finally { db.close(); app.deleteDatabase(name) }
     }
 
+    @Test fun dryWeatherChoiceHasATalkBackLabelAndOneToggleActionForTheWholeRow() {
+        val controller = ManualBenchmarkController(pack, {}, clock, ZoneOffset.UTC)
+        val protocol = pack.tests.single { it.id == D37PersonalDescent.ID }
+        compose.setContent { MaterialTheme { ManualBenchmark2027(protocol, emptyList(), controller, back = {}) } }
+        compose.onNodeWithText("Temps sec constaté pendant ce passage").performScrollTo()
+            .assertHasClickAction().assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithTag("manual-benchmark-dry").assertIsOn().performClick().assertIsOff()
+    }
+
     @Test fun theActualManualHubOpensThePersonalProtocolWithoutAGuidedAttemptOrAnImplicitFact() {
         val app = ApplicationProvider.getApplicationContext<TestSportApplication>()
         val store = ViewModelStore()

@@ -1,3 +1,5 @@
+> Réception corrective : les limites des records automatiques ont été reproduites puis corrigées dans `e1dc4c582` : cinq nouvelles contre-épreuves rouges, puis sept méthodes ciblées vertes. Voir [record-safety](record-safety/README.md). Les26 résultats ci-dessous restent les preuves initiales de leur périmètre, sans prétendre couvrir les lecteurs de records.
+
 # D37 optional personal descent timing — component reception
 
 Base: 52611e542c00196d7af6bcae24bdc6ec49660a29. Authority: Claude D37/CW053, source 8f10204d3198dbd44be86f9f6c0814c0d6f9b445. The decision is received byte-for-byte. Before publication the actual Claude branch was checked at 90086e410aff36c5ce5ed2198d2caf0eedb282a8 (D38/CW054); the D37 decision remains the same blob 733b5f30dff8ef8e862c59133092801aa7080c5a. D38 is outside this component.

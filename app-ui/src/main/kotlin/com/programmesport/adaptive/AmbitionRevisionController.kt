@@ -45,7 +45,7 @@ internal class AmbitionRevisionController(
             try {
                 val scene = withContext(Dispatchers.Default) {
                     val read = repo.readAmbitionPath(id, pack)
-                    val selections = AmbitionProtocols.selections(read.goal, pack)
+                    val selections = AmbitionProtocols.selections(read.goal, read.facts)
                     val assessment = read.current?.let { held ->
                         PathRevisionEngine.assess(held, requireNotNull(read.before) {
                             "Les faits de référence du chemin adopté ne sont pas disponibles."

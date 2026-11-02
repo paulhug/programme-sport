@@ -163,7 +163,7 @@ data class LifeTimelineScene(
 
     /** Un seau passé, entièrement avant le journal sportif, qui n'existe que par l'archive Santé. */
     fun beforeSportJournal(b: Bucket): Boolean =
-        healthOrigin != null && b.temporal == Temporal.PAST && (sportSince == null || !b.end.isAfter(sportSince))
+        healthOrigin != null && b.end.isAfter(healthOrigin) && b.temporal == Temporal.PAST && (sportSince == null || !b.end.isAfter(sportSince))
 }
 
 data class TimelineInput(
@@ -320,7 +320,8 @@ object LifeTimeline {
         return out.distinctBy { it.id }.sortedBy { it.at }
     }
 
-    fun scene(input: TimelineInput, scale: TimeScale, events: List<TimelineEvent> = events(input)): LifeTimelineScene {
+    fun scene(input: TimelineInput, scale: TimeScale, events: List<TimelineEvent> = events(input),
+        documentaryOrigin: LocalDate? = null): LifeTimelineScene {
         val today = Instant.ofEpochMilli(input.nowAt).atZone(input.zone).toLocalDate()
         val horizonDays = input.planning?.horizonDays?.toLong() ?: 1L
         val horizon = today.plusDays(horizonDays - 1)
@@ -332,7 +333,12 @@ object LifeTimeline {
         val firstSport = events.filter { it.nature == Nature.DONE }.minOfOrNull { it.day }
         // D-10 : l'archive Santé n'étend le Fil que si elle précède le journal sportif, et jamais au-delà d'aujourd'hui.
         val healthOrigin = input.healthOrigin?.takeIf { !it.isAfter(today) && (firstSport == null || it.isBefore(firstSport)) }
-        val from = listOfNotNull(firstFact, healthOrigin, today.minusDays(minPast), today).min()
+        // A real adopted document can predate sport/health history. It extends navigation only,
+        // never sporting aggregates, health provenance or the future horizon.
+        // Canonical HeldPathDecision dates are nonnegative epoch milliseconds; earlier dates are not documents.
+        val earliestDocumentDay = Instant.EPOCH.atZone(input.zone).toLocalDate()
+        val documentOrigin = documentaryOrigin?.takeIf { !it.isAfter(today) && !it.isBefore(earliestDocumentDay) }
+        val from = listOfNotNull(firstFact, healthOrigin, documentOrigin, today.minusDays(minPast), today).min()
         val minFuture = when (scale) { TimeScale.DAYS -> horizonDays + 6; TimeScale.WEEKS -> 6L * 7; TimeScale.MONTHS -> 120L; TimeScale.YEARS -> 330L }
         val to = maxOf(today.plusDays(minFuture), minOf(lastDeadline ?: today, today.plusYears(3)))
         val starts = generateSequence(floor(from, scale)) { next(it, scale) }.takeWhile { !it.isAfter(to) }.toList()

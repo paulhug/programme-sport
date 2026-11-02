@@ -92,7 +92,7 @@ object D35LegacyMethods {
         val zone = input.settings.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() }
             ?: return offer(listOf("Déclare le fuseau avant toute proposition datée."))
         if (b.scope == FIRST_SCOPE) {
-            if (r.target != null && !(r.target.kind == Magnitude.Kind.REPS && r.target.unit == "répétitions" && r.target.value.toDoubleOrNull() == 1.0))
+            if (r.target != null && !(r.target.kind == Magnitude.Kind.REPS && r.target.unit in setOf("reps", "répétitions") && r.target.value.toDoubleOrNull() == 1.0))
                 return uncovered("Ce périmètre sert la première traction seulement ; plusieurs répétitions demandent le périmètre d’endurance de force.")
             val c = r.selection.conditions
             val report = FirstAssessment.build(f.pack, input, f.at,
@@ -127,7 +127,7 @@ object D35LegacyMethods {
         val target = r.target?.let { t ->
             t.value.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 && if (seconds)
                 t.kind in setOf(Magnitude.Kind.TIME, Magnitude.Kind.DURATION) && t.unit in setOf("s", "secondes") && it <= 120
-                else t.kind == Magnitude.Kind.REPS && t.unit == "répétitions" && it % 1.0 == 0.0 }
+                else t.kind == Magnitude.Kind.REPS && t.unit in setOf("reps", "répétitions") && it % 1.0 == 0.0 }
         }
         if (r.target != null && target == null) return uncovered("Cible hors unité ou plafond du protocole ; aucune conversion implicite.")
         val goal = Goal("path-${r.id}", p.name, null, p.metric, target, if (seconds) "s" else "répétitions", 1.0,

@@ -13,10 +13,11 @@ Sans bêta : tout ce qui reste pour une application finie. Work compare avec son
 | **C7** | Mort de processus, Keystore matériel, restauration de sauvegarde sur appareil réel | Codex | — | M |
 | **C8** | Samsung Santé avec autorisation réelle, J+2 (saisie et autorisation), Nano et GPU sur téléphone | Codex | — | M |
 | **C9** | LiteRT 0.19 (#270, #272) : qualifier ou abandonner | Codex | — | M |
+| **C10** | **Carte lente et saccadée** (constat du propriétaire sur S25+, 01/11). Personne ne la porte : #281 n'a rien changé « sans cause démontrée » et son protocole de mesure n'a jamais été exécuté. Mesurer d'abord sur S21+/S25+ (première carte utilisable, premières tuiles, glisser et zoomer, images par seconde), puis corriger la cause mesurée | **Codex (performance, Work)** | — | M |
 | **D10** | **IA en ligne réelle** : jamais une réponse effective (0,00 € au test S25+ du 01/11). Diagnostic et test S21+ | **Claude** (diagnostic, protocole), Codex (exécution appareil) | — | S |
 | **D11** | Mesure de la qualité de l'IA : corpus de questions réelles, grille, taux d'erreur | Claude (après D10), Codex (exécution) | D10 | M |
 | **E12** | Progrès et Santé : #307, #279, #283 | GLM (au repos) — Codex peut prendre les contre-épreuves | — | M |
 
 Tailles : S < 1 jour d'agent, M = 1 à 3, L = plusieurs lots.
 
-**Parallélisable tout de suite** : A1, B5, B6, C7, C8, C9 et D10 (Claude). A2 attend A1, A3 attend A2, D11 attend D10.
+**Parallélisable tout de suite** : A1, B5, B6, C7, C8, C9, **C10** et D10 (Claude). A2 attend A1, A3 attend A2, D11 attend D10.

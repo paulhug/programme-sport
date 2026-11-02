@@ -6,6 +6,7 @@ import com.programmesport.chemin.c4.*
 import com.programmesport.chemin.c5.D35ManualProtocols
 import com.programmesport.chemin.c5.D35LegacyMethods
 import com.programmesport.chemin.c5.D35Downhill
+import com.programmesport.chemin.c5.D35CanonicalDeclarations
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -15,9 +16,12 @@ import kotlinx.serialization.encodeToString
 data class AmbitionProtocolOption(val protocol: TestProtocol, val conditionKeys: Set<String>,
     val conditionOptions: Map<String, List<String>>, val whyFr: String, val consequenceFr: String,
     val labelFr: String? = null, val measureLabelFr: String? = "Le mesurer plutôt")
+data class AmbitionDeclarationOption(val reference: AmbitionDeclarationReference, val labelFr: String,
+    val detailFr: String, val recordedAt: Long?)
 data class AmbitionProtocolQuestion(val requirement: PathRequirement, val options: List<AmbitionProtocolOption>,
     val selected: AmbitionProtocolChoice?, val whyFr: String, val consequenceFr: String,
-    val needsClarification: Boolean = true)
+    val needsClarification: Boolean = true, val declarations: List<AmbitionDeclarationOption> = emptyList(),
+    val declarationSupported: Boolean = false)
 
 /** Typed, optional Goal declaration. C3 comparison and the existing C4 adapters remain authoritative. */
 object AmbitionProtocols {
@@ -36,13 +40,13 @@ object AmbitionProtocols {
         val raw = requirement.selection
         val legacy = D35LegacyMethods.bindings.singleOrNull { binding ->
             binding.capacity == raw.capacityId &&
-                (binding.capacity != "muscle.strength_endurance" || raw.scopeId == binding.scope ||
-                    raw.facets["pattern"] == "vertical" && binding.facets["pattern"] == "vertical") &&
+                (raw.scopeId == null || raw.scopeId == binding.scope) &&
+                (binding.capacity != "muscle.strength_endurance" || raw.facets == binding.facets) &&
                 raw.facets.all { binding.facets[it.key] == it.value } &&
                 D35LegacyMethods.supports(protocol, binding) &&
                 (binding.scope != D35LegacyMethods.FIRST_SCOPE || requirement.target == null ||
                     requirement.target.kind == com.programmesport.chemin.Magnitude.Kind.REPS &&
-                    requirement.target.value.toDoubleOrNull() == 1.0 && requirement.target.unit == "répétitions")
+                    requirement.target.value.toDoubleOrNull() == 1.0 && requirement.target.unit in setOf("reps", "répétitions"))
         }
         if (legacy != null) return CapacitySelection(legacy.capacity, legacy.facets, legacy.scope, legacy.metric,
             mapOf("protocol" to protocol.id, "protocol_version" to protocol.version) + when {
@@ -129,6 +133,8 @@ object AmbitionProtocols {
         val byId = requirements(phrase, pack).associateBy { it.id }
         configuration.choices.forEach { choice ->
             val requirement = requireNotNull(byId[choice.requirementId]) { "Cette capacité n’appartient plus à l’ambition." }
+            // A reference is wire metadata only here. Actual authority is resolved from fresh facts below.
+            if (choice.declarationRef != null) return@forEach
             val available = options(pack, requirement)
             val option = choice.protocolId?.let { id -> requireNotNull(available.singleOrNull {
                 it.protocol.id == id && it.protocol.version == choice.protocolVersion
@@ -156,9 +162,25 @@ object AmbitionProtocols {
         }
     }
 
+    private fun declarationSources(requirement: PathRequirement, facts: PathFacts, excludedEntityIds: Set<String>): List<D35CanonicalDeclarations.Option> {
+        // A generic repetition requirement must not silently become a named burpee station.
+        if (requirement.selection.capacityId == "muscle.strength_endurance" &&
+            requirement.selection.scopeId != D35CanonicalDeclarations.BURPEE) return emptyList()
+        return D35CanonicalDeclarations.options(requirement, facts, excludedEntityIds)
+    }
+
     /** Null is legacy/unconfigured. A stale non-null declaration is NEVER silently replaced by defaults. */
     fun selections(goal: Goal, pack: Pack): Map<String, CapacitySelection> = selections(goal.name, pack, goal.ambitionConfiguration)
-    fun selections(phrase: String, pack: Pack, configuration: AmbitionConfiguration?): Map<String, CapacitySelection> {
+    fun selections(goal: Goal, facts: PathFacts): Map<String, CapacitySelection> =
+        readSelections(goal.name, facts.pack, goal.ambitionConfiguration, facts, setOf(goal.id))
+    fun selections(phrase: String, pack: Pack, configuration: AmbitionConfiguration?): Map<String, CapacitySelection> =
+        readSelections(phrase, pack, configuration, null, emptySet())
+    fun selections(phrase: String, facts: PathFacts, configuration: AmbitionConfiguration?,
+        excludedEntityIds: Set<String> = emptySet()): Map<String, CapacitySelection> =
+        readSelections(phrase, facts.pack, configuration, facts, excludedEntityIds)
+
+    private fun readSelections(phrase: String, pack: Pack, configuration: AmbitionConfiguration?,
+        facts: PathFacts?, excludedEntityIds: Set<String>): Map<String, CapacitySelection> {
         if (configuration == null) return emptyMap()
         validate(phrase, pack, configuration)
         val byId = requirements(phrase, pack).associateBy { it.id }
@@ -167,7 +189,16 @@ object AmbitionProtocols {
         return byId.mapValues { (id, requirement) ->
             val choice = configuration.choices.singleOrNull { it.requirementId == id }
             val base = requirement.selection.copy(scopeId = null, metric = null, conditions = emptyMap())
-            if (choice?.protocolId == null) base else {
+            val reference = choice?.declarationRef
+            if (reference != null) {
+                val current = requireNotNull(facts) { "Relire les faits canoniques avant d’utiliser cette déclaration." }
+                val exact = declarationSources(requirement, current, excludedEntityIds).singleOrNull { option ->
+                    reference.kind == option.kind.name && reference.id == option.source.id &&
+                        reference.revision == option.source.revision && reference.version == option.sourceVersion &&
+                        reference.sourceRequirementId == option.sourceRequirementId
+                }
+                requireNotNull(exact) { "La déclaration choisie a changé, a été supprimée ou désigne cette ambition. Choisis une source actuelle avant de confirmer." }.selection
+            } else if (choice?.protocolId == null) base else {
                 val protocol = pack.tests.single { it.id == choice.protocolId && it.version == choice.protocolVersion }
                 val directShape = descriptor(requirement, protocol)?.takeIf { admitted(pack, requirement, it) != null }
                 if (D35ManualProtocols.supports(protocol) && directShape == null) {
@@ -187,21 +218,36 @@ object AmbitionProtocols {
         }
     }
 
-    fun catalogue(facts: PathFacts, phrase: String, configuration: AmbitionConfiguration? = null): List<AmbitionProtocolQuestion> {
+    fun catalogue(facts: PathFacts, phrase: String, configuration: AmbitionConfiguration? = null,
+        excludedEntityIds: Set<String> = emptySet()): List<AmbitionProtocolQuestion> {
         if (configuration != null) validate(phrase, facts.pack, configuration)
-        val currentSelections = selections(phrase, facts.pack, configuration)
+        val currentSelections = selections(phrase, facts, configuration, excludedEntityIds)
         return requirements(phrase, facts.pack).mapNotNull { requirement ->
             val available = options(facts.pack, requirement)
-            if (available.isEmpty()) null else {
+            val supportsDeclaration = D35CanonicalDeclarations.definitions.any { it.capacityId == requirement.selection.capacityId &&
+                requirement.selection.facets.isEmpty() && (requirement.selection.scopeId == null || requirement.selection.scopeId == it.scopeId) &&
+                (it.capacityId != "muscle.strength_endurance" || requirement.selection.scopeId == D35CanonicalDeclarations.BURPEE) }
+            val declarations = declarationSources(requirement, facts, excludedEntityIds).map { option ->
+                val reference = AmbitionDeclarationReference(option.kind.name, option.source.id, requireNotNull(option.source.revision),
+                    option.sourceVersion, option.sourceRequirementId)
+                val details = declarationDetailFr(option.selection.conditions)
+                AmbitionDeclarationOption(reference, option.labelFr, details,
+                    facts.journal.entries.singleOrNull { it.id == option.source.revision }?.recorded)
+            }
+            if (available.isEmpty() && !supportsDeclaration) null else {
                 val current = PathMethods.evaluate(listOf(requirement.copy(
                     selection = currentSelections[requirement.id] ?: requirement.selection)), facts).single()
                 val selection = currentSelections[requirement.id] ?: requirement.selection
-                val useful = if (available.all { D35ManualProtocols.supports(it.protocol) } &&
-                    descriptor(requirement, available.first().protocol)?.let { admitted(facts.pack, requirement, it) } == null)
+                val choice = configuration?.choices?.singleOrNull { it.requirementId == requirement.id }
+                val selectedProtocol = choice?.protocolId?.let { id -> available.singleOrNull { it.protocol.id == id }?.protocol }
+                val useful = if (choice?.declarationRef != null) false else if (selectedProtocol != null && D35ManualProtocols.supports(selectedProtocol) &&
+                    descriptor(requirement, selectedProtocol)?.let { admitted(facts.pack, requirement, it) } == null)
                     manualNeedsMeasure(facts, selection) else current.method == null || current.sources.isEmpty()
                 AmbitionProtocolQuestion(requirement, available,
                     configuration?.choices?.singleOrNull { it.requirementId == requirement.id },
-                    (current.blockersFr + available.map { it.whyFr }).distinct().joinToString(" "), CONSEQUENCE, useful)
+                    (current.blockersFr + available.map { it.whyFr } + if (supportsDeclaration) listOf(
+                        "Choisis une déclaration enregistrée précise. Elle peut permettre une méthode, jamais une mesure de capacité.") else emptyList()).distinct().joinToString(" "),
+                    CONSEQUENCE, useful, declarations, supportsDeclaration)
             }
         }
     }
@@ -216,10 +262,44 @@ object AmbitionProtocols {
         return "RECORD_BOUND_EXCEEDED" !in report.limits && report.states.single().value == null
     }
 
-    fun describe(configuration: AmbitionConfiguration?, pack: Pack): String {
+    private fun declarationDetailFr(conditions: Map<String, String>): String = conditions
+        .filterKeys { it !in setOf("declaration_id", "declaration_revision", "declaration_version", "source_requirement_id") }
+        .entries.sortedBy { it.key }.joinToString(" · ") { (key, value) -> when (key) {
+            "sequence" -> "Enchaînement déclaré : " + value.split("→").joinToString(" puis ") { phase -> when (phase) {
+                "bike" -> "vélo"; "run" -> "course"; "swim" -> "natation"; "burpee" -> "burpees"
+                "reverse_lunge" -> "fentes arrière"; "pushup" -> "pompes"; "step_up" -> "montées sur support"
+                "wall_ball" -> "lancers de ballon"; "kb_swing" -> "balancements de kettlebell"
+                "farmer" -> "portés"; "sled_push" -> "poussées de traîneau"; else -> "un mouvement"
+            } }
+            "repetitions" -> "$value répétitions déclarées"
+            "pool_length_m" -> "Bassin déclaré : $value m"
+            "supervised" -> "Encadrement déclaré : ${if (value == "true") "oui" else "non"}"
+            "autonomous" -> "Autonomie déclarée : ${if (value == "true") "oui" else "non"}"
+            "swim_focus" -> "Objectif aquatique déclaré : ${SwimSchool.focuses[value] ?: "à préciser"}"
+            else -> "Condition à relire"
+        } }
+
+    /** Presentation only: exact sources name a prepared choice; stale sources are never relabelled from a new head. */
+    fun describe(configuration: AmbitionConfiguration?, facts: PathFacts, excludedEntityIds: Set<String> = emptySet()): String {
+        val descriptions = configuration?.let { config -> requirements(config.phrase, facts.pack).flatMap { requirement ->
+            declarationSources(requirement, facts, excludedEntityIds).map { option ->
+                AmbitionDeclarationReference(option.kind.name, option.source.id, requireNotNull(option.source.revision),
+                    option.sourceVersion, option.sourceRequirementId) to
+                    "${option.labelFr} · ${declarationDetailFr(option.selection.conditions)}"
+            }
+        }.toMap() }.orEmpty()
+        return describe(configuration, facts.pack, descriptions)
+    }
+
+    fun describe(configuration: AmbitionConfiguration?, pack: Pack,
+        declarationDescriptions: Map<AmbitionDeclarationReference, String> = emptyMap()): String {
         if (configuration == null) return "Aucun choix personnel conservé ; lecture historique du Chemin."
         if (configuration.choices.isEmpty()) return "Protocoles et conditions laissés inconnus."
         return configuration.choices.joinToString("\n") { choice ->
+            choice.declarationRef?.let { ref ->
+                return@joinToString declarationDescriptions[ref]?.let { "Déclaration choisie · $it" }
+                    ?: "Déclaration choisie auparavant · source à relire"
+            }
             val protocol = pack.tests.firstOrNull { it.id == choice.protocolId && it.version == choice.protocolVersion }
             val name = protocol?.let { "${it.name} · ${it.version}" }
                 ?: choice.protocolId?.let { "$it · ${choice.protocolVersion} (ancien catalogue)" } ?: "Protocole inconnu"

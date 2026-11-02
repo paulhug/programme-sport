@@ -150,6 +150,10 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
         )
 }
 
+internal data class AmbitionPathFeedReadState(val headIds: List<String> = emptyList(),
+    val scene: com.programmesport.experience.ambition.AmbitionPathFeedScene = com.programmesport.experience.ambition.AmbitionPathFeedScene(),
+    val loading: Boolean = false)
+
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantViewports = AssistantViewportStore(app.applicationContext)
@@ -629,6 +633,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message },
             onError = { reason -> message.value = reason })
     }
+    private val ambitionDeclarationOwner = lazy {
+        AmbitionDeclarationController(viewModelScope, repo, pack,
+            onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message; ambitionAtelier.refresh() },
+            onError = { reason -> message.value = reason })
+    }
+    internal val ambitionDeclarations by ambitionDeclarationOwner
     private val ambitionPlacementOwner = lazy {
         AmbitionPlacementController(viewModelScope, repo, pack,
             onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message },
@@ -645,6 +655,29 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onError = { reason -> message.value = reason })
     }
     internal val ambitionRevision by ambitionRevisionOwner
+    internal val ambitionPathFeedRead = MutableStateFlow(AmbitionPathFeedReadState())
+    private var ambitionPathFeedJob: Job? = null
+    private var ambitionPathFeedGeneration = 0L
+    internal fun readAmbitionPathFeed(headIds: List<String>, goalIds: List<String>) {
+        val token = ++ambitionPathFeedGeneration
+        ambitionPathFeedJob?.cancel()
+        val ids = goalIds.distinct().sorted()
+        // A changed canonical snapshot immediately removes the previous scene, including errors.
+        ambitionPathFeedRead.value = AmbitionPathFeedReadState(headIds.toList(), loading = ids.isNotEmpty())
+        if (ids.isEmpty()) return
+        ambitionPathFeedJob = viewModelScope.launch {
+            try {
+                val scene = withContext(Dispatchers.Default) { AmbitionPathFeedBinding.load(repo, pack, ids) }
+                if (token == ambitionPathFeedGeneration)
+                    ambitionPathFeedRead.value = AmbitionPathFeedReadState(headIds.toList(), scene)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (token == ambitionPathFeedGeneration) ambitionPathFeedRead.value = AmbitionPathFeedReadState(headIds.toList(),
+                    com.programmesport.experience.ambition.AmbitionPathFeedScene(unavailable = ids.map {
+                        com.programmesport.experience.ambition.AmbitionPathFeedError(it, "Je ne peux pas relire ce chemin pour le moment.") }))
+            }
+        }
+    }
     internal val ambitionPage = MutableStateFlow<com.programmesport.experience.ambition.AmbitionPageScene?>(null)
     internal val ambitionPageReading = MutableStateFlow(false)
     private var ambitionPageJob: Job? = null
@@ -743,11 +776,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     val journalUndo = MutableStateFlow<JournalUndo?>(null)
+    internal val journalUndoSecondsLeft = MutableStateFlow(0)
     private fun offerUndo(receipt: JournalUndo) {
         journalUndo.value=receipt
+        journalUndoSecondsLeft.value=repo.undoSecondsLeft(receipt)
         viewModelScope.launch {
             while(journalUndo.value===receipt) {
                 val left=repo.undoSecondsLeft(receipt)
+                journalUndoSecondsLeft.value=left
                 if(actionReceipt.value?.undo===receipt && actionView.value?.phase==ActionPhase.DONE)
                     actionView.value=actionView.value?.let {ActionPresentation.tick(it,left)}
                 if(left<=0) {journalUndo.value=null;break}
@@ -755,7 +791,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
-    fun dismissJournalUndo(receipt: JournalUndo?) { if(journalUndo.value===receipt)journalUndo.value=null }
+    fun dismissJournalUndo(receipt: JournalUndo?) { if(journalUndo.value===receipt) { journalUndo.value=null; journalUndoSecondsLeft.value=0 } }
     fun undoJournalChange(receipt: JournalUndo) {
         val card=actionReceipt.value?.undo===receipt
         run(onError={reason -> if(card)actionView.value=actionView.value?.copy(phase=ActionPhase.DONE,undoSecondsLeft=null,refusedFr="Annulation refusée : $reason") }) {
@@ -764,7 +800,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             repo.undoJournalChange(receipt)
             if(card)actionView.value=actionView.value?.let(ActionPresentation::undone)
             actionReceipt.value=null
-            journalUndo.value=null
+            journalUndo.value=null; journalUndoSecondsLeft.value=0
             assistantTurns.value++
             if(!card)message.value="Action annulée ; les éléments ont été restaurés."
         }
@@ -1150,6 +1186,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        if (ambitionDeclarationOwner.isInitialized()) ambitionDeclarationOwner.value.dispose()
+        ambitionPathFeedJob?.cancel()
         if (ambitionPlacementOwner.isInitialized()) ambitionPlacementOwner.value.dispose()
         if (proofSourceOwner.isInitialized()) proofSourceOwner.value.close()
         if (ambitionRevisionOwner.isInitialized()) ambitionRevisionOwner.value.close()

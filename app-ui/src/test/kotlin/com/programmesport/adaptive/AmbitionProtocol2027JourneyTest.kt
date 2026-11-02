@@ -48,21 +48,21 @@ class AmbitionProtocol2027JourneyTest {
     private var lastChoice: AmbitionProtocolChoice? = null
     private var openedTest: String? = null
     private var dark by mutableStateOf(false)
-    private fun update(choice: AmbitionProtocolChoice) {
+    private fun update(choice: AmbitionProtocolChoice, source: PathFacts = facts) {
         lastChoice = choice
         configuration = AmbitionProtocols.configure(spec.phrase, pack,
             configuration?.choices.orEmpty().filterNot { it.requirementId == choice.requirementId } + choice)
-        project = CheminProjector.project(spec, facts, AmbitionProtocols.selections(spec.phrase, pack, configuration))
+        project = CheminProjector.project(spec, source, AmbitionProtocols.selections(spec.phrase, pack, configuration))
         atelier = AmbitionScenes.atelier(spec, project, AtelierStep.KNOWN, true)
-        clarification = AmbitionProtocolScenes.read(pack, atelier, AmbitionProtocols.catalogue(facts, spec.phrase, configuration))
+        clarification = AmbitionProtocolScenes.read(pack, atelier, AmbitionProtocols.catalogue(source, spec.phrase, configuration))
     }
-    private fun show(locked: Boolean = false) = compose.setContent {
+    private fun show(locked: Boolean = false, source: PathFacts = facts) = compose.setContent {
         val d = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(d.density, 2f)) {
             MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography, shapes = SportShapes) {
                 Box(Modifier.size(360.dp, 720.dp)) {
                     AmbitionAtelier2027(atelier, {}, {}, {}, {}, {}, {}, clarification = clarification,
-                        onConfigurationChange = ::update, onOpenTest = { openedTest = it }, phraseEditable = !locked,
+                        onConfigurationChange = { update(it, source) }, onOpenTest = { openedTest = it }, phraseEditable = !locked,
                         noticeFr = if (locked) "Le catalogue a changé : relis ces conditions avant de les valider." else null,
                         closeLabelFr = if (locked) "Fermer sans valider les conditions" else "Garder le brouillon et fermer")
                 }
@@ -133,6 +133,36 @@ class AmbitionProtocol2027JourneyTest {
         assertTrue(D35ManualProtocols.supports(manual))
     }
 
+    @Test fun aKnownChoiceCanBeEditedAndBecomesUnknownWithoutLosingItsQuestionAtTwoHundredPercent() {
+        val choice = AmbitionProtocolChoice(clarification.questions.single { q -> q.options.any { it.protocol.id == protocol.id } }.requirementId, protocol.id, protocol.version,
+            mapOf("grip" to "pronation", "load" to "bodyweight"))
+        val measured = facts.copy(journal = facts.journal.copy(tests = listOf(legacy.copy(
+            conditions = BenchmarkConditions("pronation", warmupDose = 1)))))
+        update(choice, measured)
+        val req = choice.requirementId
+        assertTrue(clarification.questions.none { it.requirementId == choice.requirementId })
+        assertEquals(choice, clarification.selections.single().selected)
+        show(source = measured)
+        for (theme in listOf(false, true)) {
+            dark = theme
+            compose.onNodeWithTag("ambition-protocol-selected-$req").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("ambition-protocol-edit-$req").performScrollTo().performClick()
+            compose.onNodeWithTag("ambition-protocol-question-$req").assertExists()
+            compose.onNodeWithTag("ambition-protocol-unknown-$req").performScrollTo().performClick()
+            compose.onNodeWithTag("ambition-protocol-question-$req").assertExists()
+            assertNull(lastChoice!!.protocolId)
+            assertTrue(clarification.selections.isEmpty())
+            compose.onNodeWithTag("ambition-protocol-option-$req-hang_max").performScrollTo().performClick()
+            compose.onNodeWithTag("ambition-protocol-field-$req-grip").performScrollTo().performTextReplacement("pronation")
+            compose.onNodeWithTag("ambition-protocol-condition-$req-load-bodyweight").performScrollTo().performClick()
+            compose.onNodeWithTag("ambition-protocol-save-$req").performScrollTo().performClick()
+            compose.onNodeWithTag("ambition-protocol-edit-close-$req").performScrollTo().performClick()
+            compose.onNodeWithTag("ambition-protocol-selected-$req").performScrollTo().assertIsDisplayed()
+            assertEquals(choice, lastChoice)
+            assertEquals(40.0, measured.journal.tests.single().value, 0.0)
+        }
+    }
+
     @Test fun threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent() {
         val base = AmbitionProtocols.catalogue(facts, spec.phrase).single { it.requirement.id == id }
         val many = (0..3).map { index -> base.copy(requirement = base.requirement.copy(id = "synthetic-$index")) }
@@ -153,4 +183,38 @@ class AmbitionProtocol2027JourneyTest {
         }
         compose.onNodeWithTag("ambition-close").performScrollTo().assertTextContains("Fermer sans valider les conditions")
     }
+    @Test fun anEditedFourthChoiceRemainsVisibleAfterUnknownWhileOnlyThreePanelsAreDisplayed() {
+        val measured = facts.copy(journal = facts.journal.copy(tests = listOf(legacy.copy(
+            conditions = BenchmarkConditions("pronation", warmupDose = 1)))))
+        val req = AmbitionProtocols.catalogue(measured, spec.phrase).single { it.options.any { o -> o.protocol.id == protocol.id } }.requirement.id
+        fun rebuild(choice: AmbitionProtocolChoice) {
+            update(choice, measured)
+            val actual = AmbitionProtocols.catalogue(measured, spec.phrase, configuration).single { it.requirement.id == req }
+            val preceding = (0..2).map { index -> actual.copy(requirement = actual.requirement.copy(id = "synthetic-before-$index"), selected = null, needsClarification = true) }
+            clarification = AmbitionProtocolScenes.read(pack, atelier, preceding + actual)
+        }
+        rebuild(AmbitionProtocolChoice(req, protocol.id, protocol.version, mapOf("grip" to "pronation", "load" to "bodyweight")))
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Box(Modifier.size(360.dp, 720.dp)) {
+                    AmbitionAtelier2027(atelier, {}, {}, {}, {}, {}, {}, clarification = clarification,
+                        onConfigurationChange = ::rebuild)
+                }
+            }
+        }
+        val panels = SemanticsMatcher("protocol panels") { it.config.contains(SemanticsProperties.TestTag) &&
+            it.config[SemanticsProperties.TestTag].startsWith("ambition-protocol-question-") }
+        compose.onAllNodes(panels).assertCountEquals(3)
+        compose.onNodeWithTag("ambition-protocol-edit-$req").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-unknown-$req").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-question-$req").assertExists()
+        compose.onAllNodes(panels).assertCountEquals(3)
+        compose.onNodeWithTag("ambition-protocol-option-$req-hang_max").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-field-$req-grip").performScrollTo().performTextReplacement("pronation")
+        compose.onNodeWithTag("ambition-protocol-condition-$req-load-bodyweight").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-protocol-save-$req").performScrollTo().performClick()
+        assertEquals(protocol.id, lastChoice!!.protocolId)
+        assertEquals(listOf(legacy.copy(conditions = BenchmarkConditions("pronation", warmupDose = 1))), measured.journal.tests)
+    }
+
 }

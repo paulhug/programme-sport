@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:38:09.844Z" hostname="307fb7d058d1" time="5.869">
+  <properties/>
+  <testcase name="unknownRemainsUnknownAndMeasuringOpensTheExactExistingPackProtocol" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="4.03"/>
+  <testcase name="anEditedFourthChoiceRemainsVisibleAfterUnknownWhileOnlyThreePanelsAreDisplayed" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.418"/>
+  <testcase name="aKnownChoiceCanBeEditedAndBecomesUnknownWithoutLosingItsQuestionAtTwoHundredPercent" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.609"/>
+  <testcase name="explicitProtocolLoadAndGripChangeAdmissionWithoutRetrofittingAnOldMeasurement" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.213"/>
+  <testcase name="threeUsefulQuestionsReplaceLegacyRowsAndLockedGoalModeRemainsReadableAtTwoHundredPercent" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.14"/>
+  <testcase name="aComparableMeasuredReferenceIsNotAskedAgainAndQualifiedD35OptionsRemainAvailable" classname="com.programmesport.adaptive.AmbitionProtocol2027JourneyTest" time="0.073"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

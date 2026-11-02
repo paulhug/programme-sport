@@ -45,23 +45,24 @@ internal object BodyAmbitionBinding {
     suspend fun read(repo: Repository, pack: Pack, taxonomy: AnatomyTaxonomy): BodyAmbitionScene {
         val facts = repo.ambitionFacts(pack)
         val current = facts.journal.input.goals.filter(AmbitionAdoption::isAmbition)
-        // Keep paused/archived/deleted ambitions in identity order: filtering must not recolor another ambition.
+        // Creation order belongs to the identity, not its latest re-adoption.
+        // If the first raw event cannot be read, keep a neutral tint rather than guessing.
         val deleted = facts.journal.entries.filter { it.kind == "goal" && it.deleted && it.entity.startsWith("ambition-") }
-        val recovered = if (deleted.size <= 32) deleted.map { head ->
-            repo.goalHistory(head.entity, limit = 100).firstOrNull { AmbitionAdoption.isAmbition(it.goal) }?.goal
-        } else emptyList()
-        val stableOrderKnown = deleted.size <= 32 && recovered.none { it == null }
-        val order = (current + recovered.filterNotNull()).distinctBy { it.id }.sortedWith(compareBy({ it.created }, { it.id }))
+        val ids = (current.map { it.id } + deleted.map { it.entity }).distinct()
+        val firstCreations = if (ids.size <= 32) ids.associateWith { repo.goalIdentityCreation(it) } else emptyMap()
+        val stableOrderKnown = ids.size <= 32 && firstCreations.values.all { it != null }
+        val order = if (stableOrderKnown) firstCreations.map { (id, created) -> id to requireNotNull(created) }
+            .sortedWith(compareBy<Pair<String, Long>> { it.second }.thenBy { it.first }).map { it.first } else emptyList()
         val zone = ZoneId.of(facts.journal.input.settings.timeZoneId ?: ZoneId.systemDefault().id)
         val goals = current.filter { it.status in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN) }.map { goal ->
             coroutineContext.ensureActive()
-            val tint = if (stableOrderKnown) order.indexOfFirst { it.id == goal.id }.takeIf { it in 0..3 } else null
+            val tint = if (stableOrderKnown) order.indexOfFirst { it == goal.id }.takeIf { it in 0..3 } else null
             try {
                 val spec = goal.heldPath?.let { HeldPathCodec.readProject(it).ambitions.single { ambition -> ambition.phrase == goal.name } }
                     ?: AmbitionUnderstanding.understand(goal.name)
                 require(spec.phrase == goal.name && spec.qualification.proceeds)
-                // Isolated bridge: phase2 replaces this with selections(goal, facts), not a fallback.
-                val selections = AmbitionProtocols.selections(goal, pack)
+                // Resolve references against this same canonical read; stale sources never become defaults.
+                val selections = AmbitionProtocols.selections(goal, facts)
                 val requirements = CheminProjector.requirements(listOf(spec), pack, selections).map { requirement ->
                     if (goal.ambitionConfiguration == null) requirement.copy(selection = requirement.selection.copy(
                         scopeId = null, metric = null, conditions = emptyMap())) else requirement
@@ -92,14 +93,17 @@ internal object BodyAmbitionBinding {
 @Composable
 internal fun BodyAmbitionHost(repo: Repository, pack: Pack, taxonomy: AnatomyTaxonomy,
     canonicalHeads: List<Entry>, content: @Composable (BodyAmbitionState) -> Unit) {
-    val headIds = remember(canonicalHeads) {
-        canonicalHeads.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
-            .map { Triple(it.kind, it.entity, it.id) }
+    // Dashboard rows omit route/raw_activity and are not the C6 revision boundary.
+    // Observe only opaque head IDs (including tombstones), without loading raw payloads.
+    val revisions = remember(repo) {
+        repo.objectSearchRevisions(Journal.kinds - setOf("assistant_turn", "conversation_meta"))
     }
+    val headIds: List<String>? by revisions.collectAsState(initial = null)
     val key = remember(repo, pack, taxonomy, headIds) { Any() }
     var result by remember { mutableStateOf<Pair<Any, BodyAmbitionState>?>(null) }
     LaunchedEffect(key) {
         result = key to BodyAmbitionState.Reading
+        if (headIds == null) return@LaunchedEffect
         val state = try { withContext(Dispatchers.Default) { BodyAmbitionState.Read(BodyAmbitionBinding.read(repo, pack, taxonomy)) } }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { BodyAmbitionState.Unavailable }

@@ -90,4 +90,48 @@ class BodyAmbition2027Test {
     }
     @Test fun filtersRegionProofAndReturnRemainReadableAt200PercentLight() = journey(false)
     @Test fun filtersRegionProofAndReturnRemainReadableAt200PercentDark() = journey(true)
+    @Test fun bothHipAxesHaveDistinctReadableLabels() {
+        val goal = scene.goals.first()
+        state = BodyAmbitionState.Read(scene.copy(goals = listOf(goal.copy(demands = listOf(
+            goal.demands.single().copy(id = "facial", selection = selection.copy(facets = mapOf("axis" to "abduction"))),
+            goal.demands.single().copy(id = "longitudinal", selection = selection.copy(facets = mapOf("axis" to "flexion")))
+        )))))
+        show(false)
+        compose.onNodeWithText("Mobilité de hanche · Facial").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Mobilité de hanche · Antéro-postérieur").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun anUnresolvedMeasurementDoesNotMeanThatNoMeasurementWasRecorded() {
+        val goal = scene.goals.first()
+        state = BodyAmbitionState.Read(scene.copy(goals = listOf(goal.copy(demands = listOf(
+            goal.demands.single().copy(proof = proof.copy(value = null, comparison = CapacityComparison.DIFFERENT))
+        )))))
+        show(true)
+        compose.onNodeWithText("Aucune mesure comparable établie.").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("Pas encore mesuré.").assertCountEquals(0)
+    }
+
+    @Test fun eachRecordedReadingKeepsItsOwnValueSourceAndConditions() {
+        val goal = scene.goals.first()
+        val hang = CapacitySelection("muscle.grip_endurance", scopeId = "muscle.grip_endurance:dead_hang_pronation")
+        fun reading(id: String, value: Double, grip: String) = CapacityEvidenceReading(
+            CapacityEvidence(id, hang.capacityId, emptyMap(), hang.scopeId,
+                listOf(CapacityDatum("hang_seconds", value, "s")), CapacityNature.MEASUREMENT,
+                listOf(SourceRef("test", id, "revision-$id", 123L)), mapOf("grip" to grip),
+                true, emptyList(), "SYNTHETIC"), CapacityComparison.DIFFERENT,
+                CapacityFreshness.POLICY_UNDECIDED, null, emptyList())
+        state = BodyAmbitionState.Read(scene.copy(goals = listOf(goal.copy(demands = listOf(
+            goal.demands.single().copy(selection = hang, proof = proof.copy(selection = hang, value = null, sources = emptyList(),
+                evidence = listOf(reading("first", 40.0, "pronation"), reading("second", 60.0, "supination"))))
+        )))))
+        show(false)
+        for ((id, value, grip) in listOf(Triple("first", "40 s", "pronation"), Triple("second", "60 s", "supination"))) {
+            val parent = hasTestTag("body-ambition-evidence-a-hip-$id")
+            compose.onNode(parent).performScrollTo().assertExists()
+            compose.onNode(hasText(value, substring = true) and hasAnyAncestor(parent)).assertExists()
+            compose.onNode(hasText("Test enregistré · $id", substring = true) and hasAnyAncestor(parent)).assertExists()
+            compose.onNode(hasText("Prise : $grip") and hasAnyAncestor(parent)).assertExists()
+        }
+    }
+
 }
