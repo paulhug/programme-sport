@@ -144,4 +144,94 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
             assertTrue(read.facts.journal.tests.isEmpty())
         } finally { second.close() }
     }
+
+    @Test fun aPackUpgradeRefusesOldChoicesUntilSourceAndGoalAreExplicitlyReviewedAgain() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val oldPack = ContentPack.parse(requireNotNull(javaClass.classLoader!!.getResource("chemin/base-fr-before-d37.json")).readText())
+        assertNotEquals(com.programmesport.chemin.c6.AmbitionProtocols.packFingerprint(oldPack),
+            com.programmesport.chemin.c6.AmbitionProtocols.packFingerprint(vm.pack))
+        val now = System.currentTimeMillis()
+        val kind = AmbitionDeclarationDrafts.SOURCE_KIND
+        val pair = compose.repositoryFixture {
+            vm.repo.reset()
+            vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(easyPace = 390, coachMaxMinutes = 180,
+                timeZoneId = "UTC", weeklyMinutes = (1..7).associateWith { 180 })), now)
+            oldPack.equipment.forEach { vm.repo.put("equipment", it.id, Codec.json.encodeToString(it.copy(confirmed = true)), now) }
+            val sourceConfig = AmbitionDeclarationDrafts.configure("SYNTHETIC · source avant nouveau catalogue",
+                com.programmesport.chemin.c5.D35CanonicalDeclarations.BRICK, mapOf("sequence" to "bike→run"), oldPack)
+            val gateway = AssistantGateway()
+            val sourceReview = vm.repo.prepareAmbitionDeclaration(sourceConfig, oldPack)
+            val receipt = vm.repo.confirmAmbitionDeclaration(sourceReview, gateway,
+                gateway.approveReviewed(sourceReview.request, false), oldPack)
+            val facts = vm.repo.ambitionFacts(oldPack)
+            val phrase = DeclarationReferenceFixtures.PHRASE
+            val question = com.programmesport.chemin.c6.AmbitionProtocols.catalogue(facts, phrase)
+                .single { q -> q.declarations.any { it.reference.id == receipt.entity } }
+            val reference = question.declarations.single().reference
+            val config = com.programmesport.chemin.c6.AmbitionProtocols.configure(phrase, oldPack,
+                listOf(AmbitionProtocolChoice(question.requirement.id, declarationRef = reference)))
+            val project = com.programmesport.chemin.c4.CheminProjector.project(
+                com.programmesport.chemin.AmbitionUnderstanding.understand(phrase), facts,
+                com.programmesport.chemin.c6.AmbitionProtocols.selections(phrase, facts, config))
+            val review = vm.repo.prepareAmbition(project, 0, oldPack, configuration = config)
+            val adoption = vm.repo.confirmAmbition(review, gateway, gateway.approveReviewed(review.request, false), oldPack)
+            val goal = Codec.json.decodeFromString<Goal>(vm.repo.currentHead("goal", adoption.entity)!!.payload)
+            receipt.entity to goal
+        }
+        val (sourceId, oldGoal) = pair
+        val before = compose.repositoryFixture { vm.repo.backup().entries }
+        assertTrue(compose.repositoryFixture { runCatching {
+            com.programmesport.chemin.c6.AmbitionProtocols.selections(oldGoal, vm.repo.ambitionFacts(vm.pack)) }.isFailure })
+        val stale = compose.repositoryFixture { AmbitionPageBinding.read(vm.repo, vm.pack, oldGoal.id) }
+        assertFalse(stale.isCurrent)
+        assertTrue(stale.path.sessions.isEmpty())
+        compose.awaitOrDump("product ready", 20_000) { vm.state.value.loaded && vm.state.value.goals.size == 1 }
+        compose.openProductDestination("programs")
+        compose.onNodeWithTag("ambition-goal-${oldGoal.id}").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-detail-clarify").performScrollTo().performClick()
+        compose.awaitOrDump("stale configuration stays editable without a current path", 20_000) {
+            !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.editingGoalId.value == oldGoal.id && vm.ambitionAtelier.notice.value != null
+        }
+        assertEquals(oldGoal.ambitionConfiguration, vm.ambitionAtelier.configuration.value)
+        assertEquals(before, compose.repositoryFixture { vm.repo.backup().entries })
+        compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-edit-$sourceId").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-prepare").performScrollTo().performClick()
+        compose.awaitOrDump("source rereview is P4 only", 20_000) { vm.ambitionDeclarations.action.value?.phase == ActionPhase.PREPARED }
+        assertEquals(before, compose.repositoryFixture { vm.repo.backup().entries })
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("source requalified only after confirmation", 20_000) {
+            vm.ambitionDeclarations.action.value?.phase == ActionPhase.DONE && vm.ambitionDeclarations.records.value.singleOrNull()?.needsReview == false
+        }
+        val freshSource = compose.repositoryFixture { vm.repo.currentKinds(setOf(kind)).single() }
+        val untouched = compose.repositoryFixture { Codec.json.decodeFromString<Goal>(vm.repo.currentHead("goal", oldGoal.id)!!.payload) }
+        assertEquals(oldGoal, untouched)
+        compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
+        compose.awaitOrDump("fresh source offered for an explicit new choice", 20_000) {
+            !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.clarifications.value.questions.any { q -> q.declarations.any { it.reference.revision == freshSource.id } }
+        }
+        val question = vm.ambitionAtelier.clarifications.value.questions.single { q -> q.declarations.any { it.reference.revision == freshSource.id } }
+        val option = question.declarations.single { it.reference.revision == freshSource.id }
+        compose.onNodeWithTag("ambition-declaration-option-${question.requirementId}-$sourceId-${option.reference.sourceRequirementId}").performScrollTo().performClick()
+        compose.awaitOrDump("fresh exact reference chosen", 20_000) {
+            !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.configuration.value?.choices?.singleOrNull()?.declarationRef == option.reference
+        }
+        compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
+        compose.awaitOrDump("goal conditions rereview is a second P4", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
+        assertEquals(oldGoal, compose.repositoryFixture { Codec.json.decodeFromString<Goal>(vm.repo.currentHead("goal", oldGoal.id)!!.payload) })
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("goal configuration updated voluntarily", 20_000) {
+            vm.state.value.goals.singleOrNull()?.ambitionConfiguration?.choices?.singleOrNull()?.declarationRef == option.reference
+        }
+        val after = vm.state.value.goals.single()
+        assertEquals(oldGoal.copy(ambitionConfiguration = after.ambitionConfiguration, modified = after.modified), after)
+        assertEquals(vm.pack.version, after.ambitionConfiguration!!.packVersion)
+        assertEquals(before.filter { it.kind !in setOf(kind, "goal") }, compose.repositoryFixture { vm.repo.backup().entries }.filter { it.kind !in setOf(kind, "goal") })
+        val app = ApplicationProvider.getApplicationContext<AmbitionPlacementJourneyApplication>()
+        val second = Room.databaseBuilder(app, LocalDatabase::class.java, app.databaseName).build()
+        try { assertEquals(after, compose.repositoryFixture { Repository(second).readAmbitionPath(after.id, vm.pack).goal }) }
+        finally { second.close() }
+    }
+
 }
