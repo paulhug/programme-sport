@@ -1,0 +1,104 @@
+name: Experience 2027 - delegation Copilot controlee
+
+# GitHub charge issue_comment uniquement depuis le workflow de la branche par defaut.
+# Seul le proprietaire peut demander un lancement avec /copilot-start.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: experience2027-copilot-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  assign-copilot:
+    name: Demarrer Copilot sur la vraie convergence
+    if: >-
+      github.repository == 'paulhug/programme-sport' &&
+      github.event.issue.pull_request == null &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.login == 'paulhug' &&
+      github.event.comment.body == '/copilot-start'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verifier la base puis affecter Copilot
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1, SHA immuable
+        with:
+          github-token: ${{ secrets.COPILOT_ASSIGNMENT_PAT }}
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const base_branch = 'codex/convergence-experience-20261102';
+            const marker = '<!-- experience2027-copilot-dispatched:' + issue_number + ' -->';
+
+            // Aucune branche fournie par le texte de l'issue ou par un evenement externe.
+            if (owner !== 'paulhug' || repo !== 'programme-sport') {
+              throw new Error('Depot non autorise : aucun lancement.');
+            }
+            if (!Number.isSafeInteger(issue_number) || issue_number < 1) {
+              throw new Error('Numero d issue invalide.');
+            }
+
+            const [branchResponse, issueResponse] = await Promise.all([
+              github.rest.repos.getBranch({ owner, repo, branch: base_branch }),
+              github.rest.issues.get({ owner, repo, issue_number }),
+            ]);
+            const baseSha = branchResponse.data.commit?.sha;
+            if (branchResponse.data.name !== base_branch || !/^[0-9a-f]{40}$/.test(baseSha || '')) {
+              throw new Error('Convergence inaccessible ou HEAD invalide : pas de repli sur main.');
+            }
+            const issue = issueResponse.data;
+            if (issue.state !== 'open' || issue.pull_request) {
+              throw new Error('Seules les issues ouvertes sont delegables.');
+            }
+
+            // Idempotence : aucun second agent apres une affectation ou un lancement deja note.
+            const alreadyAssigned = (issue.assignees || []).some(a =>
+              ['copilot', 'copilot-swe-agent[bot]'].includes((a.login || '').toLowerCase())
+            );
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const alreadyDispatched = comments.some(c =>
+              c.user?.login === owner && typeof c.body === 'string' && c.body.includes(marker)
+            );
+            if (alreadyAssigned || alreadyDispatched) {
+              core.notice('Copilot deja attribue ou lancement deja enregistre.');
+              return;
+            }
+
+            // Preview GitHub: base_branch est obligatoire, sinon l'API peut utiliser main.
+            const result = await github.request(
+              'POST /repos/{owner}/{repo}/issues/{issue_number}/assignees',
+              {
+                owner, repo, issue_number,
+                assignees: ['copilot-swe-agent[bot]'],
+                agent_assignment: {
+                  target_repo: owner + '/' + repo,
+                  base_branch,
+                  custom_instructions:
+                    'Base imposee : ' + base_branch + ' au HEAD verifie ' + baseSha +
+                    '. Lire AGENTS.md et issue #3. Jamais main. ' +
+                    'Creer une PR vers ' + base_branch +
+                    ', sans fusion automatique ni release. ' +
+                    'Verifier merge-base, HEAD et fichiers touches dans la PR.',
+                },
+              }
+            );
+            core.info('API Copilot : HTTP ' + result.status);
+            core.notice('Affectation demandee sur ' + base_branch + '@' + baseSha +
+              '. Verifier la session et la vraie base de la PR avant integration.');
+
+            // Le commentaire conserve le SHA sans promettre que l'agent a fini.
+            await github.rest.issues.createComment({
+              owner, repo, issue_number,
+              body: marker + '\n' +
+                'Affectation Copilot demandee via API sur ' + base_branch + '@' + baseSha + '. ' +
+                'Verifier la session Agents et la base reelle de sa PR avant reception. ' +
+                'Aucune fusion automatique.',
+            });
