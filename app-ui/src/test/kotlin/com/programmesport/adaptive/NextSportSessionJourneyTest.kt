@@ -123,8 +123,10 @@ class NextSportSessionJourneyTest {
         tap("next-sport-session-choice-60")
         assertTrue(text("next-sport-session-requested").contains("60 min demandées"))
 
-        // Le retour en arrière referme le bilan et rend l'accueil.
-        compose.activity.onBackPressedDispatcher.onBackPressed()
+        // La fermeture rend l'accueil : le bilan se referme, et la suite sportive disparaît avec lui.
+        val close = compose.onAllNodesWithText("Fermer", useUnmergedTree = true).onFirst()
+        runCatching { close.performScrollTo() }
+        close.performClick()
         compose.waitForIdle()
         compose.awaitOrDump("le bilan refermé", 20_000) { !has("next-sport-session") }
         assertTrue(compose.onAllNodesWithTag("training-home-recent-s1", useUnmergedTree = true)
