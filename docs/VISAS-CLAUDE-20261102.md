@@ -49,3 +49,13 @@ Grille : DIRECTION-CLAUDE §5 (tutoiement D-16, honnêteté des états, aucun ch
 | « La réponse reste déclarative ; relire la preuve après mise à jour canonique… » | « Noté comme déclaré. Une mesure le confirmera. » |
 | « Relire qualification et prérequis du protocole existant. Aucune séance n'est créée. » | « Le test existe ; on vérifie qu'il te convient avant de le proposer. » |
 | « Données insuffisantes pour {capacityId} : {codes}. … » | « Pas assez de mesures comparables pour le dire. » (les codes restent dans la trace, jamais à l'écran) |
+
+## #295 — C2 : répétitions d'un geste nommé (visa de compréhension, 02/11 matin)
+
+**Accordé.** À recevoir dans #285.
+
+- « 20 pompes », « 15 tractions strictes », « 12 dips » : on vise l'endurance de répétitions du geste nommé, le tronc reste en besoin complémentaire. C'est la bonne lecture.
+- Tractions : le premier seuil `pull_strength[pattern=vertical]` reste un besoin distinct. C'est juste : on ne fait pas 15 tractions sans en faire une. Aucune force relative n'est déduite.
+- Lecture étroite (charge, lest, assistance, séries, plusieurs comptes ou nombre non entier : pas cette interprétation) : approuvée. Ça vaut mieux que deviner.
+- **Limite pompes / dips (arbitrage)** : aucun nouveau contrat C2. La distinction se fait dans la carte C6, quand la personne confirme le protocole (`pushup_repetitions` ou `dips_repetitions`). C'est cohérent avec la règle « précisions confirmées » de l'API C4. L'Assistant (D-36) reprend le geste cité dans sa phrase, mais ne choisit jamais le protocole à la place de la personne.
+- Importance : poids égal entre les besoins compris. Pas de pondération dans ce lot.
