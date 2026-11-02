@@ -143,3 +143,13 @@ Grille : DIRECTION-CLAUDE §5 (tutoiement D-16, honnêteté des états, aucun ch
 | « Ce protocole ne demande pas de ressenti d'effort. » / « Cette pratique demande une sortie facile déjà prescrite. » / « Cette pratique est en pause ou indisponible dans tes préférences. » | « Pas de ressenti à noter. » / « Il faut d'abord une sortie facile prévue. » / « Pratique en pause dans tes réglages. » |
 
 D-37 (descente personnelle) et la réception HYROX/enchaînements : aucun texte visible nouveau sur ces branches, rien à viser.
+
+## Sixième passe (02/11, nuit) — D-37 pratiques (`codex/c5-d37-practices`, `codex/d37-main-practice-journey`)
+
+**Accordé avec 3 corrections.** Le reste (liste de nuit, sol sec, sentier balisé) est conforme à D-37.
+
+| Texte actuel | Texte à mettre |
+| --- | --- |
+| « {heure} · {zone.id} » (ex. « · Europe/Paris ») | Masquer le fuseau quand c'est celui du téléphone (CW040). |
+| « {session.id} : prescription, méthode, exigences ou sources différentes des offres recalculées des solveurs autorisés. » | « Cette séance a changé : relis la proposition. » Jamais l'identifiant à l'écran. |
+| « … ; itinéraire parcouru de jour : oui ; sentier balisé : oui ; sol sec : oui ; vêtement chaud : oui. Fatigue : … » (résumé sur une ligne) | Une liste à puces cochée, une ligne par point. « Fatigue » devient « Fatigue déclarée : {niveau} ». |
