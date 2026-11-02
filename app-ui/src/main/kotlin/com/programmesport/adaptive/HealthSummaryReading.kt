@@ -65,15 +65,18 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
         range.until<=rescue.windowUntil && search==null && !includeReadingScopes) {
         val firstDay=range.from.atZone(zone).toLocalDate()
         val lastDay=range.until.minusNanos(1).atZone(zone).toLocalDate()
-        if(!firstDay.isBefore(rescue.coveredFrom) && !lastDay.isAfter(rescue.through)) {
+        // Rescue metadata is aggregated per complete civil day. A partial day needs a real scan.
+        val wholeDays=range.from==firstDay.atStartOfDay(zone).toInstant() &&
+            range.until==lastDay.plusDays(1).atStartOfDay(zone).toInstant()
+        if(wholeDays && !firstDay.isBefore(rescue.coveredFrom) && !lastDay.isAfter(rescue.through)) {
             suspend fun rescueStamp()=withContext(Dispatchers.IO) {
                 data.streamingProjectionStamp(rescue.windowFrom,rescue.windowUntil,HealthBrowseProjection.dashboardTypes) {reader.ensureActive()}
             }
             if(rescueStamp()==rescue.receipt) {
                 val built=rescue.summaryOf(range,zone,resolution,firstDay,lastDay)
+                progress(rescue.scannedRecords(firstDay,lastDay))
                 ensureActive()
                 if(rescueStamp()!=rescue.receipt)return@withContext refused(retryRequired=true)
-                progress(rescue.scannedRecords(firstDay,lastDay))
                 if(built.buckets.size<=2048 && built.descriptors.size<=256 && built.episodes.size<=256)
                     HealthReadCache.put(data,cacheKey,built)
                 return@withContext built

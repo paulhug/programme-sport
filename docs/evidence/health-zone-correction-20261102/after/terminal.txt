@@ -1,0 +1,30 @@
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+
+> Task :app-ui:testDebugUnitTest
+
+HealthDenseRescueBoundaryTest > archiveWriteInProgressCallbackDiscardsTheRescueBeforePublication STARTED
+
+HealthDenseRescueBoundaryTest > emptyIntradayRangeDoesNotInheritDescriptorsFromTheWholeDay STARTED
+
+HealthDenseFirstOpenTest > uncoveredRangeIsReallyScannedAgain STARTED
+
+HealthDenseFirstOpenTest > refusedDashboardFeedsDoorsWithoutRedecodingAndStaysIdentical STARTED
+
+HealthDenseFirstOpenTest > personalCorrectionAfterRescueForcesRealScanAndExactDoors STARTED
+
+HealthDenseFirstOpenTest > newImportAfterRescueForcesRealScanAndNewFacts STARTED
+
+[Incubating] Problems report is available at: file:///workspace/health-zone-fix/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 43s
+93 actionable tasks: 4 executed, 89 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
