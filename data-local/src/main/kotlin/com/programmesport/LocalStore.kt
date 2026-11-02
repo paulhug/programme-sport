@@ -636,7 +636,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             require(turn == null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
             val held = if (ambitions.size == 1) HeldPathCodec.capture(rebuilt, facts.journal, pack, now, HeldPathDecision(
                 UUID.randomUUID().toString(), "initial:${goal.id}", PathDecision.ADOPT, now,
-                facts.canonicalRevision, AmbitionProtocols.packFingerprint(pack), "Première adoption volontaire du chemin relu.",
+                com.programmesport.chemin.c7.JournalFingerprint.of(facts.journal), AmbitionProtocols.packFingerprint(pack), "Première adoption volontaire du chemin relu.",
                 rebuilt.capacities.states.flatMap { it.sources }.distinct().map {
                     HeldPathSourceRef(it.kind, it.id, it.revision, it.at) })) else null
             AmbitionReview(goal, previous, heads.associate { "${it.kind}:${it.entity}" to it.id },
@@ -777,7 +777,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 } else history += item
             }
         }
-        val lastAdopt = history.indexOfLast { it.decision.decision == PathDecision.ADOPT }
+        val lastAdopt = history.indexOfLast { it.decision.decision != PathDecision.KEEP_CURRENT }
         val refused = history.drop((lastAdopt + 1).coerceAtLeast(0))
             .filter { it.decision.decision == PathDecision.KEEP_CURRENT }.map { it.decision.proposalId }.toSet()
         return HeldPathRead(goal, held?.let(HeldPathCodec::readProject), held?.let { heldBefore(it) },
@@ -792,32 +792,52 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val read = readAmbitionPathInside(goalId, pack, now)
             val selections = AmbitionProtocols.selections(read.goal, pack)
             val current = read.current
+            val understanding = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))
             val proposal = current?.let { com.programmesport.chemin.c7.PathRevisionEngine.evaluate(it,
-                requireNotNull(read.before), read.facts, selections, read.refusedProposalIds,
-                afterAmbitions = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))) }
-            if (current != null) require(proposal != null) { "Aucun nouveau fait admissible ne demande cette révision." }
+                requireNotNull(read.before), read.facts, selections, read.refusedProposalIds, afterAmbitions = understanding) }
+            val reconfirming = decision == PathDecision.RECONFIRM_CURRENT
+            val chosen = if (current == null || reconfirming) CheminProjector.project(understanding, read.facts, selections)
+                else requireNotNull(proposal?.recomposed) { "Aucun nouveau fait admissible ne demande cette révision." }
+            val reconfirmation = if (reconfirming) {
+                require(current != null) { "Aucun chemin n’est adopté à relire." }
+                require(com.programmesport.chemin.c7.JournalFingerprint.of(requireNotNull(read.before)) !=
+                    com.programmesport.chemin.c7.JournalFingerprint.of(read.facts.journal)) { "Aucun nouveau fait ne demande cette relecture." }
+                com.programmesport.chemin.c7.HeldPathReconfirmation.review(current, requireNotNull(read.before),
+                    chosen, read.facts, requireNotNull(read.goal.heldPath).packFingerprint).also {
+                    require(it.admissible) { it.reasonsFr.joinToString("\n") }
+                }
+            } else null
             if (current == null) require(decision == PathDecision.ADOPT) { "Aucun chemin n’est adopté à conserver." }
-            val chosen = if (current == null) CheminProjector.project(
-                com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name), read.facts, selections)
-                else requireNotNull(proposal?.recomposed)
             require(com.programmesport.chemin.c4.reception.PathStructureCritic.check(chosen, read.facts).isEmpty()) {
                 "Ce chemin ne passe pas la critique structurelle." }
             require(chosen.seal != com.programmesport.chemin.c4.PathSeal.REFUSED)
             require(proposal == null || proposal.proposedCanonicalRevision == read.facts.canonicalRevision &&
                 proposal.criticFindings.isEmpty()) { "Le chemin n’est pas une proposition canonique courante." }
-            val previousIds = read.before?.entries.orEmpty().associate { (it.kind to it.entity) to it.id }
-            val changedRefs = read.facts.journal.entries.filter { previousIds[it.kind to it.entity] != it.id }
-                .map { SourceRef(it.kind, it.entity, it.id, it.recorded) }
+            val previousEntries = read.before?.entries.orEmpty().associateBy { it.kind to it.entity }
+            val changedRefs = read.facts.journal.entries.filter { entry ->
+                if (current == null) entry.kind == "goal" && entry.entity == goalId else {
+                    val old = previousEntries[entry.kind to entry.entity]
+                    old?.id != entry.id && !(entry.kind == "goal" && old != null && entry.deleted == old.deleted &&
+                        com.programmesport.chemin.c7.JournalFingerprint.sameGoalFacts(
+                            Codec.json.decodeFromString<Goal>(old.payload), Codec.json.decodeFromString<Goal>(entry.payload)))
+                }
+            }.map { SourceRef(it.kind, it.entity, it.id, it.recorded) }
             val sources = (proposal?.causes.orEmpty().flatMap { it.references } + changedRefs +
                 if (current == null) chosen.capacities.states.flatMap { it.sources } else emptyList())
                 .distinct().map { HeldPathSourceRef(it.kind, it.id, it.revision, it.at) }
-            val why = proposal?.whyFr?.joinToString("\n")?.takeIf { it.isNotBlank() }
+            val why = reconfirmation?.reasonsFr?.joinToString("\n")
+                ?: proposal?.whyFr?.joinToString("\n")?.takeIf { it.isNotBlank() }
                 ?: "Première adoption volontaire du chemin actuel relu depuis les faits canoniques."
-            val recordedDecision = HeldPathDecision(UUID.randomUUID().toString(), proposal?.id ?: "initial:$goalId",
-                decision, now, com.programmesport.chemin.c7.JournalFingerprint.of(read.facts.journal),
-                AmbitionProtocols.packFingerprint(pack), why, sources)
-            val held = if (decision == PathDecision.ADOPT) HeldPathCodec.capture(chosen, read.facts.journal,
-                pack, now, recordedDecision) else requireNotNull(read.goal.heldPath).copy(lastDecision = recordedDecision)
+            val fingerprint = com.programmesport.chemin.c7.JournalFingerprint.of(read.facts.journal)
+            val recordedDecision = HeldPathDecision(UUID.randomUUID().toString(),
+                if (reconfirming) "reconfirm:$fingerprint" else proposal?.id ?: "initial:$goalId",
+                decision, now, fingerprint, AmbitionProtocols.packFingerprint(pack), why, sources)
+            val held = when (decision) {
+                PathDecision.ADOPT -> HeldPathCodec.capture(chosen, read.facts.journal, pack, now, recordedDecision)
+                PathDecision.KEEP_CURRENT -> requireNotNull(read.goal.heldPath).copy(lastDecision = recordedDecision)
+                PathDecision.RECONFIRM_CURRENT -> HeldPathCodec.withReference(
+                    requireNotNull(read.goal.heldPath).copy(lastDecision = recordedDecision), read.facts.journal)
+            }
             require(held.validShape()) { "Cette décision dépasse le format durable pris en charge." }
             val previous = requireNotNull(dao.head("goal:$goalId"))
             val guards = dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }
@@ -849,8 +869,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val written = append("goal", review.entity, review.afterPayload, review.goalAfter.created,
                 source = review.previous.source, sourceId = review.previous.sourceId)
             ActionReceipt(review.capability, review.entity, written.id,
-                if (review.decision.decision == PathDecision.ADOPT) "Chemin adopté. Aucune séance placée ni modifiée."
-                else "Chemin conservé. Cette proposition ne sera pas répétée sans nouveau fait.", undoReceipt(listOf(review.previous)))
+                when (review.decision.decision) {
+                    PathDecision.ADOPT -> "Chemin adopté. Aucune séance placée ni modifiée."
+                    PathDecision.KEEP_CURRENT -> "Chemin conservé. Cette proposition ne sera pas répétée sans nouveau fait."
+                    PathDecision.RECONFIRM_CURRENT -> "Chemin inchangé relu et confirmé. Aucune progression, séance ou mesure ajoutée."
+                }, undoReceipt(listOf(review.previous)))
         }
     }
 

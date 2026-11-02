@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonObject
 
 /** A voluntary decision about a conditional path, never an activity or a measurement. */
 @Serializable
-enum class PathDecision { ADOPT, KEEP_CURRENT }
+enum class PathDecision { ADOPT, KEEP_CURRENT, RECONFIRM_CURRENT }
 
 @Serializable
 data class HeldPathSourceRef(val kind: String, val id: String, val revision: String?, val at: Long?)
@@ -40,7 +40,7 @@ data class HeldAmbitionPath(
     val packVersion: String,
     val packFingerprint: String,
     val project: JsonObject,
-    val referenceJournal: JsonObject,
+    val referenceContext: JsonObject,
     val referenceEventIds: List<String>,
     val sourceRevision: String,
     val lastDecision: HeldPathDecision,
@@ -48,11 +48,11 @@ data class HeldAmbitionPath(
     fun validShape(): Boolean = version == 1 && snapshotId.matches(Regex("[a-f0-9]{64}")) && adoptedAt >= 0 &&
         packVersion.isNotBlank() && packVersion.length <= 100 && packFingerprint.matches(Regex("[a-f0-9]{64}")) &&
         sourceRevision.isNotBlank() && sourceRevision.length <= 256 && lastDecision.validShape() &&
-        referenceEventIds.size <= 4_096 && referenceEventIds.distinct().size == referenceEventIds.size &&
-        referenceEventIds.all { it.isNotBlank() && it.length <= 128 } &&
+        referenceEventIds.distinct().size == referenceEventIds.size &&
+        referenceEventIds.all { it.isNotBlank() } &&
         Codec.json.encodeToString(serializer(), this).toByteArray(Charsets.UTF_8).size <= MAX_TOTAL_BYTES &&
         project.toString().toByteArray(Charsets.UTF_8).size <= MAX_PROJECT_BYTES &&
-        referenceJournal.toString().toByteArray(Charsets.UTF_8).size <= MAX_REFERENCE_BYTES
+        referenceContext.toString().toByteArray(Charsets.UTF_8).size <= MAX_CONTEXT_BYTES
 
     override fun toString() = "HeldAmbitionPath(version=$version, PRIVATE)"
 
@@ -60,6 +60,6 @@ data class HeldAmbitionPath(
         // Complete content or refusal, never truncation. Fits below the journal's single-row cursor budget.
         const val MAX_TOTAL_BYTES = 896 * 1024
         const val MAX_PROJECT_BYTES = 256 * 1024
-        const val MAX_REFERENCE_BYTES = 512 * 1024
+        const val MAX_CONTEXT_BYTES = 512 * 1024
     }
 }

@@ -356,42 +356,31 @@ private fun HealthReadGrant.wire() = WHealthReadGrant(granted, fromInclusive, un
 
 private fun WHealthReadGrant.read() = HealthReadGrant(granted, fromInclusive, untilExclusive)
 
-@Serializable private data class WInput(
-    val activities: List<Activity>,
-    val goals: List<Goal>,
-    val pain: List<Pain>,
-    val equipment: List<Equipment>,
-    val settings: Settings,
-    val decisions: List<Decision>,
-    val declined: Boolean,
-    val live: Boolean,
-    val sessions: List<Session>
+@Serializable private data class WReferenceContext(
+    val packEquipment: List<Equipment>, val health: WHealthReadGrant,
+    val admittedGuides: Set<String>?, val declined: Boolean, val defaultSettings: Settings?,
 )
 
-private fun Input.wire() = WInput(activities, goals, pain, equipment, settings, decisions, declined, live, sessions)
-
-private fun WInput.read() = Input(activities, goals, pain, equipment, settings, decisions, declined, live, sessions)
-
-
-@Serializable private data class WJournal(val input: WInput, val observations: List<Observation>,
-    val tests: List<TestResult>, val engagements: List<SportEngagement>, val health: WHealthReadGrant,
-    val admittedGuides: Set<String>?)
-
 object HeldPathCodec {
-    fun strip(entry: Entry): Entry = if (entry.kind == "goal") entry.copy(payload =
-        Codec.json.encodeToString(Codec.json.decodeFromString<Goal>(entry.payload).copy(heldPath = null))) else entry
+    fun strip(entry: Entry): Entry {
+        if (entry.kind != "goal") return entry
+        val json = runCatching { Codec.json.parseToJsonElement(entry.payload).jsonObject }.getOrNull() ?: return entry
+        // Preserve legacy omitted defaults and all business JSON. Invalid deleted payloads remain untouched.
+        return if ("heldPath" in json) entry.copy(payload = JsonObject(json.filterKeys { it != "heldPath" }).toString()) else entry
+    }
 
     fun capture(project: PathProject, before: SelfJournal, pack: Pack, at: Long,
         decision: HeldPathDecision): HeldAmbitionPath {
-        val clean = before.input.copy(goals = before.input.goals.map { it.copy(heldPath = null) })
         val projectJson = Codec.json.encodeToJsonElement(project.wire()).jsonObject
-        val journalJson = Codec.json.encodeToJsonElement(WJournal(clean.wire(), before.observations,
-            before.tests, before.engagements, before.health.wire(), before.admittedGuides)).jsonObject
+        val contextJson = Codec.json.encodeToJsonElement(WReferenceContext(pack.equipment,
+            before.health.wire(), before.admittedGuides, before.input.declined,
+            before.input.settings.takeIf { before.entries.none { it.kind == "settings" && !it.deleted } })).jsonObject
         val frozen = HeldAmbitionPath(1, AssistantGateway.digest(projectJson.toString().toByteArray(Charsets.UTF_8)),
-            at, pack.version, AmbitionProtocols.packFingerprint(pack), projectJson, journalJson,
+            at, pack.version, AmbitionProtocols.packFingerprint(pack), projectJson, contextJson,
             before.entries.map { it.id }, project.canonicalRevision, decision)
         require(frozen.validShape()) { "Ce chemin dépasse le format durable pris en charge. Aucun chemin n’a été adopté." }
         require(readProject(frozen) == project) { "Le chemin ne peut pas être conservé exactement." }
+        require(readBefore(frozen, before.entries) == clean(before)) { "Les faits du chemin ne sont pas reconstruisibles exactement." }
         return frozen
     }
 
@@ -399,13 +388,15 @@ object HeldPathCodec {
      * The exact reviewed project, pack identity and decision remain byte-for-byte unchanged. */
     fun withReference(held: HeldAmbitionPath, before: SelfJournal): HeldAmbitionPath {
         readProject(held)
-        val clean = before.input.copy(goals = before.input.goals.map { it.copy(heldPath = null) })
-        val journalJson = Codec.json.encodeToJsonElement(WJournal(clean.wire(), before.observations,
-            before.tests, before.engagements, before.health.wire(), before.admittedGuides)).jsonObject
-        return held.copy(referenceJournal = journalJson, referenceEventIds = before.entries.map { it.id }).also {
-            require(it.validShape()) { "Les faits du chemin dépassent le format durable pris en charge." }
+        return held.copy(referenceEventIds = before.entries.map { it.id }).also {
+            require(it.validShape()) { "Les références du chemin dépassent le format durable pris en charge." }
+            require(readBefore(it, before.entries) == clean(before)) { "Les faits de référence du chemin ont changé." }
         }
     }
+
+    private fun clean(journal: SelfJournal) = journal.copy(
+        input = journal.input.copy(goals = journal.input.goals.map { it.copy(heldPath = null) }),
+        entries = journal.entries.map(::strip))
 
     fun readProject(held: HeldAmbitionPath): PathProject {
         require(held.validShape()) { "Version ou taille du chemin conservé non prise en charge." }
@@ -419,38 +410,40 @@ object HeldPathCodec {
 
     fun checkReferenceShape(held: HeldAmbitionPath) {
         require(held.validShape())
-        val journal = Codec.json.decodeFromJsonElement<WJournal>(held.referenceJournal)
-        require(journal.input.goals.all { it.heldPath == null }) { "Référence récursive interdite." }
-        require(journal.input.goals.map { it.id }.distinct().size == journal.input.goals.size)
+        val context = Codec.json.decodeFromJsonElement<WReferenceContext>(held.referenceContext)
+        require(context.packEquipment.map { it.id }.distinct().size == context.packEquipment.size)
+        require(context.packEquipment.all { it.valid() })
     }
 
+    /** Exact fact reconstruction from immutable events, with the original pack's equipment seed.
+     * No current pack, sporting solver or admission policy participates in historical reading. */
     fun readBefore(held: HeldAmbitionPath, entries: List<Entry>): SelfJournal {
         readProject(held)
-        require(entries.map { it.id }.toSet() == held.referenceEventIds.toSet() &&
-            entries.size == held.referenceEventIds.size) { "Les faits historiques du chemin sont incomplets." }
-        val journal = Codec.json.decodeFromJsonElement<WJournal>(held.referenceJournal)
-        require(journal.input.goals.all { it.heldPath == null }) { "Référence récursive interdite." }
-        val ordered = held.referenceEventIds.map { id -> strip(entries.single { it.id == id }) }
-        val current = ordered.filterNot { it.deleted }
+        checkReferenceShape(held)
+        val indices = entries.indices.associateBy { entries[it].id }
+        require(indices.keys == held.referenceEventIds.toSet() && entries.size == held.referenceEventIds.size) {
+            "Les faits historiques du chemin sont incomplets." }
+        val context = Codec.json.decodeFromJsonElement<WReferenceContext>(held.referenceContext)
+        val ordered = held.referenceEventIds.map { id -> strip(entries[requireNotNull(indices[id])]) }
         require(ordered.map { it.kind to it.entity }.distinct().size == ordered.size)
+        val current = ordered.filterNot { it.deleted }
         fun <T> values(kind: String, decode: (String) -> T) = current.filter { it.kind == kind }.map { decode(it.payload) }
-        val input = journal.input.read()
         val goals = values("goal") { Codec.json.decodeFromString<Goal>(it) }
         val programs = values("goal_program") { Codec.json.decodeFromString<GoalProgram>(it) }
-        require(input.goals == GoalPrograms.trainingGoals(programs, goals)) { "Objectifs historiques incohérents." }
-        require(input.activities == values("activity") { Codec.json.decodeFromString<Activity>(it) }.filter(ActivityFacts::isTrainingInput))
-        require(input.pain == values("pain") { Codec.json.decodeFromString<Pain>(it) })
-        require(input.decisions == values("decision") { Codec.json.decodeFromString<Decision>(it) })
-        require(input.sessions == values("session") { Codec.json.decodeFromString<Session>(it) })
-        require(input.settings == (values("settings") { Codec.json.decodeFromString<Settings>(it) }.firstOrNull() ?: Settings()))
-        require(journal.tests == values("test") { Codec.json.decodeFromString<TestResult>(it) })
-        require(journal.observations == values("observation") { Codec.json.decodeFromString<Observation>(it) })
-        require(journal.engagements == values("sport_engagement") { Codec.json.decodeFromString<SportEngagement>(it) })
+        val equipment = values("equipment") { Codec.json.decodeFromString<Equipment>(it) }.associateBy { it.id }
+        val sessions = values("session") { Codec.json.decodeFromString<Session>(it) }
         val benchmarks = values("benchmark") { Codec.json.decodeFromString<BenchmarkRun>(it) }
-        require(!input.declined && input.live == (input.sessions.any { it.finished == null } || benchmarks.any { it.finished == null }))
-        require(values("equipment") { Codec.json.decodeFromString<Equipment>(it) }.all { equipment ->
-            input.equipment.singleOrNull { it.id == equipment.id }?.let { it == equipment } != false })
-        return SelfJournal(input, journal.observations, journal.tests, ordered, journal.engagements,
-            journal.health.read(), journal.admittedGuides)
+        val settings = values("settings") { Codec.json.decodeFromString<Settings>(it) }.firstOrNull()
+        require(settings == null || context.defaultSettings == null)
+        val input = Input(values("activity") { Codec.json.decodeFromString<Activity>(it) }.filter(ActivityFacts::isTrainingInput),
+            GoalPrograms.trainingGoals(programs, goals), values("pain") { Codec.json.decodeFromString<Pain>(it) },
+            context.packEquipment.map { equipment[it.id] ?: it },
+            settings ?: requireNotNull(context.defaultSettings) { "Les réglages initiaux du chemin sont manquants." },
+            values("decision") { Codec.json.decodeFromString<Decision>(it) }, context.declined,
+            sessions.any { it.finished == null } || benchmarks.any { it.finished == null }, sessions)
+        return SelfJournal(input, values("observation") { Codec.json.decodeFromString<Observation>(it) },
+            values("test") { Codec.json.decodeFromString<TestResult>(it) }, ordered,
+            values("sport_engagement") { Codec.json.decodeFromString<SportEngagement>(it) },
+            context.health.read(), context.admittedGuides)
     }
 }

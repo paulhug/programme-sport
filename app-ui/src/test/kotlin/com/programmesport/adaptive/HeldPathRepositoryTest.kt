@@ -12,6 +12,7 @@ import java.time.*
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -94,7 +95,10 @@ class HeldPathRepositoryTest {
 
     @Test fun legacyGoalRequiresSeparateVoluntaryP4AndUndoRestoresExactBusinessPayload() = test { repo, _, _ ->
         val goal = AmbitionAdoption.goal(project(repo), 0, now)
-        repo.put("goal", goal.id, Codec.json.encodeToString(goal))
+        val legacyJson = JsonObject(Codec.json.parseToJsonElement(Codec.json.encodeToString(goal)).jsonObject.filterKeys {
+            it !in setOf("baseline", "baselineAt", "exerciseTarget", "lowerIsBetter", "programId", "inheritProgramPriority", "inheritProgramDeadline")
+        }).toString()
+        repo.put("goal", goal.id, legacyJson)
         val before = repo.backup().entries
         assertNull(repo.readAmbitionPath(goal.id, pack).current)
         refuse { repo.preparePathDecision(goal.id, PathDecision.KEEP_CURRENT, pack) }
@@ -102,9 +106,14 @@ class HeldPathRepositoryTest {
         assertEquals(before, repo.backup().entries)
         val receipt = confirm(repo, review)
         assertEquals(goal, saved(repo).copy(heldPath = null))
-        assertNotNull(repo.readAmbitionPath(goal.id, pack).current)
+        val heldRead = repo.readAmbitionPath(goal.id, pack)
+        assertNotNull(heldRead.current)
+        assertEquals(com.programmesport.chemin.c7.JournalFingerprint.of(heldRead.before!!),
+            com.programmesport.chemin.c7.JournalFingerprint.of(heldRead.facts.journal))
+        assertEquals(legacyJson, HeldPathCodec.strip(repo.currentKinds(setOf("goal")).single()).payload)
         repo.undoJournalChange(receipt.undo)
         assertEquals(goal, saved(repo)); assertNull(repo.readAmbitionPath(goal.id, pack).current)
+        assertEquals(legacyJson, repo.currentKinds(setOf("goal")).single().payload)
         assertTrue(repo.currentKinds(setOf("activity", "session", "test", "observation")).isEmpty())
     }
 
@@ -117,7 +126,7 @@ class HeldPathRepositoryTest {
         val keepReceipt = confirm(repo, review)
         val kept = repo.readAmbitionPath(initial.id, pack)
         assertEquals(initial.heldPath!!.project, kept.goal.heldPath!!.project)
-        assertEquals(initial.heldPath!!.referenceJournal, kept.goal.heldPath!!.referenceJournal)
+        assertEquals(initial.heldPath!!.referenceContext, kept.goal.heldPath!!.referenceContext)
         assertEquals(initial.copy(heldPath = null), kept.goal.copy(heldPath = null))
         assertTrue(kept.refusedProposalIds.contains(review.decision.proposalId))
         assertTrue(kept.lastDecision!!.refs.any { it.kind == "settings" && it.revision != null })
@@ -203,6 +212,98 @@ class HeldPathRepositoryTest {
         assertEquals(configuration, saved(repo).ambitionConfiguration)
         assertTrue(repo.currentKinds(setOf("activity", "session", "test", "observation")).isEmpty())
         refuse { repo.preparePathDecision(initial.id, PathDecision.ADOPT, pack.copy(version = "SYNTHETIC-stale-pack")) }
+    }
+
+    @Test fun journalOverFiveThousandHeadsAndTwoMegabytesAdoptsExactlyWithoutCopyingItsFacts() = test { repo, _, _ ->
+        val observations = (0 until 5000).map { index ->
+            val id = "SYNTHETIC-weight-$index"
+            Observation(id, "weight", 75.0, "kg", now - 10_000 - index, "UTC",
+                Source(Origin.MANUAL, "SYNTHETIC declaration", id, now - 10_000 - index, SourceDataDomain.USER_FILE),
+                "SYNTHETIC " + "x".repeat(200))
+        }
+        val entries = observations.map { observation -> Entry(
+            UUID.nameUUIDFromBytes(observation.id.toByteArray(Charsets.UTF_8)).toString(), observation.id,
+            "observation", observation.at, observation.at, "UTC", Codec.json.encodeToString(observation)) }
+        assertTrue(entries.sumOf { it.payload.toByteArray(Charsets.UTF_8).size } > 2 * 1024 * 1024)
+        assertTrue(Journal.validate(entries).isEmpty())
+        repo.restore(Backup(Versions.DB, now, entries))
+        val source = repo.ambitionFacts(pack)
+        val shown = CheminProjector.project(AmbitionUnderstanding.understand(phrase), source)
+        val review = repo.prepareAmbition(shown, 0, pack)
+        assertEquals(entries.size, repo.backup().entries.size)
+        val gateway = AssistantGateway(clock)
+        val receipt = repo.confirmAmbition(review, gateway, gateway.approveReviewed(review.request, false), pack)
+        val read = repo.readAmbitionPath(receipt.entity, pack)
+        assertEquals(shown, read.current)
+        assertEquals(observations, read.before!!.observations)
+        assertEquals(5001, read.before!!.entries.size)
+        val held = read.goal.heldPath!!
+        assertEquals(5001, held.referenceEventIds.size)
+        assertTrue(held.referenceContext.toString().toByteArray(Charsets.UTF_8).size < 32 * 1024)
+        assertFalse(held.referenceContext.containsKey("observations"))
+        assertFalse(held.referenceContext.containsKey("tests"))
+        assertFalse(held.referenceContext.containsKey("input"))
+        assertEquals(com.programmesport.chemin.c7.JournalFingerprint.of(source.journal), held.lastDecision.factFingerprint)
+        assertTrue(Codec.json.encodeToString(held).toByteArray(Charsets.UTF_8).size <= HeldAmbitionPath.MAX_TOTAL_BYTES)
+        val portable = repo.backup()
+        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        try {
+            val restored = Repository(destination, clock); restored.restore(portable)
+            val reread = restored.readAmbitionPath(receipt.entity, pack)
+            assertEquals(read.current, reread.current); assertEquals(read.before, reread.before)
+            assertEquals(5001, restored.current().size)
+        } finally { destination.close() }
+        repo.undoJournalChange(receipt.undo)
+        assertEquals(entries, repo.current())
+    }
+
+    @Test fun explicitReconfirmationPersistsOnlyFreshBaselineKeepsExactPathAndUndoRestoresIt() = test { repo, _, _ ->
+        adopt(repo); val initial = saved(repo)
+        refuse { repo.preparePathDecision(initial.id, PathDecision.RECONFIRM_CURRENT, pack) }
+        now += 1000
+        val activity = Activity("SYNTHETIC-observed", "walk", now - 100, "UTC", duration = 600,
+            sources = listOf(Source(Origin.MANUAL, "SYNTHETIC actual activity", null, now - 100)), state = ActivityState.COMPLETED)
+        repo.put("activity", activity.id, Codec.json.encodeToString(activity), activity.at)
+        val before = repo.backup().entries
+        val review = repo.preparePathDecision(initial.id, PathDecision.RECONFIRM_CURRENT, pack)
+        assertEquals(before, repo.backup().entries)
+        assertEquals(initial.heldPath!!.project, review.goalAfter.heldPath!!.project)
+        assertTrue(review.after.contains("sans déduire de progression"))
+        val receipt = confirm(repo, review)
+        val read = repo.readAmbitionPath(initial.id, pack)
+        assertEquals(initial.copy(heldPath = null), read.goal.copy(heldPath = null))
+        assertEquals(initial.heldPath!!.project, read.goal.heldPath!!.project)
+        assertEquals(initial.heldPath!!.sourceRevision, read.goal.heldPath!!.sourceRevision)
+        assertEquals(PathDecision.RECONFIRM_CURRENT, read.lastDecision!!.decision)
+        assertTrue(read.before!!.entries.any { it.kind == "activity" && it.entity == activity.id })
+        assertEquals(2, read.history.size)
+        assertTrue(read.lastDecision!!.refs.any { it.kind == "activity" && it.id == activity.id && it.revision != null })
+        assertEquals(activity, Codec.json.decodeFromString<Activity>(repo.currentKinds(setOf("activity")).single().payload))
+        refuse { confirm(repo, review) }
+        refuse { repo.preparePathDecision(initial.id, PathDecision.RECONFIRM_CURRENT, pack) }
+        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        try {
+            val restored = Repository(destination, clock); restored.restore(repo.backup())
+            assertEquals(read.before, restored.readAmbitionPath(initial.id, pack).before)
+            assertEquals(read.current, restored.readAmbitionPath(initial.id, pack).current)
+            assertEquals(read.history.map { it.decision }, restored.readAmbitionPath(initial.id, pack).history.map { it.decision })
+        } finally { destination.close() }
+        repo.undoJournalChange(receipt.undo)
+        assertEquals(initial, saved(repo))
+        assertEquals(activity, Codec.json.decodeFromString<Activity>(repo.currentKinds(setOf("activity")).single().payload))
+        assertEquals(1, repo.readAmbitionPath(initial.id, pack).history.size)
+    }
+
+    @Test fun reconfirmationRejectsRawPlannedIntentAndChangedPackWithoutPublishingAnything() = test { repo, _, _ ->
+        adopt(repo); val goal = saved(repo); now += 1000
+        val planned = Activity("SYNTHETIC-intent", "walk", now + 86_400_000, "UTC", duration = 600,
+            sources = emptyList(), state = ActivityState.PLANNED)
+        repo.put("activity", planned.id, Codec.json.encodeToString(planned), planned.at)
+        val before = repo.backup().entries
+        refuse { repo.preparePathDecision(goal.id, PathDecision.RECONFIRM_CURRENT, pack) }
+        refuse { repo.preparePathDecision(goal.id, PathDecision.RECONFIRM_CURRENT, pack.copy(version = "SYNTHETIC-pack-changed")) }
+        assertEquals(before, repo.backup().entries)
+        assertEquals(goal, saved(repo))
     }
 
     @Test fun missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication() = test { repo, _, _ ->

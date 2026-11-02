@@ -7,6 +7,7 @@ import com.programmesport.chemin.c6.HeldPathCodec
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.*
 
 /** One consistent canonical read. Historical event payloads never go to a model. */
 data class HeldPathRead(
@@ -28,7 +29,13 @@ class PathDecisionReview internal constructor(
     internal val issuedAt: Long,
     internal val packFingerprint: String,
 ) {
-    internal val afterPayload = Codec.json.encodeToString(after)
+    internal val afterPayload: String = run {
+        val before = Codec.json.decodeFromString<Goal>(previous.payload)
+        require(before.copy(heldPath = null) == after.copy(heldPath = null)) { "Une décision de chemin ne modifie pas l’objectif." }
+        val json = Codec.json.parseToJsonElement(previous.payload).jsonObject
+        // Do not expand omitted legacy defaults into apparent business-fact changes.
+        JsonObject(json + ("heldPath" to Codec.json.encodeToJsonElement(requireNotNull(after.heldPath)))).toString()
+    }
     val goalBefore: Goal get() = Codec.json.decodeFromString(previous.payload)
     val goalAfter: Goal get() = Codec.json.decodeFromString(afterPayload)
     val capability = "configure_ambition"
@@ -36,13 +43,19 @@ class PathDecisionReview internal constructor(
     val objectFr get() = goalBefore.name
     val decision get() = requireNotNull(goalAfter.heldPath).lastDecision
     val before = if (goalBefore.heldPath == null) "Aucun chemin adopté." else "Chemin adopté conservé à l’identique jusqu’à confirmation."
-    val after = if (decision.decision == PathDecision.ADOPT) "Adopter ce chemin conditionnel, sans placer de séance." else
-        "Garder le chemin adopté et mémoriser ce refus de révision."
+    val after = when (decision.decision) {
+        PathDecision.ADOPT -> "Adopter ce chemin conditionnel, sans placer de séance."
+        PathDecision.KEEP_CURRENT -> "Garder le chemin adopté et mémoriser ce refus de révision."
+        PathDecision.RECONFIRM_CURRENT -> "Chemin inchangé relu et confirmé sur les faits actuels, sans déduire de progression."
+    }
     val keptFr = "La phrase, la cible, l’échéance, les conditions, les activités et les séances restent inchangées."
     val provenance get() = decision.whyFr
     fun changes(zone: ZoneId): List<ActionFieldChange> = buildList {
         add(ActionFieldChange("Chemin conditionnel", before, after))
         add(ActionFieldChange("Motif daté", "non confirmé", provenance))
+        if (decision.decision == PathDecision.RECONFIRM_CURRENT) add(ActionFieldChange("Référence des faits",
+            "${goalBefore.heldPath?.referenceEventIds?.size ?: 0} événement(s) immuable(s)",
+            "${goalAfter.heldPath?.referenceEventIds?.size ?: 0} événement(s) immuable(s) ; prescriptions et preuves inchangées"))
         if (decision.decision == PathDecision.ADOPT) {
             val previous = goalBefore.heldPath?.let(HeldPathCodec::readProject)
             val proposed = HeldPathCodec.readProject(requireNotNull(goalAfter.heldPath))

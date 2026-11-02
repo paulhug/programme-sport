@@ -47,6 +47,16 @@ class HeldPathCodecTest {
         val json = Codec.json.encodeToString(goal)
         assertFalse(json.contains("heldPath"))
         assertNull(Codec.json.decodeFromString<Goal>(json).heldPath)
+        val legacy = JsonObject(Codec.json.parseToJsonElement(json).jsonObject.filterKeys {
+            it !in setOf("baseline", "baselineAt", "exerciseTarget", "lowerIsBetter", "programId", "inheritProgramPriority", "inheritProgramDeadline")
+        }).toString()
+        val entry = Entry("SYNTHETIC-legacy-event", goal.id, "goal", at, at, "UTC", legacy)
+        assertEquals(entry, HeldPathCodec.strip(entry))
+        val previous = AmbitionAdoption.facts(pack, listOf(entry), at)
+        val project = CheminProjector.project(AmbitionUnderstanding.understand(phrase), previous)
+        val captured = HeldPathCodec.capture(project, previous.journal, pack, at, held().first.lastDecision)
+        assertEquals(com.programmesport.chemin.c7.JournalFingerprint.of(previous.journal),
+            com.programmesport.chemin.c7.JournalFingerprint.of(HeldPathCodec.readBefore(captured, listOf(entry))))
     }
     @Test fun unknownVersionCorruptContentAndOversizeFailClosed() {
         val (held, _) = held()
@@ -64,6 +74,6 @@ class HeldPathCodecTest {
         val next = HeldPathCodec.capture(project, before, pack, at, old.lastDecision)
         val restored = HeldPathCodec.readBefore(next, facts().journal.entries + entry)
         assertEquals(goal.copy(heldPath = null), restored.input.goals.single())
-        assertFalse(next.referenceJournal.toString().contains("referenceJournal"))
+        assertFalse(next.referenceContext.toString().contains("referenceContext"))
     }
 }
