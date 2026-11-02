@@ -67,7 +67,7 @@ internal object BodyAmbitionBinding {
                         scopeId = null, metric = null, conditions = emptyMap())) else requirement
                 }
                 val labels = AmbitionScenes.atelier(spec).demands.rows.associate { it.id to it.labelFr }
-                val report = BodyAmbitionCapacityBinding.read(facts,
+                val report = AmbitionCapacityReadBinding.read(facts,
                     requirements.map { it.selection }, CapacityReadContext(Clock.fixed(Instant.ofEpochMilli(facts.at), zone),
                         zone, CapacityReadWindow(0, facts.at + 1), facts.canonicalRevision))
                 require("RECORD_BOUND_EXCEEDED" !in report.limits)

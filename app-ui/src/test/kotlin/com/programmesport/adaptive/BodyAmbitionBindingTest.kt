@@ -54,7 +54,7 @@ class BodyAmbitionBindingTest {
         val demand = scene.filtered(run.id).single().demands.first { it.selection.capacityId == "energy.aerobic_base" }
         assertTrue(demand.regions.isEmpty())
         val facts = repo.ambitionFacts(pack)
-        val expected = BodyAmbitionCapacityBinding.read(facts, listOf(demand.selection),
+        val expected = AmbitionCapacityReadBinding.read(facts, listOf(demand.selection),
             CapacityReadContext(Clock.fixed(Instant.ofEpochMilli(now), ZoneId.systemDefault()), ZoneId.systemDefault(),
                 CapacityReadWindow(0, now + 1), facts.canonicalRevision)).states.single()
         assertEquals(expected, demand.proof)
