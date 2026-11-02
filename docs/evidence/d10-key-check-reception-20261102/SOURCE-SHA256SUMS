@@ -1,0 +1,3 @@
+24457ceed5b1198f97131ff4f606682ae0bf81fc3925eddd2b74afbe126b5cad  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt
+d792cd45bd5547d94aa3af338bfdd9edfa80ca6f2e31b594fdbfb999c0d549ce  app-ui/src/main/kotlin/com/programmesport/adaptive/CloudKeyCheck.kt
+5896b799f8faa6bdd1a7ee623439edd6f36345f7838c530581a779431a79fe53  app-ui/src/test/kotlin/com/programmesport/adaptive/CloudKeyCheckTest.kt
