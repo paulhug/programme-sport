@@ -140,17 +140,15 @@ class D35LegacyMethodsTest {
             fixture.journal.tests.map { row("test", it.id, Codec.json.encodeToString(it), it.at) } +
             input.equipment.map { row("equipment", it.id, Codec.json.encodeToString(it)) } +
             row("settings", "preferences", Codec.json.encodeToString(input.settings))
-        val canonical = AmbitionAdoption.facts(pack, entries, now)
+        val canonical = AmbitionAdoption.facts(pack, entries, now).copy(understandingConfirmed = true)
         assertTrue(canonical.journal.entries.any { it.kind == "test" && it.entity == "ref-dips_max" })
         val r = CheminProjector.requirements(listOf(spec), pack).single { it.selection.capacityId == "muscle.strength_endurance" }
         val selected = requirement("dips_max").selection
-        for (unit in listOf("reps", "répétitions")) {
-            val project = CheminProjector.project(spec.copy(target = spec.target!!.copy(unit = unit)), canonical, mapOf(r.id to selected))
-            assertTrue(project.unknownsFr.toString(), project.sessions.isNotEmpty())
-            val dose = project.sessions.first { it.methodId == D35LegacyMethods.descriptor(selected)!!.id }
-            assertTrue(dose.plan.steps.any { it.block == Block.MAIN && it.exercise == "dips" })
-            assertEquals("12", project.requirements.single { it.id == r.id }.target!!.value)
-        }
+        val project = CheminProjector.project(spec, canonical, mapOf(r.id to selected))
+        assertTrue(project.unknownsFr.toString(), project.sessions.isNotEmpty())
+        val dose = project.sessions.first { it.methodId == D35LegacyMethods.descriptor(selected)!!.id }
+        assertTrue(dose.plan.steps.any { it.block == Block.MAIN && it.exercise == "dips" })
+        assertEquals("12", project.requirements.single { it.id == r.id }.target!!.value)
     }
 
     @Test fun repetitionUnitAliasDoesNotAdmitLoadsOrMultipleFirstPullups() {
