@@ -9,27 +9,44 @@ import com.programmesport.chemin.c6.AmbitionProtocols
 import com.programmesport.experience.ambition.*
 import java.time.ZoneId
 
-/** Reads the goal and all inputs from one canonical snapshot, never from the notes of adoption. */
+/** Reads the goal, exact adopted document and current facts consistently; never interprets adoption notes. */
 internal object AmbitionPageBinding {
     suspend fun read(repo: Repository, pack: Pack, goalId: String): AmbitionPageScene {
-        val facts = repo.ambitionFacts(pack)
-        val row = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == goalId && !it.deleted }
-        requireNotNull(row) { "Cette ambition n'est plus présente dans le journal." }
-        val goal = Codec.json.decodeFromString<Goal>(row.payload)
+        val read = try { repo.readAmbitionPath(goalId, pack) }
+        catch (e: IllegalArgumentException) {
+            // A corrupt/unsupported held document never silently becomes an unconfigured legacy path.
+            val facts = repo.ambitionFacts(pack)
+            val row = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == goalId && !it.deleted }
+            val goal = Codec.json.decodeFromString<Goal>(requireNotNull(row) { "Cette ambition n'est plus présente dans le journal." }.payload)
+            require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n'est pas une ambition du Chemin." }
+            if (goal.heldPath == null) throw e
+            return unavailable(goal, facts.canonicalRevision, facts.at,
+                facts.journal.input.settings.timeZoneId, e.message ?: "Le document adopté ne peut pas être relu exactement.")
+        }
+        val facts = read.facts
+        val goal = read.goal
         require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n'est pas une ambition du Chemin." }
         val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
         val selections = try { AmbitionProtocols.selections(goal, pack) }
         catch (e: IllegalArgumentException) {
             if (goal.ambitionConfiguration == null) throw e
-            // The canonical goal stays readable; invalid declared context never falls back to a plan.
-            val unavailable = AmbitionPageScenes.read(goal, facts.canonicalRevision, facts.at, null, zone)
-            val reason = (e.message ?: "Les choix de protocole doivent être relus.") + " Précise à nouveau les conditions de l'ambition."
-            return unavailable.copy(limitsFr = unavailable.limitsFr + reason,
-                path = unavailable.path.copy(waitingFr = reason, unknownsFr = unavailable.path.unknownsFr + reason))
+            return unavailable(goal, facts.canonicalRevision, facts.at,
+                facts.journal.input.settings.timeZoneId,
+                (e.message ?: "Les choix de protocole doivent être relus.") + " Précise à nouveau les conditions de l'ambition.")
         }
-        val project = CheminProjector.project(AmbitionUnderstanding.understand(goal.name), facts, selections)
-        val findings = PathStructureCritic.check(project, facts)
-        require(findings.isEmpty()) { "La lecture du chemin doit être actualisée avant d'afficher des séances." }
-        return AmbitionPageScenes.read(goal, facts.canonicalRevision, facts.at, AmbitionPageProjection(goal, project), zone)
+        val fresh = CheminProjector.project(AmbitionUnderstanding.understand(goal.name), facts, selections)
+        require(PathStructureCritic.check(fresh, facts).isEmpty()) {
+            "La lecture du chemin doit être actualisée avant d'afficher des séances."
+        }
+        val page = AmbitionPageScenes.read(goal, facts.canonicalRevision, facts.at,
+            AmbitionPageProjection(goal, fresh), zone)
+        return AmbitionRevisionBinding.page(read, fresh, page)
+    }
+
+    private fun unavailable(goal: Goal, revision: String, at: Long, zoneId: String?, reason: String): AmbitionPageScene {
+        val zone = runCatching { ZoneId.of(zoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
+        val page = AmbitionPageScenes.read(goal, revision, at, null, zone)
+        return page.copy(limitsFr = page.limitsFr + reason,
+            path = page.path.copy(waitingFr = reason, unknownsFr = page.path.unknownsFr + reason))
     }
 }

@@ -61,6 +61,7 @@ internal fun AmbitionAtelier2027(
     prepareLabelFr: String = "Préparer l'adoption de cette ambition",
     noticeFr: String? = null,
     closeLabelFr: String = "Garder le brouillon et fermer",
+    onInspectSource: ((ProofSource) -> Unit)? = null,
 ) {
     BackHandler(onBack = onClose)
     val scroll = rememberScrollState()
@@ -179,7 +180,7 @@ internal fun AmbitionAtelier2027(
                                 Text(proof.gapFr)
                                 Text(proof.freshnessFr, style = MaterialTheme.typography.bodySmall)
                                 Text(proof.comparisonFr, style = MaterialTheme.typography.bodySmall)
-                                ProofSources(proof.sources)
+                                ProofSources(proof.sources, onInspectSource)
                             }
                             if (onConfigurationChange != null) clarificationRows
                                 .filter { it.requirementId == proof.id }.forEach { question ->
@@ -228,7 +229,7 @@ internal fun AmbitionAtelier2027(
                             }
                         }
                         scene.path.milestones.forEach { milestone ->
-                            Text(milestone.criterionFr, Modifier.testTag("ambition-milestone-${milestone.id}")); ProofSources(milestone.sources)
+                            Text(milestone.criterionFr, Modifier.testTag("ambition-milestone-${milestone.id}")); ProofSources(milestone.sources, onInspectSource)
                         }
                         if (scene.path.sessions.isNotEmpty()) {
                             Text("Les prochaines séances candidates", style = MaterialTheme.typography.titleMedium)
@@ -244,7 +245,7 @@ internal fun AmbitionAtelier2027(
                                     Text("Ouvrir l'aperçu de séance", style = MaterialTheme.typography.labelMedium)
                                 }
                             }
-                            ProofSources(session.sources)
+                            ProofSources(session.sources, onInspectSource)
                         }
                         if (onOpenThread != null) TextButton(onOpenThread, Modifier.heightIn(min = 48.dp).testTag("ambition-open-thread")) { Text("Ouvrir le Fil du temps") }
                         if (scene.path.notPreparedFr.isNotEmpty()) Text("Ce que le chemin ne prépare pas", style = MaterialTheme.typography.titleMedium)
@@ -277,9 +278,13 @@ private fun AmbitionBlock(tag: String, description: String? = null, content: @Co
 }
 
 @Composable
-internal fun ProofSources(sources: List<ProofSource>) {
+internal fun ProofSources(sources: List<ProofSource>, onInspectSource: ((ProofSource) -> Unit)? = null) {
     sources.forEach { source ->
-        Text(source.labelFr, style = MaterialTheme.typography.bodySmall)
+        if (onInspectSource == null) Text(source.labelFr, style = MaterialTheme.typography.bodySmall)
+        else TextButton({ onInspectSource(source) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .testTag("ambition-source-${source.kind}-${source.id}")) {
+            Text("Consulter la source · ${source.labelFr}")
+        }
     }
 }
 

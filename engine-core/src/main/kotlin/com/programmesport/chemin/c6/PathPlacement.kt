@@ -17,7 +17,7 @@ object PathPlacement {
         INVALID_P4_REVISIONS, INVALID_CHOICE, STALE_CHOICE, INVALID_ZONE, RECOMPOSE_FOR_OTHER_DAY,
         DST_GAP, DST_OVERLAP, INVALID_OFFSET, MISSING_BUDGET, INVALID_BUDGET,
         MISSING_AVAILABILITY, OUTSIDE_AVAILABILITY, PAST_CHOICE, OVERLAP, UNRESOLVED_COMMITMENT, BUDGET_EXCEEDED,
-        UNKNOWN_INTENT_DURATION, RECOVERY_REVIEW_REQUIRED, DUPLICATE_ACTIVITY }
+        UNKNOWN_INTENT_DURATION, RECOVERY_REVIEW_REQUIRED, DUPLICATE_ACTIVITY, METHOD_PLACEMENT_LIMIT }
     sealed interface Result {
         data class Ready(val review: Review) : Result
         data class Rejected(val code: Code, val reasonsFr: List<String>,
@@ -80,6 +80,10 @@ object PathPlacement {
         }
         if (start < facts.at) return reject(Code.PAST_CHOICE, "Une séance ne peut pas être placée dans le passé.")
         val plan = selected.plan
+        // Method-specific day/spacing caps use the actual chosen instant and canonical PLANNED rows.
+        // A minute budget is not permission to exceed an admitted method's physical limits.
+        val methodBlockers = PathMethods.placementBlockers(selected, facts, start)
+        if (methodBlockers.isNotEmpty()) return Result.Rejected(Code.METHOD_PLACEMENT_LIMIT, methodBlockers)
         val minutes = Coach.estimateMinutes(plan)
         val end = start + minutes * 60_000L
         val settings = facts.journal.input.settings

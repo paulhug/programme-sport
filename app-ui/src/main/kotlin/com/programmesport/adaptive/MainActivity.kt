@@ -476,6 +476,25 @@ fun SportApp(
     var ambitionOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
     var ambitionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
+    var ambitionRevisionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
+    val revisionController = vm.ambitionRevision
+    val revisionScene by revisionController.presentation.collectAsStateWithLifecycle()
+    val revisionAction by revisionController.action.collectAsStateWithLifecycle()
+    val revisionBusy by revisionController.busy.collectAsStateWithLifecycle()
+    val revisionError by revisionController.errorFr.collectAsStateWithLifecycle()
+    val revisionDecidedGoalId by revisionController.decidedGoalId.collectAsStateWithLifecycle()
+    LaunchedEffect(ambitionRevisionGoalId) {
+        ambitionRevisionGoalId?.let(revisionController::open) ?: revisionController.close()
+    }
+    DisposableEffect(revisionController) { onDispose { revisionController.dismissReview() } }
+    LaunchedEffect(revisionDecidedGoalId) {
+        revisionDecidedGoalId?.let { id ->
+            ambitionRevisionGoalId = null
+            ambitionGoalId = id
+            vm.readAmbitionPage(id)
+            revisionController.close()
+        }
+    }
     var ambitionTestReturnGoalId by rememberSaveable { mutableStateOf<String?>(null) }
     var ambitionTestReturnAtelier by rememberSaveable { mutableStateOf(false) }
     var ambitionPlacementOpen by rememberSaveable { mutableStateOf(false) }
@@ -505,6 +524,9 @@ fun SportApp(
         ambitionGoalId?.let(vm::readAmbitionPage)
     }
 
+    val proofInspector = vm.proofInspector
+    val inspectedProof by proofInspector.state.collectAsStateWithLifecycle()
+    DisposableEffect(proofInspector) { onDispose { proofInspector.close() } }
     val ambitionController = vm.ambitionAtelier
     val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
     val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
@@ -520,7 +542,11 @@ fun SportApp(
     val openAmbitionTest: (String) -> Unit = { protocolId ->
         if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING &&
             ambitionScene.understanding.canConfirm) {
-            if (vm.pack.tests.any { it.id == protocolId && it.guided != null }) {
+            val requestedProtocol = vm.pack.tests.singleOrNull { it.id == protocolId }
+            if (requestedProtocol != null && requestedProtocol.guided == null &&
+                !com.programmesport.chemin.c5.D35ManualProtocols.supports(requestedProtocol)) {
+                vm.message.value = "Ce protocole est présent, mais sa saisie n'est pas encore raccordée. Aucun résultat n'est créé."
+            } else if (requestedProtocol != null) {
                 ambitionController.dismissReview()
                 ambitionTestReturnGoalId = ambitionGoalId
                 ambitionTestReturnAtelier = ambitionOpen
@@ -652,10 +678,12 @@ fun SportApp(
     // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
-    val goToTab: (Int) -> Unit = { target ->
+    val goToTab: (Int) -> Unit = goToTab@ { target ->
+        if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@goToTab
         ambitionGoalId = null
         ambitionOpen = false
         ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
+        ambitionRevisionGoalId = null; revisionController.close()
         threadReturnTab = null; threadReturnView = null
         searchReturn = false
         liveReturnRoute = false
@@ -690,10 +718,12 @@ fun SportApp(
         threadReturnTab = origin; threadReturnView = originView
         jourView = "thread"; threadFocus = day.toString()
     }
-    val selectFeature: (String) -> Unit = { feature ->
+    val selectFeature: (String) -> Unit = selectFeature@ { feature ->
+        if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@selectFeature
         ambitionGoalId = null
         ambitionOpen = false
         ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
+        ambitionRevisionGoalId = null; revisionController.close()
         searchReturn = false
         liveReturnRoute = false
         healthMetricKey = null
@@ -786,8 +816,37 @@ fun SportApp(
             else -> Unit // Les recalculs typés restent dans l'hôte de consultation, sans écriture.
         }
     }
-    BackHandler(enabled = ambitionGoalId != null && chosenPlan == null && detailId == null && !ambitionOpen && !ambitionPlacementOpen) {
+    BackHandler(enabled = ambitionGoalId != null && ambitionRevisionGoalId == null && chosenPlan == null && detailId == null && !ambitionOpen && !ambitionPlacementOpen) {
         ambitionGoalId = null
+    }
+    if (ambitionRevisionGoalId != null) {
+        val writingRevision by rememberUpdatedState(revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
+        val closeRevision = {
+            if (!writingRevision) { revisionController.close(); ambitionRevisionGoalId = null }
+        }
+        ModalBottomSheet(onDismissRequest = closeRevision,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+                confirmValueChange = { value -> value != SheetValue.Hidden || !writingRevision })) {
+            val scene = revisionScene
+            if (scene != null) AmbitionRevision2027(scene, closeRevision,
+                revisionController::prepareAdoption, revisionController::prepareKeep,
+                onSession = { candidate ->
+                    if (!writingRevision) {
+                        revisionController.dismissReview(); ambitionRevisionGoalId = null; showPlan(candidate.plan)
+                    }
+                }, action = revisionAction, onConfirmAction = revisionController::confirm,
+                onDismissAction = revisionController::dismissReview,
+                onUndoAction = { vm.journalUndo.value?.let(vm::undoJournalChange) },
+                onPrepareReconfirmation = revisionController::prepareReconfirmation,
+                modifier = Modifier.fillMaxHeight(0.95f))
+            else Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(revisionError ?: if (revisionBusy) "Lecture du chemin adopté et des faits actuels…" else "La comparaison n'est pas disponible.")
+                TextButton(closeRevision, Modifier.heightIn(min = 48.dp)) { Text("Fermer sans décider") }
+            }
+        }
+    }
+    inspectedProof?.let { inspection ->
+        ProofSource2027(inspection, proofInspector::close, proofInspector::openCurrentVersion)
     }
     if (ambitionOpen) {
         val writingAtelier by rememberUpdatedState(ambitionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
@@ -808,6 +867,11 @@ fun SportApp(
                 clarification = ambitionClarifications,
                 onConfigurationChange = ambitionController::updateProtocolChoice,
                 onOpenTest = openAmbitionTest,
+                onInspectSource = { source ->
+                    if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+                        ambitionController.dismissReview(); proofInspector.open(source)
+                    }
+                },
                 phraseEditable = ambitionEditingGoalId == null,
                 prepareLabelFr = if (ambitionEditingGoalId == null) "Préparer l'adoption de cette ambition" else "Revoir les conditions de cette ambition",
                 noticeFr = ambitionNotice,
@@ -1189,10 +1253,13 @@ fun SportApp(
                 if (page == null) Column(Modifier.fillMaxSize().padding(16.dp)) {
                     TextButton({ ambitionGoalId = null }) { Text("Retour aux ambitions") }
                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
-                } else AmbitionDetail2027(page,
+                } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+                AmbitionDetail2027(page,
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
                     onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },
+                    onInspectSource = proofInspector::open,
+                    onReviewPath = { ambitionRevisionGoalId = page.goalId },
                     onSession = { candidate ->
                         ambitionPlacementCandidateId = candidate.id
                         ambitionPlacementOpen = true
@@ -1204,6 +1271,7 @@ fun SportApp(
                     onOpenThread = { goToTab(0); jourView = "thread" },
                     refreshing = ambitionPageReading,
                     zoneId = state.settings.timeZoneId ?: "UTC")
+                }
             } else if (coachOpen) {
                 screenStates.SaveableStateProvider("coach") {
                     CoachScreen(vm,state,closeCoach,showPlan,

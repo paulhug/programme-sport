@@ -23,7 +23,9 @@ import kotlinx.serialization.encodeToString
 open class SportApplication : Application() {
     protected open fun createDatabase(): LocalDatabase = LocalDatabase.open(this)
 
-    val repo by lazy { Repository(createDatabase()) }
+    private val applicationDatabase by lazy { createDatabase() }
+    val repo by lazy { Repository(applicationDatabase) }
+    internal val proofSourceReader by lazy { ProofSourceReader(applicationDatabase) }
     val activeSession by lazy { AndroidSessionRuntime(this) }
     val outdoorRecordingScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO)
     protected open fun createOutingStore() = com.programmesport.outing.OutingStore(
@@ -633,6 +635,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onError = { reason -> message.value = reason })
     }
     internal val ambitionPlacement by ambitionPlacementOwner
+    private val proofSourceOwner = lazy {
+        ProofSourceController(viewModelScope, (app as SportApplication).proofSourceReader, pack)
+    }
+    internal val proofInspector by proofSourceOwner
+    private val ambitionRevisionOwner = lazy {
+        AmbitionRevisionController(viewModelScope, repo, pack, AmbitionRevisionBinding::scene,
+            onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message },
+            onError = { reason -> message.value = reason })
+    }
+    internal val ambitionRevision by ambitionRevisionOwner
     internal val ambitionPage = MutableStateFlow<com.programmesport.experience.ambition.AmbitionPageScene?>(null)
     internal val ambitionPageReading = MutableStateFlow(false)
     private var ambitionPageJob: Job? = null
@@ -1139,6 +1151,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         if (ambitionPlacementOwner.isInitialized()) ambitionPlacementOwner.value.dispose()
+        if (proofSourceOwner.isInitialized()) proofSourceOwner.value.close()
+        if (ambitionRevisionOwner.isInitialized()) ambitionRevisionOwner.value.close()
         nanoAssistant.forget()
         activeSession.runtime.detach(sessionOwner)
         cancelBackupImport()

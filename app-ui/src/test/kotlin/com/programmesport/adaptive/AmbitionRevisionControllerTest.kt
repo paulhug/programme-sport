@@ -1,0 +1,151 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import com.programmesport.chemin.AmbitionUnderstanding
+import com.programmesport.chemin.c4.CheminProjector
+import com.programmesport.chemin.c6.AmbitionAdoption
+import com.programmesport.chemin.c7.JournalFingerprint
+import com.programmesport.experience.actions.ActionPhase
+import com.programmesport.experience.ambition.AmbitionRevisionStage
+import java.time.LocalDate
+import java.time.LocalTime
+import kotlinx.coroutines.*
+import kotlinx.serialization.encodeToString
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.SQLiteMode
+
+/** Actual repository/P4 and both host controllers; declared SYNTHETIC completed activities, no model. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = TestSportApplication::class)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class AmbitionRevisionControllerTest {
+    @get:Rule val compose = createComposeRule()
+    private lateinit var db: LocalDatabase
+    private lateinit var repo: Repository
+    private lateinit var scope: CoroutineScope
+    private val pack = ContentPack.load()
+    private val receipts = mutableListOf<ActionReceipt>()
+    private val errors = mutableListOf<String>()
+    private lateinit var revision: AmbitionRevisionController
+    private lateinit var placement: AmbitionPlacementController
+
+    @Before fun ready() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        repo = Repository(db)
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        revision = AmbitionRevisionController(scope, repo, pack, AmbitionRevisionBinding::scene, receipts::add, errors::add)
+        placement = AmbitionPlacementController(scope, repo, pack, receipts::add, errors::add)
+        compose.setContent { MaterialTheme { Text("SYNTHETIC · contrôleurs de chemin et de placement réels") } }
+    }
+    @After fun close() {
+        compose.runOnIdle { revision.close(); placement.dispose(); scope.cancel() }
+        compose.repositoryFixture { db.close() }
+    }
+
+    private fun adoptedRun(): Goal = compose.repositoryFixture {
+        val now = System.currentTimeMillis()
+        repo.put("settings", "preferences", Codec.json.encodeToString(Settings(easyPace = 390, timeZoneId = "UTC",
+            weeklyMinutes = (1..7).associateWith { 180 }, windows = listOf("00:00", "23:59"))), now)
+        pack.equipment.forEach { repo.put("equipment", it.id, Codec.json.encodeToString(it.copy(confirmed = true)), now) }
+        val protocol = pack.tests.single { it.id == "run_10k" }
+        val reference = TestResult("SYNTHETIC-c7-reference", protocol.id, 3600.0, now - 2 * 86_400_000L,
+            true, true, context = "standardized", version = protocol.version, attempt = "SYNTHETIC-c7-reference",
+            conditions = BenchmarkConditions("route mesurée", warmupDose = 1,
+                course = BenchmarkCourse("road", true, true, 300, 390)), seconds = 3600.0,
+            distanceM = 10000.0, lowerIsBetter = true)
+        repo.put("test", reference.id, Codec.json.encodeToString(reference), reference.at)
+        val easy = Activity("SYNTHETIC-c7-prior-run", "run", now - 4 * 86_400_000L, "UTC", duration = 2700,
+            distanceM = 6000.0, rpe = 4.0, sources = listOf(Source(Origin.MANUAL, "SYNTHETIC · réalisé", at = now - 4 * 86_400_000L)))
+        repo.saveActivity(easy)
+        val project = CheminProjector.project(AmbitionUnderstanding.understand("Je veux courir 10 km sur route en moins de 50 minutes."), repo.ambitionFacts(pack))
+        val checked = repo.prepareAmbition(project, 0, pack)
+        val gateway = AssistantGateway()
+        val receipt = repo.confirmAmbition(checked, gateway, gateway.approveReviewed(checked.request, false), pack)
+        repo.readAmbitionPath(receipt.entity, pack).goal.also { assertNotNull(it.heldPath) }
+    }
+    private fun openRevision(goal: Goal) {
+        compose.runOnIdle { revision.open(goal.id) }
+        compose.awaitOrDump("fresh revision controller read", 20_000) { !revision.busy.value && (revision.presentation.value != null || revision.errorFr.value != null) }
+        assertNull(revision.errorFr.value, revision.errorFr.value)
+    }
+    private fun openPlacement(goal: Goal) {
+        compose.runOnIdle { placement.open(goal.id) }
+        compose.awaitOrDump("fresh placement controller read", 20_000) { !placement.state.value.busy }
+    }
+    private fun completed(sport: String, id: String): Activity {
+        val at = System.currentTimeMillis() - 3_600_000L
+        return Activity(id, sport, at, "UTC", duration = if (sport == "run") 2700 else 600,
+            distanceM = if (sport == "run") 6000.0 else 700.0, rpe = 4.0,
+            sources = listOf(Source(Origin.MANUAL, "SYNTHETIC · activité terminée déclarée", at = at)))
+    }
+
+    @Test fun isolatedCompletedActivityHasAnExplicitP4ReconfirmationThenAllowsTheNextExactPlacement() {
+        val original = adoptedRun()
+        openPlacement(original)
+        assertNull(placement.state.value.errorFr, placement.state.value.errorFr)
+        assertTrue(placement.state.value.project!!.sessions.isNotEmpty())
+        val before = compose.repositoryFixture { repo.readAmbitionPath(original.id, pack) }
+        val walk = completed("walk", "SYNTHETIC-c7-one-walk")
+        compose.repositoryFixture { repo.saveActivity(walk) }
+        openRevision(original)
+        assertEquals(AmbitionRevisionStage.CURRENT, revision.presentation.value!!.stage)
+        val after = compose.repositoryFixture { repo.readAmbitionPath(original.id, pack) }
+        assertNotEquals(JournalFingerprint.of(before.before!!), JournalFingerprint.of(after.facts.journal))
+        openPlacement(original)
+        assertNotNull("Fresh facts must not silently replace the held baseline.", placement.state.value.errorFr)
+        assertTrue("STABLE after a harmless completion needs a real decision, not a dead-end message: ${revision.presentation.value}",
+            revision.presentation.value!!.canPrepareReconfirmation)
+        val criticalBefore = compose.repositoryFixture { repo.currentKinds(setOf("activity", "test", "session")) }
+        compose.runOnIdle { revision.prepareReconfirmation() }
+        compose.awaitOrDump("reconfirmation P4 prepared", 20_000) { !revision.busy.value && revision.action.value != null }
+        assertEquals(revision.errorFr.value, ActionPhase.PREPARED, revision.action.value!!.phase)
+        assertEquals(original, compose.repositoryFixture { repo.readAmbitionPath(original.id, pack).goal })
+        compose.runOnIdle { revision.confirm() }
+        compose.awaitOrDump("reconfirmation committed", 20_000) { revision.action.value?.phase == ActionPhase.DONE || revision.action.value?.phase == ActionPhase.REFUSED }
+        assertEquals(revision.errorFr.value, ActionPhase.DONE, revision.action.value!!.phase)
+        val renewed = compose.repositoryFixture { repo.readAmbitionPath(original.id, pack) }
+        assertEquals(PathDecision.RECONFIRM_CURRENT, renewed.lastDecision!!.decision)
+        assertEquals(original.copy(heldPath = renewed.goal.heldPath), renewed.goal)
+        assertEquals(before.current!!.sessions.map { it.plan.steps }, renewed.current!!.sessions.map { it.plan.steps })
+        assertEquals(criticalBefore, compose.repositoryFixture { repo.currentKinds(setOf("activity", "test", "session")) })
+        openPlacement(renewed.goal)
+        assertNull(placement.state.value.errorFr, placement.state.value.errorFr)
+        val candidate = placement.state.value.project!!.sessions.first { it.plan.steps.none { step -> step.hard } }
+        val envelope = candidate.envelope!!
+        compose.runOnIdle { placement.prepare(candidate.id, LocalDate.parse(envelope.civilDay), LocalTime.of(20, 17), envelope.zoneId) }
+        compose.awaitOrDump("next exact placement P4", 20_000) { !placement.state.value.busy }
+        assertEquals(placement.state.value.errorFr, ActionPhase.PREPARED, placement.state.value.action?.phase)
+        assertTrue(compose.repositoryFixture { repo.currentKinds(setOf("activity")).map { Codec.json.decodeFromString<Activity>(it.payload) }.none { it.state == ActivityState.PLANNED } })
+        compose.runOnIdle { placement.confirm() }
+        compose.awaitOrDump("one next planned activity", 20_000) { placement.state.value.action?.phase in setOf(ActionPhase.DONE, ActionPhase.REFUSED) }
+        assertEquals(placement.state.value.errorFr, ActionPhase.DONE, placement.state.value.action?.phase)
+        val planned = compose.repositoryFixture { repo.currentKinds(setOf("activity")).map { Codec.json.decodeFromString<Activity>(it.payload) }.single { it.state == ActivityState.PLANNED } }
+        assertEquals(candidate.plan.steps, planned.targets)
+        assertEquals(walk, compose.repositoryFixture { repo.activity(walk.id) })
+    }
+
+    @Test fun oneRelevantCompletedRunCannotLeaveBothAQualifiedRevisionAndReconfirmationUnavailable() {
+        val goal = adoptedRun()
+        val run = completed("run", "SYNTHETIC-c7-one-relevant-run")
+        compose.repositoryFixture { repo.saveActivity(run) }
+        openRevision(goal)
+        val scene = revision.presentation.value!!
+        assertTrue("Actual controller dead end after one completed run: stage=${scene.stage}, limits=${scene.limitsFr}, errors=$errors",
+            scene.canPrepareAdoption || scene.canPrepareReconfirmation)
+        assertTrue(compose.repositoryFixture { repo.currentKinds(setOf("activity")).map { Codec.json.decodeFromString<Activity>(it.payload) }.none { it.state == ActivityState.PLANNED } })
+        assertNull(revision.action.value)
+    }
+}
