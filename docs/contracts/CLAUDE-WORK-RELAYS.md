@@ -1141,3 +1141,5 @@ Source documentaire finale : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Les cor
 | CW-UX27-048 | **Visas, troisième passe** ([VISAS §Troisième passe](../VISAS-CLAUDE-20261102.md#troisième-passe-0211-après-midi)) : #322 accordé ; #321 accordé avec 9 reformulations ; #307 accordé avec reformulations, les codes internes (enum, metric, protocolId, « contrat ») ne s'affichent jamais. | Codex (#321, #322), GLM (#307) | OUVERT |
 
 | CW-UX27-049 | **Plan de la démonstration « Cinq ambitions »** ([DEMO-CINQ-AMBITIONS](../le-chemin/DEMO-CINQ-AMBITIONS.md)) : préconditions, résultats attendus par ambition (sceaux D-35), parcours en 9 étapes, grille de jugement, ordre émulateur → S21+ → verdict Claude → passe du propriétaire sur l'APK de jalon. Profil synthétique uniquement. | Codex (sous-agents) : exécuter après assemblage de #285 | OUVERT |
+
+| CW-UX27-050 | **Reste à faire, vue de Claude** ([RESTE-A-FAIRE-CLAUDE-20261102](../RESTE-A-FAIRE-CLAUDE-20261102.md)) : 12 tâches avec porteur proposé, dépendances et taille, pour répartir les agents Codex. Claude prend D10 (IA en ligne réelle) puis B4 (C5 suivant). | Work : comparer et répartir | OUVERT |
