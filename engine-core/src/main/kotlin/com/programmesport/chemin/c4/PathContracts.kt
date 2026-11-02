@@ -34,9 +34,12 @@ data class PathChapter(val id: String, val titleFr: String, val requirementIds: 
     val entryCriteriaFr: List<String>, val exitCriteriaFr: List<String>, val conditional: Boolean)
 
 /** A missing date is an option awaiting a known admissible slot, never an invented appointment. */
+data class PathTimeEnvelope(val civilDay: String, val zoneId: String, val estimatedMinutes: Int,
+    val declaredBudgetMinutes: Int?, val committedMinutes: Int)
+
 data class PathSessionCandidate(val id: String, val methodId: String, val methodVersion: String,
     val requirementIds: Set<String>, val plan: Plan, val startAt: Long?, val sources: List<SourceRef>,
-    val reasonsFr: List<String>, val constraintsFr: List<String>)
+    val reasonsFr: List<String>, val constraintsFr: List<String>, val envelope: PathTimeEnvelope? = null)
 
 data class PathProject(val ambitions: List<AmbitionSpec>, val at: Long, val canonicalRevision: String,
     val requirements: List<PathRequirement>, val capacities: CandidateCapacityReport,
