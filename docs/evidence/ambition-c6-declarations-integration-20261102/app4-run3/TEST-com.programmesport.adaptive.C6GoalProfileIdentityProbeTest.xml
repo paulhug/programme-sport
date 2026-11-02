@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.C6GoalProfileIdentityProbeTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-11-02T11:45:55.515Z" hostname="307fb7d058d1" time="0.153">
+  <properties/>
+  <testcase name="anIndependentSourceProfileMustNotBecomeAnAdditionalCoachObjective" classname="com.programmesport.adaptive.C6GoalProfileIdentityProbeTest" time="0.148">
+    <failure message="java.lang.AssertionError: Proposed profile encoding is consumed by Coach as an objective: before=[], after=[b1a4bb48-5954-4c3e-ad5b-cdb255a83b9b]; prescription equality=true expected:&lt;[]&gt; but was:&lt;[Goal(id=b1a4bb48-5954-4c3e-ad5b-cdb255a83b9b, name=SYNTHETIC · profil déclaré vélo-course, quality=null, metric=free, target=null, unit=, priority=1.0, deadline=null, status=ACTIVE, created=1799999999000, modified=1799999999000, baseline=null, baselineAt=null, notes=null, exerciseTarget=null, lowerIsBetter=null, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=AmbitionConfiguration(phrase=SYNTHETIC · profil déclaré vélo-course, packVersion=1.7.1-d35-c5-v1, packFingerprint=2ef040b1677eff83fb8a2a70c2873d6161fb558a6dd4c5834d51e284b5007d70, choices=[AmbitionProtocolChoice(requirementId=source-choice-b1a4bb48-5954-4c3e-ad5b-cdb255a83b9b, protocolId=null, protocolVersion=null, conditions={scope_id=skill.hybrid_transitions:personal_multisport_brick, sequence=bike→run}, declarationRef=null)], version=1), heldPath=null)]&gt;" type="java.lang.AssertionError">java.lang.AssertionError: Proposed profile encoding is consumed by Coach as an objective: before=[], after=[b1a4bb48-5954-4c3e-ad5b-cdb255a83b9b]; prescription equality=true expected:&lt;[]&gt; but was:&lt;[Goal(id=b1a4bb48-5954-4c3e-ad5b-cdb255a83b9b, name=SYNTHETIC · profil déclaré vélo-course, quality=null, metric=free, target=null, unit=, priority=1.0, deadline=null, status=ACTIVE, created=1799999999000, modified=1799999999000, baseline=null, baselineAt=null, notes=null, exerciseTarget=null, lowerIsBetter=null, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=AmbitionConfiguration(phrase=SYNTHETIC · profil déclaré vélo-course, packVersion=1.7.1-d35-c5-v1, packFingerprint=2ef040b1677eff83fb8a2a70c2873d6161fb558a6dd4c5834d51e284b5007d70, choices=[AmbitionProtocolChoice(requirementId=source-choice-b1a4bb48-5954-4c3e-ad5b-cdb255a83b9b, protocolId=null, protocolVersion=null, conditions={scope_id=skill.hybrid_transitions:personal_multisport_brick, sequence=bike→run}, declarationRef=null)], version=1), heldPath=null)]&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.adaptive.C6GoalProfileIdentityProbeTest$anIndependentSourceProfileMustNotBecomeAnAdditionalCoachObjective$1.invokeSuspend(C6GoalProfileIdentityProbeTest.kt:49)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at com.programmesport.adaptive.C6GoalProfileIdentityProbeTest.anIndependentSourceProfileMustNotBecomeAnAdditionalCoachObjective(C6GoalProfileIdentityProbeTest.kt:27)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

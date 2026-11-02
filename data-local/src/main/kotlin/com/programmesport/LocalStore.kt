@@ -625,7 +625,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             require(ambitions == project.ambitions) { "La compréhension de l’ambition a changé : relisez-la." }
             require(ambitionIndex in ambitions.indices) { "Choisissez une ambition à adopter." }
             require(configuration == null || ambitions.size == 1 && ambitionIndex == 0) { "Précisez une seule ambition à la fois." }
-            val configured = AmbitionProtocols.selections(ambitions[ambitionIndex].phrase, pack, configuration)
+            val configured = AmbitionProtocols.selections(ambitions[ambitionIndex].phrase, facts, configuration,
+                setOf(AmbitionAdoption.goal(project, ambitionIndex, now).id))
             val rebuilt = CheminProjector.project(ambitions, facts, configured)
             require(rebuilt == project) { "Le chemin ne correspond pas aux faits canoniques : recalculez-le." }
             val frozenConfiguration = configuration?.let { AmbitionProtocols.configure(it.phrase, pack, it.choices) }
@@ -663,7 +664,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 require(AmbitionProtocols.packFingerprint(it) == held.packFingerprint) { "Le catalogue a changé : relisez le chemin." }
             } }
             if (review.goal.ambitionConfiguration != null)
-                AmbitionProtocols.selections(review.goal, requireNotNull(pack) { "Relisez le catalogue courant avant confirmation." })
+                AmbitionProtocols.selections(review.goal, AmbitionAdoption.facts(
+                    requireNotNull(pack) { "Relisez le catalogue courant avant confirmation." },
+                    dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
             val written = if (review.heldPreview != null) {
                 // The baseline contains this Goal's REAL first event ID, never a fabricated one.
                 // Failure of either revision rolls back both; the reviewed project remains exact.
@@ -708,7 +711,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             require(!previous.deleted) { "Cette ambition a été supprimée." }
             val goal = Codec.json.decodeFromString<Goal>(previous.payload)
             require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n’est pas une ambition du Chemin." }
-            AmbitionProtocols.selections(goal.name, pack, configuration)
+            AmbitionProtocols.selections(goal.copy(ambitionConfiguration = configuration),
+                AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
             val frozen = configuration?.let { AmbitionProtocols.configure(goal.name, pack, it.choices) }
             require(frozen != goal.ambitionConfiguration) { "Aucun choix de protocole n’a changé." }
             val guards = dao.currentIncludingDeleted().filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
@@ -733,7 +737,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 .associate { "${it.kind}:${it.entity}" to it.id }
             require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) { "Le journal ou l’ambition a changé : relisez les choix." }
             require(AmbitionProtocols.packFingerprint(pack) == review.packFingerprint) { "Le catalogue a changé : relisez la configuration." }
-            AmbitionProtocols.selections(review.goalAfter, pack)
+            AmbitionProtocols.selections(review.goalAfter,
+                AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
             val written = append("goal", review.entity, review.afterPayload, review.goalAfter.created,
                 source = review.previous.source, sourceId = review.previous.sourceId)
             ActionReceipt(review.capability, review.entity, written.id,
@@ -790,7 +795,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         db.withTransaction {
             val now = clock.millis()
             val read = readAmbitionPathInside(goalId, pack, now)
-            val selections = AmbitionProtocols.selections(read.goal, pack)
+            val selections = AmbitionProtocols.selections(read.goal, read.facts)
             val current = read.current
             val understanding = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))
             val proposal = current?.let { com.programmesport.chemin.c7.PathRevisionEngine.evaluate(it,
@@ -862,7 +867,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val guards = dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }
             require(guards == review.guards && dao.head("goal:${review.entity}") == review.previous) {
                 "Le journal a changé : relisez le chemin." }
-            AmbitionProtocols.selections(review.goalAfter, pack)
+            AmbitionProtocols.selections(review.goalAfter,
+                AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
             val held = requireNotNull(review.goalAfter.heldPath)
             HeldPathCodec.readProject(held)
             heldBefore(held)

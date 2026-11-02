@@ -95,7 +95,7 @@ internal class AmbitionPlacementController(
             refuse(PathPlacement.Code.INVALID_PROJECT, "Relire cet objectif comme ambition libre avant de placer une séance.")
         val spec = AmbitionUnderstanding.understand(goal.name)
         if (!spec.qualification.proceeds) refuse(PathPlacement.Code.INVALID_PROJECT, "La compréhension de cette ambition doit être clarifiée.")
-        val project = CheminProjector.project(spec, facts, AmbitionProtocols.selections(goal, pack))
+        val project = CheminProjector.project(spec, facts, AmbitionProtocols.selections(goal, facts))
         val findings = PathStructureCritic.check(project, facts)
         if (findings.isNotEmpty()) throw Refusal(PathPlacement.Result.Rejected(PathPlacement.Code.INVALID_PROJECT, findings.map { it.textFr }))
         val eligible = held.current?.let { document ->

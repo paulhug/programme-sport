@@ -80,7 +80,7 @@ internal object AmbitionRevisionBinding {
 
     /** Current evidence and the held document are different things. Only fresh authenticated candidates may be placed. */
     fun page(read: HeldPathRead, fresh: PathProject, currentPage: AmbitionPageScene): AmbitionPageScene {
-        val selections = com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, read.facts.pack)
+        val selections = com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, read.facts)
         val held = read.current
         val assessment = held?.let { PathRevisionEngine.assess(it, requireNotNull(read.before), read.facts,
             selections, read.refusedProposalIds,

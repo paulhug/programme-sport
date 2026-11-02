@@ -67,7 +67,11 @@ internal fun AmbitionAtelier2027(
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val phraseFocus = remember { FocusRequester() }
-    val clarificationRows = if (onConfigurationChange != null) clarification?.questions.orEmpty().take(3) else emptyList()
+    var editingDeclaration by rememberSaveable(scene.phrase) { mutableStateOf<String?>(null) }
+    val editingQuestion = clarification?.selections?.singleOrNull { it.requirementId == editingDeclaration }
+    val clarificationRows = if (onConfigurationChange != null)
+        (listOfNotNull(editingQuestion) + clarification?.questions.orEmpty().filterNot { it.requirementId == editingDeclaration }).take(3)
+        else emptyList()
     fun editPhrase() { if (!phraseEditable) return; scope.launch { scroll.scrollTo(0); phraseFocus.requestFocus() } }
     Column(modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp).testTag("ambition-atelier"),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -181,6 +185,17 @@ internal fun AmbitionAtelier2027(
                                 Text(proof.freshnessFr, style = MaterialTheme.typography.bodySmall)
                                 Text(proof.comparisonFr, style = MaterialTheme.typography.bodySmall)
                                 ProofSources(proof.sources, onInspectSource)
+                            }
+                            clarification?.selections?.singleOrNull { it.requirementId == proof.id }?.let { answer ->
+                                val source = answer.declarations.singleOrNull { it.reference == answer.selected?.declarationRef }
+                                if (source != null && editingDeclaration != proof.id) {
+                                    Text("Déclaration choisie · ${source.labelFr}", Modifier.testTag("ambition-declaration-selected-${proof.id}"))
+                                    if (source.detailFr.isNotBlank()) Text(source.detailFr)
+                                    Text(source.recordedAtFr, style = MaterialTheme.typography.bodySmall)
+                                    TextButton({ editingDeclaration = proof.id }, Modifier.heightIn(min = 48.dp)
+                                        .testTag("ambition-declaration-edit-${proof.id}")) { Text("Modifier ce choix") }
+                                } else if (editingDeclaration == proof.id) TextButton({ editingDeclaration = null },
+                                    Modifier.heightIn(min = 48.dp)) { Text("Terminer le choix") }
                             }
                             if (onConfigurationChange != null) clarificationRows
                                 .filter { it.requirementId == proof.id }.forEach { question ->
