@@ -520,7 +520,11 @@ fun SportApp(
     val openAmbitionTest: (String) -> Unit = { protocolId ->
         if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING &&
             ambitionScene.understanding.canConfirm) {
-            if (vm.pack.tests.any { it.id == protocolId && it.guided != null }) {
+            val requestedProtocol = vm.pack.tests.singleOrNull { it.id == protocolId }
+            if (requestedProtocol != null && requestedProtocol.guided == null &&
+                !com.programmesport.chemin.c5.D35ManualProtocols.supports(requestedProtocol)) {
+                vm.message.value = "Ce protocole est présent, mais sa saisie n'est pas encore raccordée. Aucun résultat n'est créé."
+            } else if (requestedProtocol != null) {
                 ambitionController.dismissReview()
                 ambitionTestReturnGoalId = ambitionGoalId
                 ambitionTestReturnAtelier = ambitionOpen

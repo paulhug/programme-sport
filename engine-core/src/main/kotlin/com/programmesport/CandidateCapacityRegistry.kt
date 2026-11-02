@@ -25,6 +25,25 @@ class CandidateCapacityRegistry private constructor(
     val exercises: Map<String, List<CandidateCapacityLink>>,
     val sports: Map<String, List<CandidateCapacityLink>>,
 ) {
+    /** Explicit D35 measurement projection. It adds no method, dose, physiological proxy or validity policy. */
+    fun withD35ManualMeasurements(): CandidateCapacityRegistry {
+        val d35 = com.programmesport.chemin.c5.D35ManualProtocols
+        val rows = d35.definitions
+        val additions = rows.associate { d -> d.scopeId to CandidateCapacityScope(d.scopeId, d.capacityId, d.facets,
+            "APPROVED_BY_CLAUDE", setOf(d.id), emptyMap()) }
+        val links = rows.groupBy { it.id }.mapValues { (id, definitions) ->
+            val d = definitions.first()
+            CandidateTestBinding(id, id, d.unit, d35.VERSION, definitions.map { definition ->
+                CandidateCapacityLink(definition.capacityId, definition.facets, definition.scopeId, "QUALIFIED_PROTOCOL",
+                    "D35 : indicateur manuel exact, mêmes conditions typées et version ; aucune méthode ni aptitude globale déduite.")
+            })
+        }
+        require(additions.all { (id, value) -> scopes[id]?.let { it == value } != false })
+        require(links.all { (id, value) -> tests[id]?.let { it == value } != false })
+        return CandidateCapacityRegistry(if (version.endsWith("+${d35.VERSION}")) version else "$version+${d35.VERSION}",
+            capacities, scopes + additions, tests + links, exercises, sports)
+    }
+
     companion object {
         fun fromProposals(ontology: String, bindings: String, scopes: String): CandidateCapacityRegistry {
             val o = Json.parseToJsonElement(ontology).jsonObject

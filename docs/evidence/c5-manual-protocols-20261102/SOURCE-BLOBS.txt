@@ -1,0 +1,9 @@
+a3c6a40a62bb5e967ea1a8ef4186d3c1b503728c domain-model/src/main/kotlin/com/programmesport/BenchmarkModel.kt
+852c09373d3029361550e72aa91578382026b68b engine-core/src/main/kotlin/com/programmesport/chemin/c5/D35ManualProtocols.kt
+baa0ae547f07fefba94cbddfe92b3569284aa60c engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt
+fe621c2c476b8f49f20d6294d610a097fd9d6b6e experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionProtocolScene.kt
+2d12dde25677f00593fc875f20016ff3d30805f3 data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+0fd54c53a9c663e031bff4d880fe12ec7b61ccbe app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+2f959cab15be4d7c145eadabe8625943c73ebedb app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt
+2b11a9d0a423119a8a23e69543e03f032d91c9f4 app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmarkController.kt
+9c40ec8bfe17adc0730c15c0b56d3534daf806de app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmark2027.kt
