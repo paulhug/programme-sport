@@ -25,7 +25,7 @@ data class DemandRow(val id: String, val capacityId: String, val labelFr: String
 data class DemandsScene(val rows: List<DemandRow>, val sourceFr: String)
 
 /** Source timestamps are the canonical instants, not estimated dates or review dates. */
-data class ProofSource(val kind: String, val id: String, val at: Long?, val dateFr: String?) {
+data class ProofSource(val kind: String, val id: String, val at: Long?, val dateFr: String?, val revision: String? = null) {
     val labelFr: String get() = (when (kind) {
         "test" -> "Test enregistré"
         "activity" -> "Activité enregistrée"
@@ -169,7 +169,7 @@ object AmbitionScenes {
             })
     }
 
-    private fun sources(refs: List<SourceRef>, zone: ZoneId) = refs.map { ProofSource(it.kind, it.id, it.at, it.at?.let { at -> date(at, zone) }) }
+    private fun sources(refs: List<SourceRef>, zone: ZoneId) = refs.map { ProofSource(it.kind, it.id, it.at, it.at?.let { at -> date(at, zone) }, it.revision) }
     private fun date(at: Long, zone: ZoneId) = Instant.ofEpochMilli(at).atZone(zone).toLocalDate().toString()
     private fun seal(value: PathSeal) = CoverageSeal.valueOf(value.name)
     private fun importance(value: RequirementImportance) = when (value) {
