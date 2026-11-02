@@ -54,11 +54,12 @@ object HeldPathPlacement {
      * as rules. Full Plan (including its own instructions/reasons) and all other fields stay exact.
      * samePrescription deliberately remains stricter and is never used to retime the held path.
      */
-    internal fun sameContentForFreshEnvelope(held: PathSessionCandidate, fresh: PathSessionCandidate): Boolean {
+    internal fun sameContentForFreshEnvelope(held: PathSessionCandidate, fresh: PathSessionCandidate,
+        requireKnownBudget: Boolean = true): Boolean {
         if (held.startAt != null || fresh.startAt != null) return false
         val old = held.envelope ?: return false
         val next = fresh.envelope ?: return false
-        if (next.declaredBudgetMinutes == null) return false
+        if (requireKnownBudget && next.declaredBudgetMinutes == null) return false
         return held.copy(id = fresh.id, envelope = old.copy(civilDay = next.civilDay),
             reasonsFr = fresh.reasonsFr, constraintsFr = fresh.constraintsFr) == fresh
     }

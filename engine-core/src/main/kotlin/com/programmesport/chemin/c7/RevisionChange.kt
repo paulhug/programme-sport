@@ -140,10 +140,27 @@ object RevisionFactsReader {
             val beforeIds = before.input.activities.filter { it.at <= now && ActivityFacts.isObserved(it) }.map { it.id }.toSet()
             after.input.activities.sortedBy { it.at }.filter { it.at <= now && ActivityFacts.isObserved(it) && it.id !in beforeIds }.forEach { a ->
                 val partial = a.state == ActivityState.PARTIAL
+                val head = after.entries.singleOrNull { it.kind == "activity" && it.entity == a.id }
                 changes += RevisionChange("session:${a.id}", RevisionChangeKind.SESSION_COMPLETED,
                     if (partial) "Séance partiellement réalisée enregistrée (${a.sport})."
                     else "Séance réalisée enregistrée (${a.sport}).",
-                    a.id, a.at, listOf(SourceRef("activity", a.id, null, a.at)))
+                    a.id, head?.recorded ?: a.at, listOf(SourceRef("activity", a.id, head?.id, a.at)))
+            }
+        }
+        fun planning() {
+            fun intents(journal: SelfJournal): Map<String, Activity> {
+                val heads = journal.entries.filter { it.kind == "activity" }
+                val activities = if (heads.isEmpty()) journal.input.activities else heads.filterNot { it.deleted }
+                    .map { Codec.json.decodeFromString(Activity.serializer(), it.payload) }
+                return activities.filter(ActivityFacts::isIntent).associateBy { it.id }
+            }
+            val left = intents(before)
+            val right = intents(after)
+            ((left.keys - right.keys) + (right.keys - left.keys) +
+                left.keys.intersect(right.keys).filter { left[it] != right[it] }).sorted().forEach { id ->
+                constraint("planning:$id", RevisionChangeKind.ENGAGEMENT_CHANGED,
+                    "Séance prévue ajoutée, modifiée ou retirée : l’occupation du planning est à relire, sans performance déduite.",
+                    "activity", id)
             }
         }
         fun testResults() {
@@ -286,7 +303,7 @@ object RevisionFactsReader {
                     "Accès de lecture Santé retiré : les informations qu'il alimentait redeviennent inconnues.",
                     "health", now, emptyList())
         }
-        sessions(); testResults(); observations(); pain(); engagements(); availability(); ambitions(); healthGrant()
+        sessions(); planning(); testResults(); observations(); pain(); engagements(); availability(); ambitions(); healthGrant()
         val revision = SelfModel.revise(pack, before, after, now)
         // Empreintes C7 : la même échelle que celle qui identifie un chemin composé (JournalFingerprint) ;
         // les empreintes internes de la révision C3 restent disponibles dans `revision`.

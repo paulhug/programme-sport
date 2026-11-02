@@ -75,11 +75,15 @@ class CheminC7ReplayTest {
         var held = path0 // le chemin détenu, adopté volontairement à S0
         val adoptedFingerprint = JournalFingerprint.of(s0)
 
-        // S1 : une séance isolée + une mesure déclarée isolée : rien ne déclenche.
+        // S1 : une séance isolée modifie réellement la prescription C4 de reprise : examen volontaire, jamais progrès.
         val s1 = journal(weekNow(1), baselineTests, activities = listOf(easyRun("w1-run", at(1, 3))),
             observations = listOf(Observation("w1-weight", "weight", 82.4, "kg", at(1, 2), "UTC", Source(Origin.MANUAL, "Balance", at = at(1, 2)))))
         val afterSession = PathRevisionComposer.propose(pack, s0, s1, ambitions, ambitions, held, weekNow(1), selection)
-        assertEquals("une séance isolée ne déclenche rien (why=${afterSession.whyFr})", PathRevisionKind.STABLE, afterSession.decision)
+        assertEquals("La prescription C4 a changé, sans preuve de progrès (why=${afterSession.whyFr})", PathRevisionKind.REVIEW, afterSession.decision)
+        assertTrue(afterSession.changedSessions.isNotEmpty())
+        assertTrue(afterSession.whyFr.any { it.contains("aucune progression") })
+        assertSame(held, afterSession.current)
+        assertFalse(afterSession.writes)
 
         // S2 : rien de nouveau : stable.
         val afterQuiet = PathRevisionComposer.propose(pack, s1, s1, ambitions, ambitions, held, weekNow(2), selection)

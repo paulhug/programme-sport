@@ -99,10 +99,24 @@ object PathRevisionComposer {
             else null
         }
         val facts = original.copy(changes = (original.changes + newlyQualified).distinctBy { it.id })
-        val decision = PathRevisionDecider.decide(pack, facts, current, now)
+        var decision = PathRevisionDecider.decide(pack, facts, current, now)
+        var freshForReview: PathProject? = null
+        val observed = facts.changes.filter { it.kind == RevisionChangeKind.SESSION_COMPLETED }
+        if (decision.kind == PathRevisionKind.STABLE && current != null && observed.isNotEmpty()) {
+            val fresh = CheminProjector.project(afterAmbitions, after, selections)
+            // Counterfactual read at the SAME instant isolates the effect of actual journal facts.
+            // This is never substituted for, or persisted as, the exact historical held document.
+            val baselineAtNow = CheminProjector.project(beforeAmbitions,
+                after.copy(journal = before, canonicalRevision = com.programmesport.chemin.c6.AmbitionAdoption.revision(before.entries)), selections)
+            if (!sameContent(current, fresh) && !sameContent(baselineAtNow, fresh)) {
+                decision = PathRevisionDecision(PathRevisionKind.REVIEW, observed,
+                    observed.map { it.natureFr } + "Le contenu produit par C4 a changé après ces faits ; aucune progression de capacité n’est déduite. Comparaison et validation volontaires requises.")
+                freshForReview = fresh
+            }
+        }
         val recomposed = when (decision.kind) {
             PathRevisionKind.REVIEW, PathRevisionKind.RECOMPOSE, PathRevisionKind.SAFETY_HOLD ->
-                CheminProjector.project(afterAmbitions, after, selections)
+                freshForReview ?: CheminProjector.project(afterAmbitions, after, selections)
             else -> null
         }
         val critic = recomposed?.let { p -> PathPrescriptionCritic.violations(p, after) +
@@ -144,6 +158,22 @@ object PathRevisionComposer {
                 current?.sessions.orEmpty().filter { old -> recomposed?.sessions.orEmpty().none { PathRevisionIdentity.samePrescription(old, it) } }.map { it.id }
             else emptyList(),
         )
+    }
+
+    /** Compare structured path content, excluding snapshot time/revision and civil-day refresh.
+     * Plan ENTIRETY (including reasons/instructions), sources and all envelope budgets stay exact.
+     */
+    private fun sameContent(left: PathProject, right: PathProject): Boolean {
+        if (left.ambitions != right.ambitions || left.requirements != right.requirements ||
+            left.coverage != right.coverage || left.seal != right.seal || left.chapters != right.chapters ||
+            left.milestones != right.milestones || left.sessions.size != right.sessions.size) return false
+        val remaining = left.sessions.toMutableList()
+        for (candidate in right.sessions) {
+            val index = remaining.indexOfFirst { HeldPathPlacement.sameContentForFreshEnvelope(it, candidate, requireKnownBudget = false) }
+            if (index < 0) return false
+            remaining.removeAt(index)
+        }
+        return remaining.isEmpty()
     }
 
     private fun sessionDiffs(current: PathProject?, recomposed: PathProject?,
