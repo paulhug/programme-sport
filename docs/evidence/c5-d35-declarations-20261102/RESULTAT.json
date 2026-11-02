@@ -1,0 +1,48 @@
+{
+  "source": "d4950b3a1113d50ab6df97ff769ab794063bdf67",
+  "assembly_base": "0474833b0a382b7d56fe50a6791a6846fc03c9e0",
+  "convergence_base": "488a39f209ea32a5071d537ab98b00c75d7c74a1",
+  "qualified_backend_dependency": "7919bf7e0b9bc9cc2d17f5579464470ad6f6bc11",
+  "backend_dependency_pr": 294,
+  "claude_head": "dcbf8e6a89506f0d358c8cb583f29ba748757727",
+  "tests": [
+    {
+      "class": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.programmesport.chemin.c4.composition.PathComposerTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "class": "com.programmesport.chemin.c4.PathMethodsTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "distinct_tests": 31,
+  "wire_changed": false,
+  "pack_changed": false,
+  "measured_default": "MethodBasis.TEST",
+  "declaration_kinds": [
+    "AMBITION_CONFIGURATION",
+    "AQUATIC_LESSON"
+  ],
+  "command": "flock /tmp/experience2027-gradle.lock bash /tmp/receive-c5-declarations-gradle.sh :engine-core:test --tests com.programmesport.chemin.c5.D35CanonicalDeclarationsTest --tests com.programmesport.chemin.c4.composition.PathComposerTest --tests com.programmesport.chemin.c4.PathMethodsTest",
+  "queue_note": "The first queued flock was cancelled before Gradle started while coordinating sourceRequirementId; its output was empty. This is the only executed targeted pass for this code.",
+  "initial_source": "3d6edf998f72b3b984df90c15b56d897735f4bd6",
+  "final_run": {
+    "source": "d4950b3a1113d50ab6df97ff769ab794063bdf67",
+    "class": "com.programmesport.chemin.c5.D35CanonicalDeclarationsTest",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "scope": "Only the new declaration class rerun after adding stale-source C4/critic counterproof; 23 unchanged composition/admission cases reused from the initial 31."
+  },
+  "final_command": "flock /tmp/experience2027-gradle.lock bash /tmp/receive-c5-declarations-gradle.sh :engine-core:test --tests com.programmesport.chemin.c5.D35CanonicalDeclarationsTest"
+}

@@ -50,12 +50,12 @@ internal fun AmbitionProtocolQuestion2027(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { this.selected = selectedOption?.protocol?.id == option.protocol.id }
                         .testTag("ambition-protocol-option-${question.requirementId}-${option.protocol.id}")) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(option.protocol.name)
+                        Text(option.labelFr ?: option.protocol.name)
                     }
                 }
             }
             selectedOption?.let { option ->
-                Text("Choisi · ${option.protocol.name}", Modifier.testTag("ambition-protocol-selected"))
+                Text("Choisi · ${option.labelFr ?: option.protocol.name}", Modifier.testTag("ambition-protocol-selected"))
                 option.fields.forEach { field ->
                     Text(field.labelFr, style = MaterialTheme.typography.labelLarge)
                     if (field.options.isEmpty()) {
@@ -70,9 +70,9 @@ internal fun AmbitionProtocolQuestion2027(
                     }
                 }
                 Text(option.consequenceFr, style = MaterialTheme.typography.bodySmall)
-                if (onOpenTest != null) OutlinedButton({ declared?.let(onConfigurationChange); onOpenTest(option.protocol.id) },
+                if (onOpenTest != null && option.measureLabelFr != null) OutlinedButton({ declared?.let(onConfigurationChange); onOpenTest(option.protocol.id) },
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-measure-${question.requirementId}")) {
-                    Text("Le mesurer plutôt")
+                    Text(requireNotNull(option.measureLabelFr))
                 }
             }
             Button({ declared?.let(onConfigurationChange) }, enabled = complete,
