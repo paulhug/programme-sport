@@ -22,6 +22,14 @@ object PathPrescriptionCritic {
         val authorized = PathMethods.evaluate(project.requirements, facts).filter { offer ->
             offer.method?.let(PathMethods::admits) == true && offer.blockersFr.isEmpty() && offer.sources.isNotEmpty()
         }
+        val practiceRequested = project.requirements.any { com.programmesport.chemin.c5.D37PracticeDeclaration.handles(it.selection) }
+        val practiceReplay = if (practiceRequested) {
+            val base = PathComposer.compose(project.ambitions, project.requirements, facts, project.capacities,
+                PathMethods.evaluate(project.requirements, facts), applyDeclaredPractices = false)
+            com.programmesport.chemin.c5.D37PracticeProjection.project(base, facts)
+        } else null
+        if (practiceReplay != null && project.sessions != practiceReplay.sessions)
+            violations += "La pratique déclarée ne remplace pas exactement une seule candidate du projet recalculé."
         val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrNull()
             ?: return violations + "Fuseau canonique invalide : aucune enveloppe vérifiable."
         val today = Instant.ofEpochMilli(facts.at).atZone(zone).toLocalDate()
@@ -37,7 +45,8 @@ object PathPrescriptionCritic {
                     offer.requirementIds == session.requirementIds && offer.sources == session.sources &&
                     session.plan in offer.plans
             }
-            if (!matching) violations += "${session.id} : prescription, méthode, exigences ou sources différentes des offres recalculées des solveurs autorisés."
+            val exactPracticeReplay = practiceReplay?.sessions?.singleOrNull { it.id == session.id } == session
+            if (!matching && !exactPracticeReplay) violations += "${session.id} : prescription, méthode, exigences ou sources différentes des offres recalculées des solveurs autorisés."
             if (session.startAt != null) violations += "${session.id} : aucune heure de placement externe n'est validée par ce raccord."
             val envelope = session.envelope
             val date = envelope?.let { runCatching { LocalDate.parse(it.civilDay) }.getOrNull() }

@@ -71,6 +71,10 @@ class RunSessionsOnDemandD37Test {
         val priorSteps = marked.steps.map { if (it.id.startsWith("d37-night-v1/")) it.copy(id = it.id.replace(date.toString(), priorDate.toString())) else it }
         val prior = activity("prior-night", at(priorDate), priorSteps)
         val j = put(journal(), prior)
+        // Canonical PLANNED heads reserve cadence even though training inputs exclude them.
+        val withoutIntentsInTraining = j.copy(input = j.input.copy(activities = emptyList()))
+        assertEquals(listOf(prior), D37PracticeHistory.canonical(withoutIntentsInTraining, now))
+        assertFalse(RunSessionsOnDemand.nightRehearsal(base, withoutIntentsInTraining, now, night()).applied)
         assertFalse(RunSessionsOnDemand.nightRehearsal(base, j, now, night()).applied)
         assertTrue(RunSessionsOnDemand.nightRehearsal(base, j, now, night().copy(deadline = date.plusWeeks(7))).applied)
         assertEquals(14, NightRehearsal.cadenceDays(date, date.plusWeeks(8)))
