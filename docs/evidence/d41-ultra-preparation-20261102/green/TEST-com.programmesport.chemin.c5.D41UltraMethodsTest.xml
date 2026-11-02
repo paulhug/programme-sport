@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D41UltraMethodsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T20:18:15.180Z" hostname="307fb7d058d1" time="0.224">
+  <properties/>
+  <testcase name="missingNinetyMinutesReturnsTheRealExistingBaseWithoutCreatingAnUltraTest" classname="com.programmesport.chemin.c5.D41UltraMethodsTest" time="0.178"/>
+  <testcase name="realUltraPrerequisiteWithoutAnAuthorizedWeeklyPolicyRefusesInsteadOfInventingARatio" classname="com.programmesport.chemin.c5.D41UltraMethodsTest" time="0.032"/>
+  <testcase name="changedOrDeletedDeclarationsAndUnbackedActivitiesCannotAuthorizeAPlan" classname="com.programmesport.chemin.c5.D41UltraMethodsTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
