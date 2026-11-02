@@ -1,0 +1,409 @@
+{
+  "files": [
+    {
+      "path": "COPILOT-THREADS.json",
+      "bytes": 6343,
+      "sha256": "05545c583728cd03078c14e395a4e0f9df801ffa9a7c223d5659abdcaa3c8a14"
+    },
+    {
+      "path": "PREPARATION.md",
+      "bytes": 2557,
+      "sha256": "76093a23dd71e5d69ab083f32a059b69781e956f27c0f77ac99a0426ed50d4cc"
+    },
+    {
+      "path": "RECEPTION-phase15.md",
+      "bytes": 5848,
+      "sha256": "77ea1c447496f79651c5b7bef31adf53bf52c5b9e32a4ab3cd3c33f53ae21d30"
+    },
+    {
+      "path": "RECEPTION.md",
+      "bytes": 8808,
+      "sha256": "81fb0f1651239d721d7ff84daa6e0c20999cb9d79b400fb22be2f9904066d04e"
+    },
+    {
+      "path": "RESULT-phase15.json",
+      "bytes": 3247,
+      "sha256": "0cd51edaaf2955b66a834a2e490c48c2143b678bab85cfef114eafd760738c30"
+    },
+    {
+      "path": "RESULT.json",
+      "bytes": 3719,
+      "sha256": "d2c53391f956cbc3d95b4d9673cdc780477938bdc2722356e97cc005eec41b1c"
+    },
+    {
+      "path": "SOURCE-RECEIPT.json",
+      "bytes": 2916,
+      "sha256": "b91c47a1d308b879d3803d32158e4ca7e3e022a1aec7e1290be43462b3e123f1"
+    },
+    {
+      "path": "SOURCE-SHA256SUMS",
+      "bytes": 1726,
+      "sha256": "ab3b5ba72886d54a972f42def1fe1a8d3e7fe5468cc94777033073733e4babf7"
+    },
+    {
+      "path": "before-provenance-fix/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "bytes": 1317,
+      "sha256": "40f36056f8818778158523e4bf45d33a1f89da1bbbdd117cdf43b75cce3bd213"
+    },
+    {
+      "path": "before-provenance-fix/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml",
+      "bytes": 1187,
+      "sha256": "d7b991bbd565c39c4d8d5bf7ce95b334a35fabe1044072a08cad56232758e5de"
+    },
+    {
+      "path": "before-provenance-fix/author-command.sh",
+      "bytes": 823,
+      "sha256": "20f63979dda3f71d924d0627592db641dd5bdf83655f4e950834ad0b15ef89aa"
+    },
+    {
+      "path": "before-provenance-fix/author-terminal.txt",
+      "bytes": 3869,
+      "sha256": "214f445c846ce4de0d34782126d64f1b4e2342b495bd371043ebfcafc5c1e49f"
+    },
+    {
+      "path": "before-provenance-fix/source1-run6/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 550,
+      "sha256": "a992d35fd4dc7463a50095a22709f057c4bd6724da5e304867f17289f3daeb00"
+    },
+    {
+      "path": "before-provenance-fix/source1-run6/command.sh",
+      "bytes": 1032,
+      "sha256": "71b18e1f629bb597be93960ddc3f802437161f252ea739eee030a8e908a7bd3d"
+    },
+    {
+      "path": "before-provenance-fix/source1-run6/terminal.txt",
+      "bytes": 282087,
+      "sha256": "98b518d12265bdb2b75023ef6d6a2e02b92bd712336b8647f17473689f5646db"
+    },
+    {
+      "path": "before-provenance-fix/test-home.init.gradle",
+      "bytes": 128,
+      "sha256": "763f4a58dc5c4ebec26d79e77bc0d3ba71732a39efd4556f24cdf6f4b7e1e7bd"
+    },
+    {
+      "path": "before-provenance-fix/ui3-run5/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 8666,
+      "sha256": "fa0d25b3d5f2dc0e6538baceb499a07fa57801d078242a1b1847dd5856aa8bd0"
+    },
+    {
+      "path": "canonical-run1-red/ProgressAmbitionCapacities2027.kt.txt",
+      "bytes": 13064,
+      "sha256": "59b687011a2114cec3fe60e42f4d721da8aedeb70da1d356b90c623bc3793ad9"
+    },
+    {
+      "path": "canonical-run1-red/ProgressCanonicalFactsRepositoryTest.kt.txt",
+      "bytes": 2656,
+      "sha256": "24fa0cce9d05301d3035f9d2335f334258ddbdf3ec2ee5f047f755333b015498"
+    },
+    {
+      "path": "canonical-run1-red/TEST-com.programmesport.adaptive.ProgressCanonicalFactsRepositoryTest.xml",
+      "bytes": 4426,
+      "sha256": "2821389e960259bba5049c4446d5a41cbf68897aefb5e05d00cee5635bb3ff98"
+    },
+    {
+      "path": "canonical-run1-red/command.sh",
+      "bytes": 946,
+      "sha256": "91cfda8b7393749e948a648c87546a93827021922e6892fae4dd0927664d5749"
+    },
+    {
+      "path": "canonical-run1-red/terminal.txt",
+      "bytes": 284043,
+      "sha256": "37c5ffebbfc96019b1df9e429b9f0a876b6264a98822fd538fe0682ce9192641"
+    },
+    {
+      "path": "canonical-source-diagnostic-run3/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 550,
+      "sha256": "df5a6493ff6c5c95d2c8f387f043ea909cbe83a4c4d9c6b20fe5dc896ed95321"
+    },
+    {
+      "path": "canonical-source-diagnostic-run3/terminal.txt",
+      "bytes": 282711,
+      "sha256": "5eb0dbaa03a4efed1015a9362f5317b8473e93f9fbd3d41873f1767d3c2fecea"
+    },
+    {
+      "path": "canonical-ui-run2/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 8338,
+      "sha256": "6baaa3d663e96d5b3106754e028e33df2f1d65c8408cd155aca34079e34bb152"
+    },
+    {
+      "path": "canonical-ui-run2/TEST-com.programmesport.adaptive.ProgressCanonicalFactsRepositoryTest.xml",
+      "bytes": 531,
+      "sha256": "ba3e9ca8b7ef53be368006dabf33786b082d26e1860f0d5da62aa52b021b5b13"
+    },
+    {
+      "path": "canonical-ui-run2/command.sh",
+      "bytes": 1020,
+      "sha256": "5b697a03bda3a611f45c9132f5e6c6bb25d6de6c3bfd38825df0c22c8c62690e"
+    },
+    {
+      "path": "canonical-ui-run2/terminal.txt",
+      "bytes": 299503,
+      "sha256": "649fa50f34db79a9e72d6ae25c1d09f2a9d752a3eacefdadd2e1052739001871"
+    },
+    {
+      "path": "direction-ui-run1-red/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "bytes": 5298,
+      "sha256": "cf0b1ba1ef8f8f619904d32d527c595cd075025a27a14a14405410abeb24d0e7"
+    },
+    {
+      "path": "direction-ui-run1-red/command.sh",
+      "bytes": 1014,
+      "sha256": "c43849e1f3b83fae275eae0ce76f69912d929828ca8a45e3995fd972661c8928"
+    },
+    {
+      "path": "direction-ui-run1-red/terminal.txt",
+      "bytes": 13688,
+      "sha256": "dacf2d76b30ccd25831fa618282290bc605f182d25eeb7f7f0a43967db5df7c0"
+    },
+    {
+      "path": "direction-ui-run2-red/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "bytes": 10781,
+      "sha256": "1a5e70a6faac20909b2c8eb26c38c09d9f884b892919aab9041b8172a55ff614"
+    },
+    {
+      "path": "direction-ui-run2-red/command.sh",
+      "bytes": 939,
+      "sha256": "1070f252185d7a77abb8c58dc9a96094f87bd0dcb7ff7b386aa01d47ea850098"
+    },
+    {
+      "path": "direction-ui-run2-red/terminal.txt",
+      "bytes": 11721,
+      "sha256": "dd47debb7753d51e976e9cc2574f6db33be8a46fb2311241be976870746f62a6"
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 1049,
+      "sha256": "e4be2f22ef9e239d4e837c17f2d78b59b1fe391e72b813ab22535cec70c76d8f"
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.adaptive.ProgressCanonicalFactsRepositoryTest.xml",
+      "bytes": 530,
+      "sha256": "598f77c98bad4bfe5a821335d0a8d32f0009a904b7d59e40d8979e18e04afe16"
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "bytes": 1316,
+      "sha256": "1adab5441c33f0b8cc8343268fb021f2570488ad46486f5f194c53353189ee44"
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml",
+      "bytes": 1186,
+      "sha256": "7cd534f8f67c6508da654144a8446a0640580ef1b8b045507df2f01873647275"
+    },
+    {
+      "path": "final-green/TEST-com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest.xml",
+      "bytes": 578,
+      "sha256": "cecb67ca0dfd4d86afb2a73978dedc05aa53897727099f88425868bdde89934a"
+    },
+    {
+      "path": "final-green/test-home.init.gradle",
+      "bytes": 128,
+      "sha256": "763f4a58dc5c4ebec26d79e77bc0d3ba71732a39efd4556f24cdf6f4b7e1e7bd"
+    },
+    {
+      "path": "final-green/ui-command.sh",
+      "bytes": 1020,
+      "sha256": "5b697a03bda3a611f45c9132f5e6c6bb25d6de6c3bfd38825df0c22c8c62690e"
+    },
+    {
+      "path": "final-green/ui-terminal.txt",
+      "bytes": 283138,
+      "sha256": "1de81b846ee60738431524ec7695c5c368f2e597145f79309ed9d070732fd137"
+    },
+    {
+      "path": "official-sdk-inputs.txt",
+      "bytes": 176,
+      "sha256": "d64cbf46bc8ca1a6bec585b8516fe9209f8cb2e5408e55e100a2cc71764e9100"
+    },
+    {
+      "path": "phase15-before-full-canonical/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 1049,
+      "sha256": "11a26f66341bb6c36753992003b715be26710bace81da41eb3ea6a971fcef067"
+    },
+    {
+      "path": "phase15-before-full-canonical/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "bytes": 1316,
+      "sha256": "1adab5441c33f0b8cc8343268fb021f2570488ad46486f5f194c53353189ee44"
+    },
+    {
+      "path": "phase15-before-full-canonical/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml",
+      "bytes": 1186,
+      "sha256": "7cd534f8f67c6508da654144a8446a0640580ef1b8b045507df2f01873647275"
+    },
+    {
+      "path": "phase15-before-full-canonical/TEST-com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest.xml",
+      "bytes": 578,
+      "sha256": "cecb67ca0dfd4d86afb2a73978dedc05aa53897727099f88425868bdde89934a"
+    },
+    {
+      "path": "phase15-before-full-canonical/command.sh",
+      "bytes": 1225,
+      "sha256": "afb936605c792b0ab6c045342ce0f83c03af5e66f3e6badf7debabbee764a43f"
+    },
+    {
+      "path": "phase15-before-full-canonical/terminal.txt",
+      "bytes": 11135,
+      "sha256": "b145ee94786b02682e6f531b07d07c375ccee2e7ce89ae1dde04be726aa60800"
+    },
+    {
+      "path": "phase15-before-full-canonical/test-home.init.gradle",
+      "bytes": 128,
+      "sha256": "763f4a58dc5c4ebec26d79e77bc0d3ba71732a39efd4556f24cdf6f4b7e1e7bd"
+    },
+    {
+      "path": "provenance-run1-fixture-red/TEST-com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest.xml",
+      "bytes": 5216,
+      "sha256": "713199b686bdbef8b235e9ff93ec26967b052ceb40c545be0f3a367ba2f4b44e"
+    },
+    {
+      "path": "provenance-run1-fixture-red/terminal.txt",
+      "bytes": 11546,
+      "sha256": "2b795b115cb3eeac692a25297397aee90a3b1710be04fced50a528b1bcc19065"
+    },
+    {
+      "path": "provenance-run2-red/AmbitionCapacityFacts.kt.txt",
+      "bytes": 12785,
+      "sha256": "f3dd58cee836f86dda51aba50e019861b2bf9b9bf7380a5fa4b7756c9701373e"
+    },
+    {
+      "path": "provenance-run2-red/TEST-com.programmesport.experience.progress.AmbitionCapacityProvenanceReceptionCounterTest.xml",
+      "bytes": 6429,
+      "sha256": "e4ce4bf06429260d245c1a25a0b37e9a047d77f2659d7eb68b74f92476ac8c2a"
+    },
+    {
+      "path": "provenance-run2-red/command.sh",
+      "bytes": 844,
+      "sha256": "9ef8fa12bb29ad39b721d6a47fba50cbdef224bb85bb1f4d96e21a6015198282"
+    },
+    {
+      "path": "provenance-run2-red/terminal.txt",
+      "bytes": 11536,
+      "sha256": "fad6b6ac98088374bb6cb51443cff7a5a5db17374a17aadef554cc89a134c915"
+    },
+    {
+      "path": "pure-run1-compile-red.txt",
+      "bytes": 10213,
+      "sha256": "941b9ed47caacf83fafc45348f67f30d2a8244b85db63d5739dffbe623b66dd5"
+    },
+    {
+      "path": "pure-run2/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "bytes": 926,
+      "sha256": "53d9d24bfa6fd092b9576d0d86f79d0fcc283238582fc88084431e985f4ff045"
+    },
+    {
+      "path": "pure-run2/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml",
+      "bytes": 10907,
+      "sha256": "c53c3cbf18d2371fb3175be37c8a61c6a3106a78904dc103af534f9cfc581843"
+    },
+    {
+      "path": "pure-run2/terminal.txt",
+      "bytes": 21005,
+      "sha256": "213d344fa004dda9dc05cd107a7280dd5c91ee36689e1eb8172955fc4e0a2b34"
+    },
+    {
+      "path": "pure-run3-compile-red.txt",
+      "bytes": 4476,
+      "sha256": "3e2ab04ed2814a71e83f5e878c9cec9fe90cf012a66348beb953ab8be675b03e"
+    },
+    {
+      "path": "pure-run4-green/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsReceptionCounterTest.xml",
+      "bytes": 926,
+      "sha256": "21810ce494878dd8f17fe70a8f165dbdda44b875e0243abf08932a8366f7c49a"
+    },
+    {
+      "path": "pure-run4-green/TEST-com.programmesport.experience.progress.AmbitionCapacityFactsTest.xml",
+      "bytes": 1187,
+      "sha256": "ba8bb6c255adb221a66ac789cccc2c684a786b760df6e82ca4d4911619cc45b2"
+    },
+    {
+      "path": "pure-run4-green/command.sh",
+      "bytes": 912,
+      "sha256": "685afbcadc9830cf7a7601e5270fbc18e898e48b11c346ec53fa01652acb8122"
+    },
+    {
+      "path": "pure-run4-green/terminal.txt",
+      "bytes": 13228,
+      "sha256": "77edb1c9476fba74a11a8fe5daa1fda4005be11d2d9ec8430a9a04d31c23b2b4"
+    },
+    {
+      "path": "ui-final-run5/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 8666,
+      "sha256": "fa0d25b3d5f2dc0e6538baceb499a07fa57801d078242a1b1847dd5856aa8bd0"
+    },
+    {
+      "path": "ui-final-run5/command.sh",
+      "bytes": 947,
+      "sha256": "e8edc615e30fbfa88a26da1b742f1643892443d64da02f110bc60e7fa66d3668"
+    },
+    {
+      "path": "ui-final-run5/terminal.txt",
+      "bytes": 299049,
+      "sha256": "fa918ddab07d2dc6d8e0146c7439f29f0249ddc093bb9b2f208a90fa9fc8a808"
+    },
+    {
+      "path": "ui-run1-environment-red/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 6250,
+      "sha256": "ef5de093db740a17617ccc7caf4ff3aef70ce4c2a197292e32644d0d524f6ab8"
+    },
+    {
+      "path": "ui-run1-environment-red/command.sh",
+      "bytes": 939,
+      "sha256": "1070f252185d7a77abb8c58dc9a96094f87bd0dcb7ff7b386aa01d47ea850098"
+    },
+    {
+      "path": "ui-run1-environment-red/terminal.txt",
+      "bytes": 313559,
+      "sha256": "9c13cdc90bba11954ccbb902766eb628da8729a8f547f74c3f8c53b71e795758"
+    },
+    {
+      "path": "ui-run2/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 8757,
+      "sha256": "0d3d55ec14c4a635bcecbfb1811429f3355ebc92019b6b4a58be1aed348ce729"
+    },
+    {
+      "path": "ui-run2/command.sh",
+      "bytes": 947,
+      "sha256": "e8edc615e30fbfa88a26da1b742f1643892443d64da02f110bc60e7fa66d3668"
+    },
+    {
+      "path": "ui-run2/terminal.txt",
+      "bytes": 11119,
+      "sha256": "db78861e5794008938fac647dd0981bf2ce336d885b36a6f08e3ff301c331e69"
+    },
+    {
+      "path": "ui-run7-green-terminal-only.txt",
+      "bytes": 8615,
+      "sha256": "530c42c10fcc4f717db7cb7cf29314f45003819a3794f3e645c1b84511ccf0ee"
+    },
+    {
+      "path": "ui-source-run3-red/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 7710,
+      "sha256": "6611a251bcfd7f3ccb67220d3e4fd2527af173a00c0dc5f9b4c0d3b4d5ff6b04"
+    },
+    {
+      "path": "ui-source-run3-red/command.sh",
+      "bytes": 1032,
+      "sha256": "71b18e1f629bb597be93960ddc3f802437161f252ea739eee030a8e908a7bd3d"
+    },
+    {
+      "path": "ui-source-run3-red/terminal.txt",
+      "bytes": 284041,
+      "sha256": "18bf6b9ab8a0886b78c8148b6290600ca7ec2f311f97ac159270a5dc92892cef"
+    },
+    {
+      "path": "ui-source-run4-green/ProgressAmbitionCapacities2027.kt.txt",
+      "bytes": 12944,
+      "sha256": "0d01b8c61fa6f164e7858bb14f0b0c30bfa24ed1dbc23e298d8bcdd307c6a2d5"
+    },
+    {
+      "path": "ui-source-run4-green/TEST-com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest.xml",
+      "bytes": 550,
+      "sha256": "b5e4c3c53a54ad71bbc8b61901e44558ed3cb3b0f37ae82355118bbe73fe2f13"
+    },
+    {
+      "path": "ui-source-run4-green/terminal.txt",
+      "bytes": 282087,
+      "sha256": "cd9e2c2ddbd7e602e8c7164bff333cce761338ac2af6d01854eda7564bca8171"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T17:17:17.666Z" hostname="307fb7d058d1" time="6.928">
+  <properties/>
+  <testcase name="correctionAndWithdrawalUpdateTheReadWithoutGhostProgress" classname="com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest" time="5.156"/>
+  <testcase name="twoAmbitionsReadFactuallyWithoutCrossAttributionAndPeriodsFilter" classname="com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest" time="0.414"/>
+  <testcase name="theRealProgressEntryOpensTheExactCanonicalSourceAndReturnsToTheSameAmbitionAndPeriod" classname="com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest" time="0.754"/>
+  <testcase name="emptyStateIsHonestWithoutInventedEntries" classname="com.programmesport.adaptive.ProgressAmbitionCapacitiesJourneyTest" time="0.082"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
