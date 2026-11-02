@@ -147,7 +147,7 @@ object PathComposer {
         }
         val requirementIds = requirements.map { it.id }.toSet()
         val measurementCriteria = protocolCriteria(qualified, facts.pack)
-        val chapters = if (guardBlocked || milestones.isEmpty()) emptyList() else listOf(
+        val chapters = if (guardBlocked || milestones.isEmpty() || measurementCriteria.isEmpty()) emptyList() else listOf(
             PathChapter("references", "Établir les références communes", requirementIds,
                 listOf("Compréhension confirmée, restrictions et disponibilité relues."), measurementCriteria, true),
             PathChapter("development", "Développer puis vérifier", requirementIds,

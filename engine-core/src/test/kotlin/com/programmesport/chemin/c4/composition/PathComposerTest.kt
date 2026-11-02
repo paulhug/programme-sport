@@ -6,6 +6,7 @@ import com.programmesport.chemin.c4.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.Instant
+import com.programmesport.chemin.c6.AmbitionAdoption
 
 class PathComposerTest {
     private val pack = ContentPack.load()
@@ -24,6 +25,19 @@ class PathComposerTest {
     private fun report() = CandidateCapacityReport(now, "UTC", "rev", "c3", emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
     private fun compose(facts: PathFacts = facts(), offers: List<MethodOffer> = listOf(offer()), ambitions: List<AmbitionSpec> = listOf(ambition), requirements: List<PathRequirement> = listOf(requirement)) =
         PathComposer.compose(ambitions, requirements, facts, report(), offers)
+
+    @Test fun `a true unknown marathon target does not manufacture chapters without a protocol`() {
+        val f = AmbitionAdoption.facts(pack, emptyList(), now)
+        val spec = AmbitionUnderstanding.understand("Courir un marathon en 3 h 30 l'an prochain")
+        val p = CheminProjector.project(spec, f)
+        assertEquals(PathSeal.OUT_OF_SCOPE, p.seal)
+        assertTrue(p.coverage.all { it.seal == PathSeal.OUT_OF_SCOPE })
+        assertTrue(p.sessions.isEmpty())
+        assertTrue(p.chapters.isEmpty())
+        assertTrue(p.milestones.any { it.criterionFr.contains("3 h 30") })
+        assertEquals("3:30:00", p.ambitions.single().target!!.value)
+        assertTrue(p.capacities.states.all { it.nature == CapacityNature.UNKNOWN })
+    }
 
     @Test fun `plans retain identity provenance and conditional common ledger`() {
         val project = compose()

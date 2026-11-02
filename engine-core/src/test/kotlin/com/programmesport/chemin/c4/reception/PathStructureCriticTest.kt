@@ -4,6 +4,7 @@ import com.programmesport.*
 import com.programmesport.chemin.*
 import com.programmesport.chemin.c4.*
 import com.programmesport.chemin.c4.composition.PathPrescriptionCritic
+import com.programmesport.chemin.c6.AmbitionAdoption
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -27,6 +28,26 @@ class PathStructureCriticTest {
     }
     private fun codes(project: PathProject, facts: PathFacts = facts()) = PathStructureCritic.check(project, facts).map { it.code }.toSet()
     private fun project(facts: PathFacts = facts()) = CheminProjector.project(ambition, facts)
+
+    @Test fun c6FiveAmbitionsFromARealEmptyRepositorySnapshotPassTheStructuralCritic() {
+        val f = AmbitionAdoption.facts(pack, emptyList(), now)
+        for (phrase in listOf("Courir un marathon en 3 h 30 l'an prochain", "Réussir le grand écart",
+            "Terminer la Diagonale des Fous dans deux ans", "Tenir une minute en apnée", "Me mettre au kitesurf cet été")) {
+            val p = CheminProjector.project(AmbitionUnderstanding.understand(phrase), f)
+            val findings = PathStructureCritic.check(p, f)
+            assertEquals("$phrase => $findings; requirements=${p.requirements}; coverage=${p.coverage}",
+                emptyList<PathStructureCritic.Finding>(), findings)
+        }
+    }
+
+    @Test fun aDeclaredTargetNeverExcusesAnInjectedChapterWithoutMeasurementCriteria() {
+        val f = AmbitionAdoption.facts(pack, emptyList(), now)
+        val p = CheminProjector.project(AmbitionUnderstanding.understand("Courir un marathon en 3 h 30 l'an prochain"), f)
+        assertTrue(p.chapters.isEmpty())
+        val forged = p.copy(chapters = listOf(PathChapter("injected", "Construire", p.requirements.map { it.id }.toSet(),
+            listOf("Compréhension confirmée"), emptyList(), true)))
+        assertTrue("CHAPTER_CRITERIA" in codes(forged, f))
+    }
 
     @Test fun canonicalProjectsPassWithAndWithoutPrescriptionsAndKeepTheirSources() {
         for (present in listOf(false, true)) {
