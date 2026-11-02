@@ -46,7 +46,7 @@ class BodyAmbitionHostJourneyTest {
         click("body-ambition-filter-${run.id}")
         val aerobic = CheminProjector.requirements(listOf(AmbitionUnderstanding.understand(run.name)), vm.pack)
             .single { it.selection.capacityId == "energy.aerobic_base" }
-        compose.onNode(hasText("Non localisée : aucune correspondance anatomique autorisée.") and
+        compose.onNode(hasText("Pas de région précise sur le corps.") and
             hasAnyAncestor(hasTestTag("body-ambition-proof-${run.id}-${aerobic.id}"))).performScrollTo().assertIsDisplayed()
         click("body-ambition-filter-${hang.id}")
         click("body-ambition-region-region:wrist_hand")

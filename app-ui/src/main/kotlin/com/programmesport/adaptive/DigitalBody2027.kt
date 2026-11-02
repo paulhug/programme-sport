@@ -108,7 +108,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             }
             val taxonomy = world.anatomy?.taxonomy
             if (taxonomy != null) BodyAmbition2027(ambitions, bodyNavigation, taxonomy, openRegion, openAmbition)
-            else Text("Le catalogue anatomique n'est pas chargé. Les exigences ne peuvent pas encore être localisées.")
+            else Text("La carte du corps n'est pas encore prête.")
         }
         region?.let { id -> DigitalBody.story(world, id)?.let { story ->
             RegionSheet(story, { openRegion(null) }, act, openPlan, ambitions, bodyNavigation.goalId, openAmbition)

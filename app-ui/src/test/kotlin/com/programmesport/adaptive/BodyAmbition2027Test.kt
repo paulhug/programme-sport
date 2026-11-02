@@ -63,7 +63,7 @@ class BodyAmbition2027Test {
         compose.onNodeWithTag("body-ambition-filter-b").performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
         compose.onNodeWithTag("body-ambition-proof-b-run").performScrollTo().assertExists()
         compose.onAllNodesWithTag("body-ambition-proof-a-hip").assertCountEquals(0)
-        compose.onNodeWithText("Non localisée : aucune correspondance anatomique autorisée.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Pas de région précise sur le corps.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("body-ambition-open-b").performScrollTo().performClick()
         assertEquals("b", opened)
         compose.runOnIdle {
@@ -79,6 +79,8 @@ class BodyAmbition2027Test {
         compose.onNodeWithTag("body-ambition-region-region:hip").performScrollTo().performClick()
         assertEquals("region:hip", region)
         compose.onNodeWithText("Validité non établie.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("body-ambition-legend").performScrollTo().assertTextContains("validité non établie", substring = true)
+        compose.onAllNodesWithText(BodyAmbitionLocations.authority).assertCountEquals(0)
         compose.onNodeWithText("Test enregistré · SYNTHETIC-test-source", substring = true).performScrollTo().assertIsDisplayed()
         compose.runOnIdle { state = BodyAmbitionState.Reading }
         compose.onNodeWithTag("body-ambitions-reading").assertExists()

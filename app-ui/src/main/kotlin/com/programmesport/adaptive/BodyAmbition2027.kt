@@ -53,12 +53,15 @@ internal fun BodyAmbition2027(state: BodyAmbitionState, navigation: BodyAmbition
                 else if (selected != null && scene.goals.none { it.id == selected }) Text("Cette ambition n'est plus active. Choisis une autre ambition ou Toutes.")
                 val marks = remember(scene, selected) { scene.regionMarks(selected) }
                 var figure by remember(scene, selected) { mutableStateOf<BodyAmbitionFigure?>(null) }
+                var figureReading by remember(scene, selected) { mutableStateOf(true) }
                 LaunchedEffect(scene, selected) {
-                    figure = withContext(Dispatchers.Default) {
-                        try { BodyAmbitionFigure.compile(marks) }
-                        catch (cancelled: CancellationException) { throw cancelled }
-                        catch (_: Exception) { null }
-                    }
+                    try {
+                        figure = withContext(Dispatchers.Default) {
+                            try { BodyAmbitionFigure.compile(marks) }
+                            catch (cancelled: CancellationException) { throw cancelled }
+                            catch (_: Exception) { null }
+                        }
+                    } finally { figureReading = false }
                 }
                 // The old figure is never shown under another ambition's name.
                 key(scene, selected) {
@@ -69,10 +72,10 @@ internal fun BodyAmbition2027(state: BodyAmbitionState, navigation: BodyAmbition
                         drawIntoCanvas { currentFigure.draw(it.nativeCanvas, size.width, size.height) }
                     }
                 }
-                if (marks.isNotEmpty() && figure == null) Text("Figure en cours ou indisponible. Toutes les exigences restent accessibles ci-dessous.")
-                Text("Or plein : exigence accompagnée d'une mesure comparable dont la validité est établie. Hachures : estimation comparable. Contour pointillé : inconnu, déclaré, ancien ou validité non établie.",
+                if (marks.isNotEmpty() && figure == null) Text(if (figureReading) "Figure en cours de chargement. Les exigences sont en dessous." else "Figure indisponible. Les exigences sont en dessous.")
+                Text("Or plein : mesuré. Hachures : estimé. Pointillés : pas encore mesuré, mesure trop ancienne, ou comparaison / validité non établie.",
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("body-ambition-legend"))
-                Text("Même importance pour les exigences actuelles. La carte situe des régions larges ; elle ne mesure ni les muscles ni leur préparation.",
+                Text("La carte situe des grandes régions. Elle ne mesure pas tes muscles.",
                     style = MaterialTheme.typography.bodySmall)
                 marks.keys.forEach { region ->
                     OutlinedButton({ openRegion(region) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("body-ambition-region-$region")) {
@@ -84,7 +87,7 @@ internal fun BodyAmbition2027(state: BodyAmbitionState, navigation: BodyAmbition
                     Text(goal.nameFr, style = MaterialTheme.typography.titleMedium)
                     goal.unavailableFr?.let { Text(it) }
                     goal.demands.forEach { demand ->
-                        BodyAmbitionProof(goal, demand, scene.zoneId, if (demand.regions.isEmpty()) "Non localisée : aucune correspondance anatomique autorisée." else null)
+                        BodyAmbitionProof(goal, demand, scene.zoneId, if (demand.regions.isEmpty()) "Pas de région précise sur le corps." else null)
                     }
                     TextButton({ openGoal(goal.id) }, Modifier.heightIn(min = 48.dp).testTag("body-ambition-open-${goal.id}")) { Text("Voir cette ambition") }
                 }
@@ -102,7 +105,7 @@ internal fun BodyAmbitionRegion(state: BodyAmbitionState, region: String, goalId
             BodyAmbitionState.Unavailable -> Text("Exigences indisponibles pour le moment.")
             is BodyAmbitionState.Read -> {
                 val rows = state.scene.inRegion(region, goalId)
-                if (rows.isEmpty()) Text("Aucune exigence localisée ici pour les ambitions sélectionnées. Les exigences non localisées restent dans la couche Exigences.")
+                if (rows.isEmpty()) Text("Rien à situer ici pour ces ambitions. Tout est dans la liste Exigences.")
                 rows.forEach { (goal, demand) ->
                     BodyAmbitionProof(goal, demand, state.scene.zoneId)
                     TextButton({ openGoal(goal.id) }, Modifier.heightIn(min = 48.dp)) { Text("Voir cette ambition") }
@@ -120,16 +123,16 @@ private fun BodyAmbitionProof(goal: BodyAmbitionGoal, demand: BodyAmbitionDemand
         locationFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         val proof = demand.proof
         val value = proof?.value
-        Text(if (value == null) "Inconnu : aucune mesure comparable établie." else
+        Text(if (value == null) "Pas encore mesuré." else
             "${when (proof.nature) { CapacityNature.MEASUREMENT -> "Mesuré"; CapacityNature.ESTIMATION -> "Estimé"; CapacityNature.DECLARATION -> "Déclaré"; CapacityNature.UNKNOWN -> "Inconnu" }} : ${BigDecimal.valueOf(value.value).stripTrailingZeros().toPlainString()} ${value.unit}")
         Text(when (proof?.comparison) {
-            CapacityComparison.EXACT -> "Comparable dans les conditions demandées."
-            CapacityComparison.DIFFERENT -> "Conditions différentes ; aucune équivalence déduite."
-            else -> "Comparabilité non établie."
+            CapacityComparison.EXACT -> "Comparable."
+            CapacityComparison.DIFFERENT -> "Faite dans d'autres conditions."
+            else -> "Pas sûr que ce soit comparable."
         }, style = MaterialTheme.typography.bodySmall)
         Text(when (proof?.freshness) {
-            CapacityFreshness.CURRENT_BY_RULE -> "Validité établie par la règle de la mesure."
-            CapacityFreshness.HISTORICAL_BY_RULE -> "Référence historique selon la règle de la mesure."
+            CapacityFreshness.CURRENT_BY_RULE -> if (proof.nature == CapacityNature.MEASUREMENT) "Mesure récente." else "Repère récent."
+            CapacityFreshness.HISTORICAL_BY_RULE -> if (proof.nature == CapacityNature.MEASUREMENT) "Mesure ancienne, gardée en repère." else "Repère ancien, gardé en référence."
             else -> "Validité non établie."
         }, style = MaterialTheme.typography.bodySmall)
         val formatter = remember(zoneId) { DateTimeFormatter.ofPattern("d MMMM yyyy à HH:mm XXX", Locale.FRENCH).withZone(ZoneId.of(zoneId)) }

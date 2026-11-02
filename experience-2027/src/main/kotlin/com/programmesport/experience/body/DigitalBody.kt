@@ -34,7 +34,7 @@ import java.util.Locale
 enum class BodyLayer(val labelFr: String, val natureFr: String, val honestyFr: String) {
     LOAD("Sollicitation", "Estimation", "Estimé d'après tes séries : principal 1, secondaire ½, stabilisateur ¼. Pas une fatigue, pas une récupération."),
     LOADS("Charges", "Déclaré", "Les charges que tu as déclarées, exercice par exercice. Pas une force mesurée."),
-    MOBILITY("Mobilité", "Pratique", "Les séries d'exercices de mobilité que tu as faites. Cette couche montre ta pratique, pas une amplitude mesurée. Les tests de mobilité sont des relevés distincts."),
+    MOBILITY("Mobilité", "Pratique", "Tes exercices de mobilité. Ça montre ta pratique, pas ta souplesse mesurée."),
     PAIN("Douleurs", "Déclaré", "Ce que tu as déclaré, avec tes restrictions. Pas un diagnostic."),
     DEMANDS("Exigences", "Ambitions", "Ce que tes ambitions demandent ; ce n'est pas une mesure de ton corps."),
 }
