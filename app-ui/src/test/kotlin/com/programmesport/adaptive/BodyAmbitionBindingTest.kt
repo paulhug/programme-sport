@@ -43,14 +43,14 @@ class BodyAmbitionBindingTest {
         repo.createGoals(listOf(run, hang))
         val protocol = pack.tests.single { it.id == "run_5k" }
         val test = TestResult("SYNTHETIC-exact-test", protocol.id, 1500.0, now - 1000, true, true,
-            context = "standardized", version = protocol.version, attempt = "SYNTHETIC-attempt",
+            context = "standardized", version = protocol.version, attempt = "SYNTHETIC-exact-test",
             conditions = BenchmarkConditions("SYNTHETIC declared", warmupDose = 1,
                 course = BenchmarkCourse("road", true, true, 300, 360)), seconds = 1500.0, distanceM = 5000.0)
         repo.put("test", test.id, Codec.json.encodeToString(test), test.at)
         val before = repo.backup()
         val scene = BodyAmbitionBinding.read(repo, pack, AnatomyV2.default.taxonomy)
         assertEquals(2, scene.goals.size)
-        assertEquals(listOf(0, 1), scene.goals.map { it.tintOrdinal })
+        assertEquals(mapOf(run.id to 0, hang.id to 1), scene.goals.associate { it.id to it.tintOrdinal })
         val demand = scene.filtered(run.id).single().demands.first { it.selection.capacityId == "energy.aerobic_base" }
         assertTrue(demand.regions.isEmpty())
         val facts = repo.ambitionFacts(pack)
@@ -73,8 +73,10 @@ class BodyAmbitionBindingTest {
         val protocol = pack.tests.single { it.id == "run_5k" }
         val future = TestResult("SYNTHETIC-future", protocol.id, 1200.0, now + 1000, true, true, version = protocol.version)
         repo.put("test", future.id, Codec.json.encodeToString(future), now)
-        val plan = Plan("SYNTHETIC-planned", "Future", "run", emptyList())
-        repo.put("plan", plan.id, Codec.json.encodeToString(plan), now)
+        val plan = SportEngagement("SYNTHETIC-planned", "Course prévue", "run", SportEngagement.Recurrence.ONE_OFF,
+            dayAt = Instant.ofEpochMilli(now).atZone(ZoneOffset.UTC).toLocalDate().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            startMinute = 18 * 60, minutes = 30, zoneId = "UTC")
+        repo.saveSportEngagement(plan)
         val first = BodyAmbitionBinding.read(repo, pack, AnatomyV2.default.taxonomy)
         assertEquals(1, first.filtered(active.id).single().tintOrdinal)
         assertTrue(first.goals.flatMap { it.demands }.all { it.proof?.sources.orEmpty().none { ref -> ref.id == future.id || ref.id == plan.id } })

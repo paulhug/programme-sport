@@ -1,6 +1,6 @@
 # Corps numérique — exigences des ambitions
 
-Candidate autonome depuis 3478dd0b20a63b5e904339363135039acb3888ae, puis merge de la candidate prescrite 3d4a2450548e602199fbe088bce3edde90dbe97b via 8202d9074 AVANT qualification (CW039 famille répétitions reçue). NON QUALIFIÉ : aucun test de ce lot exécuté à ce checkpoint ; aucun APK produit.
+Candidate autonome depuis 3478dd0b20a63b5e904339363135039acb3888ae, puis merge de la candidate prescrite 3d4a2450548e602199fbe088bce3edde90dbe97b via 8202d9074 AVANT qualification (CW039 famille répétitions reçue). QUALIFIÉ : 19 méthodes distinctes vertes, réutilisation explicite des résultats inchangés ; aucun APK produit ni qualification physique revendiquée.
 
 La cinquième couche lit uniquement les ambitions canoniques actives/maintenues, leur compréhension adoptée lorsqu'elle existe et leurs choix de comparaison confirmés. Une ancienne ambition sans configuration n'hérite d'aucun protocole implicite. Aucun calcul de dose, écriture, transport IA, archive Santé ou mesure planifiée n'est utilisé. C3 reste l'unique lecteur des mesures, conditions, sources et validités. Le changement des têtes retire la scène précédente avant lecture ; une lecture incohérente est refusée.
 
@@ -12,4 +12,14 @@ Arbitrage Claude à relayer sur le prototype : pour les capacités sans body_loc
 
 Raccord MainActivity : authored séparément par C3, dce94aca3/e780b184d reçus sélectivement comme d0b4b0b7d/136d6e3eb. Le parcours utilisateur réel sera qualifié sur cet assemblage. Bridge sélections isolé : base347 utilise selections(goal,pack), à remplacer explicitement par selections(goal,facts) lors de la réception phase2 ; aucun fallback silencieux.
 
-Tests préparés : 7 purs (BodyAmbitionSceneTest3 + DigitalBodyTest4), 2 Room/C3 (BodyAmbitionBindingTest), 2 présentation synthétique 360dp/200% clair+sombre, 2 parcours Main canoniques 360dp/200% clair+sombre, 6 anciens parcours DigitalBodyJourneyTest dont assertion mobilité corrigée factuellement. Total prévu19. NON EXÉCUTÉS ; ne pas confondre fixtures synthétiques et qualification native.
+## Qualification réellement exécutée
+
+19 méthodes distinctes vertes, listées avec leur XML original dans `QUALIFIED-METHODS.json` : 7 pures (BodyAmbitionSceneTest3 + DigitalBodyTest4), 2 Room/C3, 2 présentations synthétiques360dp/200% clair+sombre avec restauration des seuls IDs de navigation, 2 vrais parcours Main canoniques360dp/200% clair+sombre ouvrant la page ambition puis revenant à la même région/filtre/couche, 6 anciens parcours DigitalBodyJourneyTest. Aucun test natif matériel ni APK.
+
+La première commande a exécuté les7 purs verts puis buté sur la visibilité internal du registre C4. Log conservé `initial-compile-boundary/`. La correction est une façade de module générique isolée, `AmbitionCapacityReadBinding` au commit f10c1f35a : même lecteur SelfModel/C3, même PathEvidenceRegistry, require révision contexte==faits, aucun registre/policy/grant nouveau ni API d'écriture. Le nom de préparation Body a été supprimé ; une seule façade existe dans l'arbre final. Elle est compilée et réellement consommée par les tests Main et Room. Aucun calcul de prescription n'est appelé par cette façade.
+
+Le premier lot12app a donné8verts (composants2 + anciens parcours6) et4rouges de fixtures, conservés `initial-app-fixtures/`. Le Journal a correctement refusé une identité attempt≠result.id et un faux kind `plan`. Les fixtures utilisent maintenant une identité réelle cohérente et un vrai SportEngagement canonique prévu. Les sélecteurs Main distinguent l'exigence aérobie des autres exigences non localisées. Aucune garde ou question de production n'a été supprimée pour obtenir un vert.
+
+La relance4 ciblés a donné les2 parcours Main verts et le cas Room futur/prévu/stale/tombstone vert. Son dernier rouge était une attente de l'ordre de retour SQL des ambitions ; l'exigence de couleur porte sur id→ordinal, désormais testée indépendamment de cet ordre. XML/log originaux conservés `intermediate-palette-fixture/`. La dernière méthode Room seule a réussi en53s : elle vérifie les sources C3 exactes, l'absence d'écriture et l'absence de localisation inventée. `final-exact-source/` garde XML/log final. Aucun des18 autres verts distincts n'a été rejoué.
+
+Les7 purs portent sur des sources pures inchangées depuis leur exécution ; les12app portent sur la production6006e3677 inchangée après compilation de la façade. Seuls les fixtures/sélecteurs ont été affinés ensuite. Les scripts exacts et SHA256 sources sont joints. Tous Gradle sous flock unique, accès réseau explicite, dépendances strictes, un worker, heap1536m/test1g, contrôle espace≥1.5GiB avant compilation.

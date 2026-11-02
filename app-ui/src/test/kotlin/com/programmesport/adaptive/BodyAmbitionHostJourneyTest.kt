@@ -6,6 +6,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import com.programmesport.chemin.c6.AmbitionProtocols
+import com.programmesport.chemin.c4.CheminProjector
+import com.programmesport.chemin.AmbitionUnderstanding
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +44,10 @@ class BodyAmbitionHostJourneyTest {
         click("body-layer-DEMANDS")
         await("body-ambition-filter-${hang.id}")
         click("body-ambition-filter-${run.id}")
-        compose.onNodeWithText("Non localisée : aucune correspondance anatomique autorisée.").performScrollTo().assertIsDisplayed()
+        val aerobic = CheminProjector.requirements(listOf(AmbitionUnderstanding.understand(run.name)), vm.pack)
+            .single { it.selection.capacityId == "energy.aerobic_base" }
+        compose.onNode(hasText("Non localisée : aucune correspondance anatomique autorisée.") and
+            hasAnyAncestor(hasTestTag("body-ambition-proof-${run.id}-${aerobic.id}"))).performScrollTo().assertIsDisplayed()
         click("body-ambition-filter-${hang.id}")
         click("body-ambition-region-region:wrist_hand")
         await("region-sheet")
