@@ -51,8 +51,8 @@ Le writer B5 et le raccord des références #314 restent séparés.
 - `product-red/` : deux vrais défauts avant correctifs : jour local attendu `2022-11-05`,
   affiché `2022-11-06` ; correction de test seule, notice attendue 1, réelle 0 faute de source
   d'événement valide. Ces rouges précèdent les modifications produit.
-- `lifecycle-red/` : vrai Main sur ancien hôte, suspension encore visible 15 secondes après
-  l'échéance sans émission du journal. XML, terminal et empreinte du test sont conservés.
+- `lifecycle-red/` : vrai Main sur ancien hôte, suspension encore visible après l'échéance, au terme
+  de l'attente de 15 secondes, sans émission du journal. XML, terminal et empreinte du test sont conservés.
 - `fixture-invalid/` : premier fixture rejeté car `attempt != id` ; aucun défaut produit revendiqué.
 - `blocked-sandbox/` : Gradle ne pouvait ouvrir ses sockets locales ; aucun test exécuté.
 - `compile-error/` : parenthèse en trop dans le correctif, corrigée avant reprise ; aucun test exécuté.
