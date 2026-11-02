@@ -25,6 +25,15 @@ class CandidateCapacityRegistry private constructor(
     val exercises: Map<String, List<CandidateCapacityLink>>,
     val sports: Map<String, List<CandidateCapacityLink>>,
 ) {
+    /** D35 declarations qualify methods only. No protocol link or measured capacity is fabricated. */
+    fun withD35DeclarationScopes(): CandidateCapacityRegistry {
+        val additions = com.programmesport.chemin.c5.D35CanonicalDeclarations.definitions.associate { d ->
+            d.scopeId to CandidateCapacityScope(d.scopeId, d.capacityId, emptyMap(), "APPROVED_BY_CLAUDE", emptySet(), emptyMap()) }
+        require(additions.all { (id, value) -> capacities.containsKey(value.capacityId) && scopes[id]?.let { it == value } != false })
+        return CandidateCapacityRegistry(if (version.endsWith("+d35-declarations-v1")) version else "$version+d35-declarations-v1",
+            capacities, scopes + additions, tests, exercises, sports)
+    }
+
     /** Method scope only: running endurance is a prerequisite, never a measurement of eccentric tolerance. */
     fun withD35DownhillScope(): CandidateCapacityRegistry {
         val id = com.programmesport.chemin.c5.D35Downhill.SCOPE

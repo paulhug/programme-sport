@@ -36,8 +36,7 @@ object PathComposer {
             val method = offer.method
             method != null && PathMethods.admits(method) && method.id.isNotBlank() && method.version.isNotBlank() && method.solverId.isNotBlank() &&
                 method.authority.isNotBlank() && method.support != MethodSupport.UNSUPPORTED &&
-                method.selection.scopeId != null && method.protocolIds.isNotEmpty() && method.namedTests.isNotEmpty() &&
-                method.protocolIds.all { id -> facts.pack.tests.any { it.id == id } } &&
+                method.selection.scopeId != null && method.namedTests.isNotEmpty() && PathMethods.inputsAdmitted(method, facts) &&
                 offer.seal !in setOf(PathSeal.OUT_OF_SCOPE, PathSeal.REFUSED) &&
                 offer.requirementIds.isNotEmpty() && offer.requirementIds.all { id ->
                     requirements.any { it.id == id && it.selection == method.selection }
@@ -158,8 +157,8 @@ object PathComposer {
     }
 
     private fun protocolCriteria(offers: List<MethodOffer>, pack: Pack): List<String> =
-        (offers.flatMap { it.measurementsFr } + offers.flatMap { offer ->
-            offer.method?.protocolIds.orEmpty().mapNotNull { id -> pack.tests.find { it.id == id }?.let {
+        (offers.flatMap { it.measurementsFr } + offers.flatMap { it.declarationCriteriaFr } + offers.flatMap { offer ->
+            offer.method?.takeIf { it.basis == MethodBasis.TEST }?.protocolIds.orEmpty().mapNotNull { id -> pack.tests.find { it.id == id }?.let {
                 "Référence standardisée ${it.id} v${it.version} (${it.metric}), dans les conditions déclarées et comparables."
             } }
         }).distinct()
