@@ -23,7 +23,9 @@ object PathMethods {
 
     /** Pure admission check: every field must equal the versioned authorized descriptor. */
     fun admits(method: PathMethod): Boolean = descriptor(method.selection) == method ||
-        com.programmesport.chemin.c5.D35Methods.descriptor(method.selection) == method
+        com.programmesport.chemin.c5.D35Methods.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35LegacyMethods.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35Downhill.descriptor(method.selection) == method
 
     private fun descriptor(s: CapacitySelection): PathMethod? {
         val running = s.capacityId == "energy.aerobic_base" && s.scopeId == RUN_SCOPE && s.facets == mapOf("modality" to "run")
@@ -52,11 +54,16 @@ object PathMethods {
         if (candidate.methodId in setOf("hip-rom-split-flexion", "hip-rom-split-abduction")) {
             if (candidate.methodVersion != VERSION) listOf("La version de la méthode D35 a changé ; relire la séance.")
             else com.programmesport.chemin.c5.D35HipRom.placementBlockers(candidate.plan, facts.journal, facts.at, startAt)
+        } else if (candidate.methodId == "eccentric-downhill-run") {
+            if (candidate.methodVersion != VERSION) listOf("La version de la descente D35 a changé ; relire la sortie.")
+            else com.programmesport.chemin.c5.D35Downhill.placementBlockers(candidate.plan, facts.journal, facts.at, startAt)
         } else emptyList()
 
     private fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
         val s = r.selection
         if (com.programmesport.chemin.c5.D35Methods.handles(s)) return com.programmesport.chemin.c5.D35Methods.evaluate(r, f)
+        if (com.programmesport.chemin.c5.D35LegacyMethods.handles(s)) return com.programmesport.chemin.c5.D35LegacyMethods.evaluate(r, f)
+        if (com.programmesport.chemin.c5.D35Downhill.handles(s)) return com.programmesport.chemin.c5.D35Downhill.evaluate(r, f)
         fun absent(reason: String, measurement: String? = null, method: PathMethod? = null, goal: Goal? = null) =
             MethodOffer(setOf(r.id), method, if (method == null) PathSeal.OUT_OF_SCOPE else PathSeal.BUILT,
                 emptyList(), goal, emptyList(), listOf(reason), listOfNotNull(measurement))
