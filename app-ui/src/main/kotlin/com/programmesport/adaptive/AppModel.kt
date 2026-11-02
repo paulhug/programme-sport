@@ -496,7 +496,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val forbidHealth = cloud && !cloudPreferences.healthConsent
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                     arbiter = if (cloud && forced == "AUTO") { t, p -> cloudArbiter.verdict(t, p) } else null,
-                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr), RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                    externalTools = if (!cloud) listOf(CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr)) else listOfNotNull(WeatherTool(), CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr), RouteTool(routeController, locate = { currentPosition(getApplication()) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
