@@ -147,6 +147,9 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
 
     @Test fun aPackUpgradeRefusesOldChoicesUntilSourceAndGoalAreExplicitlyReviewedAgain() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.awaitOrDump("bootstrap complete before constructing old canonical data", 20_000) {
+            vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty()
+        }
         val oldPack = ContentPack.parse(requireNotNull(javaClass.classLoader!!.getResource("chemin/base-fr-before-d37.json")).readText())
         assertNotEquals(com.programmesport.chemin.c6.AmbitionProtocols.packFingerprint(oldPack),
             com.programmesport.chemin.c6.AmbitionProtocols.packFingerprint(vm.pack))

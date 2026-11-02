@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
 
-/** Writer preparation only: no source admission or product creation flow claimed. */
+/** Canonical source transactions, strict restoration and exact-reference invalidation. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
@@ -178,6 +178,19 @@ class AmbitionDeclarationSourceRepositoryTest {
         val body = BodyAmbitionBinding.read(repo, pack, com.programmesport.anatomy.AnatomyV2.default.taxonomy)
         assertNull(body.goals.single().unavailableFr)
         assertTrue(body.goals.single().demands.any { it.selection.conditions["declaration_revision"] == reference.revision })
+        assertTrue(AmbitionPathFeedBinding.read(repo.readAmbitionPath(goal.id, pack)).unavailable.isEmpty())
+        val restoredDb = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val restored = Repository(restoredDb, clock)
+            restored.restore(repo.backup())
+            val restoredRead = restored.readAmbitionPath(goal.id, pack)
+            assertEquals(goal, restoredRead.goal)
+            assertEquals(reference.revision, com.programmesport.chemin.c6.AmbitionProtocols.selections(restoredRead.goal, restoredRead.facts)
+                .getValue(question.requirement.id).conditions["declaration_revision"])
+            assertTrue(AmbitionPathFeedBinding.read(restoredRead).unavailable.isEmpty())
+            assertEquals(repo.currentKinds(setOf(kind)), restored.currentKinds(setOf(kind)))
+        } finally { restoredDb.close() }
+
         clock.now += 10
         confirm(repo.prepareAmbitionDeclaration(draft("run→bike"), pack, source.entity))
         clock.now += 10
@@ -186,6 +199,7 @@ class AmbitionDeclarationSourceRepositoryTest {
         val unavailable = AmbitionPageBinding.read(repo, pack, goal.id)
         assertFalse(unavailable.isCurrent)
         assertTrue(unavailable.path.sessions.isEmpty())
+        assertTrue(AmbitionPathFeedBinding.read(repo.readAmbitionPath(goal.id, pack)).unavailable.isNotEmpty())
         val bodyAfter = BodyAmbitionBinding.read(repo, pack, com.programmesport.anatomy.AnatomyV2.default.taxonomy)
         assertNotNull(bodyAfter.goals.single().unavailableFr)
         assertTrue(bodyAfter.goals.single().demands.isEmpty())
