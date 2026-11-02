@@ -1,0 +1,9 @@
+COMMAND :experience-2027:test --tests com.programmesport.experience.progress.RestActivityFactsTest --tests com.programmesport.experience.progress.BodyProgressFactsTest
+Java17/Test21; Gradle9.6; dependency-verification=strict.
+> Task :experience-2027:test
+
+[Incubating] Problems report is available at: file:///workspace/glm-progress-reception/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 11s
+26 actionable tasks: 26 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

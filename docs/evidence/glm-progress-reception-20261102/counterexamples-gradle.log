@@ -1,0 +1,47 @@
+SOURCE 864c9df8d958c1dc5768ee1fcd2426ec327b7776 / candidate b7af949baaf7c2c25cad62f28ed53530d3792d22
+COMMAND :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ProgressLongitudinalReceptionTest
+Java17/Test21; Gradle9.6; dependency-verification=strict; max-workers=1; Gradle heap1536m; test heap1g/forks1.
+> Task :app-ui:testDebugUnitTest
+
+ProgressLongitudinalReceptionTest > selectingAnOlderReceivedNightMustShowItsExactSourceAndProvidedDuration STARTED
+
+ProgressLongitudinalReceptionTest > selectingAnOlderReceivedNightMustShowItsExactSourceAndProvidedDuration FAILED
+    java.lang.AssertionError: Selected 2026-10-30 is a received night but source [Autre application · Health Connect · SYNTHETIC-old] is absent
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.programmesport.adaptive.ProgressLongitudinalReceptionTest.selectingAnOlderReceivedNightMustShowItsExactSourceAndProvidedDuration(ProgressLongitudinalReceptionTest.kt:114)
+
+ProgressLongitudinalReceptionTest > aSessionWithNoKnownDurationMustNotDisplayZeroRecordedSeconds STARTED
+
+ProgressLongitudinalReceptionTest > aSessionWithNoKnownDurationMustNotDisplayZeroRecordedSeconds FAILED
+    java.lang.AssertionError: All durations are unknown; observed UI=[Durée enregistrée · 0 s]
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertFalse(Assert.java:65)
+        at com.programmesport.adaptive.ProgressLongitudinalReceptionTest.aSessionWithNoKnownDurationMustNotDisplayZeroRecordedSeconds(ProgressLongitudinalReceptionTest.kt:129)
+
+ProgressLongitudinalReceptionTest > aRefusedDenseBodyPeriodMustSayLimitedRatherThanNoMeasuresReceived STARTED
+
+ProgressLongitudinalReceptionTest > aRefusedDenseBodyPeriodMustSayLimitedRatherThanNoMeasuresReceived FAILED
+    java.lang.AssertionError: Reader refused 2001 real synthetic measures; observed UI=[Mesures Santé : aucune reçue ici. Leurs sources restent disponibles dans Santé.]
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.programmesport.adaptive.ProgressLongitudinalReceptionTest.aRefusedDenseBodyPeriodMustSayLimitedRatherThanNoMeasuresReceived(ProgressLongitudinalReceptionTest.kt:91)
+
+3 tests completed, 3 failed
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///workspace/glm-progress-reception/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///workspace/glm-progress-reception/app-ui/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 3m 47s
+92 actionable tasks: 69 executed, 23 up-to-date
