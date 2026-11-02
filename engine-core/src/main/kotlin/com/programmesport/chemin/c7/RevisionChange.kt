@@ -128,6 +128,14 @@ object RevisionFactsReader {
              beforeAmbitions: List<com.programmesport.chemin.AmbitionSpec>,
              afterAmbitions: List<com.programmesport.chemin.AmbitionSpec>, now: Long): RevisionFacts {
         val changes = ArrayList<RevisionChange>()
+        fun constraint(changeId: String, kind: RevisionChangeKind, nature: String,
+            sourceKind: String, entity: String) {
+            val head = after.entries.singleOrNull { it.kind == sourceKind && it.entity == entity }
+            changes += RevisionChange(changeId, kind,
+                nature + if (head == null) " Sans événement canonique de référence : changement non persistable." else "",
+                entity, head?.recorded ?: now,
+                head?.let { listOf(SourceRef(sourceKind, entity, it.id, it.recorded)) }.orEmpty())
+        }
         fun sessions() {
             val beforeIds = before.input.activities.filter { it.at <= now && ActivityFacts.isObserved(it) }.map { it.id }.toSet()
             after.input.activities.sortedBy { it.at }.filter { it.at <= now && ActivityFacts.isObserved(it) && it.id !in beforeIds }.forEach { a ->
@@ -222,9 +230,9 @@ object RevisionFactsReader {
                 beforeIds.keys.intersect(afterIds.keys).filter { beforeIds[it] != afterIds[it] })
                 .sorted().forEach { id ->
                     val e = afterIds[id] ?: beforeIds[id]!!
-                    changes += RevisionChange("engagement:$id", RevisionChangeKind.ENGAGEMENT_CHANGED,
+                    constraint("engagement:$id", RevisionChangeKind.ENGAGEMENT_CHANGED,
                         "Engagement « ${e.label} » ajouté, modifié ou retiré : la contrainte de planification change.",
-                        id, e.fromAt ?: now, listOf(SourceRef("engagement", id, null, e.fromAt)))
+                        "sport_engagement", id)
                 }
         }
         fun availability() {
@@ -232,11 +240,21 @@ object RevisionFactsReader {
             val to = after.input.settings.weeklyMinutes ?: emptyMap()
             if (from != to || before.input.settings.windows != after.input.settings.windows ||
                 before.input.settings.timeZoneId != after.input.settings.timeZoneId || before.input.settings.coachMaxMinutes != after.input.settings.coachMaxMinutes ||
-                before.input.settings.availability != after.input.settings.availability || before.input.equipment != after.input.equipment)
-                changes += RevisionChange("availability", RevisionChangeKind.AVAILABILITY_CHANGED,
+                before.input.settings.availability != after.input.settings.availability)
+                constraint("availability", RevisionChangeKind.AVAILABILITY_CHANGED,
                     "Les budgets quotidiens déclarés ont changé ; les jours non déclarés restent inconnus.",
-                    "settings.weeklyMinutes", now, emptyList())
+                    "settings", "preferences")
+            val oldEquipment = before.input.equipment.associateBy { it.id }
+            val newEquipment = after.input.equipment.associateBy { it.id }
+            ((oldEquipment.keys - newEquipment.keys) + (newEquipment.keys - oldEquipment.keys) +
+                oldEquipment.keys.intersect(newEquipment.keys).filter { oldEquipment[it] != newEquipment[it] })
+                .sorted().forEach { id ->
+                    constraint("equipment:$id", RevisionChangeKind.AVAILABILITY_CHANGED,
+                        "Matériel déclaré ajouté, modifié ou retiré : les contraintes du chemin sont à relire.",
+                        "equipment", id)
+                }
         }
+
         fun ambitions() {
             val leftGoals = before.input.goals.associateBy { it.id }
             val rightGoals = after.input.goals.associateBy { it.id }
