@@ -19,5 +19,6 @@
   "docs/evidence/d20-isolated-variant/default-debug/test-merged-manifest.xml": "5d5e16f781d3dc9b07be4c647f06fa8301743770f9866cde968b4456b78da6c9",
   "docs/evidence/d20-isolated-variant/default-debug/test-BuildConfig.java.txt": "1eac7b2e95c2c76437da5d405daa8e7b304d6ecd7e90c853bb58162c48d737a5",
   "docs/evidence/d20-isolated-variant/default-debug/app-BuildConfig.java.txt": "7b59d069bd847f7f9f1330b83bd67a93355959d3e90d287efcb8121b93c3af96",
-  "docs/evidence/d20-isolated-variant/default-debug/identity-check.json": "2360fa330215eb597fafdbf01cf03c24e40a64ae7d3dc9c7570a81508963f86c"
+  "docs/evidence/d20-isolated-variant/default-debug/identity-check.json": "2360fa330215eb597fafdbf01cf03c24e40a64ae7d3dc9c7570a81508963f86c",
+  "docs/operations/D20-ISOLATED-VARIANT.md": "17815be3390fb5a6d4ae240a4a70fdc6bd755794726ed8a61559ab2131a696c2"
 }

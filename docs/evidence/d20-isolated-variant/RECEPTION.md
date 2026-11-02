@@ -78,3 +78,16 @@ flock /tmp/experience2027-gradle.lock /tmp/d20-variant-gradle.sh :app-ui:compile
 Le helper commun compile donc aussi dans la recette historique. Aucun assemble,
 nouveau keystore, installation, opt-in réseau ou essai physique. Les sept cas
 unitaires acquis ne sont pas relancés ni additionnés. Aucun autre run requis.
+
+
+## Revue indépendante finale (lecture seule)
+
+Packaging a relu `6aa91d383fe6a59f07796cde205efcedc81f4e67`, les XML et les
+empreintes sans relance : avis favorable borné à la préparation/compilation,
+aucun contournement nouveau confirmé du Debug personnel. Réserve future
+non bloquante : l'authority de test `com.programmesport.adaptive.native-test-documents`
+reste fixe et peut entrer en collision avec un Debug.androidTest existant.
+Le protocole doit alors refuser avant installation ; aucun ancien paquet ne doit
+être remplacé/désinstallé. Aucun correctif du provider/manifeste test hors bail,
+aucune installation ou preuve physique revendiquée. Ce complément est documentaire,
+sans modification de code qualifié ni nouveau Gradle.
