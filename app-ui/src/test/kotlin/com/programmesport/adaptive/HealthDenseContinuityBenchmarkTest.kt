@@ -197,7 +197,29 @@ class HealthDenseContinuityBenchmarkTest {
                 }
             }
 
-            // 1) Première consultation de la famille dense : refus du tableau de bord après un vrai parcours.
+            // 1) PREMIÈRE OUVERTURE RÉELLE (store de la visite) : le tableau de bord refuse la famille
+            //    dense, puis les portes de la période demandée sont ouvertes immédiatement derrière.
+            probe.reset()
+            val openRefusalMs=timed { assertTrue(readDashboard(data,readFrom,through,zone).limited) }
+            val openRefusalDecoded=probe.decoded; val openRefusalSelects=probe.selects
+            probe.reset()
+            val openDoorsStart=System.nanoTime()
+            val doors=HealthReading2027.familySeriesDoors(data,HealthFamily.ACTIVITY,familyFrom,through,zone)
+            val openDoorsMs=(System.nanoTime()-openDoorsStart)/1e6
+            assertNotNull(doors)
+            val openDoorsDecoded=probe.decoded; val openDoorsSelects=probe.selects
+
+            // 2) Retours : famille (refus déjà prouvé) puis portes (lecture réussie déjà connue).
+            probe.reset()
+            val returnMs=timed { assertTrue(readDashboard(data,readFrom,through,zone).limited) }
+            val returnDecoded=probe.decoded; val returnSelects=probe.selects
+            probe.reset()
+            val doorsAgainMs=timed {
+                assertEquals(doors!!.map { it.key },HealthReading2027.familySeriesDoors(data,HealthFamily.ACTIVITY,familyFrom,through,zone)!!.map { it.key })
+            }
+            val doorsAgainDecoded=probe.decoded
+
+            // 3) Coûts initiaux purs (stores neufs, médiane de 3) : refus du tableau de bord.
             val firstDecoded=ArrayList<Long>(); val firstSelects=ArrayList<Long>(); val firstMs=ArrayList<Double>()
             repeat(3) {
                 val fresh=HealthDataStore(probe.wrap(raw))
@@ -208,7 +230,7 @@ class HealthDenseContinuityBenchmarkTest {
             }
             val firstHeap=heapKb()
 
-            // 2) Portes de séries de secours sur la période demandée (lecteur différent, autres plafonds).
+            // 4) Baseline : portes de la même période sans aucun secours (store neuf, médiane de 3).
             val doorsDecoded=ArrayList<Long>(); val doorsMs=ArrayList<Double>()
             repeat(3) {
                 val fresh=HealthDataStore(probe.wrap(raw))
@@ -217,23 +239,6 @@ class HealthDenseContinuityBenchmarkTest {
                 doorsMs+=timed { assertNotNull(HealthReading2027.familySeriesDoors(fresh,HealthFamily.ACTIVITY,familyFrom,through,zone)) }
                 doorsDecoded+=probe.decoded
             }
-            val doors=HealthReading2027.familySeriesDoors(data,HealthFamily.ACTIVITY,familyFrom,through,zone)!!
-
-            // 3) Première consultation du store de la visite, puis RETOUR à la famille : aucune donnée
-            //    n'a changé — le retour ne doit rien redécoder.
-            probe.reset()
-            val visitMs=timed { assertTrue(readDashboard(data,readFrom,through,zone).limited) }
-            val visitDecoded=probe.decoded
-            probe.reset()
-            val returnMs=timed { assertTrue(readDashboard(data,readFrom,through,zone).limited) }
-            val returnDecoded=probe.decoded; val returnSelects=probe.selects
-
-            // 4) Retour aux portes : lecture réussie déjà connue.
-            probe.reset()
-            val doorsAgainMs=timed {
-                assertEquals(doors.map { it.key },HealthReading2027.familySeriesDoors(data,HealthFamily.ACTIVITY,familyFrom,through,zone)!!.map { it.key })
-            }
-            val doorsAgainDecoded=probe.decoded
 
             // 5) Nouvel import : la consultation suivante est une vraie lecture (reçu changé).
             put(HealthDataStore(raw),listOf(revisionRecord()))
@@ -247,12 +252,14 @@ class HealthDenseContinuityBenchmarkTest {
                 put("runtime","Robolectric SDK34 native Framework SQLite, not SQLCipher/Galaxy")
                 put("fixture","${fixture().size} enregistrements : 181 jours denses ~117/jour, 2 producteurs, historique 2024-2026, journées manquantes, intervalles recouvrants, nuits DST, poids révisé")
                 put("measurements",buildJsonObject {
-                    putMeasurement("familyDenseFirstRefusal",median(firstMs[0],firstMs[1],firstMs[2]),
-                        firstSelects.max(),firstDecoded.max())
-                    putMeasurement("doorsAfterRefusal",median(doorsMs[0],doorsMs[1],doorsMs[2]),0,doorsDecoded.max())
-                    putMeasurement("familyDenseVisitFirst",visitMs,0,visitDecoded)
+                    putMeasurement("firstOpenDashboardRefusal",openRefusalMs,openRefusalSelects,openRefusalDecoded)
+                    putMeasurement("firstOpenDoorsRightAfter",openDoorsMs,openDoorsSelects,openDoorsDecoded)
+                    put("firstOpenTotalMs",buildJsonObject { put("ms",openRefusalMs+openDoorsMs) })
                     putMeasurement("familyDenseReturnUnchanged",returnMs,returnSelects,returnDecoded)
                     putMeasurement("doorsReturnUnchanged",doorsAgainMs,0,doorsAgainDecoded)
+                    putMeasurement("familyDenseFirstRefusalMedian",median(firstMs[0],firstMs[1],firstMs[2]),
+                        firstSelects.max(),firstDecoded.max())
+                    putMeasurement("doorsScanWithoutRescueMedian",median(doorsMs[0],doorsMs[1],doorsMs[2]),0,doorsDecoded.max())
                     putMeasurement("familyAfterNewImport",afterImportMs,0,afterImportDecoded)
                     put("heapKbAfterRefusals",firstHeap)
                 })

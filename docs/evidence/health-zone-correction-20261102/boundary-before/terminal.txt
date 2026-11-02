@@ -1,0 +1,70 @@
+> Task :app-ui:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app-ui:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:processDebugUnitTestManifest UP-TO-DATE
+> Task :app-ui:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app-ui:processDebugJavaRes UP-TO-DATE
+> Task :app-ui:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :connectors:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :connectors:processDebugJavaRes UP-TO-DATE
+> Task :data-local:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :data-local:processDebugJavaRes UP-TO-DATE
+
+> Task :app-ui:testDebugUnitTest
+
+HealthDenseRescueBoundaryTest > archiveWriteInProgressCallbackDiscardsTheRescueBeforePublication STARTED
+
+HealthDenseRescueBoundaryTest > archiveWriteInProgressCallbackDiscardsTheRescueBeforePublication FAILED
+    java.lang.AssertionError: A callback write must invalidate facts before the result is published
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.programmesport.adaptive.HealthDenseRescueBoundaryTest$archiveWriteInProgressCallbackDiscardsTheRescueBeforePublication$1$1.invokeSuspend(HealthDenseRescueBoundaryTest.kt:98)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+        at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+        at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+        at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+        at com.programmesport.adaptive.HealthDenseRescueBoundaryTest.archiveWriteInProgressCallbackDiscardsTheRescueBeforePublication(HealthDenseRescueBoundaryTest.kt:83)
+
+HealthDenseRescueBoundaryTest > emptyIntradayRangeDoesNotInheritDescriptorsFromTheWholeDay STARTED
+
+HealthDenseRescueBoundaryTest > emptyIntradayRangeDoesNotInheritDescriptorsFromTheWholeDay FAILED
+    java.lang.AssertionError: expected:<{}> but was:<{sleep_duration=[SleepSessionRecord], sleep_window=[SleepSessionRecord]}>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at com.programmesport.adaptive.HealthDenseRescueBoundaryTest$emptyIntradayRangeDoesNotInheritDescriptorsFromTheWholeDay$1$1.invokeSuspend(HealthDenseRescueBoundaryTest.kt:77)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+        at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+        at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+        at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+        at com.programmesport.adaptive.HealthDenseRescueBoundaryTest.emptyIntradayRangeDoesNotInheritDescriptorsFromTheWholeDay(HealthDenseRescueBoundaryTest.kt:69)
+
+2 tests completed, 2 failed
+
+> Task :app-ui:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///workspace/health-zone-fix/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-ui:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///workspace/health-zone-fix/app-ui/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 22s
+93 actionable tasks: 2 executed, 91 up-to-date
