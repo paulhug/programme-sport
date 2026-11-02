@@ -37,6 +37,11 @@ Ce que ce controle impose
 3. Un tel workflow doit borner ses branches par une liste d'autorisation
    (`branches`), pas par une liste d'exclusion (`branches-ignore`) : une exclusion
    laisse passer toute branche future, y compris celles qu'un agent creera.
+4. Un chemin `issue_comment` utilisant un secret autre que GITHUB_TOKEN ou une
+   affectation d'agent exige `types: [created]`, un auteur litteral et une commande
+   exacte dans le `if` DU JOB. `pull_request_target` et la fusion automatique sont
+   refuses. Une affectation Copilot exige une base litterale hors `main`, reliee
+   au payload de l'API (contrat github-script de #308).
 
 `cancel-in-progress` n'est pas exige : il est pertinent pour une sonde idempotente,
 nuisible pour une publication qu'on ne veut pas interrompre a mi-chemin. Le choix
@@ -47,6 +52,14 @@ Methode
 Pas d'analyseur YAML : aucune dependance n'est installee sur le banc local, et les
 autres controles de ce dossier suivent la meme regle. Lecture ligne a ligne, ce qui
 suffit pour des blocs de tete aussi stables.
+
+Le controle des commentaires est volontairement conservateur : mappings YAML en
+bloc, listes simples et conditions composees uniquement d'egalites conjointes.
+Les alias, mappings en ligne et formes privilegiees non reconnues sont refuses,
+pas interpretes comme des garanties. Il ne prouve ni l'idempotence d'un programme
+JavaScript, ni le contenu d'une action externe, ni les permissions reelles d'un PAT.
+Les appels dynamiques/indirects et les jetons construits hors `secrets` ne peuvent
+pas etre identifies exhaustivement par cet analyseur statique.
 """
 
 from __future__ import annotations
@@ -54,6 +67,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from dataclasses import dataclass, field
 
 WORKFLOW_DIR = os.path.join(".github", "workflows")
 
@@ -63,6 +77,273 @@ REF_FILTERS = ("branches", "branches-ignore", "tags", "tags-ignore")
 TOP_KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*?)\s*$")
 SUB_KEY_RE = re.compile(r"^(\s+)([A-Za-z_][A-Za-z0-9_-]*):\s*(.*?)\s*$")
 CONTENTS_WRITE_RE = re.compile(r"^\s*contents:\s*(['\"]?)write\1\s*$")
+
+
+@dataclass
+class CommentField:
+    key: str
+    value: str
+    children: list = field(default_factory=list)
+
+
+def comment_fields(raw_lines: list[str]) -> list[CommentField]:
+    """Lecture bornee du sous-ensemble YAML utile, sans lire les scripts en YAML."""
+    root = CommentField("", "")
+    stack = [(-1, root)]
+    i = 0
+    while i < len(raw_lines):
+        raw = raw_lines[i]
+        i += 1
+        text = strip_comment(raw).strip()
+        if not text:
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        while stack[-1][0] >= indent:
+            stack.pop()
+        match = re.fullmatch(r"""(?:-\s+)?(['"]?)([\w-]+|<<)\1:\s*(.*)""", text)
+        node = CommentField(match[2], match[3]) if match else CommentField("", text)
+        stack[-1][1].children.append(node)
+        if re.fullmatch(r"[|>][-+]?[1-9]?", node.value):
+            folded = node.value.startswith(">")
+            body = []
+            while i < len(raw_lines):
+                line = raw_lines[i]
+                if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                    break
+                body.append(line)
+                i += 1
+            node.value = (" " if folded else "\n").join(s.strip() for s in body)
+        stack.append((indent, node))
+    return root.children
+
+
+def walk_fields(nodes: list[CommentField]):
+    for node in nodes:
+        yield node
+        yield from walk_fields(node.children)
+
+
+def scalar(value: str) -> str:
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1]
+    return value
+
+
+def conjuncts(expression: str) -> list[tuple[str, str]]:
+    """Accepte uniquement des egalites &&, avec parentheses et wrapper facultatif."""
+    expression = expression.strip()
+    if expression.startswith("${{") and expression.endswith("}}"):
+        expression = expression[3:-2].strip()
+    token = re.compile(
+        r"\s*(?:(github\.[\w.]+)\s*==\s*('[^'\n]*'|null|true|false|\d+)|(&&|[()]))"
+    )
+    atoms = []
+    depth, pos, need_atom = 0, 0, True
+    while pos < len(expression):
+        match = token.match(expression, pos)
+        if not match:
+            return []
+        pos = match.end()
+        left, right, operator = match.groups()
+        if left and need_atom:
+            atoms.append((left, right))
+            need_atom = False
+        elif operator == "(" and need_atom:
+            depth += 1
+        elif operator == ")" and not need_atom and depth:
+            depth -= 1
+        elif operator == "&&" and not need_atom:
+            need_atom = True
+        else:
+            return []
+    return atoms if not need_atom and depth == 0 else []
+
+
+JS_TOKEN_RE = re.compile(
+    r"""//[^\n]*|/\*[\s\S]*?\*/|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|"""
+    r"""`(?:\\.|[^`\\])*`|[A-Za-z_$][\w$]*|[^\s]"""
+)
+
+
+def js_tokens(script: str) -> list[str]:
+    return [t for t in JS_TOKEN_RE.findall(script) if not t.startswith(("//", "/*"))]
+
+
+def copilot_base_checked(tokens: list[str]) -> bool:
+    """Reconnaissance du payload direct de #308, pas execution/interpretation de JS."""
+    parents, pairs, stack = {}, {}, []
+    for i, token in enumerate(tokens):
+        if token in ("{", "[", "("):
+            parents[i] = stack[-1] if stack else None
+            stack.append(i)
+        elif token in ("}", "]", ")"):
+            if not stack or tokens[stack[-1]] != {"}": "{", "]": "[", ")": "("}[token]:
+                return False
+            pairs[stack.pop()] = i
+    if stack:
+        return False
+
+    def properties(start):
+        end = pairs[start]
+        props = []
+        i = start + 1
+        while i < end:
+            props.append((scalar(tokens[i]), i))
+            i += 1
+            while i < end and tokens[i] != ",":
+                i = pairs[i] + 1 if i in pairs else i + 1
+            i += 1
+        return props
+
+    def branch(value):
+        value = scalar(value)
+        return (
+            re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", value) is not None
+            and value.removeprefix("refs/heads/") != "main"
+            and ".." not in value and "//" not in value
+            and not value.endswith(("/", ".", ".lock"))
+        )
+
+    assignments = [i for i, t in enumerate(tokens)
+                   if scalar(t) == "agent_assignment" and tokens[i + 1:i + 2] == [":"]]
+    calls = [i for i, t in enumerate(tokens)
+             if scalar(t) == "assignees" and tokens[i + 1:i + 2] == [":"]]
+    if not assignments or len(calls) != len(assignments):
+        return False
+    for index in assignments:
+        obj = index + 2
+        if tokens[obj:obj + 1] != ["{"] or obj not in pairs:
+            return False
+        payload = parents[obj]
+        if payload is None or tokens[payload] != "{":
+            return False
+        # L'objet doit etre le second argument du POST, pas un exemple/objet inutilise.
+        prefix = tokens[max(0, payload - 6):payload]
+        if prefix != ["github", ".", "request", "(",
+                      "'POST /repos/{owner}/{repo}/issues/{issue_number}/assignees'", ","]:
+            return False
+        props = properties(payload)
+        if len({key for key, _ in props}) != len(props):
+            return False
+        if any(key in (".", "[") for key, _ in props):
+            return False
+        if next((p for key, p in props if key == "agent_assignment"), None) != index:
+            return False
+        assignee = next((p for key, p in props if key == "assignees"), None)
+        if assignee is None or tokens[assignee + 1:assignee + 6] != [
+            ":", "[", "'copilot-swe-agent[bot]'", "]", ","
+        ]:
+            return False
+        bases = [p for key, p in properties(obj) if key == "base_branch"]
+        if len(bases) != 1 or any(key in (".", "[") for key, _ in properties(obj)):
+            return False
+        pos = bases[0] + 1
+        if tokens[pos] == ":":
+            literal = tokens[pos + 1]
+            if literal[:1] not in ("'", '"') or tokens[pos + 2] not in (",", "}"):
+                return False
+        elif tokens[pos] in (",", "}"):
+            # Une seule declaration const, au niveau racine du script.
+            declarations = [i for i, t in enumerate(tokens)
+                            if t == "const" and tokens[i + 1:i + 3] == ["base_branch", "="]]
+            if len(declarations) != 1:
+                return False
+            declaration = declarations[0]
+            if declaration + 4 >= len(tokens):
+                return False
+            if any(start < declaration < end for start, end in pairs.items()
+                   if tokens[start] == "{"):
+                return False
+            literal = tokens[declaration + 3]
+            if literal[:1] not in ("'", '"') or tokens[declaration + 4] != ";":
+                return False
+        else:
+            return False
+        if not branch(literal):
+            return False
+    return True
+
+
+def comment_failures(raw_lines: list[str]) -> list[str]:
+    fields = comment_fields(raw_lines)
+    triggers = [n for n in fields if n.key == "on"]
+    if not any("issue_comment" in n.value or any(c.key == "issue_comment" for c in n.children)
+               for n in triggers):
+        return []
+    jobs = [job for n in fields if n.key == "jobs"
+            for job in ([n] if n.value else n.children)]
+    global_fields = [n for n in fields if n.key not in ("jobs", "on")]
+
+    def privileged(nodes):
+        for node in walk_fields(nodes):
+            # Tout secret non standard peut etre un PAT, quel que soit son nom.
+            if re.search(r"\bsecrets\b", node.value):
+                rest = re.sub(r"\bsecrets(?:\.GITHUB_TOKEN\b|\[\s*'GITHUB_TOKEN'\s*\])",
+                              "", node.value)
+                if re.search(r"\bsecrets\b", rest):
+                    return True
+            if assignment(node):
+                return True
+        return False
+
+    def assignment(node):
+        if node.key == "uses":
+            return "copilot" in node.value.lower()
+        if node.key not in ("script", "run") and not node.value.startswith(("{", "[")):
+            return False
+        tokens = js_tokens(node.value)
+        return any(re.search(r"copilot|agent_assignment|assignees|add-assignee", t, re.I)
+                   for t in tokens)
+
+    guarded = [job for job in jobs if privileged([job]) or privileged(global_fields)]
+    if not guarded:
+        return []
+    out = []
+
+    def fail(rule, detail):
+        out.append(f"issue_comment [{rule}] : {detail}")
+
+    comments = [c for n in triggers for c in n.children if c.key == "issue_comment"]
+    types = comments[0].children if len(comments) == 1 else []
+    created = len(types) == 1 and types[0].key == "types" and (
+        re.fullmatch(r"\[\s*(['\"]?)created\1\s*\]", types[0].value)
+        or (not types[0].value and len(types[0].children) == 1
+            and scalar(types[0].children[0].value.removeprefix("- ")) == "created")
+    )
+    if not created:
+        fail("types", "exiger uniquement `types: [created]` (pas de wildcard/edited).")
+    if any("pull_request_target" in n.value
+           or any(c.key == "pull_request_target" for c in n.children) for n in triggers):
+        fail("source", "`pull_request_target` interdit sur ce chemin privilegie.")
+    # Refus explicite des syntaxes dont la resolution exigerait un analyseur YAML.
+    structural = [n for n in walk_fields(fields) if n.key not in ("run", "script")]
+    if (len(triggers) != 1 or any(
+        n.key == "<<" or n.value.startswith(("&", "*", "{")) for n in structural
+    )):
+        fail("syntaxe", "alias/mapping en ligne ou declencheur ambigu non verifiable.")
+    for job in guarded:
+        conditions = [n.value for n in job.children if n.key == "if"]
+        atoms = conjuncts(conditions[0]) if len(conditions) == 1 else []
+        identities = [value for key, value in atoms
+                      if key in ("github.event.comment.user.login", "github.actor")]
+        if not any(re.fullmatch(r"'[A-Za-z0-9-]+'", value) for value in identities):
+            fail("auteur", f"job {job.key} : exiger une identite litterale dans le `if` du job.")
+        commands = [value for key, value in atoms if key == "github.event.comment.body"]
+        if len(commands) != 1 or not re.fullmatch(r"'/[A-Za-z0-9_-]+'", commands[0]):
+            fail("commande", f"job {job.key} : exiger une commande unique exacte avec `==` et `&&`.")
+        for node in walk_fields([job]):
+            if assignment(node) and (node.key != "script" or not copilot_base_checked(js_tokens(node.value))):
+                fail("base", f"job {job.key} : payload Copilot non verifiable ; exiger une "
+                     "`base_branch` constante, explicite et differente de `main` (#308).")
+    for node in walk_fields(fields):
+        if node.key in ("script", "run"):
+            code = " ".join(js_tokens(node.value))
+            if re.search(r"enablePullRequestAutoMerge|pulls\s*\.\s*merge|"
+                         r"gh\s+pr\s+merge|/pulls/[^'\"\s]+/merge", code):
+                fail("fusion", "fusion automatique interdite dans ce workflow privilegie.")
+        if node.key == "uses" and re.search(r"auto.?merge|merge.?pull", node.value, re.I):
+            fail("fusion", "action de fusion automatique interdite dans ce workflow privilegie.")
+    return out
 
 
 def strip_comment(line: str) -> str:
@@ -101,6 +382,7 @@ def parse(path: str) -> dict:
         "push_filters": set(),
         "can_write": False,
         "has_concurrency": False,
+        "comment_failures": comment_failures(raw_lines),
     }
 
     # `contents: write` a n'importe quelle profondeur : au niveau du workflow comme
@@ -169,7 +451,7 @@ def parse(path: str) -> dict:
 
 
 def failures(name: str, info: dict) -> list[str]:
-    out = []
+    out = [f"{name} : {message}" for message in info.get("comment_failures", [])]
     if not info["has_push"]:
         return out
 
