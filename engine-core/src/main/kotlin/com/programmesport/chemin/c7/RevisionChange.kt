@@ -31,7 +31,7 @@ enum class RevisionChangeKind {
     RESULT_WITHDRAWN,
     /** Douleur active ou restriction nouvelle. */
     PAIN_ACTIVE,
-    /** Douleur résolue ou disparue : retour à une reprise normale. */
+    /** Résolution explicitement déclarée : reprise à examiner, jamais automatique. */
     PAIN_RESOLVED,
     /** Engagement récurrent ou ponctuel ajouté, modifié ou retiré. */
     ENGAGEMENT_CHANGED,
@@ -200,7 +200,7 @@ object RevisionFactsReader {
                     changes += RevisionChange("pain:$id", RevisionChangeKind.PAIN_ACTIVE,
                         if (old == null) "Douleur active déclarée (${pain.zone})." else "Douleur active amendée (${pain.zone}) : restrictions et sécurité à relire.",
                         id, head?.recorded ?: pain.at, listOf(SourceRef("pain", id, head?.id, pain.at)))
-                } else if (old != null && old != pain && old.status != "resolved" && pain.status == "resolved") {
+                } else if (old != pain && old?.status != "resolved" && pain.status == "resolved" && pain.at <= now) {
                     val head = after.entries.filter { it.kind == "pain" && it.entity == id }.maxByOrNull { it.recorded }
                     changes += RevisionChange("pain-resolved:$id", RevisionChangeKind.PAIN_RESOLVED,
                         "Résolution déclarée de la douleur ${pain.zone} : reprise à examiner, jamais automatique.",
@@ -240,22 +240,26 @@ object RevisionFactsReader {
         fun ambitions() {
             val leftGoals = before.input.goals.associateBy { it.id }
             val rightGoals = after.input.goals.associateBy { it.id }
-            val goalsChanged = leftGoals.keys != rightGoals.keys || leftGoals.keys.intersect(rightGoals.keys).any {
-                !JournalFingerprint.sameGoalFacts(leftGoals.getValue(it), rightGoals.getValue(it))
+            val changedGoals = ((leftGoals.keys - rightGoals.keys) + (rightGoals.keys - leftGoals.keys) +
+                leftGoals.keys.intersect(rightGoals.keys).filter {
+                    !JournalFingerprint.sameGoalFacts(leftGoals.getValue(it), rightGoals.getValue(it))
+                }).sorted()
+            changedGoals.forEach { id ->
+                val head = after.entries.filter { it.kind == "goal" && it.entity == id }.maxByOrNull { it.recorded }
+                val goal = rightGoals[id] ?: leftGoals.getValue(id)
+                changes += RevisionChange("ambition:$id", RevisionChangeKind.AMBITION_CHANGED,
+                    "Ambition canonique ajoutée, retirée ou modifiée (conditions, cible, statut ou formulation)." +
+                        if (head == null) " Sans événement canonique de référence : changement non persistable." else "",
+                    id, head?.recorded ?: goal.modified,
+                    listOf(SourceRef("goal", id, head?.id, head?.recorded ?: goal.modified)))
             }
-            if (beforeAmbitions != afterAmbitions || goalsChanged) {
-                val added = afterAmbitions.map { it.phrase } - beforeAmbitions.map { it.phrase }.toSet()
-                val removed = beforeAmbitions.map { it.phrase } - afterAmbitions.map { it.phrase }.toSet()
-                val nature = when {
-                    added.isNotEmpty() && removed.isNotEmpty() -> "Ambition modifiée : « $removed » devient « $added »."
-                    added.isNotEmpty() -> "Ambition nouvelle : « $added »."
-                    removed.isNotEmpty() -> "Ambition retirée : « $removed »."
-                    else -> "Ambitions modifiées (qualification, capacités, cible ou horizon)."
-                }
+            if (beforeAmbitions != afterAmbitions && changedGoals.isEmpty()) {
                 changes += RevisionChange("ambitions", RevisionChangeKind.AMBITION_CHANGED,
-                    nature, beforeAmbitions.map { it.phrase }.hashCode().toString(), now, emptyList())
+                    "Compréhension de l’ambition modifiée sans événement Goal canonique de référence : changement non persistable.",
+                    "unreferenced-understanding", now, emptyList())
             }
         }
+
         fun healthGrant() {
             if (before.health.granted && (!after.health.granted ||
                     before.health.fromInclusive != after.health.fromInclusive || before.health.untilExclusive != after.health.untilExclusive) ||

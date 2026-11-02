@@ -11,11 +11,14 @@ import com.programmesport.chemin.c6.AmbitionProtocols
  * placementBlockers and all canonical-head guards. No historical candidate becomes executable.
  */
 object HeldPathPlacement {
-    data class Match(val heldCandidateId: String, val freshCandidate: PathSessionCandidate)
+    data class Match(val heldCandidateId: String, val freshCandidate: PathSessionCandidate) {
+        override fun toString() = "HeldPathPlacement.Match(REDACTED)"
+    }
     data class Review(val matches: List<Match>, val reasonsFr: List<String>) {
         val candidates: List<PathSessionCandidate> get() = matches.map { it.freshCandidate }
         val writes: Boolean get() = false
         val requiresP4: Boolean get() = true
+        override fun toString() = "HeldPathPlacement.Review(REDACTED)"
     }
 
     fun review(held: PathProject, before: SelfJournal, fresh: PathProject, facts: PathFacts,
