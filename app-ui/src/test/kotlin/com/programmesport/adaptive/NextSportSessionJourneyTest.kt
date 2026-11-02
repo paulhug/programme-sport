@@ -146,4 +146,22 @@ class NextSportSessionJourneyTest {
         // La durée demandée reste lisible même sans réalisé.
         assertTrue(text("next-sport-session-requested").contains("45 min demandées"))
     }
+
+    /** Codex reception counter-proof only: never modifies the MiniMax component. */
+    @Test @Config(fontScale = 2f)
+    fun receptionAt200PercentKeepsAllThreeDurationChoicesVisibleAndUsable() {
+        seedDoneSession()
+        compose.openProductDestination("training")
+        tap("training-home-recent-s1")
+        await("next-sport-session", 60_000)
+        for (minutes in listOf(30, 45, 60)) {
+            val chip = compose.onAllNodesWithTag("next-sport-session-choice-$minutes", useUnmergedTree = true).onFirst()
+            chip.performScrollTo()
+            chip.assertIsDisplayed()
+            chip.performClick()
+            compose.waitForIdle()
+            assertTrue(text("next-sport-session-requested").contains("$minutes min demandées"))
+        }
+    }
+
 }
