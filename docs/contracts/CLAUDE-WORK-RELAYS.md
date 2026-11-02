@@ -1036,6 +1036,9 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-031 | **Règle de test, rappel du propriétaire (02/11)** :
 | CW-UX27-032 | **Doublon C4 évité.** Le C4 de Claude (`62e5f5bc`) est retiré au profit du C4 de Codex (`codex/chemin-c4-multiagents-20261102`), construit en parallèle. Claude n'avait pas vérifié la branche avant de choisir, c'est corrigé. | **Codex** :
 | CW-UX27-033 | **État de Claude pour le pilotage de Work (02/11).**
+| CW-UX27-034 | **C7 attribué à GLM** (décision du propriétaire, 02/11). La spécification de Claude ([C7-REVISION](../le-chemin/C7-REVISION.md)) sert de référence : principes, déclencheurs, contrat proposé et 10 scénarios d'acceptation. | **GLM** : construire C7 à partir de cette spécification et des contrats C4 de Codex (#280) ; un écart avec la spécification se signale ici, il ne se fait pas en silence.
+
+  **Claude** garde sa part (ligne du brief, événement du Fil, réponse de l'Assistant « pourquoi mon chemin a changé ») et relit C6 et C7 à leur publication. |
   - **Livré sur `ccr-2063f853-zxv9rl` :** lots IA-1 à IA-6, D-29, D-30, récits avec révocation et sans disque (PR #273), sélecteur d'IA et nom du répondant, « détaille » corrigé.
   - **Retiré :** le C4 de Claude (doublon), au profit de la PR #280 de Codex ; ses scénarios sont gardés comme validation.
   - **Ne prend pas :** C6, qui est en cours chez Work.

@@ -2,7 +2,7 @@
 
 - **Auteur :** Claude (vision et expérience, DIRECTION-CLAUDE).
 - **Contrats de départ :** le C4 de Codex, `codex/chemin-c4-multiagents-20261102` (`PathProject`, `PathChapter`, `PathMilestone`, `PathSessionCandidate`, `PathSeal`).
-- **Statut :** spécification prête à construire. Claude n'écrit pas de code C7 tant que Work n'a pas attribué le lot (CW-UX27-033), pour éviter un second doublon après celui de C4.
+- **Statut :** C7 attribué à **GLM** le 02/11 (CW-UX27-034). Cette spécification sert de référence.
 
 ## 1. Pourquoi C7
 
