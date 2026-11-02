@@ -18,7 +18,7 @@ internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,d
     var reviewed by remember(proposal) {mutableStateOf(proposal)}
     FormDialog("J’ai compris",dismiss) {
         if (reviewed.intents.isEmpty()) {
-            Empty("Rien ne sera enregistré : je n'ai rien extrait d'assez sûr de votre message.")
+            Empty("Rien ne sera enregistré : je n'ai rien extrait d'assez sûr de ton message.")
             proposal.issues.forEach { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Secondary("Reformuler") { dismiss() }
             return@FormDialog
@@ -26,7 +26,7 @@ internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,d
         SignatureSurface(SignatureTone.WARM, Modifier.testTag("assistant-review-summary-v2")) {
             Overline("Avant d’enregistrer")
             Text("${reviewed.intents.size} proposition${if(reviewed.intents.size>1) "s" else ""} à relire", style=MaterialTheme.typography.headlineSmall)
-            Text("Vérifiez les faits ci-dessous. Seule votre confirmation permettra leur enregistrement.", style=MaterialTheme.typography.bodyMedium)
+            Text("Vérifie les faits ci-dessous. Seule ta confirmation permettra leur enregistrement.", style=MaterialTheme.typography.bodyMedium)
         }
         reviewed.intents.forEachIndexed {index,intent ->
             // Compact, field-by-field rendering of what was actually extracted, so the review
@@ -38,11 +38,11 @@ internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,d
                         if(i==index) intent.copy(redFlag=!intent.redFlag) else value
                     })
                 },label={Text("Signal d’alerte : thorax, malaise, signe neurologique ou douleur brutale sévère")})
-                if(intent.redFlag) Empty("Interrompez l’effort et demandez une évaluation médicale. En urgence en France : 15 ou 112.")
+                if(intent.redFlag) Empty("Interromps l’effort et demande une évaluation médicale. En urgence en France : 15 ou 112.")
             }
         }
-        Panel("Vous gardez la main") {
-            Empty("La provenance restera « déclaré via assistant ». Vous pourrez corriger ces données depuis leurs écrans habituels.")
+        Panel("Tu gardes la main") {
+            Empty("La provenance restera « déclaré via assistant ». Tu pourras corriger ces données depuis leurs écrans habituels.")
             ExplainedAction("Tout enregistrer", proposal.issues, Modifier.fillMaxWidth()) { confirm(reviewed) }
             OutlinedButton(dismiss,Modifier.fillMaxWidth()) {Text("Modifier")}
         }

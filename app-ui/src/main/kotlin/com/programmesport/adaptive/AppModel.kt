@@ -237,9 +237,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 if (generation == activityImportGeneration) activityImportError.value = when (e) {
-                    is SecurityException -> "Accès au fichier refusé. Choisissez-le à nouveau depuis son fournisseur."
-                    is java.io.IOException -> "Lecture interrompue. Vérifiez que le fichier est disponible, puis réessayez."
-                    else -> "Fichier non importé : vérifiez le format TCX, ses dates et sa taille (16 Mo maximum)."
+                    is SecurityException -> "Accès au fichier refusé. Choisis-le à nouveau depuis son fournisseur."
+                    is java.io.IOException -> "Lecture interrompue. Vérifie que le fichier est disponible, puis réessaye."
+                    else -> "Fichier non importé : vérifie le format TCX, ses dates et sa taille (16 Mo maximum)."
                 }
             } finally {
                 if (generation == activityImportGeneration) {
@@ -561,10 +561,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val clock = activeSession.runtime.clock.now()
         val today = java.time.Instant.ofEpochMilli(clock.wall).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate()
         require(java.time.Instant.ofEpochMilli(slot.dayAt).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate() == today) { "Cette séance est proposée pour un autre jour." }
-        require(!fresh.input.live) { "Terminez la séance ou le test en cours avant de commencer." }
+        require(!fresh.input.live) { "Termine la séance ou le test en cours avant de commencer." }
         val current = SportPlanningBinding.input(pack, fresh, clock.wall, fresh.input.settings.timeZoneId ?: "UTC").second.proposals
             .singleOrNull { it.slot == slot }?.proposal
-        require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consultez la nouvelle proposition." }
+        require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consulte la nouvelle proposition." }
         val plan = requireNotNull(current.plan).plan
         val session = SessionReducer.start(UUID.randomUUID().toString(), plan, clock.wall, clock)
         repo.start(session, Decision(UUID.randomUUID().toString(), clock.wall, plan.id,
@@ -632,10 +632,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val request = GatewayRequest(AssistantOperation.WRITE_LOCAL,
             AssistantGateway.digest(proposal.toString().toByteArray()), DataSensitivity.HEALTH)
         val permit = assistantGateway.approveReviewed(request, false)
-        check(assistantGateway.consume(request, permit)) { "Confirmation expirée : relisez la proposition." }
+        check(assistantGateway.consume(request, permit)) { "Confirmation expirée : relis la proposition." }
         val count=repo.confirmAssistant(proposal,pack,turnId=turnId)
         message.value=if(proposal.intents.any { it is AssistantIntent.ProgramCreate })"Programme enregistré · Voir le programme dans la conversation"
-            else "$count information(s) enregistrée(s) · Ouvrez la fiche depuis le reçu"
+            else "$count information(s) enregistrée(s) · Ouvre la fiche depuis le reçu"
         done()
     }
 
@@ -693,7 +693,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         )
         repo.put("decision", decision.id, Codec.json.encodeToString(decision), now)
         message.value = if (declined)
-            "Aucune séance imposée aujourd’hui. Vos objectifs restent. Une séance libre reste possible."
+            "Aucune séance imposée aujourd’hui. Tes objectifs restent. Une séance libre reste possible."
         else "Les propositions du jour sont de nouveau visibles."
     }
 
@@ -707,7 +707,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun deleteGoal(id: String) = run {
         repo.deleteGoal(id)
-        message.value = "Objectif supprimé ; vos séances et mesures sont conservées"
+        message.value = "Objectif supprimé ; tes séances et mesures sont conservées"
     }
 
     /** Supprime un programme et détache ses objectifs, qui redeviennent des objectifs libres. */
@@ -863,7 +863,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 message.value =
-                    "Cadence arrêtée. Le signalement n’a pas pu être enregistré : indiquez cet écart au résultat."
+                    "Cadence arrêtée. Le signalement n’a pas pu être enregistré : indique cet écart au résultat."
             }
         }
     }
@@ -884,7 +884,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         try {
             player.prepare(getApplication())
             require(shuttleScreen == id) {
-                "Revenez à l’écran du test avant de démarrer la cadence."
+                "Reviens à l’écran du test avant de démarrer la cadence."
             }
         } catch (e: Exception) {
             player.close()
@@ -1023,7 +1023,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (kind in setOf(BenchmarkActionKind.SAVE, BenchmarkActionKind.DISCARD)) {
             healthAuto.afterSession()
             message.value =
-                "Test enregistré. Retrouvez le résultat dans Progrès → Tests physiques et résultats."
+                "Test enregistré. Retrouve le résultat dans Progrès → Tests physiques et résultats."
         }
         onSaved()
     }
@@ -1042,7 +1042,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun prepareNext(sessionId: String, onReady: (Plan) -> Unit) = run {
         val candidate = repeatCandidate(sessionId, Snapshot(repo.current(), true).input(pack))
         requireNotNull(candidate) {
-            "Cette suite n’est pas compatible avec les références, restrictions ou disponibilités actuelles. Consultez les propositions d’Aujourd’hui."
+            "Cette suite n’est pas compatible avec les références, restrictions ou disponibilités actuelles. Consulte les propositions d’Aujourd’hui."
         }
         onReady(candidate)
     }
@@ -1050,7 +1050,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun deferCoach(plan: Plan) = run {
         val snapshot=Snapshot(repo.current(),true)
         val now=System.currentTimeMillis()
-        require(Coach.build(pack,snapshot.input(pack),snapshot.tests,now).candidates.any { it.id==plan.id }) { "La trajectoire a changé ; consultez la nouvelle proposition." }
+        require(Coach.build(pack,snapshot.input(pack),snapshot.tests,now).candidates.any { it.id==plan.id }) { "La trajectoire a changé ; consulte la nouvelle proposition." }
         val decision=Decision(UUID.randomUUID().toString(),now,null,listOf("Pas aujourd’hui : besoins recalculés sans dette."),deferredPlan=plan.id)
         repo.put("decision",decision.id,Codec.json.encodeToString(decision),now)
         message.value="Proposition écartée pour aujourd’hui ; aucune séance à rattraper."
@@ -1058,7 +1058,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     internal fun persistWorkoutDraft(draft: WorkoutDraft, onError: (String) -> Unit, onSaved: () -> Unit) =
         run(onError) {
-            require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
+            require(WorkoutStudio.valid(draft)) { "Vérifie les champs du brouillon." }
             val payload = Codec.json.encodeToString(draft)
             val old = repo.currentKinds(setOf(WorkoutStudio.DRAFT)).firstOrNull { it.entity == WorkoutStudio.CURRENT }
             if (old?.payload != payload) repo.put(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, payload)
@@ -1080,7 +1080,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         onError: (String) -> Unit, onReady: (Plan) -> Unit) =
         run(onError) {
             studioPreparation = null
-            require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
+            require(WorkoutStudio.valid(draft)) { "Vérifie les champs du brouillon." }
             val snapshot = Snapshot(repo.current(), true)
             val template = WorkoutStudio.template(draft, draft.templateId ?: UUID.randomUUID().toString())
             val plan = WorkoutStudio.prepare(template, pack, snapshot.input(pack), System.currentTimeMillis(), snapshot.tests, confirmation)
@@ -1094,15 +1094,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val snapshot=Snapshot(repo.current(),true)
         val activity=requireNotNull(snapshot.activities.find {it.id==id}) { "La séance prévue n’existe plus." }
         val approved=WeekActions.adoptedPlan(activity)
-        require(approved==shown) { "La séance prévue a changé : relisez son aperçu." }
+        require(approved==shown) { "La séance prévue a changé : relis son aperçu." }
         val clock=activeSession.runtime.clock.now()
         approved.steps.forEach { step ->
-            require(pack.exercises.any {it.id==step.exercise}) { "Un exercice n’existe plus dans le catalogue : actualisez la proposition." }
+            require(pack.exercises.any {it.id==step.exercise}) { "Un exercice n’existe plus dans le catalogue : actualise la proposition." }
             require(step.load.valid() && AdjustmentValidation.valid(step)) { "La prescription doit être vérifiée à nouveau." }
             SessionActionSafety.check(Session(id,approved,clock.wall,step.id),Action("planned-safety",id,ActionKind.VALIDATE,clock.wall,clock.mono,clock.boot),snapshot.pain,pack)
         }
         val adoptedAt=activity.sources.mapNotNull {it.at}.maxOrNull()
-        require(adoptedAt==null || snapshot.entries.none {it.kind=="equipment" && it.recorded>adoptedAt}) { "Le matériel a changé depuis cette prescription. Actualisez la proposition avant de commencer." }
+        require(adoptedAt==null || snapshot.entries.none {it.kind=="equipment" && it.recorded>adoptedAt}) { "Le matériel a changé depuis cette prescription. Actualise la proposition avant de commencer." }
         val session=SessionReducer.start(id,approved,clock.wall,clock)
         repo.start(session,Decision(UUID.randomUUID().toString(),clock.wall,approved.id,approved.reasons,applied=true),
             snapshot.entries.map {it.id}.toSet(),expectedPlannedActivity=activity)
@@ -1131,7 +1131,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     ?: compatible
                     ?: if (plan.id.startsWith("custom-studio-")) {
                         val (template, proof) = requireNotNull(studioPreparation?.takeIf { "custom-studio-${it.first.id}" == plan.id }) {
-                            "Rouvrez le Studio et vérifiez la séance : les confirmations ne sont pas conservées après fermeture."
+                            "Rouvre le Studio et vérifie la séance : les confirmations ne sont pas conservées après fermeture."
                         }
                         WorkoutStudio.prepare(template, pack, input, System.currentTimeMillis(), snapshot.tests, proof)
                     } else if (plan.id.startsWith("custom-running-")) {
@@ -1158,7 +1158,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 "Cette séance n’est pas compatible avec les informations actuelles"
             }
             require(approved.steps == plan.steps && approved.calibration == plan.calibration) {
-                "La prescription a changé depuis l’aperçu. Revenez aux propositions pour vérifier la nouvelle séance avant de commencer."
+                "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer."
             }
             val sessionClock = activeSession.runtime.clock.now()
             val now = sessionClock.wall
@@ -1213,7 +1213,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         onError: (String) -> Unit = {},
         onSaved: () -> Unit = {},
     ) = run(onError) {
-        require(barConfirmed) { "Confirmez la barre disponible pour cette séance." }
+        require(barConfirmed) { "Confirme la barre disponible pour cette séance." }
         val snapshot = Snapshot(repo.current(), true)
         val input = snapshot.input(pack)
         val sessionClock = activeSession.runtime.clock.now()
@@ -1222,7 +1222,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             if (it.id == "pullbar") it.copy(confirmed = true) else it
         }), now, grip, technique)
         val approved = requireNotNull(report.plan) { report.blockers.joinToString("\n") }
-        require(approved == shown) { "Le contexte a changé. Consultez à nouveau la première évaluation." }
+        require(approved == shown) { "Le contexte a changé. Consulte à nouveau la première évaluation." }
         val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
         val decision = Decision(UUID.randomUUID().toString(), now, approved.id,
             listOf("Première évaluation sous-maximale démarrée explicitement ; aucun score maximal créé."), applied = true)
@@ -1283,7 +1283,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         catch(t: Throwable) {
             if(ScreenFailures.fatal(t))throw t
             // The shared action wrapper must not display a decoding exception containing a session.
-            message.value="Interruption non enregistrée. La séance reste conservée ; réessayez."
+            message.value="Interruption non enregistrée. La séance reste conservée ; réessaye."
         }
     }
 
@@ -1339,12 +1339,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun sessionRefusal(outcome: RuntimeCommandStatus) = when (outcome) {
-        RuntimeCommandStatus.STALE -> "La séance a changé entre-temps ; la commande n’a pas été engagée. Relisez la séance conservée."
+        RuntimeCommandStatus.STALE -> "La séance a changé entre-temps ; la commande n’a pas été engagée. Relis la séance conservée."
         RuntimeCommandStatus.CLOSED -> "La séance est déjà close ; la commande n’a pas été engagée."
-        RuntimeCommandStatus.DETACHED -> "Cet écran n’est plus rattaché à la séance ; la commande n’a pas été engagée. Rouvrez la séance."
+        RuntimeCommandStatus.DETACHED -> "Cet écran n’est plus rattaché à la séance ; la commande n’a pas été engagée. Rouvre la séance."
         RuntimeCommandStatus.INVALID -> "La commande n’a pas été engagée : elle n’est pas valide pour la séance conservée."
-        RuntimeCommandStatus.WRITE_FAILED -> "La commande n’a pas pu être enregistrée ; la séance conservée est inchangée. Réessayez."
-        else -> "La commande n’a pas été engagée ; relisez la séance conservée."
+        RuntimeCommandStatus.WRITE_FAILED -> "La commande n’a pas pu être enregistrée ; la séance conservée est inchangée. Réessaye."
+        else -> "La commande n’a pas été engagée ; relis la séance conservée."
     }
 
     fun suggestLiveEdit(
@@ -1359,7 +1359,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             require(snapshot.live == original) {
-                "La séance a changé. Fermez puis rouvrez l’adaptation."
+                "La séance a changé. Ferme puis rouvre l’adaptation."
             }
             onReady(
                 LiveSuggestions(pack, System.currentTimeMillis())
@@ -1383,7 +1383,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             val live = requireNotNull(snapshot.live)
-            require(live == original) { "La séance a changé. Fermez puis rouvrez l’adaptation." }
+            require(live == original) { "La séance a changé. Ferme puis rouvre l’adaptation." }
             val notes =
                 LiveSessionEditing.review(
                     pack,
@@ -1399,7 +1399,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             require(snapshot.entries.map { it.id }.toSet() == review.revisions) {
-                "Le journal a changé ; vérifiez à nouveau l’adaptation."
+                "Le journal a changé ; vérifie à nouveau l’adaptation."
             }
             val live = requireNotNull(snapshot.live?.takeIf { it.id == review.session })
             LiveSessionEditing.review(
@@ -1411,7 +1411,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             )
             val command = activeSession.runtime.action(live, ActionKind.EDIT_PLAN, edit = review.edit, journalRevisions = review.revisions)
             val outcome = activeSession.runtime.command(command, sessionOwner)
-            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; vérifiez l’adaptation." }
+            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; vérifie l’adaptation." }
             awaitRendered(live.id, command.action.id)
             if (activeSession.runtime.attached(sessionOwner)) onSaved()
         }
@@ -1420,11 +1420,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             require(snapshot.live == session) {
-                "La séance a changé ; relisez la dernière adaptation."
+                "La séance a changé ; relis la dernière adaptation."
             }
             val command = activeSession.runtime.action(session, ActionKind.UNDO_PLAN_EDIT, journalRevisions = snapshot.entries.map { it.id }.toSet())
             val outcome = activeSession.runtime.command(command, sessionOwner)
-            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; relisez la dernière adaptation." }
+            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; relis la dernière adaptation." }
             awaitRendered(session.id, command.action.id)
         }
 
@@ -1451,7 +1451,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         exportPassword = null
         if (uri == null || password == null || busy.value) {
             password?.fill('\u0000')
-            if (uri != null) message.value = "Recommencez l’export et saisissez le mot de passe."
+            if (uri != null) message.value = "Recommence l'export et saisis le mot de passe."
             return
         }
         run {
@@ -1494,7 +1494,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                 }
                             }
                         require(saved.contentEquals(file)) {
-                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommencez l’export ; le journal est intact."
+                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommence l’export ; le journal est intact."
                         }
                         val reread = EncryptedBackup.decrypt(saved, password)
                         try {
@@ -1503,7 +1503,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                     .digest(reread)
                                     .contentEquals(expectedDigest)
                             ) {
-                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommencez l’export ; le journal est intact."
+                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommence l’export ; le journal est intact."
                             }
                         } finally {
                             reread.fill(0)
@@ -1513,7 +1513,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 message.value =
-                    "Sauvegarde chiffrée exportée. Conservez son mot de passe séparément."
+                    "Sauvegarde chiffrée exportée. Conserve son mot de passe séparément."
             } finally {
                 password.fill('\u0000')
             }
@@ -1542,10 +1542,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             require(saved.toString(Charsets.UTF_8) == text) {
-                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommencez l’export ; le journal est intact."
+                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommence l’export ; le journal est intact."
             }
         }
-        message.value = "CSV non chiffré exporté à votre demande."
+        message.value = "CSV non chiffré exporté à ta demande."
     }
 
     fun cancelBackupImport() {
@@ -1598,7 +1598,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         longExport = null
         if (uri == null) return
         if (route == null || busy.value) {
-            message.value = "Recommencez l’export depuis le parcours : la préparation n’est plus disponible."
+            message.value = "Recommence l’export depuis le parcours : la préparation n’est plus disponible."
             return
         }
         exportRoute(uri, route)
@@ -1717,7 +1717,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             message.value = if (holes > 0) {
                 "Parcours prévu ouvert, non réalisé. $holes trou(s) conservé(s), sans droite ajoutée."
             } else {
-                "${routes.size} trace(s) GPX ouverte(s). Enregistrez les parcours à conserver."
+                "${routes.size} trace(s) GPX ouverte(s). Enregistre les parcours à conserver."
             }
         },
     )
@@ -1833,7 +1833,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 check(
                     java.io.File(getApplication<Application>().cacheDir, it).deleteRecursively()
                 ) {
-                    "Le journal est effacé, mais le nettoyage du cache cartographique a échoué. Réessayez."
+                    "Le journal est effacé, mais le nettoyage du cache cartographique a échoué. Réessaye."
                 }
             }
         }

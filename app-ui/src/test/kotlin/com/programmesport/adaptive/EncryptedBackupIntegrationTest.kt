@@ -121,7 +121,7 @@ class EncryptedBackupIntegrationTest {
             model.exportBackup(uri)
         }
         assertFalse(model.busy.value)
-        assertTrue(model.message.value.orEmpty().contains("Recommencez"))
+        assertTrue(model.message.value.orEmpty().contains("Recommence l"))
     }
 
     @Test
@@ -184,7 +184,7 @@ class EncryptedBackupIntegrationTest {
             model.message.value.orEmpty(),
             model.message.value.orEmpty().contains("Export CSV incomplet"),
         )
-        assertFalse(model.message.value.orEmpty().contains("exporté à votre demande"))
+        assertFalse(model.message.value.orEmpty().contains("exporté à ta demande"))
     }
 
     @Test
