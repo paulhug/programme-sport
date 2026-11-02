@@ -40,6 +40,11 @@ import com.programmesport.StepPrescriptions.WorkType
  */
 object RunSessionsOnDemand {
 
+    /** D35 bounded segment inside the existing EASY outing; no additional volume. */
+    fun downhillExposure(pack: Pack, journal: SelfJournal, now: Long,
+        request: com.programmesport.chemin.c5.D35Downhill.Request): com.programmesport.chemin.c5.D35Downhill.Report =
+        com.programmesport.chemin.c5.D35Downhill.build(pack, journal, now, request)
+
     /** Fenêtre de validité de la référence VMA — celle de RunTrainingZones (28 j). */
     private const val DAY = 86_400_000L
 

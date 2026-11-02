@@ -91,7 +91,7 @@ object CandidateCapacityReader {
             selection.facets.forEach { (key, value) ->
                 if (key !in definition.facets || value !in definition.facets[key].orEmpty()) reasons += "FACET_UNREGISTERED:$key=$value"
             }
-            definition.facets.keys.filter { it !in selection.facets }.forEach { reasons += "FACET_UNSPECIFIED:$it" }
+            definition.facets.keys.filter { it !in selection.facets && it !in definition.optionalFacetKeys }.forEach { reasons += "FACET_UNSPECIFIED:$it" }
         }
         val scope = selection.scopeId?.let { registry.scopes[it] }
         if (selection.scopeId != null) {
