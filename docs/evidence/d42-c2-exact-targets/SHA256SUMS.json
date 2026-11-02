@@ -1,0 +1,17 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionUnderstanding.kt": "79f2172becc0802dfe45e22d6209a672bb0aabba7cbec9f5d25a6b3785a33a68",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt": "e63b456f0e4b7f847d3ae1869980b7d4cf5c9871ad8d3a18b4e4a066824290c2",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionSpec.kt": "e9264ef39fd0958b5dc1e20afd9247a62b2ca31e85daf380f791206bab042d6b",
+  "engine-core/src/test/kotlin/com/programmesport/chemin/AmbitionD42UnderstandingTest.kt": "5cb39a0d76290c0da926571d124c6f9c0b3f317b3a3e5f210d58a70fe223cc1a",
+  "docs/evidence/d42-c2-exact-targets/final/TEST-com.programmesport.chemin.AmbitionD42UnderstandingTest.xml": "2f084c9c548c670ccad5c04033b029c689a531d848a30267823a1126b87d3559",
+  "docs/evidence/d42-c2-exact-targets/green10/TEST-com.programmesport.chemin.AmbitionD42UnderstandingTest.xml": "e757bdca60ae9cd92a18f9346a318b2d31944063208a0e9bbbb8008410957248",
+  "docs/evidence/d42-c2-exact-targets/red/TEST-com.programmesport.chemin.AmbitionD42UnderstandingTest.xml": "768ad1b74dcb45d17c928d4048014093eeb62847ab5877d9fb07fe0cca1493d4",
+  "docs/evidence/d42-c2-exact-targets/red-isolated/TEST-com.programmesport.chemin.AmbitionD42UnderstandingTest.xml": "24563670821233f95dc7babcd188756ef18bcee895c9f808e6aeeb2559e3efcb",
+  "docs/evidence/d42-c2-exact-targets/red-unknown-unit/TEST-com.programmesport.chemin.AmbitionD42UnderstandingTest.xml": "b0d284481c92450e2c17ea82298f0ca87c30a7f3b9a3a3b85e1e3f72883d6117",
+  "docs/evidence/d42-c2-exact-targets/final/gradle.log": "6037b493ea2cef6351b49dadc8469f5f61ac64d33a0edd68b0cc0258c2ef1cfe",
+  "docs/evidence/d42-c2-exact-targets/green10/gradle.log": "07e13d25d7fe2c8dff15f754c2e78db100458759aacbd7dee46bfea90da94b75",
+  "docs/evidence/d42-c2-exact-targets/red/gradle.log": "7e5b925a74c6ad24a3ea4bb28e127731818623e23b5bbbdb23b0a50feafefcb1",
+  "docs/evidence/d42-c2-exact-targets/red-isolated/gradle.log": "a69b204d6adb8fead7817469e4986c9295775ea04f86ee9d86ff21e8794b8f0f",
+  "docs/evidence/d42-c2-exact-targets/red-unknown-unit/gradle.log": "eff657ea6c832d5dd8184f94e8adb8c10208404e00ea2d4ff1acbabb78ad445d",
+  "docs/evidence/d42-c2-exact-targets/run-gradle.sh": "265a1bda3824b4a06f80efde9a119f0c98c483272964133d1131e4dd3aa3c591"
+}

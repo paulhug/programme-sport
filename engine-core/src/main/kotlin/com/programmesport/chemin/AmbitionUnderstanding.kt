@@ -8,7 +8,7 @@ import com.programmesport.chemin.Qualification.Disposition
  * C2 — la compréhension déterministe des formes fréquentes (plan directeur §4.1). Elle couvre ce qu'une table
  * d'ontologie peut reconnaître sans modèle : archétype, disciplines, capacités C0, issue visée. Le modèle local
  * viendra plus tard **compléter** ce qu'elle ne reconnaît pas ; il ne pourra jamais contredire la garde
- * ([AmbitionGuard]) ni ajouter un chiffre absent de la phrase ([AmbitionMagnitudes]).
+ * ([AmbitionGuard]) ni ajouter une grandeur non exprimée : D42 autorise les durées lexicales et les distances routières nommées exactes ([AmbitionMagnitudes]).
  *
  * Mesure : `CheminC2UnderstandingTest` rejoue le corpus C1 et écrit `build/chemin-c2/REPORT.md`. La généralisation
  * réelle se mesure sur un corpus écrit à l'aveugle (voir `docs/le-chemin/C2-COMPRENDRE.md`).
@@ -51,8 +51,8 @@ object AmbitionUnderstanding {
         Arch("ski_mountaineering", listOf("""ski (de )?rando""", """ski[- ]alpinisme""", """skimo""", """ski alpin""")),
         Arch("ultra_trail_mountain", listOf("""\bultra""", """diagonale""", """utmb""", """\braid\b""", """\btrek""", """\b(80|100|110|160) ?km""", """nuit sous tente""",
             """\b([5-9]\d|1\d\d) ?km (de )?trail""", """trail (de )?([5-9]\d|1\d\d) ?km""", """\bgr\b.*jours""", """autonomie""")),
-        Arch("road_half", listOf("""\bsemi\b""", """semi-marathon""", """\b21 ?km""", """\bhalf\b""", """course en duo""")),
-        Arch("road_marathon", listOf("""marathon""", """\b42 ?km""", """42,195""")),
+        Arch("road_half", listOf("""\bsemi\b""", """semi-marathon""", """\b21(?:[.,]1)?\s*km\b""", """\bhalf\b""", """course en duo""")),
+        Arch("road_marathon", listOf("""marathon""", """\b42(?:[.,]195)?\s*km\b""", """42,195""")),
         Arch("hybrid_race", listOf("""hyrox""", """\bocr\b""", """spartan""", """crossfit""", """\bwod\b""", """tabata""", """burpee""", """thruster""", """race indoor""", """simulacre""",
             """\bsled\b""", """wall ?balls?""", """mud run""", """jump rope""", """corde a sauter""")),
         Arch("swim_endurance", listOf("""\bnag""", """natation""", """crawl""", """piscine""", """eau libre""", """palmes""", """brasse""")),
@@ -419,7 +419,7 @@ object AmbitionUnderstanding {
     private fun explore(f: String, c: MutableSet<String>) {
         val u = unmapped(f)
         when {
-            u == "kitesurf" -> { c += "muscle.core_stability"; c += "muscle.grip_strength"; c += "mechanics.balance"; if (!has(f, """force relative""")) c += AERO else c += "muscle.relative_strength"; c += "skill.unmapped:kitesurf" }
+            u == "kitesurf" -> { c += "muscle.core_stability"; c += "muscle.grip_endurance"; c += "mechanics.balance"; if (!has(f, """force relative""")) c += AERO else c += "muscle.relative_strength"; c += "skill.unmapped:kitesurf" }
             u == "sup" -> { c += "muscle.core_stability"; c += "mechanics.balance"; c += AERO; c += "skill.unmapped:stand_up_paddle" }
             u == "salsa" || u == "danse" -> { c += AERO; c += "mechanics.ankle_mobility"; c += "mechanics.joint_stability"; c += "skill.unmapped:dance_${u}" }
             u == "football" -> { c += AERO; c += "energy.anaerobic_capacity"; c += "mechanics.impact_tolerance"; c += "skill.unmapped:football" }

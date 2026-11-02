@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.AmbitionD42UnderstandingTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-02T21:01:56.245Z" hostname="307fb7d058d1" time="0.092">
+  <properties/>
+  <testcase name="apneaCompactMinuteAndSecondsAreExact" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.058"/>
+  <testcase name="unknownDurationsAndUnnamedEventsDoNotInventTargets" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.005"/>
+  <testcase name="kiteNeedsGripEnduranceAndKeepsSchoolAndSafety" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.006"/>
+  <testcase name="aSpokenTargetNeverWeakensTheApneaSafetyGuard" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.001"/>
+  <testcase name="namedRoadDistancesAreExactAndKeepTheNamedQuote" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.003"/>
+  <testcase name="explicitDistancesAndRaceTimeAreNeverReplacedByNamedDefaults" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.003"/>
+  <testcase name="namedRoadAndSpokenDurationNormalizationNeverLeaksIntoOtherMeanings" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.007"/>
+  <testcase name="apneaSpokenMinuteIsExactAndStillSupervised" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.001"/>
+  <testcase name="apneaSpokenMinuteThirtyIsNinetySecondsWithoutDroppingThirty" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.002"/>
+  <testcase name="exactNumericRoadDistancesAreRecognizedWithoutRounding" classname="com.programmesport.chemin.AmbitionD42UnderstandingTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
