@@ -78,6 +78,8 @@ internal object D37PracticeHistory {
         } }.getOrNull() ?: return null
         // Training input intentionally excludes PLANNED/PROPOSED heads. They still reserve practice cadence.
         if (journal.input.activities.any { value -> activities.none { it == value } }) return null
+        if (activities.any { value -> ActivityFacts.isTrainingInput(value) &&
+                journal.input.activities.none { it == value } }) return null
         return activities
     }
 
