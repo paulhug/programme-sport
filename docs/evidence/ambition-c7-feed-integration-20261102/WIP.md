@@ -1,5 +1,7 @@
 # Jour / Fil C7 — checkpoint WIP, non qualifié
 
+> Historique avant qualification. Le statut courant et les dix résultats verts sont dans [RECEPTION.md](RECEPTION.md).
+
 Source assemblée en attente de son unique batch final ; aucune PR Ready, fusion ou APK ne sont revendiquées.
 
 **Branche : `codex/ambition-c7-feed-integration-20261102`.** Source avant CW045 : `1c88ede1e7311ddbe15109aacf482dcf0066e6a3`. Source CW045 : `fb61ea3402e96a5db54b6797f6f9cf4854ef5243`. Les textes et la présentation approuvés sont appliqués ; cette source reste non qualifiée.
