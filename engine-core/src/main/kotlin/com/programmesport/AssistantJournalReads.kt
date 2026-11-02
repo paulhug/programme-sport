@@ -158,15 +158,17 @@ internal object AssistantJournalReads {
     // ------------------------------------------------------------------------------------------
 
     private fun record(text: String, flat: String, world: AssistantWorld, proposal: AssistantProposal, detail: Boolean): AssistantTurnPlan {
+        // A record lookup must not reintroduce personal timings through its dated context.
+        val recordWorld = world.copy(tests = world.tests.filterNot { PersonalBenchmarkRecords.excludes(it.protocol) })
         // Les résumés datés du journal, comme pour toute question d'historique : le modèle peut y citer le contexte.
         val facts = JournalLookup.anticipate(text).map { (theme, period) ->
-            "Recherche — " + (runCatching { JournalLookup.library(world)[JournalLookup.key(theme, period)] }.getOrNull().orEmpty())
+            "Recherche — " + (runCatching { JournalLookup.library(recordWorld)[JournalLookup.key(theme, period)] }.getOrNull().orEmpty())
                 .replace("\n- ", " ; ").replace("\n", " ")
         }.toMutableList()
         val lines = mutableListOf<String>()
         // 1. Les tests standardisés : la seule source d'un vrai record chronométré.
         val protocols = world.pack.tests.associateBy { it.id }
-        val best = world.tests.groupBy { it.protocol }.mapValues { (_, results) ->
+        val best = recordWorld.tests.groupBy { it.protocol }.mapValues { (_, results) ->
             if (results.first().lowerIsBetter) results.minBy { it.value } else results.maxBy { it.value }
         }
         val wanted = best.filterKeys { id -> protocolNamed(flat, id, protocols[id]) }

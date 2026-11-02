@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ManualBenchmarkControllerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:52:23.634Z" hostname="307fb7d058d1" time="0.472">
+  <properties/>
+  <testcase name="changingOrDiscardingTheReviewedInputInvalidatesItsOldConfirmation" classname="com.programmesport.adaptive.ManualBenchmarkControllerTest" time="0.026"/>
+  <testcase name="theCanonicalWriterCannotOverwriteOrResurrectAnExistingTestIdentity" classname="com.programmesport.adaptive.ManualBenchmarkControllerTest" time="0.035"/>
+  <testcase name="missingAttestationsConditionsDatesAndValuesNeverProduceAReviewOrWrite" classname="com.programmesport.adaptive.ManualBenchmarkControllerTest" time="0.044"/>
+  <testcase name="repeatedCivilTimeRequiresItsRealOffsetAndAGapCanNeverBeShifted" classname="com.programmesport.adaptive.ManualBenchmarkControllerTest" time="0.03"/>
+  <testcase name="allSixProtocolsPrepareWithoutWritingAndOnlyConfirmationRecordsTheExactObservedFact" classname="com.programmesport.adaptive.ManualBenchmarkControllerTest" time="0.021"/>
+  <testcase name="simultaneousConfirmationsAppendOnceAndReturnTheSameCanonicalIdentity" classname="com.programmesport.adaptive.ManualBenchmarkControllerTest" time="0.021"/>
+  <testcase name="canonicalReopenPreservesOldResultsAndFeedsRealC3ThenC4WithoutAnInventedActivity" classname="com.programmesport.adaptive.ManualBenchmarkControllerTest" time="0.29"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,7 +1,8 @@
 package com.programmesport.adaptive
 
 import com.programmesport.*
-import com.programmesport.chemin.c5.D35ManualProtocols
+import com.programmesport.chemin.c5.ManualBenchmarkProtocols
+import com.programmesport.chemin.c5.D37PersonalDescent
 import java.time.Instant
 import java.time.Clock
 import java.time.LocalDate
@@ -53,10 +54,10 @@ internal class ManualBenchmarkController(
     fun review(draft: ManualBenchmarkDraft): ManualBenchmarkReview = synchronized(monitor) {
         check(!writing) { "L'enregistrement est en cours." }
         pending = null
-        val protocol = requireNotNull(pack.tests.singleOrNull { it.id == draft.protocolId && D35ManualProtocols.supports(it) }) {
+        val protocol = requireNotNull(pack.tests.singleOrNull { it.id == draft.protocolId && ManualBenchmarkProtocols.supports(it) }) {
             "Ce protocole manuel et sa version ne sont plus disponibles."
         }
-        require(draft.conditions.protocol == protocol.id && D35ManualProtocols.valid(draft.conditions)) {
+        require(draft.conditions.protocol == protocol.id && ManualBenchmarkProtocols.valid(draft.conditions)) {
             "Renseigne les conditions réellement utilisées pour cette mesure."
         }
         require(draft.warmupConfirmed && draft.protocolConfirmed) {
@@ -84,9 +85,10 @@ internal class ManualBenchmarkController(
         require(at <= clock.millis()) { "La mesure doit déjà avoir eu lieu." }
         val result = TestResult(nextId(), protocol.id, value, at, true, true,
             context = "standardized", version = protocol.version, attempt = null,
-            conditions = D35ManualProtocols.benchmarkConditions(draft.conditions),
-            lowerIsBetter = protocol.id in setOf("split_longitudinal_gap", "split_straddle_gap"))
-        require(D35ManualProtocols.qualified(pack, result) != null) {
+            conditions = ManualBenchmarkProtocols.benchmarkConditions(draft.conditions),
+            lowerIsBetter = protocol.id in setOf("split_longitudinal_gap", "split_straddle_gap"),
+            seconds = if (protocol.id == D37PersonalDescent.ID) value else null)
+        require(ManualBenchmarkProtocols.qualified(pack, result, clock.millis()) != null) {
             "La valeur ne respecte pas les limites de ce protocole. Aucun résultat n'est enregistré."
         }
         ManualBenchmarkReview(protocol, result, zone).also { pending = it }
@@ -96,7 +98,7 @@ internal class ManualBenchmarkController(
         synchronized(monitor) {
             if (completed === review) return@withLock review.result
             require(pending === review && !writing) { "Relis cette mesure avant de l'enregistrer." }
-            require(D35ManualProtocols.qualified(pack, review.result) != null) { "Le protocole a changé : relis la mesure." }
+            require(ManualBenchmarkProtocols.qualified(pack, review.result, clock.millis()) != null) { "Le protocole a changé : relis la mesure." }
             writing = true
         }
         try {

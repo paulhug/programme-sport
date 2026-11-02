@@ -338,7 +338,7 @@ internal object SelfCompute {
             val status = SelfCriteria.judge(ordered.size, spanDays(ordered.first().at, ordered.last().at), fresh == FreshnessLevel.FRESH, coherent, ComparabilityLevel.MIXED, series?.summary == null)
             out += paceFinding(prepared, "run:outing:${bucket(ordered.first().distance)}", ordered, series, status, listOf("TERRAIN_UNKNOWN", "SLOPE_UNKNOWN", "RECOVERY_NOT_A_TEST"), ComparabilityLevel.MIXED, coherent, "Sorties de course à distance compatible. La pente, le terrain et les conditions non renseignées limitent la comparaison. Une sortie n'est pas un test.")
         }
-        val tests = prepared.tests.groupBy { it.protocol }
+        val tests = prepared.tests.filterNot { PersonalBenchmarkRecords.excludes(it.protocol) }.groupBy { it.protocol }
         tests.forEach { (protocol, rows) ->
             val known = prepared.pack.tests.find { it.id == protocol }
             val good = mutableListOf<PacePoint>()
