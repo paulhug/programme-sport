@@ -1042,9 +1042,9 @@ fun SportApp(
         goToTab(origin)
         if(origin == 0) jourView = originView ?: "today"
     }
-    LaunchedEffect(bodyRegionReturn, overlay, tab, bodyView) {
+    LaunchedEffect(bodyRegionReturn, overlay, ambitionGoalId, tab, bodyView) {
         val back = bodyRegionReturn ?: return@LaunchedEffect
-        if (overlay) return@LaunchedEffect
+        if (overlay || ambitionGoalId != null) return@LaunchedEffect
         if (tab == 6 && bodyView == "digital") bodyRegion = back
         bodyRegionReturn = null
     }
@@ -1582,7 +1582,10 @@ fun SportApp(
                                     if (bodyRegion != null) bodyRegionReturn = bodyRegion
                                     bodyRegion = null
                                     askAct(a)
-                                }, ambitions = ambitions, navigation = bodyAmbitionNavigation) { id ->
+                                }, ambitions = ambitions, navigation = bodyAmbitionNavigation,
+                                    openAmbition = { id ->
+                                        bodyRegionReturn = bodyRegion; bodyRegion = null; ambitionGoalId = id
+                                    }) { id ->
                                     bodyRegionReturn = bodyRegion; bodyRegion = null; selfHost.plans[id]?.let(showPlan)
                                 }
                             }
