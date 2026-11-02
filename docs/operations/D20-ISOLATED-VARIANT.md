@@ -36,6 +36,10 @@ et NativeMapRecalculationDeviceTest. Les blocs Debug historiques restent en plac
 y compris refus user0 physique pour OSM réel et autorisation existante des AVD/
 profils secondaires explicitement jetables. Les autres suites natives restent
 inchangées et ne sont pas implicitement ouvertes à D20.
+Les scénarios de documents ne sont **pas pris en charge** par D20. Les trois
+classes carte n'utilisent aucun URI de documents, le provider documentaire est
+absent de D20.test et la suite documentaire historique exige encore Debug avant
+son URI. Aucun fallback vers l'ancien provider n'est permis.
 
 ## Compilation future — aucune clé à créer
 

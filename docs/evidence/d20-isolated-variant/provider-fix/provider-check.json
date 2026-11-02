@@ -1,0 +1,21 @@
+{
+  "level": "merged manifests + AndroidTest Kotlin compile; no installation/native",
+  "sourceSha": "be717f4eb105f12af46ba3b9b80064e3e35b5a40",
+  "d20Providers": {},
+  "debugProviders": {
+    "com.programmesport.adaptive.NativeDocumentProvider": "com.programmesport.adaptive.native-test-documents"
+  },
+  "sharedAuthorities": [],
+  "legacyProviderRemovedOnlyFromD20": true,
+  "documentsSupportedByD20": false,
+  "mapClassesUseNoDocumentUris": [
+    "NativeMapPerformanceDeviceTest.kt",
+    "NativeMapPointSelectionDeviceTest.kt",
+    "NativeMapRecalculationDeviceTest.kt"
+  ],
+  "legacyDocumentSuiteStillRequiresDebug": true,
+  "testsReplayed": 0,
+  "signing": false,
+  "installed": false,
+  "appAndTestAndMetadataSourceMatch": true
+}

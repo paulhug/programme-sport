@@ -110,3 +110,16 @@ remplacement ou désinstallation de l'ancien runner.
 
 Ce delta de source sera checkpointé propre avant les seules compilations
 AndroidTest D20 et Debug affectées ; pas de rejeu des sept tests ni de signature.
+
+
+Correction qualifiée sur source propre `be717f4eb` : **compileD20AndroidTestKotlin
+VERTE1m22**, puis **compileDebugAndroidTestKotlin VERTE1m22** sans propriétésD20.
+Mêmes recettes strictes/SDK officiel/flock/budget, mais aucun UnitTest demandé,
+aucun assemble/package APK/signature/installation. Les sept tests acquis ne sont
+pas relancés. `provider-fix/` conserve les logs et les deux manifestes : provider
+et authority historiques absents de D20.test, présents exactement dans Debug.test,
+**intersection des authorities vide**. Les trois classes carte n'ont aucun URI
+documentaire ; la garde Debug de la suite documentaire reste inchangée. Source
+AndroidTest commune/NativeDocumentProvider/URI helper non modifiés. Les reçus
+initiaux avec l'ancienne collision sont conservés, pas remplacés. Les limites de
+qualification native/installation restent inchangées.

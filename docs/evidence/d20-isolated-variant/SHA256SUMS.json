@@ -20,5 +20,14 @@
   "docs/evidence/d20-isolated-variant/default-debug/test-BuildConfig.java.txt": "1eac7b2e95c2c76437da5d405daa8e7b304d6ecd7e90c853bb58162c48d737a5",
   "docs/evidence/d20-isolated-variant/default-debug/app-BuildConfig.java.txt": "7b59d069bd847f7f9f1330b83bd67a93355959d3e90d287efcb8121b93c3af96",
   "docs/evidence/d20-isolated-variant/default-debug/identity-check.json": "2360fa330215eb597fafdbf01cf03c24e40a64ae7d3dc9c7570a81508963f86c",
-  "docs/operations/D20-ISOLATED-VARIANT.md": "17815be3390fb5a6d4ae240a4a70fdc6bd755794726ed8a61559ab2131a696c2"
+  "docs/operations/D20-ISOLATED-VARIANT.md": "b878edfcb2fb6c5b32692da62641fc6aa2ea0eec89c842916c86f04fb1dd6e48",
+  "docs/evidence/d20-isolated-variant/provider-fix/d20-test-BuildConfig.java.txt": "9bf9eb7673955849a3753fdc26d9e54425efd10faaee9780c1df36ea01923b7a",
+  "docs/evidence/d20-isolated-variant/provider-fix/d20-test-manifest.xml": "66dcd61156872fef29e9c8c1eac8f14717a3b1fa34b1cb62a0db2431f5076f7e",
+  "docs/evidence/d20-isolated-variant/provider-fix/provider-check.json": "e292229b28529e4afd64ee5b904ac334493092602e3acab5501aaec47b6355c6",
+  "docs/evidence/d20-isolated-variant/provider-fix/d20-compile.log": "896210e01e8142b0a965c9cae16e1b1f8fa45a7469d79b0fe3d7af19e1662675",
+  "docs/evidence/d20-isolated-variant/provider-fix/debug-compile.log": "b5ea1e04586831655b7fb90c7db22ee875b6c1ec6c38e188258875131ccf05a5",
+  "docs/evidence/d20-isolated-variant/provider-fix/debug-test-manifest.xml": "5d5e16f781d3dc9b07be4c647f06fa8301743770f9866cde968b4456b78da6c9",
+  "app-ui/src/androidTestD20/AndroidManifest.xml": "ce071b6269fe2a6bea293206084b3c1f74045092830b48f3046aae8142dc3ccc",
+  "docs/evidence/d20-isolated-variant/provider-fix/d20-app-manifest.xml": "5b484ecb6f774df2eb691faf119f1aa77b604edcb68b9b876f5614f4382a1138",
+  "docs/evidence/d20-isolated-variant/provider-fix/d20-app-BuildConfig.java.txt": "855e03db9dc1052c58d05f88672dc10fd5ee1c4172ddd56675b6db6cd57bcb07"
 }
