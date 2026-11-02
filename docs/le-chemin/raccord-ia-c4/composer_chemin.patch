@@ -1,5 +1,5 @@
 diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
-index f41ce013..cdde329c 100644
+index f41ce013..bd8ddd62 100644
 --- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
 +++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
 @@ -496,7 +496,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
@@ -7,7 +7,7 @@ index f41ce013..cdde329c 100644
                  val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
                      arbiter = if (cloud && forced == "AUTO") { t, p -> cloudArbiter.verdict(t, p) } else null,
 -                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
-+                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr), RouteTool(routeController, locate = { currentPosition(getApplication()) },
++                    externalTools = if (!cloud) listOf(CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr)) else listOfNotNull(WeatherTool(), CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr), RouteTool(routeController, locate = { currentPosition(getApplication()) },
                          searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                          osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
                          TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
@@ -61,6 +61,64 @@ index 00000000..c3270a06
 +        val project = CheminProjector.project(specs, f, selections)
 +        check(!project.writes)
 +        return ToolOutput(CheminVoice.summary(project, label))
++    }
++}
+diff --git a/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt b/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+index 8f6324ba..e96c1e78 100644
+--- a/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+@@ -238,11 +238,13 @@ object AssistantTurnRunner {
+         // D-30 : le modèle du téléphone n'a pas d'outils ; sur un sujet de terrain, il reçoit la fiche vérifiée et s'appuie dessus.
+         val offlineGuide = if (permittedHealthAnswer == null) FieldGuides.forOfflineQuestion(text)?.let { FieldGuides.excerptFr(it) } else null
+         val guideNote = offlineGuide?.let { "\n\n$it\nAppuie-toi sur cette fiche plutôt que sur ta mémoire, et dis qu'elle est dans Fiches terrain." }.orEmpty()
++        // D-36 : hors ligne, une question sur le Chemin reçoit le résumé fermé de composer_chemin (même sortie qu'en ligne).
++        val cheminNote = if (permittedHealthAnswer == null) cheminOffline(text, externalTools) else null
+         val healthTail = if(permittedHealthAnswer!=null)
+             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
+                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
+-        val message = head + (if (backend.supportsTools) "" else guideNote) + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
+-        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + guideNote + "\n\n" + AssistantBrevity.instruction(detail) else null
++        val message = head + (if (backend.supportsTools) "" else guideNote + cheminNote.orEmpty()) + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
++        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + guideNote + cheminNote.orEmpty() + "\n\n" + AssistantBrevity.instruction(detail) else null
+         val started = clock()
+         val requestedModelId = backend.modelId
+         val reply = try {
+@@ -321,6 +323,14 @@ object AssistantTurnRunner {
+         ))
+     }
+ 
++    private suspend fun cheminOffline(text: String, tools: List<ExternalTool>): String? {
++        if (!CheminQuestion.matches(text)) return null
++        val tool = tools.firstOrNull { it.spec.name == "composer_chemin" } ?: return null
++        val out = runCatching { tool.run(kotlinx.serialization.json.JsonObject(emptyMap())).text }
++            .getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; return null }
++        return "\n\nRésultat de composer_chemin (vérifié par l'app) :\n$out\nRéponds à partir de ce résultat seulement, en commençant par sa phrase cadre."
++    }
++
+     private fun failed(
+         plan: AssistantTurnPlan, modelId: String, intent: String,
+         reason: AssistantFallbackReason, message: String?, latency: Long,
+diff --git a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminQuestion.kt b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminQuestion.kt
+new file mode 100644
+index 00000000..2730d9b1
+--- /dev/null
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminQuestion.kt
+@@ -0,0 +1,17 @@
++package com.programmesport
++
++/** D-36 : une question qui porte sur le chemin commun des ambitions (hors ligne, sans outils). */
++object CheminQuestion {
++    private val patterns = listOf(
++        Regex("\\b(mon|ton|le|un|notre) chemin\\b"),
++        Regex("\\bmes ambitions\\b"),
++        Regex("\\bcompos\\w* (mon|un|le) (chemin|plan|programme)\\b"),
++        Regex("\\b(plan|programme|préparation) pour (mon|mes) (ambition|objectif)s?\\b"),
++        Regex("\\bcomment (atteindre|réaliser|préparer) (mon|mes) (ambition|objectif)s?\\b"),
++    )
++    fun matches(text: String): Boolean {
++        val t = text.lowercase().replace('’', '\'')
++        if (Regex("\\bchemin (de randonnée|de terre|forestier|côtier)|\\bitinéraire|\\bsentier").containsMatchIn(t)) return false
++        return patterns.any { it.containsMatchIn(t) }
 +    }
 +}
 diff --git a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt
@@ -128,6 +186,72 @@ index 00000000..46e85bf1
 +    private val percent = Regex("\\d+(?:[.,]\\d+)?\\s*%")
 +    /** Retire codes internes et pourcentages des textes moteur avant de les donner au modèle. */
 +    internal fun clean(text: String) = text.replace(internalCode, "").replace(percent, "").replace(Regex("\\s{2,}"), " ").trim()
++}
+diff --git a/engine-core/src/test/kotlin/com/programmesport/OfflineCheminTest.kt b/engine-core/src/test/kotlin/com/programmesport/OfflineCheminTest.kt
+new file mode 100644
+index 00000000..393d62b3
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/OfflineCheminTest.kt
+@@ -0,0 +1,60 @@
++package com.programmesport
++
++import java.time.ZoneId
++import kotlin.coroutines.Continuation
++import kotlin.coroutines.EmptyCoroutineContext
++import kotlin.coroutines.startCoroutine
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.buildJsonObject
++import org.junit.Assert.*
++import org.junit.Test
++
++/** D-36 hors ligne : le modèle du téléphone, sans outils, reçoit le résumé fermé de composer_chemin. */
++class OfflineCheminTest {
++    private fun <T> now(block: suspend () -> T): T {
++        var result: Result<T>? = null
++        block.startCoroutine(Continuation(EmptyCoroutineContext) { result = it })
++        return checkNotNull(result).getOrThrow()
++    }
++    private val pack = ContentPack.load()
++    private val world = AssistantWorld(pack, Input(emptyList(), emptyList(), emptyList(), pack.equipment, Settings()), emptyList(),
++        now = 1_790_000_000_000, zone = ZoneId.of("Europe/Paris"))
++    private class Capture(override val supportsTools: Boolean) : LocalChatBackend {
++        override val modelId = "synthetic"
++        val messages = mutableListOf<String>(); var offline: String? = null
++        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
++            messages += message; offline = conversation.offlineMessage
++            return ChatReply("Je peux t'accompagner, mais il me manque des mesures.")
++        }
++    }
++    private class FakeChemin : ExternalTool {
++        var calls = 0
++        override val spec = ToolSpec("composer_chemin", "test", buildJsonObject {})
++        override suspend fun run(arguments: JsonObject): ToolOutput { calls++; return ToolOutput("Phrase cadre : Je peux t'accompagner, mais il me manque des mesures.\nVerdict du chemin commun : accompagné, mesures manquantes.") }
++    }
++
++    @Test fun thePhoneModelGetsTheClosedSummary() {
++        val phone = Capture(false); val tool = FakeChemin()
++        now { AssistantTurnRunner.run("Compose mon chemin pour mes ambitions", world, emptyList(), "t", "", phone, true, externalTools = listOf(tool)) }
++        assertEquals(1, tool.calls)
++        assertTrue(phone.messages.single(), phone.messages.single().contains("Résultat de composer_chemin"))
++        assertTrue(phone.messages.single().contains("Verdict du chemin commun"))
++    }
++
++    @Test fun theCloudFallbackCarriesItToo() {
++        val cloud = Capture(true)
++        now { AssistantTurnRunner.run("Où en est mon chemin ?", world, emptyList(), "t", "", cloud, true, externalTools = listOf(FakeChemin())) }
++        assertFalse(cloud.messages.single().contains("Résultat de composer_chemin"))
++        assertTrue(cloud.offline!!.contains("Résultat de composer_chemin"))
++    }
++
++    @Test fun aHikingPathOrAnOrdinaryQuestionDoesNotCallIt() {
++        listOf("Trouve-moi un sentier près de Cassis", "Quel temps demain ?", "Le chemin de randonnée est-il ouvert ?").forEach { q ->
++            val phone = Capture(false); val tool = FakeChemin()
++            now { AssistantTurnRunner.run(q, world, emptyList(), "t", "", phone, true, externalTools = listOf(tool)) }
++            assertEquals(q, 0, tool.calls)
++        }
++        assertTrue(CheminQuestion.matches("Quel est mon chemin ?"))
++        assertTrue(CheminQuestion.matches("Fais-moi un plan pour mes objectifs"))
++    }
 +}
 diff --git a/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt
 new file mode 100644
