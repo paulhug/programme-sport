@@ -92,10 +92,27 @@ object D35Downhill {
     private fun exposureAt(a: Activity, now: Long): Long = if (ActivityFacts.isObserved(a))
         a.sets.filter { it.step == SEGMENT && it.at in a.at..now }.maxOfOrNull { it.at } ?: a.at else a.at
 
+    // D37 reserves recovery only. It never becomes a D35 dose/J2/progression reference.
+    private fun spacingStep(id: String): Boolean {
+        if (id == SEGMENT) return true
+        val marker = D37PracticeMarkers.read(id) ?: return false
+        return marker.kind == D37PracticeMarkers.Kind.TECHNICAL_DESCENT || marker.originalStepId == SEGMENT
+    }
+    private fun spacingRelevant(a: Activity) = a.targets.any { spacingStep(it.id) } || a.sets.any { spacingStep(it.step) }
+    private fun spacingExposureAt(a: Activity, now: Long): Long = if (ActivityFacts.isObserved(a))
+        a.sets.filter { spacingStep(it.step) && it.at in a.at..now }.maxOfOrNull { it.at } ?: a.at else a.at
+
+    /** Existing D35 recovery rule only; does not build a plan, infer a dose or qualify a level. */
+    fun spacingBlockers(journal: SelfJournal, now: Long, startAt: Long): List<String> {
+        if (startAt < now) return listOf("Choisir une date future pour la descente.")
+        val state = state(journal) ?: return listOf("Têtes canoniques incohérentes : espacement de descente non vérifiable.")
+        return spacing(state, now, startAt)
+    }
+
     private fun spacing(state: State, now: Long, startAt: Long): List<String> {
-        if (state.activities.any { a -> relevant(a) &&
+        if (state.activities.any { a -> spacingRelevant(a) &&
                 (ActivityFacts.isIntent(a) || ActivityFacts.isObserved(a) && a.at <= now) &&
-                abs(startAt - exposureAt(a, now)) < 7 * DAY })
+                abs(startAt - spacingExposureAt(a, now)) < 7 * DAY })
             return listOf("Il faut au moins 7 jours entre deux expositions à la descente, réalisées ou déjà prévues.")
         return emptyList()
     }
@@ -179,7 +196,10 @@ object D35Downhill {
     }
 
     fun placementBlockers(plan: Plan, journal: SelfJournal, now: Long, startAt: Long): List<String> {
-        if (plan.id != "d35-downhill-run" || plan.steps.singleOrNull { it.id == SEGMENT }?.let(::dose) == null)
+        val segment = plan.steps.singleOrNull { it.id == SEGMENT || D37PracticeMarkers.read(it.id)?.originalStepId == SEGMENT }
+        // A temporary validation copy preserves the exact legacy dose check; no canonical identity is rewritten.
+        val checked = segment?.let { if (it.id == SEGMENT) it else it.copy(id = SEGMENT) }
+        if (plan.id != "d35-downhill-run" || checked?.let(::dose) == null)
             return listOf("La prescription ne correspond pas aux bornes exactes de la descente D35.")
         if (startAt < now) return listOf("Choisir une date future pour la descente.")
         val state = state(journal) ?: return listOf("Têtes canoniques incohérentes : espacement de descente non vérifiable.")

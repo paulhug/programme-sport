@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D37PlacementTransactionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T21:31:14.178Z" hostname="307fb7d058d1" time="7.103">
+  <properties/>
+  <testcase name="realConditionsAndC7AdoptionReopenThenPlaceOneExactActivityAndUndo" classname="com.programmesport.adaptive.D37PlacementTransactionTest" time="4.579"/>
+  <testcase name="runtimeRevokedAfterC7ReviewCannotPersistANewNightDocument" classname="com.programmesport.adaptive.D37PlacementTransactionTest" time="0.545"/>
+  <testcase name="runtimeRevokedAfterPlacementReviewIsRecheckedInsideTheSingleUseTransaction" classname="com.programmesport.adaptive.D37PlacementTransactionTest" time="0.809"/>
+  <testcase name="missingRuntimeOrMissingPlacementReviewCannotCreateAnyActivity" classname="com.programmesport.adaptive.D37PlacementTransactionTest" time="0.669"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

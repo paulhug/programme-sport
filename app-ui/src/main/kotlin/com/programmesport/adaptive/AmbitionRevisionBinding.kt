@@ -97,7 +97,8 @@ internal object AmbitionRevisionBinding {
             AmbitionPageProjection(documentGoal, held), zone(read), protocolNames = read.facts.pack.tests.associate { it.id to it.name })
         require(document.isCurrent) { "Le document adopté ne peut pas être relu exactement pour cette ambition." }
         val placement = HeldPathPlacement.review(held, requireNotNull(read.before), fresh, read.facts,
-            requireNotNull(read.goal.heldPath).packFingerprint)
+            requireNotNull(read.goal.heldPath).packFingerprint,
+            canonicalHeld = read.goal.heldPath, canonicalReferenceEntries = read.canonicalReferenceEntries)
         val candidates = if (comparison.stage == AmbitionRevisionStage.UNAVAILABLE) emptyList() else
             currentPage.path.sessions.filter { session -> placement.candidates.any { it == session.candidate } }
         val waiting = if (candidates.isEmpty() && document.path.sessions.isNotEmpty())
@@ -158,7 +159,10 @@ internal object AmbitionRevisionBinding {
         .getOrDefault(ZoneId.of("UTC"))
     private fun date(at: Long, zone: ZoneId) = Instant.ofEpochMilli(at).atZone(zone).format(DateTimeFormatter.ofPattern("uuuu-MM-dd 'à' HH:mm"))
     /** Display vocabulary only, never a parser or a decision rule. */
-    private fun displayText(text: String): String = text.replace("no_heavy", "pas d'effort intense")
+    private fun displayText(text: String): String = if (text.contains(
+        " : prescription, méthode, exigences ou sources différentes des offres recalculées des solveurs autorisés."))
+        "Cette séance a changé : relis la proposition."
+    else text.replace("no_heavy", "pas d'effort intense")
         .replace("no_run", "pas de course").replace("no_impact", "sans impact")
         .replace("no_overhead", "pas d'effort au-dessus de la tête").replace("no_deep_squat", "pas de squat profond")
         .replace("guérison déclarée", "levée déclarée de la douleur")

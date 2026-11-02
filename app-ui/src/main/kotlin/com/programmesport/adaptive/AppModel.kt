@@ -9,6 +9,7 @@ import android.provider.Settings as AndroidSettings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.programmesport.*
+import com.programmesport.chemin.c5.D37PracticeRuntime
 import java.time.Clock
 import java.time.ZoneId
 import java.util.UUID
@@ -24,7 +25,11 @@ open class SportApplication : Application() {
     protected open fun createDatabase(): LocalDatabase = LocalDatabase.open(this)
 
     private val applicationDatabase by lazy { createDatabase() }
-    val repo by lazy { Repository(applicationDatabase) }
+    val repo by lazy { Repository(applicationDatabase, readPracticeProtection = {
+        // No sleep source/classifier is connected here. This explicit mode carries no grant
+        // and never calls a Health reader; sleep remains unknown on every fresh replay.
+        D37PracticeRuntime("sleep:not-read", System.currentTimeMillis(), D37PracticeRuntime.Mode.NOT_READ)
+    }) }
     internal val proofSourceReader by lazy { ProofSourceReader(applicationDatabase) }
     val activeSession by lazy { AndroidSessionRuntime(this) }
     val outdoorRecordingScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO)
@@ -645,6 +650,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onError = { reason -> message.value = reason })
     }
     internal val ambitionPlacement by ambitionPlacementOwner
+    internal val ambitionPracticeSavedGoalId = MutableStateFlow<String?>(null)
+    private val ambitionPracticeOwner = lazy {
+        D37PracticeController(viewModelScope, repo, pack,
+            selections = com.programmesport.chemin.c6.AmbitionProtocols::selections,
+            readProtection = { it.practiceRuntime },
+            onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message },
+            onSaved = { id -> ambitionPracticeSavedGoalId.value = id; readAmbitionPage(id) })
+    }
+    internal val ambitionPractice by ambitionPracticeOwner
     private val proofSourceOwner = lazy {
         ProofSourceController(viewModelScope, (app as SportApplication).proofSourceReader, pack)
     }
@@ -1189,6 +1203,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (ambitionDeclarationOwner.isInitialized()) ambitionDeclarationOwner.value.dispose()
         ambitionPathFeedJob?.cancel()
         if (ambitionPlacementOwner.isInitialized()) ambitionPlacementOwner.value.dispose()
+        if (ambitionPracticeOwner.isInitialized()) ambitionPracticeOwner.value.dispose()
         if (proofSourceOwner.isInitialized()) proofSourceOwner.value.close()
         if (ambitionRevisionOwner.isInitialized()) ambitionRevisionOwner.value.close()
         nanoAssistant.forget()

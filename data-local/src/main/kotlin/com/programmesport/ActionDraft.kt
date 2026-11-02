@@ -19,6 +19,8 @@ class ActionDraft internal constructor(
     internal val pack: Pack? = null,
     internal val settingsBefore: Settings? = null,
     internal val weeklyMinutesAfter: Map<Int,Int>? = null,
+    /** The actual placement review is volatile; it is never a permit or backup payload. */
+    internal val practiceReview: com.programmesport.chemin.c6.PathPlacement.Review? = null,
 ) {
     val objectFr: String = if(week!=null) "Semaine proposée" else if(settingsBefore!=null) "Temps disponibles" else goal?.name ?: activity?.let {
         "${it.sport} · ${java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.of(it.zone)).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))}"
@@ -38,6 +40,7 @@ class ActionDraft internal constructor(
             when(capability) {"complete_goal"->"terminé";"pause_goal"->"en pause";else->"annulée"}))
     }
     val request = GatewayRequest(AssistantOperation.WRITE_LOCAL,
-        AssistantGateway.digest(listOf(capability,entity,head,guards.toSortedMap(),goal,activity,turn?.id,goalAfter,week?.activities,settingsBefore,weeklyMinutesAfter).toString().toByteArray()),DataSensitivity.PERSONAL)
+        AssistantGateway.digest(listOf(capability,entity,head,guards.toSortedMap(),goal,activity,turn?.id,goalAfter,week?.activities,settingsBefore,weeklyMinutesAfter)
+            .let { if (practiceReview == null) it else it + practiceReview }.toString().toByteArray()),DataSensitivity.PERSONAL)
 }
 data class ActionReceipt(val capability:String,val entity:String,val revision:String,val message:String,val undo:JournalUndo)

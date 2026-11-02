@@ -76,7 +76,10 @@ internal object D37PracticeHistory {
                 require(it.id == entry.entity && it.at >= 0 && (ActivityFacts.isIntent(it) || it.at <= now))
             }
         } }.getOrNull() ?: return null
-        if (journal.input.activities.any { value -> activities.none { it == value } } || activities.any { value -> journal.input.activities.none { it == value } }) return null
+        // Training input intentionally excludes PLANNED/PROPOSED heads. They still reserve practice cadence.
+        if (journal.input.activities.any { value -> activities.none { it == value } }) return null
+        if (activities.any { value -> ActivityFacts.isTrainingInput(value) &&
+                journal.input.activities.none { it == value } }) return null
         return activities
     }
 
