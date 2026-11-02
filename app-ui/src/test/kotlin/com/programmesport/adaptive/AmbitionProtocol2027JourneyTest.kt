@@ -83,6 +83,10 @@ class AmbitionProtocol2027JourneyTest {
         compose.onNodeWithTag("ambition-protocol-save-$id").performScrollTo().performClick()
         assertEquals(protocol.id, lastChoice!!.protocolId)
         assertEquals(protocol.version, lastChoice!!.protocolVersion)
+        val readableName = clarification.questions.first().options.single { it.protocol.id == protocol.id }.labelFr ?: protocol.name
+        compose.onNodeWithTag("ambition-protocol-selected").assertTextEquals("Choisi · $readableName")
+        compose.onNodeWithText("Version ${protocol.version}").assertDoesNotExist()
+        compose.onNodeWithTag("ambition-protocol-declaration").assertTextEquals("Précise comment tu veux le mesurer.")
         assertEquals(mapOf("grip" to "pronation", "load" to "bodyweight"), lastChoice!!.conditions)
         val gripRequirement = project.requirements.single { it.selection.capacityId == "muscle.grip_endurance" }
         val offered = PathMethods.evaluate(listOf(gripRequirement), facts).single()

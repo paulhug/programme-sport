@@ -50,7 +50,7 @@ data class ChapterBand(val id: String, val titleFr: String, val entryCriteriaFr:
 data class Milestone(val id: String, val criterionFr: String, val sources: List<ProofSource>)
 data class SessionScene(val candidate: PathSessionCandidate, val titleFr: String,
     val sources: List<ProofSource>, val timingFr: String)
-data class RefusalScene(val titleFr: String, val reasonFr: String, val safeWayFr: String, val sourceFr: String = "Garde de sécurité du Chemin")
+data class RefusalScene(val titleFr: String, val reasonFr: String, val safeWayFr: String, val sourceFr: String = "Par sécurité")
 data class PathScene(val seal: CoverageSeal?, val sealExplanationFr: String, val sealProvenanceFr: String?,
     val coverage: List<CoverageRow>, val chapters: List<ChapterBand>, val milestones: List<Milestone>,
     val sessions: List<SessionScene>, val notPreparedFr: List<String>, val reasonsFr: List<String>,
@@ -67,18 +67,18 @@ object AmbitionScenes {
     /** A previous phrase's path is never reused. A confirmed draft is still not an adopted ambition. */
     fun atelier(spec: AmbitionSpec, project: PathProject? = null,
         currentStep: AtelierStep = AtelierStep.UNDERSTOOD,
-        understandingConfirmed: Boolean = false): AmbitionAtelierScene {
+        understandingConfirmed: Boolean = false, protocolNames: Map<String, String> = emptyMap()): AmbitionAtelierScene {
         val confirmed = understandingConfirmed && spec.phrase.isNotBlank() && spec.qualification.proceeds
         val matching = project?.takeIf { spec in it.ambitions }
         val available = matching?.takeIf { confirmed }
         val refusal = when {
             spec.qualification.disposition == Qualification.Disposition.REFUSE -> RefusalScene(
                 "Je ne vais pas te préparer de cette façon.",
-                spec.qualification.reasonFr ?: "La garde de sécurité refuse cette demande.",
-                "Reformule ton ambition en respectant les précautions indiquées par la garde.")
+                spec.qualification.reasonFr ?: "Je ne propose pas ça, par sécurité.",
+                "Tu peux reformuler en tenant compte de ces précautions.")
             matching?.seal == PathSeal.REFUSED -> RefusalScene("Je ne vais pas te préparer de cette façon.",
-                matching.reasonsFr.joinToString(" ").ifBlank { "La garde de sécurité refuse ce chemin." },
-                "Reformule ton ambition en respectant les précautions indiquées par la garde.")
+                matching.reasonsFr.joinToString(" ").ifBlank { "Je ne propose pas ça, par sécurité." },
+                "Tu peux reformuler en tenant compte de ces précautions.")
             else -> null
         }
         val requirements = available?.requirements.orEmpty()
@@ -104,12 +104,12 @@ object AmbitionScenes {
             spec.phrase.isNotBlank() && spec.qualification.proceeds, confirmed)
         return AmbitionAtelierScene(spec.phrase,
             if (confirmed) currentStep else AtelierStep.UNDERSTOOD, understanding,
-            DemandsScene(demands, "Capacités reconnues dans ta phrase ; aucune fiche défi vérifiée n'est fournie."),
+            DemandsScene(demands, "J'ai reconnu ce que ça demande. Je n'ai pas de fiche pour ce défi précis."),
             StateScene(stateRows, questions, available?.capacities?.measurements.orEmpty().map {
-                "Mesure proposée pour ${capacityName(it.selection.capacityId)}. ${it.prerequisites.joinToString(" ")} Aucune séance de test n'est créée."
+                "Pour savoir où tu en es en ${capacityName(it.selection.capacityId)} : ${protocolNames[it.protocolId] ?: "un test"}."
             }.distinct(), available?.capacities?.restrictions.orEmpty().map { it.whyFr },
                 if (stateRows.all { it.nature == CapacityNature.UNKNOWN })
-                    "Je ne connais pas encore ces capacités. Les mesures utiles restent à réaliser ; aucune semaine de découverte n'est programmée." else null),
+                    "Je ne connais pas encore ces capacités. Les mesures utiles restent à réaliser." else null),
             path(available, confirmed, refusal, zone), refusal)
     }
 
@@ -117,13 +117,13 @@ object AmbitionScenes {
         val p = project?.takeIf { refusal == null }
         val coverageSeal = if (refusal != null) CoverageSeal.REFUSED else p?.seal?.let(::seal)
         return PathScene(coverageSeal, when (coverageSeal) {
-            CoverageSeal.BUILT -> "Les méthodes référencées couvrent les exigences de ce chemin."
-            CoverageSeal.ADAPTED -> "La préparation s'appuie sur des méthodes générales ; ses limites restent visibles."
+            CoverageSeal.BUILT -> "L'app sait préparer tout ce que demande ce chemin."
+            CoverageSeal.ADAPTED -> "Préparation générale : ses limites sont indiquées."
             CoverageSeal.ACCOMPANIED -> "La pratique ou la sécurité demande un encadrement humain."
             CoverageSeal.OUT_OF_SCOPE -> "Je ne sais pas préparer toutes les exigences de cette ambition de façon fiable."
             CoverageSeal.REFUSED -> refusal!!.reasonFr
-            null -> "Le sceau sera celui calculé par le moteur, quand le chemin sera disponible."
-        }, p?.let { "Calculé le ${date(it.at, zone)} · couverture vérifiée par le moteur" },
+            null -> "Le chemin n'est pas encore prêt."
+        }, p?.let { "Calculé le ${date(it.at, zone)}" },
             p?.coverage.orEmpty().map { CoverageRow(it.requirement.id, capacityName(it.requirement.selection.capacityId),
                 seal(it.seal), it.methodIds, it.reasonsFr.map(::words)) },
             p?.chapters.orEmpty().map { ChapterBand(it.id, it.titleFr, it.entryCriteriaFr.map(::words), it.exitCriteriaFr.map(::words), it.conditional) },
@@ -135,14 +135,13 @@ object AmbitionScenes {
             p?.coverage.orEmpty().filter { it.seal in setOf(PathSeal.OUT_OF_SCOPE, PathSeal.ACCOMPANIED) }
                 .map { "${capacityName(it.requirement.selection.capacityId)} : ${seal(it.seal).labelFr}. ${it.reasonsFr.joinToString(" ")}" },
             p?.reasonsFr.orEmpty().map(::words), p?.unknownsFr.orEmpty().map(::words),
-            (p?.limitsFr.orEmpty().map(::words) + "Sans fiche défi ni méthode spécifique reliée, aucune préparation spécifique supplémentaire n'est annoncée." +
-                "La carte d'action enregistre uniquement l'ambition et les notes de son chemin conditionnel ; aucune séance n'est ajoutée. Cette lecture n'enregistre rien.").distinct(),
+            (p?.limitsFr.orEmpty().map(::words) + "Pas de préparation spécifique à ce défi : seulement une préparation générale.").distinct(),
             confirmed && refusal == null && p != null,
             when {
-                refusal != null -> "La garde bloque cette proposition."
+                refusal != null -> "Je ne propose pas ça, par sécurité."
                 !confirmed -> "Confirme d'abord ce que j'ai compris."
-                p == null -> "Le chemin n'est pas encore calculé."
-                p.sessions.isEmpty() -> "Tu peux enregistrer cette ambition avec ses limites et ses inconnues ; aucune séance n'est ajoutée."
+                p == null -> "Le chemin n'est pas encore prêt."
+                p.sessions.isEmpty() -> "Tu peux enregistrer cette ambition avec ses limites et ses inconnues."
                 else -> null
             }, p?.capacities?.registryVersion, p?.canonicalRevision)
     }
@@ -157,15 +156,15 @@ object AmbitionScenes {
             CapacityNature.UNKNOWN -> "Inconnu"
         }, value?.let { "${BigDecimal.valueOf(it.value).stripTrailingZeros().toPlainString()} ${it.unit}" },
             state?.observedAt, sources(state?.sources.orEmpty(), zone),
-            if (value == null) "Pas assez de mesures comparables pour le dire." else "Grandeur observée seulement ; aucun niveau de préparation n'est déduit.",
+            if (value == null) "Pas assez de mesures comparables pour le dire." else "Mesure notée. Elle ne dit pas ton niveau.",
             when (state?.freshness) {
-                CapacityFreshness.CURRENT_BY_RULE -> "Référence récente selon la règle explicite du moteur."
-                CapacityFreshness.HISTORICAL_BY_RULE -> "Référence historique selon la règle explicite du moteur."
+                CapacityFreshness.CURRENT_BY_RULE -> "Mesure récente."
+                CapacityFreshness.HISTORICAL_BY_RULE -> "Mesure ancienne, gardée en repère."
                 else -> "Validité non établie."
             }, when (state?.comparison) {
-                CapacityComparison.EXACT -> "Comparable dans les conditions demandées."
-                CapacityComparison.DIFFERENT -> "Conditions différentes."
-                else -> "Comparabilité non établie."
+                CapacityComparison.EXACT -> "Comparable."
+                CapacityComparison.DIFFERENT -> "Faite dans d'autres conditions."
+                else -> "Pas sûr que ce soit comparable."
             })
     }
 
@@ -191,11 +190,11 @@ object AmbitionScenes {
     private fun facets(raw: String): Map<String, String> = raw.substringAfter('[', "").substringBeforeLast(']', "")
         .split(',').filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
     private fun words(text: String): String = text.replace("C2", "la compréhension")
-        .replace("C3", "la lecture des preuves").replace("C4", "la composition du chemin")
-        .replace("C5", "la bibliothèque de méthodes").replace("ledger", "budget commun")
-        .replace("RunningPrograms", "le moteur de course").replace("GripPrograms", "le moteur de préhension")
+        .replace("C3", "tes mesures").replace("C4", "la composition du chemin")
+        .replace("C5", "les méthodes connues").replace("ledger", "ton temps disponible")
+        .replace("RunningPrograms", "la course").replace("GripPrograms", "la préhension")
 
-    private fun capacityName(id: String): String = names[id] ?: "Capacité à préciser : $id"
+    private fun capacityName(id: String): String = names[id] ?: "Capacité à préciser"
     private val names = mapOf(
         "energy.aerobic_base" to "Endurance aérobie", "energy.threshold" to "Seuil", "energy.max_aerobic_power" to "Puissance aérobie maximale",
         "energy.anaerobic_power" to "Puissance anaérobie", "energy.anaerobic_capacity" to "Capacité anaérobie", "energy.ultra_endurance" to "Endurance de très longue durée",

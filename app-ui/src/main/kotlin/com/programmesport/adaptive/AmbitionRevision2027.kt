@@ -31,8 +31,8 @@ internal fun AmbitionRevision2027(scene: AmbitionRevisionScene,
         TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-revision-close"), enabled = !writing) { Text("Fermer sans décider") }
         Text(scene.titleFr, style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() })
-        Text(scene.statusFr, Modifier.testTag("ambition-revision-status"))
-        scene.noticeFr?.let { notice -> Text(notice, Modifier.testTag("ambition-revision-notice")
+        Text(revisionPresentationText(scene.statusFr), Modifier.testTag("ambition-revision-status"))
+        scene.noticeFr?.let { notice -> Text(revisionPresentationText(notice), Modifier.testTag("ambition-revision-notice")
             .semantics { liveRegion = LiveRegionMode.Polite }) }
         scene.causes.forEach { cause ->
             Text(cause.messageFr, style = MaterialTheme.typography.titleMedium)
@@ -45,7 +45,6 @@ internal fun AmbitionRevision2027(scene: AmbitionRevisionScene,
             Text("Ce qui changerait", style = MaterialTheme.typography.titleMedium)
             scene.changesFr.forEach { Text(it) }
         }
-        Text("Aucune séance n'est ajoutée au planning par cette décision. L'ambition, sa cible et son échéance restent inchangées.")
         if (action != null) ActionCard2027(action, onConfirmAction, onDismissAction, onUndoAction,
             confirmEnabled = scene.canPrepareAdoption || scene.canPrepareKeep || scene.canPrepareReconfirmation)
         else {
@@ -61,12 +60,13 @@ internal fun AmbitionRevision2027(scene: AmbitionRevisionScene,
             if (scene.canPrepareKeep) OutlinedButton(onPrepareKeep,
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-revision-prepare-keep")) { Text("Garder le chemin adopté") }
         }
-        scene.limitsFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        Text("Ton ambition, sa cible et son échéance ne changent pas.", Modifier.testTag("ambition-revision-guarantee"))
+        revisionPresentationLimits(scene.limitsFr).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (scene.history.isNotEmpty()) {
             Text("Décisions enregistrées", style = MaterialTheme.typography.titleMedium)
             scene.history.forEach { entry ->
                 Text("${entry.atFr}\n${entry.causeFr}\n${entry.decisionFr}")
-                entry.sourceLabelsFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                entry.sourceLabelsFr.forEach { Text(revisionPresentationText(it), style = MaterialTheme.typography.bodySmall) }
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -78,9 +78,9 @@ private fun PathVersion(version: AmbitionPathVersionScene, proposed: Boolean,
     onSession: (PathSessionCandidate) -> Unit) {
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(version.labelFr, style = MaterialTheme.typography.titleLarge)
+            Text(revisionPresentationText(version.labelFr), style = MaterialTheme.typography.titleLarge)
             Text(version.calculatedAtFr, style = MaterialTheme.typography.bodySmall)
-            Text(version.sealFr)
+            Text(revisionPresentationText(version.sealFr))
             version.chapters.forEach { chapter ->
                 Text(chapter.titleFr, style = MaterialTheme.typography.titleMedium)
                 chapter.entryCriteriaFr.forEach { Text(it) }
@@ -90,10 +90,10 @@ private fun PathVersion(version: AmbitionPathVersionScene, proposed: Boolean,
                 if (proposed) OutlinedButton({ onSession(session.candidate) },
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .testTag("ambition-revision-session-${session.candidate.id}")) {
-                    Text("${session.titleFr} · ouvrir l'aperçu, sans placement")
+                    Text("${session.titleFr} · ouvrir l'aperçu")
                 } else Text(session.titleFr)
             }
-            version.limitsFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            revisionPresentationLimits(version.limitsFr).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
@@ -107,7 +107,6 @@ internal fun AmbitionRevisionPreview2027(plan: com.programmesport.Plan, pack: co
         TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-revision-preview-close")) { Text("Fermer l’aperçu") }
     }) {
         Column(Modifier.testTag("ambition-revision-preview"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Document conditionnel : aucune séance n’est commencée ou placée depuis cet aperçu.")
             Text(scene.titleFr, style = MaterialTheme.typography.titleLarge)
             Text(scene.estimatedFr)
             scene.blocks.forEach { block ->
@@ -124,3 +123,22 @@ internal fun AmbitionRevisionPreview2027(plan: com.programmesport.Plan, pack: co
         }
     }
 }
+
+/** Presentation of existing C7 traces only; the stored scene and its decisions are unchanged. */
+internal fun revisionPresentationText(text: String): String = when (text) {
+    "Le moteur ne fournit pas de révision admissible depuis les références actuelles." -> "Je ne peux pas proposer de révision avec les repères actuels."
+    "Chemin adopté · document conservé" -> "Chemin adopté"
+    "Décisions lues depuis les événements canoniques du journal ; la date de modification de l'objectif ne sert pas de preuve de révision." -> "Tes décisions enregistrées dans le journal."
+    "Couverture du document de chemin adopté, pas une mesure du niveau personnel ni une levée des restrictions actuelles." -> "Le verdict du chemin adopté ne dit pas ton niveau et ne lève pas les précautions actuelles."
+    "Aucune décision de chemin n'est enregistrée. Les anciennes notes ne constituent pas un historique de révision." -> "Pas encore de révision."
+    "Aucun historique de révision de chemin n'est fourni. La date de modification de l'objectif ne prouve pas une révision du chemin." -> "Pas encore de révision."
+    "Le chemin adopté garde sa date et ses références. Ses anciennes candidates sont documentaires ; elles ne sont pas lancées depuis cette comparaison." -> "Le chemin adopté garde sa date et ses repères."
+    else -> text.replace("Couverture du chemin ·", "Chemin ·").replace("Couverture du chemin :", "Chemin :")
+        .replace("Couverture propre à cette ambition non fournie.", "Pas de verdict pour cette ambition seule.")
+        .replace("aucun document de chemin n'a encore été adopté", "aucun chemin n'a encore été adopté")
+        .replace("Document adopté · calcul du", "Chemin adopté · calcul du")
+}
+
+private fun revisionPresentationLimits(lines: List<String>): List<String> = lines.filterNot {
+    it == "Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision."
+}.map(::revisionPresentationText)

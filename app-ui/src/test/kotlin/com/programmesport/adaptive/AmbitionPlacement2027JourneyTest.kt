@@ -99,6 +99,7 @@ class AmbitionPlacement2027JourneyTest {
         assertEquals("", compose.onNodeWithTag("ambition-placement-time").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
         compose.onNodeWithTag("ambition-placement-prepare").performScrollTo().assertIsNotEnabled()
         choose("10:17")
+        compose.onAllNodesWithTag("ambition-placement-guarantee").assertCountEquals(1)
         assertEquals(LocalTime.of(10, 17), chosen!!.localTime)
         assertEquals(LocalDate.parse(f.candidate.envelope!!.civilDay), chosen!!.civilDate)
         compose.onNodeWithTag("ambition-placement-time").performScrollTo().assertTextContains("10:17")
@@ -134,7 +135,8 @@ class AmbitionPlacement2027JourneyTest {
         assertEquals(PathPlacement.Code.DST_OVERLAP, overlap.code)
         assertEquals(2, overlap.candidateInstants.size)
         compose.onAllNodesWithTag("action-confirm").assertCountEquals(0)
-        compose.onNodeWithTag("ambition-placement-offset-3600").performScrollTo().assertIsNotSelected().performClick()
+        compose.onNodeWithTag("ambition-placement-offset-3600").performScrollTo()
+            .assertTextEquals("2 h 30 (après le passage à l'heure d'hiver)").assertIsNotSelected().performClick()
         compose.onNodeWithTag("ambition-placement-prepare").performScrollTo().performClick()
         assertEquals(3600, chosen!!.offsetSeconds)
         val ready = preparation as PathPlacement.Result.Ready
@@ -156,6 +158,18 @@ class AmbitionPlacement2027JourneyTest {
         }
         compose.onNodeWithTag("ambition-placement-close").performClick()
         assertEquals(1, closes)
+        assertEquals(0, confirms)
+        assertNull(chosen)
+    }
+
+    @Test fun thePhoneZoneIsHiddenAndOneGuaranteeFollowsThePrimaryAction() {
+        val f = fixture(zone = java.time.ZoneId.systemDefault().id)
+        show(f)
+        compose.onNodeWithTag("ambition-placement-zone").assertDoesNotExist()
+        compose.onAllNodesWithTag("ambition-placement-guarantee").assertCountEquals(1)
+        compose.onNodeWithTag("ambition-placement-guarantee").performScrollTo()
+            .assertTextEquals("Rien n'est ajouté au planning avant ta validation.")
+        compose.onNodeWithText("Une seule séance, avec sa prescription inchangée. Choisir une heure prépare la carte d'action ; rien n'est encore ajouté au planning.").assertDoesNotExist()
         assertEquals(0, confirms)
         assertNull(chosen)
     }

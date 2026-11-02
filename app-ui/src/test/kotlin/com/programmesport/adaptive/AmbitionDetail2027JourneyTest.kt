@@ -44,6 +44,7 @@ class AmbitionDetail2027JourneyTest {
     private var dark by mutableStateOf(false)
     private var action by mutableStateOf<ActionView?>(null)
     private var previewed: PathSessionCandidate? = null
+    private var refreshing by mutableStateOf(false)
     private var refreshed = 0
     private var openedThread = 0
     private var pausePrepared = 0
@@ -75,7 +76,7 @@ class AmbitionDetail2027JourneyTest {
                         onPreparePause = { pausePrepared++; action = prepared("Mettre en pause", "En pause") },
                         onPrepareAbandon = if (withAbandon) ({ abandonPrepared++; action = prepared("Abandonner cette ambition", "Abandonnée") }) else null,
                         action = action, onConfirmAction = { confirms++ }, onDismissAction = { action = null }, onUndoAction = {},
-                        onOpenThread = { openedThread++ })
+                        onOpenThread = { openedThread++ }, refreshing = refreshing)
                 }
             }
         }
@@ -93,7 +94,7 @@ class AmbitionDetail2027JourneyTest {
         show()
         compose.onNodeWithTag("ambition-detail-next-session").performScrollTo().performClick()
         assertSame(first, previewed)
-        compose.onNodeWithTag("ambition-detail-unplaced").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("ambition-detail-guarantee").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("ambition-detail-open-thread").performScrollTo().performClick()
         assertEquals(1, openedThread)
         selectTab("preuves")
@@ -156,5 +157,38 @@ class AmbitionDetail2027JourneyTest {
             AmbitionPageProjection(goal.copy(status = GoalStatus.PAUSED), project))
         compose.onAllNodesWithTag("ambition-detail-next-session").assertCountEquals(0)
         compose.onNodeWithTag("ambition-detail-pause").performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test fun revisionKeepsOneGuaranteeBelowTheDecisionAndDoesNotConfirmOnOpening() {
+        var prepared = 0
+        var committed = 0
+        val revisionScene = AmbitionRevisionScene("SYNTHETIC-goal", "Revoir ton chemin", AmbitionRevisionStage.PROPOSAL,
+            "De nouveaux faits justifient de comparer le chemin adopté à une proposition actuelle.",
+            null, null, emptyList(), emptyList(), emptyList(), true, false, null,
+            listOf("Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision."))
+        compose.setContent { MaterialTheme {
+            AmbitionRevision2027(revisionScene, {}, { prepared++ }, {}, {}, onConfirmAction = { committed++ })
+        } }
+        compose.onNodeWithTag("ambition-revision-status").assertTextEquals("De nouveaux faits justifient de comparer le chemin adopté à une proposition actuelle.")
+        compose.onAllNodesWithTag("ambition-revision-guarantee").assertCountEquals(1)
+        compose.onNodeWithTag("ambition-revision-guarantee").performScrollTo()
+            .assertTextEquals("Ton ambition, sa cible et son échéance ne changent pas.")
+        compose.onNodeWithText("Aucune activité existante n'est ajoutée, remplacée ou supprimée par cette révision.").assertDoesNotExist()
+        assertEquals(0, prepared)
+        assertEquals(0, committed)
+        compose.onNodeWithTag("ambition-revision-prepare-adopt").performScrollTo().performClick()
+        assertEquals(1, prepared)
+        assertEquals(0, committed)
+    }
+
+    @Test fun loadingShowsOneJournalMessageWithoutStackingStaleCoverageOrProofStates() {
+        scene = AmbitionPageScenes.read(goal, "SYNTHETIC-new-revision", now, null)
+        refreshing = true
+        show(withAbandon = false)
+        compose.onAllNodesWithText("Lecture de ton journal…").assertCountEquals(1)
+        compose.onNodeWithTag("ambition-detail-stale").assertDoesNotExist()
+        compose.onNodeWithTag("ambition-coverage-seal").assertDoesNotExist()
+        compose.onAllNodesWithTag("ambition-detail-guarantee").assertCountEquals(1)
+        assertEquals(0, confirms)
     }
 }

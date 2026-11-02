@@ -1,0 +1,15 @@
+flock /tmp/experience2027-gradle.lock bash /tmp/cw040-gradle.sh \
+ :experience-2027:test \
+ --tests com.programmesport.experience.ambition.AmbitionAtelierSceneTest \
+ --tests com.programmesport.experience.ambition.AmbitionPageSceneTest \
+ :app-ui:testDebugUnitTest \
+ --tests com.programmesport.adaptive.AmbitionAtelier2027JourneyTest \
+ --tests com.programmesport.adaptive.AmbitionDetail2027JourneyTest \
+ --tests com.programmesport.adaptive.AmbitionPlacement2027JourneyTest \
+ --tests com.programmesport.adaptive.AmbitionProtocol2027JourneyTest \
+ --init-script /tmp/glm-progress-test-memory.init.gradle \
+ -Dorg.gradle.jvmargs=-Xmx1536m
+
+Script uses Java17/tests21, Gradle9.6, --dependency-verification=strict,
+--no-daemon --max-workers=1. app test heap bounded at1g.
+Not launched before native release.

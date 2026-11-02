@@ -83,53 +83,52 @@ internal fun AmbitionPlacement2027(
         .testTag("ambition-placement"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FitText("Choisir un créneau", MaterialTheme.typography.headlineSmall, Modifier.semantics { heading() })
         Text(candidate.plan.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("ambition-placement-session"))
-        Text("Une seule séance, avec sa prescription inchangée. Choisir une heure prépare la carte d'action ; rien n'est encore ajouté au planning.")
         if (date == null || zone == null || envelope == null) {
-            Text("L'enveloppe de cette séance doit être relue avant de choisir un créneau.", Modifier.testTag("ambition-placement-invalid-envelope"))
+            Text("Cette séance a changé : relis-la avant de choisir l'heure.", Modifier.testTag("ambition-placement-invalid-envelope"))
         } else {
             OutlinedTextField(date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)), {},
                 Modifier.fillMaxWidth().testTag("ambition-placement-date"), readOnly = true,
-                label = { Text("Jour de l'enveloppe") },
+                label = { Text("Jour proposé") },
                 supportingText = { Text("Pour un autre jour, retourne au chemin et demande une nouvelle lecture.") })
-            Text("Fuseau · ${zone.id}", Modifier.testTag("ambition-placement-zone"), style = MaterialTheme.typography.bodyMedium)
+            if (zone.rules != ZoneId.systemDefault().rules)
+                Text("Fuseau · ${zone.id}", Modifier.testTag("ambition-placement-zone"), style = MaterialTheme.typography.bodyMedium)
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(dayConfirmed, role = Role.Checkbox) {
                 dayConfirmed = it; edited(clearOffsets = false)
             }.semantics(mergeDescendants = true) { }.testTag("ambition-placement-confirm-date")) {
                 Checkbox(dayConfirmed, null)
                 Text("Je choisis ce jour pour cette séance", Modifier.weight(1f).padding(vertical = 12.dp))
             }
-            Text("Durée estimée · ${envelope.estimatedMinutes} minutes, selon la prescription reçue.")
-            Text(envelope.declaredBudgetMinutes?.let { "Budget déclaré pour ce jour · $it minutes." }
-                ?: "Budget du jour inconnu : il doit être déclaré avant le placement.", Modifier.testTag("ambition-placement-budget"))
+            Text("Environ ${envelope.estimatedMinutes} min.")
+            Text(envelope.declaredBudgetMinutes?.let { "Ton temps disponible ce jour · $it min." }
+                ?: "Ton temps disponible pour ce jour n'est pas indiqué.", Modifier.testTag("ambition-placement-budget"))
         }
         OutlinedTextField(timeText, {
             timeText = it; edited(clearOffsets = true)
         }, Modifier.fillMaxWidth().testTag("ambition-placement-time").semantics {
             if (timeText.isEmpty()) stateDescription = "Aucune heure choisie"
-        }, singleLine = true, label = { Text("Heure de début choisie par toi") }, placeholder = { Text("HH:mm") },
-            supportingText = { Text(if (timeText.isNotEmpty() && time == null) "Indique une heure exacte au format HH:mm."
-                else "L'heure reste celle que tu saisis, à la minute près.") })
+        }, singleLine = true, label = { Text("Heure de début") }, placeholder = { Text("HH:mm") },
+            supportingText = { if (timeText.isNotEmpty() && time == null) Text("Indique une heure exacte au format HH:mm.") })
         if (overlaps.isNotEmpty() && zone != null && time != null) {
-            Text("Cette heure existe deux fois. Choisis son décalage UTC.", style = MaterialTheme.typography.titleMedium)
+            Text("Cette heure existe deux fois. Choisis celle que tu souhaites.", style = MaterialTheme.typography.titleMedium)
             overlaps.forEach { at ->
                 val civil = Instant.ofEpochMilli(at).atZone(zone)
                 val offset = civil.offset.totalSeconds
-                val utc = DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale.FRENCH)
-                    .withZone(java.time.ZoneOffset.UTC).format(Instant.ofEpochMilli(at))
-                val label = "${civil.toLocalTime()} · ${placementOffsetLabel(offset)} · $utc UTC"
+                val label = placementOverlapLabel(civil.toLocalTime(), at == overlaps.minOrNull())
                 OutlinedButton({ selectedOffset = offset; edited(clearOffsets = false) },
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { selected = selectedOffset == offset }
                         .testTag("ambition-placement-offset-$offset")) { Text(if (selectedOffset == offset) "Choisi · $label" else label) }
             }
         }
         selectedOffset?.let { offset ->
-            Text("Décalage choisi · ${placementOffsetLabel(offset)}", Modifier.testTag("ambition-placement-selected-offset"))
+            val at = zone?.let { actualZone -> overlaps.firstOrNull { Instant.ofEpochMilli(it).atZone(actualZone).offset.totalSeconds == offset } }
+            if (at != null && time != null) Text("Heure choisie · ${placementOverlapLabel(time, at == overlaps.minOrNull())}",
+                Modifier.testTag("ambition-placement-selected-offset"))
         }
         if (rejected != null) Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth().testTag("ambition-placement-rejection").semantics { liveRegion = LiveRegionMode.Polite }) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Ce créneau reste à revoir", style = MaterialTheme.typography.titleMedium)
-                rejected.reasonsFr.forEach { Text(it) }
+                rejected.reasonsFr.forEach { Text(placementReasonText(it)) }
             }
         }
         errorFr?.let { Text(it, Modifier.testTag("ambition-placement-error").semantics { liveRegion = LiveRegionMode.Polite }) }
@@ -142,18 +141,27 @@ internal fun AmbitionPlacement2027(
         }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-placement-prepare"), enabled = input != null && !busy) {
             Text(if (busy) "Lecture du créneau en cours…" else "Préparer le placement")
         }
-        if (ready != null && sameReview) Text("La carte porte sur une seule activité prévue. Les séries, charges, allures et repos de la séance restent inchangés.",
+        if (action == null) Text("Rien n'est ajouté au planning avant ta validation.", Modifier.testTag("ambition-placement-guarantee"))
+        if (ready != null && sameReview && action?.keptFr != "La séance reste exactement celle proposée.") Text("La séance reste exactement celle proposée.",
             Modifier.testTag("ambition-placement-one-planned"))
         if (action != null) {
             if (!mayConfirm && action.phase == com.programmesport.experience.actions.ActionPhase.PREPARED)
                 Text("Le choix ou les faits doivent être relus avant de valider.", Modifier.testTag("ambition-placement-review-stale"))
             ActionCard2027(action, onConfirm, onDismissReview, onUndo,
                 modifier = Modifier.testTag("ambition-placement-action"), confirmEnabled = mayConfirm)
+            Text("Rien n'est ajouté au planning avant ta validation.", Modifier.testTag("ambition-placement-guarantee"))
         }
         TextButton(onClose, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-placement-close")) { Text("Retour sans placer la séance") }
     }
 }
 
-private fun placementOffsetLabel(seconds: Int): String = java.time.ZoneOffset.ofTotalSeconds(seconds).id.let {
-    if (it == "Z") "UTC+00:00" else "UTC$it"
+private fun placementOverlapLabel(time: LocalTime, earlier: Boolean): String =
+    "${time.format(DateTimeFormatter.ofPattern("H 'h' mm", Locale.FRENCH))} (${if (earlier) "avant" else "après"} le passage à l'heure d'hiver)"
+
+/** Translate existing rejection text only; its code and confirmation guard remain the model's. */
+private fun placementReasonText(text: String): String = when (text) {
+    "Cette séance et son enveloppe ne sont plus produites par le C4 courant." -> "Cette séance a changé : relis-la avant de choisir l'heure."
+    "Le fuseau choisi doit être celui de l’enveloppe et des disponibilités canoniques." -> "Le fuseau doit correspondre au jour proposé et à tes disponibilités."
+    "Recomposer le chemin pour un autre jour ; une enveloppe conditionnelle n’est pas déplacée implicitement." -> "Pour un autre jour, retourne au chemin et demande une nouvelle lecture."
+    else -> text
 }
