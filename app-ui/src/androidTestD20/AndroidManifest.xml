@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Map-only D20 fixture: never register or resolve the historical Debug document provider. -->
+        <provider android:name="com.programmesport.adaptive.NativeDocumentProvider" tools:node="remove" />
+    </application>
+</manifest>

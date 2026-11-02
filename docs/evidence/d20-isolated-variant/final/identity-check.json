@@ -1,0 +1,18 @@
+{
+  "level": "JVM + generated identities + AndroidTest Kotlin compilation, not APK or native",
+  "sourceSha": "783eaa22b5882d9eb66654bbb00dcd91030c9279",
+  "appId": "com.programmesport.adaptive.d20",
+  "testId": "com.programmesport.adaptive.d20.test",
+  "targetPackage": "com.programmesport.adaptive.d20",
+  "sourceStampsMatch": true,
+  "legacyGuardSourcePreserved": {
+    "NativeMapPerformanceDeviceTest.kt": true,
+    "NativeMapPointSelectionDeviceTest.kt": true,
+    "NativeMapRecalculationDeviceTest.kt": true
+  },
+  "permissionsSameAsDebugAfterAppIdNormalization": true,
+  "apkAssembled": false,
+  "installed": false,
+  "nativeExecuted": false,
+  "newKeyCreated": false
+}
