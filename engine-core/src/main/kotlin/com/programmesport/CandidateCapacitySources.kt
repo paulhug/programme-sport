@@ -60,8 +60,19 @@ internal object CandidateCapacitySources {
                     (course?.flat == true && course.measured))
             val conditions = buildMap {
                 put("protocol", test.protocol); put("protocolVersion", test.version)
+                put("protocol_version", test.version)
                 test.context?.let { put("context", it) }
-                test.conditions?.let { put("description", it.description) }
+                test.conditions?.let {
+                    put("description", it.description)
+                    // Preserve the declared identity verbatim: no grip interpretation or default.
+                    if (test.protocol == "hang_max") put("grip", it.description)
+                }
+                // This is the canonical protocol's load condition, not a measured body mass.
+                if (test.protocol == "hang_max" && protocol?.guided?.mode == BenchmarkMode.HOLD &&
+                    protocol.guided?.exercise == "dead_hang" && binding.version != null &&
+                    test.version == binding.version && protocol.version == test.version) {
+                    put("load", "bodyweight")
+                }
                 test.conditions?.course?.let { c ->
                     put("terrain", c.surface); put("flat", c.flat.toString()); put("measured", c.measured.toString())
                 }

@@ -6,6 +6,8 @@ import java.time.ZoneId
 import kotlin.random.Random
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.File
+import kotlinx.serialization.json.*
 
 class CandidateCapacityReaderTest {
     private val f = C3Fixtures
@@ -185,6 +187,51 @@ class CandidateCapacityReaderTest {
             CapacitySelection("muscle.grip_strength", metric = "hang_max")))
         assertNotNull(report.states.first { it.selection.capacityId == "muscle.grip_endurance" }.value)
         assertNull(report.states.first { it.selection.capacityId == "muscle.grip_strength" }.value)
+    }
+
+    @Test fun canonicalHangIdentityIsComparableOnlyWithTheSameDeclaredGrip() {
+        val directory = File(f.root, "proposals/le-chemin/c0-v1")
+        val scopeId = "muscle.grip_endurance:bodyweight_dead_hang"
+        val scopes = Json.parseToJsonElement(File(directory, "scopes.proposal.json").readText()).jsonObject
+        // In-memory scope approval fixture only; historical proposals remain untouched.
+        val registry = CandidateCapacityRegistry.fromProposals(
+            File(directory, "ontology.proposal.json").readText(),
+            File(directory, "bindings.proposal.json").readText(),
+            JsonObject(scopes + ("scopes" to JsonArray(scopes.getValue("scopes").jsonArray.map { row ->
+                if (row.jsonObject.getValue("id").jsonPrimitive.content == scopeId)
+                    JsonObject(row.jsonObject + ("status" to JsonPrimitive("APPROVED_BY_CLAUDE"))) else row
+            }))).toString())
+        val base = f.test(protocolId = "hang_max", value = 40.0)
+        val grip = "barre 28 mm, pronation, sans magnésie"
+        val test = base.copy(conditions = base.conditions!!.copy(description = grip))
+        val selection = CapacitySelection("muscle.grip_endurance", scopeId = scopeId, metric = "hang_max",
+            conditions = mapOf("protocol" to "hang_max", "protocol_version" to test.version,
+                "grip" to grip, "load" to "bodyweight"))
+        val journal = f.journal(tests = listOf(test))
+        val exact = f.read(journal, listOf(selection), registry = registry).states.single()
+        assertEquals(CapacityDatum("hang_max", 40.0, "secondes"), exact.value)
+        assertEquals(CapacityComparison.EXACT, exact.comparison)
+        val conditions = exact.evidence.single().evidence.conditions
+        assertEquals(test.version, conditions["protocolVersion"])
+        assertEquals(test.version, conditions["protocol_version"])
+        assertEquals(grip, conditions["description"])
+        assertEquals(grip, conditions["grip"])
+        val different = f.read(journal, listOf(selection.copy(conditions = selection.conditions +
+            ("grip" to "barre 28 mm, supination, sans magnésie"))), registry = registry).states.single()
+        assertNull(different.value)
+        assertEquals(CapacityComparison.DIFFERENT, different.comparison)
+        assertTrue("DIFFERENT_CONDITION:grip" in different.evidence.single().reasons)
+    }
+
+    @Test fun bodyweightConditionRequiresCanonicalHangProtocolVersion() {
+        val test = f.test(protocolId = "hang_max", value = 40.0).copy(version = "unknown")
+        val state = f.read(f.journal(tests = listOf(test)),
+            listOf(CapacitySelection("muscle.grip_endurance", metric = "hang_max"))).states.single()
+        assertNull(state.value)
+        assertFalse("load" in state.evidence.single().evidence.conditions)
+        val other = f.read(f.journal(tests = listOf(f.test()))).states.single().evidence.single().evidence.conditions
+        assertFalse("load" in other)
+        assertFalse("grip" in other)
     }
 
     @Test fun missingAndUnknownFacetsStayExplicit() {
