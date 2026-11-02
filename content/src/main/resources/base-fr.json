@@ -1,6 +1,6 @@
 {
   "id": "base-fr",
-  "version": "1.7.0-studio-2027",
+  "version": "1.7.1-d35-c5-v1",
   "schema": 1,
   "glossary": [
     {
@@ -13477,6 +13477,210 @@
           }
         ]
       }
+    },
+    {
+      "id": "hamstring_stretch",
+      "fr": "Étirement des ischio-jambiers assis",
+      "en": "Seated hamstring stretch",
+      "aliases": [
+        "Seated hamstring stretch"
+      ],
+      "type": "mobility",
+      "zones": [
+        "hanche",
+        "genou"
+      ],
+      "transfers": {},
+      "fatigue": {},
+      "direct": [],
+      "equipment": [],
+      "unilateral": true,
+      "impact": false,
+      "overhead": false,
+      "version": "d35-c5-v1",
+      "families": [
+        "Poids du corps",
+        "Mobilité"
+      ],
+      "illustration": "",
+      "technique": {
+        "setup": "Assieds-toi, la jambe à étirer tendue devant toi, l’autre confortablement fléchie.",
+        "execution": "Incline doucement le bassin vers la jambe tendue, dos allongé ; garde une tension supportable, sans rebond.",
+        "breathing": "Respire régulièrement, sans apnée imposée.",
+        "errors": "Évite de chercher les orteils en arrondissant fortement le dos.",
+        "safety": "Arrête en cas de douleur vive ou articulaire, ou si la douleur dépasse 3 sur 10. Ne force jamais l’amplitude.",
+        "progression": "Le protocole comparable est refait toutes les 4 semaines. Si le test progresse, une hausse de 15 s par série reste bornée à 60 s et 180 s par position et par jour.",
+        "easier": "Réduis l’amplitude ou arrête ; aucune douleur n’est à traverser.",
+        "steps": [
+          "Assieds-toi, la jambe à étirer tendue devant toi, l’autre confortablement fléchie.",
+          "Incline doucement le bassin vers la jambe tendue, dos allongé ; garde une tension supportable, sans rebond.",
+          "Arrête la position au temps indiqué ; reste libre de t’arrêter plus tôt."
+        ],
+        "checks": [
+          "La position reste contrôlée.",
+          "La respiration reste régulière."
+        ],
+        "counting": "Renseigne uniquement la durée réellement tenue ou marchée.",
+        "sources": [
+          {
+            "title": "Décision Claude D-35, méthodes bornées et limites",
+            "url": "https://github.com/paulhug/programme-sport/blob/dcbf8e6a89506f0d358c8cb583f29ba748757727/docs/le-chemin/DECISION-CLAUDE-C5-V1.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "adductor_straddle_stretch",
+      "fr": "Étirement des adducteurs en écart facial assis",
+      "en": "Seated straddle adductor stretch",
+      "aliases": [
+        "Seated straddle adductor stretch"
+      ],
+      "type": "mobility",
+      "zones": [
+        "hanche"
+      ],
+      "transfers": {},
+      "fatigue": {},
+      "direct": [],
+      "equipment": [],
+      "unilateral": false,
+      "impact": false,
+      "overhead": false,
+      "version": "d35-c5-v1",
+      "families": [
+        "Poids du corps",
+        "Mobilité"
+      ],
+      "illustration": "",
+      "technique": {
+        "setup": "Assieds-toi au sol, jambes écartées et tendues dans une amplitude confortable.",
+        "execution": "Incline très légèrement le bassin vers l’avant, sans pousser sur les genoux ni rebondir.",
+        "breathing": "Respire régulièrement, sans apnée imposée.",
+        "errors": "Ne cherche pas à écarter davantage les jambes sous une douleur articulaire.",
+        "safety": "Arrête en cas de douleur vive ou articulaire, ou si la douleur dépasse 3 sur 10. Ne force jamais l’amplitude.",
+        "progression": "Le protocole comparable est refait toutes les 4 semaines. Si le test progresse, une hausse de 15 s par série reste bornée à 60 s et 180 s par position et par jour.",
+        "easier": "Réduis l’amplitude ou arrête ; aucune douleur n’est à traverser.",
+        "steps": [
+          "Assieds-toi au sol, jambes écartées et tendues dans une amplitude confortable.",
+          "Incline très légèrement le bassin vers l’avant, sans pousser sur les genoux ni rebondir.",
+          "Arrête la position au temps indiqué ; reste libre de t’arrêter plus tôt."
+        ],
+        "checks": [
+          "La position reste contrôlée.",
+          "La respiration reste régulière."
+        ],
+        "counting": "Renseigne uniquement la durée réellement tenue ou marchée.",
+        "sources": [
+          {
+            "title": "Décision Claude D-35, méthodes bornées et limites",
+            "url": "https://github.com/paulhug/programme-sport/blob/dcbf8e6a89506f0d358c8cb583f29ba748757727/docs/le-chemin/DECISION-CLAUDE-C5-V1.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "couch_stretch",
+      "fr": "Étirement des fléchisseurs de hanche, genou au mur",
+      "en": "Couch stretch",
+      "aliases": [
+        "Couch stretch"
+      ],
+      "type": "mobility",
+      "zones": [
+        "hanche",
+        "genou"
+      ],
+      "transfers": {},
+      "fatigue": {},
+      "direct": [],
+      "equipment": [],
+      "unilateral": true,
+      "impact": false,
+      "overhead": false,
+      "version": "d35-c5-v1",
+      "families": [
+        "Poids du corps",
+        "Mobilité"
+      ],
+      "illustration": "",
+      "technique": {
+        "setup": "Pose un genou sur un support confortable près du mur, pied derrière ; l’autre pied est posé devant.",
+        "execution": "Redresse doucement le buste, bassin contrôlé ; rapproche-toi du mur seulement si la position reste confortable.",
+        "breathing": "Respire régulièrement, sans apnée imposée.",
+        "errors": "Ne creuse pas le bas du dos et ne force pas la flexion du genou.",
+        "safety": "Arrête en cas de douleur vive ou articulaire, ou si la douleur dépasse 3 sur 10. Ne force jamais l’amplitude.",
+        "progression": "Le protocole comparable est refait toutes les 4 semaines. Si le test progresse, une hausse de 15 s par série reste bornée à 60 s et 180 s par position et par jour.",
+        "easier": "Réduis l’amplitude ou arrête ; aucune douleur n’est à traverser.",
+        "steps": [
+          "Pose un genou sur un support confortable près du mur, pied derrière ; l’autre pied est posé devant.",
+          "Redresse doucement le buste, bassin contrôlé ; rapproche-toi du mur seulement si la position reste confortable.",
+          "Arrête la position au temps indiqué ; reste libre de t’arrêter plus tôt."
+        ],
+        "checks": [
+          "La position reste contrôlée.",
+          "La respiration reste régulière."
+        ],
+        "counting": "Renseigne uniquement la durée réellement tenue ou marchée.",
+        "sources": [
+          {
+            "title": "Décision Claude D-35, méthodes bornées et limites",
+            "url": "https://github.com/paulhug/programme-sport/blob/dcbf8e6a89506f0d358c8cb583f29ba748757727/docs/le-chemin/DECISION-CLAUDE-C5-V1.md"
+          }
+        ]
+      }
+    },
+    {
+      "id": "downhill_walk",
+      "fr": "Descente marchée sur pente modérée",
+      "en": "Moderate downhill walk",
+      "aliases": [
+        "Moderate downhill walk"
+      ],
+      "type": "walk",
+      "zones": [
+        "hanche",
+        "genou",
+        "cheville"
+      ],
+      "transfers": {},
+      "fatigue": {},
+      "direct": [],
+      "equipment": [],
+      "unilateral": false,
+      "impact": false,
+      "overhead": false,
+      "version": "d35-c5-v1",
+      "families": [
+        "Poids du corps",
+        "Marche"
+      ],
+      "illustration": "",
+      "technique": {
+        "setup": "Choisis une descente régulière, non technique, connue et de pente au plus 10 %.",
+        "execution": "Descends en marchant facilement, par petits pas contrôlés ; garde la possibilité de t’arrêter.",
+        "breathing": "Respire régulièrement, sans apnée imposée.",
+        "errors": "Ne transforme pas cette exposition en descente rapide ou technique.",
+        "safety": "Arrête en cas de douleur articulaire, douleur au genou ou perte de contrôle. Note les courbatures deux jours après.",
+        "progression": "Première exposition de 10 min ; au moins 7 jours entre deux expositions. Une hausse de 5 min demande un relevé de courbatures à J2 au plus 3 sur 10 ; plafond 30 min.",
+        "easier": "Réduis l’amplitude ou arrête ; aucune douleur n’est à traverser.",
+        "steps": [
+          "Choisis une descente régulière, non technique, connue et de pente au plus 10 %.",
+          "Descends en marchant facilement, par petits pas contrôlés ; garde la possibilité de t’arrêter.",
+          "Arrête la position au temps indiqué ; reste libre de t’arrêter plus tôt."
+        ],
+        "checks": [
+          "La position reste contrôlée.",
+          "La respiration reste régulière."
+        ],
+        "counting": "Renseigne uniquement la durée réellement tenue ou marchée.",
+        "sources": [
+          {
+            "title": "Décision Claude D-35, méthodes bornées et limites",
+            "url": "https://github.com/paulhug/programme-sport/blob/dcbf8e6a89506f0d358c8cb583f29ba748757727/docs/le-chemin/DECISION-CLAUDE-C5-V1.md"
+          }
+        ]
+      }
     }
   ],
   "templates": [
@@ -14940,6 +15144,72 @@
         "family": "run",
         "conditionsHint": "Décrire les 20 m mesurés, le sol, les chaussures et les conditions à reproduire."
       }
+    },
+    {
+      "id": "split_longitudinal_gap",
+      "name": "Grand écart longitudinal · distance bassin-sol",
+      "metric": "split_longitudinal_gap",
+      "unit": "cm",
+      "instruction": "Après 5 min d’échauffement, fais 3 essais et conserve la plus petite distance bassin-sol en cm, jambe avant tendue, sans forcer. Déclare la jambe avant (gauche ou droite) et le sol. Compare uniquement le même côté, le même sol et cette version ; les cm ne sont jamais convertis en angle.",
+      "warmup": "5 minutes d’échauffement confortable avant les trois essais ; arrêt en cas de douleur.",
+      "version": "d35-c5-v1",
+      "audioRequired": false,
+      "guided": null
+    },
+    {
+      "id": "split_straddle_gap",
+      "name": "Écart facial · distance bassin-sol",
+      "metric": "split_straddle_gap",
+      "unit": "cm",
+      "instruction": "Après 5 min d’échauffement, fais 3 essais en écart facial, jambes tendues, et conserve la plus petite distance bassin-sol en cm, sans forcer. Déclare le sol ; compare seulement le même sol et cette version. Ce résultat ne mesure pas la flexion de hanche et ne devient pas un angle.",
+      "warmup": "5 minutes d’échauffement confortable avant les trois essais ; arrêt en cas de douleur.",
+      "version": "d35-c5-v1",
+      "audioRequired": false,
+      "guided": null
+    },
+    {
+      "id": "side_plank_hold",
+      "name": "Planche latérale · maintien par côté",
+      "metric": "side_plank_hold",
+      "unit": "s",
+      "instruction": "Déclare le côté. En appui sur l’avant-bras, garde le corps aligné. Arrête dès que le bassin chute ou à 90 s. Note les secondes réellement tenues, au plus 90 ; ne cumule pas les côtés. Compare seulement le même côté et la même version.",
+      "warmup": "Prépare-toi progressivement sans forcer ; respecte les conditions et l’arrêt du protocole.",
+      "version": "d35-c5-v1",
+      "audioRequired": false,
+      "guided": null
+    },
+    {
+      "id": "squat_bodyweight_max",
+      "name": "Squats au poids du corps · répétitions contrôlées",
+      "metric": "squat_bodyweight_max",
+      "unit": "répétitions",
+      "instruction": "Sans lest, descends les cuisses à l’horizontale puis remonte. Arrête à la rupture technique, à une pause de plus de 2 s ou à 100 répétitions. Note seulement les répétitions terminées ; c’est une mesure d’endurance de force, jamais de force maximale.",
+      "warmup": "Prépare-toi progressivement sans forcer ; respecte les conditions et l’arrêt du protocole.",
+      "version": "d35-c5-v1",
+      "audioRequired": false,
+      "guided": null
+    },
+    {
+      "id": "run_continuous_minutes",
+      "name": "Course continue en aisance respiratoire",
+      "metric": "run_continuous_minutes",
+      "unit": "min",
+      "instruction": "Déclare le terrain. Cours à une intensité qui permet de parler ; arrête au premier pas marché ou à 60 min. Note les minutes continues réellement courues, au plus 60. Ce résultat n’est pas une allure. Compare le même terrain et la même version.",
+      "warmup": "Prépare-toi progressivement sans forcer ; respecte les conditions et l’arrêt du protocole.",
+      "version": "d35-c5-v1",
+      "audioRequired": false,
+      "guided": null
+    },
+    {
+      "id": "ascent_rate_segment",
+      "name": "Montée · vitesse ascensionnelle sur segment connu",
+      "metric": "ascent_rate_segment",
+      "unit": "m/h",
+      "instruction": "Déclare le segment connu (au moins 200 m de D+), la modalité marche ou course et la météo. Relève D+ et durée sur la trace ou le profil IGN pour exprimer la vitesse ascensionnelle en m/h. Compare seulement le même segment, la même modalité et cette version ; aucune dose de dénivelé n’en découle.",
+      "warmup": "Prépare-toi progressivement sans forcer ; respecte les conditions et l’arrêt du protocole.",
+      "version": "d35-c5-v1",
+      "audioRequired": false,
+      "guided": null
     }
   ],
   "references": [

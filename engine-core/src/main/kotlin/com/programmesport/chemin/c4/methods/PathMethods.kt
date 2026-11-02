@@ -7,7 +7,7 @@ import com.programmesport.chemin.Magnitude
  * No transfer, physiological proxy, or inverse capacity -> legacy quality mapping.
  */
 object PathMethods {
-    const val VERSION = "d12-flat-hang-1"
+    const val VERSION = "d35-c5-v1"
     const val RUN_SCOPE = "energy.aerobic_base:flat_running_performance:modality_run"
     const val HANG_SCOPE = "muscle.grip_endurance:bodyweight_dead_hang"
     private const val AUTHORITY = "docs/le-chemin/DECISION-CLAUDE-M4-C1.md §§2.1,2.7 (D-12)"
@@ -22,7 +22,8 @@ object PathMethods {
     private const val WINDOW = 28L * 86_400_000L
 
     /** Pure admission check: every field must equal the versioned authorized descriptor. */
-    fun admits(method: PathMethod): Boolean = descriptor(method.selection) == method
+    fun admits(method: PathMethod): Boolean = descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35Methods.descriptor(method.selection) == method
 
     private fun descriptor(s: CapacitySelection): PathMethod? {
         val running = s.capacityId == "energy.aerobic_base" && s.scopeId == RUN_SCOPE && s.facets == mapOf("modality" to "run")
@@ -46,8 +47,16 @@ object PathMethods {
     fun evaluate(requirements: List<PathRequirement>, facts: PathFacts): List<MethodOffer> =
         requirements.map { evaluate(it, facts) }
 
+    /** Rechecked at the actual explicit placement, including canonical future PLANNED activities. */
+    fun placementBlockers(candidate: PathSessionCandidate, facts: PathFacts, startAt: Long): List<String> =
+        if (candidate.methodId in setOf("hip-rom-split-flexion", "hip-rom-split-abduction")) {
+            if (candidate.methodVersion != VERSION) listOf("La version de la méthode D35 a changé ; relire la séance.")
+            else com.programmesport.chemin.c5.D35HipRom.placementBlockers(candidate.plan, facts.journal, facts.at, startAt)
+        } else emptyList()
+
     private fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
         val s = r.selection
+        if (com.programmesport.chemin.c5.D35Methods.handles(s)) return com.programmesport.chemin.c5.D35Methods.evaluate(r, f)
         fun absent(reason: String, measurement: String? = null, method: PathMethod? = null, goal: Goal? = null) =
             MethodOffer(setOf(r.id), method, if (method == null) PathSeal.OUT_OF_SCOPE else PathSeal.BUILT,
                 emptyList(), goal, emptyList(), listOf(reason), listOfNotNull(measurement))

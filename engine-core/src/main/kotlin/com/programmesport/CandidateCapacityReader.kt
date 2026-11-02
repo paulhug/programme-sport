@@ -59,7 +59,12 @@ object CandidateCapacityReader {
         val prepared = SelfCompute.prepare(pack, filtered, now, coach = false)
         if (prepared.withheldHealth > 0) limits += "HEALTH_NOT_READ"
         if (deleted.isNotEmpty() || context.excludedSourceIds.isNotEmpty()) limits += "EXCLUDED_OR_DELETED_SOURCES"
-        val byCapacity = CandidateCapacitySources.collect(prepared, registry).groupBy { it.capacityId }
+        val d35 = com.programmesport.chemin.c5.D35ManualProtocols
+        val ordinary = CandidateCapacitySources.collect(prepared, registry).filterNot { evidence ->
+            evidence.id.startsWith("test:") && evidence.data.any { it.metric in d35.ids } &&
+                registry.tests.values.any { it.metric == evidence.data.firstOrNull()?.metric && it.version == d35.VERSION }
+        }
+        val byCapacity = (ordinary + d35.evidence(prepared, registry)).groupBy { it.capacityId }
         val states = selections.distinct().sortedBy(::selectionKey).map { selection ->
             state(selection, byCapacity[selection.capacityId].orEmpty(), registry, context, now,
                 limits.filter { it in setOf("RECORD_BOUND_EXCEEDED", "AMBIGUOUS_SOURCE_ID", "HEALTH_NOT_READ", "EXCLUDED_OR_DELETED_SOURCES") })
@@ -164,10 +169,12 @@ object CandidateCapacityReader {
                     (state.selection.metric == null || state.selection.metric == binding.metric) }.map { link ->
                     val protocol = pack.tests.find { it.id == binding.id }
                     val scope = registry.scopes[link.scopeId]
-                    val qualified = link.assessment == "QUALIFIED_PROTOCOL" && protocol?.guided != null &&
+                    val manual = protocol?.let(com.programmesport.chemin.c5.D35ManualProtocols::supports) == true
+                    val qualified = link.assessment == "QUALIFIED_PROTOCOL" && (protocol?.guided != null || manual) &&
+                        protocol != null &&
                         protocol.version == binding.version && protocol.metric == binding.metric && protocol.unit == binding.unit
                     val canCheck = qualified && scope?.status == "APPROVED_BY_CLAUDE" && binding.id in scope.protocolIds
-                    val causes = if (canCheck && protocol != null) BenchmarkPlanning(pack, prepared.now).causes(protocol,
+                    val causes = if (canCheck && protocol != null && !manual) BenchmarkPlanning(pack, prepared.now).causes(protocol,
                         SelfCompute.filteredInput(prepared.journal, prepared.activities), emptyList()).map { it.engineText } else emptyList()
                     val status = when {
                         !qualified -> CapacityMeasureStatus.UNQUALIFIED
@@ -177,10 +184,12 @@ object CandidateCapacityReader {
                         else -> CapacityMeasureStatus.CANDIDATE_ONLY
                     }
                     CapacityMeasurementProposal(binding.id, protocol?.version, state.selection, binding.metric, binding.unit,
-                        if (canCheck) causes.ifEmpty { listOf("BenchmarkPlanning : aucun refus observé dans cette lecture ; revérification nécessaire avant toute exécution.") }
+                        if (manual && canCheck) listOf("Résultat manuel : relire les consignes et saisir uniquement une mesure réellement faite, avec ses conditions ; aucun test guidé ni séance n’est lancé.")
+                        else if (canCheck) causes.ifEmpty { listOf("BenchmarkPlanning : aucun refus observé dans cette lecture ; revérification nécessaire avant toute exécution.") }
                         else listOf("Prérequis non évalués : qualification et périmètre exigés avant appel de la garde BenchmarkPlanning."),
                         listOf(link.limit, "DOCUMENTARY_ONLY_NO_TEST_EXECUTION", "NO_TEST_SCHEDULING"),
-                        "C0 ${registry.version}/bindings.tests/${binding.id}; pack ${pack.id}@${pack.version}",
+                        if (manual) "D35 docs/le-chemin/DECISION-CLAUDE-C5-V1.md §3 ; pack ${pack.id}@${pack.version}"
+                        else "C0 ${registry.version}/bindings.tests/${binding.id}; pack ${pack.id}@${pack.version}",
                         link.assessment, status)
                 }
             }
