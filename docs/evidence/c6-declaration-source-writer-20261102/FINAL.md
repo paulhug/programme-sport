@@ -26,3 +26,7 @@ Robolectric API34/36 et seconde connexion Room dans le même processus : ni mort
 ## Dernière réception centrale préservée
 
 Après les parcours verts, merge propre de la candidate réelle `8ca027c3b` : documents D38–D40, instrumentation carte #336 et correctif Body #339 (quatre tests propres déjà verts). Les deux seuls fichiers du périmètre B5 touchés par cette réception gardent le hunk `selections(goal,facts)` ; LocalStore ajoute uniquement l’API read-only `goalIdentityCreation` déjà fournie et qualifiée par root. Aucune transaction ni garde B5 modifiée, aucune suite rejouée pour ces deltas indépendants. Les empreintes finales décrivent cet arbre assemblé.
+
+## Revue finale writer et raccord du signal
+
+Root a relu le writer/P4/undo/Journal, et packaging a vérifié les quinze sources et les XML finaux, avec avis favorables. Une réserve de coût/lecture a été corrigée : `AmbitionDeclarationController` observe uniquement `objectSearchRevisions(setOf(SOURCE_KIND))`, identités opaques sans charger les autres payloads du journal. Le décodage reste limité à `currentKinds(source)` ; modification et suppression gardent la même invalidation. Seul le premier Main complet affecté a été rejoué : une méthode verte (source-signal1-run4-green), création/édition/authentification système/suppression/undo/choix/P4/Room. Aucun nouveau cas ni cumul ajouté. Les seuls autres changements sont le tutoiement des messages de Drafts/Actions ; la validation pure et les transactions sont inchangées. Les hashes finaux sont actualisés.
