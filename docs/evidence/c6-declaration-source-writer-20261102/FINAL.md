@@ -30,3 +30,7 @@ Après les parcours verts, merge propre de la candidate réelle `8ca027c3b` : do
 ## Revue finale writer et raccord du signal
 
 Root a relu le writer/P4/undo/Journal, et packaging a vérifié les quinze sources et les XML finaux, avec avis favorables. Une réserve de coût/lecture a été corrigée : `AmbitionDeclarationController` observe uniquement `objectSearchRevisions(setOf(SOURCE_KIND))`, identités opaques sans charger les autres payloads du journal. Le décodage reste limité à `currentKinds(source)` ; modification et suppression gardent la même invalidation. Seul le premier Main complet affecté a été rejoué : une méthode verte (source-signal1-run4-green), création/édition/authentification système/suppression/undo/choix/P4/Room. Aucun nouveau cas ni cumul ajouté. Les seuls autres changements sont le tutoiement des messages de Drafts/Actions ; la validation pure et les transactions sont inchangées. Les hashes finaux sont actualisés.
+
+## Correctif de la dépendance334 reçu
+
+Merge authentique de `e1dc4c582` puis de son reçu `8fdb6255e` : les repères D37/D38 sont exclus des records/inférences génériques faute de comparaison personnelle exacte, et la case de temps sec porte un libellé/action accessibles. Sept tests spécifiques verts de l’auteur réutilisés, avec ses rouges conservés dans le reçu334. Aucun pack, writer, API P4, Main ni source B5 modifié ; pas de relance du batch B5 pour ce delta indépendant. La réserve334 signalée lors du premier Ready est donc corrigée dans cet assemblage.
