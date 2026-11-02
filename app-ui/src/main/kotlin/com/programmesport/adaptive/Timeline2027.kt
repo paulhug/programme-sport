@@ -118,7 +118,7 @@ internal fun LifeThread2027(
     }
     var now by remember { mutableLongStateOf(nowMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
-    val zoneId = state.settings.timeZoneId ?: ZoneId.systemDefault().id
+    val zoneId = AmbitionPathFeedClock.presentationZone(state.settings).id
     // D-10 : avec l'accès Santé, l'archive seule étend le Fil (date d'index uniquement, aucune activité déduite).
     val healthOrigin = rememberTimelineHealthOrigin(state.settings.assistantHealthAccess, ZoneId.of(zoneId))
     val data = computed(state.entries, sport?.revision, now / 60_000, zoneId, healthOrigin, pathFeed.events) {

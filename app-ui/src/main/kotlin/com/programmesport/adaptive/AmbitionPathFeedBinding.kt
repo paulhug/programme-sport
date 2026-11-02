@@ -11,7 +11,6 @@ import com.programmesport.experience.ambition.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.ZoneId
 
 /** Read-only bridge. Rebuild from current Goal heads on every journal refresh; never append to old UI history. */
 internal object AmbitionPathFeedBinding {
@@ -35,7 +34,7 @@ internal object AmbitionPathFeedBinding {
 
     internal fun read(read: HeldPathRead): AmbitionPathFeedScene {
         val goal = read.goal
-        val zone = ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC")
+        val zone = AmbitionPathFeedClock.presentationZone(read.facts.journal.input.settings)
         val events = AmbitionPathFeedScenes.decisions(goal.id, goal.name,
             read.history.map { AmbitionPathDecisionFact(it.eventId, it.recordedAt, it.decision) }, zone)
         return try { current(read, events) } catch (error: Exception) {
