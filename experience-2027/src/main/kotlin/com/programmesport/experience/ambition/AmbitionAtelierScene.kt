@@ -195,6 +195,8 @@ object AmbitionScenes {
         .replace("C5", "la bibliothèque de méthodes").replace("ledger", "budget commun")
         .replace("RunningPrograms", "le moteur de course").replace("GripPrograms", "le moteur de préhension")
 
+    /** D-36 : libellé lisible pour l'Assistant ; jamais l'identifiant. */
+    fun capacityLabelFr(id: String): String = names[id] ?: "une capacité à préciser"
     private fun capacityName(id: String): String = names[id] ?: "Capacité à préciser : $id"
     private val names = mapOf(
         "energy.aerobic_base" to "Endurance aérobie", "energy.threshold" to "Seuil", "energy.max_aerobic_power" to "Puissance aérobie maximale",
