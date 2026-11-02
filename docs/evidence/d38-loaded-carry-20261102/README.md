@@ -14,7 +14,7 @@ Le repère personnel et la qualification de sa chaîne d’enregistrement consti
 
 ## Repère personnel — 12 méthodes supplémentaires
 
-Source `06fe5d522`, `manual12` : domaine3 + contenu1 + moteur3 + App5, 0 échec/erreur/ignoré ; BUILD SUCCESSFUL3m44. Trois cas legacy directement affectés plus les2 anciens JSON sont conservés dans cette passe ; les15 du cœur n’ont pas été relancés. Total :27 cas distincts, pas de suite générale.
+Source `06fe5d522`, `manual12` : domaine3 + contenu1 + moteur3 + App5, 0 échec/erreur/ignoré ; BUILD SUCCESSFUL3m44. Quatre méthodes legacy directement affectées (dont les2 cas de compatibilité domaine) sont conservées dans cette passe ; les15 du cœur n’ont pas été relancés. Total :27 cas distincts, pas de suite générale.
 
 Le vrai Hub ouvre le protocole sans tentative guidée. Le formulaire démarre sans charge ni ressenti, refuse les absences, puis relit et confirme temps/itinéraire/charge/RPE. Room conserve les valeurs à la réouverture et l’ancienne entrée byte-exacte ; confirmation idempotente et tombstone non ressuscité ; aucun Goal/Activity/session/benchmark créé. `ManualProtocolConditions.carriedKg` est nullable EncodeDefault.NEVER : les anciens JSON sont identiques. La mesure personnelle ne figure pas au registre de capacités D35 et n’alimente pas LoadedWalkPrograms/RaceKitRun. Aucune nouvelle permission/lecture/grant Santé.
 
