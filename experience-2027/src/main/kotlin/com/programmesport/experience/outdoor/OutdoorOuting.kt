@@ -52,7 +52,7 @@ object OutdoorOuting {
             else -> live.textFr
         }
         val detail = when {
-            r == null -> "Choisissez ou importez un parcours avant de démarrer le suivi."
+            r == null -> "Choisis ou importe un parcours avant de démarrer le suivi."
             p != null -> if(recording) null else "Position projetée sur le tracé ; distance parcourue non mesurée."
             else -> live.detailFr
         }
@@ -68,7 +68,7 @@ object OutdoorOuting {
     /** Ce qui, dehors, change la confiance dans ce que l'écran montre. */
     private fun warnings(i: OutdoorInputs) = buildList {
         if (i.route == null) return@buildList
-        if (i.stale) add(OutdoorStatus("stale", "Les étapes ont changé depuis ce calcul : vous suivez l’itinéraire précédent.", StatusTone.WARNING))
+        if (i.stale) add(OutdoorStatus("stale", "Les étapes ont changé depuis ce calcul : tu suis l’itinéraire précédent.", StatusTone.WARNING))
         val failed = i.legs.count { it.status == com.programmesport.RouteSegmentStatus.FAILED }
         if (failed > 0) add(OutdoorStatus("partial", "$failed tronçon${if (failed > 1) "s" else ""} non calculé${if (failed > 1) "s" else ""} : le tracé y est interrompu.", StatusTone.WARNING))
         when (i.offline) {

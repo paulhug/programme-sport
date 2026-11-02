@@ -1,0 +1,28 @@
+{
+  "executedHere": [
+    {
+      "name": "com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningUndoReceiptJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "distinctPassed": 6,
+  "nativeExecuted": false,
+  "reusedSourceEvidence": {
+    "pr": "https://github.com/paulhug/programme-sport/pull/268",
+    "head": "4a4081406003a696902da04eeb0612b2e60d3e51",
+    "experienceTests": 32,
+    "robolectricTests": 2,
+    "rerunHere": false,
+    "source": "MiniMax PR report and owner instruction; received file blobs checked"
+  }
+}

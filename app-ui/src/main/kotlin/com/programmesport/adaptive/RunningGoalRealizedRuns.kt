@@ -76,5 +76,5 @@ internal object RunningGoalRealizedRuns {
     fun absence(distanceM: Double): String =
         "Aucune course réalisée comparable sur exactement ${km(distanceM)} km. Aucun temps n’est prédit ; une course sur une autre distance n’est pas comparable."
 
-    const val NOT_A_TEST = "Course réalisée, pas un test standardisé : elle suit votre progression sans débloquer d’allures spécifiques."
+    const val NOT_A_TEST = "Course réalisée, pas un test standardisé : elle suit ta progression sans débloquer d’allures spécifiques."
 }

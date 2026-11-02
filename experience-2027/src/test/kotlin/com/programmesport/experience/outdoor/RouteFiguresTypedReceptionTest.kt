@@ -27,16 +27,16 @@ class RouteFiguresTypedReceptionTest {
         assertEquals(FigureKind2027.JUSTIFIED_ESTIMATE,d.kind)
         val (route,prep)=scene(r,q)
         assertTrue(route.facts.single { it.labelFr=="Durée" }.valueFr.startsWith("≈ "))
-        assertTrue(prep.detailFr.contains("partez avant"))
+        assertTrue(prep.detailFr.contains("pars avant"))
         assertEquals(PrepState.READY,prep.state)
     }
     @Test fun aBikeEstimateIsNeverPresentedAsAFinishTimeOrDepartureDeadline() {
         val (walk,_)=walk();val q=RouteRequest(walk.origin,mode=RunMode.ROAD,travel=TravelMode.BIKE,speedKmh=15.0)
         val r=RouteDuration.apply(walk.copy(travel=TravelMode.BIKE,mode=RunMode.ROAD),q)
         val (route,prep)=scene(r,q)
-        assertEquals("d'après votre allure, sans la montée",route.facts.single { it.labelFr=="Durée" }.noteFr)
-        assertTrue(prep.detailFr.contains("impossible de dire à quelle heure vous finirez"))
-        assertFalse(prep.detailFr.contains("partez avant"))
+        assertEquals("d'après ton allure, sans la montée",route.facts.single { it.labelFr=="Durée" }.noteFr)
+        assertTrue(prep.detailFr.contains("impossible de dire à quelle heure tu finiras"))
+        assertFalse(prep.detailFr.contains("pars avant"))
         assertEquals(PrepState.ATTENTION,prep.state)
     }
     @Test fun realMissingPaceAndUnknownReliefLeadToDifferentActions() {
@@ -49,7 +49,7 @@ class RouteFiguresTypedReceptionTest {
         val p=scene(missing,wq).second
         assertEquals(PrepAction.NONE,p.action)
         assertTrue(p.detailFr.contains("relief inconnu"))
-        assertFalse(p.detailFr.contains("partez avant"))
+        assertFalse(p.detailFr.contains("pars avant"))
     }
     @Test fun enginePhrasesCannotOverrideCanonicalTypedCauses() {
         val (r,q)=walk();val g=GeoFidelity.route(r,q)
@@ -61,7 +61,7 @@ class RouteFiguresTypedReceptionTest {
         val (r,_)=walk();val d=RouteFigures.planDuration(r,null)
         assertEquals(FigureKind2027.UNCERTAIN,d.kind)
         val p=OutdoorPreparation.daylight(d,r.origin.lat,r.origin.lon,now,zone)
-        assertFalse(p.detailFr.contains("partez avant"))
+        assertFalse(p.detailFr.contains("pars avant"))
     }
     @Test fun anOldMissingDurationWithoutReadingDoesNotInventAMissingPace() {
         val (known,_)=walk();val old=known.copy(durationEstimateSeconds=null,notes=emptyList())
@@ -70,8 +70,8 @@ class RouteFiguresTypedReceptionTest {
         assertNull(d.seconds)
         val item=OutdoorPreparation.daylight(d,old.origin.lat,old.origin.lon,now,zone)
         assertEquals(PrepAction.NONE,item.action)
-        assertFalse(item.detailFr.contains("renseignez votre allure"))
-        assertFalse(item.detailFr.contains("partez avant"))
+        assertFalse(item.detailFr.contains("renseigne ton allure"))
+        assertFalse(item.detailFr.contains("pars avant"))
     }
 
 }

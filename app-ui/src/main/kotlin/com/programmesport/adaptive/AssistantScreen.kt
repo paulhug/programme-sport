@@ -157,6 +157,7 @@ private fun AssistantScreenWithSwitch(
     var installed by remember { mutableStateOf(runtime.installed()) }
     LaunchedEffect(modelStage, selectedModel.id) { installed = runtime.installed() }
     val usable = installed && settings.localAssistantEnabled
+    val nanoAvailability by vm.nanoAssistant.availability.collectAsState()
 
     // SEC-O1 (AssistantDraftPolicy) : le brouillon vit dans le modèle de vue, jamais dans l'état sauvegardé.
     var text by vm::assistantDraft
@@ -220,11 +221,17 @@ private fun AssistantScreenWithSwitch(
 
     // Préparer la conversation du modèle pendant que la personne écrit : la préface et les
     // derniers échanges sont préremplis avant le premier message.
-    LaunchedEffect(conversation, selectedModel.id, usable, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
+    LaunchedEffect(conversation, selectedModel.id, usable, nanoAvailability, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
         if (!usable) return@LaunchedEffect
+        // D-30: the optional Gemma pack must not warm before actual Nano availability is known.
+        if (nanoAvailability == NanoAssistant.Availability.UNKNOWN || nanoAvailability == NanoAssistant.Availability.AVAILABLE) return@LaunchedEffect
         applyRuntimeSettings()
+        // DIRECTION-IA §10 : quand l'IA en ligne répondra, on ne réchauffe pas le modèle du téléphone (chauffe, mémoire).
+        if (!vm.shouldPrewarmAssistant(usable)) return@LaunchedEffect
         runCatching { assistantConversation(vm.repo, state, vm.pack, conversation, System.currentTimeMillis()) }
-            .getOrNull()?.let(runtime::prepare)
+            .getOrNull()?.let { prepared ->
+                if (vm.shouldPrewarmAssistant(usable)) runtime.prepare(prepared)
+            }
     }
 
     // Confirmer l'objectif d'un plan mène à sa feuille de route : demande → confirmation →
@@ -296,6 +303,7 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.OPEN_OBSERVATION -> navigate(AssistantNavigation("observation",action.target))
             AssistantActions.OPEN_PAIN -> navigate(AssistantNavigation("pain",action.target))
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
+            AssistantActions.OPEN_ROUTES -> navigate(AssistantNavigation("routes"))
         }
     }
 
@@ -706,10 +714,15 @@ internal fun ChatThread(
         onDispose { checkpoint(); owner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(listState) {
-        var userScroll = false; var lastCheckpoint = 0L
+        var observedScroll = false; var lastCheckpoint = 0L
         snapshotFlow { Triple(listState.layoutInfo, listState.isScrollInProgress, currentDragged) }.collect { (info, scrolling, dragging) ->
-            if (dragging) { followLatest = false; userScroll = true }
-            if (userScroll && !scrolling && !dragging) { followLatest = !listState.canScrollForward; userScroll = false }
+            val moving = scrolling || dragging
+            if (dragging) followLatest = false
+            if (moving) observedScroll = true
+            if (observedScroll && !moving) {
+                followLatest = !listState.canScrollForward
+                observedScroll = false
+            }
             if (info.visibleItemsInfo.isNotEmpty()) {
                 reportVisible(info.visibleItemsInfo.mapNotNull { item -> (item.key as? String)?.takeIf { id -> currentHistory.any { it.id == id } } }.toSet())
                 val at = clock()

@@ -29,9 +29,9 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
         Secondary("Retour",dismiss)
         SignatureSurface(SignatureTone.AURORA, Modifier.testTag("activity-file-import-summary-v2")) {
             Icon(SportIcons.Archive,null,Modifier.size(32.dp),MaterialTheme.colorScheme.primary)
-            Overline("Votre historique rejoint votre journal")
+            Overline("Ton historique rejoint ton journal")
             Text("Lire. Vérifier. Confirmer.",style=MaterialTheme.typography.headlineMedium)
-            Text("Choisissez un export TCX. Vous relirez les activités et déciderez de ce qui entre dans votre journal.",style=MaterialTheme.typography.bodyLarge)
+            Text("Choisis un export TCX. Tu reliras les activités et décideras de ce qui entre dans ton journal.",style=MaterialTheme.typography.bodyLarge)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Surface(shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.75f)) {
                     Text("Lecture locale",Modifier.padding(horizontal=12.dp,vertical=8.dp),style=MaterialTheme.typography.labelMedium)
@@ -52,7 +52,7 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
                 Text(message,Modifier.padding(18.dp),color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.bodyMedium)
             }
         }
-        Panel("Ce que vous pourrez retrouver") {
+        Panel("Ce que tu pourras retrouver") {
             Text("Date, sport, distance et durée des tours",style=MaterialTheme.typography.titleLarge)
             Empty("Exportez une activité au format TCX depuis sa source, puis choisissez le fichier. Aucune connexion OAuth n’est simulée. Seuls date, sport, distance et durée des tours sont lus ; les coordonnées GPS ne sont pas importées.")
         }

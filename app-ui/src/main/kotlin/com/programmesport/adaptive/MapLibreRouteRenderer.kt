@@ -322,12 +322,18 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     cameraRequest: Long = 0L,
     retryRequest: Int = 0,
     onLoading: (Boolean) -> Unit = {},
+    pickTarget: String = "point",
+    editableWaypoints: List<RouteWaypoint> = emptyList(),
+    onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val density = LocalDensity.current.density
     val motion = rememberSportMotion()
     val pick = rememberUpdatedState(onPick)
+    val target = rememberUpdatedState(pickTarget)
+    val editable = rememberUpdatedState(editableWaypoints)
+    val moveWaypoint = rememberUpdatedState(onMoveWaypoint)
     val inspect = rememberUpdatedState(onInspect)
     val loadingCallback = rememberUpdatedState(onLoading)
     val camera = rememberUpdatedState(onCamera)
@@ -344,6 +350,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
     var loaded by remember(lifetime) { mutableStateOf(false) }
     var renderedPosition by remember(lifetime) {mutableStateOf<GeoPoint?>(null)}
+    var pointDraft by remember(lifetime) { mutableStateOf<GeoPoint?>(null) }
+    var draftOwner by remember(lifetime) { mutableStateOf<MapPointOwner?>(null) }
+    fun available(draft: MapPointOwner?): Boolean = draft?.available(target.value, pick.value != null, editable.value, moveWaypoint.value != null) == true
+    var confirmPoint by remember(lifetime) { mutableStateOf(false) }
     val gestureHost = remember(context,owner) { NativeMapGestureHost(context) }
     val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
@@ -394,13 +404,51 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     if (!gestureHost.tapAllowed) return@addOnMapClickListener true
                     val point = GeoPoint(at.latitude, at.longitude)
                     val action = pick.value
-                    if (action != null) action(point) else inspect.value(point)
+                    if (action != null && !confirmPoint && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        draftOwner = MapPointOwner(target.value); pointDraft = point; confirmPoint = true
+                    } else inspect.value(point)
                     true
+                }
+                ready.addOnMapLongClickListener { at ->
+                    val pixel = ready.projection.toScreenLocation(at)
+                    val hits = if (pick.value == null && moveWaypoint.value != null) editable.value.map {
+                        val marker = ready.projection.toScreenLocation(LatLng(it.point.lat, it.point.lon))
+                        it to hypot((marker.x - pixel.x).toDouble(), (marker.y - pixel.y).toDouble())
+                    }.filter { it.second <= 24 * density }.sortedBy { it.second } else emptyList()
+                    // Overlapping markers require an explicit choice in the existing step editor.
+                    val waypoint = hits.firstOrNull()?.takeIf { first ->
+                        hits.getOrNull(1)?.let { it.second - first.second > 8 * density } != false
+                    }?.first
+                    if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+                        (pick.value == null && waypoint == null) || confirmPoint || !gestureHost.beginSelection()) false
+                    else {
+                        draftOwner = MapPointOwner(target.value, waypoint)
+                        pointDraft = GeoPoint(at.latitude, at.longitude).takeIf { it.valid() }
+                        gesture.value()
+                        true
+                    }
                 }
             }
         }
     }
     SideEffect {
+        // Draft coordinates are private view state. No planner callback until confirmation.
+        // Logical target and canonical waypoint snapshot survive callback recomposition.
+        if (draftOwner != null && !available(draftOwner)) {
+            gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
+        }
+        gestureHost.onSelectionMove = { x, y ->
+            if (lifetime.alive && available(draftOwner)) {
+                map?.projection?.fromScreenLocation(android.graphics.PointF(x, y))?.let { at ->
+                    pointDraft = GeoPoint(at.latitude, at.longitude).takeIf { it.valid() }
+                }
+            }
+        }
+        gestureHost.onSelectionEnd = { cancelled ->
+            if (cancelled || !lifetime.alive || !available(draftOwner)) {
+                pointDraft = null; draftOwner = null; confirmPoint = false
+            } else confirmPoint = pointDraft != null
+        }
         positionProbe?.capture={fix->
             val current=map
             if(current==null || !lifetime.alive || !loaded)null else {
@@ -417,6 +465,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     DisposableEffect(view, owner) {
         val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
+            }
             val allowed=lifetime.alive && currentRasterOnline.value && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             // Set this view's gate before onResume can synchronously request a tile.
             resources.setOnline(allowed)
@@ -434,6 +485,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // LifecycleRegistry replays the current lifecycle to a newly added observer.
         owner.lifecycle.addObserver(observer)
         onDispose {
+            gestureHost.cancelSelection()
+            gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
             resources.close()
             owner.lifecycle.removeObserver(observer)
             context.applicationContext.unregisterComponentCallbacks(memory)
@@ -533,8 +586,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             cameraPadding.right.toDouble(), cameraPadding.bottom.toDouble()))
         paddingApplied = !cameraPadding.isZero
     }
-    LaunchedEffect(map, loaded, inspected) {
-        if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(inspected)))
+    LaunchedEffect(map, loaded, editableWaypoints) {
+        if (loaded && onMoveWaypoint != null) map?.style?.getSourceAs<GeoJsonSource>("waypoints")?.setGeoJson(mapPointsJson(editableWaypoints.map { it.point }))
+    }
+    LaunchedEffect(map, loaded, inspected, pointDraft) {
+        if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
     }
     // Même géométrie que le canevas de secours : MeasuredTrace.geoJson / anchorJson. Aucune soudure.
     LaunchedEffect(map, loaded, measured, measuredAnchors) {
@@ -564,10 +620,39 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     key(lifetime) {AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = modifier.testTag("map-gestures").semantics {
         contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
-            if (measured.any { it.size >= 2 }) " Trace mesurée." else ""
+            (if (measured.any { it.size >= 2 }) " Trace mesurée." else "") +
+            (if (onPick != null || onMoveWaypoint != null) " Maintiens un point puis déplace-le ; confirme ou annule avant de l’utiliser." else "")
+        customActions = (if (onPick != null) listOf(CustomAccessibilityAction("Choisir le centre de la carte") {
+                val at = map?.cameraPosition?.target
+                val point = at?.let { GeoPoint(it.latitude, it.longitude) }?.takeIf { it.valid() }
+                if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+                    point == null || pick.value == null) false else {
+                    pointDraft = point; draftOwner = MapPointOwner(target.value); confirmPoint = true; true
+                }
+            }) else emptyList()) + if (onPick == null && onMoveWaypoint != null) editableWaypoints.map { stop ->
+                CustomAccessibilityAction("Déplacer ${stop.label} au centre de la carte") {
+                    val at = map?.cameraPosition?.target
+                    val point = at?.let { GeoPoint(it.latitude, it.longitude) }?.takeIf { it.valid() }
+                    if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || point == null) false
+                    else { draftOwner = MapPointOwner(target.value, stop); pointDraft = point; confirmPoint = true; true }
+                }
+            } else emptyList()
         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
             if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else if(loaded && renderedPosition==liveFix.point) "Position transmise à la carte" else "Position reçue · repère en attente"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
     })}
+    if (confirmPoint && pointDraft != null) NativeMapPointConfirmation(
+        { pointDraft = null; draftOwner = null; confirmPoint = false },
+        label = draftOwner?.waypoint?.let { "${editableWaypoints.indexOf(it) + 1}. ${it.label}" }) {
+        val point = pointDraft
+        val held = draftOwner
+        val allowed = available(held)
+        pointDraft = null; draftOwner = null; confirmPoint = false
+        if (lifetime.alive && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            point != null && point.valid() && allowed) {
+            if (held?.waypoint != null) moveWaypoint.value?.invoke(held.waypoint.id, point)
+            else pick.value?.invoke(point)
+        }
+    }
 }
 
 private fun mapLabels(route:RunningRoute?,features:List<OfflineMapFeature>):List<Pair<GeoPoint,String>> {
@@ -763,4 +848,15 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         "sources" to JsonObject(sources),"layers" to JsonArray(rendered))
     regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
     return JsonObject(document).toString()
+}
+
+/** Same confirmation component as the planner; the renderer never commits on gesture release. */
+@Composable
+internal fun NativeMapPointConfirmation(dismiss: () -> Unit, label: String? = null, confirm: () -> Unit) =
+    Confirm(label?.let { "Déplacer $it ?" } ?: "Choisir ce point ?", "Le parcours reste inchangé si tu annules.", "Confirmer", dismiss, confirm)
+
+/** Logical destination of a private map preview; never a callback identity. */
+internal data class MapPointOwner(val selection: String, val waypoint: RouteWaypoint? = null) {
+    fun available(target: String, canPick: Boolean, waypoints: List<RouteWaypoint>, canMove: Boolean): Boolean =
+        selection == target && if (waypoint == null) canPick else !canPick && canMove && waypoint in waypoints
 }

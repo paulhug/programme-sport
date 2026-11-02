@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.CheminC21CompletionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T14:13:56.813Z" hostname="307fb7d058d1" time="0.023">
+  <properties/>
+  <testcase name="twoArchetypesOfOneFamilyKeepOnlyTheFirst" classname="com.programmesport.chemin.CheminC21CompletionTest" time="0.005"/>
+  <testcase name="aProposalNeverOpensTheGuard" classname="com.programmesport.chemin.CheminC21CompletionTest" time="0.0"/>
+  <testcase name="anythingOutsideTheVocabularyIsDropped" classname="com.programmesport.chemin.CheminC21CompletionTest" time="0.002"/>
+  <testcase name="theTableAloneDoesNotKnowThisPractice" classname="com.programmesport.chemin.CheminC21CompletionTest" time="0.005"/>
+  <testcase name="aRecognizedPhraseIgnoresTheProposal" classname="com.programmesport.chemin.CheminC21CompletionTest" time="0.002"/>
+  <testcase name="aProposalFillsTheGapAndSaysSo" classname="com.programmesport.chemin.CheminC21CompletionTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

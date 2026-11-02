@@ -48,7 +48,7 @@ internal fun ProgramsHost(
     if (scene == null) {
         Page("Programmes") {
             if (calculation.error != null) Unavailable2027(UNAVAILABLE_FR, { attempt++ }, tag = "programs-unavailable")
-            else Reading2027("Lecture de vos objectifs et de leurs tests…", tag = "programs-reading")
+            else Reading2027("Lecture de tes objectifs et de leurs tests…", tag = "programs-reading")
         }
         return
     }

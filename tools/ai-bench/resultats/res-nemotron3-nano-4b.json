@@ -1,0 +1,249 @@
+{
+ "model": "nemotron3-nano-4b",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "\nVMA et seuil, ça pourrait être lié à l'entraînement ou à la récupération, mais je ne suis pas sûr. Peut-être que",
+     "ttft": 10.39,
+     "total": 52.02
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "",
+     "ttft": 10.35,
+     "total": 51.48
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "",
+     "ttft": 8.92,
+     "total": 49.77
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "\nUn bon petit-déjeuner avant une sortie longue doit être riche en glucides complexes et en protéines pour fournir une énergie durable et préserver la masse musculaire. Les",
+     "ttft": 9.71,
+     "total": 53.31
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "",
+     "ttft": 10.13,
+     "total": 51.42
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "",
+     "ttft": 9.39,
+     "total": 51.04
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "",
+     "ttft": 6.54,
+     "total": 47.89
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "",
+     "ttft": 9.49,
+     "total": 52.04
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "",
+     "ttft": 11.21,
+     "total": 53.46
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "",
+     "ttft": 11.19,
+     "total": 56.75
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "",
+     "ttft": 3.93,
+     "total": 49.31
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "",
+     "ttft": 10.71,
+     "total": 55.34
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "",
+     "ttft": 11.48,
+     "total": 55.35
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "",
+     "ttft": 10.49,
+     "total": 55.17
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "",
+     "ttft": 11.8,
+     "total": 56.7
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "\n{\n\"archetype\": \"triathlon\",\n\"outcome\": \"TIME\",\n\"discipline\": \"triathlon\"\n}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 16.39
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "\n{\n\"archetype\": \"road_10k\",\n\"outcome\": \"FINISH\",\n\"discipline\": \"road\"\n}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": true,
+   "total": 16.55
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "\n{\n\"archetype\": \"road_5k\",\n\"outcome\": \"CAPACITY_THRESHOLD\",\n\"discipline\": \"tennis\"\n}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": true,
+   "total": 20.02
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "\n{\n\"archetype\": \"road_5k\",\n\"outcome\": \"CAPACITY_THRESHOLD\",\n\"discipline\": \"explore_discipline\"\n}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": true,
+   "total": 18.16
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "\n{\n  \"archetype\": \"road_5k\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"swim\"\n}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": true,
+   "total": 17.85
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "\n{\n  \"archetype\": \"explore_discipline\",\n  \"outcome\": \"CAPACITY_THRESHOLD\",\n  \"discipline\": \"explore_discipline\"\n}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": true,
+   "total": 21.02
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "\n{\n\"archetype\": \"road_marathon\",\n\"outcome\": \"FINISH\",\n\"discipline\": \"ironman\"\n}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": true,
+   "total": 18.28
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "\n{\n  \"archetype\": \"explore_discipline\",\n  \"outcome\": \"HABIT\",\n  \"discipline\": \"padel\"\n}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 20.2
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "\n{\n\"archetype\": \"road_10k\",\n\"outcome\": \"TIME\",\n\"discipline\": \"running\"\n}",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 16.04
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "\n{\n  \"archetype\": \"explore_discipline\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"explore_discipline\"\n}",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 18.57
+  }
+ ],
+ "load_s": 23.4,
+ "max_rss_mb": 5566
+}

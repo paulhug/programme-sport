@@ -151,6 +151,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantViewports = AssistantViewportStore(app.applicationContext)
     // One installation mutex/native connection per application, including when Android replaces
     // the Activity's ViewModel. A retired ViewModel must not race another writer on install.tmp.
+    internal val nanoAssistant = NanoAssistant()
     internal val localAssistant = (app as SportApplication).assistantRuntime
 
 
@@ -237,9 +238,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 if (generation == activityImportGeneration) activityImportError.value = when (e) {
-                    is SecurityException -> "Accès au fichier refusé. Choisissez-le à nouveau depuis son fournisseur."
-                    is java.io.IOException -> "Lecture interrompue. Vérifiez que le fichier est disponible, puis réessayez."
-                    else -> "Fichier non importé : vérifiez le format TCX, ses dates et sa taille (16 Mo maximum)."
+                    is SecurityException -> "Accès au fichier refusé. Choisis-le à nouveau depuis son fournisseur."
+                    is java.io.IOException -> "Lecture interrompue. Vérifie que le fichier est disponible, puis réessaye."
+                    else -> "Fichier non importé : vérifie le format TCX, ses dates et sa taille (16 Mo maximum)."
                 }
             } finally {
                 if (generation == activityImportGeneration) {
@@ -251,6 +252,149 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     internal val cloudBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app))
+    /** D-25 / D-26 : l'Assistant en ligne (Mistral Large 4), clé personnelle chiffrée, plafond mensuel. */
+    internal val cloudKeys = EncryptedCloudKeyStore(app)
+    internal val cloudPreferences = CloudAssistantPreferences(app)
+    internal val cloudAssistant = MistralChatBackend({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget)
+    /** D-27 : Claude (Sonnet pour les tours exigeants, Haiku au-delà de 80 % du plafond), avec son propre registre. */
+    internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
+    internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
+    private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
+    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model) } }
+    internal val cloudArbiter = CloudArbiter({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (claudeOn()) claudeKeys.read() else null }, claudeBudget)
+    /** Une clé présente ET le fournisseur non mis en pause par la personne (Paramètres → Assistant). */
+    internal fun mistralOn(): Boolean = cloudKeys.present() && !cloudPreferences.paused("mistral")
+    internal fun claudeOn(): Boolean = claudeKeys.present() && !cloudPreferences.paused("anthropic")
+    internal fun cloudActive(): Boolean = cloudPreferences.enabled && (mistralOn() || claudeOn())
+    /**
+     * « Qui répond » se décide UNE fois, au début du message (DIRECTION-IA §10) : l'IA en ligne seulement si elle est
+     * activée, qu'une clé existe, que le réseau répond et qu'un plafond laisse de la marge. Sinon, le modèle du téléphone
+     * répond d'emblée, avec ses propres consignes, sans attendre un délai réseau ni recevoir des consignes d'outils.
+     */
+    internal fun assistantRouting(phoneModelInstalled: Boolean): AssistantRouting.Decision = AssistantRouting.decide(AssistantRouting.Facts(
+        onlineEnabled = cloudPreferences.enabled, mistralKey = mistralOn(), claudeKey = claudeOn(),
+        network = cloudPreferences.enabled && networkAvailable(),
+        mistralBudget = budgetOf(cloudBudget, mistralOn()), claudeBudget = budgetOf(claudeBudget, claudeOn()),
+        phoneModelInstalled = phoneModelInstalled,
+    ))
+    internal fun cloudUsable(): Boolean = assistantRouting(false).responder == AssistantRouting.Responder.ONLINE
+    /** A context read started before Send cannot later warm a second responder. */
+    internal fun shouldPrewarmAssistant(phoneModelInstalled: Boolean): Boolean =
+        assistantPending.value == null && assistantRouting(phoneModelInstalled).prewarmPhone
+    internal fun networkAvailable(): Boolean = runCatching {
+        val cm = getApplication<android.app.Application>().getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return@runCatching false
+        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }.getOrDefault(false)
+    internal fun pauseCloudProvider(provider: String, paused: Boolean) {
+        require(provider in setOf("mistral", "anthropic"))
+        cloudPreferences.setPaused(provider, paused)
+        if (paused) {
+            if (provider == "mistral") cloudAssistant.cancel()
+            else synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
+        }
+    }
+    private fun budgetOf(ledger: CloudBudgetLedger, keyPresent: Boolean): CloudRouting.Budget = runCatching {
+        val s = ledger.snapshot()
+        val committed = s.spentMicros + s.reservations.values.sumOf { it.maximumMicros }
+        val used = if (s.ceilingMicros <= 0) 1.0 else committed.toDouble() / s.ceilingMicros
+        CloudRouting.Budget(keyPresent && s.ceilingMicros > committed, used)
+    }.getOrDefault(CloudRouting.Budget(false, 1.0))
+    private val weatherPrefs = app.getSharedPreferences("day-weather", 0)
+    private val dayWeatherState = MutableStateFlow(readDayWeather())
+    private fun readDayWeather() = DayWeatherUi(consent = weatherPrefs.getBoolean("consent", false),
+        lineFr = weatherPrefs.getString("line", null)?.takeIf { weatherPrefs.getString("day", null) == java.time.LocalDate.now().toString() },
+        cautionFr = weatherPrefs.getString("caution", null)?.takeIf { weatherPrefs.getString("day", null) == java.time.LocalDate.now().toString() })
+    /**
+     * IA-5 — la météo du jour dans le brief : seulement après l'accord de la personne (« Afficher la météo d'ici »),
+     * position arrondie à 10 km, rafraîchie au plus toutes les 3 h. Un échec laisse le brief tel quel.
+     */
+    internal val dayWeatherHost = DayWeatherHost(dayWeatherState.asStateFlow(),
+        enable = { weatherPrefs.edit().putBoolean("consent", true).apply(); dayWeatherState.value = readDayWeather(); refreshDayWeather(force = true) },
+        disable = { weatherPrefs.edit().clear().apply(); dayWeatherState.value = readDayWeather() },
+        refresh = { refreshDayWeather(force = false) })
+    private fun refreshDayWeather(force: Boolean) {
+        if (!weatherPrefs.getBoolean("consent", false)) return
+        val today = java.time.LocalDate.now()
+        val fresh = weatherPrefs.getString("day", null) == today.toString() && System.currentTimeMillis() - weatherPrefs.getLong("at", 0) < 3 * 3_600_000L
+        if (fresh && !force) return
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val at = runCatching { currentPosition(getApplication()) }.getOrNull()
+            if (at == null) { dayWeatherState.value = readDayWeather().copy(noteFr = "Position indisponible : météo non affichée."); return@launch }
+            val weather = runCatching {
+                (java.net.URL(DayWeather.url(at)).openConnection() as java.net.HttpURLConnection).run {
+                    connectTimeout = 5_000; readTimeout = 8_000
+                    try { inputStream.bufferedReader().readText() } finally { disconnect() }
+                }
+            }.getOrNull()?.let { DayWeather.parse(it, today) }
+            if (weather == null) { dayWeatherState.value = readDayWeather().copy(noteFr = "Météo indisponible pour le moment."); return@launch }
+            weatherPrefs.edit().putString("day", today.toString()).putLong("at", System.currentTimeMillis())
+                .putString("line", weather.lineFr()).putString("caution", weather.cautionFr()).apply()
+            dayWeatherState.value = readDayWeather()
+        }
+    }
+    private val fieldGuidePrefs = app.getSharedPreferences("field-guides", 0)
+    /** D-30 : les fiches terrain mises en favori, sur l'appareil seulement. */
+    /** Politique de narration observable : les écrans retirent un récit dès qu'un accord tombe (Paramètres). */
+    internal val narrationPolicy: StateFlow<NarrationPolicy> by lazy {
+        combine(cloudPreferences.changes, state) { _, _ -> currentNarrationPolicy() }
+            .onEach { narrationMemory.forgetDisallowed(it) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, currentNarrationPolicy())
+    }
+    internal val fieldGuideFavorites = MutableStateFlow(fieldGuidePrefs.getStringSet("favorites", emptySet())!!.toSet())
+    internal fun toggleFieldGuideFavorite(id: String) {
+        val next = fieldGuideFavorites.value.let { if (id in it) it - id else it + id }
+        fieldGuidePrefs.edit().putStringSet("favorites", next).apply()
+        fieldGuideFavorites.value = next
+    }
+    /** Compteurs quotidiens seulement (aucun texte) ; les récits des versions précédentes y sont effacés au démarrage. */
+    private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0).also { NarrationLegacy.purge(it) }
+    private val narrationLock = kotlinx.coroutines.sync.Mutex()
+    /** Les récits : en mémoire vive seulement, jamais écrits sur le disque. */
+    private val narrationMemory = NarrationMemory()
+    /** La politique de narration du moment, lue directement (les accords comme ils sont, pas comme ils étaient). */
+    internal fun currentNarrationPolicy(): NarrationPolicy = NarrationPolicy(
+        online = cloudPreferences.enabled,
+        health = cloudPreferences.enabled && cloudPreferences.healthConsent && state.value.settings.assistantHealthAccess)
+    /**
+     * IA-5 — une phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur (brief, bilan, Santé, récits).
+     * Même faits = aucun nouvel appel (mémoire vive, 40 phrases) ; plafond par scène et 30 appels par jour au plus ;
+     * jamais le modèle du téléphone. Rien ne part, et rien n'est rendu, si la politique ne le permet pas au moment de
+     * l'appel ET au retour de la réponse. null = le texte du moteur reste.
+     */
+    internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
+        if (facts.isEmpty() || !currentNarrationPolicy().allows(scene)) return null
+        val key = FactNarrator.key(scene, facts, lead)
+        narrationMemory.get(key, currentNarrationPolicy())?.let { return it }
+        if (!cloudUsable()) return null
+        return narrationLock.withLock {
+            narrationMemory.get(key, currentNarrationPolicy())?.let { return@withLock it }
+            if (!currentNarrationPolicy().allows(scene)) return@withLock null
+            val today = java.time.LocalDate.now().toString()
+            val sameDay = narrationPrefs.getString("day", null) == today
+            val count = if (sameDay) narrationPrefs.getInt("count", 0) else 0
+            val sceneCount = if (sameDay) narrationPrefs.getInt("count-${scene.name}", 0) else 0
+            if (count >= FactNarrator.DAILY_CALLS || sceneCount >= scene.dailyCalls) return@withLock null
+            val counter = narrationPrefs.edit()
+            if (!sameDay) FactNarrator.Scene.entries.forEach { counter.remove("count-${it.name}") }
+            counter.putString("day", today).putInt("count", count + 1).putInt("count-${scene.name}", sceneCount + 1).apply()
+            val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
+            val reply = try {
+                kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) { null }
+              catch (e: CancellationException) { throw e }
+              catch (e: Exception) { null } ?: return@withLock null
+            // Révoqué pendant l'appel : la réponse n'est ni gardée ni rendue.
+            if (!currentNarrationPolicy().allows(scene)) return@withLock null
+            val text = FactNarrator.accept(reply.text, facts, lead, scene) ?: return@withLock null
+            narrationMemory.put(key, scene, text)
+            text
+        }
+    }
+    internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(
+        mistral = if (mistralOn()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, mistralOn()) },
+        claude = { model -> if (claudeOn()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeOn()) },
+        local = local)
     private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
     internal val assistantConversation=MutableStateFlow(conversationPreferences.getString("current",null) ?: java.util.UUID.randomUUID().toString().also {
         conversationPreferences.edit().putString("current",it).apply()
@@ -296,6 +440,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Transient structured result for future cards; cleared with the conversation/consent lease. */
     internal val assistantCapabilityResult = MutableStateFlow<CapabilityResult?>(null)
     private var assistantJob: Job? = null
+    private var assistantResponder: AssistantRouting.Responder? = null
     private var assistantLease: AssistantCommitLease? = null
     private var assistantGeneration = 0L
 
@@ -315,11 +460,45 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
+                // D-30: query actual AICore support; never infer availability from the phone's name.
+                // No probing or warming a second model while cloud is selected.
+                if (state.settings.localAssistantEnabled && !cloudUsable()) nanoAssistant.refresh()
+                val phone = if (!state.settings.localAssistantEnabled) null
+                    else if (nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant
+                    else if (localAssistant.filePresent()) localAssistant else null
+                val routing = assistantRouting(phone != null)
+                assistantResponder = routing.responder
+                val cloud = routing.responder == AssistantRouting.Responder.ONLINE
+                // Retire a prewarm already in progress before starting the sole cloud owner.
+                if (cloud || phone === nanoAssistant) localAssistant.releaseEngine()
                 val before = repo.conversation(conversation, 2)
-                val present = localAssistant.filePresent()
                 if (generation != assistantGeneration) return@launch
-                val result = interpretAssistant(repo, state, pack, if (present) localAssistant else null, prompt, conversation,
-                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext, lease=lease,
+                val backend = when (routing.responder) {
+                    AssistantRouting.Responder.ONLINE -> onlineBackend(if (routing.phoneAsSafetyNet) phone else null)
+                    AssistantRouting.Responder.PHONE -> phone
+                    AssistantRouting.Responder.ENGINE_ONLY -> null
+                }
+                // Sans consentement Santé en ligne, la Santé ne part pas chez le fournisseur : accès coupé pour ce tour.
+                val forbidHealth = cloud && !cloudPreferences.healthConsent
+                val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                    arbiter = if (cloud) { t, p -> cloudArbiter.verdict(t, p) } else null,
+                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                        searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
+                        osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                        TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
+                        OutingTool(routeController,
+                            water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
+                            get = { url -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
+                                (java.net.URL(url).openConnection() as java.net.HttpURLConnection).run {
+                                    connectTimeout = 5_000; readTimeout = 8_000; try { inputStream.bufferedReader().readText() } finally { disconnect() } }
+                            }.getOrNull() } }),
+                        // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
+                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null,
+                        // Sommeil, poids, pas (HealthFacts, GLM) : mêmes deux accords, réévalués à chaque lecture.
+                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthFactsTool(
+                            open = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.programmesport.healtharchive.HealthDataFiles.open(getApplication()) } },
+                            permitted = { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null),
+                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
                             java.time.ZonedDateTime.now(), viewport.atBottom, viewport.anchor != null).contextNoteFr
@@ -353,6 +532,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 repo.closeAssistantCommit(lease)
                 if (assistantLease === lease) assistantLease = null
                 if (generation == assistantGeneration) {
+                    assistantResponder = null
                     assistantPending.value = null
                     assistantPendingContext.value = null
                     assistantStreamed.value = ""
@@ -384,7 +564,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantLease = null
         assistantJob?.cancel()
         assistantJob = null
+        nanoAssistant.stop()
         localAssistant.stop()
+        cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
+        nanoAssistant.forget()
         localAssistant.forget()
         assistantPending.value = null
         assistantPendingContext.value = null
@@ -399,13 +582,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** « Arrêter » : une réponse rendue est conservée ; sinon le message reste disponible pour réessayer. */
     internal fun stopAssistant() {
+        nanoAssistant.stop()
         localAssistant.stop()
+        cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
         val job = assistantJob
-        viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
+        // Cloud cancellation must also stop the gaps between HTTP/tool rounds.
+        if (assistantResponder != AssistantRouting.Responder.PHONE) job?.cancel()
+        else viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
     }
 
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
     val routeController = RouteController(viewModelScope, app.cacheDir)
+    /** La recherche de lieux de l'Assistant (étapes d'un itinéraire), séparée de celle d'Explorer pour ne pas effacer son état. */
+    /** OpenStreetMap pour l'Assistant : même porte qu'Explorer (un appel toutes les 2 s au plus, sans cache en clair). */
+    private val osmSearch by lazy { MapHttp(java.io.File(app.cacheDir, "osm-gate"), minimumIntervalMillis = 2000).let { http ->
+        OsmSearch { url -> http.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES) } } }
+    private val placeSearch by lazy { MapHttp(java.io.File(app.cacheDir, "map-responses")).let { http -> RouteService(get = { http.text(it) }) } }
     val pack = (app as SportApplication).sessionPack
 
     /**
@@ -561,10 +753,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val clock = activeSession.runtime.clock.now()
         val today = java.time.Instant.ofEpochMilli(clock.wall).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate()
         require(java.time.Instant.ofEpochMilli(slot.dayAt).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate() == today) { "Cette séance est proposée pour un autre jour." }
-        require(!fresh.input.live) { "Terminez la séance ou le test en cours avant de commencer." }
+        require(!fresh.input.live) { "Termine la séance ou le test en cours avant de commencer." }
         val current = SportPlanningBinding.input(pack, fresh, clock.wall, fresh.input.settings.timeZoneId ?: "UTC").second.proposals
             .singleOrNull { it.slot == slot }?.proposal
-        require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consultez la nouvelle proposition." }
+        require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consulte la nouvelle proposition." }
         val plan = requireNotNull(current.plan).plan
         val session = SessionReducer.start(UUID.randomUUID().toString(), plan, clock.wall, clock)
         repo.start(session, Decision(UUID.randomUUID().toString(), clock.wall, plan.id,
@@ -632,10 +824,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val request = GatewayRequest(AssistantOperation.WRITE_LOCAL,
             AssistantGateway.digest(proposal.toString().toByteArray()), DataSensitivity.HEALTH)
         val permit = assistantGateway.approveReviewed(request, false)
-        check(assistantGateway.consume(request, permit)) { "Confirmation expirée : relisez la proposition." }
+        check(assistantGateway.consume(request, permit)) { "Confirmation expirée : relis la proposition." }
         val count=repo.confirmAssistant(proposal,pack,turnId=turnId)
         message.value=if(proposal.intents.any { it is AssistantIntent.ProgramCreate })"Programme enregistré · Voir le programme dans la conversation"
-            else "$count information(s) enregistrée(s) · Ouvrez la fiche depuis le reçu"
+            else "$count information(s) enregistrée(s) · Ouvre la fiche depuis le reçu"
         done()
     }
 
@@ -693,7 +885,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         )
         repo.put("decision", decision.id, Codec.json.encodeToString(decision), now)
         message.value = if (declined)
-            "Aucune séance imposée aujourd’hui. Vos objectifs restent. Une séance libre reste possible."
+            "Aucune séance imposée aujourd’hui. Tes objectifs restent. Une séance libre reste possible."
         else "Les propositions du jour sont de nouveau visibles."
     }
 
@@ -707,7 +899,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun deleteGoal(id: String) = run {
         repo.deleteGoal(id)
-        message.value = "Objectif supprimé ; vos séances et mesures sont conservées"
+        message.value = "Objectif supprimé ; tes séances et mesures sont conservées"
     }
 
     /** Supprime un programme et détache ses objectifs, qui redeviennent des objectifs libres. */
@@ -863,7 +1055,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 message.value =
-                    "Cadence arrêtée. Le signalement n’a pas pu être enregistré : indiquez cet écart au résultat."
+                    "Cadence arrêtée. Le signalement n’a pas pu être enregistré : indique cet écart au résultat."
             }
         }
     }
@@ -884,7 +1076,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         try {
             player.prepare(getApplication())
             require(shuttleScreen == id) {
-                "Revenez à l’écran du test avant de démarrer la cadence."
+                "Reviens à l’écran du test avant de démarrer la cadence."
             }
         } catch (e: Exception) {
             player.close()
@@ -896,6 +1088,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        nanoAssistant.forget()
         activeSession.runtime.detach(sessionOwner)
         cancelBackupImport()
         cancelBackupExport()
@@ -1023,7 +1216,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (kind in setOf(BenchmarkActionKind.SAVE, BenchmarkActionKind.DISCARD)) {
             healthAuto.afterSession()
             message.value =
-                "Test enregistré. Retrouvez le résultat dans Progrès → Tests physiques et résultats."
+                "Test enregistré. Retrouve le résultat dans Progrès → Tests physiques et résultats."
         }
         onSaved()
     }
@@ -1042,7 +1235,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun prepareNext(sessionId: String, onReady: (Plan) -> Unit) = run {
         val candidate = repeatCandidate(sessionId, Snapshot(repo.current(), true).input(pack))
         requireNotNull(candidate) {
-            "Cette suite n’est pas compatible avec les références, restrictions ou disponibilités actuelles. Consultez les propositions d’Aujourd’hui."
+            "Cette suite n’est pas compatible avec les références, restrictions ou disponibilités actuelles. Consulte les propositions d’Aujourd’hui."
         }
         onReady(candidate)
     }
@@ -1050,7 +1243,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun deferCoach(plan: Plan) = run {
         val snapshot=Snapshot(repo.current(),true)
         val now=System.currentTimeMillis()
-        require(Coach.build(pack,snapshot.input(pack),snapshot.tests,now).candidates.any { it.id==plan.id }) { "La trajectoire a changé ; consultez la nouvelle proposition." }
+        require(Coach.build(pack,snapshot.input(pack),snapshot.tests,now).candidates.any { it.id==plan.id }) { "La trajectoire a changé ; consulte la nouvelle proposition." }
         val decision=Decision(UUID.randomUUID().toString(),now,null,listOf("Pas aujourd’hui : besoins recalculés sans dette."),deferredPlan=plan.id)
         repo.put("decision",decision.id,Codec.json.encodeToString(decision),now)
         message.value="Proposition écartée pour aujourd’hui ; aucune séance à rattraper."
@@ -1058,7 +1251,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     internal fun persistWorkoutDraft(draft: WorkoutDraft, onError: (String) -> Unit, onSaved: () -> Unit) =
         run(onError) {
-            require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
+            require(WorkoutStudio.valid(draft)) { "Vérifie les champs du brouillon." }
             val payload = Codec.json.encodeToString(draft)
             val old = repo.currentKinds(setOf(WorkoutStudio.DRAFT)).firstOrNull { it.entity == WorkoutStudio.CURRENT }
             if (old?.payload != payload) repo.put(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, payload)
@@ -1080,7 +1273,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         onError: (String) -> Unit, onReady: (Plan) -> Unit) =
         run(onError) {
             studioPreparation = null
-            require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
+            require(WorkoutStudio.valid(draft)) { "Vérifie les champs du brouillon." }
             val snapshot = Snapshot(repo.current(), true)
             val template = WorkoutStudio.template(draft, draft.templateId ?: UUID.randomUUID().toString())
             val plan = WorkoutStudio.prepare(template, pack, snapshot.input(pack), System.currentTimeMillis(), snapshot.tests, confirmation)
@@ -1094,15 +1287,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val snapshot=Snapshot(repo.current(),true)
         val activity=requireNotNull(snapshot.activities.find {it.id==id}) { "La séance prévue n’existe plus." }
         val approved=WeekActions.adoptedPlan(activity)
-        require(approved==shown) { "La séance prévue a changé : relisez son aperçu." }
+        require(approved==shown) { "La séance prévue a changé : relis son aperçu." }
         val clock=activeSession.runtime.clock.now()
         approved.steps.forEach { step ->
-            require(pack.exercises.any {it.id==step.exercise}) { "Un exercice n’existe plus dans le catalogue : actualisez la proposition." }
+            require(pack.exercises.any {it.id==step.exercise}) { "Un exercice n’existe plus dans le catalogue : actualise la proposition." }
             require(step.load.valid() && AdjustmentValidation.valid(step)) { "La prescription doit être vérifiée à nouveau." }
             SessionActionSafety.check(Session(id,approved,clock.wall,step.id),Action("planned-safety",id,ActionKind.VALIDATE,clock.wall,clock.mono,clock.boot),snapshot.pain,pack)
         }
         val adoptedAt=activity.sources.mapNotNull {it.at}.maxOrNull()
-        require(adoptedAt==null || snapshot.entries.none {it.kind=="equipment" && it.recorded>adoptedAt}) { "Le matériel a changé depuis cette prescription. Actualisez la proposition avant de commencer." }
+        require(adoptedAt==null || snapshot.entries.none {it.kind=="equipment" && it.recorded>adoptedAt}) { "Le matériel a changé depuis cette prescription. Actualise la proposition avant de commencer." }
         val session=SessionReducer.start(id,approved,clock.wall,clock)
         repo.start(session,Decision(UUID.randomUUID().toString(),clock.wall,approved.id,approved.reasons,applied=true),
             snapshot.entries.map {it.id}.toSet(),expectedPlannedActivity=activity)
@@ -1131,7 +1324,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     ?: compatible
                     ?: if (plan.id.startsWith("custom-studio-")) {
                         val (template, proof) = requireNotNull(studioPreparation?.takeIf { "custom-studio-${it.first.id}" == plan.id }) {
-                            "Rouvrez le Studio et vérifiez la séance : les confirmations ne sont pas conservées après fermeture."
+                            "Rouvre le Studio et vérifie la séance : les confirmations ne sont pas conservées après fermeture."
                         }
                         WorkoutStudio.prepare(template, pack, input, System.currentTimeMillis(), snapshot.tests, proof)
                     } else if (plan.id.startsWith("custom-running-")) {
@@ -1158,7 +1351,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 "Cette séance n’est pas compatible avec les informations actuelles"
             }
             require(approved.steps == plan.steps && approved.calibration == plan.calibration) {
-                "La prescription a changé depuis l’aperçu. Revenez aux propositions pour vérifier la nouvelle séance avant de commencer."
+                "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer."
             }
             val sessionClock = activeSession.runtime.clock.now()
             val now = sessionClock.wall
@@ -1213,7 +1406,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         onError: (String) -> Unit = {},
         onSaved: () -> Unit = {},
     ) = run(onError) {
-        require(barConfirmed) { "Confirmez la barre disponible pour cette séance." }
+        require(barConfirmed) { "Confirme la barre disponible pour cette séance." }
         val snapshot = Snapshot(repo.current(), true)
         val input = snapshot.input(pack)
         val sessionClock = activeSession.runtime.clock.now()
@@ -1222,7 +1415,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             if (it.id == "pullbar") it.copy(confirmed = true) else it
         }), now, grip, technique)
         val approved = requireNotNull(report.plan) { report.blockers.joinToString("\n") }
-        require(approved == shown) { "Le contexte a changé. Consultez à nouveau la première évaluation." }
+        require(approved == shown) { "Le contexte a changé. Consulte à nouveau la première évaluation." }
         val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
         val decision = Decision(UUID.randomUUID().toString(), now, approved.id,
             listOf("Première évaluation sous-maximale démarrée explicitement ; aucun score maximal créé."), applied = true)
@@ -1283,7 +1476,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         catch(t: Throwable) {
             if(ScreenFailures.fatal(t))throw t
             // The shared action wrapper must not display a decoding exception containing a session.
-            message.value="Interruption non enregistrée. La séance reste conservée ; réessayez."
+            message.value="Interruption non enregistrée. La séance reste conservée ; réessaye."
         }
     }
 
@@ -1339,12 +1532,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun sessionRefusal(outcome: RuntimeCommandStatus) = when (outcome) {
-        RuntimeCommandStatus.STALE -> "La séance a changé entre-temps ; la commande n’a pas été engagée. Relisez la séance conservée."
+        RuntimeCommandStatus.STALE -> "La séance a changé entre-temps ; la commande n’a pas été engagée. Relis la séance conservée."
         RuntimeCommandStatus.CLOSED -> "La séance est déjà close ; la commande n’a pas été engagée."
-        RuntimeCommandStatus.DETACHED -> "Cet écran n’est plus rattaché à la séance ; la commande n’a pas été engagée. Rouvrez la séance."
+        RuntimeCommandStatus.DETACHED -> "Cet écran n’est plus rattaché à la séance ; la commande n’a pas été engagée. Rouvre la séance."
         RuntimeCommandStatus.INVALID -> "La commande n’a pas été engagée : elle n’est pas valide pour la séance conservée."
-        RuntimeCommandStatus.WRITE_FAILED -> "La commande n’a pas pu être enregistrée ; la séance conservée est inchangée. Réessayez."
-        else -> "La commande n’a pas été engagée ; relisez la séance conservée."
+        RuntimeCommandStatus.WRITE_FAILED -> "La commande n’a pas pu être enregistrée ; la séance conservée est inchangée. Réessaye."
+        else -> "La commande n’a pas été engagée ; relis la séance conservée."
     }
 
     fun suggestLiveEdit(
@@ -1359,7 +1552,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             require(snapshot.live == original) {
-                "La séance a changé. Fermez puis rouvrez l’adaptation."
+                "La séance a changé. Ferme puis rouvre l’adaptation."
             }
             onReady(
                 LiveSuggestions(pack, System.currentTimeMillis())
@@ -1383,7 +1576,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             val live = requireNotNull(snapshot.live)
-            require(live == original) { "La séance a changé. Fermez puis rouvrez l’adaptation." }
+            require(live == original) { "La séance a changé. Ferme puis rouvre l’adaptation." }
             val notes =
                 LiveSessionEditing.review(
                     pack,
@@ -1399,7 +1592,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             require(snapshot.entries.map { it.id }.toSet() == review.revisions) {
-                "Le journal a changé ; vérifiez à nouveau l’adaptation."
+                "Le journal a changé ; vérifie à nouveau l’adaptation."
             }
             val live = requireNotNull(snapshot.live?.takeIf { it.id == review.session })
             LiveSessionEditing.review(
@@ -1411,7 +1604,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             )
             val command = activeSession.runtime.action(live, ActionKind.EDIT_PLAN, edit = review.edit, journalRevisions = review.revisions)
             val outcome = activeSession.runtime.command(command, sessionOwner)
-            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; vérifiez l’adaptation." }
+            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; vérifie l’adaptation." }
             awaitRendered(live.id, command.action.id)
             if (activeSession.runtime.attached(sessionOwner)) onSaved()
         }
@@ -1420,11 +1613,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
             require(snapshot.live == session) {
-                "La séance a changé ; relisez la dernière adaptation."
+                "La séance a changé ; relis la dernière adaptation."
             }
             val command = activeSession.runtime.action(session, ActionKind.UNDO_PLAN_EDIT, journalRevisions = snapshot.entries.map { it.id }.toSet())
             val outcome = activeSession.runtime.command(command, sessionOwner)
-            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; relisez la dernière adaptation." }
+            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; relis la dernière adaptation." }
             awaitRendered(session.id, command.action.id)
         }
 
@@ -1451,7 +1644,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         exportPassword = null
         if (uri == null || password == null || busy.value) {
             password?.fill('\u0000')
-            if (uri != null) message.value = "Recommencez l’export et saisissez le mot de passe."
+            if (uri != null) message.value = "Recommence l'export et saisis le mot de passe."
             return
         }
         run {
@@ -1494,7 +1687,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                 }
                             }
                         require(saved.contentEquals(file)) {
-                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommencez l’export ; le journal est intact."
+                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommence l’export ; le journal est intact."
                         }
                         val reread = EncryptedBackup.decrypt(saved, password)
                         try {
@@ -1503,7 +1696,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                     .digest(reread)
                                     .contentEquals(expectedDigest)
                             ) {
-                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommencez l’export ; le journal est intact."
+                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommence l’export ; le journal est intact."
                             }
                         } finally {
                             reread.fill(0)
@@ -1513,7 +1706,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 message.value =
-                    "Sauvegarde chiffrée exportée. Conservez son mot de passe séparément."
+                    "Sauvegarde chiffrée exportée. Conserve son mot de passe séparément."
             } finally {
                 password.fill('\u0000')
             }
@@ -1542,10 +1735,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             require(saved.toString(Charsets.UTF_8) == text) {
-                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommencez l’export ; le journal est intact."
+                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommence l’export ; le journal est intact."
             }
         }
-        message.value = "CSV non chiffré exporté à votre demande."
+        message.value = "CSV non chiffré exporté à ta demande."
     }
 
     fun cancelBackupImport() {
@@ -1598,7 +1791,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         longExport = null
         if (uri == null) return
         if (route == null || busy.value) {
-            message.value = "Recommencez l’export depuis le parcours : la préparation n’est plus disponible."
+            message.value = "Recommence l’export depuis le parcours : la préparation n’est plus disponible."
             return
         }
         exportRoute(uri, route)
@@ -1717,7 +1910,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             message.value = if (holes > 0) {
                 "Parcours prévu ouvert, non réalisé. $holes trou(s) conservé(s), sans droite ajoutée."
             } else {
-                "${routes.size} trace(s) GPX ouverte(s). Enregistrez les parcours à conserver."
+                "${routes.size} trace(s) GPX ouverte(s). Enregistre les parcours à conserver."
             }
         },
     )
@@ -1833,7 +2026,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 check(
                     java.io.File(getApplication<Application>().cacheDir, it).deleteRecursively()
                 ) {
-                    "Le journal est effacé, mais le nettoyage du cache cartographique a échoué. Réessayez."
+                    "Le journal est effacé, mais le nettoyage du cache cartographique a échoué. Réessaye."
                 }
             }
         }

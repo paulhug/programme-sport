@@ -125,9 +125,11 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             vm.repo.replaceSportEngagements(expected, updated, zone)
             val fresh = vm.repo.sportSnapshot(vm.pack)
             val after = SportPlanningBinding.input(vm.pack, fresh, nowMillis(), zone).first
-            receipt = PlanningReceipts.of(intent, input.engagements, zone, input.proposals, after.proposals).textFr
-            undoBefore = if (intent is PlanningIntent.End) null else expected
-            undoAfter = updated
+            val savedReceipt = PlanningReceipts.of(intent, input.engagements, zone, input.proposals, after.proposals)
+            receipt = savedReceipt.textFr
+            // The actual control follows the receipt contract, including a declaration that changed nothing.
+            undoBefore = expected.takeIf { savedReceipt.undo != null }
+            undoAfter = updated.takeIf { savedReceipt.undo != null }
             form = false; rowKey = null; move = null; unresolvedMove = null; temporalError = null
         }
     }

@@ -59,7 +59,7 @@ import java.util.Locale
                 }
             }
             Text("Adoption non disponible depuis cette comparaison. Aucune action P4 n'est préparée ni confirmée ici.",Modifier.testTag("simulation-read-only"),style=MaterialTheme.typography.bodySmall)
-        } else if(!state.loading && state.message==null) Text("Choisissez des hypothèses puis lancez le calcul. Aucun avenir n'est calculé automatiquement.",Modifier.testTag("simulation-idle"))
+        } else if(!state.loading && state.message==null) Text("Choisis des hypothèses puis lance le calcul. Aucun avenir n'est calculé automatiquement.",Modifier.testTag("simulation-idle"))
         if(state.loading || current!=null || hypotheses.isNotEmpty()) OutlinedButton({controller.clear()},Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("simulation-clear")) {Text("Revenir à ma situation actuelle")}
     }
     if(open) ModalBottomSheet(onDismissRequest={open=false},sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
@@ -85,7 +85,7 @@ import java.util.Locale
     val built=simulationHypothesis(choice,snapshot,now,amount,target,date)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(20.dp).testTag("simulation-sheet"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("Sous hypothèse",style=MaterialTheme.typography.titleLarge,modifier=Modifier.semantics {heading()})
-        Text("Choisissez jusqu'à trois lectures indépendantes. Ce brouillon ne modifie rien.")
+        Text("Choisis jusqu'à trois lectures indépendantes. Ce brouillon ne modifie rien.")
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             SimulationChoice.entries.forEach {c->FilterChip(c==choice,{
                 kind=c.name;target="";amount=when(c){SimulationChoice.SESSION->snapshot.input.settings.coachMaxMinutes?.toString().orEmpty();SimulationChoice.TRAVEL->"7";SimulationChoice.FEWER->"1";else->""}

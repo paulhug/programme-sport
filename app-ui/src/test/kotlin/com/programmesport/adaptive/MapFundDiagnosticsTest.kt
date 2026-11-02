@@ -36,7 +36,7 @@ class MapFundDiagnosticsTest {
                 MapFundInformation("OpenStreetMap",true,state)
             }
         } }
-        compose.onNodeWithText("Le fond OpenStreetMap est refusé. Vous pouvez essayer le plan IGN.").assertExists()
+        compose.onNodeWithText("Le fond OpenStreetMap est refusé. Tu peux essayer le plan IGN.").assertExists()
         compose.onNodeWithText("Aucune tuile géographique reçue. Le fond neutre n’est pas une carte chargée.").assertExists()
         compose.onNodeWithText("OpenStreetMap · HTTP 200 · image de refus, non affichée (403) · 6987 octets · réseau 56 ms · attente 12 ms").assertExists()
         assertFalse(switched)

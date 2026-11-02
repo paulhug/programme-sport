@@ -32,8 +32,8 @@ class RouteFreshnessTest {
         assertTrue(moved.stale); assertNotNull(moved.noticeFr)
         val renamed = after(RouteWaypointEdits.replace(stops, "b", "Lac Miroir", b.point))
         assertEquals(setOf(RouteFreshness.Change.RENAMED), renamed.changes); assertFalse(renamed.stale); assertNull(renamed.noticeFr)
-        // Déplacement sous le seuil de doublon : même point.
-        assertFalse(after(RouteWaypointEdits.replace(stops, "b", "Lac", GeoPoint(b.point.lat + 2e-5, b.point.lon))).stale)
+        // Un déplacement volontaire reste une modification, même sous le seuil de doublon.
+        assertTrue(after(RouteWaypointEdits.replace(stops, "b", "Lac", GeoPoint(b.point.lat + 2e-5, b.point.lon))).stale)
         assertTrue(RouteFreshness.check(r, req(stops, GeoPoint(44.66, 6.65))).changes.contains(RouteFreshness.Change.ORIGIN_MOVED))
     }
 
@@ -72,5 +72,11 @@ class RouteFreshnessTest {
         val results = listOf(route(s3), route(s1), route(s2))
         val current = req(s3)
         assertEquals(listOf(s3), results.mapNotNull { RouteFreshness.publishable(it, current) }.map { it.waypoints })
+    }
+    @Test fun aSmallConfirmedMapEditInvalidatesExactlyTheRequestUsedByPublication() {
+        val edited = req(RouteWaypointEdits.replace(stops, "b", b.label,
+            b.point.copy(lat = b.point.lat + 0.000005)).after)
+        assertNull(RouteFreshness.publishable(route(), edited))
+        assertTrue("A rejected old result must not still be called current", RouteFreshness.check(route(), edited).stale)
     }
 }

@@ -111,7 +111,8 @@ object TrainingHome {
                 outcome.countsAsSession, outcome)
         }
         val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        val thisWeek = done.filter { !Instant.ofEpochMilli(it.started).atZone(input.zone).toLocalDate().isBefore(monday) }.map(::outcome)
+        val thisWeek = done.filter { val day = Instant.ofEpochMilli(it.started).atZone(input.zone).toLocalDate()
+            !day.isBefore(monday) && !day.isAfter(today) }.map(::outcome)
         // Chantier F — la note de la semaine : l'ordre n'est pas un calendrier, et rien n'est à rattraper.
         val noDebt = SportWeek2027.scene(SportWeekInputs(input.trajectory, null, input.sessions, input.now, input.zone)).noDebtFr
         return TrainingHomeScene(live, hero, items,

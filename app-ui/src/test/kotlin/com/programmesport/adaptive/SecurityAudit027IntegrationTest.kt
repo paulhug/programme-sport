@@ -65,7 +65,7 @@ class SecurityAudit027IntegrationTest {
             vm.exportPreparedRoute(null)
             vm.exportPreparedRoute(uri)
         }
-        assertTrue(vm.message.value.orEmpty().contains("Recommencez"))
+        assertTrue(vm.message.value.orEmpty().contains("Recommence l"))
     }
 
     @Test fun exportPreparationClearsTheCallerPasswordArray() {

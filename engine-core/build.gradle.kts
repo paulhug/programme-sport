@@ -25,3 +25,16 @@ sourceSets.named("test") { resources.srcDir(rootProject.file("docs/evidence/assi
 // Corpus C1 (Le Chemin) — rejeu structurel sans modèle.
 sourceSets.named("test") { resources.srcDir(rootProject.file("tools/assistant-bench/corpus")) }
 
+
+// Opt-in independent C2 measurement. Does not run C1 tests or enforce a semantic score.
+tasks.register<JavaExec>("replayCheminC2Blind") {
+    dependsOn(tasks.named("testClasses"))
+    classpath = sourceSets.named("test").get().runtimeClasspath
+    mainClass.set("com.programmesport.chemin.CheminC2BlindReplay")
+    workingDir(rootProject.projectDir)
+    doFirst {
+        args(listOf("blindCorpus", "blindOutput", "blindSourceCommit", "blindEngineCommit").map {
+            requireNotNull(project.findProperty(it)) { "Missing -P$it" }.toString()
+        })
+    }
+}

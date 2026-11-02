@@ -96,13 +96,15 @@ object LivePresence {
         val nowFr = when {
             s.stage == Stage.PAUSED -> "En pause"
             s.stage == Stage.REST -> s.actual.lastOrNull()?.let { "Repos après ${name(it.exercise)}" } ?: "Repos"
-            s.stage == Stage.TRANSITION && current == null && s.pending.isEmpty() -> "Toutes les étapes sont faites"
+            // Une étape reportée attend : la séance n'est pas « entre deux étapes », elle est en
+            // suspens — et c'est ce que l'écran de la séance dit aussi.
+            current == null && s.pending.isNotEmpty() -> "Étapes remises à plus tard"
+            s.stage == Stage.TRANSITION && current == null -> "Toutes les étapes sont faites"
             s.stage == Stage.TRANSITION -> current?.let { "Prochaine étape : ${name(it.exercise)}" } ?: "Entre deux étapes"
             current != null -> {
                 val ordinal = s.actual.count { it.step == current.id } + 1
                 "${name(current.exercise)} · série ${ordinal.coerceAtMost(current.sets)} sur ${current.sets}"
             }
-            s.pending.isNotEmpty() -> "Étapes remises à plus tard"
             else -> "Toutes les étapes sont faites"
         }
         val progressFr = "$setsDone série${if (setsDone > 1) "s" else ""} sur $setsPlanned"

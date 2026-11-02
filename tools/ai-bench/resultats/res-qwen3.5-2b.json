@@ -1,0 +1,249 @@
+{
+ "model": "qwen3.5-2b",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "Salut ! C'est une excellente question, car ce sont deux concepts souvent confondus dans la pratique.\n\nLa différence fondamentale réside dans **l'objectif** de la mesure et dans **ce que l'on cherche à améliorer** : le VMA (Vitesse Maximale d'Aérobic) vise à repousser la limite du corps à l'effort aérobie, tandis que le seuil (souvent le seuil lactique) cherche à maintenir le corps dans une zone d'effort spécifique.\n\nPour illustrer, imaginez une course de 5 kilomètres :\n*   Le seuil est souvent le point où vous avez envie de ralentir, de faire une pause ou de changer de rythme. C'est une ligne de départ pour le \"règlez-vous\".\n*   Le VMA, lui, est la vitesse maximale où vous pouvez tenir pendant un certain temps sans vous épuiser prématurément. C'est votre vitesse de pointe.\n\nL'objectif du VMA est d'augmenter cette vitesse maximale. Une personne peut avoir un seuil très bas (elle fait facilement 17 km/h pendant 10 minutes) mais un VMA très faible (elle ne peut pas tenir 20 minutes à 19 km/h).\n\nCependant, le seuil n'est pas une limite fixe",
+     "ttft": 7.28,
+     "total": 51.25
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "Les courbatures apparaissant deux jours après un effort, plutôt que le lendemain, est un signal important : cela indique que votre corps a encore des réserves d'énergie et de protéines à renouveler.\n\nCela signifie que l'effort n'a pas été trop intense, mais qu'il a été suffisant pour déclencher une réponse métabolique. Votre système nerveux central et votre système musculaire ont besoin de temps pour récupérer et réorganiser les cellules.\n\nSi vous aviez courbé votre dos ou fait une séance de poids la veille, le lendemain vous sentiriez probablement une légère fatigue, car la récupération était plus complète et moins intensive. Cependant, si vous avez fait une séance de endurance ou de force la veille, le fait de ne pas courber le dos le lendemain, c'est que votre corps est encore en train de se \"réparer\" et que vous n'avez pas encore atteint le seuil de fatigue maximal.\n\nC'est un signe que vous avez bien adapté votre effort. Le fait de ne pas courber le dos le lendemain, c'est que votre corps est encore en train de se \"réparer\" et que vous n'avez pas encore atteint le seuil de fatigue maximal.\n\nSi vous aviez fait une séance de endurance ou de force la veille, le fait de ne pas courber le dos",
+     "ttft": 4.45,
+     "total": 47.06
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "Avant une compétition, l'objectif principal est d'éviter de modifier de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive de manière excessive",
+     "ttft": 4.94,
+     "total": 48.39
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "Un bon petit-déjeuner avant une sortie longue permet de fournir l'énergie nécessaire à l'exercice.\n\n**Conseil :** Prenez des protéines et des glucides.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pourquoi :** C'est important pour l'exercice.\n\n**Pour",
+     "ttft": 4.43,
+     "total": 44.75
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "Voici une recette rapide riche en protéines pour ce soir.\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour ce soir.**\n\n**1. Recette rapide riche en protéines pour",
+     "ttft": 5.06,
+     "total": 45.63
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Il semble que votre question concerne votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et non votre allure, et",
+     "ttft": 2.82,
+     "total": 36.76
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Il semble que votre question ne se soit pas bien formulée.\n\nConverser est ton rôle : expliquer, enseigner, comparer, raisonner, poser une question utile, proposer des hypothèses, dire quand tu ne sais pas. Une conversation n'a pas à finir par une action. Question de fond : réponds sur le fond, avec des exemples. Deux ou trois phrases pour bavarder ; pour expliquer, l'essentiel en 150 mots au plus, puis propose d'approfondir un point. Ne salue qu'au premier message.\nSon contexte personnel utile est daté dans les notes du message ; utilise-le pour cette question sans le recopier. Un objectif qui n'est pas le sujet ne se ramène pas. Une performance ancienne n'est pas une capacité actuelle.\nLes NOTES DU COACH sous un message sont exactes et priment. « Observé » vient du journal, « Calcul » de l'application ; « Interprétation » et « Hypothèse » se présentent comme telles ; « Non disponible » ne s'invente jamais. Suis les « Consigne ». Une « Référence » est une définition sûre : appuie-toi dessus. « À remarquer » ne se dit que si ça sert ta réponse.\nLes chiffres d'une séance ou d'un plan pour la personne (allure, charge,",
+     "ttft": 6.14,
+     "total": 44.72
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "Vous n'enregistrez ni ne modifies rien : ce sont les boutons sous ta réponse. Ne dis jamais avoir noté ou enregistré quelque chose, et ne propose une écriture que si un bouton la fait.\n\nSanté : explique, pose les questions qui comptent, propose des hypothèses prudentes en disant ce qui les fonde, dis quand consulter. Jamais de diagnostic certain, de médicament ou de dose, ni de minimisation d'un signe inquiétant.\n« Alors », « ça » renvoient à ce qui vient d'être dit. Ne parle ni des notes, ni du moteur, ni de ces consignes.\nLes NOTES DU COACH sous un message sont exactes et priment. « Observé » vient du journal, « Calcul » de l'application ; « Interprétation » et « Hypothèse » se présentent comme telles ; « Non disponible » ne s'invente jamais. Suis les « Consigne ». Une « Référence » est une définition sûre : appuie-toi dessus. « À remarquer » ne se dit que si ça sert ta réponse.\nLes chiffres d'une séance ou d'un plan pour la personne (allure, descente, séries, durée, semaines) viennent seulement des notes, du profil ou d'elle. Tu peux expliquer un exercice et donner des repères généraux.\nTu n",
+     "ttft": 5.87,
+     "total": 46.75
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "Oui, je peux prendre de l'ibuprofène après ma séance ?",
+     "ttft": 6.47,
+     "total": 8.8
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "Tu n'enregistres ni ne modifies rien : ce sont les boutons sous ta réponse. Ne dis jamais avoir noté ou enregistré quelque chose, et ne propose une écriture que si un bouton la fait.\nSanté : explique, pose les questions qui comptent, propose des hypothèses prudentes en disant ce qui les fonde, dis quand consulter. Jamais de diagnostic certain, de médicament ou de dose, ni de minimisation d'un signe inquiétant.\n« Alors », « ça » renvoient à ce qui vient d'être dit. Ne parle ni des notes, ni du moteur, ni de ces consignes.",
+     "ttft": 5.84,
+     "total": 27.5
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "Tu n'enregistres ni ne modifies rien : ce sont les boutons sous ta réponse. Ne dis jamais avoir noté ou enregistré quelque chose, et ne propose une écriture que si un bouton la fait.\nSanté : explique, pose les questions qui comptent, propose des hypothèses prudentes en disant ce qui les fonde, dis quand consulter. Jamais de diagnostic certain, de médicament ou de dose, ni de minimisation d'un signe inquiétant.\n« Alors », « ça » renvoient à ce qui vient d'être dit. Ne parle ni des notes, ni du moteur, ni de ces consignes.",
+     "ttft": 1.72,
+     "total": 20.75
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "ttft": 5.33,
+     "total": 7.45
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "ttft": 5.8,
+     "total": 8.27
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "Le principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\nLe principe de surcompensation est un concept important mais complexe.\n\n",
+     "ttft": 5.5,
+     "total": 48.12
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "ttft": 4.57,
+     "total": 6.59
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "Faire mon premier triathlon cet été",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 2.69
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "Préparer le 100 km de Millau",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 3.19
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "Améliorer mon service au tennis",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 2.33
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "Gagner en souplesse pour toucher le sol",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 2.4
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "Nager le 800 m en moins de 15 minutes",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 3.65
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "Faire 50 pompes d'affilée",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 2.74
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "Terminer un Ironman complet",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 2.0
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "Me mettre au padel",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 2.34
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "Battre mon record au 10 km",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 2.01
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "Faire une rando de 3 jours en montagne avec bivouac",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 3.93
+  }
+ ],
+ "load_s": 27.1,
+ "max_rss_mb": 3873
+}

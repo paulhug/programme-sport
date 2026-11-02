@@ -112,7 +112,13 @@ class IntelligenceJourneyTest {
         compose.onNodeWithTag("assistant-reply").assertTextContains(title,substring=true)
         capture("$prefix-copilote-origine")
         click("assistant-origin-back")
-        await("ask-sheet"); compose.onNodeWithTag("ask-title", useUnmergedTree = true).assertTextEquals(title)
+        // La feuille peut paraître avant son titre (machine chargée) : on attend le titre lui-même, avec le bon texte.
+        await("ask-sheet")
+        compose.awaitOrDump("le titre de la lentille revient : $title", 30_000) {
+            compose.onAllNodesWithTag("ask-title", useUnmergedTree = true).fetchSemanticsNodes()
+                .any { n -> n.config.getOrElseNullable(SemanticsProperties.Text) { null }.orEmpty().any { it.text == title } }
+        }
+        compose.onNodeWithTag("ask-title", useUnmergedTree = true).assertTextEquals(title)
     }
 
     @Test fun aMuscleIsQuestionedInPlaceAndTheCopilotReturnsToIt() = lens("clair")

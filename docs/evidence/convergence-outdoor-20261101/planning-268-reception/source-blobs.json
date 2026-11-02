@@ -1,0 +1,14 @@
+{
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningLiveContinuityJourneyTest.kt": "ced9a512a358c595f4612d38a8b3b6010290d3f7",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt": "6d914543fca1b131ed4373ca083951562ac8d90e",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningForm.kt": "5078e672fd7ea15374a0e7be1a0e181ff7387253",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningGoals.kt": "f80745950f730e790278bb347b029db830b39718",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningIntent.kt": "ab136a5f473ba569f956b541bc53e4b766c0b928",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningRefusals.kt": "0951567b59a739bf8598b1a7a03b45e3c7f4e6c2",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/planning/WeeklyBudgets.kt": "232e76c7960e2bbefb49b6d1509583e3e106a335",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningAgendaTest.kt": "ec5f3a03ed77aea9fdbbce60b38cfc72c05e2793",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningCoherenceTest.kt": "27c2c456815e48e8745737d83393ca44e2fd05c0",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningReceiptTest.kt": "27e3bb09e3db5a1e255189920a6ce059a55e925c",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt": "ae4c08d5162da2885a80fbd2ee308e5c8ed2f8b3",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt": "dc90109026700972f9b1f5d8800f925081a774bf"
+}

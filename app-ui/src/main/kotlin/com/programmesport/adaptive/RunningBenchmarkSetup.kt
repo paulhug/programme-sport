@@ -63,7 +63,7 @@ fun RunningBenchmarkSetup(
         Text("01 · Retrouver le parcours", style = MaterialTheme.typography.titleMedium)
         reference?.let {
             Empty(
-                "Allure proposée d’après la course du ${date(it.at)} : ${com.programmesport.pace(it.pace)}. Repère de départ, sans extrapolation d’un maximum ; vous pouvez ralentir de 1 min/km au maximum."
+                "Allure proposée d’après la course du ${date(it.at)} : ${com.programmesport.pace(it.pace)}. Repère de départ, sans extrapolation d’un maximum ; tu peux ralentir de 1 min/km au maximum."
             )
         }
         Field(
@@ -147,9 +147,9 @@ fun RunningBenchmarkSetup(
                     !RunningBenchmark.valid(course) ||
                     (elevation.isNotBlank() && decimal(elevation) == null)
             )
-                error = "Vérifiez le parcours, l’allure et les conditions."
+                error = "Vérifie le parcours, l’allure et les conditions."
             else if (reference == null || course.targetPace !in reference.pace..reference.pace + 60)
-                error = "L’allure doit rester dans la plage issue de votre course récente."
+                error = "L’allure doit rester dans la plage issue de ta course récente."
             else
                 vm.startBenchmark(
                     protocol,
