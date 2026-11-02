@@ -3,6 +3,7 @@ package com.programmesport.chemin.c6
 import com.programmesport.*
 import com.programmesport.chemin.AmbitionUnderstanding
 import com.programmesport.chemin.c4.*
+import com.programmesport.chemin.c5.D35ManualProtocols
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.*
@@ -108,4 +109,38 @@ class AmbitionProtocolsTest {
                 pack.tests.single { it.id == "run_5k" }.version, mapOf("terrain" to "road"))))
         }
     }
+    @Test fun manualHipChoiceUsesOnlyDeclaredComparabilityFieldsAndNeedsARealMeasurement() {
+        val text = "Je veux réussir le grand écart facial."
+        val question = AmbitionProtocols.catalogue(facts(), text).single { q -> q.options.any { it.protocol.id == "split_straddle_gap" } }
+        val option = question.options.single { it.protocol.id == "split_straddle_gap" }
+        assertEquals(setOf("surface"), option.conditionKeys)
+        assertNull(question.selected)
+        val config = AmbitionProtocols.configure(text, pack, listOf(AmbitionProtocolChoice(question.requirement.id,
+            option.protocol.id, option.protocol.version, mapOf("surface" to "parquet"))))
+        val selected = AmbitionProtocols.selections(text, pack, config).getValue(question.requirement.id)
+        assertEquals("split_straddle_gap", selected.metric)
+        assertFalse(selected.conditions.containsKey("measure_description"))
+        assertTrue(AmbitionProtocols.catalogue(facts(), text, config).single { it.requirement.id == question.requirement.id }.needsClarification)
+        val measurement = TestResult("SYNTHETIC-straddle", option.protocol.id, 15.0, now - 1000, true, true,
+            context = "standardized", version = D35ManualProtocols.VERSION,
+            conditions = D35ManualProtocols.benchmarkConditions(ManualProtocolConditions(option.protocol.id, axis = "abduction", surface = "parquet")))
+        assertFalse(AmbitionProtocols.catalogue(facts(listOf(measurement)), text, config).single { it.requirement.id == question.requirement.id }.needsClarification)
+        assertEquals(listOf(measurement), facts(listOf(measurement)).journal.tests)
+        assertThrows(IllegalArgumentException::class.java) {
+            AmbitionProtocols.configure(text, pack, listOf(config.choices.single().copy(conditions = mapOf("surface" to "parquet", "weather" to "sec"))))
+        }
+    }
+
+    @Test fun missingManualConditionsStayUnknownAndManualVersionOrGuidedImitationsAreRejected() {
+        val text = "Je veux réussir le grand écart facial."
+        val question = AmbitionProtocols.catalogue(facts(), text).single { q -> q.options.any { it.protocol.id == "split_straddle_gap" } }
+        val p = question.options.single { it.protocol.id == "split_straddle_gap" }.protocol
+        val config = AmbitionProtocols.configure(text, pack, listOf(AmbitionProtocolChoice(question.requirement.id, p.id, p.version, mapOf("surface" to null))))
+        val selection = AmbitionProtocols.selections(text, pack, config).getValue(question.requirement.id)
+        assertNull(selection.scopeId); assertNull(selection.metric)
+        assertFalse(D35ManualProtocols.supports(p.copy(version = "future")))
+        assertFalse(D35ManualProtocols.supports(p.copy(metric = "other")))
+        assertFalse(D35ManualProtocols.supports(p.copy(guided = pack.tests.first { it.guided != null }.guided)))
+    }
+
 }

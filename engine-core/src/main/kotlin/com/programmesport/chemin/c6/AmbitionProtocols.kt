@@ -3,6 +3,10 @@ package com.programmesport.chemin.c6
 import com.programmesport.*
 import com.programmesport.chemin.AmbitionUnderstanding
 import com.programmesport.chemin.c4.*
+import com.programmesport.chemin.c5.D35ManualProtocols
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.serialization.encodeToString
 
 /** Presentation inventory, not another admission registry. Every option is checked by PathMethods. */
@@ -38,6 +42,17 @@ object AmbitionProtocols {
             ?.takeIf(PathMethods::admits)
 
     private fun options(pack: Pack, requirement: PathRequirement): List<AmbitionProtocolOption> = pack.tests.mapNotNull { protocol ->
+        if (D35ManualProtocols.supports(protocol)) {
+            if (!D35ManualProtocols.offersFor(protocol, requirement.selection)) return@mapNotNull null
+            val keys = D35ManualProtocols.comparabilityKeys(protocol)
+            val enumerated = buildMap {
+                if ("side" in keys) put("side", listOf("left", "right"))
+                if ("modality" in keys) requirement.selection.facets["modality"]?.let { put("modality", listOf(it)) }
+            }
+            return@mapNotNull AmbitionProtocolOption(protocol, keys, enumerated,
+                "Ce protocole fournit une mesure, pas un niveau de préparation.",
+                "Ces conditions servent à comparer tes relevés. Elles ne créent ni mesure ni séance.")
+        }
         // A running duration belongs to its exact distance: choosing another test must not
         // transplant a 10 km target to 5 km, or round an official event distance.
         if (requirement.selection.capacityId == "energy.aerobic_base" &&
@@ -82,6 +97,14 @@ object AmbitionProtocols {
                 val allowed = option?.conditionOptions?.get(key)
                 require(value == null || allowed == null || value in allowed) { "Cette condition n’est pas admise par le protocole choisi." }
             }
+            if (option != null && D35ManualProtocols.supports(option.protocol) &&
+                option.conditionKeys.all { choice.conditions[it] != null }) {
+                val selected = requireNotNull(D35ManualProtocols.comparisonSelection(option.protocol,
+                    choice.conditions.mapNotNull { (k, v) -> v?.let { k to it } }.toMap())) { "Conditions de comparaison incomplètes." }
+                require(selected.capacityId == requirement.selection.capacityId && selected.facets == requirement.selection.facets) {
+                    "Les conditions ne correspondent pas à la capacité demandée."
+                }
+            }
         }
     }
 
@@ -98,6 +121,11 @@ object AmbitionProtocols {
             val base = requirement.selection.copy(scopeId = null, metric = null, conditions = emptyMap())
             if (choice?.protocolId == null) base else {
                 val protocol = pack.tests.single { it.id == choice.protocolId && it.version == choice.protocolVersion }
+                if (D35ManualProtocols.supports(protocol)) {
+                    val fields = choice.conditions.mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
+                    return@mapValues D35ManualProtocols.comparisonSelection(protocol, fields)
+                        ?: base.copy(conditions = mapOf("protocol" to protocol.id, "protocol_version" to protocol.version) + fields)
+                }
                 val admittedShape = requireNotNull(descriptor(requirement, protocol))
                 val conditions = buildMap {
                     put("protocol", protocol.id); put("protocol_version", protocol.version)
@@ -118,12 +146,24 @@ object AmbitionProtocols {
             if (available.isEmpty()) null else {
                 val current = PathMethods.evaluate(listOf(requirement.copy(
                     selection = currentSelections[requirement.id] ?: requirement.selection)), facts).single()
-                val useful = current.method == null || current.sources.isEmpty()
+                val selection = currentSelections[requirement.id] ?: requirement.selection
+                val useful = if (available.all { D35ManualProtocols.supports(it.protocol) })
+                    manualNeedsMeasure(facts, selection) else current.method == null || current.sources.isEmpty()
                 AmbitionProtocolQuestion(requirement, available,
                     configuration?.choices?.singleOrNull { it.requirementId == requirement.id },
                     (current.blockersFr + available.map { it.whyFr }).distinct().joinToString(" "), CONSEQUENCE, useful)
             }
         }
+    }
+
+    /** C3 alone decides whether a real comparable measurement exists, including for a measure-only scope. */
+    private fun manualNeedsMeasure(facts: PathFacts, selection: CapacitySelection): Boolean {
+        if (selection.scopeId == null || selection.metric == null) return true
+        val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
+        val report = SelfModel.readCandidateCapacities(facts.pack, facts.journal, PathEvidenceRegistry.read(), listOf(selection),
+            CapacityReadContext(Clock.fixed(Instant.ofEpochMilli(facts.at), zone), zone,
+                CapacityReadWindow(0, facts.at + 1), facts.canonicalRevision))
+        return "RECORD_BOUND_EXCEEDED" !in report.limits && report.states.single().value == null
     }
 
     fun describe(configuration: AmbitionConfiguration?, pack: Pack): String {

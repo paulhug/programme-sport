@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.programmesport.*
+import com.programmesport.chemin.c5.D35ManualProtocols
 import kotlinx.coroutines.delay
 
 @Composable
@@ -55,14 +56,18 @@ fun BenchmarkHub(
         val id = request ?: return@LaunchedEffect
         if (id.startsWith("result:")) {
             val result = state.tests.firstOrNull { it.id == id.removePrefix("result:") }
-            if(result != null && vm.pack.tests.any { it.id == result.protocol && it.guided != null }) {
+            if(result != null && vm.pack.tests.any { it.id == result.protocol && (it.guided != null || D35ManualProtocols.supports(it)) }) {
                 selected = result.protocol; focusedResult = result.id; view = "results"; requestedOrigin = result.protocol
             } else vm.message.value = "Ce résultat ou son protocole n’est plus disponible."
         }
         else if (id.startsWith("battery:")) { batteryId = id.removePrefix("battery:"); batteryItemId = null; batteryAwaitingReturn = false; batteriesOpen = true; selected = null }
         else if (id == "batteries") { batteriesOpen = true; selected = null }
         else if (id == "compose-battery") { batteryCompose = true; batteriesOpen = true; selected = null }
-        else if (vm.pack.tests.any { it.id == id && it.guided != null }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
+        else if (vm.pack.tests.any { it.id == id && (it.guided != null || D35ManualProtocols.supports(it)) }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
+        else {
+            selected = null; focusedResult = null; requestedOrigin = null
+            vm.message.value = "Ce protocole et sa version ne sont plus disponibles."
+        }
         consumed()
     }
     if (batteriesOpen) {
@@ -79,6 +84,7 @@ fun BenchmarkHub(
     var family by rememberSaveable { mutableStateOf("all") }
     var query by rememberSaveable { mutableStateOf("") }
     val protocols = vm.pack.tests.filter { it.guided != null }
+    val manualProtocols = vm.pack.tests.filter(D35ManualProtocols::supports)
     val protocol = protocols.find { it.id == selected }
     val now = System.currentTimeMillis()
     val planning = remember(state.entries, now / 60000) { BenchmarkPlanning(vm.pack, now) }
@@ -90,6 +96,16 @@ fun BenchmarkHub(
             view = "prepare"
             goalsOpen = false
         }
+        return
+    }
+    manualProtocols.singleOrNull { it.id == selected }?.let { manual ->
+        val measurementZone = java.time.ZoneId.of(state.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
+        val controller = remember(vm, manual.id, manual.version, measurementZone) {
+            ManualBenchmarkController(vm.pack, manualBenchmarkWriter(vm.repo, vm.pack), zone = measurementZone)
+        }
+        val leave = { if (requestedOrigin != null) back() else { selected = null; focusedResult = null } }
+        androidx.activity.compose.BackHandler { leave() }
+        ManualBenchmark2027(manual, state.tests, controller, focusedResult, back = leave)
         return
     }
     // Un protocole ouvert depuis la liste (pas depuis Programmes, qui a déjà son retour direct)
@@ -107,7 +123,7 @@ fun BenchmarkHub(
         if (protocol == null) {
             SignatureSurface(SignatureTone.WARM) {
                 Text("Tes repères, dans le temps", style = MaterialTheme.typography.headlineMedium)
-                Text("${protocols.size} protocoles guidés · ${state.tests.size} relevés dans le journal", style = MaterialTheme.typography.labelLarge)
+                Text("${protocols.size} protocoles guidés · ${manualProtocols.size} mesures à saisir · ${state.tests.size} relevés dans le journal", style = MaterialTheme.typography.labelLarge)
                 Text("Prépare un test, suis son déroulement et enregistre ton résultat. Les séances adaptatives compatibles sont proposées séparément.")
                 WideButton("Programme de course adaptatif", onClick = programs)
                 Secondary("Mes objectifs de course") { goalsOpen = true }
@@ -147,8 +163,22 @@ fun BenchmarkHub(
                     if (last != null) Secondary("Résultats : ${p.name}") { selected = p.id; view = "results" }
                 }
             }
+            val manualVisible = manualProtocols.filter {
+                (family == "all" || it.id == "run_continuous_minutes") && searchText(it.name).contains(searchText(query))
+            }
+            if (manualVisible.isNotEmpty()) Text("Mesures à saisir après les avoir réalisées", style = MaterialTheme.typography.titleLarge)
+            manualVisible.forEach { p ->
+                SignatureSurface(SignatureTone.CALM, Modifier.testTag("manual-protocol-${p.id}")) {
+                    Text(p.name, style = MaterialTheme.typography.titleLarge)
+                    Text("Relevé manuel · version ${p.version}", style = MaterialTheme.typography.labelMedium)
+                    Text("Lis les consignes, réalise la mesure puis saisis ton résultat. Il n'y a pas de test guidé ni de séance ajoutée.")
+                    WideButton("Relever : ${p.name}", modifier = Modifier.testTag("manual-protocol-open-${p.id}")) {
+                        selected = p.id; focusedResult = null
+                    }
+                }
+            }
             Empty(
-                "Le Luc Léger utilise une cadence interne identifiée. Tronc latéral et mobilité auront leurs protocoles dédiés. Ces profils internes ne sont pas des barèmes réglementaires."
+                "Le Luc Léger utilise une cadence interne identifiée. Les mesures manuelles se relèvent selon leurs propres consignes. Ces profils internes ne sont pas des barèmes réglementaires."
             )
         } else {
             val previous =
