@@ -54,9 +54,14 @@
   "claude": "369e578b6dd1213ea7aa3bf6327583eef4ca273e",
   "directive": "CW-UX27-048",
   "canonical_main_hook": {
-    "source": "908d0eb73",
-    "received": "d9e5f6dbb",
+    "source": "908d0eb73a8a2f6625f7099c9cc393ee296f0f18",
+    "received": "d9e5f6dbb2c80dd849cd300640aa0b94919ac574",
     "scope": "three Repository callbacks including stable full opaque revisions Flow, five lines supplied by C3"
   },
-  "canonical_source_pattern": "BodyAmbitionBinding.kt@1bab164e02898ae7869176c2ff3bfb72fc1322db"
+  "canonical_source_pattern": "BodyAmbitionBinding.kt@1bab164e02898ae7869176c2ff3bfb72fc1322db",
+  "checkpoint": {
+    "claude": "fdf0b050410118be3f82e57310ec5061c30b997b",
+    "candidate": "8ca027c3b9e69be1e3edd549d568e7ca93cced64",
+    "new_307_wording": false
+  }
 }

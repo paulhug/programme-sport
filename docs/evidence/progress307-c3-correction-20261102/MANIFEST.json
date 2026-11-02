@@ -17,8 +17,8 @@
     },
     {
       "path": "RECEPTION.md",
-      "bytes": 8140,
-      "sha256": "63e71c0e4dab032fdd094b9d8578d65d1fdea1a5ca4061470ea6f127b38e7672"
+      "bytes": 8808,
+      "sha256": "81fb0f1651239d721d7ff84daa6e0c20999cb9d79b400fb22be2f9904066d04e"
     },
     {
       "path": "RESULT-phase15.json",
@@ -32,8 +32,8 @@
     },
     {
       "path": "SOURCE-RECEIPT.json",
-      "bytes": 2683,
-      "sha256": "e8b44492e44edcc0b0ae549f4c77c0083494f4e948a173ef35fa6ec11377ac71"
+      "bytes": 2916,
+      "sha256": "b91c47a1d308b879d3803d32158e4ca7e3e022a1aec7e1290be43462b3e123f1"
     },
     {
       "path": "SOURCE-SHA256SUMS",

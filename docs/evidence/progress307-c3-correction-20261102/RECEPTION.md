@@ -48,3 +48,9 @@ Le contretest Repository final utilise un Dashboard gelé : une tête raw et une
 Les rouges intermédiaires restent séparés : compilation de mon raccord, fixtures trop larges/incorrectes, premier lancement Robolectric avec home non inscriptible, et gestes de harnais demandés avant la disponibilité d’une ligne ou sur un bouton d’actions hors scroll. Aucune garde de production ni assertion de données retirée, aucun délai produit modifié. Le premier wait de la quatrième UI pouvait reconnaître « 44 » sur l’accueil ; le harnais attend désormais le titre exact de la page et la source effective avant de changer la période. Aucun délai produit modifié ni geste remplacé par un callback direct.
 
 SDK Samsung officiel 1.1.0 et flags Debug/private vérifiés par le checker existant (`official-sdk-inputs.txt`). Cela ne vérifie pas l’autorisation du certificat ni une lecture Galaxy. Qualification JVM/Robolectric et Room uniquement : pas d’Android natif, de nouveau run général 557/23, de nouvel APK ou de modification main/Release/Preview.
+
+## Contrôles de checkpoint
+
+Dernier HEAD Claude relu : `fdf0b050410118be3f82e57310ec5061c30b997b` ; aucune nouvelle reformulation #307 après CW048. Candidate distante alors à `8ca027c3b9e69be1e3edd549d568e7ca93cced64` ; aucune réception dans cette branche effectuée par ce lot. D40 est pris en compte : pas de campagne générale supplémentaire.
+
+`git diff --check` est vert sur les onze fichiers de code. Les terminaux bruts conservent les espaces de fin émis par Gradle ; le contrôle global de whitespace les signale volontairement, leurs octets n’ont pas été réécrits pour masquer ces traces. Hook secrets : 10 360 paires chemin/blob, zéro finding.
