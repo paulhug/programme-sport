@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.StreamingBackupTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:17:14.891Z" hostname="307fb7d058d1" time="4.031">
+  <properties/>
+  <testcase name="rejectsDuplicateIdsBrokenRevisionInvalidJsonAndUtf8AndCleansCancellation" classname="com.programmesport.StreamingBackupTest" time="0.372"/>
+  <testcase name="legacySmallEncryptionAuthenticatesEveryPartBeforePublishing" classname="com.programmesport.StreamingBackupTest" time="1.106"/>
+  <testcase name="restoresActualVersionOneOver50MiBWithDiskBackedHistory" classname="com.programmesport.StreamingBackupTest" time="2.553"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

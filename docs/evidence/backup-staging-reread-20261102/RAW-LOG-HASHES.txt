@@ -1,0 +1,3 @@
+9ee636416fdc7f78e170a27308c12c08e2e7da99d80a73273a6f0168e8d041ec  red/gradle.log (raw before trailing whitespace removal)
+b1992368e3bfae7d332c8f068aeb60474a10c3b3659b2f9811734284dcf6f243  utf8-rejected/gradle.log (raw before trailing whitespace removal)
+9393b9684a00c68e69055768dd938ab967c0ba1f19692e4318c8a83a8126ba4e  green/gradle.log (raw before trailing whitespace removal)
