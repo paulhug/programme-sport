@@ -130,10 +130,24 @@ object HyroxPrograms {
      * Construit la séance hybride pour l'objectif actif de qualité `hybrid` (ou null pour le
      * premier objectif actif dont la qualité est transférée par le sport `hyrox`).
      */
-    fun build(pack: Pack, input: Input, now: Long, goalId: String? = null): Report = explain(pack, input, now, goalId).report
+    @JvmOverloads
+    fun build(
+        pack: Pack,
+        input: Input,
+        now: Long,
+        goalId: String? = null,
+        sequence: List<String>? = null,
+    ): Report = explain(pack, input, now, goalId, sequence).report
 
     /** [build] avec ses causes typées et les intentions par étape : mêmes décisions, mêmes chaînes. */
-    fun explain(pack: Pack, input: Input, now: Long, goalId: String? = null): Explained {
+    @JvmOverloads
+    fun explain(
+        pack: Pack,
+        input: Input,
+        now: Long,
+        goalId: String? = null,
+        sequence: List<String>? = null,
+    ): Explained {
         val E = SportReasons.Engine.HYROX_PROGRAMS
         fun reason(code: Code, text: String, facts: Facts = Facts(), alt: Alternative? = null) = Reason(E, code, text, facts, alt)
         val eligibility = eligibility(pack, input, goalId)
@@ -193,12 +207,35 @@ object HyroxPrograms {
             else -> reason(Code.HYBRID_NO_REDUCTION, "Volume sans r\u00e9duction : aucune interruption d\u00e9tect\u00e9e sur l\u2019objectif ; aucune s\u00e9ance \u00e0 rattraper.", recoveryFacts)
         })
 
-val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
-        chosen.forEach { (station, load) ->
+        val personalSequence = sequence?.toList()
+        if (personalSequence != null) {
+            val invalid = sequenceError(pack, personalSequence)
+            if (invalid != null)
+                return done(goal, null, listOf(reason(Code.PLAN_INVALID, "Chaîne personnelle refusée : $invalid.")), notes.distinct())
+        }
+        val requestedStations = personalSequence?.filter { it != "run" }
+        val stationOccurrences = personalSequence.orEmpty().mapIndexedNotNull { index, exercise ->
+            if (exercise == "run") null else index to exercise
+        }
+        val chosen = selectStations(pack, input, now, recovery.blocksHardWork, requestedStations)
+        if (requestedStations != null) {
+            val selectedExercises = chosen.map { it.first.exercise }.toSet()
+            val missing = requestedStations.distinct().filter { it !in selectedExercises }
+            if (missing.isNotEmpty()) {
+                val reasons = missing.map { exercise ->
+                    reason(Code.NO_STATION_COMPATIBLE, "Chaîne personnelle refusée : ${unavailableStationReason(exercise, input, recovery.blocksHardWork)}.",
+                        Facts(sport = "hyrox", exerciseId = exercise, goalIds = gf))
+                }
+                return done(goal, null, reasons, notes.distinct())
+            }
+        }
+        val personalPlanId = "custom-hyrox-${goal.id}"
+        chosen.forEachIndexed { stationIndex, (station, load) ->
             val exercise = pack.exercises.first { it.id == station.exercise }
-            val id = "hyrox-station-${station.exercise}"
+            val id = if (personalSequence == null) "hyrox-station-${station.exercise}"
+                else "$personalPlanId-station-${stationOccurrences[stationIndex].first + 1}-${station.exercise}"
             val load2 = load ?: if (station.bodyweight) Load(LoadKind.BODYWEIGHT) else null
-            if (load2 == null) return@forEach
+            if (load2 == null) return@forEachIndexed
             // Dose : reprise de la dernière exposition fiable du même exercice, même charge et
             // convention ; sinon dose facile par défaut — la raison est dite.
             // Exposition complète au sens de WorkReference la plus récente ; les saisies sans
@@ -312,9 +349,17 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
                     reason(Code.STATION_DOSE_DEFAULT, "${exercise.fr} : dose facile par défaut, aucune référence de travail complète récente à cette charge.",
                         sf.copy(load = station.load, reps = station.reps, workSeconds = station.seconds, rir = station.rir,
                             reference = SportReasons.Reference(SportReasons.ReferenceKind.CATALOGUE_DEFAULT))))
+            } else {
+                notes.add(reason(Code.STATION_EXCLUDED, "${exercise.fr} : station écartée (${errors.first()}).", sf.copy(detail = errors.first())))
+                if (personalSequence != null)
+                    blockers.add(reason(Code.NO_STATION_COMPATIBLE,
+                        "Chaîne personnelle refusée : la station ${station.exercise} n\u2019est pas compatible avec tes restrictions ou sa prescription est incomplète (${errors.first()}).",
+                        sf.copy(detail = errors.first())))
             }
-            else notes.add(reason(Code.STATION_EXCLUDED, "${exercise.fr} : station écartée (${errors.first()}).", sf.copy(detail = errors.first())))
         }
+
+        if (personalSequence != null && blockers.isNotEmpty())
+            return done(goal, null, blockers.distinct(), notes.distinct())
 
         if (stations.isEmpty()) {
             blockers.add(reason(Code.NO_STATION_COMPATIBLE, "Aucune station de force compatible avec tes restrictions et ton mat\u00e9riel ; complète le mat\u00e9riel confirmé ou choisis des exercices au poids du corps.",
@@ -322,8 +367,9 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
             return done(goal, null, blockers.distinct(), notes.reasons.toList())
         }
 
-        val id = "custom-hyrox-${goal.id}"
-        val runSteps = runSegments(id, easy!!, returnPercent, stations.size)
+        val id = personalPlanId
+        val runCount = personalSequence?.count { it == "run" } ?: 3
+        val runSteps = runSegments(id, easy!!, returnPercent, stations.size, runCount)
         // CW-ENGINES-002 (défaut de sécurité corrigé) : seules les stations passaient la règle
         // de restriction (Engine.stepSafetyErrors) ; les segments de course, l'échauffement et
         // le retour au calme étaient prescrits même quand une douleur « zone » active couvre
@@ -338,6 +384,13 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
         val blocking = unsafe.filterKeys { it !in removable }.values.flatten().distinct()
         if (blocking.isNotEmpty())
             return done(goal, null, blocking.map { reason(Code.PLAN_INVALID, "S\u00e9ance hybride invalide : $it", Facts(sport = "hyrox", goalIds = gf, detail = it)) }, notes.distinct())
+        val removedSessionBlock = removable.firstOrNull { it.block != Block.MAIN }
+        if (personalSequence != null && removedSessionBlock != null)
+            return done(goal, null,
+                listOf(reason(Code.PLAN_INVALID,
+                    "Chaîne personnelle refusée : une étape d\u2019échauffement ou de retour au calme est incompatible avec une douleur active.",
+                    Facts(exerciseId = removedSessionBlock.exercise, stepId = removedSessionBlock.id, block = removedSessionBlock.block, goalIds = gf))),
+                notes.distinct())
         removable.forEach { step ->
             val zones = pack.exercises.firstOrNull { it.id == step.exercise }?.zones.orEmpty()
             val causal = activePain.filter { p -> "zone" in p.rules && BodyLocation.affects(p.zone, zones) }
@@ -346,7 +399,12 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
         }
         val warm = warmAll - removable.toSet()
         val cool = coolAll - removable.toSet()
-        val steps = warm + interleave(runSteps, stations) + cool
+        val mainSteps = if (personalSequence == null) interleave(runSteps, stations) else buildList {
+            val runs = runSteps.iterator()
+            val stationSteps = stations.iterator()
+            personalSequence.forEach { exercise -> add(if (exercise == "run") runs.next() else stationSteps.next()) }
+        }
+        val steps = warm + mainSteps + cool
         val plan = Plan(
             id = id,
             name = "Hybride altern\u00e9 \u00b7 ${goal.name}",
@@ -380,16 +438,23 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
      * atteinte — [WorkReference.issues] vide) passent **en tête** et dans l’ordre du réalisé le
      * plus récent ; les autres suivent à dose facile par défaut, la raison est dite.
      */
-    private fun selectStations(pack: Pack, input: Input, now: Long, blocksHard: Boolean): List<Pair<Station, Load?>> {
+    private fun selectStations(
+        pack: Pack,
+        input: Input,
+        now: Long,
+        blocksHard: Boolean,
+        requested: List<String>? = null,
+    ): List<Pair<Station, Load?>> {
         val out = mutableListOf<Pair<Station, Load?>>()
         bodyweightStations.forEach { s ->
             if (s.equipmentId == null || input.equipment.any { it.id == s.equipmentId && it.confirmed })
                 out += s to null
         }
         if (!blocksHard) loadedStations.forEach { s ->
-            val eq = input.equipment.firstOrNull { it.id == s.equipmentId && it.confirmed }
+            val equipment = input.equipment.filter { it.id == s.equipmentId && it.confirmed }
+            val eq = if (requested == null) equipment.firstOrNull() else equipment.singleOrNull()
             if (eq != null) {
-                val kg = eq.values.singleOrNull() ?: eq.minKg
+                val kg = eq.values.singleOrNull() ?: if (requested == null) eq.minKg else null
                 if (kg != null && kg > 0) {
                     val load = when (eq.kind) {
                         LoadKind.PAIR -> Load(LoadKind.PAIR, kg, eq.id)
@@ -413,8 +478,39 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
             }
             .sortedWith(compareBy<Triple<Pair<Station, Load?>, Int, Long>> { it.second }.thenBy { it.third })
             .map { it.first }
-            .take(cap)
-        return anatomicallyInterleaved(pack, ranked)
+        if (requested != null) {
+            val available = ranked.associateBy { it.first.exercise }
+            return requested.mapNotNull(available::get)
+        }
+        return anatomicallyInterleaved(pack, ranked.take(cap))
+    }
+
+    private fun sequenceError(pack: Pack, sequence: List<String>): String? {
+        if (sequence.size < 2) return "la séquence doit contenir au moins une course et une station"
+        if (sequence.none { it == "run" }) return "aucun segment de course n\u2019est déclaré"
+        if (sequence.all { it == "run" }) return "aucune station n\u2019est déclarée"
+        val supported = (bodyweightStations + loadedStations).map { it.exercise }.toSet()
+        val unknown = sequence.firstOrNull {
+            it != "run" && (it !in supported || pack.exercises.none { exercise -> exercise.id == it })
+        }
+        if (unknown != null) return "la station $unknown n\u2019est pas prise en charge par HyroxPrograms dans le pack actif"
+        if (sequence.zipWithNext().any { (a, b) -> a == "run" && b == "run" })
+            return "deux segments de course ne peuvent pas être consécutifs"
+        return null
+    }
+
+    private fun unavailableStationReason(exercise: String, input: Input, blocksHard: Boolean): String {
+        val station = (bodyweightStations + loadedStations).firstOrNull { it.exercise == exercise }
+            ?: return "la station $exercise n\u2019est pas prise en charge par HyroxPrograms, aucune substitution n\u2019est faite"
+        if (blocksHard && !station.bodyweight) return "la station chargée $exercise est indisponible pendant cette reprise"
+        val equipmentId = station.equipmentId ?: return "la dose de $exercise n\u2019est pas disponible"
+        val confirmed = input.equipment.filter { it.id == equipmentId && it.confirmed }
+        if (confirmed.size > 1) return "plusieurs déclarations confirment le matériel $equipmentId ; une seule est requise"
+        val equipment = confirmed.singleOrNull()
+            ?: return "le matériel confirmé $equipmentId requis pour $exercise est absent"
+        if (!station.bodyweight && equipment.values.singleOrNull()?.let { it > 0.0 } != true)
+            return "une valeur exacte unique en kg est requise pour le matériel $equipmentId de $exercise"
+        return "le matériel $equipmentId ou sa charge exacte n\u2019est pas exploitable pour $exercise"
     }
 
     /**
@@ -446,8 +542,8 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
         return result
     }
 
-    /** Segments de course : trois (avant, entre, après), à l'allure facile déclarée. */
-    private fun runSegments(id: String, easy: Int, returnPercent: Int, stationCount: Int): List<Step> {
+    /** Segments de course de l'alternance, à l'allure facile déclarée. */
+    private fun runSegments(id: String, easy: Int, returnPercent: Int, stationCount: Int, runCount: Int = 3): List<Step> {
         val base = (240 + (stationCount - 1).coerceAtLeast(0) * 60) * returnPercent / 100
         fun run(stepId: String, seconds: Int, block: Block, purpose: String) = Step(
             id = stepId, exercise = "run", block = block, sets = 1, seconds = seconds.coerceAtLeast(60), rest = 0,
@@ -456,6 +552,14 @@ val chosen = selectStations(pack, input, now, recovery.blocksHardWork)
             purpose = purpose,
         )
         val mid = (base / 3).coerceAtLeast(60)
+        if (runCount != 3) {
+            val total = 4 * mid
+            return (0 until runCount).map { index ->
+                val seconds = (total / runCount + if (index < total % runCount) 1 else 0).coerceAtLeast(60)
+                run("$id-run-personal-${index + 1}", seconds, Block.MAIN,
+                    "Segment de course ${index + 1} de l\u2019enchaînement personnel.")
+            }
+        }
         return listOf(
             run("$id-run-open", 2 * mid, Block.MAIN, "Course d\u2019ouverture de l\u2019alternance hybride."),
             run("$id-run-mid", mid, Block.MAIN, "Course entre les stations de force."),
