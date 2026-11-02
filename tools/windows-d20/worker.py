@@ -12,7 +12,6 @@ import json
 import os
 from pathlib import Path
 import re
-import socket
 import sys
 import subprocess
 import threading
@@ -134,8 +133,22 @@ def make_result(request, alias, observed=None, error=None):
                  source_code_executed=False, apk_installed=False, application_tests_executed=0)
     return result_check(value)
 
+def admit_local_security(config, native_policy):
+    """The new control is pinned before importing; no candidate checkout supplies it."""
+    require(os.name == 'nt', 'WINDOWS_ONLY')
+    path = Path(__file__).resolve().with_name('local_security.py')
+    expected = config.get('localSecuritySha256')
+    require(type(expected) is str and re.fullmatch('[0-9a-f]{64}', expected) and
+            hashlib.sha256(path.read_bytes()).hexdigest() == expected, 'LOCAL_SECURITY_UNVERIFIED')
+    require(Path(config['controlRoot']).resolve() == path.parent, 'LOCAL_SECURITY_UNVERIFIED')
+    spec = importlib.util.spec_from_file_location('reviewed_d20_local_security', path)
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    return module.LocalSecurity(config, native_policy)
+
 def _execute(config, api, run_id, observe=None):
     require(config.get('disabled') is False, 'DISABLED')
+    # A persistent PC credential is not an approved result-publication channel.
+    require(config.get('allowResultComment') is False, 'LOCAL_SECURITY_UNVERIFIED')
     policy = read_pinned(config['policyPath'], config['policySha256'])
     validate_policy(policy)
     state = Path(config['stateRoot'])
@@ -146,11 +159,13 @@ def _execute(config, api, run_id, observe=None):
         require(not path.is_relative_to(bench), 'CONTROLS_INSIDE_BENCH')
     native_path = Path(config['preflightPath']).resolve()
     require(not native_path.is_relative_to(bench) and hashlib.sha256(native_path.read_bytes()).hexdigest() == config['preflightSha256'], 'CONTROL_HASH_MISMATCH')
+    local_security = admit_local_security(config, native_policy) if observe is None else None
     request, key = fetch_request(api, policy, run_id)
     require(request['sha'] in native_policy['approved_reference_shas'], 'NOT_APPROVED')
     claim(state, key) # Crash/duplicate never silently retries.
     def fresh():
         require((state/'ENABLED').is_file(), 'DISABLED')
+        if local_security is not None: local_security.recheck()
         current = read_pinned(config['policyPath'], config['policySha256'])
         require(current == policy, 'POLICY_CHANGED')
         again, again_key = fetch_request(api, current, run_id)
@@ -158,29 +173,28 @@ def _execute(config, api, run_id, observe=None):
     try:
         fresh()
         if observe is None:
-            require(os.name == 'nt', 'WINDOWS_ONLY')
-            require(config.get('adbReadOnlyServerApproved') is True, 'ADB_SERVER_NOT_APPROVED')
-            match = re.fullmatch(r'tcp:127\.0\.0\.1:([0-9]{4,5})', config['adbServerSocket'])
-            require(match and 1024 <= int(match[1]) <= 65535, 'ADB_SERVER_NOT_APPROVED')
-            # No server-start command. Existing server must respond before entering D20.
-            with socket.create_connection(('127.0.0.1', int(match[1])), timeout=2): pass
             spec = importlib.util.spec_from_file_location('reviewed_d20_preflight', native_path)
             module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
             underlying = module.run
             def guarded(exe, *args):
                 fresh() # Revocation checked again before EACH existing read-only call.
+                if Path(exe).resolve() == Path(native_policy['sdk']).resolve()/'platform-tools'/'adb.exe':
+                    # Smart socket only: a vanished server can NEVER auto-start adb.
+                    return local_security.adb(*args)
+                require(Path(exe).resolve() == Path(native_policy['git']).resolve() and
+                        args == ('-C', native_policy['bench'], 'rev-parse', 'HEAD'), 'LOCAL_SECURITY_UNVERIFIED')
                 return underlying(exe, *args)
             module.run = guarded
             module.admit(dict(repository=REPO, issue=QUEUE, scenario='adb-readonly-preflight-v1', source_sha=request['sha']), native_policy)
             # Explicit server selection, never an implicit personal default. No candidate wrapper.
             overrides = dict(ADB_SERVER_SOCKET=config['adbServerSocket'], GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1', GIT_TERMINAL_PROMPT='0')
-            previous = {key: os.environ.get(key) for key in overrides}
+            previous = {environment_key: os.environ.get(environment_key) for environment_key in overrides}
             os.environ.update(overrides)
             try: observed = module.observe(native_policy)
             finally:
-                for key, value in previous.items():
-                    if value is None: os.environ.pop(key, None)
-                    else: os.environ[key] = value
+                for environment_key, value in previous.items():
+                    if value is None: os.environ.pop(environment_key, None)
+                    else: os.environ[environment_key] = value
         else:
             observed = observe(native_policy, fresh) # Test seam, never supplied through CLI/JSON.
         fresh()
@@ -191,10 +205,6 @@ def _execute(config, api, run_id, observe=None):
         if type(error).__name__ == 'Refused' and type(error).__module__ == 'reviewed_d20_preflight': code = str(error).upper()
         result = make_result(request, policy['deviceAlias'], error=code)
     (state/(key+'.result.json')).write_text(json.dumps(result, sort_keys=True)+'\n', encoding='utf-8')
-    if config.get('allowResultComment') is True:
-        fresh() # Revoked authorities never publish a late success.
-        from result_receiver import encode_result
-        api.comment(encode_result(result))
     return result
 
 def execute(config, api, run_id, observe=None):
@@ -219,10 +229,16 @@ def main():
     args=parser.parse_args()
     try:
         config=loads(Path(args.config).read_bytes())
+        # Internal origin, never trusted from a JSON field.
+        config['_localConfigPath'] = str(Path(args.config).resolve())
         require(os.name == 'nt', 'WINDOWS_ONLY')
         result=execute(config, GitHub(config), args.run_id)
         print(json.dumps(result))
         return result['exit']
+    except Refused as error:
+        code = str(error) if str(error) in FAILURE_CODES else 'PRECHECK_FAILED'
+        print(json.dumps(dict(status='blocked',firstFailure=code,source_code_executed=False)))
+        return 3
     except Exception:
         print('{"status":"blocked","firstFailure":"PRECHECK_FAILED","source_code_executed":false}')
         return 3

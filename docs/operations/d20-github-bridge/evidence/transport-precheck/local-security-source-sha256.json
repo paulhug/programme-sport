@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "validation": "offline only; Windows and device execution not performed",
+  "base": "6839dabb350e39e5f066d8057be1914baaf4216d",
+  "sha256": {
+    "tools/windows-d20/contract.py": "b3b5c5a2d47c364bb0d1ae279049fb8505c1dd9c2829a5a041bc9c2fd1cac7cc",
+    "tools/windows-d20/worker.py": "74b651f3598dcb10f1e2c82c01b54649f45417d4def9e81f07bb794e3b9def5e",
+    "tools/windows-d20/local_security.py": "8400b732991e4b42b1837e44b9febcaf201ff0e54b59ddff3ce4d2ccbd9466e1",
+    "tools/windows-d20/test_local_security.py": "d0df4fd50ec984a6268c5445004519bd0009117dee6332b044fc4bd85ac4a3cb"
+  }
+}

@@ -106,3 +106,42 @@ retirer l'entrée d'approbation. Révocation GitHub : supprimer l'approbation ou
 l'exécution ; ne pas modifier un commentaire pour le réutiliser. Garder les
 claims/receipts minimisés pour l'audit. Aucun polling, service, tâche Windows,
 surveillance PR, activation workflow ou accès PC n'est installé par cette PR.
+
+## Complément borné — admission locale et serveur ADB existant
+
+Le worker vérifie maintenant, en lecture seule via les API Windows, le SID d'un
+exécuteur explicitement distinct du propriétaire des contrôles, son absence de
+droits administrateur (y compris un jeton UAC filtré), les ACL des contrôles,
+politiques, outils et ancêtres, et l'absence de reparse points. Une ACL inconnue,
+modifiable par l'exécuteur ou un groupe non approuvé, ou une sonde inaccessible
+refuse l'exécution. Les contrôles restent hors du clone candidat.
+
+Le serveur ADB doit déjà exister : PID, SID propriétaire égal à l'exécuteur,
+instant de création, chemin SDK exact et SHA-256 de l'image sont épinglés, puis
+relus avant chaque transaction. Le PID de la connexion loopback établie est
+également vérifié. Le client fermé utilise directement le protocole smart socket
+pour `devices`, `get-state` et les quatre `getprop` déjà utilisés ; **il ne lance
+jamais adb.exe**. Absence, remplacement ou arrêt du serveur entraîne un refus,
+sans démarrage implicite. Aucune commande Android libre, installation ou lecture
+du journal n'est admise. Les sept fichiers du précontrôle original sont intacts.
+
+La configuration désactivée reste désactivée. Une installation locale revue
+devra épingler `localSecuritySha256` et le bloc `localSecurity` : `executorSid`,
+`controllerOwnerSid`, `adbServerPid`, `adbServerStartedFiletime`,
+`adbServerImageSha256`. Aucune valeur ne s'apprend automatiquement du PC. Le
+fichier de configuration réellement lu est lui-même contrôlé ; les chemins et
+empreintes doivent provenir de cette initialisation locale, jamais d'une PR.
+
+**Preuve cloud : 21 nouveaux cas unitaires hors ligne verts, capteurs et sockets simulés.**
+Le nouveau raccord de test a aussi reproduit puis corrigé un défaut réel du
+worker : la restauration d'environnement écrasait la clé du claim et provoquait
+`AUTHORITY_CHANGED` après l'observation. Les 23 cas des classes worker/contrat
+directement modifiées sont aussi rejoués verts ; les autres preuves précédentes
+sont conservées, sans les recompter. Sorties, XML dérivés et empreintes :
+`evidence/transport-precheck/local-security*` et `local-worker-contract23*`.
+
+**Toujours non activable sans preuve locale :** ACL et API Windows réellement
+exécutées, séparation effective des comptes, serveur existant conforme et
+initialisation des pins. Le canal de retour authentifié reste ouvert à résoudre ;
+`allowResultComment=false` est maintenant exigé par le code. Aucun workflow,
+runner, credential, service ou automatisme PC n'est activé par ce complément.
