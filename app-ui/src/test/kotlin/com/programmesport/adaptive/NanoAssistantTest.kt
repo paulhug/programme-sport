@@ -18,13 +18,14 @@ class NanoAssistantTest {
         var output = 0
         var limit = 4096
         var tokens: (String) -> Int = { (it.length + 2) / 3 }
+        var checking: suspend () -> Int = { statusValue }
         var counting: suspend (String) -> Int = { tokens(it) }
         var downloading: suspend ((Long, Long?) -> Unit) -> Unit = { progress ->
             progress(5, 10); statusValue = FeatureStatus.AVAILABLE
         }
         var seen = ""
         var action: suspend ((String) -> Unit) -> Unit = { it("FALAISE") }
-        override suspend fun status() = statusValue
+        override suspend fun status() = checking()
         override suspend fun name() = "nano-test"
         override suspend fun countTokens(prompt: String) = counting(prompt)
         override suspend fun tokenLimit() = limit
@@ -173,5 +174,23 @@ class NanoAssistantTest {
         val unsupported = Engine(FeatureStatus.UNAVAILABLE)
         val other = NanoAssistant { unsupported }; other.prepare(flowOf(true))
         assertEquals(0, unsupported.downloads); assertEquals(NanoAssistant.Availability.UNAVAILABLE, other.availability.value)
+    }
+
+    @Test fun statusIsBoundedAndNeverLoadsGeneratesOrDownloadsEvenWhenCloudWouldHavePriority() = runBlocking {
+        val engine = Engine().apply { checking = { awaitCancellation() } }
+        val backend = NanoAssistant { engine }
+        assertEquals(NanoAssistant.Availability.ERROR, withTimeout(3_000) { backend.refresh() })
+        assertTrue(engine.closed); assertEquals(0, engine.calls); assertEquals(0, engine.downloads)
+    }
+
+    @Test fun providerErrorsAreExplainedWithoutLeakingMessagesOrStartingAnotherModel() = runBlocking {
+        val engine = Engine().apply { action = { error("private provider message") } }
+        try { NanoAssistant { engine }.chat(conversation, "CURRENT") {}; fail() }
+        catch (e: LocalInferenceUnavailable) {
+            assertTrue(e.message.orEmpty().contains("Gemini Nano n'a pas répondu"))
+            assertTrue(e.message.orEmpty().contains("aucun lancement de Gemma"))
+            assertFalse(e.message.orEmpty().contains("private"))
+        }
+        assertEquals(1, engine.calls); assertEquals(0, engine.downloads); assertTrue(engine.closed)
     }
 }

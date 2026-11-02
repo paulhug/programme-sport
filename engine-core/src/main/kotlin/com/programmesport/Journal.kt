@@ -41,20 +41,30 @@ object Journal {
             "sync_run",
         )
 
-    fun visible(entries: List<Entry>): List<Entry> =
-        entries
-            .groupBy { it.kind to it.entity }
-            .values
-            .map { it.maxWith(compareBy<Entry> { it.recorded }.thenBy { it.id }) }
-            .filterNot { it.deleted }
+    fun visible(entries: List<Entry>): List<Entry> {
+        val heads = visibleIncludingDeleted(entries)
+        return heads.indexedView(heads.indices.filter { !heads[it].deleted })
+    }
 
-    fun validate(entries: List<Entry>): List<String> {
+    fun visibleIncludingDeleted(entries: List<Entry>): List<Entry> {
+        val heads = LinkedHashMap<Pair<String, String>, Int>()
+        entries.forEachIndexed { index, entry ->
+            val key = entry.kind to entry.entity
+            val old = heads[key]?.let { entries[it] }
+            if (old == null || entry.recorded > old.recorded ||
+                (entry.recorded == old.recorded && entry.id > old.id)) heads[key] = index
+        }
+        return entries.indexedView(heads.values.toList())
+    }
+
+    fun validate(entries: List<Entry>, checkActive: () -> Unit = {}): List<String> {
         if (entries.size > InputLimits.MAX_JOURNAL_ENTRIES)
             return listOf("Journal trop volumineux pour cette version")
         val errors = mutableListOf<String>()
-        val byId = entries.associateBy { it.id }
+        val byId = entries.indices.associateBy { checkActive(); entries[it].id }
         if (byId.size != entries.size) errors += "Identifiants d’événements dupliqués"
         entries.forEach { e ->
+            checkActive()
             try {
                 require(
                     e.id.isNotBlank() &&
@@ -68,7 +78,7 @@ object Journal {
                 require(e.at in -62135596800000L..253402300799999L)
                 require(e.recorded in 0L..253402300799999L)
                 if (e.supersedes != null) {
-                    val old = byId[e.supersedes]
+                    val old = byId[e.supersedes]?.let { entries[it] }
                     require(
                         old != null &&
                             old.entity == e.entity &&
@@ -334,9 +344,9 @@ object Journal {
             }
         }
         val imports =
-            entries
+            entries.asSequence()
                 .filter { it.sourceId != null && it.supersedes == null }
-                .map { Triple(it.kind, it.source, it.sourceId) }
+                .map { Triple(it.kind, it.source, it.sourceId) }.toList()
         if (imports.size != imports.toSet().size) errors += "Doublons de source"
         return errors.distinct()
     }

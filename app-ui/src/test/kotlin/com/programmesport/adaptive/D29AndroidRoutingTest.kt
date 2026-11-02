@@ -59,6 +59,7 @@ class D29AndroidRoutingTest {
         vm=AppModel(app);models.put("fixture",vm)
         cm=app.getSystemService(ConnectivityManager::class.java)
         vm.cloudPreferences.enabled=true
+        vm.forceResponder("AUTO")
         vm.cloudPreferences.setPaused("mistral",false);vm.cloudPreferences.setPaused("anthropic",false)
         vm.cloudKeys.save(syntheticKey);vm.claudeKeys.clear()
         vm.cloudBudget.setCeiling(10_000);vm.claudeBudget.setCeiling(0)
@@ -120,6 +121,36 @@ class D29AndroidRoutingTest {
         assertFalse(vm.shouldPrewarmAssistant(true))
         vm.assistantPending.value=null
         assertTrue(vm.shouldPrewarmAssistant(true))
+    }
+
+    @Test fun aForcedProviderHonoursAndroidValidationAndNeverUsesTheOtherStoredKey() {
+        vm.forceResponder("CLAUDE")
+        val missing = vm.assistantRouting(true)
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY, missing.responder)
+        assertEquals(AssistantRouting.Why.NO_KEY, missing.why)
+        assertTrue(vm.cloudKeys.present())
+        vm.claudeKeys.save(syntheticKey); vm.claudeBudget.setCeiling(10_000)
+        network(false)
+        val unvalidated = vm.assistantRouting(true)
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY, unvalidated.responder)
+        assertEquals(AssistantRouting.Why.NO_NETWORK, unvalidated.why)
+        network(true)
+        val ready = vm.assistantRouting(true)
+        assertEquals(AssistantRouting.Responder.ONLINE, ready.responder)
+        assertFalse(ready.phoneAsSafetyNet)
+        vm.pauseCloudProvider("anthropic", true)
+        assertTrue(vm.claudeKeys.present())
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY, vm.assistantRouting(true).responder)
+    }
+
+    @Test fun phoneChoiceUsesActualAvailabilityFactAndNeverACloudKeyOrInstalledFileAssumption() {
+        vm.forceResponder("PHONE")
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY, vm.assistantRouting(false).responder)
+        val nanoAvailable = vm.assistantRouting(true)
+        assertEquals(AssistantRouting.Responder.PHONE, nanoAvailable.responder)
+        assertFalse(nanoAvailable.prewarmPhone); assertFalse(nanoAvailable.phoneAsSafetyNet)
+        vm.forceResponder("ENGINE")
+        assertEquals(AssistantRouting.Responder.ENGINE_ONLY, vm.assistantRouting(true).responder)
     }
 
 }

@@ -1,0 +1,11 @@
+CW-UX27-029 — réception sélective 6522abf3→203631b3 sur base 43ac57e4
+67 tests, 0 échec (6 Routing, 3 Readiness, 21 CloudAssistant, 17 Nano, 8 D29Android, 12 CloudReception).
+Tests exécutés avec /tmp/s25-routing-shared.patch appliqué localement : patch AppModel indispensable à intégrer avec le commit.
+Startup et ouverture Assistant : checkStatus Nano seul, borné 2s, jamais préparation/download/génération.
+Nano AVAILABLE seul backend téléphone automatique, aucun préchauffage ou génération Gemma automatique.
+Mistral/Claude seuls : respect switch/réseau Android validé/clé/plafond, aucun arbitre ou autre fournisseur caché.
+Identité répondant et causes affichées ; HTTP401 authentification, HTTP403 autorisation, autres erreurs sans diagnostic de clé invalide.
+Budget Nano entrée <3000 + sortie 256 et annulation conservés. D29/CW027 non-rejeu payant testés.
+Aucun appareil ni clé réelle utilisé ; disponibilité Nano S25+, réseau/Keystore/config fournisseur réels et crash Android Gemma non qualifiés.
+Aucun APK construit, aucune branche Claude mutée, aucun push/PR.
+Gradle strict, Java17/Test21 ; blocage initial wildcard IP résolu par permission réseau.

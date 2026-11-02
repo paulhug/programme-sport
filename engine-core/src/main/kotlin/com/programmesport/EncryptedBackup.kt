@@ -1,6 +1,10 @@
 package com.programmesport
 
 import java.nio.ByteBuffer
+import java.io.InputStream
+import java.io.File
+import java.security.MessageDigest
+import javax.crypto.spec.IvParameterSpec
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -68,6 +72,90 @@ object EncryptedBackup {
             )
         } catch (_: GeneralSecurityException) {
             throw IllegalArgumentException(FAILURE)
+        }
+    }
+
+    /** Version 1's signed length permits large files without changing its wire format.
+     * GCM decryption providers may buffer the entire ciphertext until doFinal. Instead use
+     * standard CTR to spool privately, and a streaming GCM *encryption* to authenticate that
+     * plaintext. Nothing is returned until its computed tag matches the original tag.
+     */
+    fun decryptToFile(input: InputStream, password: CharArray, directory: File,
+                      checkActive: () -> Unit = {}): File {
+        require(passwordValid(password)) { FAILURE }
+        val header = ByteArray(HEADER)
+        input.readFully(header, checkActive)
+        require(isEncrypted(header)) { FAILURE }
+        val buffer = ByteBuffer.wrap(header).apply { position(magic.size) }
+        require(buffer.get().toInt() == VERSION) { "Version de sauvegarde non prise en charge." }
+        require(buffer.int == ITERATIONS) { FAILURE }
+        val length = buffer.int
+        require(length >= 0) { FAILURE }
+        val salt = ByteArray(16).also(buffer::get)
+        val nonce = ByteArray(12).also(buffer::get)
+        val spec = PBEKeySpec(password, salt, ITERATIONS, 256)
+        val key = try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }
+                  finally { spec.clearPassword() }
+        val file = try { privateTemporary(directory) } catch (error: Throwable) { key.fill(0); throw error }
+        try {
+            val secret = SecretKeySpec(key, "AES")
+            // 96-bit IV is fixed by v1. At most Int.MAX_VALUE bytes: the low
+            // 32-bit GCM counter cannot wrap (fewer than 2^27 blocks).
+            val counter = ByteArray(16).also { nonce.copyInto(it); it[15] = 2 }
+            val ctr = Cipher.getInstance("AES/CTR/NoPadding").apply {
+                init(Cipher.DECRYPT_MODE, secret, IvParameterSpec(counter))
+            }
+            val auth = Cipher.getInstance("AES/GCM/NoPadding").apply {
+                init(Cipher.ENCRYPT_MODE, secret, GCMParameterSpec(128, nonce)); updateAAD(header)
+            }
+            val bytes = ByteArray(8192)
+            file.outputStream().use { output ->
+                var remaining = length
+                while (remaining > 0) {
+                    checkActive()
+                    val n = input.read(bytes, 0, minOf(remaining, bytes.size))
+                    require(n > 0) { FAILURE }
+                    remaining -= n
+                    val plain = ctr.update(bytes, 0, n)
+                    if (plain != null) {
+                        try { auth.update(plain); output.write(plain) } finally { plain.fill(0) }
+                    }
+                }
+                val tail = ctr.doFinal()
+                try { auth.update(tail); output.write(tail) } finally { tail.fill(0) }
+            }
+            val expected = ByteArray(TAG)
+            input.readFully(expected, checkActive)
+            checkActive()
+            require(input.read() == -1) { FAILURE }
+            val final = auth.doFinal()
+            require(final.size >= TAG && MessageDigest.isEqual(expected, final.copyOfRange(final.size - TAG, final.size))) { FAILURE }
+            checkActive()
+            return file
+        } catch (error: Throwable) {
+            file.delete()
+            if (error is GeneralSecurityException) throw IllegalArgumentException(FAILURE, error)
+            throw error
+        } finally { key.fill(0) }
+    }
+
+    internal fun privateTemporary(directory: File): File {
+        require(directory.isDirectory) { "Dossier temporaire indisponible" }
+        return File.createTempFile("sport-restore-", ".tmp", directory).also { file ->
+            if (!(file.setReadable(false, false) && file.setWritable(false, false) &&
+                    file.setReadable(true, true) && file.setWritable(true, true))) {
+                file.delete(); error("Fichier temporaire privé indisponible")
+            }
+        }
+    }
+
+    private fun InputStream.readFully(bytes: ByteArray, checkActive: () -> Unit) {
+        var offset = 0
+        while (offset < bytes.size) {
+            checkActive()
+            val n = read(bytes, offset, bytes.size - offset)
+            require(n > 0) { FAILURE }
+            offset += n
         }
     }
 

@@ -86,7 +86,7 @@ internal fun AssistantSettingsScreen(
                     Text("IA locale", style = MaterialTheme.typography.titleMedium)
                     Text(
                         if (settings.localAssistantEnabled) "Inférence locale activée ; le moteur est vérifié à l’utilisation"
-                        else "Désactivée · l'Assistant répond avec le moteur seul",
+                        else "Désactivée · aucun modèle du téléphone ne répond",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -96,7 +96,7 @@ internal fun AssistantSettingsScreen(
                     modifier = Modifier.testTag("assistant-settings-local-ai"),
                 )
             }
-            Empty("Désactivée, l'Assistant calcule toujours juste, mais ne converse plus.")
+            Empty("Désactiver l’IA locale laisse l’application et, si elle est autorisée, l’IA en ligne répondre. Gemma ne démarre jamais automatiquement.")
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -211,7 +211,8 @@ fun ModelManagerCard(
         // D-30 : le modèle du téléphone est facultatif ; hors ligne, le moteur et les fiches terrain répondent sans lui.
         Text("Facultatif. Sans réseau, l'application et les Fiches terrain fonctionnent sans modèle. Télécharge-le en Wi-Fi avant un voyage sans réseau (3,6 Go), et supprime-le au retour.",
             style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant, modifier=Modifier.testTag("assistant-local-optional"))
-        com.programmesport.LocalModels.all.forEach { candidate ->
+        // La carte « AICore » (étude ancienne) contredisait la ligne Gemini Nano : Nano a son propre bloc, en haut.
+        com.programmesport.LocalModels.all.filter { it.runtime != com.programmesport.LocalRuntimeKind.ANDROID_AICORE }.forEach { candidate ->
             val current = candidate.id == model.id
             // `candidate.id` fait partie des clés : un `remember` dans une boucle est
             // mémorisé par position, ce qui ne tient que tant que la liste ne bouge pas. Le

@@ -1610,7 +1610,7 @@ fun SportApp(
             "Restauration vérifiée",
             "${b.entries.size} événements valides, format ${b.schema}. Remplacer le journal actuel par cette sauvegarde ? Exportez d’abord le journal actuel si vous souhaitez le conserver.",
             "Remplacer le journal",
-            { vm.prepared.value = null },
+            { vm.discardBackupPreview() },
             busy = busy,
         ) {
             protectedAction.request("Remplacer le journal par la sauvegarde vérifiée") {vm.restore()}
