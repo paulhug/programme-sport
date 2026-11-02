@@ -1,0 +1,11 @@
+# Debug interne consolidé41c9 — reçu du02/11/2026
+
+Source propre au build : `41c9ee83f9bbb23df1a5c75467c333c2a404b829`. Une commande sous `flock`, dépendances strictes/offline, SDK Samsung officiel et worker1 : les deux Main B5 ciblés puis `assembleDebug`. Résultat : **BUILD SUCCESSFUL4m27s**, XML **2tests/0failure/0error/0skip** (Robolectric SDK36). Aucun autre batch ni campagne native n'a été exécuté. La commande exacte et le XML sont joints.
+
+Artefact figé :193695556octets, SHA256 `e63a141eba0096d27fe55b4fce06267c8ed1dad0923829a4753396bfc382e124`. Package `com.programmesport.adaptive.debug`, versionCode59, versionName`0.48.1-cw029`. Le nom historique n'identifie pas la nouvelle source : **SOURCE_REVISION41c9 complet est présent dans classes17.dex**. Ces documents et le nouveau test C10 ne reconstruisent ni ne modifient cet APK. Une copie vérifiée est préservée hors dépôt ; aucun binaire APK n'est committé.
+
+Signature Debug existante, sans création de clé : certificat public `C=US,O=Android,CN=Android Debug`, SHA256 `fa430cbab363d5be9a5977fc32cfef502c138efd2dbfc1b398a9c58912471ad3`, identique au précédent Debug. Cet APK est **INTERNE et jetable**, jamais une livraison propriétaire ni une installation sur profil personnel. La prochaine APK propriétaire convenue devra avoir un versionCode supérieur à59 et un nom distinct ; ce reçu ne l'autorise ni ne la prépare automatiquement.
+
+AAR Samsung officiel1.1.0 :501608octets, SHA256 `f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`. `check_samsung_debug_inputs.py` et `check_samsung_recipe_apk.py` inchangés verts : flagsDebug/PRIVATE_RECIPE/SAMSUNG_HEALTH_SDK, véritables classesDEX Samsung/transport, MapLibre arm64 et ressources exactes. Cela ne prouve ni autorisation du certificat Samsung ni lecture Santé sur Galaxy.
+
+**D10/C10 natif : NONE.** ADB local vide au contrôle avec accès socket autorisé ; aucune fumée physique D40, performance réseau réelle, fluidité S21/Galaxy, GPS, inférence hors ligne ou garantie native n'est revendiquée. Le protocole C10 opt-in est préparé séparément et seulement compilé. Les preuves antérieures des classes non modifiées restent réutilisées, sans les compter comme nouveaux runs.
