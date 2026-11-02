@@ -96,3 +96,17 @@ Grille : DIRECTION-CLAUDE §5 (tutoiement D-16, honnêteté des états, aucun ch
 | « Aucun fait sur cette période : rien n'est inventé pour combler. » | « Rien sur cette période. » |
 | « Une correction ou un retrait retire le fait correspondant : la courbe ne garde aucune conclusion devenue injustifiée. » | Supprimer (c'est le comportement normal). |
 | « échauffement, respect du protocole ou tentative non identifiable » | « conditions du test non renseignées » |
+
+## Quatrième passe (02/11, fin d'après-midi)
+
+**MiniMax `coach-next-session-real-duration-20261102` (fb0614be) : la prochaine séance avec sa vraie durée — accordé avec reformulations.** Le fond est juste : la durée demandée et la durée réelle sont distinctes, et l'écart est expliqué.
+
+| Texte actuel | Texte à mettre |
+| --- | --- |
+| « N min demandées · M min de séance réelle : l'échauffement, l'installation des exercices, les transitions et le retour au calme sont compris dans cette durée ; la séance dépasse de X min la demande. Aucune série n'est gonflée pour la remplir. » | « N min demandées · environ M min en tout, échauffement et retour au calme compris. » |
+| « … : les prescriptions sûres du catalogue et tes restrictions actuelles plafonnent la séance à cette durée. Le reliquat n'est pas comblé artificiellement. » | « … : avec tes restrictions actuelles, la séance s'arrête là. On ne la rallonge pas pour remplir. » |
+| « réserve (RIR) et effort ressenti (RPE) non déclarés » | « effort ressenti non noté » |
+| « Aucune dose de cette suite ne découle de la dernière séance. » | « Cette séance ne dépend pas de la précédente. » |
+| « inconnue — cette séance n'a pas de durée mesurée » | « durée non mesurée » |
+| « Proposition : rien n'est ajouté à ton journal ni à ton planning. » | « Proposition : rien n'est ajouté sans ta validation. » (une seule garantie, règle C6-1) |
+| « quantité non précisée » | Bon tel quel. |
