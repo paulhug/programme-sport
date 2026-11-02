@@ -1,6 +1,6 @@
 # CW040 — présentation C6
 
-**Statut : qualification limitée en cours. 35 méthodes distinctes vertes sont préservées ; les 4 cas Protocole sont seuls relancés après correction de leurs fixtures/sélecteurs. Aucun résultat final de cette relance revendiqué avant XML.**
+**Statut : QUALIFIÉ — 39 méthodes distinctes vertes : 35 réutilisées sur la production figée9c443b244 + 4 cas Protocole finaux. XML comptés par classname+method sans doublon. Aucune qualification physique ni APK.**
 
 Revue Claude : `docs/REVUE-C6-CLAUDE-20261102.md`, SHA107489da21342a84aa97ca352a36a88485404d21. Ce lot applique la présentation sans changer le modèle, les gardes ou les décisions.
 
@@ -26,10 +26,10 @@ Les 20 méthodes pures Atelier11/Page9 et les 15 UI Atelier4/Detail6/Placement5 
 
 La première exécution Protocole a produit 1 vert et 3 rouges, XML et log conservés dans `initial-red/`. Trois attentes de fixture étaient devenues fausses avec le catalogue D35 qualifié reçu avant ce lot : un tag générique rencontre maintenant les différentes questions utiles de cette ambition ; le catalogue de cette phrase contient plusieurs exigences ; le grand écart dispose maintenant de protocoles D35 qualifiés. Une première correction de fixture a donné 3 verts/1 rouge : elle présumait à tort une exigence de gainage dans la phrase dead-hang, alors que le vrai C2 porte ici préhension et tirage. Cette trace intermédiaire est conservée dans `initial-red/protocol-fixture-core-assumption/`. La correction finale ne présume plus la famille des autres exigences. Le correctif touche seulement la classe de test : sélection par requirementId préhension, descendant de la question exacte, et vérification de l'admission D35 actuelle. Il vérifie explicitement que toutes les autres questions sans mesure restent utiles et visibles, avec leurs requirementId exacts. Aucune question, garde, méthode ou source de production n'est retirée pour obtenir un vert.
 
-Seuls les 4 cas de cette classe sont relancés sous flock/strict/1worker. L'ancien cas Protocole vert n'est pas ajouté au décompte final : le reçu attendu est 35 réutilisés + 4 qualifiés = 39 distincts. Aucun test général ni répétition des71 tests du pack.
+Seuls les 4 cas de cette classe ont été relancés sous flock/strict/1worker, accès réseau explicite, heap Gradle1536m/test1g. Exécution finale réussie en1m58, 4/4 verts ; XML et log dans `final-protocol/`. L'ancien cas Protocole vert n'est pas ajouté au décompte final : 35 réutilisés + 4 qualifiés = 39 distincts. Aucun test général ni répétition des71 tests du pack.
 
 Le premier échec ENOSPC, survenu avant les cas app, est conservé dans `initial-red/configuration-disk-failure.log`. Le premier lancement de relance Protocole a également échoué avant tout test car le sandbox sans accès réseau ne permettait pas le service IP wildcard de Gradle ; sa trace est conservée. La commande identique a été relancée avec l'accès réseau explicite, sans modification de dépendance ni de vérification stricte.
 
 La revue parent du diff confirme la conservation des gardes matching/projection/heure, des statuts freshness/comparison et des callbacks. La map de noms facultative ne choisit aucune méthode ni protocole.
 
-Qualification Android prévue ici sous Robolectric : aucune qualification physique ou création d'APK revendiquée par ce lot.
+Qualification Android exécutée ici sous Robolectric : aucune qualification physique ou création d'APK revendiquée par ce lot.
