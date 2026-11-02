@@ -73,7 +73,7 @@ class OutdoorRoute2027JourneyTest {
 
     @Test fun theProfilePointIsChosenByTouchVisibleButtonsOrTalkBack() {
         show(OutdoorInputs(route, legs))
-        assertTrue(text("outdoor-profile-reading").startsWith("Touchez ou glissez"))
+        assertTrue(text("outdoor-profile-reading").startsWith("Touche ou glisse"))
         compose.onNodeWithTag("outdoor-profile-next").performScrollTo().performClick()
         assertTrue(text("outdoor-profile-reading"), text("outdoor-profile-reading").startsWith("0 m · 1000 m"))
         compose.onNodeWithTag("outdoor-profile-previous").assertIsNotEnabled()
@@ -218,7 +218,7 @@ class OutdoorRoute2027JourneyTest {
 
     @Test fun withoutACalculatedRouteNothingIsDrawn() {
         show(OutdoorInputs(null))
-        compose.onNodeWithText("Choisissez votre horizon.").assertExists()
+        compose.onNodeWithText("Choisis ton horizon.").assertExists()
         compose.onNodeWithText("0 km").assertDoesNotExist()
         compose.onNodeWithTag("outdoor-profile").assertDoesNotExist()
     }

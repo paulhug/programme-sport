@@ -1,0 +1,249 @@
+{
+ "model": "gemma4-e2b",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "Salut ! Bien sûr, je peux t'expliquer ça. VMA et seuil sont deux concepts qui servent à mesurer différentes capacités cardiovasculaires.\n\nLa VMA, c'est la Vitesse Maximale Aérobie. C'est la vitesse maximale que tu peux maintenir pendant une période prolongée, avec une intensité modérée, comme une course de fond. C'est un indicateur de ta capacité à utiliser l'oxygène de manière efficace sur de longues durées.\n\nLe seuil, c'est un peu plus spécifique. On parle souvent du seuil de lactates. C'est la vitesse où ton corps commence à accumuler du lactate de manière significative, ce qui signifie que tu es en train de travailler à un niveau d'intensité qui est très intense pour ton système cardiovasculaire. C'est un indicateur de ta capacité à maintenir un effort soutenu avant que la fatigue musculaire ne prenne le dessus.\n\nEn gros, la VMA te dit où tu peux aller en termes de vitesse pure et d'endurance, tandis que le seuil te dit où tu peux aller en termes de résistance à la fatigue métabolique. Ils sont complémentaires car ils te donnent une vision complète de ta capacité à performer dans différents contextes.\n\nEst-ce que tu veux qu'on regarde comment ces concepts s'appliquent à",
+     "ttft": 3.56,
+     "total": 42.22
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "Salut ! C'est une question assez fréquente. Les courbatures, ou DOMS (Delayed Onset Muscle Soreness), sont une réaction normale du corps après un effort physique intense ou une nouvelle stimulation musculaire. Elles apparaissent généralement 24 à 72 heures après l'effort, et c'est souvent à ce moment que l'inflammation et les micro-déchirures musculaires commencent à se réparer.\n\nLa différence entre le lendemain et deux jours plus tard peut dépendre de l'intensité de l'effort que tu as fait et de la sensibilité de tes muscles à l'acide lactique ou aux micro-lésions. Si l'effort était très intense ou si tu as sollicité des muscles que tu n'as pas utilisés récemment, la réponse inflammatoire sera plus marquée.\n\nPour mieux comprendre ce qui se passe, dis-moi quel type d'activité tu fais habituellement et quel était l'effort spécifique que tu as fait récemment. Est-ce que c'est une nouvelle routine, ou une augmentation soudaine de l'intensité ? On pourra creuser ça.",
+     "ttft": 2.96,
+     "total": 30.48
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "Salut ! Je comprends que tu sois stressé par ton sommeil avant une compétition. C'est super courant, mais quand ça devient un vrai problème, ça impacte tout le reste.\n\nPour améliorer ton sommeil avant un événement stressant, il faut travailler sur la gestion de l'activation de ton système nerveux. Pense à créer une routine de décompression qui signale à ton corps qu'il est temps de ralentir. Évite les écrans au moins une heure avant de te coucher, car la lumière bleue perturbe la production de mélatonine. Une activité calme comme une lecture, une méditation légère ou des étirements doux peuvent aider à calmer le mental.\n\nEst-ce que tu as une routine spécifique que tu te fais avant de dormir, ou est-ce que le stress vient surtout de l'anticipation de la compétition elle-même ?",
+     "ttft": 2.89,
+     "total": 21.78
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "Salut ! Pour une sortie longue, le petit-déjeuner doit être une source d'énergie durable et facile à digérer. L'objectif est de te donner des glucides complexes pour recharger tes réserves de glycogène sans provoquer de troubles digestifs. Pense à un mélange de glucides à libération lente et de protéines pour maintenir la satiété.\n\nUn bon choix, c'est de viser des céréales complètes avec des fruits et un peu de matière grasse saine. Par exemple, des flocons d'avoine avec des baies, des noix et peut-être une banane. Les flocons d'avoine sont excellents car ils fournissent une énergie progressive, et les fruits apportent des vitamines et des antioxydants.\n\nPour aller plus loin, on peut varier les sources de glucides. Si tu as besoin d'un apport plus conséquent, tu peux envisager un pain complet avec du fromage blanc et des fruits frais. L'important est d'éviter les aliments trop gras ou trop riches en fibres juste avant de te lancer, car ils peuvent alourdir l'estomac.\n\nEst-ce que tu as une préférence pour un type d'activité (course, vélo, randonnée) et une idée de la durée de ta sortie longue ? Ça m'aiderait à affiner la suggestion.",
+     "ttft": 2.87,
+     "total": 36.41
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "Salut ! Pour te donner la meilleure suggestion, j'aimerais savoir quel type de repas tu as envie ce soir, et si tu as des ingrédients spécifiques dans ton frigo ou si tu as une préférence pour un plat sucré ou salé. Dis-moi aussi si tu as des régimes alimentaires particuliers ou des allergies.",
+     "ttft": 3.12,
+     "total": 10.83
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Pour te donner une bonne idée de l'allure, j'aurais besoin de quelques informations supplémentaires. Par exemple, quel est ton objectif avec ce semi ? Est-ce une course de fond, une allure spécifique, ou juste un entraînement de endurance ? Et quelle est ta condition physique actuelle ?\n\nEn attendant, on peut parler de la différence entre une allure de course et une allure de conversation. Une allure de conversation, c'est une intensité où tu peux encore maintenir une conversation complète sans être essoufflé. C'est souvent une bonne base pour les longues sorties. L'allure spécifique pour un semi dépendra énormément de ton niveau et de ce que tu veux accomplir.\n\nOn pourrait aussi regarder ton historique d'entraînement pour voir si tu as déjà des sorties à allure spécifique. Dis-moi un peu plus sur ce que tu as en tête pour ce semi.",
+     "ttft": 3.29,
+     "total": 21.35
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Salut ! Pour ton semi, l'allure que tu dois viser est basée sur ton objectif de temps, qui est d'environ une heure et demie. L'allure cible que tu as calculée est de 5 minutes 20 secondes par kilomètre. C'est un rythme soutenu mais gérable pour maintenir cette performance sur la distance.\n\nPour t'aider à t'y mettre, on peut réfléchir à ce que tu as fait lors de ta séance de seuil. Est-ce que tu te sens à l'aise à cette allure, ou est-ce que tu te sens déjà trop vite ? Ça m'aiderait à comprendre ton ressenti actuel par rapport à cette allure cible.\n\nOn pourrait aussi regarder comment tu as géré l'endurance pendant cette séance. Est-ce que tu as senti que tu pouvais tenir cette intensité sur toute la durée prévue ?",
+     "ttft": 3.23,
+     "total": 25.82
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "Salut. Je suis désolé d'apprendre que tu as mal au genou en descendant. Pour que je puisse te donner des conseils utiles, j'aurais besoin de quelques précisions.\n\nDis-moi, où exactement as-tu mal ? Est-ce une douleur vive, une gêne, ou plutôt une sensation de raideur ? Est-ce que ça fait mal quand tu montes, quand tu te lèves, ou seulement en descendant ? Et est-ce que cette douleur est constante ou intermittente ?\n\nPeut-être que ce n'est pas juste une simple fatigue, mais qu'il y a quelque chose qui ne va pas. On peut explorer quelques pistes, par exemple, une irritation méniscale, une tendinite, ou peut-être une mauvaise mécanique de la jambe.\n\nPour l'instant, évite les activités qui aggravent la douleur, surtout la descente, et essaie de bien écouter ce que ton corps te dit. Si la douleur persiste ou s'aggrave, il serait vraiment pertinent de consulter un médecin pour un avis professionnel. Qu'en penses-tu ?",
+     "ttft": 3.42,
+     "total": 30.75
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "Salut ! Pour répondre à ta question sur l'ibuprofène, il faut bien regarder ce que tu prends et pourquoi tu envisages de le prendre après ton entraînement. L'ibuprofène est un anti-inflammatoire non stéroïdien, il aide à réduire l'inflammation et la douleur.\n\nSi tu as fait une séance intense et que tu ressens une douleur musculaire ou une inflammation, l'ibuprofène pourrait t'aider à gérer ça. Cependant, il y a quelques points importants à considérer. Il faut savoir si tu as des contre-indications, comme des problèmes digestifs ou cardiaques, car il n'est pas recommandé pour tout le monde. De plus, la façon dont tu le prends peut influencer ton absorption et ton effet.\n\nPour te donner un conseil plus précis, j'aurais besoin de savoir quel est ton état de santé général et si tu as déjà pris des médicaments similaires. Est-ce que cette prise est liée à une douleur spécifique ou à une inflammation générale après l'effort ?",
+     "ttft": 4.41,
+     "total": 33.39
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "Salut ! C'est super que tu aies réussi à courir 10 km ! C'est un bon résultat pour commencer ou pour maintenir un niveau.\n\nPour que je puisse te donner des conseils plus pertinents, j'aimerais savoir quelques petites choses. Est-ce que cette course était une course de fond, ou est-ce que tu voulais améliorer ton endurance générale ? Et comment te sens-tu après cette sortie ? As-tu ressenti une fatigue particulière, ou est-ce que ça s'est bien passé dans l'ensemble ?\n\nOn pourrait parler de la façon dont tu peux progresser sur la distance, ou peut-être de la gestion de ton rythme pour les prochaines fois. Qu'est-ce qui t'intéresse le plus en ce moment : la vitesse, la distance, ou la régularité ?",
+     "ttft": 3.64,
+     "total": 26.71
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "À 41 ans, courir 10 km en 55 minutes, c'est tout à fait encourageant ! C'est un objectif que beaucoup de gens visent, et c'est un excellent point de départ pour construire une base solide. L'important n'est pas seulement le chiffre, mais comment tu te sens après et si tu as envie de continuer.\n\nPour évaluer si c'est \"bien\" pour toi, il faut regarder où tu te situes par rapport à tes objectifs personnels et à ton niveau de forme actuel. Par exemple, si tu te sens bien et que tu as envie de courir régulièrement, c'est déjà un succès. Si tu cherches à améliorer ton temps ou ta distance, on peut ajuster l'approche.\n\nPour aller plus loin, dis-moi si tu as déjà un objectif précis en tête : courir un certain temps, courir plus longtemps, ou simplement prendre plaisir à courir sans pression. Ça m'aidera à te proposer des pistes d'entraînement plus ciblées.",
+     "ttft": 0.82,
+     "total": 28.05
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "Salut ! L'histoire du marathon est assez longue et fascinante. Il remonte à la Grèce antique, où il était une course religieuse importante, notamment en l'honneur de Sophonisbe, une femme qui avait été défendue contre une attaque. Avec le temps, il a évolué d'une compétition purement religieuse à un événement sportif international, culminant avec l'organisation des Jeux Olympiques modernes à Athènes en 1896. Aujourd'hui, c'est un défi physique et mental qui attire des athlètes du monde entier, testant les limites de la condition humaine.\n\nÇa t'intéresse plus sur l'aspect historique, ou est-ce que tu penses à la préparation d'un marathon en particulier ?",
+     "ttft": 3.29,
+     "total": 23.78
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "Salut ! Je comprends tout à fait, ces moments de démotivation arrivent à tout le monde. C'est normal de ne pas avoir envie de commencer une séance quand le moral n'est pas au maximum.\n\nPourrais-tu me dire ce qui te pèse le plus en ce moment ? Est-ce que c'est la fatigue, un manque d'inspiration, ou peut-être que tu as juste l'impression que ça ne vaut pas l'effort ? Parfois, identifier la source de la démotivation aide beaucoup à trouver une petite porte de sortie.\n\nOn pourrait aussi essayer de penser à ce qui te motive vraiment dans ton entraînement, au-delà de la performance elle-même. Qu'est-ce qui te plaît dans le fait de bouger ou de te sentir bien après une séance ?",
+     "ttft": 3.21,
+     "total": 25.63
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "Salut ! Le principe de surcompensation, c'est une idée super simple pour comprendre comment le corps s'adapte à l'effort. En gros, quand tu fais un entraînement intense, tu mets tes muscles et ton système cardiovasculaire à l'épreuve. Pendant l'effort, tu crées des micro-déchirures dans les fibres musculaires et tu génères une fatigue. C'est cette fatigue qui signale au corps qu'il faut réparer et devenir plus fort pour la prochaine fois.\n\nLa surcompensation, c'est le processus où ton corps utilise cette information pour se réparer, en renforçant les tissus endommagés et en améliorant l'efficacité de tes systèmes. Le résultat est que, après la période de repos, tu es plus fort, plus résistant et capable de gérer une charge d'entraînement plus élevée que avant. C'est la base de la progression dans le sport.\n\nÇa te semble clair ? On pourrait parler de comment on optimise ce processus pour un objectif précis, par exemple pour gagner en force ou en endurance. Qu'aimerais-tu approfondir ?",
+     "ttft": 3.59,
+     "total": 33.37
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "La foulée qui danse sur le bitume froid,\nUn souffle qui monte, un cœur qui s'élance au loin.\n\nQu'est-ce qui t'inspire dans cette idée de poème ? Est-ce que tu cherches quelque chose de plus spécifique, comme l'effort, la liberté, ou peut-être une image particulière ?",
+     "ttft": 2.55,
+     "total": 11.01
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "```json\n{\n  \"archetype\": \"triathlon\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"triathlon\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 4.98
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "```json\n{\n  \"archetype\": \"ultra_trail_mountain\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"trail running\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 5.26
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "```json\n{\n  \"archetype\": \"explore_discipline\",\n  \"outcome\": \"HABIT\",\n  \"discipline\": \"tennis\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 6.24
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "```json\n{\n  \"archetype\": \"body_recomp\",\n  \"outcome\": \"HABIT\",\n  \"discipline\": \"Flexibility\"\n}\n```",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 5.8
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "```json\n{\n  \"archetype\": \"swim_endurance\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"natation\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 5.02
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "```json\n{\n  \"archetype\": \"strength_general\",\n  \"outcome\": \"CAPACITY_THRESHOLD\",\n  \"discipline\": \"musculation\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 5.96
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "```json\n{\n  \"archetype\": \"ironman\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"triathlon\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 6.36
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "```json\n{\n  \"archetype\": \"explore_discipline\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"padel\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 5.67
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "```json\n{\n  \"archetype\": \"road_10k\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"course à pied\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 6.17
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "```json\n{\n  \"archetype\": \"ultra_trail_mountain\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"randonnée\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": false,
+   "total": 5.92
+  }
+ ],
+ "load_s": 7.7,
+ "max_rss_mb": 2165
+}

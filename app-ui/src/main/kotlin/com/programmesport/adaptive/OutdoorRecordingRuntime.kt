@@ -78,7 +78,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     private fun load(id: String) {
         check(metadata?.id == id || mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,
             OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
-            "Terminez la sortie ouverte avant de consulter une autre trace."
+            "Termine la sortie ouverte avant de consulter une autre trace."
         }
         check(session==null || !serviceAttached) { "Un enregistrement est déjà actif." }
         val meta=requireNotNull(store.metadata(id));val saved=requireNotNull(store.loadRecording(id))
@@ -106,7 +106,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
 
     suspend fun start(kind: OutdoorKind,title: String,plannedM: Double?,routeId: String?,consented: Boolean,permission: Boolean) = io {
         check(consented && permission) { "Consentement et autorisation de localisation nécessaires." }
-        check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Terminez d’abord la sortie ouverte." }
+        check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Termine d’abord la sortie ouverte." }
         val at=now(); val meta=OutingMetadata(UUID.randomUUID().toString(),kind,title.take(300),at.toEpochMilli(),plannedM,routeId,java.time.ZoneId.systemDefault().id.takeIf {it in java.time.ZoneId.getAvailableZoneIds()})
         store.create(meta);metadata=meta;incomplete=false;marks=mutableListOf(OutingMark(OutingMarkKind.START,at.toEpochMilli(),0))
         departureZone=ZoneId.systemDefault();lastSampleUse=null
@@ -128,7 +128,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         mutable.value=view(current.summary(),OutdoorRecordingPhase.PAUSED)
     }
     suspend fun resume(consented: Boolean,permission: Boolean) = io {
-        check(consented && permission) { "Autorisez la localisation avant de reprendre." }
+        check(consented && permission) { "Autorise la localisation avant de reprendre." }
         val meta=requireNotNull(metadata)
         val at=now()
         val current=session ?: run {
@@ -214,7 +214,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         } else io { MeasuredTrace.read(store, id) }
     }
     suspend fun delete(id: String) = io {
-        check(!serviceAttached || metadata?.id!=id) { "Terminez le suivi avant sa suppression." }
+        check(!serviceAttached || metadata?.id!=id) { "Termine le suivi avant sa suppression." }
         store.deleteRecording(id)
         if(metadata?.id==id) {metadata=null;session=null;departureZone=null;lastSampleUse=null;noticeMutable.value=null;mutable.value=OutdoorRecordedView()}
         historyMutable.value=historyMutable.value.filterNot {it.id==id}

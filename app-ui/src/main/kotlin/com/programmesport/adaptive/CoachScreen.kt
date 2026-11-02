@@ -98,7 +98,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         }
         return
     }
-    Page("Coach multisport", "Une trajectoire commune à vos objectifs, fondée sur vos données") {
+    Page("Coach multisport", "Une trajectoire commune à tes objectifs, fondée sur tes données") {
         Secondary("Retour",back)
         WideButton("Planning et cours", modifier = Modifier.testTag("coach-planning")) { planningOpen = true }
         Choose("Vue du Coach",section,linkedMapOf("trajectory" to "Trajectoire actuelle","goals" to "Tous mes objectifs","analysis" to "Analyse et progression","needs" to "Besoins par qualité")) { section=it }
@@ -106,7 +106,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
             "trajectory" -> {
                 SignatureSurface(SignatureTone.AURORA) {
                     Overline("OBJECTIFS SUIVIS ENSEMBLE")
-                    Text(if (activeGoals.isEmpty()) "Choisir votre cap." else "${activeGoals.size} objectifs. Une trajectoire.",
+                    Text(if (activeGoals.isEmpty()) "Choisir ton cap." else "${activeGoals.size} objectifs. Une trajectoire.",
                         style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                     if(activeGoals.isEmpty()) Empty("Aucun objectif actif. Le Coach peut seulement proposer un entretien compatible avec les données disponibles.")
                     activeGoals.forEach { goal ->
@@ -123,7 +123,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         )
                         TextButton({ managing = goal.id }, Modifier.testTag("coach-goal-manage-${goal.id}")) { Text("Gérer ${goal.name}") }
                     }
-                    Empty("Vous pouvez sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")
+                    Empty("Tu peux sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")
                     if(roadmapGoals.isEmpty()) {
                         WideButton(if (activeGoals.isEmpty()) "Créer mon premier objectif" else "Choisir l'objectif à ouvrir") { section = "goals" }
                     } else roadmapGoals.forEach { goal ->
@@ -270,7 +270,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 if(matchingGoals.size>limit) Secondary("Afficher 20 objectifs de plus") {limit+=20}
             }
             "analysis" -> {
-                if(state.goals.isEmpty()) Empty("Créez un objectif pour retrouver ici ses repères, sa tendance et sa projection.")
+                if(state.goals.isEmpty()) Empty("Crée un objectif pour retrouver ici ses repères, sa tendance et sa projection.")
                 val goal=state.goals.find {it.id==selectedAnalysis} ?: state.goals.sortedWith(compareByDescending<Goal> {Coach.active(it)}.thenBy {it.id}).firstOrNull()
                 goal?.let {
                     Choose("Objectif analysé",it.id,state.goals.associate {g->g.id to g.name}) {selectedAnalysis=it}
@@ -384,7 +384,7 @@ fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer l’objectif") {
             try {
-                require(name.isNotBlank()) {"Donnez un nom à l’objectif."}
+                require(name.isNotBlank()) {"Donne un nom à l’objectif."}
                 val now=System.currentTimeMillis()
                 val g=old ?: Goal(UUID.randomUUID().toString(),name,quality,"general_$quality",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
                 save(g.copy(name=name.trim(),quality=quality,metric="general_$quality",priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now))
@@ -393,22 +393,22 @@ fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
     }) {
         SignatureSurface(SignatureTone.WARM) {
             Overline("UNE QUALITÉ À DÉVELOPPER")
-            Text(name.ifBlank { "Qu’est-ce qui compte pour vous ?" }, style = MaterialTheme.typography.headlineSmall)
+            Text(name.ifBlank { "Qu’est-ce qui compte pour toi ?" }, style = MaterialTheme.typography.headlineSmall)
             Text(pack.qualities.find { it.id == quality }?.name ?: quality, style = MaterialTheme.typography.titleMedium)
             Text("Objectif qualitatif · aucune cible chiffrée", style = MaterialTheme.typography.bodyMedium)
         }
-        SectionHeader("Votre intention")
+        SectionHeader("Ton intention")
         if (old == null) Choose("Type", mode, linkedMapOf("general" to "Améliorer une qualité", "measurement" to "Suivre une mesure de santé")) {
             if (it != mode) { if (dirty) changeType = true else mode = it }
         }
         Field("Nom de l’objectif", name, { name = it }, "Ex. : améliorer mon grip")
         Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
-        SectionHeader("Place dans votre entraînement")
+        SectionHeader("Place dans ton entraînement")
         Choose("Priorité", priority, priorityChoices) { priority = it }
         Field("Échéance facultative", due, { due = it }, "JJ/MM/AAAA")
         Choose("Statut", status, GoalStatus.entries.associate { it.name to goalLabel(it) }) { status = it }
     }
-    if (discard) Confirm("Abandonner l’objectif ?", "Votre intention et vos choix n’ont pas été enregistrés.",
+    if (discard) Confirm("Abandonner l’objectif ?", "Ton intention et tes choix n’ont pas été enregistrés.",
         "Abandonner", { discard = false }, dismiss)
     if (changeType) Confirm("Changer de type d’objectif ?", "Le formulaire de mesure démarre avec de nouveaux champs. Le brouillon qualitatif actuel sera abandonné.",
         "Changer de type", { changeType = false }, { changeType = false; mode = "measurement" })

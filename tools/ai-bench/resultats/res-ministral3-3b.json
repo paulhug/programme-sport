@@ -1,0 +1,249 @@
+{
+ "model": "ministral3-3b",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "D'accord, concentrons-nous sur ces deux concepts clés en endurance, qui peuvent sembler proches mais ont des rôles distincts.\n\n**VMA** (Vitesse Maximale Aérobie) :\nC’est la vitesse à laquelle ton corps peut consommer le plus d’oxygène en continu, sans que tu dépasses tes limites physiologiques (c’est-à-dire sans fatigue excessive). C’est un cap qui correspond à un effort où tu peux tenir longtemps, mais où ton corps s’épuise progressivement. Par exemple, si tu cours à 12 km/h sans te fatiguer plus d’une heure, 12 km/h est ta VMA.\n*À remarquer* : La VMA est souvent liée à ta capacité à maintenir une allure élevée sans gaspiller tes réserves d’énergie (glycogène). Elle est déterminée par tes capacités cardiaques et musculaires, mais aussi par la façon dont tu gères tes efforts.\n\n**Seuil aérobie** (ou \"seuil lactique\") :\nC’est une zone d’effort où tu peux maintenir une allure plus élevée que ta VMA, mais que ton corps commence à produire des acides lactiques (un signe de stress musculaire). C’est un seuil où tu es capable de courir plus vite que ta VMA, mais où tu sens tes jambes s’épu",
+     "ttft": 10.47,
+     "total": 51.06
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "Courbatures deux jours après une activité physique et pas le lendemain ? Cela peut correspondre à plusieurs mécanismes, surtout si tu es habituée à des efforts récents. Voici quelques pistes d’explication :\n\n1. **Surcréation des muscles (DOMS)** : Après une séance intense ou inhabituelle, tes muscles peuvent subir des micro-déchirures lors de la contraction. Si l’effort a été suffisamment long ou intense, ces micro-lésions peuvent mettre deux jours à se résoudre, car l’inflammation et la réparation sont plus lentes que la simple adaptation (qui donnerait des courbatures le lendemain).\n   *Exemple* : Un marathon ou une séance de musculation très chargée peut provoquer ce délai, car la récupération active (comme le sommeil ou l’activité douce) est nécessaire pour limiter la douleur.\n\n2. **Variabilité individuelle** : Certaines personnes métabolisent l’effort plus lentement, ou bien leur système immunitaire ou nerveux réagit différemment. Par exemple, une personne moins entraînée peut ressentir des courbatures plus tard que celle qui a habitué son corps.\n\n3. **Type d’effort** : Si ta séance était de type *aérobie intense* (ex : course à pied longue, vélo en montée), les courbatures peuvent apparaître plus",
+     "ttft": 7.69,
+     "total": 49.41
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "Dors mal avant une compétition ? C’est une réalité courante, surtout quand le stress et l’excitation s’entremêlent avec le manque de sommeil. Voici ce qui peut aider concrètement, en partant de ce que tu sais déjà (ou non) de toi-même.\n\n**1. Préparation physique et mentale (la clé)**\nLe stress avant une compétition vient souvent d’une **désorganisation** ou d’une **surcharge mentale**. Pour le gérer :\n- **Routine de sommeil** : Les 7-9h sont indispensables. Si tu dors mal aujourd’hui, prévois une soirée plus calme (pas d’écrans 1h avant le coucher, pas de café après 14h, etc.). Une sieste de 20 min le midi peut aussi aider.\n- **Visualisation** : Imagine-toi en train de réussir ta compétition. Cela réduit l’anxiété et active des mécanismes de confiance. Fais-le 10 min/jour pendant 2 semaines avant l’événement.\n- **Respiration** : 5 min de cohérence cardiaque (5s inspiration, 5s expiration) le soir pour calmer le système nerveux.\n\n**2. Nutrition et hydratation (le corps a besoin de stabilité)**\n- **Dernier repas** : Privilégie des protéines",
+     "ttft": 6.79,
+     "total": 46.37
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "Un bon petit-déjeuner pour une sortie longue dépend de plusieurs facteurs : ta tolérance individuelle aux glucides, ton niveau d’entraînement, le type d’effort (endurance, fractionné, etc.), et surtout la durée et l’intensité de la sortie. Voici les bases en 150 mots max, avec des exemples concrets :\n\n**1. Glucides complexes ou rapides**\n- *Exemples* : Pain complet grillé + miel, flocons d’avoine + banane, quinoa + compote. Les glucides sont l’énergie prioritaire pour les sorties longues (souvent > 1h30) : ils évitent la fatigue et la baisse de glycémie. Les rapides (fruits, miel) aident à maintenir un niveau d’énergie stable, tandis que les complexes (pommes de terre, riz) libèrent l’énergie sur plusieurs heures.\n- *À éviter* : Les sucres raffinés (soda, jus de fruits) qui provoquent des pics puis des chutes d’énergie.\n\n**2. Protéines modérées et bonnes graisses**\n- *Exemple* : Œuf dur + avocat ou saumon + noix. Les protéines (10-15g) aident à la récupération, mais en petite quantité pour ne pas",
+     "ttft": 6.86,
+     "total": 47.47
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "Voici une recette simple, rapide et riche en protéines pour ce soir : **Poulet rôti aux épices et purée de patates douces aux œufs**\n\n**Ingrédients** (pour 1 personne) :\n- 150 g de blanc de poulet (ou dinde)\n- 1 c. à café de paprika fumé, sel, poivre, curry ou cumin (ton choix)\n- 1 œuf (pour la purée)\n- 100 g de patates douces\n- 1 c. à soupe d’huile d’olive ou d’huile de coco\n- 10 cl de lait (ou crème aigre pour plus de protéines)\n\n**Préparation** (15-20 min) :\n1. **Poulet** : Coupez le blanc en tranches ou dés. Arrosez d’un mélange d’huile + épices, et faites revenir 5-6 min à feu moyen sans toucher. Réservez dans un bol.\n2. **Purée** : Cuire les patates douces 10 min à l’eau (ou micro 8 min). Égouttez, mixez avec l’œuf (battue) + lait + sel/poivre. Ajoutez une",
+     "ttft": 7.33,
+     "total": 48.33
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "**Observé** : Tu prépares un **semi-marathon (21,1 km)** en ce moment, avec un profil qui combine endurance fondamentale et renforcement spécifique. Tes données d’entraînement (durée de séance, allure cible, charge) ne sont pas précises ici, mais voici ce qu’il faut savoir pour adapter ta course.\n\n---\n\n### **1. Définition de l’allure pour un semi-marathon**\nL’allure (ou \"pace\") correspond à la vitesse à laquelle tu courses un km, mesurée en minutes ou en minutes/km. Pour un semi :\n- **Objectif standard** : Entre **3:25 et 3:55/min** (soit ~18 km/h à ~15,5 km/h).\n  - *Exemple* : Si tu cours à **3:30/min**, c’est une allure moyenne (idéal pour un semi débutant ou confirmé).\n  - *Référence* : Le record du monde du semi est **1:05:53**, soit ~1:15/min, mais c’est une performance extrême, pas une allure d’entraînement.\n- **Allure de semi** : C’est celle que tu **dignes** de tenir sur 21,1 km en compétition. Elle dépend de :\n  -",
+     "ttft": 7.2,
+     "total": 47.99
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Pour ton semi-marathon (objectif **5h20/km**, soit **1h52**), l’allure cible à viser lors des séances est celle que tu as calculée depuis tes performances de seuil. Voici les éléments clés pour t’aider à comprendre et ajuster tes efforts :\n\n---\n\n**1. Comprendre l’allure cible**\nTa séance de seuil du **24/10** t’a permis d’estimer une allure de **7’35/km** (ou environ 14’15/km en 1h) comme ton seuil de portefeuille (allure à laquelle tu peux courir 30-60 min sans fatigue excessive). Pour le semi, l’objectif **5’20/km** est plus rapide que cette allure, mais il faut que tu l’atteignes *sans dépasser tes limites de seuil* sur la durée.\n\n- **Référence** : Une allure de semi classique (sans préparation spécifique) est souvent de **7’40 à 8’20/km** pour un coureur expérimenté. Ici, ta cible est proche d’une allure de portefeuille *slightement accélérée*, ce qui demande de la régularité et une bonne capacité à gérer la fatigue.\n- **À remarquer** : Si tu cours à cette allure",
+     "ttft": 7.3,
+     "total": 47.82
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "Le mal au genou en descente persiste depuis une semaine, c’est une alerte à prendre au sérieux. Pour comprendre ce qui se passe, je vais te poser quelques questions précises, en me basant sur ce que je connais de toi depuis ton dernier message (le 10 juillet, si tu me souviens bien) :\n\n1. **Localisation exacte** : Le genou pique-t-il à un endroit précis (médial, latéral, articulare) ou est-ce une douleur diffuse ? Est-ce plus aigu quand tu es en mouvement lent (comme une descente en pédalier) ou plus intense à grande vitesse ?\n\n2. **Contexte** : Ce problème arrive-t-il uniquement en course à pied (ou vélo, etc.) ou aussi dans d’autres activités ? Est-ce lié à une fatigue accumulée, une blessure passée (comme une entorse), ou une posture anormale (ex : genou qui craque à cause d’une mauvaise appui) ?\n\n3. **Durée** : Est-ce que la douleur est présente dès les premières secondes de descente, ou s’aggrave-t-elle avec la longueur de la course ?\n\n4. **Récupération** : La douleur persiste même après une pause de 24h, ou s’est-elle atténuée avec des jours de repos ?\n\n---\n**Quelques pistes générales**",
+     "ttft": 7.52,
+     "total": 49.12
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "D’après tes notes (après une séance récente d’effort intense, ou de charge élevée, comme une course ou un entraînement en salle ?), voici ce qu’il faut savoir :\n\n1. **Effet de l’ibuprofène** : C’est un anti-inflammatoire qui réduit douleurs et gonflement *après* une blessure ou un effort prolongé. Mais il peut aussi :\n   - *Masquer* un signal d’alerte (fatigue accumulée, courbatures qui pourraient être signe de surentraînement).\n   - *Provoquer* un déshydratation ou des nausées si pris à jeun *avant* une séance.\n   *Exemple* : Un athlète qui prend de l’ibuprofène avant une compétition peut avoir des performances altérées sans le savoir.\n\n2. **Quand est-ce utile** ? Si tu as des courbatures *extrêmes* (douleurs à la moindre pression), une inflammation localisée (ex : genou), ou une fièvre légère après l’effort. Mais vérifie :\n   - La dose : **400 à 800 mg max par prise**, sur 6-8h. Pas plus de 1200 mg/jour sans avis médical.\n   - Le timing : *Après* la séance, pas pendant",
+     "ttft": 7.73,
+     "total": 50.37
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "Ta performance de 55 minutes pour les 10 km est excellente pour un niveau débutant à intermédiaire, surtout si c'est une nouvelle expérience. Voici quelques éléments pour la mettre en contexte et te guider :\n\n1. **Comparaison avec des références** :\n   - Pour un coureur débutant ou occasionnel, 55 minutes (soit 1,8 km/minute) est déjà un bon temps. En compétition, ce niveau correspond souvent à un niveau intermédiaire (débutant confirmé ou athlète de loisir régulier).\n   - En France, en semaine, ce temps est atteint par environ 20% des coureurs réguliers (plus de 2h30 de footing par semaine), mais il faut aussi considérer des facteurs comme la température, l'humidité ou le relief.\n\n2. **Comment évoluer ?** :\n   - **Écoute ton corps** : Hier, tu as couru une distance longue. Vérifie que tu n’as pas de douleurs persistantes (surtout aux genoux ou aux pieds). Si tout va bien, tu peux commencer par une marche/course alternée (ex : 30 min de course lente + 30 min de marche) pour éviter la fatigue.\n   - **Analyse ton allure** : Si tu cours à 1,8 km/min,",
+     "ttft": 7.37,
+     "total": 72.37
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "À 41 ans, tes performances sur 10 km sont tout à fait dans la norme pour un coureur de loisir régulier ou un débutant confirmé, surtout si tu n’as pas d’expérience dans ce sport. Voici quelques points clés pour comprendre :\n\n### **1. Niveau par rapport à l’âge et à l’expérience**\n- **Comparaison avec des profils similaires** :\n  - Un coureur de 40-50 ans qui court régulièrement (3-5 fois/semaine) et a un bon conditionnement physique peut atteindre des temps de 55 minutes sur 10 km s’il est entraîné correctement. Les femmes et les hommes ont des différences de performance liées à leur morphologie et leur niveau.\n  - À titre de comparaison, les records mondiaux pour des coureuses de 40 ans sont autour de 47 minutes (en temps d’essayage, mais ce n’est pas un record en compétition). En compétition, les temps de 55-60 minutes sont courants pour des athlètes de ce niveau.\n\n- **Évolution avec l’âge** :\n  - Après 40 ans, la vitesse diminue généralement en raison de facteurs comme la perte de souplesse, la fatigue musculaire accrue ou une récupération moins efficace. Cependant, la distance (10",
+     "ttft": 0.93,
+     "total": 42.14
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "Le marathon moderne a ses racines dans une aventure historique et militaire. En 42 ans av. J.-C., l’armée grecque a organisé un défilé pour célébrer la victoire d’Athènes contre les Perses. Une légende raconte que Phidias, le messager chargé de porter la nouvelle de la victoire, aurait parcouru les 42,195 km (distance approximative de Marathon à Athènes) pour annoncer la victoire. Ce récit a inspiré le marathon moderne, qui en est né.\n\nAu XIXᵉ siècle, dans le contexte des Jeux Olympiques britanniques, la course de 26 miles (environ 42,2 km) est devenue un défi sportif. Les premiers Jeux Olympiques modernes, en 1896 à Athènes, ont inclus cette course, bien que la distance ne soit pas exactement la même que celle du marathon actuel. C’est en 1908 que les organisateurs ont officiellement officialisé la distance de 26 miles 385 yards (42,195 km) pour marquer la victoire de la Grande-Bretagne, tout en s’inspirant de la légende grecque.\n\nAujourd’hui, le marathon est le symbole par excellence de la persévérance et de la résilience. Il s’est imposé comme une discipline majeure aux Jeux Olympiques, mais",
+     "ttft": 7.17,
+     "total": 48.22
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "Je comprends que ce matin peut être difficile, surtout après une journée chargée ou une fatigue accumulée. La démotivation, c’est souvent le corps ou l’esprit qui te disent : *\"On fait une pause, c’est normal\"*. Mais là, c’est un peu plus profond : peut-être que tu as un sentiment de vide, ou que la routine t’ennuie ? Une question pour toi : est-ce que c’est plus une question d’envie immédiate, ou que tu as une raison précise de ne pas vouloir aller ? Par exemple, une fatigue physique, mentale, ou même une perte d’intérêt soudain pour ce sport.\n\nEt puis, sache que même les meilleurs coureurs ou les plus motivés ont des jours comme ça. L’important, c’est de ne pas rester bloqué là. Est-ce que tu as un objectif précis en tête pour ce matin (ex : juste marcher pour décompresser) ou est-ce que tu veux juste parler ?",
+     "ttft": 7.34,
+     "total": 55.47
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "Le principe de surcompensation, c'est un peu comme une \"réparation\" après une fatigue ou un effort intense. Imagine que tu fais un marathon : tes muscles, ton cœur et même ton esprit ont besoin de temps pour se régénérer. La surcompensation, c'est l'idée que pendant cette récupération, ton corps va non seulement retrouver son état initial, mais aussi s'améliorer légèrement, comme s'il avait un peu \"plus de carburant\" ou d'énergie que la veille.\n\nEn pratique, c'est la raison pour laquelle tu peux te sentir \"un peu plus fort\" au début de la semaine après une période d'effort intensif. Par exemple, si tu cours tous les jours et que tu prends 10 jours de repos après un marathon, tu pourrais ressentir une légère amélioration de ta performance ou de ta récupération à ton retour. Cela vient souvent d'une meilleure efficacité musculaire ou d'une adaptation du système énergétique.\n\nPour bien l'expliquer, prenons l'exemple de la force musculaire : après une séance de musculation très intense, tes muscles sont en état de fatigue, et pendant la surcompensation, ils récupèrent et, surtout, ils \"reconstruisent\" légèrement leurs fibres en plus de leur forme d'origine. Résultat : au bout de quelques jours, tu peux avoir un peu plus de",
+     "ttft": 11.96,
+     "total": 67.57
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "La course, c’est un ballet où chaque pas compte,\nUn souffle qui danse entre la terre et le ciel.\n\n*(Et si tu veux un ton plus technique ou plus poétique, je peux ajuster !)*",
+     "ttft": 11.42,
+     "total": 24.37
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "```json\n{\n  \"archetype\": \"triathlon\",\n  \"outcome\": \"FINISH\",\n  \"discipline\": \"triathlon\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 13.16
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "```json\n{\n  \"archetype\": \"ultra_trail_mountain\",\n  \"outcome\": \"FINISH\",\n  \"discipline\": \"ultra-trail\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 9.58
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "```json\n{\n  \"archetype\": \"body_recomp\",\n  \"outcome\": \"BODY_COMPOSITION\",\n  \"discipline\": \"tennis\"\n}\n```",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 11.64
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "```json\n{\n  \"archetype\": \"body_recomp\",\n  \"outcome\": \"BODY_COMPOSITION\",\n  \"discipline\": \"yoga\"\n}\n```",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 13.74
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "```json\n{\n  \"archetype\": \"swim_endurance\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"natation\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 13.44
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "```json\n{\n  \"archetype\": \"body_recomp\",\n  \"outcome\": \"HABIT\",\n  \"discipline\": \"musculation_fondamentale\"\n}\n```",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 17.92
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "```json\n{\n  \"archetype\": \"ironman\",\n  \"outcome\": \"FINISH\",\n  \"discipline\": \"triathlon\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 11.1
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "```json\n{\n  \"archetype\": \"explore_discipline\",\n  \"outcome\": \"EXPLORE\",\n  \"discipline\": \"padel\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 9.52
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "```json\n{\n  \"archetype\": \"road_10k\",\n  \"outcome\": \"TIME\",\n  \"discipline\": \"course à pied\"\n}\n```",
+   "json": true,
+   "arch_ok": true,
+   "outcome_ok": true,
+   "total": 8.63
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "```json\n{\n  \"archetype\": \"trail_endurance\",\n  \"outcome\": \"FINISH\",\n  \"discipline\": \"randonnée en montagne\"\n}\n```",
+   "json": true,
+   "arch_ok": false,
+   "outcome_ok": true,
+   "total": 9.03
+  }
+ ],
+ "load_s": 25.0,
+ "max_rss_mb": 3581
+}

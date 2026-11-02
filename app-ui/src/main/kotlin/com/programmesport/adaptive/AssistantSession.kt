@@ -106,9 +106,16 @@ internal suspend fun interpretAssistant(
     /** Ticket opened synchronously at Send; the repository is the sole commit/erasure boundary. */
     lease: AssistantCommitLease? = null,
     resumeNote: String? = null,
+    /** D-25 : l'Assistant en ligne est actif ; le modèle peut répondre même si le modèle local est désactivé. */
+    cloudEnabled: Boolean = false,
+    /** D-25 : l'Assistant en ligne sans consentement Santé : aucune donnée de santé dans ce tour. */
+    forbidHealth: Boolean = false,
+    /** D-25 (IA-3) : l'arbitre en ligne, null hors ligne. */
+    arbiter: (suspend (String, String?) -> IntentVerdict?)? = null,
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
+    val healthAccess = state.settings.assistantHealthAccess && !forbidHealth
     val commitLease = lease ?: repo.beginAssistantCommit(conversation)
     try {
     val now = System.currentTimeMillis()
@@ -121,7 +128,7 @@ internal suspend fun interpretAssistant(
         val from=java.time.Instant.ofEpochMilli(selectedMetric.from)
         val until=java.time.Instant.ofEpochMilli(selectedMetric.until)
         when {
-            !state.settings.assistantHealthAccess -> AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.")
+            !healthAccess -> AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.")
             java.time.Duration.between(from,until)>java.time.Duration.ofDays(3661) ->
                 AssistantHealthAnalysis.unavailable("La période choisie est trop longue ; choisissez au plus dix ans dans Santé.")
             health==null -> AssistantHealthAnalysis.unavailable("La lecture de l’archive choisie n’est pas disponible.")
@@ -129,22 +136,23 @@ internal suspend fun interpretAssistant(
         }
     } else {
         val healthScope=AssistantHealthRequests.parse(text,java.time.Instant.ofEpochMilli(now),zone)
-        if(healthScope==null || health==null)null else if(!state.settings.assistantHealthAccess)
+        if(healthScope==null || health==null)null else if(!healthAccess)
             AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") else health.read(healthScope)
     }
     val outcome = AssistantTurnRunner.run(
         text = text,
-        world = assistantWorld(state, pack, now, zone),
+        world = assistantWorld(state, pack, now, zone).let { w -> if (forbidHealth) w.copy(settings = w.settings.copy(assistantHealthAccess = false)) else w },
         previous = previous,
         conversationId = conversation,
         instructions = ContentPack.assistantChatInstructions(),
         backend = backend,
-        modelEnabled = state.settings.localAssistantEnabled,
+        modelEnabled = state.settings.localAssistantEnabled || cloudEnabled,
         onChunk = { chunk -> if (repo.assistantCommitCurrent(commitLease)) onChunk(chunk) },
         turnCount = repo.conversationTurnCount(conversation),
         healthAnswer = healthAnswer,
         selectedContext = selectedContext,
         resumeNote = resumeNote,
+        arbiter = arbiter,
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     // The stable preface contains no measurements. An unrelated conversation must not be
@@ -153,7 +161,7 @@ internal suspend fun interpretAssistant(
     val generalWithoutPersonalContext = healthAnswer == null && selectedContext == null &&
         outcome.plan.topic in setOf(AssistantTopic.KNOWLEDGE, AssistantTopic.OTHER, AssistantTopic.SMALL_TALK, AssistantTopic.THANKS) &&
         outcome.plan.facts.isEmpty() && outcome.plan.actions.isEmpty() && !JournalLookup.OFFERED_TO_MODEL
-    val healthContextUsed = state.settings.assistantHealthAccess &&
+    val healthContextUsed = healthAccess &&
         (previous.any(AssistantModelPrivacy::automaticallyContainsHealth) || healthAnswer != null ||
             !generalWithoutPersonalContext && (state.observations.isNotEmpty() ||
                 assistantActivities(state).any(AssistantModelPrivacy::containsHealth)))

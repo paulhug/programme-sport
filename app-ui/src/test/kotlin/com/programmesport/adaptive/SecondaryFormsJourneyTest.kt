@@ -153,7 +153,7 @@ class SecondaryFormsJourneyTest {
         field("Description facultative", description)
         listOf(false, true).forEach { theme ->
             compose.runOnIdle { dark = theme }
-            compose.onNodeWithText("VOTRE DESTINATION COMMUNE").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("TA DESTINATION COMMUNE").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Enregistrer").assertIsDisplayed().assertIsEnabled()
             capture("programme-${if (theme) "dark" else "light"}")
         }

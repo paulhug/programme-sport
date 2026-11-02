@@ -101,7 +101,7 @@ object OutdoorStages {
     const val NOT_ESTIMATED_FR = "heure non estimée"
     const val REACHED_FR = "Atteinte"
     const val SKIPPED_FR = "Passage non confirmé"
-    const val EMPTY_FR = "Aucune étape. Pendant une pause de la sortie, vous pourrez ajouter une pause ou un ravitaillement là où vous êtes."
+    const val EMPTY_FR = "Aucune étape. Pendant une pause de la sortie, tu pourras ajouter une pause ou un ravitaillement là où tu es."
     const val PRIVACY_FR = "Les étapes ajoutées restent chiffrées sur ce téléphone et ne sont jamais envoyées."
     const val FORGET_FR = "Effacer les étapes de ce parcours"
     const val ADD_PAUSE_FR = "Ajouter une pause ici"
@@ -192,7 +192,7 @@ object OutdoorStages {
 
     fun forgetConfirm(): StagesConfirm2027 = StagesConfirm2027(
         "$FORGET_FR ?",
-        "Les pauses et ravitaillements ajoutés sur ce téléphone pour ce parcours sont effacés. Le parcours et vos sorties ne changent pas.",
+        "Les pauses et ravitaillements ajoutés sur ce téléphone pour ce parcours sont effacés. Le parcours et tes sorties ne changent pas.",
         "Effacer", "Annuler",
     )
 }

@@ -1,0 +1,12 @@
+Qwen3.5-2B|Qwen3.5-2B_int8.litertlm|qwen3.5-2b
+gemma-4-E2B-it-litert-lm|gemma-4-E2B-it.litertlm|gemma4-e2b
+gemma-4-E4B-it-litert-lm|gemma-4-E4B-it.litertlm|gemma4-e4b
+Qwen3.5-4B|Qwen3.5-4B_mixed_int4.litertlm|qwen3.5-4b
+Ministral-3-3B-Instruct-2512|Ministral-3-3B-Instruct-2512_q4_block32_ekv4096.litertlm|ministral3-3b
+SmolLM3-3B|SmolLM3-3B_q4_block32_ekv4096.litertlm|smollm3-3b
+LFM2.5-2.6B|LFM2.5-2.6B_int4.litertlm|lfm2.5-2.6b
+granite-4.2-3b|granite-4.2-3b_int4.litertlm|granite4.2-3b
+Qwen3-4B|qwen3_4b_mixed_int4.litertlm|qwen3-4b
+gemma-4-12B-it-litert-lm|gemma-4-12B-it.litertlm|gemma4-12b
+Qwen3.5-9B|Qwen3.5-9B_mixed_int4.litertlm|qwen3.5-9b
+Nemotron-3-Nano-4B|Nemotron-3-Nano-4B_int8.litertlm|nemotron3-nano-4b

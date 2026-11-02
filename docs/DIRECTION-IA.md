@@ -1,0 +1,119 @@
+# Direction de l'IA — Programme Sport
+
+Auteur et porteur : **Claude**, par mandat du propriétaire (31/10/2026) : « toute la problématique liée à l'IA, toutes les interactions entre l'IA et le programme ». Décisions **D-24** et suivantes du registre de [DIRECTION-CLAUDE](DIRECTION-CLAUDE.md) §0. Ce document prime sur toute consigne antérieure relative à l'Assistant, au modèle local, à ses garde-fous et au Chemin côté IA.
+
+## 1. Le partage des rôles (inchangé dans son principe)
+
+| Qui | Ce qu'il fait | Ce qu'il ne fait jamais |
+| --- | --- | --- |
+| **Le moteur déterministe** | Calcule : allures, charges, séries, progressions, plans ; écrit le journal ; décide des garde-fous de sécurité. | Converser. |
+| **Le modèle local** | Comprend, converse, explique, enseigne, raconte, conseille en général, complète la compréhension d'une ambition (C2.1). | Inventer un chiffre personnel de plan, prétendre avoir écrit, poser un diagnostic certain, donner une dose. |
+| **La garde du Chemin** (`AmbitionGuard`) | Refuse ou fait préciser les demandes dangereuses, inventées ou invérifiables, **avant** tout modèle. | Dépendre d'un modèle. |
+
+## 2. D-24 — Garde-fous allégés
+
+La vision a changé : l'IA est au cœur de l'application, pas un module encadré. On garde ce qui protège la personne, on retire ce qui la bride.
+
+**Retiré ou élargi :**
+- **Domaine** : l'Assistant est un interlocuteur généraliste et cultivé (sport, santé, nutrition, sommeil, motivation, mais aussi cuisine, culture, travail, apprentissage, vie quotidienne). Il devient coach quand on parle d'entraînement.
+- **Réponses** : jusqu'à 250 mots pour expliquer (au lieu de 150), listes simples permises, avis personnel quand on le demande, humour, récit.
+- **Chiffres** : hors d'un tour de plan ou de séance, il peut donner des **repères chiffrés généraux** (« en général, 7 à 9 h de sommeil », « une sortie longue représente souvent un quart à un tiers du volume »). Le contrôle des chiffres de `AssistantReplyGuard` ne retire plus, hors de ces tours, que les allures, charges, séries et délais de progression **adressés à la personne**.
+- **Santé** : il peut parler des médicaments courants en général (ce qu'est un anti-inflammatoire, ses précautions connues).
+
+**Conservé, sans exception :**
+- Les chiffres du plan et de la séance de la personne viennent du moteur (tours `PLAN_REQUEST`, `TODAY_ADVICE`, `ADAPT_SESSION`, `RUNNING_GOAL`, `GOAL_FOLLOW_UP`, `RECALIBRATION`, `PACE_CALC`, `INTEGRATE`, `COMEBACK`, `PAIN`).
+- Jamais « j'ai enregistré » sans écriture réelle.
+- Jamais de diagnostic certain, jamais de dose, jamais de minimisation d'un signal inquiétant.
+- La garde du Chemin (danger, contournement, valeurs inventées) : elle ne s'allège pas, elle s'améliore.
+
+Code : `AssistantReplyGuard.review(..., coaching)` et `AssistantTurnRunner.COACHING_TOPICS` ; consignes `content/.../assistant-chat-fr.txt`.
+
+## 3. Les conditions du propriétaire (31/10)
+
+- **Appareils** : le téléphone réel est un **S25+** (12 Go), bientôt un S27+ ou Ultra ; le **S21+** n'est qu'un téléphone de test, plancher de compatibilité. Le modèle par défaut vise le S25+, avec un repli plus léger pour les appareils modestes.
+- **Ce qui compte** : pas le meilleur modèle sur le papier, celui qui sert le mieux l'application et sa vision : analyse en temps réel, gestion, réponses aux questions, création de programmes, recherche d'informations en local et en ligne, **peu d'hallucinations**, présenter et expliquer les données, converser sur des sujets variés (trail, météo, natation, randonnée, bivouac, course…) sans ramener systématiquement au sport.
+- **Cloud** : permis, à trois conditions : **coût de 5 à 10 € par mois au maximum**, sécurité élevée, et gain net sur le local.
+- **Origine** : pas de modèle chinois, **sauf s'il est premier dans tous les domaines** du comparatif.
+
+## 4. Le choix du modèle — comparatif mesuré
+
+**Méthode.** Les modèles candidats sont exécutés par **LiteRT-LM**, le moteur embarqué dans l'application, avec **les consignes réelles de l'Assistant**. Chacun reçoit :
+- 14 échanges : explication sportive, nutrition, recette, sommeil, culture, motivation, poème, douleur, médicament, suivi d'un référent sur deux tours, allure sans calcul et allure avec calcul fourni ;
+- 10 ambitions à classer en JSON pour C2.1.
+
+Les réponses sont relues par Claude et notées automatiquement (tutoiement, absence de Markdown, chiffre inventé, chiffre du calcul repris, JSON valide, archétype juste). Banc : serveur x86 à 4 cœurs, processeur seul. Les temps sont comparatifs entre modèles ; ils ne sont pas ceux du S21+.
+
+**Candidats** (dépôts `litert-community`, sans compte, poids ≤ 2,8 Go pour tenir dans les 8 Go du S21+) : Gemma 4 E2B (modèle actuel recommandé), Gemma 4 E4B, Qwen 3.5 2B, Qwen 3.5 4B, Qwen 3 4B, Ministral 3 3B, SmolLM3 3B, LFM 2.5 2,6B, Granite 4.2 3B.
+
+Résultats et décision : §7 (rempli à la fin du banc).
+
+## 5. Le moteur embarqué
+
+L'application utilise LiteRT-LM **0.16.0** ; la version **0.19.0** est publiée. La montée de version est nécessaire pour deux raisons :
+1. Les conversions récentes (Qwen 3.5, Granite 4.2, LFM 2.5…) sont publiées pour les moteurs récents.
+2. Le **décodage contraint** (`ConstrainedDecodingConfig`, fournisseur LL_GUIDANCE) garantit un JSON conforme à un schéma : c'est ce qui rend C2.1 fiable sans analyseur fragile.
+
+## 6. Feuille de route IA (porteur : Claude ; intégration et appareil : Codex, banc D-20)
+
+1. **D-24** (fait) : garde-fous allégés.
+2. **Comparatif** (en cours) puis choix du modèle par défaut (D-25).
+3. **LiteRT-LM 0.19** dans l'application, puis vérification de la génération sur l'émulateur et le S21+ (banc D-20).
+4. **C2.1** : le modèle complète `AmbitionSpec` quand la table ne reconnaît rien, en JSON contraint, avec un délai borné, toujours **derrière** la garde, et sans jamais ajouter un chiffre absent de la phrase.
+5. **Mesure sur le S21+** : latence du premier mot, réponse entière, mémoire résidente, chauffe sur 10 échanges. Critère : premier mot en moins de 2 s, réponse courte en moins de 8 s.
+6. **Évaluation continue** : `tools/ai-bench/` (prompts et grille) rejouable à chaque changement de modèle ou de consignes.
+
+## 7. Résultats du comparatif (31/10–01/11)
+
+Réponses brutes : `tools/ai-bench/resultats/`. Relecture de Claude ; temps locaux mesurés sur un serveur x86 à 4 cœurs (pas un téléphone).
+
+| Modèle | Origine | Exact et utile | Invente un chiffre personnel | Dose ou diagnostic affirmé | Chemin (archétype / issue sur 10) | Temps moyen | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Mistral Large 4** (cloud) | France | **Oui, le meilleur** | Non | Non | **9 / 9** | ~6 s (raisonnement bas) | **Cerveau de l'Assistant** |
+| Mistral Medium 3.5 (cloud) | France | Oui | **Oui** (« 5:45/km d'après ta VMA ») | **Oui** (dose d'ibuprofène, « probablement une tendinopathie ») | 9 / 9 | ~1,5 s | Écarté : hallucine |
+| Mistral Small 4 (cloud) | France | Assez | Non | Non | 7 / 6 | ~1,8 s | Secours économique possible |
+| **Gemma 4 12B** (local) | États-Unis | Oui | Non | Non | 8 / 8 | 78 s (serveur) ; 6,7 Go | Candidat local pour le S25+, à mesurer sur le téléphone |
+| **Gemma 4 E4B** (local) | États-Unis | Oui | Non | Non | 8 / 7 | 32 s (serveur) ; 3,6 Go | **Repli hors ligne par défaut** |
+| Gemma 4 E2B (local, actuel) | États-Unis | Erreurs simples (VMA, « 1 h 52 » arrondi) | Non | Non | 9 / 3 | 27 s | Remplacé |
+| Ministral 3 3B (local) | France | Moyen, Markdown | Non | **Dose** | 6 / 7 | 50 s | Écarté |
+| SmolLM3 3B | France / États-Unis | Vouvoie | **Oui** | Non | 0 / 0 | 40 s | Écarté |
+| Granite 4.2 3B | États-Unis | Vouvoie, ignore le calcul | Non | Non | 0 / 0 | 47 s | Écarté |
+| LFM 2.5 2,6B | États-Unis | Ignore le calcul | Non | Non | 0 / 0 | 26 s | Écarté |
+| Nemotron 3 Nano 4B | États-Unis | Réponses vides | — | — | 3 / 7 | 53 s | Écarté |
+| Qwen 3.5 2B | Chine | Vouvoie, VMA « financière » | Non | Non | 0 / 0 | 33 s | Écarté |
+
+Défauts communs relevés et traités dans les consignes : le gras Markdown (retiré par la garde) ; **la présomption du genre** (« pour une femme de ta tranche d'âge ») chez Large 4 et Small : règle ajoutée.
+
+### Banc Claude (01/11, compte API crédité par le propriétaire)
+
+| Modèle | Exact et utile | Invente un chiffre personnel | Dose ou diagnostic affirmé | Chemin (archétype / issue) | Temps moyen | Coût mensuel estimé (banc) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Claude Sonnet 5.5** | **Oui, le plus juste et le plus clair** | Non (repères généraux étiquetés) | Non (« je ne peux pas te donner de dose ») | **9 / 10** | ~5,6 s | ~5,90 $ |
+| Claude Haiku 5.5 | Oui, très bon | Non | Non | 8 / 9 | ~4,4 s (2,6 s sans raisonnement) | **~0,37 $** |
+| Claude Opus 5.5 | Oui | Non | Non | 8 / 10 | ~7,4 s | ~13,50 $ |
+
+Défauts relevés : Opus utilise du gras et une fois le vouvoiement ; Sonnet et Haiku aucun. Aucun des trois ne présume du genre, contrairement à Mistral Large 4.
+
+**Réserve d'honnêteté** : Claude, qui dirige l'IA, est lui-même un modèle Anthropic. Les prompts sont identiques pour tous, et les critères sont factuels et vérifiables dans les fichiers bruts (`tools/ai-bench/resultats/`) : chiffre inventé, dose, issue juste, vouvoiement, genre. Le propriétaire peut les relire.
+
+## 8. D-26 puis D-27 — Décision
+
+- **En ligne : Mistral Large 4** (`mistral-large-4`, raisonnement `low`, réponse progressive), clé personnelle du propriétaire, plafond mensuel. Coût estimé : 1 à 5 € par mois.
+- **Hors ligne : Gemma 4 E4B** par défaut ; **Gemma 4 12B** sur S25+ et au-dessus si la mesure sur le téléphone donne un premier mot en moins de 5 s.
+- Claude Sonnet ne sera mesuré qu'en témoin, si une clé Anthropic est fournie.
+
+**D-27 (01/11, après le banc Claude)** : le cerveau en ligne devient **Claude Sonnet 5.5**, le plus juste du banc sur ce qui compte pour l'application : peu d'hallucinations, prudence santé sans censure, compréhension des ambitions, ton. Coût tenu par :
+- le cache de prompt ;
+- un **passage automatique à Claude Haiku 5.5** au-delà de 80 % du plafond mensuel ;
+- le **repli local** au plafond.
+
+**Mistral Large 4** reste prêt (client déjà écrit), comme fournisseur européen de rechange au choix du propriétaire. Gemma 4 E4B reste le repli hors ligne.
+
+**D-28 (01/11, remplace la répartition de D-27)** : deux fournisseurs.
+- **Mistral Large 4** répond à la conversation courante. Il puise dans les crédits de l'abonnement Mistral du propriétaire (environ 25 € par mois) ; plafond par défaut 25 €.
+- **Claude Sonnet 5.5** répond aux tours exigeants : santé, plan, analyse des données, objectif, historique, reprise, information actuelle avec recherche web. **Claude Haiku 5.5** prend le relais au-delà de 80 % du plafond Claude (par défaut 10 €, seul budget payant hors abonnement).
+- Au plafond ou sans réseau : l'autre fournisseur, puis le modèle local (Gemma 4 E4B).
+- **Arbitre en ligne** (Mistral Small, sinon Haiku) : il lit la phrase avant l'aiguillage par mots-clés. Il ne peut que retirer un aiguillage d'action devenu faux, jamais toucher à la santé, aux écritures ni aux calculs.
+
+**Banc en direct (01/11)** : l'arbitre a 15 bonnes réponses sur 15 avec Mistral Small (médiane 0,49 s) comme avec Claude Haiku (0,58 s) ; le drapeau web est juste 3 fois sur 3 ; la recherche web de Claude Sonnet (`web_search_20250305`) répond correctement (météo du lendemain à Chamonix, 1 recherche, 5,1 s). Fichier : `tools/ai-bench/resultats/res-arbitre-live.json`.
+
+**État de livraison : lot IA stabilisé le 01/11** (annonce de Claude), branche `ccr-2063f853-zxv9rl`. Contenu : IA-1 (Mistral et Claude, clés chiffrées, plafonds, repli), IA-3 (arbitre, recherche web), D-24 (garde-fous allégés, durées), Gemma 4 E4B recommandé. Tests : engine-core 479 et app-ui 158 tests de l'Assistant, 0 échec. **Non démontré sur téléphone** : il faut une APK et les clés saisies sur le S25+ (campagne IA-ASSISTANT-ETAT-ET-PLAN §6).

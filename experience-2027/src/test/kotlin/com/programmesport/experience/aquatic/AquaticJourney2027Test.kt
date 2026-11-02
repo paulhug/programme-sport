@@ -29,7 +29,7 @@ class AquaticJourney2027Test {
         assertEquals("Pas encore de bilan", AquaticJourney2027.stateFr(s.first()))
         assertTrue(s.first { it.skill == AquaticSkill.ENTRY }.suggested)
         assertTrue(s.first { it.skill == AquaticSkill.OBJECT_TRANSPORT }.teacherRequired)
-        assertEquals("Aucun bilan pour l'instant. La carte se remplit après vos séances, avec vos propres constats.", AquaticJourney2027.summaryFr(s))
+        assertEquals("Aucun bilan pour l'instant. La carte se remplit après tes séances, avec tes propres constats.", AquaticJourney2027.summaryFr(s))
     }
 
     @Test fun theStrongestReportedEvidenceIsShownWithTheRealSessionCount() {

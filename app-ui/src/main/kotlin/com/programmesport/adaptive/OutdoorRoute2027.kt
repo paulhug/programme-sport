@@ -109,7 +109,7 @@ internal fun OutdoorRoute2027(
                         modifier = Modifier.testTag("outdoor-profile-next")) { Text("Point suivant ›") } })
                 val multi = p.runs.map { it.samples.first().leg }.distinct().size > 1 || p.gaps.isNotEmpty()
                 Text(cursor?.let { c -> OutdoorScenes.readingFr(c, multi) + (confidence?.at(c.distanceM)?.let { " · ${it.labelFr.lowercase()}" } ?: "") }
-                    ?: "Touchez ou glissez sur le profil : la carte montre le même point. Pincez pour agrandir une portion.",
+                    ?: "Touche ou glisse sur le profil : la carte montre le même point. Pince pour agrandir une portion.",
                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outdoor-profile-reading"))
                 p.gaps.forEach { Text(it.labelFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
                 relief?.let { r ->
@@ -228,7 +228,7 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
     }
     Canvas(Modifier.fillMaxWidth().height(height - 20.dp + foot).testTag("outdoor-profile")
         .semantics {
-            contentDescription = scene.descriptionFr + (hereM?.let { " Vous êtes à ${OutdoorScenes.km(it)} du départ." } ?: "") +
+            contentDescription = scene.descriptionFr + (hereM?.let { " Tu es à ${OutdoorScenes.km(it)} du départ." } ?: "") +
                 (ribbon?.let { " Praticabilité : ${it.shares.joinToString(", ") { s -> "${s.labelFr.lowercase()} ${OutdoorScenes.km(s.lengthM)}" }}." } ?: "") +
                 (window?.let { " Portion agrandie de ${km(it.start)} à ${km(it.endInclusive)}." } ?: "")
             customActions = listOfNotNull(
@@ -342,7 +342,7 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
         drawText(measurer.measure(if (window == null) "0" else km(w0), label), topLeft = Offset(l, axisY))
         hereM?.takeIf { it in w0..w1 }?.let { m ->
             drawLine(here, Offset(X(m), 0f), Offset(X(m), h), 2.5.dp.toPx())
-            val t = measurer.measure("vous", label.copy(color = here, fontWeight = FontWeight.Bold))
+            val t = measurer.measure("te", label.copy(color = here, fontWeight = FontWeight.Bold))
             drawText(t, topLeft = Offset((X(m) + 4.dp.toPx()).coerceAtMost(size.width - t.size.width), 0f))
         }
         cursor?.takeIf { it.distanceM in w0..w1 }?.let { c ->

@@ -376,8 +376,10 @@ object AssistantTurnPlanner {
             else listOf("Consigne — question de fond : explique vraiment, à la mesure de la question (définition, mécanismes, repères généraux, " +
                 "erreurs fréquentes ou moyens de progresser selon ce qui est demandé), avec des exemples si c'est utile. Rien n'est à enregistrer ni à planifier."),
             emptyList(),
-            "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
-                "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance.",
+            if (AssistantSignals.aboutSport(text)) "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
+                "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance."
+            // D-24 : une question hors sport n'est pas ramenée à l'entraînement.
+            else "Le modèle d'IA est indisponible pour l'instant : je ne peux pas répondre à cette question sans lui.",
         )
 
         // 10. Ce que l'analyse déterministe a reconnu d'autre : séance réalisée, mesure, objectif.
@@ -399,8 +401,9 @@ object AssistantTurnPlanner {
             AssistantTopic.SMALL_TALK, proposal, emptyList(), emptyList(), AssistantIntake.greetingResponse(text))
         return AssistantTurnPlan(
             AssistantTopic.OTHER, proposal, emptyList(), emptyList(),
-            "Sans le modèle local, je ne sais pas répondre à ça. Je peux te donner ta séance du jour, " +
-                "adapter une séance, préparer un plan ou calculer une allure.",
+            if (AssistantSignals.aboutSport(text)) "Sans le modèle local, je ne sais pas répondre à ça. Je peux te donner ta séance du jour, " +
+                "adapter une séance, préparer un plan ou calculer une allure."
+            else "Le modèle d'IA est indisponible pour l'instant : je ne peux pas répondre à ça sans lui.",
         )
     }
 

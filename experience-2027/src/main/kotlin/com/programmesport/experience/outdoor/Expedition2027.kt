@@ -191,8 +191,8 @@ object Expedition2027 {
 
     fun create(name: String, kind: ExpeditionKind, dayCount: Int, now: Long): ExpeditionResult {
         val clean = name.trim()
-        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Donnez un nom de 1 à 80 caractères.")
-        if (dayCount !in 1..MAX_DAYS) return ExpeditionResult.Rejected("Choisissez entre 1 et $MAX_DAYS journées.")
+        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Donne un nom de 1 à 80 caractères.")
+        if (dayCount !in 1..MAX_DAYS) return ExpeditionResult.Rejected("Choisis entre 1 et $MAX_DAYS journées.")
         if (now < 0) return ExpeditionResult.Rejected("Horodatage de création invalide.")
         val days = (1..dayCount).map { index ->
             ExpeditionDay(id = freshId(), title = "Journée $index")
@@ -202,7 +202,7 @@ object Expedition2027 {
 
     fun rename(exp: Expedition, name: String, now: Long): ExpeditionResult {
         val clean = name.trim()
-        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Donnez un nom de 1 à 80 caractères.")
+        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Donne un nom de 1 à 80 caractères.")
         return ExpeditionResult.Ok(exp.copy(name = clean, updatedAt = now))
     }
 
@@ -313,7 +313,7 @@ object Expedition2027 {
     ): ExpeditionResult = edit(exp, dayId, now) { day ->
         if (day.stops.size >= MAX_STOPS) return ExpeditionResult.Rejected("$MAX_STOPS arrêts déclarés au plus par journée.")
         val clean = name.trim()
-        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Nommez la pause, le ravitaillement ou le lieu (1 à 80 caractères).")
+        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Nomme la pause, le ravitaillement ou le lieu (1 à 80 caractères).")
         if (note.length > MAX_NOTE) return ExpeditionResult.Rejected("Note trop longue (4 000 caractères au plus).")
         val positioned = lat != null || lon != null
         if (positioned && (lat == null || lon == null || !com.programmesport.GeoPoint(lat, lon).valid())) {
@@ -377,7 +377,7 @@ object Expedition2027 {
     fun addGear(exp: Expedition, slot: GearSlot, label: String, now: Long): ExpeditionResult {
         if (exp.gear.size >= MAX_GEAR) return ExpeditionResult.Rejected("$MAX_GEAR objets au plus dans la liste.")
         val clean = label.trim()
-        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Nommez l'objet (1 à 80 caractères).")
+        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Nomme l'objet (1 à 80 caractères).")
         if (exp.gear.any { it.label.equals(clean, ignoreCase = true) }) return ExpeditionResult.Ok(exp)
         return ExpeditionResult.Ok(exp.copy(gear = exp.gear + GearItem(freshId(), slot, clean), updatedAt = now))
     }

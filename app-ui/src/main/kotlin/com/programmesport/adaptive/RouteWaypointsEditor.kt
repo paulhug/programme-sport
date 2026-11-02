@@ -59,7 +59,7 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
     fun select(value:String) { if(haptics)feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove);onShape(value) }
     SignatureSurface(SignatureTone.CALM) {
         Text("Départ, arrivée et étapes",style=MaterialTheme.typography.titleLarge)
-        Text("Quel trajet préparez-vous ?",style=MaterialTheme.typography.bodyLarge)
+        Text("Quel trajet prépares-tu ?",style=MaterialTheme.typography.bodyLarge)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("GENERATED_LOOP","POINT_TO_POINT","ORDERED").forEach { id->
                 val active=shape==id

@@ -55,13 +55,13 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
     Page("Programmes d’objectifs", "Plusieurs objectifs. Une destination commune.") {
         Secondary("Retour", dismiss)
         SignatureSurface(SignatureTone.AURORA) {
-            Overline("VOS TRAJECTOIRES")
-            Text("Dessiner votre cap.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-            Text("Rassemblez les performances et les capacités qui comptent pour vous. Chaque objectif garde ses propres repères.",
+            Overline("TES TRAJECTOIRES")
+            Text("Dessiner ton cap.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Text("Rassemble les performances et les capacités qui comptent pour toi. Chaque objectif garde ses propres repères.",
                 style = MaterialTheme.typography.bodyLarge)
         }
-        if (state.goalPrograms.isEmpty()) EmptyState(SportIcons.Programs, "Votre premier ensemble d’objectifs",
-            "Les objectifs déjà enregistrés restent disponibles. Regroupez-les pour suivre une même destination.")
+        if (state.goalPrograms.isEmpty()) EmptyState(SportIcons.Programs, "Ton premier ensemble d’objectifs",
+            "Les objectifs déjà enregistrés restent disponibles. Regroupe-les pour suivre une même destination.")
         state.goalPrograms.sortedByDescending { it.modified }.forEach { program ->
             val progress = GoalPrograms.progress(program, state.goals)
             Card(onClick = { selectedId = program.id }, shape = RoundedCornerShape(28.dp),
@@ -150,17 +150,17 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
         return
     }
 
-    Page(program.title, program.description ?: "Votre trajectoire, objectif par objectif.") {
+    Page(program.title, program.description ?: "Ta trajectoire, objectif par objectif.") {
         Secondary("Retour aux programmes", back)
         val progress = GoalPrograms.progress(program, state.goals)
         SignatureSurface(SignatureTone.AURORA) {
             Overline(programStatus(program.status))
-            Text(if (progress.total > 0) "${progress.complete} / ${progress.total}" else "Votre prochain cap",
+            Text(if (progress.total > 0) "${progress.complete} / ${progress.total}" else "Ton prochain cap",
                 style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-            Text(if (progress.total > 0) "objectifs atteints" else "Ajoutez ou rattachez vos objectifs pour suivre cet ensemble.",
+            Text(if (progress.total > 0) "objectifs atteints" else "Ajoute ou rattache tes objectifs pour suivre cet ensemble.",
                 style = MaterialTheme.typography.bodyMedium)
             if (progress.total > 0) LinearProgressIndicator(progress = { progress.complete.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
-            if (program.status != GoalProgramStatus.ACTIVE) Text("Les objectifs sont conservés. Réactivez le programme pour reprendre ses propositions d’entraînement.",
+            if (program.status != GoalProgramStatus.ACTIVE) Text("Les objectifs sont conservés. Réactive le programme pour reprendre ses propositions d’entraînement.",
                 style = MaterialTheme.typography.bodyMedium)
             program.defaultDeadline?.let { Text("Échéance commune : ${GoalDates.display(it)}", style = MaterialTheme.typography.titleMedium) }
             WideButton("Feuille de route adaptative du programme") { showingProgramRoadmap = true }
@@ -236,7 +236,7 @@ internal fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<S
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editDeadline,{editDeadline=it});Text("Modifier l’échéance")}
         ProgramDateField("Échéance",deadline,{deadline=it;editDeadline=true})
         Empty("Les objectifs sélectionnés deviennent des exceptions individuelles ; les autres conservent leur héritage.")
-        if(error) Text("Choisissez au moins une modification valide.",color=MaterialTheme.colorScheme.error)
+        if(error) Text("Choisis au moins une modification valide.",color=MaterialTheme.colorScheme.error)
         WideButton("Appliquer à ${selected.size} objectif(s)") {
             try {
                 require(editPriority || editDeadline)
@@ -263,7 +263,7 @@ internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram
         deadline != (old?.defaultDeadline?.let(GoalDates::display) ?: "") || applyPriority || applyDeadline
     val close = { if (dirty) discard = true else dismiss() }
     FormDialog(if (old?.title.isNullOrBlank()) "Nouveau programme" else "Modifier le programme", close, actions = {
-        if (error) Text("Vérifiez le titre, la priorité et l’échéance.", color = MaterialTheme.colorScheme.error)
+        if (error) Text("Vérifie le titre, la priorité et l’échéance.", color = MaterialTheme.colorScheme.error)
         Text(if (applyPriority || applyDeadline) "Enregistrer confirme le programme et les valeurs communes cochées."
             else "Enregistrer confirme les paramètres de ce programme.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -278,8 +278,8 @@ internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram
         }
     }) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("VOTRE DESTINATION COMMUNE")
-            Text(title.ifBlank { "Rassembler vos objectifs." }, style = MaterialTheme.typography.headlineSmall)
+            Overline("TA DESTINATION COMMUNE")
+            Text(title.ifBlank { "Rassembler tes objectifs." }, style = MaterialTheme.typography.headlineSmall)
             Text(programStatus(GoalProgramStatus.valueOf(status)), style = MaterialTheme.typography.titleMedium)
             Text("Priorité commune : ${priorityChoices[priority] ?: "aucune"}", style = MaterialTheme.typography.bodyMedium)
             Text(if (deadline.isBlank()) "Échéance commune non renseignée" else "Échéance saisie : $deadline",
@@ -295,7 +295,7 @@ internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram
         Empty("Ces valeurs servent de défaut. Chaque objectif peut conserver une exception.")
         if (old?.title?.isNotBlank() == true) {
             SectionHeader("Application aux objectifs")
-            Text("Cochez les valeurs à appliquer à tous les objectifs rattachés. Les autres exceptions restent conservées.",
+            Text("Coche les valeurs à appliquer à tous les objectifs rattachés. Les autres exceptions restent conservées.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(applyPriority, { applyPriority = it })
