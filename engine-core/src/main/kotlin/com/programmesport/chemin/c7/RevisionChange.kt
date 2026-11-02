@@ -180,6 +180,17 @@ object RevisionFactsReader {
             }
         }
         fun testResults() {
+            // A protocol version identifies a protocol, never an immutable journal event.
+            // Match the entire result against its unique canonical head; a neighbour at the same
+            // protocol (or a newer recording) is not a witness for this result.
+            fun exactHead(journal: SelfJournal, result: TestResult): Entry? = journal.entries
+                .singleOrNull { it.kind == "test" && it.entity == result.id }
+                ?.takeUnless { it.deleted }
+                ?.takeIf { runCatching { Codec.json.decodeFromString<TestResult>(it.payload) }.getOrNull() == result }
+            fun source(journal: SelfJournal, result: TestResult): SourceRef {
+                val head = exactHead(journal, result)
+                return SourceRef("test", result.id, head?.id, head?.recorded ?: result.at)
+            }
             val beforeAttempts = before.tests.groupBy { it.attempt ?: it.id }
             val afterAttempts = after.tests.groupBy { it.attempt ?: it.id }
             (afterAttempts.keys - beforeAttempts.keys).forEach { attempt ->
@@ -188,24 +199,32 @@ object RevisionFactsReader {
                 val comparable = t.at <= now && protocol != null && BenchmarkReducer.validResult(t) &&
                     t.context == "standardized" && t.respected && t.warmupDone && t.deviations.isEmpty() &&
                     t.conditions != null && (protocol.guided?.mode?.isRun != true || RunningGoals.eligible(protocol, t, now))
+                val reference = source(after, t)
                 changes += RevisionChange("test:$attempt",
                     if (comparable) RevisionChangeKind.TEST_RESULT_APPEARED else RevisionChangeKind.TEST_RESULT_UNCOMPARABLE,
                     if (comparable) "Résultat comparable nouveau au protocole ${t.protocol} (version ${t.version})."
                     else "Résultat reçu au protocole ${t.protocol} sans conditions comparables : visible, jamais une preuve de progression.",
-                    attempt, t.at, listOf(SourceRef("test", attempt, t.version, t.at)))
+                    attempt, reference.at ?: t.at, listOf(reference))
             }
             beforeAttempts.keys.intersect(afterAttempts.keys).forEach { attempt ->
                 val left = beforeAttempts[attempt]!!.maxBy { it.at }
                 val right = afterAttempts[attempt]!!.maxBy { it.at }
-                if (left != right) changes += RevisionChange("corrected:$attempt", RevisionChangeKind.RESULT_CORRECTED,
-                    "Résultat corrigé au protocole ${right.protocol} : la conclusion antérieure n'est plus affirmée.",
-                    attempt, right.at, listOf(SourceRef("test", attempt, right.version, right.at)))
+                if (left != right) {
+                    val reference = source(after, right)
+                    changes += RevisionChange("corrected:$attempt", RevisionChangeKind.RESULT_CORRECTED,
+                        "Résultat corrigé au protocole ${right.protocol} : la conclusion antérieure n'est plus affirmée.",
+                        attempt, reference.at ?: right.at, listOf(reference))
+                }
             }
             (beforeAttempts.keys - afterAttempts.keys).forEach { attempt ->
                 val t = beforeAttempts[attempt]!!.maxBy { it.at }
+                val oldHead = exactHead(before, t)
+                val removed = after.entries.singleOrNull { it.kind == "test" && it.entity == t.id }
+                    ?.takeIf { it.deleted && oldHead != null && it.supersedes == oldHead.id }
+                val reference = removed?.let { SourceRef("test", t.id, it.id, it.recorded) } ?: source(before, t)
                 changes += RevisionChange("withdrawn:$attempt", RevisionChangeKind.RESULT_WITHDRAWN,
                     "Résultat retiré au protocole ${t.protocol} : ses conclusions deviennent injustifiées.",
-                    attempt, now, listOf(SourceRef("test", attempt, t.version, t.at)))
+                    attempt, reference.at ?: now, listOf(reference))
             }
         }
         fun observations() {

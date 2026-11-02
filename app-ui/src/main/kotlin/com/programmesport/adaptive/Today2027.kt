@@ -85,6 +85,7 @@ import com.programmesport.experience.discovery.FirstUseFacts
 import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.discovery.FirstUseScreen
 import com.programmesport.experience.today.*
+import com.programmesport.experience.ambition.AmbitionPathFeedScene
 import com.programmesport.experience.training.LivePresence
 import com.programmesport.experience.training.NextAfterSessionBinding
 import com.programmesport.healtharchive.HealthDataFiles
@@ -128,6 +129,8 @@ internal fun Today2027(
     /** La séance ouverte reprend le premier plan (barre de reprise). */
     resumeLive: () -> Unit = {},
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
+    pathFeed: AmbitionPathFeedScene = AmbitionPathFeedScene(),
+    onReviewPath: ((String) -> Unit)? = null,
 ) {
     val batterySnapshot by vm.sportState.collectAsState()
     val batteryLine = computed(batterySnapshot?.revision, System.currentTimeMillis() / 60_000) {
@@ -321,6 +324,8 @@ internal fun Today2027(
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
             // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
             MorningBrief2027(motion)
+            if (onReviewPath != null && pathFeed.hasVisibleBriefContent)
+                AmbitionPathDay2027(pathFeed, onReviewPath)
             WeekReviewEntry()
             // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.
             LivingBody2027(state.sessions, tick, motion)
