@@ -44,7 +44,8 @@ class AmbitionPlannedSessionSafetyTest {
             vm.repo.put("pain", originalPain.id, Codec.json.encodeToString(originalPain), originalPain.at)
             vm.repo.currentKinds(setOf("pain")).single().id
         }
-        val approved = WeekActions.adoptedPlan(planned)
+        val persistedPlanned = compose.repositoryFixture { requireNotNull(vm.repo.activity(planned.id)) }
+        val approved = WeekActions.adoptedPlan(persistedPlanned)
         assertEquals(planned.targets, approved.steps)
         assertTrue(approved.steps.all { it.load.valid() && AdjustmentValidation.valid(it) })
         // Same exercise/plan is admissible to the very same safety gate before the rule amendment.
@@ -70,7 +71,7 @@ class AmbitionPlannedSessionSafetyTest {
         assertTrue(refused, refused!!.contains("Restriction active"))
         assertFalse(started)
         assertEquals(beforeStart, compose.repositoryFixture { vm.repo.currentKinds(setOf("activity", "pain", "session", "decision")) })
-        assertEquals(planned, compose.repositoryFixture { vm.repo.activity(planned.id) })
+        assertEquals(persistedPlanned, compose.repositoryFixture { vm.repo.activity(planned.id) })
         assertTrue(compose.repositoryFixture { vm.repo.currentKinds(setOf("session", "decision")).isEmpty() })
     }
 }

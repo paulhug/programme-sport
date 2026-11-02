@@ -46,7 +46,7 @@ internal object AmbitionRevisionBinding {
             if (held != null && proposed != null && held.seal != proposed.seal)
                 add("Couverture du chemin : ${CoverageSeal.valueOf(held.seal.name).labelFr} → ${CoverageSeal.valueOf(proposed.seal.name).labelFr}.")
         }.distinct()
-        val history = read.history.sortedByDescending { it.recordedAt }.map { entry ->
+        val history = read.history.map { entry ->
             AmbitionRevisionHistoryScene(entry.recordedAt, date(entry.recordedAt, zone),
                 displayText(entry.decision.whyFr), when (entry.decision.decision) {
                     PathDecision.ADOPT -> "Chemin adopté après validation."
@@ -143,6 +143,7 @@ internal object AmbitionRevisionBinding {
             "pain" -> "Déclaration de douleur"
             "settings", "preferences" -> "Disponibilité ou préférences déclarées"
             "equipment" -> "Matériel déclaré"
+            "sport_engagement", "engagement" -> "Engagement de planning déclaré"
             "goal" -> "Ambition canonique"
             "pack", "method" -> "Catalogue et méthode versionnés"
             "activity", "session" -> "Séance du journal"

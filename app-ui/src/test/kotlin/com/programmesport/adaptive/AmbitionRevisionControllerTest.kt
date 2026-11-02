@@ -92,6 +92,18 @@ class AmbitionRevisionControllerTest {
             sources = listOf(Source(Origin.MANUAL, "SYNTHETIC · activité terminée déclarée", at = at)))
     }
 
+    private fun contentDiff(goalId: String): String = compose.repositoryFixture {
+        val read = repo.readAmbitionPath(goalId, pack)
+        val held = requireNotNull(read.current)
+        val fresh = CheminProjector.project(AmbitionUnderstanding.understand(read.goal.name), read.facts,
+            com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, pack))
+        held.sessions.joinToString("; ") { old ->
+            val possible = fresh.sessions.filter { it.methodId == old.methodId && it.plan.id == old.plan.id }
+            val next = possible.firstOrNull { it.envelope?.civilDay == old.envelope?.civilDay } ?: possible.firstOrNull()
+            "${old.plan.id}: exists=${next != null}, plan=${old.plan == next?.plan}, steps=${old.plan.steps == next?.plan?.steps}, sources=${old.sources == next?.sources}, envelope=${old.envelope} -> ${next?.envelope}"
+        }
+    }
+
     @Test fun isolatedCompletedActivityHasAnExplicitP4ReconfirmationThenAllowsTheNextExactPlacement() {
         val original = adoptedRun()
         openPlacement(original)
@@ -104,9 +116,18 @@ class AmbitionRevisionControllerTest {
         assertEquals(AmbitionRevisionStage.CURRENT, revision.presentation.value!!.stage)
         val after = compose.repositoryFixture { repo.readAmbitionPath(original.id, pack) }
         assertNotEquals(JournalFingerprint.of(before.before!!), JournalFingerprint.of(after.facts.journal))
+        fun outsideNormalizedActivity(j: SelfJournal) = j.copy(input = j.input.copy(activities = emptyList()),
+            entries = j.entries.filterNot { it.kind in setOf("activity", "raw_activity") })
+        assertEquals("No non-activity business fact changed; only canonical activity and its linked raw source were appended.",
+            JournalFingerprint.of(outsideNormalizedActivity(before.before!!)),
+            JournalFingerprint.of(outsideNormalizedActivity(after.facts.journal)))
+        val newRaw = after.facts.journal.entries.filter { it.kind == "raw_activity" && it.entity in
+            after.facts.journal.input.activities.single { activity -> activity.id == walk.id }.rawObservationIds }
+        assertEquals(1, newRaw.size)
+        assertEquals(walk.id, Codec.json.decodeFromString<RawActivityObservation>(newRaw.single().payload).activity.id)
         openPlacement(original)
         assertNotNull("Fresh facts must not silently replace the held baseline.", placement.state.value.errorFr)
-        assertTrue("STABLE after a harmless completion needs a real decision, not a dead-end message: ${revision.presentation.value}",
+        assertTrue("STABLE after a harmless completion needs a real decision: stage=${revision.presentation.value!!.stage}, limits=${revision.presentation.value!!.limitsFr}, C4=${contentDiff(original.id)}",
             revision.presentation.value!!.canPrepareReconfirmation)
         val criticalBefore = compose.repositoryFixture { repo.currentKinds(setOf("activity", "test", "session")) }
         compose.runOnIdle { revision.prepareReconfirmation() }
@@ -134,7 +155,12 @@ class AmbitionRevisionControllerTest {
         assertEquals(placement.state.value.errorFr, ActionPhase.DONE, placement.state.value.action?.phase)
         val planned = compose.repositoryFixture { repo.currentKinds(setOf("activity")).map { Codec.json.decodeFromString<Activity>(it.payload) }.single { it.state == ActivityState.PLANNED } }
         assertEquals(candidate.plan.steps, planned.targets)
-        assertEquals(walk, compose.repositoryFixture { repo.activity(walk.id) })
+        val canonicalWalk = compose.repositoryFixture { repo.activity(walk.id) }
+        assertEquals(walk.copy(rawObservationIds = canonicalWalk!!.rawObservationIds), canonicalWalk)
+        // A genuine P4 booking is a dated planning fact, not performance or an implicit held-path update.
+        openRevision(renewed.goal)
+        assertTrue("A canonical PLANNED booking must not strand the next placement: stage=${revision.presentation.value!!.stage}, limits=${revision.presentation.value!!.limitsFr}",
+            revision.presentation.value!!.canPrepareAdoption || revision.presentation.value!!.canPrepareReconfirmation)
     }
 
     @Test fun oneRelevantCompletedRunCannotLeaveBothAQualifiedRevisionAndReconfirmationUnavailable() {
@@ -143,7 +169,7 @@ class AmbitionRevisionControllerTest {
         compose.repositoryFixture { repo.saveActivity(run) }
         openRevision(goal)
         val scene = revision.presentation.value!!
-        assertTrue("Actual controller dead end after one completed run: stage=${scene.stage}, limits=${scene.limitsFr}, errors=$errors",
+        assertTrue("Actual controller dead end after one completed run: stage=${scene.stage}, limits=${scene.limitsFr}, errors=$errors, C4=${contentDiff(goal.id)}",
             scene.canPrepareAdoption || scene.canPrepareReconfirmation)
         assertTrue(compose.repositoryFixture { repo.currentKinds(setOf("activity")).map { Codec.json.decodeFromString<Activity>(it.payload) }.none { it.state == ActivityState.PLANNED } })
         assertNull(revision.action.value)
