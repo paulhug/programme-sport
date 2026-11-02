@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NextSportSessionJourneyTest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-11-02T18:25:52.739Z" hostname="307fb7d058d1" time="26.161">
+  <properties/>
+  <testcase name="uneSeanceSansSerieNInventeAucunRealise" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="5.135"/>
+  <testcase name="uneSeanceEcritureOuvreLaProchaineSeanceAvecSesDurees" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="20.535">
+    <failure message="java.lang.AssertionError: le bilan refermé : toujours faux après 20000 ms.&#10;— fenêtre 1 sur 2 —&#10;Text = '[Séances]'&#10;Text = '[Ambitions]'&#10;Text = '[Exercices]'&#10;Text = '[Entraînement]'&#10;Text = '[Aucune séance guidée cette semaine]'&#10;Text = '[PROCHAINE SÉANCE]'&#10;Text = '[Mobilité et contrôle]'&#10;Text = '[≈, 23, min, 8, étapes, 12, séries, facile]'&#10;Text = '[au début, Marche facile : installation]'&#10;Text = '[‹ Série précédente]'&#10;Text = '[Série suivante ›]'&#10;Text = '[Voir la séance complète]'&#10;Text = '[Changer ma séance]'&#10;Text = '[Pourquoi cette séance ?]'&#10;Text = '[Ensuite]'&#10;Text = '[Trajectoire]'&#10;Text = '[L'ordre évolue avec le réalisé et la récupération ; ce n'est pas un calendrier.]'&#10;Text = '[4, Mobilité et contrôle, ≈ 23 min · facile · piste, pas un rendez-vous]'&#10;Text = '[3, Jambes au poids du corps, ≈ 33 min · modérée · probable]'&#10;Text = '[2, ENSUITE, Prise de repères · corps entier, ≈ 27 min · facile · probable, Mobilité : référence à construire]'&#10;Text = '[glisser pour feuilleter]'&#10;Text = '[Dernières séances]'&#10;Text = '[Historique]'&#10;Text = '[Force, Hier · Réalisée · 2 séries faites sur 4]'&#10;Text = '[OUTILS]'&#10;Text = '[Objectifs et trajectoire, Plusieurs objectifs, une même progression]'&#10;… 14 autre(s).&#10;— fenêtre 2 sur 2 —&#10;Text = '[DIMANCHE 1 NOVEMBRE]'&#10;Text = '[Séance terminée]'&#10;Text = '[Force]'&#10;Text = '[Séance réalisée]'&#10;Text = '[Durée inconnue : séance commencée avant que l'application mesure le temps]'&#10;Text = '[2, séries sur 4]'&#10;Text = '[320, kg de volume calculé]'&#10;Text = '[ET MAINTENANT]'&#10;Text = '[Aucune séance n'est prévue pour l'instant.]'&#10;Text = '[CE QUE J'APPRENDS]'&#10;Text = '[Pas assez de données comparables pour en retenir quelque chose.]'&#10;Text = '[MA PROCHAINE SÉANCE]'&#10;Text = '[Proposition : rien n'est ajouté à ton journal ni à ton planning.]'&#10;Text = '[2 séries faites sur 4 · 1 série avec une charge saisie · 1 au poids du corps · réserve (RIR) et effort ressenti (RPE) non déclarés]'&#10;Text = '[30 min · ≈ 46]'&#10;Text = '[45 min · ≈ 55]'&#10;Text = '[60 min · ≈ 55]'&#10;Text = '[60 min demandées · ≈ 55 min de séance réelle]'&#10;Text = '[Durée observée : inconnue — cette séance n'a pas de durée mesurée]'&#10;Text = '[60 min demandées · 55 min de séance réelle : aucune exposition démontrée comparable pour bridge, calf : leur dose reste celle du catalogue, en un seul passage, et leurs séries ne sont pas gonflées sans preuve ; les exercices démontrés, eux, servent le budget. Ce qu'il faut mesurer pour une séance plus complète : enregistre tes séries réelles de bridge, calf (répétitions et charges) — la prochaine séance s'appuiera sur ces preuves et pourra servir le budget demandé.]'&#10;Text = '[CE QUI CHANGE]'&#10;Text = '[Pompes au mur : 1 × 10 répétitions · Poids du corps → 2 × 6 répétitions · Poids du corps · RIR 4]'&#10;Text = '[Squat au poids du corps : 1 × 8 répétitions · 40 kg au total, barre comprise → 2 × 8 répétitions · Poids du corps · RIR 4]'&#10;Text = '[LE CONTENU]'&#10;Text = '[Échauffement]'&#10;Text = '[≈ 7 min]'&#10;… 122 autre(s)." type="java.lang.AssertionError">java.lang.AssertionError: le bilan refermé : toujours faux après 20000 ms.
+— fenêtre 1 sur 2 —
+Text = '[Séances]'
+Text = '[Ambitions]'
+Text = '[Exercices]'
+Text = '[Entraînement]'
+Text = '[Aucune séance guidée cette semaine]'
+Text = '[PROCHAINE SÉANCE]'
+Text = '[Mobilité et contrôle]'
+Text = '[≈, 23, min, 8, étapes, 12, séries, facile]'
+Text = '[au début, Marche facile : installation]'
+Text = '[‹ Série précédente]'
+Text = '[Série suivante ›]'
+Text = '[Voir la séance complète]'
+Text = '[Changer ma séance]'
+Text = '[Pourquoi cette séance ?]'
+Text = '[Ensuite]'
+Text = '[Trajectoire]'
+Text = '[L'ordre évolue avec le réalisé et la récupération ; ce n'est pas un calendrier.]'
+Text = '[4, Mobilité et contrôle, ≈ 23 min · facile · piste, pas un rendez-vous]'
+Text = '[3, Jambes au poids du corps, ≈ 33 min · modérée · probable]'
+Text = '[2, ENSUITE, Prise de repères · corps entier, ≈ 27 min · facile · probable, Mobilité : référence à construire]'
+Text = '[glisser pour feuilleter]'
+Text = '[Dernières séances]'
+Text = '[Historique]'
+Text = '[Force, Hier · Réalisée · 2 séries faites sur 4]'
+Text = '[OUTILS]'
+Text = '[Objectifs et trajectoire, Plusieurs objectifs, une même progression]'
+… 14 autre(s).
+— fenêtre 2 sur 2 —
+Text = '[DIMANCHE 1 NOVEMBRE]'
+Text = '[Séance terminée]'
+Text = '[Force]'
+Text = '[Séance réalisée]'
+Text = '[Durée inconnue : séance commencée avant que l'application mesure le temps]'
+Text = '[2, séries sur 4]'
+Text = '[320, kg de volume calculé]'
+Text = '[ET MAINTENANT]'
+Text = '[Aucune séance n'est prévue pour l'instant.]'
+Text = '[CE QUE J'APPRENDS]'
+Text = '[Pas assez de données comparables pour en retenir quelque chose.]'
+Text = '[MA PROCHAINE SÉANCE]'
+Text = '[Proposition : rien n'est ajouté à ton journal ni à ton planning.]'
+Text = '[2 séries faites sur 4 · 1 série avec une charge saisie · 1 au poids du corps · réserve (RIR) et effort ressenti (RPE) non déclarés]'
+Text = '[30 min · ≈ 46]'
+Text = '[45 min · ≈ 55]'
+Text = '[60 min · ≈ 55]'
+Text = '[60 min demandées · ≈ 55 min de séance réelle]'
+Text = '[Durée observée : inconnue — cette séance n'a pas de durée mesurée]'
+Text = '[60 min demandées · 55 min de séance réelle : aucune exposition démontrée comparable pour bridge, calf : leur dose reste celle du catalogue, en un seul passage, et leurs séries ne sont pas gonflées sans preuve ; les exercices démontrés, eux, servent le budget. Ce qu'il faut mesurer pour une séance plus complète : enregistre tes séries réelles de bridge, calf (répétitions et charges) — la prochaine séance s'appuiera sur ces preuves et pourra servir le budget demandé.]'
+Text = '[CE QUI CHANGE]'
+Text = '[Pompes au mur : 1 × 10 répétitions · Poids du corps → 2 × 6 répétitions · Poids du corps · RIR 4]'
+Text = '[Squat au poids du corps : 1 × 8 répétitions · 40 kg au total, barre comprise → 2 × 8 répétitions · Poids du corps · RIR 4]'
+Text = '[LE CONTENU]'
+Text = '[Échauffement]'
+Text = '[≈ 7 min]'
+… 122 autre(s).
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+	at com.programmesport.adaptive.NextSportSessionJourneyTest.uneSeanceEcritureOuvreLaProchaineSeanceAvecSesDurees(NextSportSessionJourneyTest.kt:129)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:98)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+	... 61 more
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
