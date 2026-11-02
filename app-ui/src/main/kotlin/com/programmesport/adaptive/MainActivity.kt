@@ -820,6 +820,7 @@ fun SportApp(
         ambitionGoalId = null
     }
     if (ambitionRevisionGoalId != null) {
+        var revisionPreview by remember(ambitionRevisionGoalId) { mutableStateOf<Plan?>(null) }
         val writingRevision by rememberUpdatedState(revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
         val closeRevision = {
             if (!writingRevision) { revisionController.close(); ambitionRevisionGoalId = null }
@@ -832,7 +833,7 @@ fun SportApp(
                 revisionController::prepareAdoption, revisionController::prepareKeep,
                 onSession = { candidate ->
                     if (!writingRevision) {
-                        revisionController.dismissReview(); ambitionRevisionGoalId = null; showPlan(candidate.plan)
+                        revisionPreview = candidate.plan
                     }
                 }, action = revisionAction, onConfirmAction = revisionController::confirm,
                 onDismissAction = revisionController::dismissReview,
@@ -844,6 +845,7 @@ fun SportApp(
                 TextButton(closeRevision, Modifier.heightIn(min = 48.dp)) { Text("Fermer sans décider") }
             }
         }
+        revisionPreview?.let { plan -> AmbitionRevisionPreview2027(plan, vm.pack) { revisionPreview = null } }
     }
     inspectedProof?.let { inspection ->
         ProofSource2027(inspection, proofInspector::close, proofInspector::openCurrentVersion)

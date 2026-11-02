@@ -1,0 +1,60 @@
+{
+  "status": "targeted JVM host qualification passed; source PR pending",
+  "convergenceVerified": "2464e4f75cd2bffc4a6992ac12adb3ae21c4b6e4",
+  "hostAndPlacementDistinctTests": 15,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.AmbitionRevisionApplicationJourneyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:44:53.300Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:44:57.721Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:44:49.123Z"
+    },
+    {
+      "name": "com.programmesport.chemin.c6.PathPlacementTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:43:24.994Z"
+    },
+    {
+      "name": "com.programmesport.chemin.c6.PathPlacementMethodCapsTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T08:43:24.684Z"
+    }
+  ],
+  "coreEvidenceReused": {
+    "sourceCommit": "a58124fd53a28678bdcfc9791ac889fab68f5edc",
+    "distinctTests": 32
+  },
+  "backendEvidenceReused": {
+    "correctedCommit": "469c6974db25a0474418973cee8c10edc7b598c3",
+    "distinctTests": 28
+  },
+  "limits": [
+    "Robolectric API36; not native/physical S25 qualification",
+    "Second Room connection is same-process reopening, not process death",
+    "No owner APK, no main merge, no automatic activity changes"
+  ]
+}

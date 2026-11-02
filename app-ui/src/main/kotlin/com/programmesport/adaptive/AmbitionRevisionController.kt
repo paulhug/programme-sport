@@ -119,8 +119,14 @@ internal class AmbitionRevisionController(
                 val permit = gateway.approveReviewed(checked.request, false)
                 val receipt = withContext(Dispatchers.IO) { repo.confirmPathDecision(checked, gateway, permit, pack) }
                 action.value = action.value?.let { ActionPresentation.done(it, receipt.message, 0) }
-                onReceipt(receipt)
                 decidedGoalId.value = receipt.entity
+                try { onReceipt(receipt) }
+                catch (callbackError: Exception) {
+                    if (callbackError is CancellationException) throw callbackError
+                    // The decision committed; a failed receipt display must never report a refusal.
+                    try { onError("La décision est enregistrée ; son reçu n’a pas pu être affiché.") }
+                    catch (presentationError: Exception) { if (presentationError is CancellationException) throw presentationError }
+                }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 val reason = e.message?.take(400) ?: "La décision n'a pas été enregistrée."

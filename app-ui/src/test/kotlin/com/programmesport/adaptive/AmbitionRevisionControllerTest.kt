@@ -174,4 +174,24 @@ class AmbitionRevisionControllerTest {
         assertTrue(compose.repositoryFixture { repo.currentKinds(setOf("activity")).map { Codec.json.decodeFromString<Activity>(it.payload) }.none { it.state == ActivityState.PLANNED } })
         assertNull(revision.action.value)
     }
+    @Test fun aReceiptPresentationFailureCannotTurnACommittedDecisionIntoARefusal() {
+        val goal = adoptedRun()
+        compose.repositoryFixture { repo.saveActivity(completed("walk", "SYNTHETIC-c7-receipt-walk")) }
+        compose.runOnIdle {
+            revision.close()
+            revision = AmbitionRevisionController(scope, repo, pack, AmbitionRevisionBinding::scene,
+                { throw IllegalStateException("SYNTHETIC receipt display failure") }, errors::add)
+        }
+        openRevision(goal)
+        assertTrue(revision.presentation.value!!.canPrepareReconfirmation)
+        compose.runOnIdle { revision.prepareReconfirmation() }
+        compose.awaitOrDump("receipt failure case prepared", 20_000) { revision.action.value?.phase == ActionPhase.PREPARED }
+        compose.runOnIdle { revision.confirm() }
+        compose.awaitOrDump("committed decision stays done", 20_000) { revision.action.value?.phase in setOf(ActionPhase.DONE, ActionPhase.REFUSED) }
+        assertEquals(ActionPhase.DONE, revision.action.value!!.phase)
+        assertEquals(goal.id, revision.decidedGoalId.value)
+        assertEquals(PathDecision.RECONFIRM_CURRENT, compose.repositoryFixture { repo.readAmbitionPath(goal.id, pack).lastDecision!!.decision })
+        assertTrue(errors.any { it.contains("enregistrée") })
+    }
+
 }

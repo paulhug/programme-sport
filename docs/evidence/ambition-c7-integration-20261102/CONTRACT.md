@@ -1,6 +1,6 @@
 # C7 — contrat du lot en développement
 
-Base vérifiée : convergence `0dea7886f769bd7f0673958c0323e9fce002e3ad`. Références : `docs/le-chemin/C7-REVISION.md`, D35 et D36. Statut : **développement réversible ; aucune qualification C7 encore revendiquée**.
+Base vérifiée : convergence `0dea7886f769bd7f0673958c0323e9fce002e3ad`. Références : `docs/le-chemin/C7-REVISION.md`, D35 et D36. Statut : **raccord JVM ciblé qualifié : 15 méthodes distinctes vertes ; réception de la PR source par root restant explicite**.
 
 ## Fichiers et responsabilités
 
@@ -20,7 +20,7 @@ Ancien Goal sans document : première adoption actuelle explicitement préparée
 ## Interfaces convenues
 
 - `Repository.readAmbitionPath(goalId, pack):HeldPathRead` : goal exact, current PathProject tenu, before SelfJournal, facts PathFacts actuels, lastDecision, history et refusedProposalIds.
-- `preparePathDecision(goalId, PathDecision.ADOPT|KEEP_CURRENT, pack):PathDecisionReview`, puis confirm/cancel explicites ; aperçu figé, usage unique, TTL, contexte et tous heads P4 bruts.
+- `preparePathDecision(goalId, PathDecision.ADOPT|KEEP_CURRENT|RECONFIRM_CURRENT, pack):PathDecisionReview`, puis confirm/cancel explicites ; aperçu figé, usage unique, TTL, contexte et tous heads P4 bruts.
 - `PathRevisionEngine.evaluate(held, before, after:PathFacts, selections, refusedProposalIds):PathRevisionProposal?` : null sans proposition nouvelle. Le chemin tenu n’est jamais retimé ; le recalcul utilise la vraie révision des faits actuels.
 - `PathRevisionIdentity.samePrescription` : comparaison centrale de la prescription, méthode/version, exigences, plan entier, enveloppe et sources ; aucune identité déduite de candidate-1 ou méthode/jour seuls.
 
@@ -28,13 +28,13 @@ La comparaison et son aperçu restent volatils, sans permis restaurable. « Gard
 
 ## Deux vérités distinctes
 
-Le chemin adopté est un document conditionnel ; une Activity.PLANNED déjà placée est un fait canonique distinct. La révision ne crée, remplace ou supprime aucune activité implicitement. Une douleur retire immédiatement les candidates incompatibles en lecture seule et cela est dit. Une ancienne séance planifiée doit repasser les gardes existantes au lancement ; contre-épreuve hôte ciblée prévue.
+Le chemin adopté est un document conditionnel ; une Activity.PLANNED déjà placée est un fait canonique distinct. La révision ne crée, remplace ou supprime aucune activité implicitement. Une douleur retire immédiatement les candidates incompatibles en lecture seule et cela est dit. Une ancienne séance planifiée doit repasser les gardes existantes au lancement ; contre-épreuve hôte ciblée Safety passée.
 
 La page conserve les chapitres/sceau datés du chemin adopté et les preuves C3 actuelles. Seules les candidates C4 fraîches à prescription identique peuvent alimenter un bouton de placement ; une candidate historique brute n’est jamais exécutable. Une nouvelle dose, enveloppe ou source se compare dans la révision, sans transformation silencieuse en chemin adopté.
 
 ## Frontières
 
-Aucun changement automatique de cible, échéance ou statut du Goal ; aucun chiffre de dose, chapitre atteint ou progrès inféré d’un texte français. Les critères non évaluables sont dits non calculés. D35 n’active pas un solveur par documentation seule. D36 reste chez Claude : aucun nouvel outil ou contexte IA depuis le chemin privé. Les protocoles manuels C5 demeurent explicitement refusés par le callback hôte tant que le lot de saisie complet n’est pas reçu.
+Aucun changement automatique de cible, échéance ou statut du Goal ; aucun chiffre de dose, chapitre atteint ou progrès inféré d’un texte français. Les critères non évaluables sont dits non calculés. D35 n’active pas un solveur par documentation seule. D36 reste chez Claude : aucun nouvel outil ou contexte IA depuis le chemin privé. Le callback hôte ouvre uniquement un protocole guidé existant ou D35ManualProtocols.supports exact ; le lot C5 manuel complet #291 est qualifié séparément. Un protocole sans interface raccordée reste explicitement refusé.
 
 ## Raccord de placement distinct autorisé par root
 
@@ -51,3 +51,7 @@ Aucun changement automatique de cible, échéance ou statut du Goal ; aucun chif
 Le callback manuel minimal MainActivity est gelé en 489638785 pour le lot C5, sans hôte C7. Les sources consultables utilisent les dépendances autonomes 85daf4316, 99c5fb699 et 066c93c85 ; le retour d’onglet corrigé 47fdf8cee conserve seulement l’état UI dans SaveableStateProvider, aucune ancienne projection. Ces changements restent identiques dans cette branche pour éviter toute réintroduction lors de l’assemblage.
 
 Tous les prochains Gradle emploient `flock /tmp/experience2027-gradle.lock` autour de la commande complète ; aucun run concurrent par simple accord de créneau.
+
+## Réception ciblée
+
+Candidat distant vérifié avant qualification : 2464e4f75cd2bffc4a6992ac12adb3ae21c4b6e4, déjà fusionné dans le lot. Les détails de commandes, XML, rouges explicatifs et réserves sont dans HOST-PROBES.md et qualification.json. Revue indépendante s25_packaging positive (lecture seule) sur les quatre premiers parcours ; les deux points supplémentaires de c4_composer ont donné un aperçu C7 documentaire sans callback d’exécution et un reçu isolé après commit, tous deux couverts par les cinq parcours hôte finaux. Aucun déplacement de convergence ou merge main par ce sous-agent.

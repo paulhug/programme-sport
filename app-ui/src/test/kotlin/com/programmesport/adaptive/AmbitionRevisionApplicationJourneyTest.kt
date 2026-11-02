@@ -88,6 +88,13 @@ class AmbitionRevisionApplicationJourneyTest {
         }
         assertNull(vm.ambitionPage.value!!.goal.heldPath)
         openComparison(vm)
+        val previewId = vm.ambitionRevision.presentation.value!!.proposed!!.sessions.first().candidate.id
+        compose.onNodeWithTag("ambition-revision-session-$previewId").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-revision-preview").assertExists()
+        compose.onNodeWithTag("training-preview").assertDoesNotExist()
+        compose.onNodeWithText("Commencer cette séance").assertDoesNotExist()
+        assertEquals(factsOnly, compose.repositoryFixture { vm.repo.currentKinds(setOf("activity", "test", "session", "pain")) })
+        compose.onNodeWithTag("ambition-revision-preview-close").performClick()
         prepare(vm, "ambition-revision-prepare-adopt")
         assertEquals(legacy, compose.repositoryFixture { vm.repo.readAmbitionPath(legacy.id, vm.pack).goal })
         confirmAndReturn(vm) { it.heldPath != null }

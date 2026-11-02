@@ -97,3 +97,30 @@ private fun PathVersion(version: AmbitionPathVersionScene, proposed: Boolean,
         }
     }
 }
+
+
+/** Documentary C7 preview: there is deliberately no execution, placement or adoption callback. */
+@Composable
+internal fun AmbitionRevisionPreview2027(plan: com.programmesport.Plan, pack: com.programmesport.Pack, onClose: () -> Unit) {
+    val scene = com.programmesport.experience.training.PlanPreviews.of(plan, pack.exercises.associateBy { it.id })
+    FormDialog("Aperçu du chemin proposé", onClose, actions = {
+        TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-revision-preview-close")) { Text("Fermer l’aperçu") }
+    }) {
+        Column(Modifier.testTag("ambition-revision-preview"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Document conditionnel : aucune séance n’est commencée ou placée depuis cet aperçu.")
+            Text(scene.titleFr, style = MaterialTheme.typography.titleLarge)
+            Text(scene.estimatedFr)
+            scene.blocks.forEach { block ->
+                Text(block.blockFr, style = MaterialTheme.typography.titleMedium)
+                block.steps.forEach { step ->
+                    Text(step.nameFr)
+                    Text(step.prescription.lineFr)
+                    Text(step.instructionFr)
+                    Text(step.purposeFr, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            scene.issuesFr.forEach { Text(it) }
+            scene.reasonsFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+}
