@@ -131,6 +131,15 @@ L'Assistant n'est que la partie visible de l'IA. L'IA de Programme Sport est **u
 | Journal | `chercher_journal`, `lister_activites` (une ligne par séance, cumul étiqueté à part : correction du retour des bêtas §3.6) | Livré |
 | Moteur sportif | `calculer_allure`, `preparer_seance` (séance à la demande, carte à ouvrir) | Livré ; banc en direct : allure reprise exactement |
 | Le Chemin | `comprendre_ambition` (C2, garde de sécurité). C2.1 : le modèle en ligne passe sa propre lecture (archétypes du vocabulaire fermé, issue). Elle ne sert que si la table ne reconnaît aucune pratique, et c'est dit (« à confirmer avec toi »). La garde, les grandeurs et l'échéance restent celles de l'application ; le plafond « Accompagné » ne peut que se durcir. | Livré |
+| Le Chemin (C4) | `composer_chemin` (02/11) : chemin vérifié vers une ambition libre. Il donne :
+  - les chapitres ;
+  - la couverture capacité par capacité ;
+  - les tests à faire d'abord ;
+  - le rythme ;
+  - le sceau ;
+  - une négociation si l'échéance ne tient pas.
+
+  Aucune dose : elles viennent des programmes du moteur. Rien n'est rendu si le vérificateur refuse ([C4-COMPOSER](le-chemin/C4-COMPOSER.md)). | Livré |
 | Santé | `lire_sante` : analyses locales prises en charge (distance courue, vélo, FC au repos, comparaison de 5 km, difficulté de séance). **`lire_sante_mesures`** (01/11) : sommeil, poids et pas, lus par `HealthFacts` (GLM) sur aujourd'hui, 7, 30 ou 90 jours, ou des dates. Règles :
   - chaque source reste à part, jamais additionnée ;
   - un jour sans mesure n'est pas rempli ;

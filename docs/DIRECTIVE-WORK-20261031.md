@@ -176,7 +176,7 @@ C0 ontologie et cartographie ; C1 corpus d'évaluation ; C2 comprendre et qualif
 ### C. En V2 (hors version finale)
 
 - **Samsung Health direct**, **Strava** : dépendent d'un accord ou d'une autorisation d'un tiers, hors de notre contrôle ;
-- **IA dans le cloud** : contraire au principe hors ligne et à la confidentialité de la version finale ;
+- ~~**IA dans le cloud**~~ : **retiré de la V2 par D-28 (01/11)**. Mistral et Claude font partie de la version finale, avec repli hors ligne (D-29, D-30) ;
 - **variantes du widget**, **mobilité mesurée** : améliorations, pas des manques ;
 - toute **nouvelle discipline, nouveau programme ou nouvel univers** non listé en A ou B (une ambition nouvelle passe par Le Chemin, pas par du code dédié).
 

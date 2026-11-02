@@ -1034,6 +1034,16 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-029 | **Premier essai réel du propriétaire sur S25+** (APK locale `6a58a9bb`, captures dans `docs/evidence/campagne-s25-20261101/`). Constats :
 | CW-UX27-030 | **Gemma, réponses vides (« Salut ! Je suis là pour t'aider… »)**, analysé par Claude.
 | CW-UX27-031 | **Règle de test, rappel du propriétaire (02/11)** :
+| CW-UX27-032 | **Le Chemin C4 « Composer et vérifier » v1**, par Claude sur `ccr-2063f853-zxv9rl` ([C4-COMPOSER](../le-chemin/C4-COMPOSER.md)) :
+  - `CheminComposer`, `CheminVerifier`, outil `composer_chemin` de l'Assistant ;
+  - démonstration des cinq ambitions plus quatre cas de contrôle (12 tests) ;
+  - lot Chemin et Assistant du moteur : 302 tests, 0 échec.
+
+  Au passage, le gel D-22 est corrigé : l'IA en ligne n'est plus en V2 (D-28). | **Codex** : recevoir avec le prochain lot IA, et brancher plus tard le lecteur C3 (`codex/chemin-c3-capacity-state-20261030`) à la place de `CheminSituation`.
+
+  **GrokBot**, C5 : les méthodes documentées attendent leur qualification (doses bornées et critère de passage) pour devenir des solveurs.
+
+  Pas d'APK propriétaire pour ce lot (CW-UX27-031) ; l'expérience C6 viendra ensuite. |
   - une APK propriétaire seulement à une grosse étape (lot de corrections, grosses nouveautés ou avancée importante), jamais une par correction ni une par jour ;
   - entre deux, Codex qualifie sur ses émulateurs, sur l'émulateur Android Studio et sur le S21+ (appareil de test physique) ;
   - le propriétaire fait les retours de bêta sur les grosses versions. | **Work et Codex** :
