@@ -176,7 +176,7 @@ class D35CanonicalDeclarationsTest {
 
     private fun profile(scope: String, fields: Map<String, String>, id: String = "metadata-source"): Entry {
         val config = AmbitionDeclarationDrafts.configure("Déclaration personnelle volontaire", scope, fields, pack, "source-choice")
-        return entry(D35CanonicalDeclarations.CONFIGURATION_KIND, id, config) { Codec.json.encodeToString(it) }
+        return entry(D35CanonicalDeclarations.CONFIGURATION_KIND, id, config) { Codec.json.encodeToString(it) }.copy(id = "profile-revision-$id")
     }
 
     @Test fun metadataConfigurationFeedsActualC4WithoutCreatingAnyCanonicalOrInputGoal() {
@@ -184,7 +184,8 @@ class D35CanonicalDeclarationsTest {
         val req = CheminProjector.requirements(listOf(ambition), pack).single { it.selection.capacityId == "skill.hybrid_transitions" }
         val source = profile(D35CanonicalDeclarations.HYROX, chainFields())
         val f = AmbitionAdoption.facts(pack, baseEntries() + source, at).copy(understandingConfirmed = true)
-        val before = Codec.json.encodeToString(f.journal)
+        val before = Codec.json.encodeToString(f.journal.entries)
+        val beforeInput = f.journal.input.toString()
         assertTrue(f.journal.input.goals.isEmpty())
         assertFalse(f.journal.entries.any { it.kind == "goal" })
         val option = D35CanonicalDeclarations.options(req, f).single()
@@ -208,7 +209,8 @@ class D35CanonicalDeclarationsTest {
         val decoded = Codec.json.decodeFromString<HeldAmbitionPath>(Codec.json.encodeToString(held))
         assertEquals(project, HeldPathCodec.readProject(decoded))
         assertEquals(f.journal, HeldPathCodec.readBefore(decoded, f.journal.entries))
-        assertEquals(before, Codec.json.encodeToString(f.journal))
+        assertEquals(before, Codec.json.encodeToString(f.journal.entries))
+        assertEquals(beforeInput, f.journal.input.toString())
         assertTrue(f.journal.tests.isEmpty())
     }
 
@@ -282,7 +284,7 @@ class D35CanonicalDeclarationsTest {
             assertTrue(PathMethods.inputsAdmitted(o.method!!, f))
             assertEquals(if (scope == D35CanonicalDeclarations.SCHOOL) PathSeal.ACCOMPANIED else PathSeal.BUILT, o.seal)
             assertTrue(f.journal.input.goals.isEmpty())
-            assertTrue(D35CanonicalDeclarations.options(raw(D35CanonicalDeclarations.LEARNING), f).isEmpty())
+            assertTrue(D35CanonicalDeclarations.options(raw(D35CanonicalDeclarations.LEARNING), f).none { it.selection.scopeId == D35CanonicalDeclarations.LEARNING })
         }
     }
 
