@@ -476,6 +476,27 @@ fun SportApp(
     var ambitionOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
     var ambitionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
+    var ambitionPlacementOpen by rememberSaveable { mutableStateOf(false) }
+    var ambitionPlacementCandidateId by rememberSaveable { mutableStateOf<String?>(null) }
+    val placementController = vm.ambitionPlacement
+    val placementState by placementController.state.collectAsStateWithLifecycle()
+    LaunchedEffect(ambitionPlacementOpen, ambitionGoalId, ambitionPlacementCandidateId) {
+        if (ambitionPlacementOpen) ambitionGoalId?.let { placementController.open(it, ambitionPlacementCandidateId) }
+    }
+    LaunchedEffect(placementState.action?.phase) {
+        if (placementState.action?.phase == com.programmesport.experience.actions.ActionPhase.DONE) {
+            ambitionPlacementOpen = false
+            ambitionPlacementCandidateId = null
+            placementController.close()
+        }
+    }
+    val closeAmbitionPlacement = {
+        if (placementState.action?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+            placementController.close()
+            ambitionPlacementOpen = false
+            ambitionPlacementCandidateId = null
+        }
+    }
     val ambitionPage by vm.ambitionPage.collectAsStateWithLifecycle()
     val ambitionPageReading by vm.ambitionPageReading.collectAsStateWithLifecycle()
     LaunchedEffect(ambitionGoalId, state.entries) {
@@ -726,7 +747,7 @@ fun SportApp(
             else -> Unit // Les recalculs typés restent dans l'hôte de consultation, sans écriture.
         }
     }
-    BackHandler(enabled = ambitionGoalId != null && chosenPlan == null && detailId == null && !ambitionOpen) {
+    BackHandler(enabled = ambitionGoalId != null && chosenPlan == null && detailId == null && !ambitionOpen && !ambitionPlacementOpen) {
         ambitionGoalId = null
     }
     if (ambitionOpen) {
@@ -741,6 +762,32 @@ fun SportApp(
                 onDismissAction = ambitionController::dismissReview,
                 onOpenThread = { ambitionOpen = false; tab = 0; jourView = "thread" },
                 modifier = Modifier.fillMaxHeight(0.95f))
+        }
+    }
+    if (ambitionPlacementOpen) {
+        val writingPlacement = placementState.action?.phase == com.programmesport.experience.actions.ActionPhase.WRITING
+        val writingPlacementNow by rememberUpdatedState(writingPlacement)
+        ModalBottomSheet(onDismissRequest = closeAmbitionPlacement,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+                confirmValueChange = { value -> value != SheetValue.Hidden || !writingPlacementNow })) {
+            val candidate = placementState.candidate
+            if (candidate == null) Column(Modifier.fillMaxWidth().padding(20.dp).testTag("ambition-placement-loading"),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(if (placementState.busy) "Relecture de cette séance depuis les faits actuels…"
+                    else placementState.errorFr ?: "Cette séance n'est plus proposée ; relis le chemin de l'ambition.")
+                TextButton(closeAmbitionPlacement, Modifier.testTag("ambition-placement-back")) { Text("Retour à l'ambition") }
+            } else AmbitionPlacement2027(candidate, placementState.result, placementState.action,
+                placementState.reviewCurrent,
+                onPrepare = { id, date, time, zone, offset -> placementController.prepare(id, date, time, zone, offset); Unit },
+                onConfirm = { placementController.confirm(); Unit },
+                onDismissReview = placementController::dismissReview,
+                onClose = closeAmbitionPlacement,
+                onUndo = { vm.journalUndo.value?.let(vm::undoJournalChange) },
+                busy = placementState.busy, errorFr = placementState.errorFr,
+                onPreview = { proposed -> if (!writingPlacement) {
+                    placementController.dismissReview()
+                    showPlan(proposed.plan)
+                } })
         }
     }
     val recipeCapture by RecipeCapture.allowed.collectAsState()
@@ -1088,7 +1135,10 @@ fun SportApp(
                 } else AmbitionDetail2027(page,
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
-                    onSession = { candidate -> showPlan(candidate.plan) },
+                    onSession = { candidate ->
+                        ambitionPlacementCandidateId = candidate.id
+                        ambitionPlacementOpen = true
+                    },
                     onPreparePause = { vm.prepareCapabilityAction(CapabilityRequest.PauseGoal(page.goalId)) },
                     onConfirmAction = { vm.actionDraft.value?.let(vm::confirmCapabilityAction) },
                     onDismissAction = vm::dismissActionDraft,
