@@ -23,7 +23,9 @@ import kotlinx.serialization.encodeToString
 open class SportApplication : Application() {
     protected open fun createDatabase(): LocalDatabase = LocalDatabase.open(this)
 
-    val repo by lazy { Repository(createDatabase()) }
+    private val applicationDatabase by lazy { createDatabase() }
+    val repo by lazy { Repository(applicationDatabase) }
+    internal val proofSourceReader by lazy { ProofSourceReader(applicationDatabase) }
     val activeSession by lazy { AndroidSessionRuntime(this) }
     val outdoorRecordingScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO)
     protected open fun createOutingStore() = com.programmesport.outing.OutingStore(
