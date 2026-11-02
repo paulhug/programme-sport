@@ -81,23 +81,6 @@ object LoadedWalkPrograms {
                 CarryChange.DURATION -> if (loadChanged || target > previousSeconds!! * 120 / 100)
                     return refused("Au plus ${LoadedCarryFacts.minutes(minOf(MAX_TOTAL_SECONDS, previousSeconds!! * 120 / 100))} min, avec le même sac.", sources)
             }
-            val targetWeek = week(startAt, zone)
-            val relevant = state.activities.filter { LoadedCarryFacts.loadedWalk(it) &&
-                (LoadedCarryFacts.completedWalk(it, now) || ActivityFacts.isIntent(it)) }.sortedWith(compareBy<Activity> { it.at }.thenBy { it.id })
-            val transitions = relevant.zipWithNext().filter { (_, next) -> week(next.at, zone) == targetWeek }
-            val changes = transitions.flatMap { (old, next) -> buildList {
-                    if (old.carriedKg != next.carriedKg) add(CarryChange.LOAD)
-                    if (ActiveDuration.admissibleSeconds(old) != ActiveDuration.admissibleSeconds(next)) add(CarryChange.DURATION)
-                } }.toSet()
-            val requested = if (loadChanged) CarryChange.LOAD else if (durationChanged) CarryChange.DURATION else CarryChange.MAINTAIN
-            if (requested != CarryChange.MAINTAIN && changes.any { it != requested }) {
-                val other = if (requested == CarryChange.LOAD) "la durée" else "la charge"
-                val causes = transitions.filter { (old, next) -> if (requested == CarryChange.LOAD)
-                    ActiveDuration.admissibleSeconds(old) != ActiveDuration.admissibleSeconds(next) else old.carriedKg != next.carriedKg }
-                val verb = if (causes.any { ActivityFacts.isObserved(it.second) }) "changé" else "prévu de changer"
-                return refused("${LoadedCarryFacts.weekLabel(startAt, now, zone)}, tu as déjà $verb $other. Garde l'autre identique.",
-                    sources + causes.mapNotNull { activitySource(it.second) })
-            }
             if (kg > prior.carriedKg!! || target > previousSeconds!!) {
                 // The last outing is not a new allowance every four days. Pin the week's
                 // demonstrated starting point; planned outings never become that evidence.
@@ -132,6 +115,49 @@ object LoadedWalkPrograms {
         val total = Coach.estimateMinutes(plan) * 60L
         if (prior != null && request.change != CarryChange.DURATION && total != previousSeconds)
             return refused("Je ne peux pas préparer cette sortie avec sac pour l'instant.", sources)
+        // Calendar doses constrain intentions only. They never enter walked/loaded, the
+        // demonstrated starting duration, or the observed weekly progression baseline.
+        data class CalendarDose(val at: Long, val id: String, val kilograms: Double?, val seconds: Long?,
+            val source: SourceRef?, val observed: Boolean)
+        val candidate = CalendarDose(startAt, "candidate", kg, total, null, false)
+        val calendar = state.activities.filter { LoadedCarryFacts.loadedWalk(it) &&
+            (LoadedCarryFacts.completedWalk(it, now) || ActivityFacts.isIntent(it)) }.map { activity ->
+            CalendarDose(activity.at, activity.id, activity.carriedKg?.takeIf { it.isFinite() && it > 0 },
+                if (ActivityFacts.isIntent(activity)) activity.duration?.takeIf { it > 0 }
+                else ActiveDuration.admissibleSeconds(activity), activitySource(activity), ActivityFacts.isObserved(activity))
+        } + candidate
+        val ordered = calendar.sortedWith(compareBy<CalendarDose> { it.at }.thenBy { it.id })
+        // Inserting a Sunday outing also changes the transition to Thursday next week.
+        // Check the affected weeks separately, allowing each week its own chosen axis.
+        val affectedWeeks = setOfNotNull(week(startAt, zone),
+            ordered.getOrNull(ordered.indexOf(candidate) + 1)?.let { week(it.at, zone) })
+        val transitions = ordered.zipWithNext().filter { (_, next) -> week(next.at, zone) in affectedWeeks }
+        val calendarSources = transitions.flatMap { (old, next) -> listOfNotNull(old.source, next.source) }
+        sources += calendarSources
+        if (transitions.any { (old, next) -> old.kilograms == null || next.kilograms == null })
+            return refused("Le poids d'un sac prévu manque : relis-le.", (sources + calendarSources).distinct())
+        if (transitions.any { (old, next) -> old.seconds == null || next.seconds == null })
+            return refused("La durée d'une sortie prévue manque : relis-la.", (sources + calendarSources).distinct())
+        for (weeklyTransitions in transitions.groupBy { (_, next) -> week(next.at, zone) }.values) {
+            val changes = weeklyTransitions.flatMap { (old, next) -> buildList {
+                if (old.kilograms != next.kilograms) add(CarryChange.LOAD)
+                if (old.seconds != next.seconds) add(CarryChange.DURATION)
+            } }.toSet()
+            if (changes.size > 1) {
+                val requested = if (prior == null) CarryChange.INITIAL else if (kg != prior.carriedKg) CarryChange.LOAD
+                    else if (total != previousSeconds) CarryChange.DURATION else CarryChange.MAINTAIN
+                if (requested == CarryChange.LOAD || requested == CarryChange.DURATION) {
+                    val other = if (requested == CarryChange.LOAD) "la durée" else "la charge"
+                    val causes = weeklyTransitions.filter { (old, next) -> if (requested == CarryChange.LOAD)
+                        old.seconds != next.seconds else old.kilograms != next.kilograms }
+                    val verb = if (causes.any { it.second.observed }) "changé" else "prévu de changer"
+                    return refused("${LoadedCarryFacts.weekLabel(weeklyTransitions.first().second.at, now, zone)}, tu as déjà $verb $other. Garde l'autre identique.",
+                        (sources + calendarSources).distinct())
+                }
+                return refused("${LoadedCarryFacts.weekLabel(weeklyTransitions.first().second.at, now, zone)}, garde le poids ou la durée identique.",
+                    (sources + calendarSources).distinct())
+            }
+        }
         return LoadedWalkReport(plan, LoadedWalkDose(total, kg, terrain, request.change), emptyList(), sources.distinct(),
             (notes + framed.notices + if (weight == null) listOf("Poids du corps inconnu : 5 kg au départ, 15 kg au plus.") else emptyList()).distinct())
     }
