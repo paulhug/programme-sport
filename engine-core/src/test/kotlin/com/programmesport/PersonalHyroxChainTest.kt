@@ -30,10 +30,13 @@ class PersonalHyroxChainTest {
     private fun personal(input: Input, sequence: List<String>) =
         HyroxPrograms.explain(pack, input, now, goal.id, sequence)
 
-    private fun mainSequence(explained: HyroxPrograms.Explained): List<String?> =
-        HyroxChain.of(explained)!!.phases
+    private fun mainSequence(plan: Plan): List<String?> =
+        HyroxChain.of(plan).phases
             .filter { it.kind == HyroxChain.PhaseKind.RUN || it.kind == HyroxChain.PhaseKind.STATION }
             .map { it.exerciseId }
+
+    private fun mainSequence(explained: HyroxPrograms.Explained): List<String?> =
+        mainSequence(requireNotNull(explained.report.plan))
 
     @Test
     fun `chaine personnelle burpee garde ordre doses allure et transitions`() {
@@ -43,6 +46,7 @@ class PersonalHyroxChainTest {
         assertNotNull(explained.report.blockers.toString(), plan)
         val completePlan = requireNotNull(plan)
         assertEquals(sequence, mainSequence(explained))
+        assertEquals(sequence, mainSequence(completePlan))
 
         val runs = completePlan.steps.filter { it.block == Block.MAIN && it.exercise == "run" }
         assertEquals(2, runs.size)
@@ -85,6 +89,8 @@ class PersonalHyroxChainTest {
         assertEquals(45, farmer.seconds)
         assertEquals(StepPrescriptions.LoadConvention.PAIR_PER_HAND,
             explained.prescriptions.single { it.exerciseId == "farmer" }.load.convention)
+        assertEquals(StepPrescriptions.LoadBasis.CONFIRMED_EQUIPMENT,
+            explained.prescriptions.single { it.exerciseId == "farmer" }.load.basis)
         assertTrue(HyroxChain.of(completePlan, explained.intents)!!.transitions.all { it.plannedSeconds == null })
     }
 

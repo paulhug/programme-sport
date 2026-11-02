@@ -490,8 +490,9 @@ object HyroxPrograms {
         if (sequence.none { it == "run" }) return "aucun segment de course n\u2019est déclaré"
         if (sequence.all { it == "run" }) return "aucune station n\u2019est déclarée"
         val supported = (bodyweightStations + loadedStations).map { it.exercise }.toSet()
-        val unknown = sequence.firstOrNull {
-            it != "run" && (it !in supported || pack.exercises.none { exercise -> exercise.id == it })
+        val unknown = sequence.firstOrNull { stationId ->
+            stationId != "run" &&
+                (stationId !in supported || pack.exercises.none { exercise -> exercise.id == stationId })
         }
         if (unknown != null) return "la station $unknown n\u2019est pas prise en charge par HyroxPrograms dans le pack actif"
         if (sequence.zipWithNext().any { (a, b) -> a == "run" && b == "run" })
