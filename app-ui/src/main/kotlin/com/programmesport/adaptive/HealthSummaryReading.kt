@@ -54,6 +54,32 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     /** Deterministic whole-range refusals are remembered for this exact receipt; a transient one
      *  (pending index, write during the pass) is returned but never remembered. */
     fun dense()=refused().also { HealthReadRefusals.remember(data,cacheKey) }
+    // First dense opening: a refused dashboard leaves behind the facts it already projected. A
+    // summary fully covered by those days is built from them exactly, without re-decoding pages.
+    // The rescue is validated against the receipt of ITS OWN publication window (the summary asks
+    // a smaller range, whose digest differs); the store memo keeps that re-stamp cheap.
+    val rescue=HealthDenseRescueMemory.take(data)
+    // Civil-day coverage and per-day descriptors belong to the publication zone. Equal dates
+    // in another zone can cover different instants, including records never projected here.
+    if(rescue!=null && rescue.zone==zone && range.from>=rescue.windowFrom &&
+        range.until<=rescue.windowUntil && search==null && !includeReadingScopes) {
+        val firstDay=range.from.atZone(zone).toLocalDate()
+        val lastDay=range.until.minusNanos(1).atZone(zone).toLocalDate()
+        if(!firstDay.isBefore(rescue.coveredFrom) && !lastDay.isAfter(rescue.through)) {
+            suspend fun rescueStamp()=withContext(Dispatchers.IO) {
+                data.streamingProjectionStamp(rescue.windowFrom,rescue.windowUntil,HealthBrowseProjection.dashboardTypes) {reader.ensureActive()}
+            }
+            if(rescueStamp()==rescue.receipt) {
+                val built=rescue.summaryOf(range,zone,resolution,firstDay,lastDay)
+                ensureActive()
+                if(rescueStamp()!=rescue.receipt)return@withContext refused(retryRequired=true)
+                progress(rescue.scannedRecords(firstDay,lastDay))
+                if(built.buckets.size<=2048 && built.descriptors.size<=256 && built.episodes.size<=256)
+                    HealthReadCache.put(data,cacheKey,built)
+                return@withContext built
+            }
+        }
+    }
     withContext(Dispatchers.IO) {
         data.prepareDashboardIndex()
         while(data.indexBrowsePages(range.from,range.until,checkActive={reader.ensureActive()})>0) {ensureActive();yield()}
@@ -162,4 +188,64 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
         scopes.mapValues { it.value.toSet() },unknownScopes.toSet(),metricTypes=metricTypes.mapValues {it.value.toSet()},intervalSeries=intervalSeries.toMap())
     if(result.buckets.size<=2048 && result.descriptors.size<=256 && result.episodes.size<=256) HealthReadCache.put(data,cacheKey,result)
     result
+}
+
+/**
+ * Construction pure d'un résumé depuis les faits déjà projetés par un tableau de bord refusé
+ * (L1) : mêmes règles que le balayage — buckets par série et par début de période sur les valeurs
+ * non exclues, exclusions comptées depuis les observations distinctes, séries d'intervalles
+ * retenues par chevauchement, descripteurs les plus récents par clé. Aucune page n'est relue ;
+ * les compteurs de records sont les enregistrements réellement projetés sur les jours couverts.
+ */
+internal fun HealthDenseRescue.summaryOf(range: HealthMetricRange, zone: ZoneId,
+    resolution: HealthSummaryResolution, firstDay: LocalDate, lastDay: LocalDate): HealthSummaryRead {
+    data class Key(val series:HealthSeriesId,val day:LocalDate)
+    data class Stats(var count:Long,var sum:BigDecimal,var min:HealthDashboardValue,var max:HealthDashboardValue,var latest:HealthDashboardValue,var first:HealthDashboardValue)
+    val buckets=linkedMapOf<Key,Stats>()
+    val observations=values.filter { range.contains(it.at) }
+    // Same encounter order as a real scan (pages by ascending revision id): with equal extrema or
+    // equal timestamps, the retained carrier value is bit-for-bit the one a scan would retain.
+    for(value in observations.filter {it.personalDecision!=HealthPointDecision.EXCLUDED}.sortedBy { it.id }) {
+        val day=value.at.atZone(zone).toLocalDate()
+        val start=when(resolution) {HealthSummaryResolution.DAY->day;HealthSummaryResolution.MONTH->day.withDayOfMonth(1);HealthSummaryResolution.YEAR->day.withDayOfYear(1)}
+        val key=Key(HealthSeriesId(value.metric,value.unit,value.sourceKey),start)
+        val old=buckets[key]
+        if(old==null)buckets[key]=Stats(1,value.value,value,value,value,value)
+        else {old.count=Math.addExact(old.count,1);old.sum=old.sum.add(value.value)
+            if(value.value<old.min.value)old.min=value
+            if(value.value>old.max.value)old.max=value
+            if(value.at>old.latest.at)old.latest=value
+            if(value.at<old.first.at)old.first=value}
+    }
+    val intervalSeries=linkedMapOf<HealthSeriesId,String>()
+    intervalObservations.filter { v -> v.personalDecision!=HealthPointDecision.EXCLUDED &&
+        v.metric in HealthIntervalTotals.metrics && v.at<range.until && v.until?.let {it>range.from}==true }
+        .forEach { intervalSeries.putIfAbsent(HealthSeriesId.of(it),it.source) }
+    val metricTypes=linkedMapOf<String,MutableSet<String>>()
+    val descriptors=linkedMapOf<String,HealthMetricDescriptor>()
+    val scanned=linkedSetOf<String>()
+    var day=firstDay
+    while(!day.isAfter(lastDay)) {
+        dayTypes[day]?.forEach { (metric,types) -> metricTypes.getOrPut(metric) {linkedSetOf()}.addAll(types) }
+        dayDescriptors[day]?.forEach { descriptor ->
+            val old=descriptors[descriptor.key]
+            if(old==null || descriptor.at>old.at)descriptors[descriptor.key]=descriptor
+        }
+        dayRecords[day]?.let(scanned::addAll)
+        day=day.plusDays(1)
+    }
+    return HealthSummaryRead(buckets.map { (k,s) ->
+        val end=when(resolution) {HealthSummaryResolution.DAY->k.day;HealthSummaryResolution.MONTH->k.day.plusMonths(1).minusDays(1);HealthSummaryResolution.YEAR->k.day.plusYears(1).minusDays(1)}
+        HealthSummaryBucket(k.series,s.latest.family,maxOf(firstDay,k.day),minOf(lastDay,end),s.count,s.sum,s.min,s.max,s.latest,s.first)
+    },descriptors.values.toList(),false,range,resolution,scanned.size.toLong(),emptyList(),
+        HealthExclusionCounts.from(observations,true,HealthObservationScope.SCALAR_HEADERS),
+        emptyMap(),emptySet(),metricTypes=metricTypes.mapValues {it.value.toSet()},intervalSeries=intervalSeries.toMap())
+}
+
+/** Records really projected over the covered days of a range (distinct revisions, no double day). */
+internal fun HealthDenseRescue.scannedRecords(firstDay: LocalDate, lastDay: LocalDate): Long {
+    val revisions=linkedSetOf<String>()
+    var day=firstDay
+    while(!day.isAfter(lastDay)) { dayRecords[day]?.let(revisions::addAll); day=day.plusDays(1) }
+    return revisions.size.toLong()
 }
