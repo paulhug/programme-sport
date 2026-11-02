@@ -23,3 +23,7 @@ Le premier lot12app a donné8verts (composants2 + anciens parcours6) et4rouges d
 La relance4 ciblés a donné les2 parcours Main verts et le cas Room futur/prévu/stale/tombstone vert. Son dernier rouge était une attente de l'ordre de retour SQL des ambitions ; l'exigence de couleur porte sur id→ordinal, désormais testée indépendamment de cet ordre. XML/log originaux conservés `intermediate-palette-fixture/`. La dernière méthode Room seule a réussi en53s : elle vérifie les sources C3 exactes, l'absence d'écriture et l'absence de localisation inventée. `final-exact-source/` garde XML/log final. Aucun des18 autres verts distincts n'a été rejoué.
 
 Les7 purs portent sur des sources pures inchangées depuis leur exécution ; les12app portent sur la production6006e3677 inchangée après compilation de la façade. Seuls les fixtures/sélecteurs ont été affinés ensuite. Les scripts exacts et SHA256 sources sont joints. Tous Gradle sous flock unique, accès réseau explicite, dépendances strictes, un worker, heap1536m/test1g, contrôle espace≥1.5GiB avant compilation.
+
+## Actualisation CW048
+
+Les libellés ont été revus selon le visa Claude369e578b. Source7f34480a3, nouvelle preuve4/4 UI ciblées dans `cw048/` ;15 autres résultats réutilisés. Le manifeste compte toujours19 distinctes. Les anciens manifeste et sommes sources sont conservés dans ce sous-dossier. Les états C3/mappings restent identiques ; détails des nuances factuelles dans `cw048/RECEPTION.md`.

@@ -37,12 +37,12 @@
       "method": "aRegionTellsItsStoryFromTheJournalTheCatalogAndThePlanning"
     },
     {
-      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml",
+      "artifact": "cw048/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml",
       "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
       "method": "filtersRegionProofAndReturnRemainReadableAt200PercentLight"
     },
     {
-      "artifact": "app-reused-green/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml",
+      "artifact": "cw048/TEST-com.programmesport.adaptive.BodyAmbition2027Test.xml",
       "classname": "com.programmesport.adaptive.BodyAmbition2027Test",
       "method": "filtersRegionProofAndReturnRemainReadableAt200PercentDark"
     },
@@ -82,12 +82,12 @@
       "method": "staleConfigurationAndFuturePlannedFactsNeverBecomeMeasuredAndDeletedIdentityKeepsItsTintSlot"
     },
     {
-      "artifact": "intermediate-palette-fixture/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml",
+      "artifact": "cw048/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml",
       "classname": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
       "method": "canonicalRequirementsOpenTheirAmbitionAndReturnToTheSameRegionAt200Percent"
     },
     {
-      "artifact": "intermediate-palette-fixture/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml",
+      "artifact": "cw048/TEST-com.programmesport.adaptive.BodyAmbitionHostJourneyTest.xml",
       "classname": "com.programmesport.adaptive.BodyAmbitionHostJourneyTest",
       "method": "canonicalRequirementsKeepTheSameReturnInDarkAt200Percent"
     },
@@ -96,5 +96,6 @@
       "classname": "com.programmesport.adaptive.BodyAmbitionBindingTest",
       "method": "twoCanonicalAmbitionsUseExactC3SourcesAndFiltersWithoutWritesOrLocalizingRunning"
     }
-  ]
+  ],
+  "currentPass": "CW048:4 refreshed +15 reused, no double count"
 }
