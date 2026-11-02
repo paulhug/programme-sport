@@ -29,6 +29,8 @@ import java.time.ZoneOffset
  */
 object BrickPrograms {
     private const val DAY = 86_400_000L
+    private const val DEMONSTRATED_FACTOR = 1.25
+    private const val MIN_PHASE_SECONDS = 5 * 60
 
     /** Types d'enchaînement prédéfinis ; CUSTOM accepte toute composition libre (répétitions et ordre compris). */
     enum class Kind(val label: String) {
@@ -58,12 +60,35 @@ object BrickPrograms {
         Kind.CUSTOM -> custom ?: listOf("bike", "run")
     }
 
-    /** Durée de base par discipline (endurance), plafonnée par la reprise. */
-    private fun baseSeconds(discipline: String): Int = when (discipline) {
+    /** Volumes prudents de démarrage, réutilisant les références multisport existantes. */
+    private fun prudentSeconds(discipline: String): Int = when (discipline) {
         "swim" -> 20 * 60
-        "bike" -> 40 * 60
-        "run" -> 20 * 60
+        "bike", "run" -> 30 * 60
         else -> 20 * 60
+    }
+
+    private fun demonstratedSeconds(input: Input, discipline: String, now: Long): Long? =
+        input.activities.asSequence()
+            .filter { it.at <= now && it.sport == discipline }
+            .mapNotNull { activity ->
+                ActiveDuration.admissibleSeconds(activity)?.let { activity to it }
+            }
+            .maxWithOrNull(compareBy<Pair<Activity, Long>> { it.first.at }.thenBy { it.first.id })
+            ?.second
+
+    private fun allocateSeconds(caps: List<Int>, budget: Long): List<Int> {
+        val total = caps.sumOf { it.toLong() }
+        if (budget >= total) return caps
+        val allocated = caps.map { (budget * it / total).toInt() }.toMutableList()
+        var remainder = (budget - allocated.sumOf { it.toLong() }).toInt()
+        for (index in caps.indices) {
+            if (remainder == 0) break
+            if (allocated[index] < caps[index]) {
+                allocated[index]++
+                remainder--
+            }
+        }
+        return allocated
     }
 
     /**
@@ -109,6 +134,8 @@ object BrickPrograms {
             blockers += "La course est en pause ou indisponible dans tes préférences."
         if (disciplines.contains("bike") && input.settings.availability["bike"]?.let { it != "active" } == true)
             blockers += "Le vélo est en pause ou indisponible dans tes préférences."
+        if (disciplines.contains("swim") && input.settings.availability["swim"]?.let { it != "active" } == true)
+            blockers += "La natation est en pause ou indisponible dans tes préférences."
         val easy = input.settings.easyPace
         if (disciplines.contains("run") && easy == null)
             blockers += "Renseigne une allure facile actuelle dans Paramètres → Préférences et disponibilités : les phases de course exigent une allure chiffrée."
@@ -121,15 +148,16 @@ object BrickPrograms {
         if (blockers.isNotEmpty()) return Report(goal, null, null, blockers.distinct(), emptyList())
 
         val recovery = CoachRecovery.review(pack, input, goal, now)
-        val returnPercent = recovery.volumePercent ?: 100
         val engine = Engine(pack, Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC))
         val validator = Validator(pack)
         val notes = mutableListOf<String>()
         notes += "Enchaînement ${kind.label} : chaque phase garde sa discipline et ses métriques ; aucune moyenne multisport n'est calculée."
-        notes += if (returnPercent < 100 || recovery.volumePercent == null)
-            "${recovery.stage} : volume plafonné à $returnPercent % ; aucune séance à rattraper."
+        notes += if (recovery.volumePercent != null)
+            "${recovery.stage} : volume course plafonné à ${recovery.volumePercent} % ; les autres disciplines gardent leurs références propres ; aucune séance à rattraper."
+        else if (recovery.stage == "Repères à renouveler")
+            "${recovery.stage} : course sur un volume prudent sans réutiliser l'ancienne dose ; les autres disciplines gardent leurs références propres ; aucune séance à rattraper."
         else
-            "Volume sans réduction ; aucune séance à rattraper."
+            "${recovery.stage} : volumes limités par les références propres à chaque discipline ; aucune séance à rattraper."
         notes += "Transitions : durée non prescrite, aucune valeur inventée ; à mesurer au réalisé."
 
         val swimExercise = pack.exercises.first { it.id == "swim_freestyle" }
@@ -138,10 +166,54 @@ object BrickPrograms {
         val notesRef = mutableListOf<String>()
         fun refNote(rides: List<BikeReferences.DeclaredRide>, at: Long): String =
             BikeReferences.applicable(rides, at).first?.basis ?: "sortie mesurée"
+        val warmup = listOf(
+            Step("brick-warm-walk", "walk", Block.WARMUP, 1, seconds = 180, rest = 0,
+                instruction = "Marcher tranquillement pour préparer l'enchaînement.", purpose = "Échauffement général."),
+            Step("brick-warm-ankle", "ankle", Block.WARMUP, 1, reps = 8, rest = 15, perSide = true,
+                instruction = "Mobiliser chaque cheville sans décoller le talon.", purpose = "Préparer chevilles et appuis."),
+            Step("brick-warm-shoulder", "wall_slide", Block.WARMUP, 1, reps = 8, rest = 15,
+                instruction = "Mobiliser les épaules au mur, lentement, sans forcer.", purpose = "Préparer les épaules (natation et vélo)."),
+        )
+        val cooldown = listOf(
+            Step("brick-cool-hip", "hip90", Block.MOBILITY, 1, seconds = 120, rest = 0, perSide = true,
+                instruction = "Mobilité douce des hanches.", purpose = "Conserver la mobilité."),
+            Step("brick-cool-breathe", "breathing", Block.COOLDOWN, 1, seconds = 120, rest = 0,
+                instruction = "Laisser la respiration ralentir naturellement.", purpose = "Terminer calmement la séance."),
+        )
+        val shell = Plan("brick-duration-shell", "Enchaînement", "hyrox", warmup + cooldown)
+        val fixedMinutes = Coach.estimateMinutes(shell)
+        val occurrences = disciplines.groupingBy { it }.eachCount()
+        val phaseCaps = disciplines.map { discipline ->
+            val demonstrated = if (discipline == "run" && recovery.stage == "Repères à renouveler") null
+                else demonstratedSeconds(input, discipline, now)
+            val base = demonstrated?.let { (it * DEMONSTRATED_FACTOR).toLong() }
+                ?: prudentSeconds(discipline).toLong()
+            val recovered = if (discipline == "run" && recovery.volumePercent != null)
+                base * recovery.volumePercent / 100 else base
+            (recovered / occurrences.getValue(discipline)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        }
+        val budgetMinutes = input.settings.coachMaxMinutes
+        if (phaseCaps.any { it < MIN_PHASE_SECONDS }) {
+            blockers += "Le budget sûr ne permet pas de conserver chaque phase à au moins 5 minutes, échauffement et retour au calme compris. Aucune phase n'est supprimée ni gonflée."
+            return Report(goal, null, null, blockers, notes)
+        }
+        val availableWorkSeconds = budgetMinutes?.let { it * 60L - fixedMinutes * 60L }
+            ?: phaseCaps.sumOf { it.toLong() }
+        if (availableWorkSeconds < phaseCaps.size * MIN_PHASE_SECONDS.toLong()) {
+            blockers += "Le budget de ${budgetMinutes} min est insuffisant pour l'échauffement, le retour au calme et toutes les phases. Augmente le budget ; aucune phase n'est retirée."
+            return Report(goal, null, null, blockers, notes)
+        }
+        val plannedSeconds = allocateSeconds(
+            phaseCaps,
+            availableWorkSeconds.coerceAtMost(phaseCaps.sumOf { it.toLong() }),
+        )
+        disciplines.distinct().filter { demonstratedSeconds(input, it, now) == null }.forEach { discipline ->
+            notes += "Aucune durée admissible de $discipline démontrée : volume prudent de démarrage, sans niveau supposé."
+        }
         val phases = mutableListOf<MultisportContract.Phase>()
         disciplines.forEachIndexed { index, discipline ->
             val phaseId = "brick-$index-$discipline"
-            val seconds = baseSeconds(discipline) * returnPercent / 100
+            val seconds = plannedSeconds[index]
             val step = when (discipline) {
                 "swim" -> Step(
                     id = phaseId, exercise = "swim_freestyle", block = Block.MAIN, sets = 1, seconds = seconds, rest = 0,
@@ -188,20 +260,8 @@ object BrickPrograms {
             name = "Enchaînement · ${kind.label}",
             phases = phases,
             transitions = phases.zipWithNext().map { (a, b) -> MultisportContract.TransitionSpec(a.phaseId, b.phaseId, null, null) },
-            warmup = listOf(
-                Step("brick-warm-walk", "walk", Block.WARMUP, 1, seconds = 180, rest = 0,
-                    instruction = "Marcher tranquillement pour préparer l'enchaînement.", purpose = "Échauffement général."),
-                Step("brick-warm-ankle", "ankle", Block.WARMUP, 1, reps = 8, rest = 15, perSide = true,
-                    instruction = "Mobiliser chaque cheville sans décoller le talon.", purpose = "Préparer chevilles et appuis."),
-                Step("brick-warm-shoulder", "wall_slide", Block.WARMUP, 1, reps = 8, rest = 15,
-                    instruction = "Mobiliser les épaules au mur, lentement, sans forcer.", purpose = "Préparer les épaules (natation et vélo)."),
-            ),
-            cooldown = listOf(
-                Step("brick-cool-hip", "hip90", Block.MOBILITY, 1, seconds = 120, rest = 0, perSide = true,
-                    instruction = "Mobilité douce des hanches.", purpose = "Conserver la mobilité."),
-                Step("brick-cool-breathe", "breathing", Block.COOLDOWN, 1, seconds = 120, rest = 0,
-                    instruction = "Laisser la respiration ralentir.", purpose = "Terminer calmement la séance."),
-            ),
+            warmup = warmup,
+            cooldown = cooldown,
         )
         if (session.cumulativeWorkSeconds > 3600)
             notes += "Pré-fatigue : une phase qui suit plus de 60 minutes cumulées reste prescrite en endurance seule ; aucune intensité extrapolée d'une phase isolée."
@@ -221,11 +281,26 @@ object BrickPrograms {
             parameters = pack.policy.version,
             pack = pack.version,
         )
-        val errors = buildList {
-            plan.steps.forEach { s -> addAll(engine.stepSafetyErrors(s, input, false)) }
-            addAll(Validator(pack).errors(plan, input.equipment))
+        val estimatedMinutes = Coach.estimateMinutes(plan)
+        val durationNotes = mutableListOf<String>()
+        if (budgetMinutes != null) {
+            if (estimatedMinutes > budgetMinutes) {
+                blockers += "La séance complète est estimée à $estimatedMinutes min, au-delà du budget de $budgetMinutes min ; aucune phase n'est supprimée."
+                return Report(goal, null, null, blockers, notes)
+            }
+            durationNotes += "Séance complète estimée à $estimatedMinutes min sur un budget de $budgetMinutes min, échauffement et retour compris. Les transitions restent inconnues et hors estimation."
+            if (estimatedMinutes < budgetMinutes)
+                durationNotes += "Déficit de ${budgetMinutes - estimatedMinutes} min : les références prudentes plafonnent les phases ; la dose n'est pas gonflée."
+        } else {
+            durationNotes += "Séance complète estimée à $estimatedMinutes min, échauffement et retour compris ; les transitions restent inconnues et hors estimation."
         }
-        return if (errors.isEmpty()) Report(goal, plan, session, emptyList(), notes.distinct())
+        notes += durationNotes
+        val completePlan = plan.copy(reasons = notes.distinct())
+        val errors = buildList {
+            completePlan.steps.forEach { s -> addAll(engine.stepSafetyErrors(s, input, false)) }
+            addAll(Validator(pack).errors(completePlan, input.equipment))
+        }
+        return if (errors.isEmpty()) Report(goal, completePlan, session, emptyList(), notes.distinct())
         else Report(goal, null, null, errors.map { "Séance enchaînée invalide : $it" }, notes.distinct())
     }
 }
