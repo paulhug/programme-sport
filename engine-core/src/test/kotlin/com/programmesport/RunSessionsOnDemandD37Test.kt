@@ -139,4 +139,18 @@ class RunSessionsOnDemandD37Test {
         assertFalse(RunSessionsOnDemand.nightRehearsal(base, inconsistent, now, night()).applied)
         assertFalse(RunSessionsOnDemand.technicalDescent(base, inconsistent, now, technical(base)).applied)
     }
+
+    @Test fun technicalPracticeAlsoHonoursTheCanonicalD35RecoveryReservationWithoutInventingDose() {
+        val base = base()
+        val step = base.plan.steps.single { it.block == Block.MAIN }.copy(id = D35Downhill.SEGMENT, seconds = 600)
+        fun reserved(days: Long) = put(journal(), activity("SYNTHETIC-D35-reservation", at(date.minusDays(days)), listOf(step)))
+            .let { it.copy(input = it.input.copy(activities = emptyList())) }
+        val tooClose = RunSessionsOnDemand.technicalDescent(base, reserved(6), now, technical(base))
+        assertFalse(tooClose.applied)
+        assertTrue(tooClose.blockers.toString(), tooClose.blockers.any { "7 jours" in it })
+        val spaced = RunSessionsOnDemand.technicalDescent(base, reserved(7), now, technical(base))
+        assertTrue(spaced.blockers.toString(), spaced.applied)
+        assertEquals(volume(base.plan), volume(spaced.plan!!))
+        assertTrue(reserved(6).tests.isEmpty()) // Reservation is not a new measurement or a dosing reference.
+    }
 }
