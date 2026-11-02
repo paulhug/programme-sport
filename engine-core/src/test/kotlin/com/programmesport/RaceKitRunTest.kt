@@ -1,6 +1,8 @@
 package com.programmesport
 
 import com.programmesport.chemin.c5.D37ExistingEasyOuting
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Test
@@ -91,5 +93,36 @@ class RaceKitRunTest {
         val report = apply(withStrength, base(withStrength), request(withStrength, 3.1))
         assertFalse(report.applied); assertNull(report.plan)
         assertEquals(before, withStrength.toString())
+    }
+
+    @Test fun absentZoneUsesThePhoneDayWhileADeclaredZoneAndUnknownConditionsStayExact() {
+        val phone = ZoneId.of("Pacific/Kiritimati")
+        val initial = journal()
+        val settings = initial.input.settings.copy(timeZoneId = null)
+        val j = initial.copy(input = initial.input.copy(settings = settings), entries = initial.entries.map {
+            if (it.kind == "settings") it.copy(payload = Codec.json.encodeToString(settings)) else it })
+        val b = base(j)
+        val heat = LoadedHeatSignal(Instant.ofEpochMilli(f.now).atZone(phone).toLocalDate(), LoadedHeat.NOT_STRONG)
+        val report = RaceKitRun.apply(f.pack, b, j, f.now, f.now, request(j).copy(heat = heat), phone)
+        assertTrue(report.blockers.toString(), report.applied); assertSame(b.plan, report.plan)
+        assertNull(j.input.settings.timeZoneId)
+        assertFalse(RaceKitRun.apply(f.pack, b, j, f.now, f.now, request(j).copy(heat = f.heat()), phone).applied)
+        assertFalse(RaceKitRun.apply(f.pack, b, j, f.now, f.now, request(j).copy(heat = null), phone).applied)
+        assertTrue(RaceKitRun.apply(f.pack, base(initial), initial, f.now, f.now, request(initial), phone).applied)
+    }
+
+    @Test fun theNextKitDateChainsActualAndPlannedRunsAndIgnoresFutureCompletions() {
+        val actual = f.walk("SYNTHETIC-kit-actual", 2400, 2.0, f.now - 6 * f.day, "run")
+        val first = f.walk("SYNTHETIC-kit-first", 2400, 2.0, f.now + 7 * f.day, "run", ActivityState.PLANNED)
+        val second = f.walk("SYNTHETIC-kit-second", 2400, 2.0, f.now + 20 * f.day, "run", ActivityState.PLANNED)
+        val future = f.walk("SYNTHETIC-kit-future-completed", 2400, 2.0, f.now + 30 * f.day, "run")
+        val j = journal(listOf(actual, first, second, future)); val b = base(j)
+        val report = apply(j, b)
+        assertFalse(report.applied)
+        assertEquals("Prochaine sortie avec sac possible le 13 décembre 2026 à 12:00.", report.blockers.single())
+        assertTrue(report.sources.any { it.id == second.id }); assertFalse(report.sources.any { it.id == future.id })
+        val nextAt = f.now + 27 * f.day
+        val next = RaceKitRun.apply(f.pack, b, j, f.now, nextAt, request(j).copy(heat = f.heat(nextAt)))
+        assertTrue(next.blockers.toString(), next.applied); assertSame(b.plan, next.plan)
     }
 }

@@ -2,6 +2,9 @@ package com.programmesport
 
 import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.math.BigDecimal
 import kotlin.math.abs
 
 /** Current canonical facts only. No old head, future completion or Health grant is manufactured. */
@@ -47,9 +50,38 @@ internal object LoadedCarryFacts {
         (a.sport == "ruck" || a.carriedKg?.let { it.isFinite() && it > 0 } == true)
     fun loadedRun(a: Activity): Boolean = a.sport == "run" && a.carriedKg?.let { it.isFinite() && it > 0 } == true
 
-    fun cadence(activities: List<Activity>, now: Long, startAt: Long, days: Int, relevant: (Activity) -> Boolean): Boolean =
-        activities.none { a -> relevant(a) && (ActivityFacts.isIntent(a) || ActivityFacts.isObserved(a) && a.at <= now) &&
-            abs(startAt - a.at) < days * DAY }
+    fun zone(journal: SelfJournal, defaultZone: ZoneId): ZoneId? {
+        val declared = journal.input.settings.timeZoneId ?: return defaultZone
+        return runCatching { ZoneId.of(declared) }.getOrNull()
+    }
+
+    fun amount(value: Double): String = BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',')
+    fun minutes(seconds: Long): String = amount(seconds / 60.0)
+    fun date(at: Long, zone: ZoneId): String = Instant.ofEpochMilli(at).atZone(zone)
+        .format(DateTimeFormatter.ofPattern("d MMMM uuuu 'à' HH:mm", Locale.FRENCH))
+    fun weekLabel(at: Long, now: Long, zone: ZoneId): String {
+        fun monday(value: Long) = Instant.ofEpochMilli(value).atZone(zone).toLocalDate()
+            .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        val start = monday(at)
+        return if (start == monday(now)) "Cette semaine" else "La semaine du " +
+            start.format(DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.FRENCH))
+    }
+
+    /** Find the next admissible instant across every relevant observed or intended outing.
+     * A future completion remains unavailable as history. Open interval boundaries preserve the existing cadence.
+     */
+    fun cadenceBlocker(activities: List<Activity>, now: Long, startAt: Long, days: Int, zone: ZoneId,
+        relevant: (Activity) -> Boolean): String? {
+        var next = startAt
+        val spacing = days * DAY
+        for (a in activities.filter { relevant(it) &&
+            (ActivityFacts.isIntent(it) || ActivityFacts.isObserved(it) && it.at <= now) }.sortedBy { it.at }) {
+            if (abs(next - a.at) < spacing)
+                next = runCatching { Math.addExact(a.at, spacing) }.getOrNull()
+                    ?: return "Je ne peux pas proposer de date pour l'instant."
+        }
+        return if (next == startAt) null else "Prochaine sortie avec sac possible le ${date(next, zone)}."
+    }
 
     private fun weightCandidates(state: State, now: Long) = state.observations.filter {
         it.metric == "weight" && it.unit == "kg" && it.value.isFinite() && it.value > 0 &&
@@ -72,27 +104,25 @@ internal object LoadedCarryFacts {
         return Weight(known.kg, source)
     }
 
-    fun commonBlockers(journal: SelfJournal, now: Long, startAt: Long, heat: LoadedHeatSignal?, running: Boolean): List<String> = buildList {
-        val zone = journal.input.settings.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() }
-        if (zone == null) add("Déclare le fuseau de cette sortie avant de préparer le portage.")
-        if (startAt < now || now < 0) add("Choisis une date à venir pour cette sortie.")
+    fun commonBlockers(journal: SelfJournal, now: Long, startAt: Long, heat: LoadedHeatSignal?, running: Boolean, zone: ZoneId): List<String> = buildList {
+        if (startAt < now || now < 0) add("Choisis une date à venir.")
         if (journal.input.live || journal.input.declined || journal.input.sessions.any { it.finished == null })
-            add("Repos choisi ou séance en cours : le portage attend.")
+            add("Repos choisi ou séance en cours : attends avant cette sortie.")
         val active = journal.input.pain.filter { RestrictionGate.isOpen(it, now) }
         if (RestrictionGate.redFlag(active, now) || active.any { pain ->
                 RestrictionGate.unmapped(pain.rules).isNotEmpty() ||
                     BodyLocation.affects(pain.zone, setOf("dos", "epaule", "hanche", "genou", "pied", "cheville")) ||
                     running && ("no_run" in pain.rules || "no_impact" in pain.rules)
-            }) add("Une douleur ou restriction active suspend le portage ; aucune variante n’est inventée.")
-        if (zone != null) {
+            }) add("Douleur ou restriction active : portage en pause.")
+        run {
             val day = Instant.ofEpochMilli(startAt).atZone(zone).toLocalDate()
             if (heat == null || heat.forCivilDay != day || heat.heat == LoadedHeat.UNKNOWN)
-                add("Déclare les conditions de chaleur du jour de la sortie ; une information inconnue n’est pas une absence de chaleur.")
-            else if (heat.heat == LoadedHeat.STRONG) add("Chaleur forte déclarée : la proposition chargée est retirée.")
+                add("Fera-t-il très chaud ce jour-là ?")
+            else if (heat.heat == LoadedHeat.STRONG) add("Chaleur forte : pas de sortie avec sac.")
         }
         val discipline = if (running) "run" else "walk"
         if (journal.input.settings.availability[discipline]?.let { it != "active" } == true ||
             !running && journal.input.settings.availability["ruck"]?.let { it != "active" } == true)
-            add("Cette pratique est en pause ou indisponible dans tes préférences.")
+            add("Pratique en pause dans tes réglages.")
     }
 }

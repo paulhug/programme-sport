@@ -356,31 +356,32 @@ object MultisportOnDemand {
     internal fun d38LoadedWalkFrame(pack: Pack, input: Input, now: Long, totalBoundSeconds: Long,
         carriedKg: Double, terrain: LoadedTerrain): Report {
         val budget = (totalBoundSeconds / 60).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        if (budget <= 0) return Report(null, listOf("La durée démontrée ne permet pas de composer une sortie complète."), emptyList())
+        if (budget <= 0) return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), emptyList())
         val original = build(pack, input, now, SessionKind.WALK, budget,
             sessionType = if (terrain == LoadedTerrain.HILLY) MultisportSessionKind.HILLY_WALK else MultisportSessionKind.ENDURANCE)
-        val plan = original.plan ?: return original
+        // Detailed recovery/validation explanations remain in the existing motor's Explained API.
+        val plan = original.plan ?: return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), emptyList())
         val main = plan.steps.singleOrNull { it.block == Block.MAIN && it.exercise == "walk" }
-            ?: return Report(null, listOf("La structure de marche existante n’est pas compatible avec ce portage."), emptyList())
+            ?: return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), emptyList())
         val fixed = plan.copy(steps = plan.steps.filter { it != main })
         val mainSeconds = budget * 60L - Coach.estimateMinutes(fixed) * 60L
         // 300s is the existing walking MAIN minimum above, not a new D38 starting dose.
         if (mainSeconds < 300 || mainSeconds > Int.MAX_VALUE)
-            return Report(null, listOf("La préparation, le retour et le bloc de marche existants ne tiennent pas dans la durée déjà réalisée ; aucune durée n’est ajoutée."), emptyList())
-        val location = if (terrain == LoadedTerrain.FLAT) "plat" else "vallonné déclaré"
-        val notes = listOf("Durée totale bornée par la marche réellement enregistrée, préparation et retour compris.",
-            "Sac choisi : $carriedKg kg, terrain $location. Aucune allure ni distance cible n’est déduite.")
+            return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), emptyList())
+        val location = if (terrain == LoadedTerrain.FLAT) "plat" else "vallonné"
+        val notes = listOf("2 h au plus, préparation comprise.",
+            "Sac de ${LoadedCarryFacts.amount(carriedKg)} kg, terrain $location.")
         val proposed = plan.copy(id = "d38-loaded-walk-$now", name = "Marche avec sac · $location", sport = "ruck",
             steps = plan.steps.map { if (it != main) it else main.copy(seconds = mainSeconds.toInt(),
-                instruction = "Marche à un rythme permettant la conversation, sur le terrain $location. Sac réel choisi : $carriedKg kg. Garde le dos droit et les épaules relâchées ; arrête en cas de douleur.",
-                purpose = "Marche avec sac, bornée par le vécu et la règle de prudence D38 ; aucune performance n’est déduite.") },
+                instruction = "Marche à un rythme permettant la conversation, sur le terrain $location. Sac de ${LoadedCarryFacts.amount(carriedKg)} kg. Garde le dos droit et les épaules relâchées ; arrête en cas de douleur.",
+                purpose = "Marcher avec ton sac à un rythme confortable.") },
             reasons = notes, pack = pack.version)
         if (Coach.estimateMinutes(proposed) * 60L > totalBoundSeconds)
-            return Report(null, listOf("La séance complète dépasse la durée démontrée ; aucun volume supplémentaire n’est fabriqué."), notes)
+            return Report(null, listOf("Je ne peux pas préparer cette sortie avec sac pour l'instant."), notes)
         val engine = Engine(pack, java.time.Clock.fixed(java.time.Instant.ofEpochMilli(now), java.time.ZoneOffset.UTC))
         val errors = Validator(pack).errors(proposed, input.equipment) + proposed.steps.flatMap { engine.stepSafetyErrors(it, input, false) }
         return if (errors.isEmpty()) Report(proposed, emptyList(), notes)
-            else Report(null, errors.distinct(), notes)
+            else Report(null, listOf("Cette sortie ne convient pas à tes restrictions ou à ton matériel."), notes)
     }
 
     // — vélo —

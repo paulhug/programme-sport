@@ -90,7 +90,7 @@ internal class ManualBenchmarkController(
                 "Saisis ton ressenti réel de 0 à 10 ; une case vide reste inconnue."
             }
         } else {
-            require(draft.reportedEffort.isBlank()) { "Ce protocole ne demande pas de ressenti d’effort." }
+            require(draft.reportedEffort.isBlank()) { "Pas de ressenti à noter." }
             null
         }
         val result = TestResult(nextId(), protocol.id, value, at, true, true,

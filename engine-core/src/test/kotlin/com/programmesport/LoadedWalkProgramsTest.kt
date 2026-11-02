@@ -1,6 +1,8 @@
 package com.programmesport
 
 import java.time.Instant
+import java.time.ZoneId
+import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -129,5 +131,67 @@ class LoadedWalkProgramsTest {
         assertNull(build(j.copy(entries = j.entries + j.entries.first())).plan)
         val conflict = f.journal(observations = listOf(f.weight(50.0), f.weight(80.0, id = "SYNTHETIC-conflict")))
         assertNull(build(conflict).plan)
+    }
+
+    @Test fun absentZoneUsesThePhoneForHeatAndTheSameCivilWeekWithoutChangingCanonicalSettings() {
+        val nearBoundary = LoadedCarryFixture(Instant.parse("2026-11-23T00:30:00Z").toEpochMilli())
+        val phone = ZoneId.of("Pacific/Honolulu")
+        val old = nearBoundary.walk("SYNTHETIC-old", kg = 5.0, at = Instant.parse("2026-11-14T12:00:00Z").toEpochMilli())
+        val changed = nearBoundary.walk("SYNTHETIC-changed", seconds = 4320, kg = 5.0,
+            at = Instant.parse("2026-11-17T12:00:00Z").toEpochMilli())
+        fun facts(zone: String?): SelfJournal {
+            val j = nearBoundary.journal(listOf(old, changed))
+            val settings = j.input.settings.copy(timeZoneId = zone)
+            return j.copy(input = j.input.copy(settings = settings), entries = j.entries.map {
+                if (it.kind == "settings") it.copy(payload = Codec.json.encodeToString(settings)) else it })
+        }
+        val j = facts(null); val before = j.toString()
+        val heat = LoadedHeatSignal(Instant.ofEpochMilli(nearBoundary.now).atZone(phone).toLocalDate(), LoadedHeat.NOT_STRONG)
+        val request = LoadedWalkRequest(7.0, LoadedTerrain.FLAT, CarryChange.LOAD, heat = heat)
+        val report = LoadedWalkPrograms.build(nearBoundary.pack, j, nearBoundary.now, nearBoundary.now, request, phone)
+        assertNull(report.plan)
+        assertEquals("Cette semaine, tu as déjà changé la durée. Garde l'autre identique.", report.blockers.single())
+        assertEquals(before, j.toString()); assertNull(j.input.settings.timeZoneId)
+        val utc = LoadedWalkPrograms.build(nearBoundary.pack, facts("UTC"), nearBoundary.now, nearBoundary.now,
+            request.copy(heat = nearBoundary.heat()), phone)
+        assertNotNull(utc.blockers.toString(), utc.plan)
+        assertNull(LoadedWalkPrograms.build(nearBoundary.pack, facts("invalid/zone"), nearBoundary.now, nearBoundary.now, request, phone).plan)
+        val simple = f.journal().let { j ->
+            val settings = j.input.settings.copy(timeZoneId = null)
+            j.copy(input = j.input.copy(settings = settings), entries = j.entries.map {
+                if (it.kind == "settings") it.copy(payload = Codec.json.encodeToString(settings)) else it })
+        }
+        val realPhoneHeat = LoadedHeatSignal(Instant.ofEpochMilli(f.now).atZone(ZoneId.systemDefault()).toLocalDate(), LoadedHeat.NOT_STRONG)
+        assertNotNull(LoadedWalkPrograms.build(f.pack, simple, f.now, f.now, LoadedWalkRequest(5.0, LoadedTerrain.FLAT, CarryChange.INITIAL, heat = realPhoneHeat)).plan)
+    }
+
+    @Test fun theNextWalkingDateUsesEveryRelevantActualAndPlannedInstantRatherThanToday() {
+        val actual = f.walk("SYNTHETIC-recent", kg = 5.0, at = f.now - 3 * f.day)
+        val first = f.walk("SYNTHETIC-planned-one", kg = 5.0, at = f.now + 4 * f.day, state = ActivityState.PLANNED)
+        val second = f.walk("SYNTHETIC-planned-two", kg = 5.0, at = f.now + 11 * f.day, state = ActivityState.PLANNED)
+        val future = f.walk("SYNTHETIC-future-completed", kg = 5.0, at = f.now + 17 * f.day)
+        val j = f.journal(listOf(actual, first, second, future))
+        val report = build(j, request(change = CarryChange.MAINTAIN))
+        assertNull(report.plan)
+        assertEquals("Prochaine sortie avec sac possible le 1 décembre 2026 à 12:00.", report.blockers.single())
+        assertTrue(report.sources.any { it.id == first.id }); assertTrue(report.sources.any { it.id == second.id })
+        assertFalse(report.sources.any { it.id == future.id })
+        val allowed = f.now + 15 * f.day
+        val next = build(j, request(change = CarryChange.MAINTAIN, at = allowed), allowed)
+        assertNotNull(next.blockers.toString(), next.plan)
+    }
+
+    @Test fun visibleLimitsUseTheActualCapDurationAndChosenWeekWithoutEngineFieldNames() {
+        val maximum = build(f.journal(observations = listOf(f.weight(50.0))), request(11.0))
+        assertEquals("Au-delà de 10 kg, fais-le avec un club ou un guide.", maximum.blockers.single())
+        val duration = build(f.journal(listOf(f.walk(kg = 5.0))), request(5.0, CarryChange.DURATION))
+        assertEquals("Choisis ta durée (au plus 72 min).", duration.blockers.single())
+        val planned = f.walk("SYNTHETIC-later-week", seconds = 4320, kg = 5.0,
+            at = Instant.parse("2026-11-25T12:00:00Z").toEpochMilli(), state = ActivityState.PLANNED)
+        val later = Instant.parse("2026-11-29T12:00:00Z").toEpochMilli()
+        val report = build(f.journal(listOf(f.walk(kg = 5.0), planned)), request(7.0, CarryChange.LOAD, at = later), later)
+        assertEquals("La semaine du 23 novembre 2026, tu as déjà prévu de changer la durée. Garde l'autre identique.", report.blockers.single())
+        assertTrue(report.sources.any { it.id == planned.id })
+        assertTrue((report.blockers + report.notes).none { "canonique" in it || "D38" in it || "Activity." in it || "fabriqu" in it })
     }
 }

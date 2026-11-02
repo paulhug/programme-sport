@@ -9,7 +9,9 @@ class D38LoadedWalkContentTest {
         assertEquals("d38-personal-loaded-walk-v1", p.version)
         assertEquals("loaded_walk_seconds", p.metric); assertEquals("s", p.unit)
         assertNull(p.guided); assertFalse(p.audioRequired)
-        for (s in listOf("même itinéraire", "même charge", "ressenti", "ni niveau ni percentile", "aucune dose", "chaleur forte", "dos", "hanche", "genou", "pied")) assertTrue(s, p.instruction.contains(s))
-        assertTrue(p.warmup.contains("aucune sortie ni aucun volume"))
+        assertTrue(p.instruction.startsWith("Toujours le même itinéraire, dans le même sens, avec le même poids. Note ton temps et ton effort (0 à 10). On compare seulement avec tes fois précédentes."))
+        for (s in listOf("Chaleur forte", "dos", "hanche", "genou", "pied")) assertTrue(s, p.instruction.contains(s))
+        assertEquals(5, p.instruction.lines().drop(2).size)
+        assertTrue(p.instruction.none { it == '{' || it == '}' })
     }
 }
