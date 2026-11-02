@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.repeatOnLifecycle
 import com.programmesport.*
 import com.programmesport.outing.OutingNotification
 import java.time.*
@@ -41,6 +42,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 
@@ -477,6 +480,29 @@ fun SportApp(
     var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
     var ambitionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
     var ambitionRevisionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
+    val pathFeedRead by vm.ambitionPathFeedRead.collectAsStateWithLifecycle()
+    val pathFeedHeads = remember(state.loaded, state.entries) { state.entries.map { it.id }.sorted() }
+    val pathFeedLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(vm, state.loaded, pathFeedHeads, pathFeedLifecycle) {
+        pathFeedLifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            val goals = if (state.loaded) state.goals.filter {
+                com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it)
+            }.map { it.id } else emptyList()
+            // Resume is a new read even when no canonical head changed. Only real safety
+            // boundaries schedule another read; time alone never writes a revision.
+            while (true) {
+                vm.readAmbitionPathFeed(pathFeedHeads, goals)
+                if (goals.isEmpty()) awaitCancellation()
+                val now = System.currentTimeMillis()
+                val next = AmbitionPathFeedClock.nextDeadline(state.pain, now) ?: awaitCancellation()
+                delay((next - now).coerceAtLeast(1L))
+            }
+        }
+    }
+    // Never render an old scene for a new snapshot, even before its refresh effect has started.
+    val pathFeed = if (state.loaded && !pathFeedRead.loading && pathFeedRead.headIds == pathFeedHeads) pathFeedRead.scene
+        else com.programmesport.experience.ambition.AmbitionPathFeedScene()
+    val openPathReview: (String) -> Unit = { id -> ambitionRevisionGoalId = id }
     val revisionController = vm.ambitionRevision
     val revisionScene by revisionController.presentation.collectAsStateWithLifecycle()
     val revisionAction by revisionController.action.collectAsStateWithLifecycle()
@@ -1496,6 +1522,7 @@ fun SportApp(
                                         else state.activities.firstOrNull { it.id == id }?.let { activity = it; modal = "activity-details" }
                                     },
                                     resumeLive = resumeLive, preview = showPlan,
+                                    pathFeed = pathFeed, onReviewPath = openPathReview,
                                     openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin })
                                 else Today(
                                     vm,
@@ -1523,6 +1550,7 @@ fun SportApp(
                                     openExercise = { id -> vm.pack.exercises.firstOrNull { it.id == id }?.let(showExercise) },
                                     openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin },
                                     resumeLive = resumeLive, onSessionSwitchAction = dispatchSessionSwitch,
+                                    pathFeed = pathFeed, onReviewPath = openPathReview,
                                 )
                             }
                         1 ->
@@ -1898,11 +1926,14 @@ fun Today(
     openGoal: (String?) -> Unit = { navigate("coach") },
     resumeLive: () -> Unit = {},
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
+    pathFeed: com.programmesport.experience.ambition.AmbitionPathFeedScene = com.programmesport.experience.ambition.AmbitionPathFeedScene(),
+    onReviewPath: ((String) -> Unit)? = null,
 ) {
     // Aujourd'hui 2027 : scène composée par `experience-2027`, gestes et effets par son réducteur.
     // Les entrées `routes`, `calibration`, `tests` et `programs` restent dans la signature pour le
     // shell ; Outdoor, prise de repères et programmes s'ouvrent depuis Entraînement.
-    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive, onSessionSwitchAction)
+    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive, onSessionSwitchAction,
+        pathFeed = pathFeed, onReviewPath = onReviewPath)
 }
 
 fun blockLabel(b: Block) =

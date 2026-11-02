@@ -1,0 +1,96 @@
+{
+  "productionCommit": "c308a0c3a75bfe7b6d8d83a77f24d04ff8e13eaa",
+  "testCommit": "7ffe86557",
+  "qualifiedDistinct": 12,
+  "qualifiedSkipped": 0,
+  "runs": [
+    {
+      "run": "final-run1",
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.AmbitionPathFeedApplicationJourneyTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "2.873",
+          "timestamp": "2026-11-02T17:16:12.811Z"
+        },
+        {
+          "name": "com.programmesport.adaptive.AmbitionPathFeedClockTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.006",
+          "timestamp": "2026-11-02T17:16:15.690Z"
+        },
+        {
+          "name": "com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "20.585",
+          "timestamp": "2026-11-02T17:15:52.223Z"
+        },
+        {
+          "name": "com.programmesport.adaptive.AmbitionPathFeedReviewFixesTest",
+          "tests": "3",
+          "failures": "1",
+          "errors": "0",
+          "skipped": "0",
+          "time": "3.165",
+          "timestamp": "2026-11-02T17:16:15.698Z"
+        },
+        {
+          "name": "com.programmesport.adaptive.AmbitionPathTimeline2027Test",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "2.771",
+          "timestamp": "2026-11-02T17:16:18.868Z"
+        },
+        {
+          "name": "com.programmesport.chemin.c7.TestRevisionProvenanceTest",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.314",
+          "timestamp": "2026-11-02T17:14:17.772Z"
+        }
+      ]
+    },
+    {
+      "run": "final-run2",
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.AmbitionPathFeedReviewFixesTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "3.206",
+          "timestamp": "2026-11-02T17:20:02.059Z"
+        }
+      ]
+    }
+  ],
+  "qualifiedTests": {
+    "com.programmesport.adaptive.AmbitionPathFeedApplicationJourneyTest.canonicalDecisionsAppearInFilAndASourcedJourNoticeOpensP4ThenUndoRemovesOnlyTheRevisedDecision": "final-run1",
+    "com.programmesport.adaptive.AmbitionPathFeedClockTest.nearestGateBoundaryIsReadAgainWithoutTreatingTimeAsAResolvedPain": "final-run1",
+    "com.programmesport.adaptive.AmbitionPathFeedClockTest.resolvedExpiredAndEmptyWindowsDoNotSchedulePolling": "final-run1",
+    "com.programmesport.adaptive.AmbitionPathFeedClockTest.missingOrObsoleteTimezoneUsesTheSameDeviceZoneAsTheFil": "final-run1",
+    "com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest.aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite": "final-run1",
+    "com.programmesport.adaptive.AmbitionPathFeedReviewFixesTest.anExpiredRestrictionRemovesTheSuspensionWithoutAWriteOrAResolutionDecision": "final-run1",
+    "com.programmesport.adaptive.AmbitionPathFeedReviewFixesTest.aCorrectedTestAloneShowsTheExactAuthenticatedEntryAndNeverTheNeighbour": "final-run1",
+    "com.programmesport.adaptive.AmbitionPathTimeline2027Test.theActualFilLensShowsAnOldDocumentAt360And200PercentWithoutInventingASportingEvent": "final-run1",
+    "com.programmesport.chemin.c7.TestRevisionProvenanceTest.aNewResultUsesItsOwnCanonicalEventAndRecordedTime": "final-run1",
+    "com.programmesport.chemin.c7.TestRevisionProvenanceTest.aCorrectionUsesTheAmendmentRatherThanTheOldMeasurementDate": "final-run1",
+    "com.programmesport.chemin.c7.TestRevisionProvenanceTest.removalUsesItsExactTombstoneAndAnAbsentTombstoneKeepsOnlyTheRealArchive": "final-run1",
+    "com.programmesport.adaptive.AmbitionPathFeedReviewFixesTest.anOldAdoptionWithoutTimezoneRemainsFindableNearMidnightBeforeTheDstTransition": "final-run2"
+  },
+  "note": "11 passed in run1; only the timezone test assertion was corrected to use the actual canonical decision timestamp; that one test passed in run2. No production change between these runs."
+}
