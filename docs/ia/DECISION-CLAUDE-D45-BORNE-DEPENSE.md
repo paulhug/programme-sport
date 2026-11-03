@@ -16,7 +16,7 @@ Le contenu des pages ajouté en entrée n'est pas borné par le fournisseur. `ma
 - **Réserve forfaitaire avant envoi** : 2 recherches × (frais de recherche + **40 000 jetons d'entrée** au tarif du modèle) + la borne du dialogue (§1).
 - **Si cette réserve ne tient pas dans le budget restant, la recherche web est refusée avant tout envoi.** La réponse continue sans web, et c'est dit : « Je ne lance pas de recherche web : elle pourrait dépasser ton plafond du mois. » La recherche n'est jamais supprimée en silence.
 - **Après la réponse** : on enregistre le coût réel complet. Si le coût réel a dépassé la réserve, l'écart est enregistré tel quel, puis **plus aucune recherche web** n'est permise ce mois-ci tant que le budget restant n'est pas au moins égal au double de la réserve.
-- **Dépassement résiduel possible** : il est limité à l'écart d'une seule réponse au-delà de 40 000 jetons par recherche. Ce point relève du propriétaire, qui le confirme ou demande la désactivation complète de la recherche web.
+- **Dépassement résiduel possible** : il est limité à l'écart d'une seule réponse au-delà de 40 000 jetons par recherche. **Accepté par le propriétaire le 03/11/2026** : la recherche web reste active avec ce risque résiduel.
 
 ## 3. Arbitre (choix du répondant) : rendu bornable
 
