@@ -4,6 +4,7 @@ import java.io.Closeable
 import java.io.File
 import java.io.InputStream
 import java.io.InputStreamReader
+import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
@@ -48,7 +49,17 @@ class StagedEntries private constructor(private val file: File) : AbstractList<E
         return ByteBuffer.wrap(bytes).asCharBuffer().toString()
     }
     @Synchronized override fun close() {
-        if (!closed) { closed = true; try { data.close() } finally { file.delete() } }
+        if (!closed) {
+            closed = true
+            var failure: Throwable? = null
+            try { data.close() } catch (error: Throwable) { failure = error }
+            try { check(file.delete() || !file.exists()) { "Nettoyage temporaire incomplet" } }
+            catch (error: Throwable) {
+                val original = failure
+                if (original == null) failure = error else original.addSuppressed(error)
+            }
+            failure?.let { throw it }
+        }
     }
     companion object {
         fun create(directory: File): StagedEntries {
@@ -60,6 +71,48 @@ class StagedEntries private constructor(private val file: File) : AbstractList<E
 
 /** Existing JSON Backup wire format, without a whole-document String or List<Entry>. */
 object StreamingBackup {
+    /** Exact UTF-8 byte length of the existing Backup JSON, without retaining the document. */
+    fun serializedSize(backup: Backup, checkActive: () -> Unit = {}): Long {
+        var count = 0L
+        write(backup, object : OutputStream() {
+            override fun write(value: Int) { count = Math.addExact(count, 1L) }
+            override fun write(bytes: ByteArray, offset: Int, length: Int) {
+                count = Math.addExact(count, length.toLong())
+            }
+        }, checkActive)
+        return count
+    }
+
+    /** Existing JSON wire format. The caller owns the stream; only one event is encoded at a time. */
+    fun write(backup: Backup, output: OutputStream, checkActive: () -> Unit = {}) {
+        require(backup.schema in 1..Versions.DB) { "Version de sauvegarde incompatible" }
+        require(backup.entries.size <= InputLimits.MAX_JOURNAL_ENTRIES) { "Journal trop volumineux pour cette version" }
+        var written = 0L
+        fun text(value: String, maximumBytes: Int = Int.MAX_VALUE) {
+            checkActive()
+            val bytes = value.toByteArray(Charsets.UTF_8)
+            try {
+                require(bytes.size <= maximumBytes) { "Événement de sauvegarde trop volumineux" }
+                require(bytes.size.toLong() <= Int.MAX_VALUE.toLong() - written) { "Sauvegarde trop volumineuse pour ce format" }
+                var offset = 0
+                while (offset < bytes.size) {
+                    checkActive()
+                    val length = minOf(8192, bytes.size - offset)
+                    output.write(bytes, offset, length)
+                    offset += length
+                    written += length
+                }
+            } finally { bytes.fill(0) }
+        }
+        text("{\"schema\":${backup.schema},\"at\":${backup.at},\"entries\":[")
+        backup.entries.forEachIndexed { index, entry ->
+            if (index != 0) text(",")
+            text(Codec.json.encodeToString(entry), InputLimits.BACKUP_BYTES)
+        }
+        text("]}")
+        checkActive()
+    }
+
     fun inspect(input: InputStream, directory: File, checkActive: () -> Unit = {}): Backup {
         val entries = StagedEntries.create(directory)
         try {

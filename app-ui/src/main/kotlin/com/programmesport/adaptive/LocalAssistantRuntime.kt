@@ -293,26 +293,59 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         if (wasRunning || downloadBytes.value > 0L) downloadStage.value = "paused"
     }
 
-    /**
-     * Ce qu'on peut honnêtement dire d'un échec d'installation.
-     *
-     * Le message d'une exception de plateforme n'est pas une phrase pour quelqu'un ; celui d'un
-     * `require` de ce fichier en est une, parce qu'il a été écrit pour cela. On reprend donc le
-     * message quand il vient de nous, et on nomme la famille sinon.
-     */
-    private fun installFailureMessage(failure: Throwable): String {
-        val own = failure.message?.takeIf { it.length in 8..300 && it.contains(' ') && !it.contains("Failed requirement") }
-        return when {
-            own != null -> own
-            failure is java.net.UnknownHostException ->
-                "Dépôt injoignable : vérifie ta connexion, puis reprends le téléchargement."
-            failure is java.net.SocketTimeoutException ->
-                "La connexion est trop lente ou s'est interrompue. Reprends : le téléchargement repart où il s'est arrêté."
-            failure is java.io.IOException ->
-                "Le téléchargement s'est interrompu. Reprends : il repart où il s'est arrêté."
-            else -> "L'installation n'a pas abouti. Reprends le téléchargement."
+    /** Public text is limited to exact authored refusals and bounded numeric facts. */
+    private object InstallFailurePresentation {
+        private const val fallback="L'installation n'a pas abouti. Reprends le téléchargement."
+        private val businessMessages=setOf(
+            "Le modèle sélectionné a changé. Relance son installation.",
+            "Empreinte du modèle incorrecte : installation refusée.",
+            "Ce fichier ne correspond pas au modèle attendu.",
+            "Ce modèle n'a aucune adresse de téléchargement : rien à installer.",
+            "Le téléchargement en cours dépasse la taille attendue. Efface-le et recommence.",
+            "Le dépôt renvoie en boucle : téléchargement abandonné.",
+            "Le dépôt annonce une redirection sans destination.",
+            "Le dépôt ne reprend pas ce téléchargement où il s'était arrêté. Efface-le et recommence.",
+            "Le fichier reçu dépasse la taille attendue : téléchargement interrompu.",
+            "Le téléchargement est incomplet. Reprends pour recevoir les octets manquants.",
+            "Le fichier reçu ne fait pas la taille attendue : installation refusée.",
+            "Le dépôt n'a envoyé aucun octet.",
+            "Ce modèle n'est pas installable dans cette version.",
+            "Empreinte du modèle incorrecte : le fichier existant est conservé. Reprenez l'installation.",
+            "Le fichier reçu ne correspond pas à l'empreinte publiée par le dépôt : installation refusée. Le téléchargement a probablement été altéré en chemin. Reprends-le.",
+        ) + LocalModels.all.flatMap { model -> listOf(
+            "Espace libre insuffisant pour installer « " + model.title + " ».",
+            "« " + model.title + " » n'est pas installable dans cette version : " + model.blocker,
+        ) }
+        private val missingSpace=Regex("""Espace libre insuffisant : il manque environ ([0-9]{1,13}) Mo\.""")
+        private val httpStatus=Regex("""Le dépôt a répondu HTTP ([1-5][0-9]{2})\. Reprends plus tard\.""")
+        private val licence=Regex("""Le dépôt refuse l'accès à ce fichier \(HTTP (401|403)\)\. Ce modèle demande peut-être une acceptation de licence sur [^\r\n]+\.""")
+        private val missingFile=Regex("""Le dépôt ne contient aucun fichier « [^\r\n]+ » \(HTTP 404\)\. Choisis un autre modèle\.""")
+        private val redirectHost=Regex("""Le dépôt renvoie vers un hôte que l'application n'autorise pas \([^\r\n()]{1,253}\)\.""")
+
+        fun message(failure:Throwable):String {
+            // A platform exception never becomes authored prose merely by containing spaces.
+            when(failure) {
+                is java.net.UnknownHostException -> return "Dépôt injoignable : vérifie ta connexion, puis reprends le téléchargement."
+                is java.net.SocketTimeoutException -> return "La connexion est trop lente ou s'est interrompue. Reprends : le téléchargement repart où il s'est arrêté."
+                is java.io.IOException -> return "Le téléchargement s'est interrompu. Reprends : il repart où il s'est arrêté."
+            }
+            if(failure !is IllegalArgumentException && failure !is IllegalStateException)return fallback
+            val value=failure.message?.takeIf {it.length<=300} ?: return fallback
+            if(value in businessMessages)return value
+            missingSpace.matchEntire(value)?.let {return "Espace libre insuffisant : il manque environ " + it.groupValues[1] + " Mo."}
+            httpStatus.matchEntire(value)?.let {return "Le dépôt a répondu HTTP " + it.groupValues[1] + ". Reprends plus tard."}
+            licence.matchEntire(value)?.let {return "Le dépôt refuse l'accès à ce fichier (HTTP " + it.groupValues[1] + "). Ce modèle demande peut-être une acceptation de licence."}
+            if(missingFile.matches(value))return "Le dépôt ne contient pas le fichier attendu (HTTP 404). Choisis un autre modèle."
+            if(redirectHost.matches(value))return "Le dépôt renvoie vers un hôte que l'application n'autorise pas."
+            return fallback
         }
     }
+
+    /**
+     * Les diagnostics de plateforme restent privés. Les refus métier connus conservent leur
+     * action ; un hôte ou un nom de fichier reçu n'entre jamais dans la phrase publique.
+     */
+    private fun installFailureMessage(failure: Throwable): String = InstallFailurePresentation.message(failure)
 
     fun installed(): Boolean = assistantModelInstalled(context, card)
 

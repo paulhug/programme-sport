@@ -276,6 +276,9 @@ interface EventDao {
 )
 abstract class LocalDatabase : RoomDatabase() {
     abstract fun events(): EventDao
+    /** Registered only by the production encrypted owner; restore fails closed without it. */
+    internal var automaticRestoreBackups: JournalRestoreBackups? = null
+        private set
     // Production identity is known before opening JNI/Keystore. In-memory test databases stay distinct.
     internal var assistantStorageIdentity: String? = null
         private set
@@ -420,7 +423,10 @@ abstract class LocalDatabase : RoomDatabase() {
                     MIGRATION_16_17,
                     MIGRATION_17_18,
                 )
-                .build().also { it.assistantStorageIdentity = context.applicationContext.getDatabasePath(EncryptedDatabase.NAME).canonicalPath }
+                .build().also {
+                    it.assistantStorageIdentity = context.applicationContext.getDatabasePath(EncryptedDatabase.NAME).canonicalPath
+                    it.automaticRestoreBackups = JournalRestoreBackups(context.applicationContext)
+                }
     }
 }
 
@@ -2147,7 +2153,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             targets.forEach { append(it.kind, it.entity, "null", now, deleted = true) }
             targets.size
         }
-        if ("assistant_turn" in category.kinds) assistantCommitGate.invalidating { erase() } else erase()
+        assistantCommitGate.invalidating {
+            withContext(Dispatchers.IO) { db.automaticRestoreBackups?.purge() }
+            erase()
+        }
     }
 
     /** Archive un objectif : il quitte les propositions et la sélection du coach, sans partir. */
@@ -2265,6 +2274,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     suspend fun deleteConversation(conversation: String) = mutex.withLock { assistantCommitGate.invalidating(conversation) {
         require(conversation.length in 1..200)
+        withContext(Dispatchers.IO) { db.automaticRestoreBackups?.purge() }
         db.withTransaction {
             suspend fun purge(kind: String, entity: String) {
                 dao.purgeMetadata(kind, entity)
@@ -2975,85 +2985,135 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    suspend fun restore(b: Backup) = mutex.withLock { assistantCommitGate.invalidating {
-        // Metadata-only indices; archive and existing payloads remain in private staging.
+    private fun restoreStagingDirectory(backup: Backup? = null): java.io.File {
+        (backup?.entries as? StagedEntries)?.let { return it.directory }
+        val databaseDirectory = db.openHelper.writableDatabase.path?.let { java.io.File(it).parentFile }
+        return (databaseDirectory?.parentFile?.let { java.io.File(it, "cache/sport-backup-import") }
+            ?: java.io.File(System.getProperty("java.io.tmpdir"), "sport-backup-import")).apply { mkdirs() }
+    }
+
+    /** CW068: exactly the admitted snapshot or an explicit refusal; never an implicit merge. */
+    suspend fun restore(b: Backup): JournalRestoreReceipt {
+        return mutex.withLock {
+            assistantCommitGate.invalidating {
+                committingJournalRestore { checkActive -> restoreLocked(b, checkActive) }
+            }
+        }
+    }
+
+    /** Preview only. The caller owns/cleans the returned staged entries like a normal import. */
+    suspend fun prepareAutomaticJournalBackup(id: String): Backup = mutex.withLock {
+        var prepared: Backup? = null
+        try {
+            val delivered = withContext(Dispatchers.IO) {
+                val active = kotlinx.coroutines.currentCoroutineContext()
+                val owner = requireNotNull(db.automaticRestoreBackups) { "AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" }
+                owner.read(id, restoreStagingDirectory()) { active.ensureActive() }.also { prepared = it }
+            }
+            // No suspension between handing off the resource and returning it to the caller.
+            prepared = null
+            delivered
+        } finally { (prepared?.entries as? java.io.Closeable)?.close() }
+    }
+
+    /** Authenticated inventory remains available after a process restart; no RAM-only pointer. */
+    suspend fun automaticJournalBackups(): List<AutomaticJournalBackup> = mutex.withLock {
         withContext(Dispatchers.IO) {
             val active = kotlinx.coroutines.currentCoroutineContext()
-            fun checkActive() { active.ensureActive() }
-            require(b.schema in 1..Versions.DB && Journal.validate(b.entries, ::checkActive).isEmpty() &&
-                Journal.heldPathReferenceIssues(b.entries, ::checkActive).isEmpty() &&
-                SportJournalValidation.referenceIssues(b.entries).isEmpty() &&
-                BenchmarkReducer.journalIssues(b.entries).isEmpty())
-            val incomingById = b.entries.indices.associateBy { b.entries[it].id }
-            val incomingHeads = Journal.visibleIncludingDeleted(b.entries)
-            val incomingHeadByKey = incomingHeads.indices.associateBy {
-                incomingHeads[it].let { e -> e.kind to e.entity }
-            }
-            val databaseDirectory = db.openHelper.writableDatabase.path?.let { java.io.File(it).parentFile }
-            val directory = (b.entries as? StagedEntries)?.directory
-                ?: (databaseDirectory?.parentFile?.let { java.io.File(it, "cache/sport-backup-import") }
-                    ?: java.io.File(System.getProperty("java.io.tmpdir"), "sport-backup-import")).apply { mkdirs() }
-            StagedEntries.create(directory).use { local ->
-                db.withTransaction {
-                    db.query("SELECT * FROM journal ORDER BY recorded,id", emptyArray()).use { cursor ->
-                        fun text(name: String) = cursor.getString(cursor.getColumnIndexOrThrow(name))
-                        fun number(name: String) = cursor.getLong(cursor.getColumnIndexOrThrow(name))
-                        while (cursor.moveToNext()) {
-                            checkActive()
-                            val entry = Entry(text("id"), text("entity"), text("kind"), number("at"),
-                                number("recorded"), text("zone"), text("payload"), text("supersedes"),
-                                number("deleted") != 0L, text("source"), text("sourceId"), number("schema").toInt())
-                            incomingById[entry.id]?.let { index ->
-                                require(b.entries[index] == entry) { "RESTORE_EVENT_ID_CONFLICT" }
-                            }
-                            local.append(entry)
+            val owner = requireNotNull(db.automaticRestoreBackups) { "AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" }
+            owner.inventory(restoreStagingDirectory()) { active.ensureActive() }
+        }
+    }
+
+    /** Re-read the immutable private archive under the same erasure gate at confirmation time.
+     * A preview cannot resurrect an automatic archive purged by a later Assistant erasure. */
+    suspend fun restoreAutomaticJournalBackup(id: String): JournalRestoreReceipt {
+        return mutex.withLock {
+            assistantCommitGate.invalidating {
+                committingJournalRestore { checkActive ->
+                    withContext(Dispatchers.IO) {
+                        val owner = requireNotNull(db.automaticRestoreBackups) { "AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" }
+                        val backup = owner.read(id, restoreStagingDirectory(), checkActive)
+                        finalizingJournalRestore(backup.entries as? java.io.Closeable) {
+                            restoreLocked(backup, checkActive)
                         }
                     }
-                    val localHeads = Journal.visibleIncludingDeleted(local)
-                    localHeads.forEach { head ->
-                        checkActive()
-                        val incoming = incomingHeadByKey[head.kind to head.entity]?.let { incomingHeads[it] }
-                        if (head.deleted) {
-                            require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
-                            require(incomingById[head.id]?.let { b.entries[it] } == head) { "RESTORE_DELETION_HISTORY_REQUIRED" }
-                        } else if (incoming != null) {
-                            require(incomingById[head.id]?.let { b.entries[it] } == head) { "RESTORE_NEWER_REVISION_CONFLICT" }
-                        }
-                    }
-                    val localIds = local.indices.associateBy { local[it].id }
-                    val combined = object : AbstractList<Entry>() {
-                        override val size get() = local.size + b.entries.size
-                        override fun get(index: Int) = if (index < local.size) local[index] else b.entries[index - local.size]
-                    }
-                    data class Order(val index: Int, val recorded: Long, val id: String)
-                    val order = combined.indices.asSequence().map { index ->
-                        checkActive()
-                        combined[index].let { Order(index, it.recorded, it.id) }
-                    }.filter { it.index < local.size || it.id !in localIds }
-                        .sortedWith(compareBy<Order> { it.recorded }.thenBy { it.id }).map { it.index }.toList()
-                    val merged = combined.indexedView(order)
-                    require(Journal.validate(merged, ::checkActive).isEmpty() &&
-                        Journal.heldPathReferenceIssues(merged, ::checkActive).isEmpty() &&
-                        SportJournalValidation.referenceIssues(merged).isEmpty() &&
-                        BenchmarkReducer.journalIssues(merged).isEmpty()) { "RESTORE_MERGED_JOURNAL_CONFLICT" }
-                    checkActive()
-                    dao.clearMetadata()
-                    dao.clearHeads()
-                    dao.clearEvents()
-                    invalidateHealthCheckpoint()
-                    merged.forEach { e ->
-                        checkActive()
-                        dao.insert(EventRow.from(e))
-                        if (!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let { dao.metadata(it) }
-                        dao.head(Head("${e.kind}:${e.entity}", e.id))
-                    }
-                    checkActive()
                 }
             }
         }
-    } }
+    }
+
+    private suspend fun restoreLocked(b: Backup, checkActive: () -> Unit): JournalRestoreReceipt = withContext(Dispatchers.IO) {
+        checkActive()
+        (b.entries as? PreparedAutomaticJournalEntries)?.let { prepared ->
+            requireNotNull(db.automaticRestoreBackups) { "AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" }.validatePrepared(prepared)
+        }
+        require(b.schema in 1..Versions.DB && Journal.validate(b.entries, checkActive).isEmpty() &&
+            Journal.heldPathReferenceIssues(b.entries, checkActive).isEmpty() &&
+            SportJournalValidation.referenceIssues(b.entries).isEmpty() &&
+            BenchmarkReducer.journalIssues(b.entries).isEmpty())
+        data class Order(val index: Int, val recorded: Long, val id: String)
+        val incomingById = HashMap<String, Int>()
+        val order = b.entries.indices.map { index ->
+            checkActive()
+            b.entries[index].let { entry -> incomingById[entry.id] = index; Order(index, entry.recorded, entry.id) }
+        }.sortedWith(compareBy<Order> { it.recorded }.thenBy { it.id })
+        val incomingHeads = HashMap<Pair<String, String>, Int>()
+        order.forEach { row -> checkActive(); b.entries[row.index].let { incomingHeads[it.kind to it.entity] = row.index } }
+        val directory = restoreStagingDirectory(b)
+        val local = StagedEntries.create(directory)
+        finalizingJournalRestore(local) {
+            db.withTransaction {
+                val localHeads = HashMap<Pair<String, String>, Int>()
+                db.query("SELECT * FROM journal ORDER BY recorded,id", emptyArray()).use { cursor ->
+                    fun text(name: String) = cursor.getString(cursor.getColumnIndexOrThrow(name))
+                    fun number(name: String) = cursor.getLong(cursor.getColumnIndexOrThrow(name))
+                    while (cursor.moveToNext()) {
+                        checkActive()
+                        val entry = Entry(text("id"), text("entity"), text("kind"), number("at"),
+                            number("recorded"), text("zone"), text("payload"), text("supersedes"),
+                            number("deleted") != 0L, text("source"), text("sourceId"), number("schema").toInt())
+                        incomingById[entry.id]?.let { index ->
+                            require(b.entries[index] == entry) { "RESTORE_EVENT_ID_CONFLICT" }
+                        }
+                        local.append(entry)
+                        localHeads[entry.kind to entry.entity] = local.size - 1
+                    }
+                }
+                // Protected deletions are not silently erased by restoring an older snapshot.
+                for ((key, index) in localHeads) {
+                    checkActive()
+                    val head = local[index]
+                    if (head.deleted) {
+                        val incoming = incomingHeads[key]?.let { b.entries[it] }
+                        require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
+                        require(incomingById[head.id]?.let { b.entries[it] } == head) { "RESTORE_DELETION_HISTORY_REQUIRED" }
+                    }
+                }
+                // The current transaction owns a coherent old snapshot until its encrypted,
+                // authenticated private archive is durable. Every earlier archive is preserved.
+                val owner = requireNotNull(db.automaticRestoreBackups) { "AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" }
+                val previous = owner.write(Backup(Versions.DB, clock.millis(), local), directory, checkActive)
+                checkActive()
+                dao.clearMetadata()
+                dao.clearHeads()
+                dao.clearEvents()
+                invalidateHealthCheckpoint()
+                for (row in order) {
+                    checkActive()
+                    val e = b.entries[row.index]
+                    dao.insert(EventRow.from(e))
+                    if (!e.deleted) JournalMetadata.from(e.id, e.kind, e.payload)?.let { dao.metadata(it) }
+                    dao.head(Head("${e.kind}:${e.entity}", e.id))
+                }
+                checkActive()
+                JournalRestoreReceipt(previous, b.entries.size)
+            }
+        }
+    }
 
     suspend fun reset() = mutex.withLock { assistantCommitGate.invalidating {
+        withContext(Dispatchers.IO) { db.automaticRestoreBackups?.purge() }
         db.withTransaction {
             dao.clearMetadata()
             dao.clearHeads()

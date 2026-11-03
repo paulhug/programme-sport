@@ -85,6 +85,7 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                 }
             } else if (id == "exercises") {
                 onNodeWithTag("space-tab-exercises").performSemanticsAction(SemanticsActions.OnClick)
+                waitForIdle()
                 awaitOrDump("le catalogue d’exercices") {
                     onAllNodesWithText("Rechercher en français ou en anglais").fetchSemanticsNodes().isNotEmpty()
                 }

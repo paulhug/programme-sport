@@ -21,11 +21,20 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import org.json.JSONObject
+import org.json.JSONArray
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 
+internal data class NativeMapExposureOrigin(
+    val elapsedMs: Long,
+    val tiles: NativeTileCounts,
+    val cache: MapLibreRasterCacheSnapshot,
+    val processLoad: MapLoadSnapshot,
+    val load: NativeMapLoadWitness.Session,
+)
+
 /** Fixed, map-only synthetic D20 evidence. Never screenshots another app/window, never clears a cache.
- * Pixel files are witnesses for subsequent visual review, not an invented blank-tile classifier.
+ * CW068 classifies only the pinned public opening viewport; all pan/zoom pixels remain for review.
  */
 internal class NativeMapDynamicEvidence(
     private val compose: ComposeTestRule,
@@ -33,7 +42,16 @@ internal class NativeMapDynamicEvidence(
     private val map: MapLibreMap,
     private val window: Window,
     scenario: String,
+    private val exposure: NativeMapExposureOrigin,
 ) : AutoCloseable {
+    companion object {
+        /** Called immediately before the FIRST MapView composition, never after a cache read. */
+        fun beforeFirstView(): NativeMapExposureOrigin {
+            requireNativeD20Fixture(realNetwork = true)
+            return NativeMapExposureOrigin(SystemClock.elapsedRealtime(), NativeTileDiagnostics.snapshot(),
+                MapLibreRasterCaching.snapshot(), MapLoadCenter.state.value, NativeMapLoadWitness.begin())
+        }
+    }
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val args = InstrumentationRegistry.getArguments()
     private val app = instrumentation.targetContext
@@ -51,10 +69,18 @@ internal class NativeMapDynamicEvidence(
     private var maxCaptureGapMs = 0L
     private var lastCaptureAt: Long? = null
     private var nextCaptureAt = 0L
+    private data class PendingPixel(val bitmap: Bitmap, val index: Int, val row: JSONObject)
+    private val pendingPixels = mutableListOf<PendingPixel>()
+    private var pendingBytes = 0L
+    private var openingPixels = NativeRasterOpeningWindow()
     private var load: NativeMapLoadWitness.Session? = null
     private val sdk = NativeRenderWitness()
     @Volatile private var epoch = 0L
     private var opening = MapLoadSnapshot()
+    private var openingRasterCache: MapLibreRasterCacheSnapshot? = null
+    private var exposureConsumed = false
+    private var witnessBeginDelayMs = 0L
+    private val listenerAttachedAt = SystemClock.elapsedRealtime()
     private val cameraIdle = AtomicLong()
     private var openingIdle = 0L
     private val idleListener = MapLibreMap.OnCameraIdleListener { cameraIdle.incrementAndGet() }
@@ -85,16 +111,26 @@ internal class NativeMapDynamicEvidence(
     fun begin(name: String, existingStyle: Boolean = true) {
         requireNativeD20Fixture(realNetwork = true)
         check(name.matches(Regex("[a-z0-9-]+")))
-        load?.close()
+        val fromExposure = name == "opening" && !exposureConsumed
+        if (!fromExposure) load?.close()
         phase = name
-        phaseAt = SystemClock.elapsedRealtime()
+        phaseAt = if (fromExposure) exposure.elapsedMs else SystemClock.elapsedRealtime()
+        check(phaseAt <= SystemClock.elapsedRealtime()) { "CW068_EXPOSURE_ORIGIN_IN_FUTURE" }
         phasePixels = 0
+        check(pendingPixels.isEmpty()) { "CW068_PREVIOUS_PIXEL_PHASE_NOT_FLUSHED" }
+        pendingBytes = 0
+        lastCaptureAt = null
+        maxCaptureGapMs = 0
+        openingPixels = NativeRasterOpeningWindow()
         reported = false
         firstCompleteCaptured = false
-        opening = MapLoadCenter.state.value
+        opening = if (fromExposure) exposure.processLoad else MapLoadCenter.state.value
+        openingRasterCache = if (fromExposure) exposure.cache else MapLibreRasterCaching.snapshot()
         openingIdle = cameraIdle.get()
-        load = NativeMapLoadWitness.begin()
-        sdk.begin(NativeTileDiagnostics.snapshot())
+        load = if (fromExposure) exposure.load else NativeMapLoadWitness.begin()
+        sdk.begin(if (fromExposure) exposure.tiles else NativeTileDiagnostics.snapshot())
+        witnessBeginDelayMs = SystemClock.elapsedRealtime() - phaseAt
+        if (fromExposure) exposureConsumed = true
         sdk.requested(++epoch)
         if (existingStyle) instrumentation.runOnMainSync {
             if (map.style?.isFullyLoaded == true) sdk.ready(epoch)
@@ -104,17 +140,18 @@ internal class NativeMapDynamicEvidence(
 
     fun snapshot(): NativeRenderSnapshot = requireNotNull(sdk.snapshot(SystemClock.elapsedRealtimeNanos(), NativeTileDiagnostics.snapshot()))
     fun cameraSettledSincePhase(): Boolean = cameraIdle.get() > openingIdle
+    fun phaseElapsedMs(): Long = SystemClock.elapsedRealtime() - phaseAt
 
     /** Called by the native test's real-time frame pump. Actual timestamps and missed cadence remain visible. */
     fun pulse() {
         compose.mainClock.advanceTimeByFrame()
         val now = SystemClock.elapsedRealtime()
-        // One additional real-window sample at the first complete SDK callback can resolve
-        // the 300ms reopening target; a 500ms periodic sample alone cannot certify it.
+        // SDK completion may trigger an extra observation, but never certifies a raster.
         val firstComplete = !firstCompleteCaptured && snapshot().firstFullFrameMs != null
         if (now < nextCaptureAt && !firstComplete) return
         if (firstComplete) firstCompleteCaptured = true
-        nextCaptureAt = now + 500
+        val interval = if (phase == "opening") { if (now - phaseAt < 1_000) 50L else 250L } else 500L
+        nextCaptureAt = now + interval
         val bounds = Rect()
         instrumentation.runOnMainSync {
             check(view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
@@ -125,13 +162,21 @@ internal class NativeMapDynamicEvidence(
             bounds.offset(origin[0], origin[1])
         }
         check(pixels < 320 && pixelBytes < 192L * 1024 * 1024) { "CW065_PIXEL_BUDGET_EXHAUSTED" }
-        // Copy the actual D20 Android window's composed MapView rectangle. Unlike a full-display
-        // screenshot, a foreground race can never copy another application's pixels.
-        val bitmap = Bitmap.createBitmap(bounds.width(), bounds.height(), Bitmap.Config.ARGB_8888)
+        // Still the actual foreground window's MapView rectangle, scaled by PixelCopy to a
+        // small explicit witness. No full-resolution PNG encoding or disk I/O occurs in the
+        // timed phase: the old 1080x2265 capture/compression inflated gaps beyond one second.
+        val width = 160
+        val height = (bounds.height().toDouble() * width / bounds.width()).toInt().coerceIn(64, 512)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val completed = CountDownLatch(1)
+        var retained = false
         try {
             val status = AtomicInteger(-1)
-            PixelCopy.request(window, bounds, bitmap, { result -> status.set(result); completed.countDown() }, Handler(Looper.getMainLooper()))
+            val callbackAt = AtomicLong()
+            val requestedAt = SystemClock.elapsedRealtime()
+            PixelCopy.request(window, bounds, bitmap, { result ->
+                callbackAt.set(SystemClock.elapsedRealtime()); status.set(result); completed.countDown()
+            }, Handler(Looper.getMainLooper()))
             check(completed.await(5, TimeUnit.SECONDS) && status.get() == PixelCopy.SUCCESS) {
                 "CW065_WINDOW_PIXELS_UNAVAILABLE_DO_NOT_BYPASS_WINDOW_SECURITY:${status.get()}"
             }
@@ -139,24 +184,46 @@ internal class NativeMapDynamicEvidence(
                 check(view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
                     (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0) { "CW065_PUBLIC_MAP_LOST_FOREGROUND" }
             }
-            val file = File(folder, String.format(java.util.Locale.ROOT, "%04d-%s.png", pixels, phase))
-            file.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
-            pixelBytes += file.length()
-            check(pixelBytes <= 192L * 1024 * 1024) { "CW065_PIXEL_BUDGET_EXHAUSTED" }
+            val sample = if (phase == "opening") NativeOpeningRasterPixels.inspect(width, height, bitmap::getPixel) else null
+            if (sample != null) openingPixels.observe(requestedAt - phaseAt, callbackAt.get() - phaseAt, sample)
+            lastCaptureAt?.let { maxCaptureGapMs = maxOf(maxCaptureGapMs, requestedAt - it) }
+            lastCaptureAt = requestedAt
+            val row = JSONObject().put("phase", phase).put("at_elapsed_ms", requestedAt)
+                .put("phase_elapsed_ms", requestedAt - phaseAt).put("capture_finished_elapsed_ms", callbackAt.get())
+                .put("trigger", if (firstComplete) "first_complete_sdk_callback_extra_sample" else "periodic_real_clock")
+                .put("capture_interval_target_ms", interval).put("file_index", pixels)
+                .put("source_width_px", bounds.width()).put("source_height_px", bounds.height())
+                .put("witness_width_px", width).put("witness_height_px", height)
+                .put("sdk_complete_callbacks", snapshot().fullFrames)
+                .put("active_transport_requests", GuardedMapResources.activeRequests)
+                .put("pixel_classifier", if (sample != null) NativeOpeningRasterPixels.FIXTURE else "visual_review_only")
+            if (sample != null) row.put("calibrated_raster_visible", sample.visible)
+                .put("raster_samples_by_quadrant", JSONArray(sample.rasterByQuadrant))
+                .put("neutral_samples_by_quadrant", JSONArray(sample.neutralByQuadrant))
+            pendingBytes += bitmap.allocationByteCount
+            check(pendingBytes <= 32L * 1024 * 1024 && pendingPixels.size < 128) { "CW068_PIXEL_MEMORY_BUDGET_EXHAUSTED" }
+            pendingPixels += PendingPixel(bitmap, pixels, row)
+            retained = true
+            pixels++; phasePixels++
         } finally {
             // A timed-out asynchronous native copy may still own this buffer. Do not recycle
             // it under that operation; a failure stops this bounded test and the buffer is GC-owned.
-            if (completed.count == 0L) bitmap.recycle()
+            if (!retained && completed.count == 0L) bitmap.recycle()
         }
-        lastCaptureAt?.let { maxCaptureGapMs = maxOf(maxCaptureGapMs, now - it) }
-        lastCaptureAt = now
-        pixels++; phasePixels++
-        val line = JSONObject().put("phase", phase).put("at_elapsed_ms", now)
-            .put("phase_elapsed_ms", now - phaseAt).put("capture_finished_elapsed_ms", SystemClock.elapsedRealtime())
-            .put("trigger", if (firstComplete) "first_complete_sdk_callback_extra_sample" else "periodic_500ms")
-            .put("file_index", pixels - 1).put("sdk_complete_callbacks", snapshot().fullFrames)
-            .put("active_transport_requests", GuardedMapResources.activeRequests)
-        File(folder, "pixels.ndjson").appendText(line.toString() + "\n")
+    }
+
+    private fun flushPixels() {
+        val batch = pendingPixels.toList()
+        pendingPixels.clear(); pendingBytes = 0
+        try {
+            for (pixel in batch) {
+                val file = File(folder, String.format(java.util.Locale.ROOT, "%04d-%s.png", pixel.index, phase))
+                file.outputStream().use { check(pixel.bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                pixelBytes += file.length()
+                check(pixelBytes <= 192L * 1024 * 1024) { "CW065_PIXEL_BUDGET_EXHAUSTED" }
+                File(folder, "pixels.ndjson").appendText(pixel.row.toString() + "\n")
+            }
+        } finally { batch.forEach { if (!it.bitmap.isRecycled) it.bitmap.recycle() } }
     }
 
     fun report(extra: JSONObject = JSONObject()): JSONObject {
@@ -167,6 +234,12 @@ internal class NativeMapDynamicEvidence(
         witness.close()
         val observations = witness.snapshot()
         val last = MapLoadCenter.state.value
+        val cacheBefore = requireNotNull(openingRasterCache)
+        val cacheAfter = MapLibreRasterCaching.snapshot()
+        val observedMs = phaseElapsedMs()
+        val flushAt = SystemClock.elapsedRealtime()
+        flushPixels()
+        val flushMs = SystemClock.elapsedRealtime() - flushAt
         val result = JSONObject().put("schema", "cw065-v1").put("source_sha", source).put("phase", phase)
             .put("artifact_directory", "no_backup/cw065-v1/$source/$run/${folder.name}")
             .put("device_model", Build.MODEL).put("android_api", Build.VERSION.SDK_INT)
@@ -174,14 +247,33 @@ internal class NativeMapDynamicEvidence(
             .put("density_dpi", app.resources.displayMetrics.densityDpi)
             .put("font_scale", app.resources.configuration.fontScale)
             .put("map_width_px", view.width).put("map_height_px", view.height)
-            .put("duration_ms", SystemClock.elapsedRealtime() - phaseAt)
+            .put("duration_ms", observedMs).put("deferred_png_flush_ms", flushMs)
+            .put("duration_kind", if (phase == "opening") "fixed_observation_window_not_load_time" else "gestures_and_settle_not_isolated_load_time")
             .put("sdk_complete_callbacks", s.fullFrames).put("sdk_callbacks", s.frames)
+            .put("pixel_timing_origin", if (phase == "opening") "immediately_before_first_map_view_composition_no_warmup" else "phase_begin")
+            .put("sdk_witness_begin_after_pixel_origin_ms", witnessBeginDelayMs)
+            .put("sdk_listener_attached_after_pixel_origin_ms", (listenerAttachedAt - phaseAt).coerceAtLeast(0))
+            .put("sdk_events_before_listener_attachment", "not_observed")
+            .put("sdk_callback_times_relative_to", "witness_begin_not_pixel_origin")
             .put("camera_idle_callbacks", cameraIdle.get() - openingIdle)
             .put("first_complete_sdk_callback_ms", s.firstFullFrameMs ?: JSONObject.NULL)
             .put("first_sdk_tile_loaded_ms", s.firstTileLoadedMs ?: JSONObject.NULL)
             .put("sdk_load_failures", s.failures).put("http_200", s.tiles.ok).put("http_304", s.tiles.revalidated)
             .put("http_429", s.tiles.throttled).put("http_503", s.tiles.unavailable)
             .put("transport_failed", s.tiles.failed).put("transport_bytes", s.tiles.bytes)
+            // Configuration is reported only when the real SDK success callback applied it.
+            // Private content-disk/session hits are neither SDK cache hits nor real HTTPs.
+            .put("sdk_ambient_cache_target_bytes", 200L * 1024 * 1024)
+            .put("sdk_ambient_cache_configured_bytes", cacheAfter.sdkConfiguredBytes)
+            .put("sdk_ambient_cache_configuration_failed", cacheAfter.sdkConfigurationFailed)
+            .put("content_disk_cache_hits", if (cacheAfter.contentDiskHits >= cacheBefore.contentDiskHits && cacheAfter.contentDiskHits != Long.MAX_VALUE)
+                cacheAfter.contentDiskHits - cacheBefore.contentDiskHits else JSONObject.NULL)
+            .put("session_memory_cache_hits", if (cacheAfter.sessionMemoryHits >= cacheBefore.sessionMemoryHits && cacheAfter.sessionMemoryHits != Long.MAX_VALUE)
+                cacheAfter.sessionMemoryHits - cacheBefore.sessionMemoryHits else JSONObject.NULL)
+            .put("raster_cache_counter_reset", cacheAfter.contentDiskHits < cacheBefore.contentDiskHits ||
+                cacheAfter.sessionMemoryHits < cacheBefore.sessionMemoryHits)
+            .put("raster_cache_counters_saturated", cacheAfter.contentDiskHits == Long.MAX_VALUE || cacheAfter.sessionMemoryHits == Long.MAX_VALUE)
+            .put("cache_counter_scope", "sdk_configuration_callback_and_private_content_caches_not_http_or_pixel_availability")
             .put("accepted_timing_rows", observations.count).put("queue_ms_sum", observations.queueMs)
             .put("network_ms_sum", observations.networkMs).put("queue_ms_max", observations.maxQueueMs)
             .put("network_ms_max", observations.maxNetworkMs).put("cancelled_timing_rows", observations.cancelled)
@@ -189,11 +281,24 @@ internal class NativeMapDynamicEvidence(
             .put("timing_saturated", observations.saturated)
             .put("process_requested_delta", if (last.retries == opening.retries) last.requested - opening.requested else JSONObject.NULL)
             .put("attempt_changed", last.retries != opening.retries)
-            .put("pixel_files_this_phase", phasePixels).put("capture_interval_target_ms", 500)
+            .put("pixel_files_this_phase", phasePixels).put("capture_interval_target_ms", if (phase == "opening") 50 else 500)
+            .put("opening_after_first_second_capture_interval_target_ms", 250)
+            .put("pixel_encoding_deferred_until_phase_closed", true)
             .put("additional_first_complete_callback_pixel_sample", true)
-            .put("pixel_source", "android_window_pixelcopy_map_rect_not_sdk_snapshot")
-            .put("largest_actual_capture_gap_ms", maxCaptureGapMs).put("pixel_review", "required_not_automatically_classified")
+            .put("pixel_source", "android_window_pixelcopy_map_rect_scaled_160px_wide_not_sdk_snapshot")
+            .put("largest_actual_capture_gap_ms", maxCaptureGapMs).put("pixel_review", "closed_opening_fixture_only_other_phases_require_visual_review")
             .put("display_gpu_fps", "not_measured").put("position_source", "fixed_public_synthetic_no_android_location_provider")
+        if (phase == "opening") result
+            .put("pixel_classifier", NativeOpeningRasterPixels.FIXTURE)
+            .put("pixel_observation_window_target_ms", NativeOpeningRasterPixels.WINDOW_MS)
+            .put("pixel_observation_window_complete", openingPixels.complete(observedMs))
+            .put("first_pixel_request_after_view_exposure_ms", openingPixels.firstRequestMs ?: JSONObject.NULL)
+            .put("first_visible_raster_pixel_request_ms", openingPixels.firstVisibleRequestMs ?: JSONObject.NULL)
+            .put("first_visible_raster_pixel_callback_ms", openingPixels.firstVisibleCallbackMs ?: JSONObject.NULL)
+            .put("last_unconfirmed_raster_pixel_request_ms", openingPixels.lastUnconfirmedRequestMs ?: JSONObject.NULL)
+            .put("raster_visible_before_1000ms", openingPixels.visibleBeforeOneSecond())
+            .put("seen_zone_visible_before_300ms", openingPixels.seenZoneBeforeThreeHundredMs())
+            .put("raster_visible_pixel_samples", openingPixels.visibleSamples)
         s.tileEvents.forEach { (operation, count) -> result.put("sdk_tile_${operation.name}", count) }
         runCatching {
             val network = app.getSystemService(ConnectivityManager::class.java)
@@ -238,7 +343,10 @@ internal class NativeMapDynamicEvidence(
         try {
             if (!reported && phaseAt > 0) report(JSONObject().put("terminal_after_incomplete_phase", true))
         } finally {
+            pendingPixels.forEach { if (!it.bitmap.isRecycled) it.bitmap.recycle() }
+            pendingPixels.clear()
             load?.close(); load = null
+            exposure.load.close()
             instrumentation.runOnMainSync {
                 view.removeOnDidFinishRenderingFrameListener(frameListener)
                 view.removeOnTileActionListener(tileListener)

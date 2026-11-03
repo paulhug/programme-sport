@@ -20,15 +20,7 @@ internal class MapTileMemory(private val nowNanos: () -> Long = System::nanoTime
         if (response.status == 200 && response.downloadedBytes == 0) return
         bodies.remove(url)
         if (response.status != 200 || response.body.size !in 1..400_000) return
-        val directives = response.cacheControl.split(',').map { it.trim().lowercase(java.util.Locale.ROOT) }
-        if (directives.any { it.substringBefore('=').trim() in setOf("no-store", "no-cache") }) return
-        val ages = directives.filter { it.substringBefore('=').trim() == "max-age" }
-        if (ages.size != 1) return // No invented freshness when the server gives none/ambiguous policy.
-        val maximumAge = ages.single().substringAfter('=', "").trim().removeSurrounding("\"").toLongOrNull() ?: return
-        val alreadyAged = response.ageSeconds ?: 0L
-        if (maximumAge <= 0 || alreadyAged < 0 || alreadyAged >= maximumAge) return
-        val remaining = maximumAge - alreadyAged
-        if (remaining > Long.MAX_VALUE / 1_000_000_000L) return
+        val remaining = response.freshTileSeconds() ?: return
         bodies[url] = Entry(response, nowNanos(), remaining * 1_000_000_000L)
     }
     @Synchronized fun clear() = bodies.clear()
@@ -45,4 +37,17 @@ internal fun MapTileResponse.cacheControlForDelivery(): String {
             if (maximum == null) directive else "max-age=${(maximum - age).coerceAtLeast(0)}"
         } else directive
     }
+}
+
+/** Same explicit freshness envelope for session memory and the private authorized-content cache. */
+internal fun MapTileResponse.freshTileSeconds():Long? {
+    val directives=cacheControl.split(',').map {it.trim().lowercase(java.util.Locale.ROOT)}
+    if(directives.any {it.substringBefore('=').trim() in setOf("no-store","no-cache")})return null
+    val ages=directives.filter {it.substringBefore('=').trim()=="max-age"}
+    if(ages.size!=1)return null
+    val maximum=ages.single().substringAfter('=',"").trim().removeSurrounding("\"").toLongOrNull() ?: return null
+    val aged=ageSeconds ?: 0L
+    if(maximum<=0 || aged<0 || aged>=maximum)return null
+    val remaining=maximum-aged
+    return remaining.takeIf {it<=Long.MAX_VALUE/1_000_000_000L}
 }

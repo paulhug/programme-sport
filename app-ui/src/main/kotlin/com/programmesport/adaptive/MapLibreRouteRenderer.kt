@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.programmesport.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.*
 import org.maplibre.android.MapLibre
@@ -62,7 +63,13 @@ internal object GuardedMapResources {
     val failures=MutableStateFlow(0)
     private val gate=Any()
     private val views=mutableMapOf<String,Boolean>()
-    internal class Permit(val view:String) {val active=AtomicBoolean(true)}
+    private val purgeState=MutableStateFlow(false)
+    internal val cachePurge=purgeState.asStateFlow()
+    internal class Permit private constructor(val view:String,val cacheOnly:Boolean) {
+        internal constructor(view:String):this(view,false)
+        val active=AtomicBoolean(true)
+        companion object {fun cached(view:String)=Permit(view,true)}
+    }
     private val requests=mutableMapOf<GuardedTileRequest,Permit>()
     /** Opaque routing metadata, removed before allowlist validation and every network call. */
     private const val OWNER="__ps_map_view="
@@ -81,7 +88,7 @@ internal object GuardedMapResources {
             if(key !in views)return
             if(remove)views.remove(key) else views[key]=enabled
             online.set(views.values.any {it})
-            if(!enabled)requests.filterValues {it.view==key}.map { (request,permit)->
+            if(!enabled)requests.filterValues {it.view==key && (remove || !it.cacheOnly)}.map { (request,permit)->
                 permit.active.set(false);request to permit
             } else emptyList()
         }
@@ -89,10 +96,34 @@ internal object GuardedMapResources {
         retired.forEach {(request,permit)->request.revokeConsent(permit)}
     }
     fun permitted(permit:Permit?):Boolean=synchronized(gate) {
-        permit!=null && permit.active.get() && views[permit.view]==true
+        !purgeState.value && permit!=null && !permit.cacheOnly && permit.active.get() && views[permit.view]==true
+    }
+    /** Existing view ownership admits local content; it never grants a new network request. */
+    internal fun ownsView(key:String?):Boolean=synchronized(gate) {key!=null && key in views}
+    internal fun readable(permit:Permit?):Boolean=synchronized(gate) {
+        permit!=null && permit.active.get() && permit.view in views
+    }
+    internal fun registerCached(request:GuardedTileRequest,key:String?):Permit?=synchronized(gate) {
+        if(purgeState.value || key==null || key !in views)null else Permit.cached(key).also {requests[request]=it}
     }
     fun register(request:GuardedTileRequest,key:String?):Permit?=synchronized(gate) {
-        if(key==null || views[key]!=true)null else Permit(key).also {requests[request]=it}
+        if(purgeState.value || key==null || views[key]!=true)null else Permit(key).also {requests[request]=it}
+    }
+    internal fun hasViews():Boolean=synchronized(gate) {views.isNotEmpty()}
+    internal fun remember(permit:Permit?,url:String,response:MapTileResponse):Boolean=synchronized(gate) {
+        if(!permitted(permit))false else {SeenTiles.keep(url,response);true}
+    }
+    internal fun beginCachePurge():AutoCloseable {
+        val retired=synchronized(gate) {
+            check(!purgeState.value)
+            purgeState.value=true
+            views.clear();online.set(false)
+            SeenTiles.clear()
+            requests.map {(request,permit)->permit.active.set(false);request to permit}
+        }
+        retired.forEach {(request,permit)->request.revokeConsent(permit)}
+        val open=AtomicBoolean(true)
+        return AutoCloseable {if(open.compareAndSet(true,false))synchronized(gate) {purgeState.value=false}}
     }
     fun unregister(request:GuardedTileRequest) {
         synchronized(gate) {requests.remove(request)?.active?.set(false)}
@@ -114,13 +145,16 @@ internal object GuardedMapResources {
         return runCatching {
             if (!installed) {
                 val standard = ModuleProviderImpl()
+                val contentCache=MapLibreRasterCaching.contentCache(context.applicationContext)
                 MapLibre.setModuleProvider(object : ModuleProvider by standard {
-                    override fun createHttpRequest(): HttpRequest = GuardedTileRequest()
+                    override fun createHttpRequest(): HttpRequest = GuardedTileRequest().usingContentCache(contentCache)
                 })
                 // SDK resource errors may contain tile URLs (and therefore map coordinates).
                 // The product's generic status remains available without a native URL log.
                 Logger.setVerbosity(Logger.NONE)
                 MapLibre.getInstance(context.applicationContext)
+                // SDK13.6.1 requires this before a MapView loads its first style.
+                MapLibreRasterCaching.configureSdk(context.applicationContext)
                 installed = true
             }
             true
@@ -150,6 +184,10 @@ internal class GuardedTileRequest(
     private var job: Job? = null
     private var completion: HttpResponder? = null
     private var permit:GuardedMapResources.Permit?=null
+    private var contentCache:MapLibreRasterContentCache?=null
+    internal fun usingContentCache(cache:MapLibreRasterContentCache):GuardedTileRequest=apply {
+        synchronized(gate) {check(job==null && completion==null);contentCache=cache}
+    }
     override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
         dataRange: String, etag: String, modified: String, offlineUsage: Boolean) {
         GuardedMapResources.httpAttempt?.invoke()
@@ -159,8 +197,9 @@ internal class GuardedTileRequest(
             completion = responder
             val resource=GuardedMapResources.resource(resourceUrl)
             val owner=resource?.first
-            val admitted=GuardedMapResources.register(this,owner)
+            var admitted=GuardedMapResources.register(this,owner)
             permit=admitted
+            val cacheTicket=contentCache?.ticket()
             job = CoroutineScope(Dispatchers.IO).launch {
                 val attempt = MapLoadCenter.retries.value
                 var queued = 0L
@@ -169,15 +208,27 @@ internal class GuardedTileRequest(
                 var queueMs = 0L
                 var provider = TileProvider.IGN
                 try {
-                    if (!GuardedMapResources.permitted(admitted) || offlineUsage) {
-                        if (!GuardedMapResources.permitted(admitted)) MapLoadCenter.consentAbsent()
+                    // Bulk native offline packs remain closed. A cache hit is a local read,
+                    // but it must still belong to this live view and pass the exact allowlist.
+                    if (!GuardedMapResources.ownsView(owner) || offlineUsage)
                         throw IllegalStateException("Fond distant désactivé")
-                    }
                     // Reject style/fonts/sprites, redirects and unapproved hosts before I/O.
                     val url=requireNotNull(resource).second
                     require(nativeTileRequestAllowed(url)) { "Ressource cartographique non autorisée" }
                     require(dataRange.isEmpty()) {"Ressource raster partielle non prise en charge"}
                     provider = if (url.startsWith("https://tile.openstreetmap.org/")) TileProvider.OSM else TileProvider.IGN
+                    if(admitted==null) {
+                        // Register local reads too: close() must retire their responder exactly once.
+                        val ongoing=currentCoroutineContext()
+                        synchronized(gate) {
+                            if(ongoing.isActive && job===ongoing[Job] && completion===responder) {
+                                admitted=GuardedMapResources.registerCached(this@GuardedTileRequest,owner)
+                                permit=admitted
+                            }
+                        }
+                        require(admitted!=null) {"Fond distant désactivé"}
+                    }
+                    currentCoroutineContext().ensureActive()
                     MapLoadCenter.expect(attempt)
                     queued = System.nanoTime()
                     suspend fun network(): MapTileResponse {
@@ -192,7 +243,19 @@ internal class GuardedTileRequest(
                             (System.nanoTime() - started) / 1_000_000, queueMs)
                         return result
                     }
-                    val remembered = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
+                    var diskReuse=false
+                    fun remembered():MapTileResponse? {
+                        if(etag.isNotEmpty() || modified.isNotEmpty())return null
+                        SeenTiles.read(url)?.let {return it}
+                        return try {contentCache?.read(url)?.also {diskReuse=true}} catch(_:Exception) {null}
+                    }
+                    val remembered=remembered()
+                    currentCoroutineContext().ensureActive()
+                    // Another view's network permission is never a fallback for a cache miss.
+                    if(remembered==null && !GuardedMapResources.permitted(admitted)) {
+                        MapLoadCenter.consentAbsent()
+                        throw IllegalStateException("Fond distant désactivé")
+                    }
                     val response = when {
                         remembered != null -> remembered
                         load != null -> network()
@@ -201,8 +264,12 @@ internal class GuardedTileRequest(
                             if (again != null) again else network()
                         }
                     }
-                    if (observation == null) observation = TileObservation(provider, null, response.status, response.body.size, 0,
-                        (System.nanoTime() - queued) / 1_000_000, memory = true)
+                    val reused=observation==null
+                    if(reused) {
+                        if(diskReuse)MapLibreRasterCaching.diskHit() else MapLibreRasterCaching.memoryHit()
+                        observation=TileObservation(provider,null,response.status,response.body.size,0,
+                            (System.nanoTime()-queued)/1_000_000,memory=!diskReuse)
+                    }
                     MapLoadCenter.observe(observation!!, attempt)
                     if (response.status == 200) {
                         if (!SafeTileImages.acceptable(response.body)) {
@@ -213,16 +280,25 @@ internal class GuardedTileRequest(
                     // Conditional 200/304 and refusals can change the server policy too.
                     // Never leave an older secondary copy alive after no-store/revalidation.
                     // Memory hits retain their original deadline instead of refreshing it.
-                    if (observation?.memory != true) SeenTiles.keep(url, response)
+                    if(!reused) {
+                        currentCoroutineContext().ensureActive()
+                        if(!GuardedMapResources.permitted(admitted))throw CancellationException("Map request retired")
+                        if(!GuardedMapResources.remember(admitted,url,response))throw CancellationException("Map request retired")
+                        // A failed disposable cache write cannot hide a valid admitted response.
+                        val ongoing=currentCoroutineContext()
+                        try {cacheTicket?.let {contentCache?.keepFrom(it,url,response) {ongoing.isActive && GuardedMapResources.permitted(admitted)}}} catch(_:Exception) { }
+                    }
                     if (response.status == 304 && etag.isEmpty() && modified.isEmpty()) throw IllegalArgumentException("Tuile en cache absente")
                     MapLoadCenter.noteStatus(response.status, attempt)
                     require(response.status == 200 || response.status == 304 || response.status in 400..599)
                     require(response.status!=304 || etag.isNotEmpty() || modified.isNotEmpty()) {"Tuile en cache absente"}
-                    NativeTileDiagnostics.response(response.status,response.body.size)
+                    // Reused content is not a new HTTP exchange, even though JNI needs a response.
+                    observation?.httpStatus?.let {NativeTileDiagnostics.response(it,observation!!.bytes)}
                     if(response.status>=400)GuardedMapResources.failures.update {it+1}
                     currentCoroutineContext().ensureActive()
                     synchronized(gate) {
-                        if (isActive && GuardedMapResources.permitted(admitted) && completion === responder) {
+                        if (isActive && GuardedMapResources.readable(admitted) &&
+                            (reused || GuardedMapResources.permitted(admitted)) && completion === responder) {
                             completion = null
                             responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControlForDelivery(),
                                 response.expires,response.retryAfter,response.rateLimitReset,response.body)
@@ -326,6 +402,15 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     editableWaypoints: List<RouteWaypoint> = emptyList(),
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
 ) {
+    // SDK ambient clearing owns the renderer admission until its real callback.
+    val cachePurging by GuardedMapResources.cachePurge.collectAsState()
+    if(cachePurging) {
+        androidx.compose.foundation.layout.Box(modifier,contentAlignment=androidx.compose.ui.Alignment.Center) {
+            androidx.compose.material3.Text("Effacement du cache cartographique en cours\u2026",
+                modifier=Modifier.testTag("route-map-cache-purge"))
+        }
+        return
+    }
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val density = LocalDensity.current.density

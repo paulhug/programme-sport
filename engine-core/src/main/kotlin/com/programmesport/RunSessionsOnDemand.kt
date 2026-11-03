@@ -132,16 +132,11 @@ object RunSessionsOnDemand {
     private fun relatedButNotApplicable(pack: Pack, tests: List<TestResult>): SportReasons.Reference? {
         val leger = pack.tests.firstOrNull { it.id == "leger_20m" }?.id
         val cooper = pack.tests.firstOrNull { it.id == "cooper_720" }?.id
-        val tenKm = pack.tests.firstOrNull { it.id == "run_10k" }?.id
         val newest = tests
-            .filter { it.protocol == leger || it.protocol == cooper || it.protocol == tenKm }
+            .filter { it.protocol == leger || it.protocol == cooper }
             .maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id })
             ?: return null
-        val kind = when (newest.protocol) {
-            leger -> SportReasons.ReferenceKind.LEGER_TEST
-            tenKm -> SportReasons.ReferenceKind.TEN_KM_TEST
-            else -> SportReasons.ReferenceKind.COOPER_ESTIMATE
-        }
+        val kind = if (newest.protocol == leger) SportReasons.ReferenceKind.LEGER_TEST else SportReasons.ReferenceKind.COOPER_ESTIMATE
         return SportReasons.Reference(kind, id = newest.id, at = newest.at)
     }
 

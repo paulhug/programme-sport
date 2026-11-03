@@ -3,6 +3,9 @@ package com.programmesport
 import java.nio.ByteBuffer
 import java.io.InputStream
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStream
 import java.security.MessageDigest
 import javax.crypto.spec.IvParameterSpec
 import java.security.GeneralSecurityException
@@ -45,6 +48,88 @@ object EncryptedBackup {
                 .put(nonce)
                 .array()
         return header + crypt(Cipher.ENCRYPT_MODE, plaintext, password, salt, nonce, header)
+    }
+
+    /** Private completed v1 archive. The signed Int length matches the existing streaming reader.
+     * No plaintext file or aggregate byte array is created. Publication belongs to the owner. */
+    fun encryptToFile(length: Long, password: CharArray, directory: File,
+                      writePlain: (OutputStream) -> Unit, checkActive: () -> Unit = {}): File {
+        requireStreamArguments(length, password)
+        checkActive()
+        val file = privateTemporary(directory)
+        try {
+            FileOutputStream(file).use { output ->
+                encryptToStream(length, password, output, writePlain, checkActive)
+                checkActive()
+                output.fd.sync()
+            }
+            checkActive()
+            return file
+        } catch (error: Throwable) {
+            file.delete()
+            throw error
+        }
+    }
+
+    /** Internal codec shared with the private-file writer; no filesystem admission is bypassed. */
+    internal fun encryptToStream(length: Long, password: CharArray, output: OutputStream,
+                                 writePlain: (OutputStream) -> Unit, checkActive: () -> Unit = {}) {
+        requireStreamArguments(length, password)
+        checkActive()
+        val random = SecureRandom()
+        val salt = ByteArray(16).also(random::nextBytes)
+        val nonce = ByteArray(12).also(random::nextBytes)
+        val header = ByteBuffer.allocate(HEADER).put(magic).put(VERSION.toByte())
+            .putInt(ITERATIONS).putInt(length.toInt()).put(salt).put(nonce).array()
+        val spec = PBEKeySpec(password, salt, ITERATIONS, 256)
+        val key = try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }
+                  finally { spec.clearPassword() }
+        try {
+            checkActive()
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
+                init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, nonce))
+                updateAAD(header)
+            }
+            output.write(header)
+            val plain = object : OutputStream() {
+                var count = 0L
+                var closed = false
+                @Synchronized override fun write(value: Int) {
+                    val single = byteArrayOf(value.toByte())
+                    try { write(single, 0, 1) } finally { single.fill(0) }
+                }
+                @Synchronized override fun write(bytes: ByteArray, offset: Int, size: Int) {
+                    if (closed) throw IOException("Flux de sauvegarde fermé")
+                    if (offset < 0 || size < 0 || offset > bytes.size - size) throw IndexOutOfBoundsException()
+                    require(size.toLong() <= length - count) { "Longueur de sauvegarde différente de la longueur annoncée" }
+                    var position = offset
+                    var remaining = size
+                    while (remaining > 0) {
+                        checkActive()
+                        val n = minOf(8192, remaining)
+                        val encrypted = cipher.update(bytes, position, n)
+                        if (encrypted != null) try { output.write(encrypted) } finally { encrypted.fill(0) }
+                        count += n
+                        position += n
+                        remaining -= n
+                    }
+                }
+                @Synchronized override fun flush() { checkActive(); output.flush() }
+                @Synchronized override fun close() { closed = true }
+            }
+            try { writePlain(plain) } finally { synchronized(plain) { plain.closed = true } }
+            require(plain.count == length) { "Longueur de sauvegarde différente de la longueur annoncée" }
+            checkActive()
+            val tail = cipher.doFinal()
+            try { output.write(tail) } finally { tail.fill(0) }
+            checkActive()
+            output.flush()
+        } finally { key.fill(0) }
+    }
+
+    private fun requireStreamArguments(length: Long, password: CharArray) {
+        require(passwordValid(password)) { "Choisissez un mot de passe de 12 à 256 caractères." }
+        require(length in 0..Int.MAX_VALUE.toLong()) { "Sauvegarde trop volumineuse pour ce format" }
     }
 
     fun decrypt(file: ByteArray, password: CharArray): ByteArray {

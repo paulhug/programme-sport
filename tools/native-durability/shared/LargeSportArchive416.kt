@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import com.programmesport.*
 import com.programmesport.chemin.AmbitionUnderstanding
 import com.programmesport.chemin.c4.CheminProjector
+import com.programmesport.chemin.c6.HeldPathCodec
 import java.io.File
 import java.nio.ByteBuffer
 import java.security.MessageDigest
@@ -16,8 +17,10 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 
-/** The existing canonical 416-event host fixture, shared unchanged with the native bench. */
+/** One canonical 416-event fixture shared by the host and native benches. */
 internal object LargeSportArchive416 {
     val clock: Clock = Clock.fixed(Instant.ofEpochMilli(1_800_000_000_000L), ZoneOffset.UTC)
     const val archivedAt = 1_450_000_000_000L
@@ -40,6 +43,16 @@ internal object LargeSportArchive416 {
         val small = repo.backup()
         check(small.entries.size == 5 && small.entries.count { it.kind == "goal" && it.entity == receipt.entity } == 2)
         check(original.goal.heldPath != null)
+        // Inspect the actual backup wire, not merely the Goal that remains in memory.
+        val persistent = Codec.json.decodeFromString<Backup>(Codec.json.encodeToString(small))
+        val saved = persistent.entries.single { it.id == receipt.revision }
+        check(saved.kind == "goal" && saved.entity == receipt.entity)
+        check(Codec.json.parseToJsonElement(saved.payload).jsonObject["heldPath"] is JsonObject) {
+            "ADOPTED_HELD_PATH_MISSING_FROM_REAL_BACKUP"
+        }
+        check(Codec.json.decodeFromString<Goal>(saved.payload) == original.goal) {
+            "ADOPTED_GOAL_CHANGED_IN_REAL_BACKUP"
+        }
         return Seed(small, receipt.entity, original)
     }
 
@@ -89,9 +102,17 @@ internal object LargeSportArchive416 {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    fun projection(value: HeldPathRead): List<String> = listOf(
-        Codec.json.encodeToString(value.goal), Codec.json.encodeToString(value.current), Codec.json.encodeToString(value.before)
-    ) + value.history.map { "${it.eventId}\u0000${it.recordedAt}\u0000${Codec.json.encodeToString(it.decision)}" }
+    fun projection(value: HeldPathRead): List<String> {
+        val held = checkNotNull(value.goal.heldPath) { "ADOPTED_HELD_PATH_MISSING" }
+        val before = checkNotNull(value.before) { "HELD_REFERENCE_FACTS_MISSING" }
+        // PathProject and SelfJournal are read models. The product persists the Goal's
+        // explicit HeldPathCodec wire plus immutable reference events, not those models.
+        check(HeldPathCodec.readProject(held) == value.current) { "HELD_PROJECT_CHANGED" }
+        check(HeldPathCodec.readBefore(held, before.entries) == before) { "HELD_REFERENCE_FACTS_CHANGED" }
+        return listOf(
+            Codec.json.encodeToString(value.goal), held.project.toString(), Codec.json.encodeToString(before.entries)
+        ) + value.history.map { "${it.eventId}\u0000${it.recordedAt}\u0000${Codec.json.encodeToString(it.decision)}" }
+    }
 
     /** Stream actual rows, compare every field/payload and compute the complete journal digest. */
     fun verifyJournal(db: LocalDatabase, small: Backup): String {

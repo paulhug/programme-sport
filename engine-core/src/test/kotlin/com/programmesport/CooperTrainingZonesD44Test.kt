@@ -129,6 +129,10 @@ class CooperTrainingZonesD44Test {
             it.copy(guided = it.guided!!.copy(mode = BenchmarkMode.RUN_DISTANCE, capSeconds = 720)) else it })
         assertEquals(c.id, RunTrainingZones.select(wrongProtocol,
             listOf(c, direct.copy(value = 10_000.0, seconds = 720.0, lowerIsBetter = false)), now).test!!.id)
+        val unusable = report(listOf(c.copy(at = now - 57 * day), direct.copy(distanceM = 9999.999)))
+        assertNull(unusable.report.plan)
+        assertFalse("An invalid 10km must never be announced as the preferred direct source",
+            unusable.refusals.any { it.facts.reference?.kind == SportReasons.ReferenceKind.TEN_KM_TEST })
     }
 
     @Test fun anyActivePainStopsCooperAtTheRealPrescriptionCallerButResolvedAndExpiredPainDoNot() {

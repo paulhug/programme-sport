@@ -42,6 +42,7 @@ class NativeFiveProcessContinuityDeviceTest {
         val initialDraftRootExisted:Boolean)
     @Serializable private data class State(val source:String,val run:String,val uid:Int,val backup:Backup,
         val goals:List<Goal>,val tests:List<TestResult>,val recordedSeals:Map<String,String>,
+        val automaticBackupOwnership:List<String>,
         val writerPid:Int,val writerStartElapsedMs:Long,val checkpointElapsedMs:Long)
 
     private val app get()=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SportApplication
@@ -179,6 +180,8 @@ class NativeFiveProcessContinuityDeviceTest {
         val preferences=CloudAssistantPreferences(app)
         val stored=app.getSharedPreferences("assistant-cloud",android.content.Context.MODE_PRIVATE)
         val backup=repository {app.repo.backup()};validate(backup)
+        check(backup.entries.isEmpty() && repository {app.repo.automaticJournalBackups().isEmpty()}) {
+            "FIVE_CONTINUITY_REQUIRES_INITIAL_EMPTY_JOURNAL_AND_RECOVERY_ARCHIVES_NO_RESET" }
         val saved=Original(source,run,Process.myUid(),backup,preferences.enabled,preferences.forced,preferences.healthConsent,
             stored.contains("enabled"),stored.contains("forced"),stored.contains("health"),initialDraftRootExisted)
         check(draftOwnership.observeInitiallyEmpty()==initialDraftRootExisted)
@@ -222,6 +225,7 @@ class NativeFiveProcessContinuityDeviceTest {
             state.checkpointElapsedMs==metadata.getLong("checkpoint_elapsed_ms")) {
             "FIVE_CONTINUITY_PROCESS_CHECKPOINT_NOT_AUTHENTICATED" }
         validate(saved.backup);validate(state.backup)
+        check(saved.backup.entries.isEmpty()) { "FIVE_CONTINUITY_NONEMPTY_ORIGINAL_NOT_ACQUIRED" }
         check(state.goals.size==5 && state.goals.map {it.name}.toSet()==NativeFiveCanonicalProfile.phrases.toSet())
         check(state.goals.all {it.heldPath!=null} && state.tests.map {it.id}.toSet()==
             setOf("SYNTHETIC-demo-old-10k","SYNTHETIC-demo-pronation40"))
@@ -235,6 +239,8 @@ class NativeFiveProcessContinuityDeviceTest {
         val state=checkNotNull(expected)
         val actual=repository {app.repo.backup()};validate(actual)
         assertEquals("Whole encrypted journal after genuine process death",state.backup.entries,actual.entries)
+        assertEquals("Only authenticated writer-owned recovery archives may enter the reader",
+            state.automaticBackupOwnership,repository {recoveryOwnership(app.repo)})
         journalExact=true
         val heads=repository {app.repo.current()}
         val tests=heads.filter {it.kind=="test"}.map {Codec.json.decodeFromString<TestResult>(it.payload)}.sortedBy {it.id}
@@ -273,12 +279,14 @@ class NativeFiveProcessContinuityDeviceTest {
             State(source,run,Process.myUid(),backup,
                 heads.filter {it.kind=="goal"}.map {Codec.json.decodeFromString<Goal>(it.payload)}.sortedBy {it.id},
                 heads.filter {it.kind=="test"}.map {Codec.json.decodeFromString<TestResult>(it.payload)}.sortedBy {it.id},seals.toMap(),
+                recoveryOwnership(vm.repo),
                 Process.myPid(),Process.getStartElapsedRealtime(),SystemClock.elapsedRealtime())
         }
         check(state.goals.size==5 && state.goals.all {it.heldPath!=null})
         vault.write(File(root,"state.enc"),NativeFiveContinuityVault.Purpose.STATE,Codec.json.encodeToString(state))
         check(Codec.json.decodeFromString<State>(vault.read(File(root,"state.enc"),NativeFiveContinuityVault.Purpose.STATE))==state)
         check(Codec.json.decodeFromString<Original>(vault.read(File(root,"original.enc"),NativeFiveContinuityVault.Purpose.ORIGINAL))==original)
+        expected=state // Authenticated writer ownership also constrains any failure cleanup.
         preferencesAreOffline()
         val metadata=JSONObject().put("source",source).put("run",run).put("uid",Process.myUid())
             .put("suite",NativeFiveContinuityPolicy.SUITE).put("writer_method",NativeFiveContinuityPolicy.WRITE)
@@ -373,12 +381,19 @@ class NativeFiveProcessContinuityDeviceTest {
         // Authenticate again immediately before the only cleanup mutation, using the existing key.
         val authenticated=Codec.json.decodeFromString<Original>(vault.read(File(root,"original.enc"),NativeFiveContinuityVault.Purpose.ORIGINAL))
         check(authenticated==saved && saved.source==source && saved.run==run && saved.uid==Process.myUid())
+        check(saved.backup.entries.isEmpty()) { "FIVE_CONTINUITY_NONEMPTY_ORIGINAL_NOT_ACQUIRED" }
+        assertEquals("Refuse cleanup of recovery archives not acquired by this writer",
+            expected?.automaticBackupOwnership.orEmpty(),repository {recoveryOwnership(app.repo)})
         requireExistingDraftAlias()
         draftOwnership.verifyOwnedFootprintBeforeClear()
         EncryptedAmbitionDraftStore(app).clear() // actual store, only the authenticated acquired namespace
         draftOwnership.finishAfterRealClear(saved.initialDraftRootExisted)
         draftNamespaceRestored=true
-        repository {app.repo.reset();app.repo.restore(saved.backup);assertEquals(saved.backup.entries,app.repo.backup().entries)}
+        repository {
+            app.repo.reset() // Authenticated original is empty; restore(empty) would create a new archive.
+            assertEquals(saved.backup.entries,app.repo.backup().entries)
+            check(app.repo.automaticJournalBackups().isEmpty()) { "FIVE_CONTINUITY_ORIGINAL_RECOVERY_NOT_EMPTY" }
+        }
         val stored=app.getSharedPreferences("assistant-cloud",android.content.Context.MODE_PRIVATE)
         val edit=stored.edit()
         if(saved.hadCloudEnabled)edit.putBoolean("enabled",saved.cloudEnabled) else edit.remove("enabled")
@@ -390,6 +405,8 @@ class NativeFiveProcessContinuityDeviceTest {
         check(stored.contains("enabled")==saved.hadCloudEnabled && stored.contains("forced")==saved.hadForcedBackend &&
             stored.contains("health")==saved.hadHealthConsent)
     }
+    private suspend fun recoveryOwnership(repo:Repository):List<String> = repo.automaticJournalBackups()
+        .map { "${it.id}\u0000${it.at}\u0000${it.entryCount}" }.sorted()
     private fun writeReceipt(bodyPassed:Boolean,restored:Boolean,failure:Throwable?) {
         val ready=readyRecord
         var filesRemoved=false

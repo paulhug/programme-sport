@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.DataInventory
 
 /**
@@ -56,6 +57,9 @@ internal fun DataManagementScreen(
     var confirming by rememberSaveable { mutableStateOf<String?>(null) }
     val counts = DataInventory.counts(state.entries)
     val total = DataInventory.totalErasable(state.entries)
+    val recoveryPoints by vm.journalRecoveryPoints.collectAsStateWithLifecycle()
+    val recoveryError by vm.journalRecoveryError.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
 
     Page(
         "Gestion des données",
@@ -82,6 +86,13 @@ internal fun DataManagementScreen(
                 Secondary("Exporter un CSV non chiffré", openCsvExport)
             }
         }
+        AutomaticJournalRecoveryPanel(
+            points = recoveryPoints?.map { JournalRecoveryPointView(it.id, date(it.at), "${it.entryCount} événement(s)") },
+            busy = busy,
+            errorFr = recoveryError,
+            onLoad = vm::loadJournalRecovery,
+            onInspect = vm::inspectJournalRecovery,
+        )
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Sources santé", style = MaterialTheme.typography.titleLarge)
@@ -90,7 +101,7 @@ internal fun DataManagementScreen(
             }
         }
         SectionHeader("Effacer par catégorie")
-        Text("Un effacement demande une authentification et ne peut pas être annulé depuis l’application. Une sauvegarde chiffrée reste restaurable.",
+        Text("Un effacement demande une authentification et ne peut pas être annulé depuis l'application. Les états précédents conservés sur cet appareil sont aussi effacés. Un fichier de sauvegarde exporté reste restaurable.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         counts.forEach { (category, count) ->
             Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {

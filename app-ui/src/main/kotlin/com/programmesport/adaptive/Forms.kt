@@ -189,7 +189,7 @@ fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, co
 @Composable
 fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, busy: Boolean, confirm: () -> Unit) {
     AlertDialog(
-        onDismissRequest = dismiss,
+        onDismissRequest = { if (!busy) dismiss() },
         title = { Text(title) },
         text = {
             Column {

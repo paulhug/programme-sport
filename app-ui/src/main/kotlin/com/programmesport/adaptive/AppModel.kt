@@ -578,6 +578,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Repository transaction owns the one Experience ticket policy; no competing UI mutex/gate. */
     internal suspend fun eraseAssistant(conversation: String?, erase: suspend () -> Unit) {
+        invalidateJournalRecovery()
         erase()
         if (conversation == null || conversation == assistantConversation.value) {
             invalidateAssistantPresentation()
@@ -714,7 +715,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (ambitionPageRequest == request) ambitionPage.value = page
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                message.value = e.message?.take(220) ?: "Cette ambition ne peut pas être relue."
+                message.value = "Cette ambition ne peut pas être relue."
             } finally { if (ambitionPageRequest == request) ambitionPageReading.value = false }
         }
     }
@@ -770,7 +771,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     prepared.changes(zone).map { ActionChange(it.labelFr, it.beforeFr, it.afterFr) }, prepared.keptFr))
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                message.value = e.message?.take(220) ?: "Cette échéance ne peut pas être préparée."
+                message.value = "Cette échéance ne peut pas être préparée."
             }
         }
     }
@@ -793,7 +794,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     prepared.changes(zone).map {ActionChange(it.labelFr,it.beforeFr,it.afterFr)},prepared.keptFr))
             } catch(e:Exception) {
                 if(e is CancellationException) throw e
-                message.value=e.message?.take(220) ?: "Aperçu indisponible"
+                message.value="Aperçu indisponible"
             }
         }
     }
@@ -850,6 +851,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     val busy = MutableStateFlow(false)
     val prepared = MutableStateFlow<Backup?>(null)
+    val journalRecoveryPoints = MutableStateFlow<List<AutomaticJournalBackup>?>(null)
+    val journalRecoveryError = MutableStateFlow<String?>(null)
+    private var journalRecoveryGeneration = 0L
     val backupNeedsPassword = MutableStateFlow(false)
     // Cache is excluded from Android backup. Dispose leftovers from a killed process.
     private val backupImportDirectory = SportBackupStaging.prepare(getApplication<Application>().cacheDir)
@@ -914,6 +918,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private class JournalRestoreRefusal(val publicSentence: String, cause: Exception) : Exception(cause)
+
     fun run(onError: ((String) -> Unit)? = null, task: suspend () -> Unit) {
         if (busy.value) return
         busy.value = true
@@ -922,7 +928,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 task()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                message.value = e.message?.take(220) ?: "Opération non effectuée"
+                message.value = if (e is JournalRestoreRefusal) e.publicSentence
+                    else "L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer."
                 onError?.invoke(message.value!!)
             } finally {
                 busy.value = false
@@ -1055,6 +1062,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * indépendante du modèle : aucun texte reçu par l'Assistant n'atteint ce chemin.
      */
     fun deleteCategory(categoryId: String) = run {
+        invalidateJournalRecovery()
         if (categoryId == "editorial") EditorialInterimMigration.eraseSource(getApplication<Application>())
         var erased = 0
         if (categoryId == "conversations") eraseAssistant(null) { erased = repo.deleteCategory(categoryId) }
@@ -2061,8 +2069,50 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     )
 
     fun discardBackupPreview() {
-        (prepared.value?.entries as? java.io.Closeable)?.close()
+        if (!releaseBackupPreview())
+            message.value = "L'aperçu est fermé, mais le nettoyage de certains fichiers temporaires reste incomplet."
+    }
+
+    private fun releaseBackupPreview(): Boolean {
+        val previous = prepared.value
         prepared.value = null
+        return try { (previous?.entries as? java.io.Closeable)?.close(); true }
+        catch (_: Exception) { false }
+    }
+
+    private fun invalidateJournalRecovery() {
+        journalRecoveryGeneration++
+        journalRecoveryPoints.value = null
+        journalRecoveryError.value = null
+        discardBackupPreview()
+    }
+
+    fun loadJournalRecovery() = run(onError = { journalRecoveryError.value = it }) {
+        journalRecoveryError.value = null
+        val generation = journalRecoveryGeneration
+        val points = withContext(Dispatchers.IO) { repo.automaticJournalBackups() }
+        if (generation == journalRecoveryGeneration) journalRecoveryPoints.value = points
+    }
+
+    /** Consultation prepares the existing verified preview; only its protected confirmation writes. */
+    fun inspectJournalRecovery(id: String) = run(onError = { journalRecoveryError.value = it }) {
+        journalRecoveryError.value = null
+        discardBackupPreview()
+        cancelBackupImport()
+        val generation = journalRecoveryGeneration
+        var checked: Backup? = null
+        try {
+            withContext(Dispatchers.IO) {
+                checked = checkedBackup(repo.prepareAutomaticJournalBackup(id))
+                currentCoroutineContext().ensureActive()
+            }
+            if (generation == journalRecoveryGeneration) {
+                prepared.value = checked
+                checked = null
+            }
+        } finally {
+            (checked?.entries as? java.io.Closeable)?.close()
+        }
     }
 
     fun inspect(uri: Uri) = run {
@@ -2131,35 +2181,56 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun restore() = run {
-        val b = requireNotNull(prepared.value)
+    fun restore() = restore(prepared.value)
+
+    fun restore(expected: Backup?) = run {
+        if (expected == null || prepared.value !== expected)
+            throw JournalRestoreRefusal("L'aperçu a changé. Examine à nouveau la sauvegarde avant de confirmer.",
+                IllegalStateException("BACKUP_PREVIEW_CHANGED"))
+        val b = expected
         cancelBackupImport()
         cancelBackupExport()
         pendingRouteExport = null
         longExport = null
         // Restore validates and commits atomically before any persistent preference changes.
         // Legacy editorial preferences remain intact; TodayEditorial.load owns their migration.
-        try { repo.restore(b) }
+        val restored = try { repo.restore(b) }
         catch (error: IllegalArgumentException) {
-            if (error.message == "RESTORE_NEWER_REVISION_CONFLICT")
-                throw IllegalArgumentException("Cette sauvegarde ne contient pas les corrections locales les plus récentes. Le journal a été conservé.", error)
-            throw error
+            val refusal = when (error.message) {
+                "RESTORE_NEWER_REVISION_CONFLICT" ->
+                    "Cette sauvegarde ne contient pas les corrections locales les plus récentes. Le journal a été conservé."
+                "RESTORE_DELETED_ENTITY_CONFLICT", "RESTORE_DELETION_HISTORY_REQUIRED" ->
+                    "Cette sauvegarde ne respecte pas les suppressions protégées. Le journal a été conservé."
+                "RESTORE_EVENT_ID_CONFLICT" ->
+                    "Cette sauvegarde contient un événement incompatible avec le journal actuel. Le journal a été conservé."
+                else -> throw error
+            }
+            throw JournalRestoreRefusal(refusal, error)
         }
-        val synchronizationStopped = try { healthAuto.disable(); true }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { false }
+        journalRecoveryGeneration++
+        journalRecoveryPoints.value = null
+        journalRecoveryError.value = null
         invalidateAssistantPresentation()
-        discardBackupPreview()
+        val previewCleanupIncomplete = !releaseBackupPreview()
         health.discardPreview()
         routeController.invalidate()
         closeShuttleAudio()
         globalSearchContext = GlobalSearchContext()
         dataEpoch.value++
-        message.value = if (synchronizationStopped) "Sauvegarde restaurée"
-            else "Sauvegarde restaurée. La synchronisation automatique n'a pas pu être arrêtée ; vérifie ses réglages."
+        val restoredMessage = "Sauvegarde restaurée : ${restored.restoredEntryCount} événement(s). " +
+            "L'état précédent est disponible dans Gestion des données." +
+            if (restored.temporaryCleanupIncomplete || previewCleanupIncomplete)
+                " Le nettoyage de certains fichiers temporaires reste incomplet." else ""
+        message.value = restoredMessage
+        val synchronizationStopped = try { healthAuto.disable(); true }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { false }
+        if (!synchronizationStopped)
+            message.value = "$restoredMessage La synchronisation automatique n'a pas pu être arrêtée ; vérifie ses réglages."
     }
 
     fun reset() = run {
+        invalidateJournalRecovery()
         EditorialInterimMigration.eraseSource(getApplication<Application>())
         offlineMaps.stopAndJoin()
         regionalMaps.stopAndJoin()
@@ -2177,15 +2248,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         closeShuttleAudio()
         globalSearchContext = GlobalSearchContext()
         dataEpoch.value++
-        withContext(Dispatchers.IO) {
-            listOf("map-responses", "map-tiles").forEach {
-                check(
+        val erasedMessage = "Données locales effacées"
+        val incompleteCleanup = "$erasedMessage. Le nettoyage du fond de carte reste incomplet ; ferme la carte puis réessaie la réinitialisation."
+        message.value = "$erasedMessage. Nettoyage du fond de carte en cours."
+        try {
+            val legacyCleared = withContext(Dispatchers.IO) {
+                listOf("map-responses", "map-tiles").map {
                     java.io.File(getApplication<Application>().cacheDir, it).deleteRecursively()
-                ) {
-                    "Le journal est effacé, mais le nettoyage du cache cartographique a échoué. Réessaye."
-                }
+                }.all { it }
             }
+            val result = MapLibreRasterCaching.purge(getApplication<Application>())
+            message.value = when {
+                legacyCleared && result.contentCleared && result.sdk == MapLibreSdkPurge.ACKNOWLEDGED -> erasedMessage
+                result.sdk == MapLibreSdkPurge.PENDING -> "$erasedMessage. Le nettoyage du fond de carte se poursuit."
+                else -> incompleteCleanup
+            }
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) {
+            // Data deletion is already committed; cache cleanup cannot turn it into a refusal.
+            message.value = incompleteCleanup
         }
-        message.value = "Données locales effacées"
     }
 }

@@ -103,7 +103,7 @@ class NativeMapDynamicPerformanceDeviceTest {
             scene.open(JSONObject().put("comparison", "same_public_viewport_new_process_no_cache_reset")
                 .put("baseline_http_200", before.getLong("http_200"))
                 .put("baseline_http_304", before.getLong("http_304"))
-                .put("cache_conclusion", "review_counts_and_pixel_witnesses_no_blank_tile_assumption"))
+                .put("cache_conclusion", "review_actual_pixel_presence_not_zero_http"), alreadySeenZone = true)
         }
     }
 
@@ -116,19 +116,24 @@ class NativeMapDynamicPerformanceDeviceTest {
         private val nativeView = AtomicReference<MapView>()
         private val nativeMap = AtomicReference<MapLibreMap>()
         private val nativeWindow = AtomicReference<Window>()
+        private val exposure = AtomicReference<NativeMapExposureOrigin>()
         val evidence: NativeMapDynamicEvidence
 
         init {
             try {
-                scene.onActivity { activity -> activity.setContent { MaterialTheme {
+                scene.onActivity { activity ->
+                    exposure.set(NativeMapDynamicEvidence.beforeFirstView())
+                    activity.setContent { MaterialTheme {
                     Column(Modifier.fillMaxSize()) {
                         Row {
                             TextButton(onClick = { controls.zoomOut() }, modifier = Modifier.testTag("cw065-zoom-out")) { Text("−") }
+                            TextButton(onClick = { online.value = true }, modifier = Modifier.testTag("cw065-open")) { Text("Afficher la carte") }
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             NativeRouteMap(publicStart, null, null, online.value,
                                 location = location.value, locationEnabled = locationEnabled.value,
-                                modifier = Modifier.fillMaxSize(), bare = true, controls = controls)
+                                modifier = Modifier.fillMaxSize(), bare = true, controls = controls,
+                                initialLayer = MapLayer.OSM)
                             // The real bare map delegates attribution to its host. Keep it
                             // visible in this host and in the composed-window pixel witness.
                             Text(controls.attribution, style = MaterialTheme.typography.labelSmall,
@@ -143,20 +148,30 @@ class NativeMapDynamicPerformanceDeviceTest {
                     } }
                     nativeMap.get() != null && nativeView.get()?.isShown == true
                 }
-                evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario)
-                // Choose OSM using the real page's controls while online is still false.
-                compose.runOnIdle { controls.options = true }
-                compose.onNodeWithText("OSM", useUnmergedTree = true).performClick()
-                compose.runOnIdle { controls.options = false }
-                waitFor("OSM chosen without an IGN network request") { controls.layer == MapLayer.OSM.title }
-            } catch (failure: Throwable) { scene.close(); throw failure }
+                evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario, exposure.get())
+                waitFor("OSM preselected without an IGN request or a second view") { controls.layer == MapLayer.OSM.title }
+            } catch (failure: Throwable) { exposure.get()?.load?.close(); scene.close(); throw failure }
         }
 
-        fun open(extra: JSONObject = JSONObject()): JSONObject {
+        fun open(extra: JSONObject = JSONObject(), alreadySeenZone: Boolean = false): JSONObject {
             evidence.begin("opening", existingStyle = false)
-            compose.runOnIdle { online.value = true }
-            settle("opening")
-            return evidence.report(extra.put("following", false).put("network", "production_guarded_osm"))
+            // The first sample can witness an authorized local cache before network consent.
+            // Its clock already started before this first MapView was created, not here.
+            evidence.pulse()
+            compose.onNodeWithTag("cw065-open").performClick()
+            // Observe all ten real seconds, including after a complete SDK callback or a
+            // missed deadline. The evidence is flushed before any assertion can terminate it.
+            while (evidence.phaseElapsedMs() < NativeOpeningRasterPixels.WINDOW_MS) {
+                evidence.pulse(); Thread.sleep(16)
+            }
+            val observation = evidence.report(extra.put("following", false)
+                .put("network", "production_guarded_osm").put("already_seen_zone", alreadySeenZone))
+            assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
+            assertTrue("CW068: no calibrated raster was observed in window pixels before one second", observation.getBoolean("raster_visible_before_1000ms"))
+            if (alreadySeenZone) assertTrue("CW068: already-seen zone was not observed in window pixels before 300ms",
+                observation.getBoolean("seen_zone_visible_before_300ms"))
+            assertEquals("Native loading failed during opening", 0L, evidence.snapshot().failures)
+            return observation
         }
 
         fun enableLocation(enabled: Boolean) {

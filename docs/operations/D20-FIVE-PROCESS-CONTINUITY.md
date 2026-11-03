@@ -98,3 +98,9 @@ dont les 18 régressions LargeBackup inchangées ; typage isolé des six sources
 natives sur le vrai classpath AGP. La compilation AndroidTest de la source
 finale, sa paire signée et l'exécution sur Android restent nécessaires. Aucun
 résultat hôte n'est déclaré comme preuve physique.
+
+## Borne de fixture CW068
+
+Les deux fixtures Five n'acquièrent désormais qu'un journal initial VIDE et un catalogue de récupération automatique VIDE, contrôlés avant toute mutation. Un état initial non vide est refusé sans reset pour fabriquer la précondition. Le nettoyage après fermeture restaure cet état vide par reset seul : restore(empty) créerait une nouvelle archive automatique. Aucune archive préexistante n'est supprimée pour admettre un test.
+
+Pour la continuité de processus, le writer lie dans son State chiffré/authentifié l'inventaire des archives qu'il possède (identifiant, date et nombre d'entrées). Le reader compare cet inventaire avant Main puis avant nettoyage ; il n'exige pas aveuglément que son journal courant ou les archives de son writer soient vides. Une archive extérieure apparue depuis le checkpoint refuse le nettoyage. Le retour exact ne revendique pas la préservation d'un journal initial non vide : cet état n'est pas admis par ce banc.

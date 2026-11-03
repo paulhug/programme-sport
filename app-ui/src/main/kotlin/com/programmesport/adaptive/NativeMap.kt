@@ -223,6 +223,7 @@ internal fun NativeRouteMap(
     regionalMaps: RegionalMapController? = null,
     pickTarget: String = "point",
     editableWaypoints: List<RouteWaypoint> = emptyList(),
+    initialLayer: MapLayer = MapLayer.IGN,
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -266,7 +267,7 @@ internal fun NativeRouteMap(
     var columnSize by remember { mutableStateOf(IntSize.Zero) }
     var canvasInRoot by remember { mutableStateOf(Offset.Zero) }
     val images = remember { mutableStateMapOf<Tile, ImageBitmap>() }
-    var layerName by rememberSaveable { mutableStateOf(MapLayer.IGN.name) }
+    var layerName by rememberSaveable { mutableStateOf(initialLayer.name) }
     var relief by rememberSaveable { mutableStateOf(false) }
     var contours by rememberSaveable { mutableStateOf(false) }
     var slopes by rememberSaveable { mutableStateOf(false) }

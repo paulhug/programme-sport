@@ -2004,12 +2004,12 @@ fun SportApp(
     prepared?.let { b ->
         Confirm(
             "Restauration vérifiée",
-            "${b.entries.size} événements valides, format ${b.schema}. Remplacer le journal actuel par cette sauvegarde ? Exportez d’abord le journal actuel si vous souhaitez le conserver.",
+            "${b.entries.size} événements valides, format ${b.schema}. Remplacer le journal actuel par cette sauvegarde ? L'état précédent sera sauvegardé automatiquement sur cet appareil avant le remplacement, puis consultable dans Gestion des données.",
             "Remplacer le journal",
             { vm.discardBackupPreview() },
             busy = busy,
         ) {
-            protectedAction.request("Remplacer le journal par la sauvegarde vérifiée") {vm.restore()}
+            protectedAction.request("Remplacer le journal par la sauvegarde vérifiée") {vm.restore(b)}
         }
     }
 }

@@ -31,6 +31,7 @@ import com.programmesport.TestResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -210,6 +211,27 @@ class OnDemandTypedAdapterTest {
         assertTrue(bridge.actions.isEmpty())
         assertTrue(bridge.words.actions.isEmpty())
         assertEquals(listOf("Ton test de 10 km est prioritaire ; aucune allure n'est déduite de ton test de Cooper."), bridge.words.linesFr)
+    }
+
+    @Test fun anInvalidTenKilometreResultNeverBecomesThePreferredSourceInTheDisplayedRefusal() {
+        val expired = cooper(2600.0, 57)
+        val protocol = pack.tests.single { it.id == "run_10k" }
+        val invalid = TestResult("SYNTHETIC-inexact-10km", protocol.id, 3000.0, now - DAY, true, true,
+            context = "standardized", version = protocol.version, attempt = "SYNTHETIC-inexact-10km",
+            conditions = BenchmarkConditions("Route plate mesurée", warmupDose = 2,
+                course = BenchmarkCourse("road", true, true, 300, 420)),
+            seconds = 3000.0, distanceM = 9999.999, lowerIsBetter = true)
+        val engine = RunSessionsOnDemand.explain(pack, input(history()), listOf(expired, invalid), now,
+            RunSessionsOnDemand.Kind.THRESHOLD, 40)
+        val bridge = OnDemandTypedAdapter.from(engine, runRequest(40, RunSessionsOnDemand.Kind.THRESHOLD), pack, now)
+        assertNull(bridge.plan)
+        assertTrue(bridge.prescriptions.isEmpty())
+        assertFalse(bridge.context.preferredTenKm)
+        assertNotEquals(OnDemandTypedAdapter.RunReferenceReading.State.PREFERRED_TEN_KM, bridge.runReference!!.state)
+        assertEquals(SportReasons.ReferenceKind.COOPER_ESTIMATE, bridge.runReference.reference!!.kind)
+        assertEquals(expired.id, bridge.runReference.reference.id)
+        assertNull(bridge.report.paceTestAt)
+        assertTrue(bridge.words.linesFr.none { "10 km est prioritaire" in it })
     }
 
     @Test fun decisionsFollowCodesFactsAndAlternativesNotThePhrase() {

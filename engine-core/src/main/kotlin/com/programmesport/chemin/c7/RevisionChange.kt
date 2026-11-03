@@ -101,7 +101,9 @@ object JournalFingerprint {
         // AmbitionAdoption.revision: readers authenticate selected sources and P4 checks every head.
         // Goal.ambitionConfiguration remains hashed below, including an explicit selection/change.
         val selectedIds = selectedConfigurationSources(journal).map { it.reference.id }.toSet()
-        journal.entries.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") ||
+        // A display receipt is presentation metadata, not a sporting fact. Its canonical head
+        // remains in AmbitionAdoption.revision and the full P4 revision checks.
+        journal.entries.filterNot { it.kind in setOf("assistant_turn", "conversation_meta", "editorial_shown") ||
             it.kind == AmbitionDeclarationDrafts.SOURCE_KIND && it.entity !in selectedIds }.sortedWith(compareBy({ it.kind }, { it.entity }, { it.id })).forEach { entry ->
             if (entry.kind == "goal") {
                 // A held-path/decision write changes canonical heads, NOT the sporting fact. P4 still checks all heads.

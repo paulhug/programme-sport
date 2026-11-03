@@ -85,6 +85,8 @@ class NativeFiveAmbitionsDeviceTest {
             val oldForced=preferences.forced
             val oldHealth=preferences.healthConsent
             val original=runBlocking {app.repo.backup()}
+            check(original.entries.isEmpty() && runBlocking {app.repo.automaticJournalBackups().isEmpty()}) {
+                "D20_FIVE_REQUIRES_INITIAL_EMPTY_JOURNAL_AND_RECOVERY_ARCHIVES_NO_RESET" }
             // Refuse before reset if the existing fixture cannot pass the production restore contract.
             check(Journal.validate(original.entries).isEmpty() && Journal.heldPathReferenceIssues(original.entries).isEmpty() &&
                 SportJournalValidation.referenceIssues(original.entries).isEmpty() && BenchmarkReducer.journalIssues(original.entries).isEmpty()) {
@@ -100,8 +102,13 @@ class NativeFiveAmbitionsDeviceTest {
                 // The inner ActivityScenario rule has closed its Activity and cleared its ViewModel.
                 // A refusal above never reaches this cleanup or any fixture mutation.
                 try {
-                    runBlocking {app.repo.reset();app.repo.restore(original)
-                        check(app.repo.backup().entries==original.entries) { "D20_FIVE_AMBITIONS_ORIGINAL_JOURNAL_NOT_RESTORED" }}
+                    runBlocking {
+                        check(original.entries.isEmpty() && app.repo.automaticJournalBackups().isEmpty()) {
+                            "D20_FIVE_UNACQUIRED_RECOVERY_ARCHIVES_REFUSE_CLEANUP" }
+                        app.repo.reset() // restore(empty) would manufacture a new automatic archive.
+                        check(app.repo.backup().entries==original.entries && app.repo.automaticJournalBackups().isEmpty()) {
+                            "D20_FIVE_AMBITIONS_ORIGINAL_JOURNAL_NOT_RESTORED" }
+                    }
                     restored=true
                 } catch(cleanup:Throwable) {if(failure!=null) failure.addSuppressed(cleanup) else throw cleanup}
                 finally {
