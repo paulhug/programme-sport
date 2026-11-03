@@ -1,0 +1,44 @@
+{
+  "debug": {
+    "package": "com.programmesport.adaptive.debug.test",
+    "target": "com.programmesport.adaptive.debug",
+    "authority": "com.programmesport.adaptive.native-test-documents"
+  },
+  "d20": {
+    "package": "com.programmesport.adaptive.d20.test",
+    "target": "com.programmesport.adaptive.d20",
+    "authority": "com.programmesport.adaptive.d20.test.native-test-documents"
+  },
+  "source": "567e91f87ee2770d2bfc2bf51de1c3efa2b456cf",
+  "default_debug_manifest_unchanged": true,
+  "seven_d20_policy_tests_unchanged": true,
+  "native_execution": false,
+  "compilation": {
+    "debug": {
+      "tasks": [
+        ":app-ui:compileDebugAndroidTestKotlin",
+        ":app-ui:compileDebugAndroidTestJavaWithJavac"
+      ],
+      "successful": true,
+      "log_sha256": "0a537fd187c7ac1b3ae5ae354ad8a0ec1c760501444b3510de4a2b2560379c26"
+    },
+    "d20": {
+      "tasks": [
+        ":app-ui:compileD20AndroidTestKotlin",
+        ":app-ui:compileD20AndroidTestJavaWithJavac"
+      ],
+      "successful": true,
+      "log_sha256": "9a9704f7a649ee2f554290b642447f1a828945c50932ff66826f5fa7fb4eb734"
+    }
+  },
+  "reused_policy_evidence": {
+    "path": "docs/evidence/d20-isolated-variant/final/TEST-com.programmesport.adaptive.D20FixturePolicyTest.xml",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "rerun": false,
+    "basis": "policy and test sources identical to assigned base"
+  },
+  "source_default_manifest_sha256": "3c517b8b8f010dffa2aabf93f6999652d7faa945f59c681ee48acd39c4f386bc",
+  "apk_build_requested": false
+}
