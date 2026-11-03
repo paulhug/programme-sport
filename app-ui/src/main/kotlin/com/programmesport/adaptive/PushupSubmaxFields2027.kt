@@ -7,6 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.programmesport.ManualProtocolConditions
 import com.programmesport.chemin.c5.D35PushupSubmax
@@ -22,20 +24,31 @@ internal fun PushupSubmaxFields2027(context: ManualProtocolConditions, enabled: 
             { onChange(context.copy(variant = D35PushupSubmax.COACH_VARIANT)) },
             { Text("Pompes au sol, sans lest") }, enabled = enabled,
             modifier = Modifier.heightIn(min = 48.dp).testTag("manual-pushup-variant-pushup"))
-        OutlinedTextField(context.variant.takeUnless { it == D35PushupSubmax.COACH_VARIANT }.orEmpty(),
-            { onChange(context.copy(variant = it.takeIf(String::isNotBlank))) },
-            Modifier.fillMaxWidth().testTag("manual-pushup-variant"), enabled = enabled,
-            label = { Text("Autre variante utilisée") }, singleLine = true)
+        PushupConditionField2027(context.variant.takeUnless { it == D35PushupSubmax.COACH_VARIANT }.orEmpty(),
+            "Autre variante utilisée", "manual-pushup-variant", enabled) {
+            onChange(context.copy(variant = it.takeIf(String::isNotBlank)))
+        }
         FilterChip(context.amplitude == D35PushupSubmax.COACH_AMPLITUDE,
             { onChange(context.copy(amplitude = D35PushupSubmax.COACH_AMPLITUDE)) },
             { Text("Amplitude de la fiche des pompes au sol") }, enabled = enabled,
             modifier = Modifier.heightIn(min = 48.dp).testTag("manual-pushup-amplitude-catalogue"))
-        OutlinedTextField(context.amplitude.takeUnless { it == D35PushupSubmax.COACH_AMPLITUDE }.orEmpty(),
-            { onChange(context.copy(amplitude = it.takeIf(String::isNotBlank))) },
-            Modifier.fillMaxWidth().testTag("manual-pushup-amplitude"), enabled = enabled,
-            label = { Text("Autre amplitude et repère utilisés") }, singleLine = true)
-        OutlinedTextField(context.margin.orEmpty(), { onChange(context.copy(margin = it.takeIf(String::isNotBlank))) },
-            Modifier.fillMaxWidth().testTag("manual-pushup-margin"), enabled = enabled,
-            label = { Text("Marge conservée, avec tes mots") }, singleLine = true)
+        PushupConditionField2027(context.amplitude.takeUnless { it == D35PushupSubmax.COACH_AMPLITUDE }.orEmpty(),
+            "Autre amplitude et repère utilisés", "manual-pushup-amplitude", enabled) {
+            onChange(context.copy(amplitude = it.takeIf(String::isNotBlank)))
+        }
+        PushupConditionField2027(context.margin.orEmpty(), "Marge conservée, avec tes mots", "manual-pushup-margin", enabled) {
+            onChange(context.copy(margin = it.takeIf(String::isNotBlank)))
+        }
+    }
+}
+
+/** Keep the full label outside the field's single-line decoration at large font sizes. */
+@Composable
+private fun PushupConditionField2027(value: String, label: String, tag: String, enabled: Boolean,
+    onChange: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, Modifier.fillMaxWidth())
+        OutlinedTextField(value, onChange, Modifier.fillMaxWidth().testTag(tag)
+            .semantics { contentDescription = label }, enabled = enabled, singleLine = true)
     }
 }

@@ -24,8 +24,12 @@ def pair(source, old=False):
     for role in ("app", "test"):
         fields = {"SOURCE_REVISION": source, "D20_SOURCE_REVISION": source, "PRIVATE_RECIPE": True,
             "APPLICATION_ID": d.APP if role == "app" else d.TEST, "BUILD_TYPE": "d20", "D20_ISOLATED_FIXTURE": True}
-        digest = (d.OLD_APP_SHA256 if role == "app" else d.OLD_TEST_SHA256) if old else ("a" if role == "app" else "b") * 64
-        result.append(d.artifact(role, digest, d.CERT_SHA256, xml(role, source, document=role == "test" and not old), fields,
+        baseline = next((b for b in d.KNOWN_BASELINES if b.source == source), None) if old else None
+        if old and baseline is None:
+            raise ValueError("Test helper requires a pinned baseline")
+        digest = (baseline.app_sha256 if role == "app" else baseline.test_sha256) if old else ("a" if role == "app" else "b") * 64
+        documents = role == "test" and (not old or bool(baseline.test_providers))
+        result.append(d.artifact(role, digest, d.CERT_SHA256, xml(role, source, document=documents), fields,
             (("Lcom/programmesport/LocalDatabase_Impl;", "c" * 64),) if role == "app" else ()))
     return result
 
@@ -140,6 +144,69 @@ class UpgradePolicyTest(unittest.TestCase):
         before = '.class LX;\n.source "A.kt"\n.line 12\n const-string v0, "CREATE TABLE events"\n'
         self.assertEqual(d.normalized_room(before), d.normalized_room(before.replace(".line 12", ".line 44")))
         self.assertNotEqual(d.normalized_room(before), d.normalized_room(before.replace("events", "other")))
+
+
+class C55UpgradePolicyTest(UpgradePolicyTest):
+    """Run the original refusal matrix against the second closed pair too."""
+    def setUp(self):
+        self.artifacts = pair(d.C55_SOURCE, old=True) + pair(SOURCE)
+
+    def test_second_baseline_is_fixed_to_the_inspected_pair(self):
+        self.assertEqual(len(d.KNOWN_BASELINES), 2)
+        b = d.baseline_for_hashes(d.C55_APP_SHA256, d.C55_TEST_SHA256)
+        self.assertEqual(b.source, "c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d")
+        self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
+        self.assertEqual(d.baseline_for_hashes(d.OLD_APP_SHA256, d.OLD_TEST_SHA256).test_providers, ())
+
+    def test_mixed_historical_pairs_are_refused(self):
+        for hashes in ((d.OLD_APP_SHA256, d.C55_TEST_SHA256), (d.C55_APP_SHA256, d.OLD_TEST_SHA256)):
+            with self.subTest(hashes=hashes), self.assertRaisesRegex(ValueError, "PINNED_OLD_APK_BYTES_DIFFER"):
+                d.baseline_for_hashes(*hashes)
+
+    def test_same_c55_source_is_not_an_upgrade(self):
+        with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
+            d.validate(*self.artifacts, d.C55_SOURCE)
+
+    def test_f17_to_known_c55_remains_available(self):
+        d.validate(*(pair(d.OLD_SOURCE, old=True) + pair(d.C55_SOURCE)), d.C55_SOURCE)
+
+    def test_second_baseline_does_not_borrow_f17_compiled_source(self):
+        for index in (0, 1):
+            with self.subTest(index=index):
+                self.reject(index, "INDEPENDENT_COMPILED_IDENTITIES_DIFFER", source=d.OLD_SOURCE)
+
+    def test_second_baseline_debug_or_incomplete_isolation_is_refused(self):
+        for index in (0, 1):
+            for changes in ({"build_type": "debug"}, {"isolated": False}):
+                with self.subTest(index=index, changes=changes):
+                    self.reject(index, "INDEPENDENT_COMPILED_IDENTITIES_DIFFER", **changes)
+            with self.subTest(index=index, private_recipe=False):
+                self.reject(index, "PRIVATE_MANIFEST_STAMP_DIFFERS", private_recipe=False)
+
+    def test_second_baseline_requires_its_existing_exact_document_provider(self):
+        provider = self.artifacts[1].providers[0]
+        for providers in ((), (replace(provider, name="OtherProvider"),),
+                          (replace(provider, authorities=("other.documents",)),),
+                          (replace(provider, exported=False),),
+                          (replace(provider, metadata=()),),
+                          (replace(provider, extras=("grantUriPermissions=true",)),),
+                          (provider, provider)):
+            with self.subTest(providers=providers):
+                self.reject(1, "PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED", providers=providers)
+
+    def test_second_baseline_extra_exported_app_provider_is_refused(self):
+        self.reject(0, "APP_PROVIDER_SURFACE_DIFFERS", providers=self.artifacts[0].providers +
+                    (d.Provider("OtherProvider", ("other.app",), True, ()),))
+
+    def test_second_baseline_shared_uid_is_refused_on_both_artifacts(self):
+        for index in (0, 1):
+            with self.subTest(index=index):
+                self.reject(index, "SHARED_UID_FORBIDDEN", shared_uid="android.uid.shared")
+
+    def test_second_baseline_requires_its_exact_manifest_source_and_kind(self):
+        self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_source=d.OLD_SOURCE)
+        self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_source=SOURCE)
+        self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_kind="debug")
 
 
 if __name__ == "__main__":

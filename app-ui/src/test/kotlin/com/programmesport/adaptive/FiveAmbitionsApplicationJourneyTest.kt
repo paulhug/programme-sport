@@ -22,6 +22,7 @@ import com.programmesport.experience.ambition.CoverageSeal
 import com.programmesport.experience.ambition.ProofSource
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +43,20 @@ import org.robolectric.annotation.SQLiteMode
 class FiveAmbitionsApplicationJourneyTest {
     @get:Rule val compose=androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
     private lateinit var vm:AppModel
+    // Compose's clock does not track this real encrypted filesystem write on Dispatchers.IO.
+    // Observe its actual Job; no key/store substitution, filesystem bypass or extra timeout.
+    private val draftPersistenceField by lazy {
+        AmbitionAtelierController::class.java.getDeclaredField("persistence").apply {isAccessible=true}
+    }
+    private val draftPersistenceIdle=object:IdlingResource {
+        override val isIdleNow:Boolean get() = !::vm.isInitialized ||
+            (draftPersistenceField.get(vm.ambitionAtelier) as kotlinx.coroutines.Job?)?.isCompleted!=false
+        override fun getDiagnosticMessageIfBusy()="The real encrypted ambition draft write is still active."
+    }
+    private var draftIdleRegistered=false
+    @After fun unregisterDraftPersistenceIdle() {
+        if(draftIdleRegistered) {compose.unregisterIdlingResource(draftPersistenceIdle);draftIdleRegistered=false}
+    }
     private val day=86_400_000L
     private val phrases=listOf("Marathon de Paris en 3 h 15 l'an prochain", "Réussir le grand écart",
         "Terminer la Diagonale des Fous dans deux ans", "Tenir une minute en apnée", "Me mettre au kitesurf cet été")
@@ -49,16 +64,11 @@ class FiveAmbitionsApplicationJourneyTest {
     private fun note(stage:String,detail:Any?="ok")=println("FIVE_AMBITIONS_ROBO $stage : $detail")
     private fun has(tag:String)=compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun ready(label:String,condition:()->Boolean)=compose.awaitOrDump(label,20_000,condition)
-    private fun click(tag:String,parent:String?=null) {
+    private fun click(tag:String) {
+        compose.waitForIdle()
         val node=compose.onNodeWithTag(tag)
         if(compose.onAllNodes(hasTestTag(tag) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty())
             node.performScrollTo()
-        if(parent!=null) {
-            val body=compose.onNodeWithTag(parent)
-            val b=body.fetchSemanticsNode().boundsInRoot
-            if(node.fetchSemanticsNode().boundsInRoot.center.y>b.top+b.height*.65f)
-                body.performTouchInput {swipeUp(startY=height*.65f,endY=height*.4f,durationMillis=600)}
-        }
         // A newly mounted dialog must complete its real layout before asserting and touching its control.
         compose.waitForIdle()
         ready("actual control enabled before tap: $tag") {runCatching {node.assertIsEnabled()}.isSuccess}
@@ -66,6 +76,8 @@ class FiveAmbitionsApplicationJourneyTest {
     }
     @Before fun syntheticJournal() {
         vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.registerIdlingResource(draftPersistenceIdle)
+        draftIdleRegistered=true
         // Leave Today before seeding: its automatic editorial receipts are genuine journal writes.
         ready("initial Main ready") {vm.state.value.loaded && has("nav-today")}
         compose.openProductDestination("programs")
@@ -165,6 +177,7 @@ class FiveAmbitionsApplicationJourneyTest {
         click("ambition-step-demands")
         assertTrue(initial.demands.rows.isNotEmpty())
         assertTrue(initial.demands.rows.all {it.demandFr.isNotBlank() && it.importanceFr.isNotBlank()})
+        compose.waitForIdle()
         val demandSource=compose.onNodeWithTag("ambition-demand-source").performScrollTo()
         compose.waitForIdle()
         note("demand_source_layout",mapOf("bounds" to demandSource.fetchSemanticsNode().boundsInRoot,
@@ -269,7 +282,7 @@ class FiveAmbitionsApplicationJourneyTest {
             note("placement_NOT_EXECUTABLE","no candidate; no prescription invented for ${goal.name}");return
         }
         val exact=Codec.json.encodeToString(candidate.plan.steps)
-        click("ambition-detail-session-${candidate.id}","ambition-detail")
+        click("ambition-detail-session-${candidate.id}")
         ready("placement sheet") {has("ambition-placement") && vm.ambitionPlacement.state.value.candidate!=null}
         click("ambition-placement-preview")
         compose.onNodeWithTag("training-preview").assertExists()
@@ -459,7 +472,7 @@ class FiveAmbitionsApplicationJourneyTest {
         note("new_measurement_notices",notices)
         val proposal=notices.firstOrNull {!it.safetyHold}
         if(proposal!=null) {
-            click("path-notice-${proposal.goalId}-open","today-2027")
+            click("path-notice-${proposal.goalId}-open")
             ready("real C7 comparison") {has("ambition-revision") && !vm.ambitionRevision.busy.value}
             assertTrue(vm.ambitionRevision.presentation.value!!.causes.isNotEmpty())
             assertEquals(goalsBefore,vm.state.value.goals.toSet())

@@ -41,6 +41,7 @@ class FinishingPassCaptureTest {
         compose.repositoryFixture { model.repo.reset() }
         compose.awaitOrDump("journal", 20_000) { vm().state.value.loaded }
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         compose.awaitOrDump("catalogue", 20_000) { compose.onAllNodesWithTag("program-catalog-open-pullup_max").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("program-catalog-open-pullup_max").performScrollTo()
         capture("$prefix-03-programmes-tests")

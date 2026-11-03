@@ -39,7 +39,15 @@ internal class EncryptedCloudBudgetStore(context: Context,
         val encrypted=try {cipher.iv+cipher.doFinal(plain)} finally {plain.fill(0)}
         require(encrypted.size<=512*1024)
         val output=file.startWrite()
-        try {output.write(encrypted);file.finishWrite(output)} catch(error:Exception) {file.failWrite(output);throw error}
+        try {
+            output.write(encrypted)
+            // AtomicFile can merely log a sync failure; surface it before acknowledging a charge.
+            output.fd.sync()
+            file.finishWrite(output)
+        } catch(error:Exception) {file.failWrite(output);throw error}
+        // finishWrite also logs a failed rename without throwing. A returned reservation must be
+        // readable through the authenticated store, with exactly the state that was committed.
+        check(readLocked()==next) {"\u00C9criture du budget cloud non confirm\u00E9e."}
         true
     }
     companion object {

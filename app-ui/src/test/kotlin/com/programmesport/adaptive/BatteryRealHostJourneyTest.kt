@@ -34,6 +34,7 @@ class BatteryRealHostJourneyTest {
             vm.repo.saveAssessmentBattery(vm.pack, AssessmentBattery("second", "SYNTHETIC seconde", listOf(BatteryItem("two", "plank_120", 1)), createdAt = now))
         }
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         await("battery-card-second")
         compose.onNodeWithTag("battery-card-second").performScrollTo().performClick()
         await("battery-title")
@@ -140,7 +141,8 @@ class BatteryRealHostJourneyTest {
         }
         val before = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
         val resumed = requireNotNull(before.batteryResumedAt["resume-b"])
-        compose.openProductDestination("programs"); await("battery-card-resume-b")
+        compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick(); await("battery-card-resume-b")
         compose.onNodeWithTag("battery-card-resume-b").performScrollTo().performClick(); await("battery-notice")
         compose.activityRule.scenario.recreate()
         await("battery-title")

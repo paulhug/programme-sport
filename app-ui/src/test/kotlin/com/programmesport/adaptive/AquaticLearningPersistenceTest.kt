@@ -17,7 +17,9 @@ import org.robolectric.annotation.Config
 class AquaticLearningPersistenceTest {
     @Test fun preparationPracticeCorrectionReopenAndRestoreKeepSourcesWithoutDuplicateActivity() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "aquatic-${java.util.UUID.randomUUID()}.db"
+        // The method already owns a private sandbox; preserve its native disk reopen
+        // with a filename that fits Windows' SQLite path limit.
+        val name = "a.db"
         fun open() = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         var db = open()
         try {

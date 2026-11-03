@@ -58,7 +58,7 @@ class FeatureDiscoveryJourneyTest {
     }
 
     @Test
-    fun AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch() {
+    fun AllTenRunningTestsAreReachableFromHomeWithoutAnExerciseSearch() {
         val vm = ready()
         capture("accueil-clair")
         compose.repositoryFixture { vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(theme = "dark"))) }
@@ -72,7 +72,14 @@ class FeatureDiscoveryJourneyTest {
             throw AssertionError("Rechercher un test never appeared after shortcut-tests click.\n" + compose.onRoot().printToString(), e)
         }
         val tests = vm.pack.tests.filter { it.guided?.mode?.isRun == true }
-        assertEquals(8, tests.size)
+        assertEquals(10, tests.size)
+        assertEquals(setOf("cooper_720", "run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k", "leger_20m",
+            "run_half_marathon_21097p5", "run_marathon_42195"), tests.map { it.id }.toSet())
+        // Official distances coexist with the exact legacy 21 km and 42 km protocols.
+        for ((id, metres) in mapOf("run_21k" to 21000.0, "run_42k" to 42000.0,
+            "run_half_marathon_21097p5" to 21097.5, "run_marathon_42195" to 42195.0)) {
+            assertEquals(id, metres, requireNotNull(tests.single { it.id == id }.guided?.distanceM), 0.0)
+        }
         for (test in tests) {
             field("Rechercher un test", test.name)
             click("Préparer : ${test.name}")

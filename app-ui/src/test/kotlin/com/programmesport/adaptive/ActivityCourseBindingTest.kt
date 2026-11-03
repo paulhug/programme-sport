@@ -44,7 +44,9 @@ class ActivityCourseBindingTest {
 
     @Test fun explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "course-${java.util.UUID.randomUUID()}.db"
+        // The method's private Robolectric directory is already unique; keep the native
+        // SQLite filename short while reopening the same real file throughout this case.
+        val name = "c.db"
         fun open() = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         var db = open()
         try {

@@ -51,7 +51,8 @@ data class IllustrationDeclarations(val methodFr: String, val entries: Map<Strin
 
 @Serializable
 private data class IllustrationAdmissions(val sourceSha: String, val historicalRegisterSha256: String,
-    val entries: Map<String, IllustrationEntry>)
+    val entries: Map<String, IllustrationEntry>, val poseSha256: Map<String, String> = emptyMap(),
+    val reviewedRendersSha256: Map<String, String> = emptyMap(), val reviewers: List<String> = emptyList())
 
 object IllustrationReview2027 {
     private val json = Json { ignoreUnknownKeys = false }
@@ -86,8 +87,19 @@ object IllustrationReview2027 {
             require(next.historicalRegisterSha256 == previous && next.entries.size == size && next.entries.all { (id, value) ->
                 value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
                     (entries[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY) ||
-                        (file == "illustration-admissions-lcl34.json" && id in setOf("combat_shadow", "swim_freestyle") && id !in entries))
+                        (file == "illustration-admissions-lcl34.json" && id in setOf("combat_shadow", "swim_freestyle") && id !in entries) ||
+                        (file == "illustration-admissions-d35-b6.json" && id in D35_SKETCH_IDS && id !in entries))
             }) { "$file : chaîne d'admission rompue" }
+            if(file == "illustration-admissions-d35-b6.json") {
+                require(next.entries.keys == D35_SKETCH_IDS && next.poseSha256.keys == D35_SKETCH_IDS &&
+                    next.reviewedRendersSha256.keys == D35_SKETCH_IDS && next.reviewers.toSet().size >= 2)
+                next.poseSha256.forEach { (id,expected) ->
+                    val pose=requireNotNull(javaClass.getResourceAsStream("/poses2027/$id.json")).use { it.readBytes() }
+                    val actual=java.security.MessageDigest.getInstance("SHA-256").digest(pose).joinToString("") { "%02x".format(it) }
+                    require(actual == expected) { "$id : la posture diffère du document relu" }
+                }
+                require(next.reviewedRendersSha256.values.all { it.matches(Regex("[0-9a-f]{64}")) })
+            }
             bytes to (entries + next.entries)
         }.second
     }
@@ -131,7 +143,10 @@ object IllustrationReview2027 {
         "illustration-admissions-lcl34.json" to 2,
         "illustration-admissions-lcl36.json" to 9,
         "illustration-admissions-lcl38.json" to 7,
+        "illustration-admissions-d35-b6.json" to 4,
     )
+
+    private val D35_SKETCH_IDS = setOf("hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk")
 
     fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]
 

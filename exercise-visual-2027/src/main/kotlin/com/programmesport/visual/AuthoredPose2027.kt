@@ -598,6 +598,7 @@ object AuthoredPose2027 {
 
     /** La spec entière : limites, posture de chaque image, appuis, alignement des appuis communs d'une image à l'autre. */
     fun build(declared: AuthoredSpec): AuthoredFigure {
+        if (declared.id == D35DownhillWalk2027.exerciseId) return D35DownhillWalk2027.build(declared)
         // Vue de face, de dos ou de flanc : son propre gréement ; de profil (vue absente), le chemin d'avant, inchangé.
         if (declared.view != null && declared.view != "profile") return FrontRig2027.build(declared)
         // Prise en supination déclarée pour l'exercice : chaque image a le poing retourné.
@@ -804,6 +805,8 @@ object AuthoredPose2027 {
     /** La scène d'une étape de la fiche : l'image de cette étape pleine, le départ en fantôme. */
     fun scene(visual: ExerciseVisual2027, painter: FigurePainter, figure: AuthoredFigure, nameFr: String, theme: com.programmesport.anatomy.AnatomyTheme,
               step: Int, thumbnail: Boolean): ExerciseScene {
+        if (figure.spec.id == D35DownhillWalk2027.exerciseId) return D35DownhillWalk2027.scene(visual, painter, theme, step, thumbnail)
+        if (figure.spec.id == D35AdductorSketch2027.ID) return D35AdductorSketch2027.scene(visual, painter, figure, nameFr, theme, step, thumbnail)
         if (figure.front.isNotEmpty()) return FrontRig2027.scene(visual, painter, figure, nameFr, theme, step, thumbnail)
         val setting = when (figure.spec.setting) { "mat" -> SketchSetting.MAT; "wall" -> SketchSetting.WALL; else -> SketchSetting.FLOOR }
         val shown = if (thumbnail) figure.spec.thumb ?: step else step

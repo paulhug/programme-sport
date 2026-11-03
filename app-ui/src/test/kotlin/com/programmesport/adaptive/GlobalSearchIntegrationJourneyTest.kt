@@ -41,6 +41,7 @@ class GlobalSearchIntegrationJourneyTest {
         type("programmes")
         compose.awaitOrDump("destination programmes") {compose.onAllNodesWithTag("global-search-hit-feature-programs").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search-hit-feature-programs").performScrollTo().performClick()
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         compose.awaitOrDump("hub programmes") {compose.onAllNodesWithTag("program-catalog-open-pullup_max").fetchSemanticsNodes().isNotEmpty()}
         compose.openCatalogEntry("pullup_max")
         compose.onNodeWithTag("program-test-pullup_max").performScrollTo().performClick()

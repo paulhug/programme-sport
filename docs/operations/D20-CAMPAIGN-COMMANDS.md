@@ -107,6 +107,16 @@ $Method = $FiveMethods[0] # puis indices 1 à 7, une invocation distincte après
 
 Le banc archive et vérifie les deux reçus de chaque invocation avant de passer au nom suivant ; il s'arrête au premier échec/refus/timeout et conserve ses pièces. Pour chaque méthode : résultat complet de la bonne identité, `run_count=1`, zéro échec/ignoré/skip, statut `passed`, PID et réception nouveaux ; reçu Five de la bonne source/campagne/méthode, `body_passed=true`, `original_journal_restored=true`. L'ancien reçu d'une autre source/campagne ne compte pas. Voir [le contrat natif Five](../le-chemin/D42-CW066-BANC-NATIF.md) pour les phrases, P4/undo, cadres Assistant et limites encore à démontrer.
 
+### Continuité des ambitions après vraie mort du processus
+
+La [recette Five en deux phases](D20-FIVE-PROCESS-CONTINUITY.md) réutilise le
+helper existant `force_stop`, avec writer et reader distincts, run neuf et
+opt-in dédié. Elle vérifie le journal avant Main puis la réouverture explicite
+de chaque ambition/chemin tenu et restaure la fixture initiale. Elle ne démarre
+aucune séance sportive et ne qualifie pas la reprise d'une séance active ni
+les sceaux D42. Ne pas ajouter ces deux méthodes à la sélection historique des
+huit tests Five : leur admission et leur reçu sont indépendants.
+
 ## 3. Campagne hors ligne : archive native supérieure à 50 MiB
 
 Conserver le contexte réseau hors ligne ; aucune permission ajoutée. Deux identifiants **distincts et inédits**, avec la même expression de 8 à 64 caractères. Ne pas ajouter `nativeD20DataFixture` ou un flag Five : la politique Large exige sa propre méthode et son opt-in.

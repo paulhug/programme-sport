@@ -147,6 +147,9 @@ internal class AmbitionPlacementController(
         offsetSeconds: Int? = null): Job? {
         if (closed || writing()) return null
         val displayed = loaded
+        // Capture exactly what the selection gesture could see, before begin clears its review.
+        // The filtered public list is distinct from the canonical project's private list.
+        val displayedCandidate = state.value.project?.sessions?.singleOrNull { it.id == candidateId }
         val chosenAt = clock.millis()
         val token = begin()
         mutableState.update { it.copy(selectedCandidateId = candidateId) }
@@ -157,6 +160,8 @@ internal class AmbitionPlacementController(
                     refuse(PathPlacement.Code.UNKNOWN_CANDIDATE, "Cette prescription n'est pas celle du chemin adopté ; revois la comparaison.")
                 val selected = source.project.sessions.singleOrNull { it.id == candidateId }
                     ?: refuse(PathPlacement.Code.UNKNOWN_CANDIDATE, "Choisir une seule séance candidate proposée.")
+                if (displayedCandidate != selected)
+                    refuse(PathPlacement.Code.STALE_SNAPSHOT, "La séance affichée a changé : relire sa prescription et choisir à nouveau.")
                 val fresh = withContext(Dispatchers.Default) { load(source.goal.id) }
                 if (candidateId !in fresh.allowedCandidateIds || fresh.head.id != source.head.id || fresh.facts.canonicalRevision != source.facts.canonicalRevision ||
                     fresh.project.sessions.singleOrNull { it.id == candidateId } != selected)

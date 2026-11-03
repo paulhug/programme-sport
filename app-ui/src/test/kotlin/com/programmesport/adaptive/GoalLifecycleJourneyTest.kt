@@ -44,7 +44,11 @@ class GoalLifecycleJourneyTest {
         click("Définir mes objectifs")
         compose.onNodeWithText("Objectifs de course").assertExists()
         capture("objectifs")
-        for(p in RunningGoals.protocols(vm.pack)) {
+        val protocols = RunningGoals.protocols(vm.pack)
+        assertEquals(10, protocols.size)
+        assertEquals(setOf("cooper_720", "run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k", "leger_20m",
+            "run_half_marathon_21097p5", "run_marathon_42195"), protocols.map { it.id }.toSet())
+        for(p in protocols) {
             compose.onNodeWithTag("choice-Épreuve").performScrollTo().performClick()
             compose.onNode(hasText(p.name) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
             compose.onNodeWithTag("choice-Épreuve").assertTextEquals(p.name)
@@ -67,7 +71,7 @@ class GoalLifecycleJourneyTest {
         compose.onNodeWithText("26/11/2026").assertExists()
         capture("date-francaise")
         click("Enregistrer l’objectif")
-        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==9 }
+        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==11 }
         val custom=vm.state.value.goals.single{it.name=="Course personnelle"}
         assertEquals(7500.0,RunningGoals.customDistance(custom)!!,0.0)
         assertEquals(2400.0,custom.target!!,0.0)
@@ -91,13 +95,13 @@ class GoalLifecycleJourneyTest {
         }
         capture("suppression")
         compose.onNodeWithText("Supprimer définitivement").assertIsDisplayed().performClick()
-        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==8 }
+        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==10 }
         compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
         }
-        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.size==8 }
+        compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.size==10 }
         assertFalse(vm.state.value.goals.any{it.id==custom.id})
         assertEquals("retained-run",vm.state.value.activities.single().id);assertTrue(vm.state.value.tests.isEmpty())
     }

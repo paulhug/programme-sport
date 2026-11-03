@@ -96,8 +96,10 @@ class AmbitionPlacementApplicationJourneyTest {
         compose.awaitOrDump("one placement reviewed without write", 20_000) { vm.ambitionPlacement.state.value.reviewCurrent }
         assertEquals(beforePlacement, compose.repositoryFixture { vm.repo.current() })
         assertTrue(vm.state.value.activities.none { it.state == ActivityState.PLANNED })
-        compose.onNodeWithTag("ambition-placement-one-planned").performScrollTo().assertExists()
-        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.onNode(hasText("La séance reste exactement celle proposée.", substring = false) and
+            hasAnyAncestor(hasTestTag("ambition-placement-action")), useUnmergedTree = true)
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("action-confirm").performScrollTo().assertIsEnabled().performClick()
         compose.awaitOrDump("one canonical planned activity and sheet closed", 20_000) {
             vm.state.value.activities.count { it.state == ActivityState.PLANNED } == 1 &&
                 compose.onAllNodesWithTag("ambition-placement").fetchSemanticsNodes().isEmpty()

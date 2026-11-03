@@ -11,7 +11,6 @@ import com.programmesport.chemin.c6.AmbitionAdoption
 import com.programmesport.chemin.c6.PathPlacement
 import com.programmesport.experience.actions.ActionPhase
 import java.time.*
-import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
@@ -41,7 +40,9 @@ class AmbitionPlacementControllerTest {
     private fun test(at: Long = now, settings: Settings = settings(),
         body: suspend CoroutineScope.(Repository, LocalDatabase, Goal, String) -> Unit) = runBlocking {
         now = at
-        val name = "SYNTHETIC-placement-${UUID.randomUUID()}.db"
+        // Each method owns a private Robolectric directory. Keep the real on-disk fixture
+        // short enough for native SQLite, including its journal/WAL files, on Windows.
+        val name = "p.db"
         val db = open(name)
         try {
             val repo = Repository(db, clock)
@@ -212,7 +213,11 @@ class AmbitionPlacementControllerTest {
             assertTrue(controller.state.value.reviewCurrent)
             val ready = controller.state.value.result as PathPlacement.Result.Ready
             assertEquals(rejected.candidateInstants.last(), ready.review.startAt)
-            assertTrue(controller.state.value.action!!.changes.any { it.afterFr.contains("+01:00") && it.afterFr.contains("Europe/Paris") })
+            assertEquals(3600, ready.review.choice.offsetSeconds)
+            // The human P4 label identifies the explicitly chosen repeated-hour occurrence.
+            assertTrue(controller.state.value.action!!.changes.any {
+                it.afterFr.contains("02:30") && it.afterFr.contains("après le changement d’heure")
+            })
             controller.confirm()!!.join()
             assertEquals(1, receipts.size)
             val activity = planned(repo).single()

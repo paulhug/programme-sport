@@ -6,7 +6,6 @@ import androidx.room.Room
 import com.programmesport.*
 import com.programmesport.chemin.c6.AmbitionAdoption
 import com.programmesport.experience.actions.ActionPhase
-import java.util.UUID
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -48,7 +47,9 @@ class AmbitionRecreationJourneyTest {
         val now = System.currentTimeMillis()
         val app = compose.activity.applicationContext
         val fixture = compose.repositoryFixture {
-            val name = "SYNTHETIC-recreation-closed-fixture-${UUID.randomUUID()}.db"
+            // This closed historical fixture already lives in the method's private sandbox.
+            // Keep its native SQLite filename short, distinct from Main's s.db.
+            val name = "r.db"
             val db = Room.databaseBuilder(app, LocalDatabase::class.java, name).build()
             try {
                 val seed = Repository(db)

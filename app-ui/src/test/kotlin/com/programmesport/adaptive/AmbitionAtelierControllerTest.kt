@@ -91,7 +91,7 @@ class AmbitionAtelierControllerTest {
         val page = AmbitionPageBinding.read(repo, ContentPack.load(), goal.id)
         assertEquals(goal, page.goal)
         assertTrue(page.isCurrent)
-        assertTrue(page.notesLabelFr.contains("pas le planning actuel"))
+        assertEquals("Reçu de l'adoption", page.notesLabelFr)
         controller.confirmAdoption()
         assertEquals("The reviewed action is consumed once", listOf(goal), Snapshot(repo.current(), true).goals)
         assertEquals(1, receipts.size)

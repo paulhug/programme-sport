@@ -332,8 +332,8 @@ internal class AmbitionAtelierController(
     }
     private fun failure(error: Exception, fallback: String) {
         if (error is CancellationException) throw error
-        val reason = error.message?.take(400) ?: fallback
-        notice.value = reason
-        onError(reason)
+        // Filesystem/crypto diagnostics can contain private paths or payloads.
+        notice.value = fallback
+        onError(fallback)
     }
 }

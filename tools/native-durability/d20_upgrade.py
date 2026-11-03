@@ -22,6 +22,9 @@ TEST = APP + ".test"
 OLD_SOURCE = "f17f51a6dfbcd10558c6a387091f1cc541a9ea7c"
 OLD_APP_SHA256 = "eacee800fced7197712c27b4375a6997b5c8af4451ad02f1b48cc39f3455cbc8"
 OLD_TEST_SHA256 = "e91244b4c995cd599e7485d1befd991162771bbbb49093b334c1c126f57c3f09"
+C55_SOURCE = "c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d"
+C55_APP_SHA256 = "dfef0a3f78715477cba258666c5903199458768c00bd6b5dc161bd193682f0c2"
+C55_TEST_SHA256 = "755040e467e47c4afed10029667663ca768987d7d5f4099f565cae4651a13d56"
 CERT_SHA256 = "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 APP_AUTHORITIES = frozenset(APP + x for x in (".partage", ".mlkitinitprovider", ".androidx-startup"))
@@ -59,6 +62,33 @@ class Artifact:
     providers: tuple[Provider, ...]
     room_implementation: tuple[tuple[str, str], ...]
     manifest_surface: str
+
+
+DOCUMENT_PROVIDER = Provider(DOCUMENT_CLASS, (DOCUMENT_AUTHORITY,), True,
+    (("com.programmesport.d20.documents", "isolated-documents-v1"),))
+
+
+@dataclass(frozen=True)
+class KnownBaseline:
+    source: str
+    app_sha256: str
+    test_sha256: str
+    test_providers: tuple[Provider, ...]
+
+
+# Only complete, independently inspected historical pairs may select an old source/provider state.
+# No CLI source/hash/marker override and no mixed pair are accepted.
+KNOWN_BASELINES = (
+    KnownBaseline(OLD_SOURCE, OLD_APP_SHA256, OLD_TEST_SHA256, ()),
+    KnownBaseline(C55_SOURCE, C55_APP_SHA256, C55_TEST_SHA256, (DOCUMENT_PROVIDER,)),
+)
+
+
+def baseline_for_hashes(app_sha256: str, test_sha256: str) -> KnownBaseline:
+    matches = [b for b in KNOWN_BASELINES if (app_sha256, test_sha256) == (b.app_sha256, b.test_sha256)]
+    if len(matches) != 1:
+        raise ValueError("PINNED_OLD_APK_BYTES_DIFFER")
+    return matches[0]
 
 
 def _canonical(node: E.Element, role: str) -> str:
@@ -161,11 +191,10 @@ def artifact(role: str, digest: str, certificate: str, xml: str, fields: dict[st
 
 
 def validate(old_app: Artifact, old_test: Artifact, new_app: Artifact, new_test: Artifact, source: str) -> None:
-    if old_app.sha256 != OLD_APP_SHA256 or old_test.sha256 != OLD_TEST_SHA256:
-        raise ValueError("PINNED_OLD_APK_BYTES_DIFFER")
-    if not re.fullmatch(r"[0-9a-f]{40}", source) or source in {"0" * 40, OLD_SOURCE}:
+    baseline = baseline_for_hashes(old_app.sha256, old_test.sha256)
+    if not re.fullmatch(r"[0-9a-f]{40}", source) or source in {"0" * 40, OLD_SOURCE, baseline.source}:
         raise ValueError("REVIEWED_NEW_SOURCE_REQUIRED")
-    for app, test, expected_source in ((old_app, old_test, OLD_SOURCE), (new_app, new_test, source)):
+    for app, test, expected_source in ((old_app, old_test, baseline.source), (new_app, new_test, source)):
         if (app.role, test.role, app.package, test.package) != ("app", "test", APP, TEST):
             raise ValueError("FIXED_D20_PACKAGES_REQUIRED")
         if any(a.certificate != CERT_SHA256 for a in (app, test)):
@@ -185,11 +214,9 @@ def validate(old_app: Artifact, old_test: Artifact, new_app: Artifact, new_test:
         authorities = [authority for p in app.providers for authority in p.authorities]
         if frozenset(authorities) != APP_AUTHORITIES or len(authorities) != len(APP_AUTHORITIES) or any(p.exported for p in app.providers):
             raise ValueError("APP_PROVIDER_SURFACE_DIFFERS")
-    if old_test.providers:
+    if old_test.providers != baseline.test_providers:
         raise ValueError("PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED")
-    permitted = Provider(DOCUMENT_CLASS, (DOCUMENT_AUTHORITY,), True,
-        (("com.programmesport.d20.documents", "isolated-documents-v1"),))
-    if new_test.providers != (permitted,):
+    if new_test.providers != (DOCUMENT_PROVIDER,):
         raise ValueError("REVIEWED_D20_DOCUMENT_PROVIDER_REQUIRED")
     if not new_app.permissions <= old_app.permissions or not new_test.permissions <= old_test.permissions:
         raise ValueError("DECLARED_PERMISSION_SURFACE_INCREASED")
@@ -275,14 +302,20 @@ def main() -> None:
     parser.add_argument("--build-tools", default="37.0.0")
     args = parser.parse_args()
     inspector = Inspector(args.sdk, args.java, args.build_tools)
-    old_app = inspector.inspect(args.old_app, "app", OLD_APP_SHA256)
-    old_test = inspector.inspect(args.old_test, "test", OLD_TEST_SHA256)
+    with args.old_app.open("rb") as raw:
+        app_hash = hashlib.file_digest(raw, "sha256").hexdigest()
+    with args.old_test.open("rb") as raw:
+        test_hash = hashlib.file_digest(raw, "sha256").hexdigest()
+    baseline = baseline_for_hashes(app_hash, test_hash)
+    old_app = inspector.inspect(args.old_app, "app", baseline.app_sha256)
+    old_test = inspector.inspect(args.old_test, "test", baseline.test_sha256)
     new_app = inspector.inspect(args.new_app, "app")
     new_test = inspector.inspect(args.new_test, "test")
     validate(old_app, old_test, new_app, new_test, args.source)
     print(json.dumps({"classification": "OFFLINE_ARTIFACT_PREFLIGHT_ONLY", "artifacts_verified": True,
         "live_installed_pair_verified": False, "installation_performed": False,
-        "old_source": OLD_SOURCE, "source": args.source,
+        "old_source": baseline.source, "old_app_sha256": baseline.app_sha256, "old_test_sha256": baseline.test_sha256,
+        "old_marker_expected": "d20-fixture-v1:" + baseline.source, "source": args.source,
         "app_sha256": new_app.sha256, "test_sha256": new_test.sha256, "certificate_sha256": CERT_SHA256,
         "room18_implementation_matches_pinned_old": True,
         "next": "Live bench must verify installed code hashes, signatures, unchanged UIDs, exact old marker and all provider owners before replacing D20 only."}, indent=2))

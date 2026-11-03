@@ -550,7 +550,11 @@ fun SketchCard(sketch: ExerciseSketch?, exerciseId: String? = null, nameFr: Stri
         Text(if (pictured) "L’atelier du mouvement" else "Les étapes du mouvement", style = MaterialTheme.typography.titleLarge)
         // La figure rédigée est toujours de profil : la vue annoncée est la sienne, pas celle de l'ancienne planche.
         // Un schéma de positions clés n'est ni une vidéo ni un mouvement modélisé (seuls les guides le sont) : dit d'emblée.
-        if (pictured) Text(if (figure2027) when(spec?.view) { "front" -> "Vue de face"; "back" -> "Vue de dos"; "flank" -> "Vue de flanc"; else -> "Vue de profil" } else sketch?.view.orEmpty(), style = MaterialTheme.typography.labelMedium,
+        if (pictured) Text(if (figure2027) when(exerciseId) {
+            "adductor_straddle_stretch" -> "Vue de trois quarts depuis le haut"
+            "hamstring_stretch" -> "Vue de trois quarts"
+            else -> when(spec?.view) { "front" -> "Vue de face"; "back" -> "Vue de dos"; "flank" -> "Vue de flanc"; else -> "Vue de profil" }
+        } else sketch?.view.orEmpty(), modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (kind == IllustrationKind.LEGACY) IllustrationReview2027.declaredLimitFr(exerciseId!!)?.let {
             Text(it.removePrefix("LEGACY — "), style = MaterialTheme.typography.bodySmall)

@@ -120,6 +120,20 @@ class NativePlatformEvidence : RunListener() {
     }
     private fun metadataApplication(): android.content.Context {
         val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val args=InstrumentationRegistry.getArguments()
+        val selected=args.getString("class").orEmpty().split('#')
+        val policy=NativeFiveContinuityPolicy
+        if(args.getString(policy.OPT_IN)!=null || selected.firstOrNull()==policy.SUITE || current?.className==policy.SUITE) {
+            check(app is SportApplication && app.packageName==D20FixturePolicy.APP) {
+                "D20_FIVE_CONTINUITY_LISTENER_TARGET_REQUIRED" }
+            check(selected.size==2) { "D20_FIVE_CONTINUITY_LISTENER_EXACT_SELECTION_REQUIRED" }
+            checkNotNull(policy.admit(selected[0],selected[1],args.getString("durabilityPhase"),
+                args.getString(policy.OPT_IN)=="true",args.getString(policy.RUN_ARGUMENT).orEmpty())) {
+                "D20_FIVE_CONTINUITY_LISTENER_ADMISSION_REFUSED" }
+            current?.let { description -> check(description.className==selected[0] && description.methodName==selected[1]) }
+            requireNativeD20Fixture()
+            return app
+        }
         if(app.packageName==D20FixturePolicy.APP) {
             // Metadata is also a fixture write. Admit the actual installed app/test pair
             // before testStarted can create a progress file; this opens no data/reset scenario.
