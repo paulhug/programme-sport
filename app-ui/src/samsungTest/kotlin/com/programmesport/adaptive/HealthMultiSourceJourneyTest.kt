@@ -83,6 +83,12 @@ class HealthMultiSourceJourneyTest {
             click("Page source suivante");waitFor("Page technique 2 /")
             compose.onNodeWithText("Fermer").performClick()
             click("Importer et conserver Health Connect");waitFor("Import conservé")
+            // Reading an old import does not move the person's separate browsing window.
+            // Open the fixture's historical day through the real local date controls.
+            compose.onNodeWithTag("health-browse-date").performScrollTo()
+                .performTextReplacement(t.atZone(ZoneId.systemDefault()).toLocalDate().toString())
+            click("1 j")
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("hc-episode-RUN").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("hc-episode-RUN").performScrollTo().performClick()
             waitFor("Distance : 5 km")
             compose.onNodeWithText("Distance : 5 km").performScrollTo().assertIsDisplayed()

@@ -20,8 +20,12 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
 
 internal class HealthFactDatabase : AutoCloseable {
+    private companion object {
+        // Keep each fixture distinct under the native Windows SQLite path limit.
+        val databaseIds=java.util.concurrent.atomic.AtomicLong()
+    }
     val helper=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration.builder(ApplicationProvider.getApplicationContext())
-        .name("SYNTHETIC-health-facts-${UUID.randomUUID()}.db").callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
+        .name("f-${databaseIds.incrementAndGet()}.db").callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
             override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)
             override fun onUpgrade(db:SupportSQLiteDatabase,old:Int,next:Int)=HealthDataStore.upgradeSchema(db,old,next)

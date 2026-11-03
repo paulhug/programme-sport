@@ -612,6 +612,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private data class ReceiptMemo(val version:Pair<Long,Long>,val stamp:String,val count:Long)
     // Digests only, no health values or raw payload. Both same-connection and external writes invalidate.
     private val receiptMemos=LinkedHashMap<ReceiptKey,ReceiptMemo>(8,.75f,true)
+    // The same gate makes stamp admission and optional cache persistence atomic. Canonical
+    // writes remain allowed and must still invalidate the complete source receipt.
+    private var activeStreamingStamps=0
     private fun databaseVersion():Pair<Long,Long> =
         sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)} to
         sql("PRAGMA data_version").use {it.moveToFirst();it.getLong(0)}
@@ -619,23 +622,26 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         ceiling:Int=STREAMING_STAMP_CEILING,scopedCorrections:Boolean=false,checkActive:()->Unit):String? {
         require(from<until && types.isNotEmpty() && types.size<=80 && ceiling in 1..STREAMING_STAMP_CEILING)
         checkActive()
-        val key=ReceiptKey(from,until,types.toSet(),ceiling,scopedCorrections)
-        val version=synchronized(gate) {prepareWindowIndex();databaseVersion()}
-        val hit=synchronized(gate) {receiptMemos[key]?.takeIf {it.version==version}}
-        if(hit!=null) {
-            checkActive(); if(hit.count>0)progress(hit.count); checkActive()
-            return synchronized(gate) {hit.stamp.takeIf {databaseVersion()==version}}
-        }
-        var count=0L
-        val stamp=scanStreamingProjectionStamp(from,until,types,{count=it;progress(it)},ceiling,scopedCorrections,checkActive) ?: return null
-        checkActive()
-        return synchronized(gate) {
-            if(databaseVersion()!=version)null else {
-                receiptMemos[key]=ReceiptMemo(version,stamp,count)
-                while(receiptMemos.size>8)receiptMemos.remove(receiptMemos.keys.first())
-                stamp
+        synchronized(gate) {activeStreamingStamps++}
+        try {
+            val key=ReceiptKey(from,until,types.toSet(),ceiling,scopedCorrections)
+            val version=synchronized(gate) {prepareWindowIndex();databaseVersion()}
+            val hit=synchronized(gate) {receiptMemos[key]?.takeIf {it.version==version}}
+            if(hit!=null) {
+                checkActive(); if(hit.count>0)progress(hit.count); checkActive()
+                return synchronized(gate) {hit.stamp.takeIf {databaseVersion()==version}}
             }
-        }
+            var count=0L
+            val stamp=scanStreamingProjectionStamp(from,until,types,{count=it;progress(it)},ceiling,scopedCorrections,checkActive) ?: return null
+            checkActive()
+            return synchronized(gate) {
+                if(databaseVersion()!=version)null else {
+                    receiptMemos[key]=ReceiptMemo(version,stamp,count)
+                    while(receiptMemos.size>8)receiptMemos.remove(receiptMemos.keys.first())
+                    stamp
+                }
+            }
+        } finally {synchronized(gate) {activeStreamingStamps--}}
     }
     private fun scanStreamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,progress:(Long)->Unit={},
         ceiling:Int=STREAMING_STAMP_CEILING,scopedCorrections:Boolean=false,checkActive:()->Unit):String? {
@@ -995,6 +1001,13 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val value = update(setting(name))
         setting(name, value)
         value
+    }
+    /** These three disposable projections are optional. Leave their write to a later read
+     * when a source stamp is active; no canonical/source/consent setting can use this path. */
+    fun trySaveFineProjectionCache(name:String,value:String):Boolean = synchronized(gate) {
+        require(name in setOf("health_fine_cache_a","health_fine_cache_b","health_fine_cache_c"))
+        require(value.length<=1_000_000)
+        if(activeStreamingStamps>0)false else {setting(name,value);true}
     }
     fun setting(name: String, value: String?) = tx(notifyReaders=name=="personal_corrections") {
         require(name.matches(Regex("[a-z_.]{1,80}")))

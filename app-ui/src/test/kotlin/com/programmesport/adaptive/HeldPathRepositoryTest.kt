@@ -35,7 +35,7 @@ class HeldPathRepositoryTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
     private fun test(body: suspend (Repository, LocalDatabase, String) -> Unit) = runBlocking {
-        val name = "SYNTHETIC-held-path-${UUID.randomUUID()}.db"; val db = open(name)
+        val name = "s.db"; val db = open(name)
         try { body(Repository(db, clock), db, name) } finally { db.close(); context.deleteDatabase(name) }
     }
     private suspend fun project(repo: Repository) = CheminProjector.project(AmbitionUnderstanding.understand(phrase), repo.ambitionFacts(pack))

@@ -198,6 +198,7 @@ class RecetteGalaxyRegressionTest {
     @Test fun `the Programmes hub names the three usages and keeps every plan reachable`() {
         ready()
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         // On attend une marque propre au carrefour, pas le mot « Programmes » : celui-ci est
         // déjà le titre de la ligne de la feuille « Plus », donc l'attente serait satisfaite
         // avant même d'avoir navigué.

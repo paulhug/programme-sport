@@ -9,7 +9,6 @@ import com.programmesport.experience.health.*
 import com.programmesport.healtharchive.*
 import java.math.BigDecimal
 import java.time.*
-import java.util.UUID
 import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
@@ -25,6 +24,10 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk=[34],application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthHistoryPlatform2027Test {
+    private companion object {
+        // Multiple real databases in one method must stay distinct with short native paths.
+        val databaseIds=java.util.concurrent.atomic.AtomicLong()
+    }
     @Test fun anOpenedEpisodeCannotReturnItsOldOverviewAfterTheArchiveWasCleared()=runBlocking {
         val db=database()
         try {
@@ -48,7 +51,7 @@ class HealthHistoryPlatform2027Test {
 
     private val zone=ZoneId.of("Europe/Paris")
     private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
-        .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-history-${UUID.randomUUID()}.db")
+        .builder(ApplicationProvider.getApplicationContext()).name("h-${databaseIds.incrementAndGet()}.db")
         .callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
             override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)

@@ -202,7 +202,8 @@ internal object HealthMetricPersistentCache {
             val text="2|${saved.metric}|${saved.unit}|${saved.zone}|"+Base64.getEncoder().encodeToString(compressed)
             if(text.length>MAX_ENCODED)return@optional
             val slot=("${saved.metric}:${saved.unit}:${saved.zone}".hashCode() and Int.MAX_VALUE)%names.size
-            withContext(Dispatchers.IO) {data.setting(names[slot],text)}
+            // A disposable cache must not invalidate another reader's strict source stamp.
+            withContext(Dispatchers.IO) {data.trySaveFineProjectionCache(names[slot],text)}
         }
     }
 }

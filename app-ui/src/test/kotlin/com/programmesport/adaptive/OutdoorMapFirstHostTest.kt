@@ -45,6 +45,11 @@ class OutdoorMapFirstHostTest {
             compose.onNodeWithText("Placer le départ").performScrollTo().performClick()
             compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
             compose.onNodeWithTag("map-gestures").performTouchInput {click(center)}
+            compose.onNodeWithText("Choisir ce point ?").assertExists()
+            compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
+            assertTrue(controller.state.value.routes.isEmpty())
+            compose.onNodeWithText("Confirmer").performClick()
+            compose.onNodeWithText("Choisir ce point ?").assertDoesNotExist()
             compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Départ retenu",substring=true)
             assertTrue(controller.state.value.routes.isEmpty())
         } finally {controller.cancel();scope.cancel()}

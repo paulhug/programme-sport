@@ -40,6 +40,7 @@ class MapGestureTest {
             assertEquals("Localisation inactive", description.substringAfter(" · "))
             return description.substringBefore(" · ").removePrefix("Zoom ").toDouble()
         }
+        compose.onNodeWithText("Choisir ce point ?").assertDoesNotExist()
         val initial = zoom()
         map.performTouchInput {
             val c = Offset(width * .43f, height * .46f)
@@ -56,6 +57,7 @@ class MapGestureTest {
         val expanded = zoom()
         assertTrue("Pinch out must increase zoom: $initial -> $expanded", expanded > initial + .5)
         assertNull(picked)
+        compose.onNodeWithText("Choisir ce point ?").assertDoesNotExist()
         map.performTouchInput {
             val c = Offset(width * .43f, height * .46f)
             down(0, c - Offset(85f, 0f))
@@ -70,7 +72,13 @@ class MapGestureTest {
         }
         assertTrue(zoom() < expanded - .5)
         assertNull(picked)
+        compose.onNodeWithText("Choisir ce point ?").assertDoesNotExist()
         map.performTouchInput { click(Offset(width * .4f, height * .5f)) }
+        // A tap prepares a private point; only the existing explicit action retains the departure.
+        assertNull(picked)
+        compose.onNodeWithText("Choisir ce point ?").assertExists()
+        compose.onNodeWithText("Confirmer").performClick()
+        compose.onNodeWithText("Choisir ce point ?").assertDoesNotExist()
         assertTrue(picked?.valid() == true)
     }
 }

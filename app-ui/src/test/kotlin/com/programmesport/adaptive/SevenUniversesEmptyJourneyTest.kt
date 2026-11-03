@@ -84,6 +84,7 @@ class SevenUniversesEmptyJourneyTest {
     @Test fun programmesAdaptiveBuildsFromTheFirstSessionsWithoutDebt() {
         ready()
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         awaitText("Se construit dès tes premières séances ou tes premiers repères.")
     }
 

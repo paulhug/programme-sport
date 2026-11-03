@@ -5,8 +5,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import com.programmesport.chemin.c5.D35ManualProtocols
+import com.programmesport.chemin.c5.ManualBenchmarkProtocols
 import java.time.*
-import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
@@ -26,7 +26,8 @@ class ManualTestRepositoryTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
     private fun test(body: suspend (Repository, LocalDatabase, String) -> Unit) = runBlocking {
-        val name = "SYNTHETIC-manual-test-${UUID.randomUUID()}.db"; val db = open(name)
+        // Each method has its own Robolectric directory; keep native SQLite paths below Windows MAX_PATH.
+        val name = "s.db"; val db = open(name)
         try { body(Repository(db, clock), db, name) } finally { db.close(); context.deleteDatabase(name) }
     }
     private fun result(id: String = "SYNTHETIC-result") = TestResult(id, "side_plank_hold", 30.0, now - 1000,
@@ -84,10 +85,16 @@ class ManualTestRepositoryTest {
 
     @Test fun concurrentDifferentPayloadsWithOneIdentityCommitOnlyOneFact() = test { repo, _, _ ->
         val candidates = listOf(result(), result().copy(value = 31.0))
-        val written = coroutineScope { candidates.map { value -> async(Dispatchers.Default) {
-            runCatching { repo.appendManualTest(pack, value) }.getOrNull()
-        } }.awaitAll() }.filterNotNull()
+        val attempts = coroutineScope { candidates.map { value -> async(Dispatchers.Default) {
+            runCatching { repo.appendManualTest(pack, value) }
+        } }.awaitAll() }
+        candidates.forEach { assertNotNull(ManualBenchmarkProtocols.qualified(pack, it, now)) }
+        val written = attempts.mapNotNull { it.getOrNull() }
         assertEquals(1, written.size)
+        val refused = attempts.mapNotNull { it.exceptionOrNull() }
+        assertEquals(1, refused.size)
+        assertTrue("The other admissible payload must conflict, not hide a storage failure: ${refused.single().javaClass.name}",
+            refused.single() is IllegalArgumentException)
         assertEquals(written, repo.backup().entries)
         val accepted = Codec.json.decodeFromString<TestResult>(written.single().payload)
         assertTrue(accepted in candidates)

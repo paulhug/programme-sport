@@ -36,7 +36,7 @@ class AmbitionAdoptionTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
     private fun test(block: suspend (Repository, LocalDatabase, String) -> Unit) = runBlocking {
-        val name = "synthetic-ambition-${UUID.randomUUID()}.db"
+        val name = "a.db"
         val db = open(name)
         try { block(Repository(db, clock), db, name) } finally { db.close(); context.deleteDatabase(name) }
     }

@@ -46,7 +46,7 @@ import org.robolectric.annotation.GraphicsMode
 class PlanningGoalsTyped2027JourneyTest {
     @get:Rule val compose = createComposeRule()
     private val demo = Planning2027Demo
-    private val dir = File(System.getProperty("captures.dir") ?: "/tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/ui-captures/planning-l-cl-29")
+    private val dir = File(System.getProperty("captures.dir") ?: "build/screenshots/planning-l-cl-29")
 
     private fun themed(scale: Float = 1f, content: @Composable () -> Unit) = compose.setContent {
         val d = LocalDensity.current
