@@ -152,10 +152,11 @@ data: [DONE]
     }
 
     @Test fun anUnusableButProcessedArbiterReplyNeverSilentlyBillsAnotherProvider()=runBlocking {
-        val ms=Store();val cs=Store();var calls=0
-        val arbiter=CloudArbiter(key,budget(ms),key,budget(cs),connect={calls++;Wire(body="{}")})
+        val ms=Store();val cs=Store();var calls=0; var sent:Wire?=null
+        val arbiter=CloudArbiter(key,budget(ms),key,budget(cs),connect={calls++;Wire(body="{}").also { sent=it }})
         assertNull(arbiter.verdict("Question",null));assertEquals(1,calls)
-        assertEquals(1000L,ms.state.spentMicros);assertTrue(ms.state.reservations.isEmpty())
+        assertEquals(MistralProtocol.maximumCostMicros("mistral-small-latest", checkNotNull(sent).bytes.toString()),ms.state.spentMicros)
+        assertTrue(ms.state.reservations.isEmpty())
         assertEquals(0L,cs.state.spentMicros);assertTrue(cs.state.reservations.isEmpty())
     }
 
@@ -179,6 +180,24 @@ data: [DONE]
             val failure=runCatching {routed(a,primary,other{others++}).chat(c.copy(demanding=a,toolbox=tb),"Question") {}}.exceptionOrNull()
             assertEquals("no second HTTP request after explicit Stop between tool rounds",1,calls)
             assertEquals(0,others);assertTrue(failure is CancellationException)
+            assertEquals(cost(a,800,40),store.state.spentMicros);assertTrue(store.state.reservations.isEmpty())
+        }
+    }
+
+    @Test fun anUnfundedToolContinuationReturnsTheAlreadyPaidPartialReplyWithoutReplay()=runBlocking {
+        for(a in listOf(false,true)) {
+            val store=Store();val ledger=budget(store);var calls=0;var others=0;val tb=toolbox()
+            val partial=if(a) """data: {"type":"content_block_delta","index":999,"delta":{"type":"text_delta","text":"SYNTHETIC partial"}}"""
+                else """data: {"choices":[{"delta":{"content":"SYNTHETIC partial"}}]}"""
+            val primary=backend(a,ledger) {
+                calls++
+                ledger.setCeiling(cost(a,800,40)+1)
+                Wire(body=partial+"\n\n"+toolRound(a))
+            }
+            val reply=routed(a,primary,other { others++ }).chat(c.copy(demanding=a,toolbox=tb),"Question") {}
+            assertTrue(reply.text.startsWith("SYNTHETIC partial"))
+            assertTrue(reply.text.endsWith("Je m'arrête ici : la suite pourrait dépasser ton plafond du mois."))
+            assertEquals(1,calls);assertEquals(0,others);assertEquals(1,tb.results.size)
             assertEquals(cost(a,800,40),store.state.spentMicros);assertTrue(store.state.reservations.isEmpty())
         }
     }

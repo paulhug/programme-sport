@@ -96,10 +96,11 @@ class CloudResponseSizeTest {
         val response = if (anthropic) """{"content":[{"type":"text","text":$quoted}]}"""
             else """{"choices":[{"message":{"content":$quoted}}]}"""
         val padding = Comments(false, ' '.code, if (oversized) 5 * 1024 * 1024 else 4 * 1024 * 1024 - response.toByteArray().size)
-        var calls = 0; var closed = false
+        var calls = 0; var closed = false; var reserved = 0L
         val arbiter = CloudArbiter({ if (anthropic) null else "SYNTHETIC" }, if (anthropic) otherLedger else ledger,
             { "SYNTHETIC" }, if (anthropic) ledger else otherLedger, connect = { url ->
                 calls++
+                reserved = ledger.snapshot().reservations.values.single().maximumMicros
                 object : HttpURLConnection(url) {
                     override fun getOutputStream() = ByteArrayOutputStream()
                     override fun getResponseCode() = 200
@@ -114,7 +115,7 @@ class CloudResponseSizeTest {
         if (oversized) assertNull(verdict) else assertEquals(IntentVerdict(IntentVerdict.Kind.QUESTION, false), verdict)
         assertTrue(closed)
         assertEquals(1, calls)
-        assertEquals(if (oversized) 0L else 1000L, store.state.spentMicros)
+        assertEquals(if (oversized) 0L else reserved, store.state.spentMicros)
         assertEquals(if (oversized) 1 else 0, store.state.reservations.size)
         assertEquals(0L, otherStore.state.spentMicros)
         assertTrue(otherStore.state.reservations.isEmpty())

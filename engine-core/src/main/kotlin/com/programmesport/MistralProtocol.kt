@@ -141,9 +141,9 @@ object MistralProtocol {
         return kotlin.math.ceil(inputTokens * p.inputPerMillion + outputTokens * p.outputPerMillion).toLong()
     }
 
-    /** Plafond réservé AVANT l'envoi : toute l'entrée estimée (3 caractères par jeton, prudent) et toute la sortie permise. */
-    fun maximumCostMicros(model: String, requestChars: Int, maxOutputTokens: Int): Long {
-        val output = maxOutputTokens + if (model.startsWith("mistral-large-4")) REASONING_HEADROOM_TOKENS else 0
-        return costMicros(model, requestChars / 3 + 1, output)
+    /** Reserve for the actual final UTF-8 request and its transmitted output cap, including reasoning. */
+    fun maximumCostMicros(model: String, requestBody: String): Long {
+        val bound = CloudRequestBounds.of(requestBody)
+        return costMicros(model, bound.inputTokens, bound.outputTokens)
     }
 }

@@ -282,7 +282,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
     internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
     private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
-    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model, accessRevision = claudeKeys::accessRevision) } }
+    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model, accessRevision = claudeKeys::accessRevision,
+        webSearchAllowed = { cloudPreferences.webSearchAllowed(claudeBudget.snapshot().period, claudeBudget.remainingMicros()) },
+        beginWebSearch = { reserve -> cloudPreferences.beginWebAttempt(claudeBudget.snapshot().period, reserve) {
+            Math.addExact(claudeBudget.remainingMicros(), reserve)
+        } },
+        finishWebSearch = { token, exceeded -> cloudPreferences.finishWebAttempt(token, claudeBudget.snapshot().period, exceeded) }) } }
     internal val cloudArbiter = CloudArbiter({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (claudeOn()) claudeKeys.read() else null }, claudeBudget)
     /** Une clé présente ET le fournisseur non mis en pause par la personne (Paramètres → Assistant). */
     internal fun mistralOn(): Boolean = cloudKeys.present() && !cloudPreferences.paused("mistral")

@@ -33,7 +33,7 @@ class MistralProtocolTest {
     @Test fun costIsCountedFromThePublishedPriceAndTheReservationCoversIt() {
         // 480 jetons lus à 0,70 $/M + 510 écrits à 2,10 $/M ≈ 1 407 micro-euros (0,0014 €).
         assertEquals(1407L, MistralProtocol.costMicros("mistral-large-4", 480, 510))
-        val reserved = MistralProtocol.maximumCostMicros("mistral-large-4", 3000, 600)
+        val reserved = MistralProtocol.maximumCostMicros("mistral-large-4", MistralProtocol.requestBody("mistral-large-4", conversation, "x".repeat(3000), 600))
         assertTrue(reserved >= MistralProtocol.costMicros("mistral-large-4", 1000, 1600))
         // Trente échanges par jour pendant un mois restent très loin d'un plafond de 10 €.
         assertTrue(900 * MistralProtocol.costMicros("mistral-large-4", 3000, 900) < 10_000_000)

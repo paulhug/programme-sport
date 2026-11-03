@@ -25,6 +25,11 @@ interface CloudBudgetStore {
 /** Persist the maximum charge BEFORE transport. Unknown network outcomes remain reserved. */
 class CloudBudgetLedger(private val store: CloudBudgetStore, private val clock: Clock = Clock.systemUTC()) {
     @Synchronized fun snapshot(): CloudBudgetState = normalize(store.read())
+    @Synchronized fun remainingMicros(): Long = remaining(snapshot())
+    private fun remaining(state: CloudBudgetState): Long {
+        val reserved = state.reservations.values.fold(0L) { a, r -> Math.addExact(a, r.maximumMicros) }
+        return Math.subtractExact(Math.subtractExact(state.ceilingMicros, state.spentMicros), reserved)
+    }
     @Synchronized fun setCeiling(micros: Long) {
         require(micros in 0..10_000_000_000L)
         update { it.copy(ceilingMicros=micros) }
@@ -33,8 +38,7 @@ class CloudBudgetLedger(private val store: CloudBudgetStore, private val clock: 
         require(maximumMicros>=0)
         val id=UUID.randomUUID().toString()
         update { state ->
-            val reserved=state.reservations.values.fold(0L) {a,r->Math.addExact(a,r.maximumMicros)}
-            require(maximumMicros<=Math.subtractExact(Math.subtractExact(state.ceilingMicros,state.spentMicros),reserved)) {"Plafond cloud atteint."}
+            require(maximumMicros <= remaining(state)) {"Plafond cloud atteint."}
             require(state.reservations.size<1000) {"Des requêtes sans résultat confirmé doivent être vérifiées."}
             state.copy(reservations=state.reservations+(id to CloudReservation(state.period,maximumMicros)))
         }

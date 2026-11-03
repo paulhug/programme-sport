@@ -1,0 +1,106 @@
+{
+  "readyForReception": true,
+  "centralBase": "ccbb6338b4f0bdcfe0e22678b35f0a7d40dfe72c",
+  "canonicalD45Sha256": "a2cef317c24607d465bc0f922d3accae29296fa0755c84ec64f5d3d975f6a0c6",
+  "qualifiedSourceFiles": 13,
+  "uniqueHostCases": 73,
+  "coreCases": 16,
+  "appCases": 57,
+  "classes": [
+    {
+      "path": "engine-core/TEST-com.programmesport.MistralProtocolTest.xml",
+      "class": "com.programmesport.MistralProtocolTest",
+      "tests": 3,
+      "timestamp": "2026-11-03T20:42:40.043Z"
+    },
+    {
+      "path": "engine-core/TEST-com.programmesport.CloudD45BoundsTest.xml",
+      "class": "com.programmesport.CloudD45BoundsTest",
+      "tests": 3,
+      "timestamp": "2026-11-03T20:42:39.999Z"
+    },
+    {
+      "path": "engine-core/TEST-com.programmesport.AnthropicAndRoutingTest.xml",
+      "class": "com.programmesport.AnthropicAndRoutingTest",
+      "tests": 3,
+      "timestamp": "2026-11-03T20:42:39.854Z"
+    },
+    {
+      "path": "engine-core/TEST-com.programmesport.CloudBudgetLedgerTest.xml",
+      "class": "com.programmesport.CloudBudgetLedgerTest",
+      "tests": 7,
+      "timestamp": "2026-11-03T20:42:39.971Z"
+    },
+    {
+      "path": "app-ui/TEST-com.programmesport.adaptive.CloudWebRiskPreferencesTest.xml",
+      "class": "com.programmesport.adaptive.CloudWebRiskPreferencesTest",
+      "tests": 4,
+      "timestamp": "2026-11-03T20:48:59.167Z"
+    },
+    {
+      "path": "app-ui/TEST-com.programmesport.adaptive.CloudResponseSizeTest.xml",
+      "class": "com.programmesport.adaptive.CloudResponseSizeTest",
+      "tests": 8,
+      "timestamp": "2026-11-03T20:48:58.745Z"
+    },
+    {
+      "path": "app-ui/TEST-com.programmesport.adaptive.CloudReceptionContractTest.xml",
+      "class": "com.programmesport.adaptive.CloudReceptionContractTest",
+      "tests": 13,
+      "timestamp": "2026-11-03T20:48:58.417Z"
+    },
+    {
+      "path": "app-ui/TEST-com.programmesport.adaptive.CloudKeyRevisionTest.xml",
+      "class": "com.programmesport.adaptive.CloudKeyRevisionTest",
+      "tests": 1,
+      "timestamp": "2026-11-03T20:48:58.388Z"
+    },
+    {
+      "path": "app-ui/TEST-com.programmesport.adaptive.CloudD45SpendingTest.xml",
+      "class": "com.programmesport.adaptive.CloudD45SpendingTest",
+      "tests": 9,
+      "timestamp": "2026-11-03T20:48:58.336Z"
+    },
+    {
+      "path": "app-ui/TEST-com.programmesport.adaptive.CloudAccessRevocationTest.xml",
+      "class": "com.programmesport.adaptive.CloudAccessRevocationTest",
+      "tests": 4,
+      "timestamp": "2026-11-03T20:48:50.122Z"
+    },
+    {
+      "path": "app-ui/TEST-com.programmesport.adaptive.CloudTransportRevocationBoundaryTest.xml",
+      "class": "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest",
+      "tests": 12,
+      "timestamp": "2026-11-03T20:48:59.106Z"
+    },
+    {
+      "path": "app-ui/TEST-com.programmesport.adaptive.CloudConfirmedCostTest.xml",
+      "class": "com.programmesport.adaptive.CloudConfirmedCostTest",
+      "tests": 6,
+      "timestamp": "2026-11-03T20:48:57.785Z"
+    }
+  ],
+  "failures": 0,
+  "skipped": 0,
+  "stages": [
+    {
+      "log": "d45-final-root.log",
+      "result": "Core4classesPASS; app fixture compile failed before any app tests; Boolean/Int trailing-lambda mismatch"
+    },
+    {
+      "log": "d45-final-app-root.log",
+      "result": "App8classesPASS after named onAccessRevoked fixture fix; core not rerun",
+      "duration": "2m03s"
+    }
+  ],
+  "source20Preserved": {
+    "source20SseStreamHelperIdentical": true,
+    "source20KeyStoreIdentical": true,
+    "bothRevisionGuardsRetained": true,
+    "bothAppModelRevisionBindingsRetained": true
+  },
+  "sourceKind": "Complete source19 overlay plus received30, Coach/native5, finalD46, canonicalD45 and source20 SSE merge",
+  "apksBuilt": 0,
+  "nativeDeviceCases": 0,
+  "paidProviderCalls": 0
+}

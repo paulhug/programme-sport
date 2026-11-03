@@ -95,7 +95,8 @@ internal class EncryptedCloudKeyStore(context: Context, provider: String = "mist
 }
 
 /** L'interrupteur « Assistant en ligne » : un seul choix, réversible, appareil seulement. */
-internal class CloudAssistantPreferences @JvmOverloads constructor(context: Context, private val onAccessRevoked: () -> Unit = {}) {
+internal class CloudAssistantPreferences @JvmOverloads constructor(context: Context, private val onAccessRevoked: () -> Unit = {},
+    private val commitWebRisk: (android.content.SharedPreferences.Editor) -> Boolean = { it.commit() }) {
     private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
     /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
     val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
@@ -121,6 +122,56 @@ internal class CloudAssistantPreferences @JvmOverloads constructor(context: Cont
     var forced: String
         get() = prefs.getString("forced", "AUTO") ?: "AUTO"
         set(value) { prefs.edit().putString("forced", value).apply(); changes.value++ }
+    /** Confirmed pre-send markers survive process loss without changing budget/journal schemas. */
+    fun webSearchAllowed(period: String, remainingMicros: Long): Boolean = synchronized(webRiskLock) {
+        // Only one current-month web response may be in flight or have unknown cost.
+        if (webAttempts().values.any { it.first == period }) return@synchronized false
+        val recorded = if (prefs.getString("web-overrun-period", null) == period)
+            prefs.getLong("web-overrun-reserve", 0L) else 0L
+        recorded == 0L || remainingMicros >= Math.multiplyExact(recorded, 2L)
+    }
+
+    private fun webAttempts(): Map<String, Pair<String, Long>> {
+        val recorded = prefs.all.filterKeys { it.startsWith(WEB_ATTEMPT_PREFIX) }.mapValues { (_, value) ->
+            val raw = value as? String ?: error("Marqueur web illisible.")
+            val period = raw.substringBefore(':')
+            val amount = raw.substringAfter(':').toLongOrNull() ?: error("Marqueur web illisible.")
+            require(amount >= 0)
+            period to amount
+        }
+        return recorded + unconfirmedWebAttempts[prefs].orEmpty()
+    }
+
+    fun beginWebAttempt(period: String, reservedMicros: Long, remainingBeforeThisReservation: () -> Long = { Long.MAX_VALUE }): String = synchronized(webRiskLock) {
+        require(reservedMicros >= 0)
+        check(webAttempts().values.none { it.first == period }) { "Une recherche web du mois attend encore son coût confirmé." }
+        // Recheck the confirmed-overrun threshold under the same admission lock.
+        check(webSearchAllowed(period, remainingBeforeThisReservation())) { "Réserve web renforcée non disponible." }
+        val token = WEB_ATTEMPT_PREFIX + java.util.UUID.randomUUID()
+        unconfirmedWebAttempts.getOrPut(prefs) { mutableMapOf() }[token] = period to reservedMicros
+        check(commitWebRisk(prefs.edit().putString(token, "$period:$reservedMicros"))) { "Armement web non confirmé." }
+        token
+    }
+
+    fun finishWebAttempt(token: String, chargedPeriod: String, exceeded: Boolean) = synchronized(webRiskLock) {
+        val attempt = requireNotNull(webAttempts()[token]) { "Marqueur web inconnu." }
+        val edit = prefs.edit().remove(token)
+        if (exceeded) {
+            val previous = if (prefs.getString("web-overrun-period", null) == chargedPeriod)
+                prefs.getLong("web-overrun-reserve", 0L) else 0L
+            edit.putString("web-overrun-period", chargedPeriod).putLong("web-overrun-reserve", maxOf(previous, attempt.second))
+        }
+        check(commitWebRisk(edit)) { "Garde web non confirmée." }
+        unconfirmedWebAttempts[prefs]?.remove(token)
+        changes.value++
+    }
+
+    private companion object {
+        const val WEB_ATTEMPT_PREFIX = "web-attempt:"
+        val webRiskLock = Any()
+        // Non-secret fallback shared by recreated owners if a preference write is refused.
+        val unconfirmedWebAttempts = mutableMapOf<android.content.SharedPreferences, MutableMap<String, Pair<String, Long>>>()
+    }
     /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
     fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
     fun setPaused(provider: String, value: Boolean) {
@@ -146,15 +197,19 @@ private fun unavailable(message: String, cause: Throwable, replayBlocked: Boolea
         if (replayBlocked) CloudReplayBlocked(cause) else cause)
 
 /** Settlement failure or an underestimated receipt must never trigger another paid request or tool. */
-private fun settleCloudReceipt(ledger: CloudBudgetLedger, reservation: String, maximum: Long, confirmedCost: () -> Long) {
+private fun settleCloudReceipt(ledger: CloudBudgetLedger, reservation: String, maximum: Long, onExceeded: () -> Unit = {}, confirmedCost: () -> Long) {
     val cost = try {
         confirmedCost().also { ledger.settleConfirmedReceipt(reservation, it) }
     } catch (e: Exception) {
         throw unavailable("Coût du fournisseur non vérifiable ou écriture non confirmée ; tour interrompu.", e, true)
     }
-    if (cost > maximum) throw unavailable(
-        "Le coût confirmé dépasse la réservation ; il est enregistré et ce tour est interrompu.",
-        IOException("Confirmed charge exceeds reservation"), true)
+    if (cost > maximum) {
+        try { onExceeded() } catch (failure: Exception) {
+            throw unavailable("Coût enregistré mais garde du fournisseur non confirmée ; tour interrompu.", failure, true)
+        }
+        throw unavailable("Le coût confirmé dépasse la réservation ; il est enregistré et ce tour est interrompu.",
+            IOException("Confirmed charge exceeds reservation"), true)
+    }
 }
 
 /** Bound decoded HTTP bytes before BufferedReader can allocate an arbitrarily long SSE line. */
@@ -242,11 +297,15 @@ internal class MistralChatBackend(
             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
             val body = MistralProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
-            val maximum = MistralProtocol.maximumCostMicros(modelId, body.length, outputTokens)
+            val maximum = MistralProtocol.maximumCostMicros(modelId, body)
             currentCoroutineContext().ensureActive()
-            val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
-                throw unavailable("Plafond mensuel de Mistral atteint.", it, round > 0)
+            val reservation = runCatching { ledger.reserve(maximum) }.getOrNull()
+            if (reservation == null && round > 0) {
+                val end = "\n\nJe m'arrête ici : la suite pourrait dépasser ton plafond du mois."
+                visible.append(end); onChunk(end)
+                break
             }
+            if (reservation == null) throw unavailable("Plafond mensuel de Mistral atteint.", IOException("Cloud reservation refused"), false)
             val acc = MistralProtocol.Accumulator()
             val attempt = CloudAttempt()
             val status = try {
@@ -303,6 +362,9 @@ internal class AnthropicChatBackend(
     private val outputTokens: Int = 700,
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
     private val accessRevision: (() -> Any)? = null,
+    private val webSearchAllowed: () -> Boolean = { true },
+    private val beginWebSearch: (Long) -> String = { "" },
+    private val finishWebSearch: (String, Boolean) -> Unit = { _, _ -> },
 ) : LocalChatBackend {
     @Volatile private var current: HttpURLConnection? = null
     @Volatile private var stopped = false
@@ -318,17 +380,48 @@ internal class AnthropicChatBackend(
         val started = System.currentTimeMillis()
         var first = 0L; var input = 0; var output = 0; var stop: String? = null
         val visible = StringBuilder()
+        var useWeb = conversation.webSearch
         var extra = kotlinx.serialization.json.JsonArray(emptyList())
         val headers = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
             currentCoroutineContext().ensureActive()
             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
-            val body = AnthropicProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
-            val maximum = AnthropicProtocol.maximumCostMicros(modelId, body.length, outputTokens, conversation.webSearch)
+            fun requestBody() = AnthropicProtocol.requestBody(modelId, conversation.copy(webSearch = useWeb), message, outputTokens,
+                tools = offer, extraMessages = extra)
+            var body = requestBody()
+            var maximum = AnthropicProtocol.maximumCostMicros(modelId, body)
             currentCoroutineContext().ensureActive()
-            val reservation = runCatching { ledger.reserve(maximum) }.getOrElse {
-                throw unavailable("Plafond mensuel de Claude atteint.", it, round > 0)
+            var marker: String? = null
+            var notice: String? = null
+            var reservation: String? = if (useWeb && !webSearchAllowed()) null else
+                runCatching { ledger.reserve(maximum) }.getOrNull()
+            if (reservation != null && useWeb) {
+                try { marker = beginWebSearch(maximum) } catch (_: Exception) {
+                    // No HTTP was opened: only this proven-untransmitted reservation may be released.
+                    ledger.settle(reservation, 0)
+                    reservation = null
+                }
+            }
+            if (reservation == null && useWeb) {
+                useWeb = false
+                notice = "Je ne lance pas de recherche web : elle pourrait dépasser ton plafond du mois.\n\n"
+                body = requestBody()
+                maximum = AnthropicProtocol.maximumCostMicros(modelId, body)
+                currentCoroutineContext().ensureActive()
+                reservation = runCatching { ledger.reserve(maximum) }.getOrNull()
+            }
+            if (reservation == null && round > 0) {
+                val end = "\n\nJe m'arrête ici : la suite pourrait dépasser ton plafond du mois."
+                visible.append(end); onChunk(end)
+                break
+            }
+            val reserved = reservation ?: throw unavailable(notice ?: "Plafond mensuel de Claude atteint.",
+                IOException("Cloud reservation refused"), false)
+            // An unfunded dialogue can still use the existing pre-transmission fallback.
+            notice?.let { visible.append(it); onChunk(it) }
+            fun finishMarker(exceeded: Boolean) {
+                marker?.let { finishWebSearch(it, exceeded); marker = null }
             }
             val acc = AnthropicProtocol.Accumulator()
             val attempt = CloudAttempt()
@@ -341,23 +434,28 @@ internal class AnthropicChatBackend(
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
                 }
             } catch (e: CancellationException) {
-                if (attempt.free) ledger.settle(reservation, 0)
+                if (attempt.free) { ledger.settle(reserved, 0); finishMarker(false) }
                 throw e
             } catch (e: Exception) {
-                if (attempt.free) ledger.settle(reservation, 0)
+                if (attempt.free) { ledger.settle(reserved, 0); finishMarker(false) }
                 throw unavailable("Claude injoignable ; coût éventuellement réservé.", e, !attempt.free || round > 0)
             }
             if (status != 200) {
-                if (attempt.free) ledger.settle(reservation, 0)
+                if (attempt.free) { ledger.settle(reserved, 0); finishMarker(false) }
                 throw unavailable(if (status == 401) "Authentification Claude refusée (HTTP 401)." else if (status == 403) "Accès Claude refusé (HTTP 403) ; vérifie les autorisations du compte." else "Claude a répondu $status ; coût incertain.",
                     IOException("HTTP $status"), !attempt.free || round > 0)
             }
             acc.error?.let { throw unavailable("Claude : $it ; coût incertain.", IOException("SSE error"), true) }
             if (!acc.done) throw unavailable("Flux Claude interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
-            settleCloudReceipt(ledger, reservation, maximum) {
+            if (useWeb && (!acc.inputUsageReported || !acc.finalOutputUsageReported)) throw unavailable(
+                "Usage web non confirmé ; réservation et marqueur conservés.", IOException("Incomplete web usage"), true)
+            settleCloudReceipt(ledger, reserved, maximum, onExceeded = { finishMarker(true) }) {
                 require(acc.inputTokens >= 0 && acc.cacheRead >= 0 && acc.cacheWrite >= 0 && acc.searches >= 0 && (acc.outputTokens ?: 0) >= 0)
                 acc.outputTokens?.let { Math.addExact(AnthropicProtocol.costMicros(modelId, acc.inputTokens, it, acc.cacheRead, acc.cacheWrite),
                     Math.multiplyExact(acc.searches.toLong(), AnthropicProtocol.SEARCH_MICROS)) } ?: maximum
+            }
+            try { finishMarker(false) } catch (failure: Exception) {
+                throw unavailable("Coût enregistré mais retrait du marqueur web non confirmé.", failure, true)
             }
             input += acc.inputTokens + acc.cacheRead + acc.cacheWrite; output += acc.outputTokens ?: 0; stop = acc.stopReason
             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
@@ -394,6 +492,7 @@ internal class CloudArbiter(
     suspend fun verdict(text: String, previousAnswer: String?): com.programmesport.IntentVerdict? =
         kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { withContext(Dispatchers.IO) {
             val user = com.programmesport.IntentArbiter.request(text, previousAnswer)
+                .take((2_000 - com.programmesport.IntentArbiter.SYSTEM.length).coerceAtLeast(0))
             try {
                 mistralKey()?.let { ask(it, mistralLedger, mistral(user), true, mistralKey) }
                     ?: claudeKey()?.let { ask(it, claudeLedger, claude(user), false, claudeKey) }
@@ -408,7 +507,7 @@ internal class CloudArbiter(
             add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("system")); put("content", kotlinx.serialization.json.JsonPrimitive(com.programmesport.IntentArbiter.SYSTEM)) })
             add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("user")); put("content", kotlinx.serialization.json.JsonPrimitive(user)) })
         })
-        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(40)); put("temperature", kotlinx.serialization.json.JsonPrimitive(0)); put("top_p", kotlinx.serialization.json.JsonPrimitive(1))
+        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(50)); put("temperature", kotlinx.serialization.json.JsonPrimitive(0)); put("top_p", kotlinx.serialization.json.JsonPrimitive(1))
         put("response_format", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("json_object")) })
     }.toString()
 
@@ -418,13 +517,16 @@ internal class CloudArbiter(
         put("messages", kotlinx.serialization.json.buildJsonArray {
             add(kotlinx.serialization.json.buildJsonObject { put("role", kotlinx.serialization.json.JsonPrimitive("user")); put("content", kotlinx.serialization.json.JsonPrimitive(user)) })
         })
-        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(60))
+        put("max_tokens", kotlinx.serialization.json.JsonPrimitive(50))
         put("thinking", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("disabled")) })
     }.toString()
 
     private suspend fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean,
                             currentKey: () -> String?): com.programmesport.IntentVerdict? {
-        val reservation = ledger.reserve(ARBITER_MAX_MICROS)
+        val model = if (isMistral) "mistral-small-latest" else AnthropicProtocol.HAIKU
+        val maximum = if (isMistral) MistralProtocol.maximumCostMicros(model, body)
+            else AnthropicProtocol.maximumCostMicros(model, body)
+        val reservation = ledger.reserve(maximum)
         val attempt = CloudAttempt()
         var settled = false
         var connection: HttpURLConnection? = null
@@ -456,7 +558,20 @@ internal class CloudArbiter(
                 else (o["content"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { b ->
                     ((b as? kotlinx.serialization.json.JsonObject)?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty() }.orEmpty()
             currentCoroutineContext().ensureActive()
-            ledger.settle(reservation, ARBITER_MAX_MICROS)
+            settleCloudReceipt(ledger, reservation, maximum) {
+                val usage = o["usage"] as? kotlinx.serialization.json.JsonObject
+                fun count(name: String): Int? = (usage?.get(name) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()
+                if (isMistral) {
+                    val input = count("prompt_tokens"); val output = count("completion_tokens")
+                    require((input ?: 0) >= 0 && (output ?: 0) >= 0)
+                    if (input != null && output != null) MistralProtocol.costMicros(model, input, output) else maximum
+                } else {
+                    val input = count("input_tokens"); val output = count("output_tokens")
+                    val read = count("cache_read_input_tokens") ?: 0; val write = count("cache_creation_input_tokens") ?: 0
+                    require((input ?: 0) >= 0 && (output ?: 0) >= 0 && read >= 0 && write >= 0)
+                    if (input != null && output != null) AnthropicProtocol.costMicros(model, input, output, read, write) else maximum
+                }
+            }
             settled = true
             return com.programmesport.IntentArbiter.parse(text)
                 ?: throw CloudReplayBlocked(IOException("Arbitrage reçu mais non interprétable."))
@@ -468,10 +583,6 @@ internal class CloudArbiter(
         }
     }
 
-    private companion object {
-        /** Un arbitrage lit environ 400 jetons et en écrit 20 : moins d'un millième d'euro ; on réserve large. */
-        const val ARBITER_MAX_MICROS = 1_000L
-    }
 }
 
 /**

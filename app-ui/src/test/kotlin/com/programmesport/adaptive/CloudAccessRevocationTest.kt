@@ -63,7 +63,7 @@ class CloudAccessRevocationTest {
         val context = ApplicationProvider.getApplicationContext<TestSportApplication>()
         context.getSharedPreferences("assistant-cloud", 0).edit().clear().commit()
         var revocations = 0
-        val prefs = CloudAssistantPreferences(context) { revocations++ }
+        val prefs = CloudAssistantPreferences(context, onAccessRevoked = { revocations++ })
         prefs.enabled = false
         prefs.healthConsent = false
         prefs.enabled = true

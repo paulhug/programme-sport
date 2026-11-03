@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudKeyRevisionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:48:58.388Z" hostname="9539f5c5dc39" time="0.023">
+  <properties/>
+  <testcase name="retiringAKeyInvalidatesOtherOwnersOfThatFileOnly" classname="com.programmesport.adaptive.CloudKeyRevisionTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
