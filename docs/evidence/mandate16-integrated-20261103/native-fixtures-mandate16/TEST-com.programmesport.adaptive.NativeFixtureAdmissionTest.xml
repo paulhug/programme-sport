@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeFixtureAdmissionTest" tests="8" failures="0" skipped="0" time="0.414">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.NativeFixtureAdmissionTest" name="anAdmittedFixtureStillResetsAndCleansUp" time="0.041"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFixtureAdmissionTest" name="anExactDebugMarkerNeverAdmitsPersonalPhysicalUser0" time="0.248"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFixtureAdmissionTest" name="onlyInitializedEmulatorOrSecondaryDebugUserAreAdmitted" time="0.008"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFixtureAdmissionTest" name="aFailedTestBodyStillCleansAnAdmittedFixture" time="0.004"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFixtureAdmissionTest" name="invalidMarkerIsNeverRepairedByAdmission" time="0.069"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFixtureAdmissionTest" name="aRejectedBeforeCannotResetAnythingDuringAfter" time="0.001"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFixtureAdmissionTest" name="missingMarkerIsNeverCreatedByAdmission" time="0.023"></testcase>
+<testcase classname="com.programmesport.adaptive.NativeFixtureAdmissionTest" name="isolatedAdmissionNamesOnlyTheReviewedMethods" time="0.007"></testcase>
+</testsuite>

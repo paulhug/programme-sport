@@ -22,3 +22,30 @@ Plusieurs écarts ne sont pas des bugs de code mais des **décisions qui me manq
 ## Répétition 2 : quand
 
 Après les points 1 à 5 et la réception de D-37 à D-41 et de CW-044. Mêmes cinq phrases, même fixture authentifiée. Les tests de sceau ne changent pas : c'est le produit qui doit les rejoindre.
+
+---
+
+# Verdict de Claude — répétition 2 des cinq ambitions, sur S21+ physique (03/11, candidate 12 `7450307f`)
+
+Compte rendu : #285 `6607386734`, avec `6607270646` pour AppModel. **8 cas sur 8 réussis**, mode avion, Wi-Fi coupé, IA en ligne désactivée.
+
+| Critère (grille §4) | Verdict |
+| --- | --- |
+| Compréhension des cinq phrases | ✔ |
+| Sceaux attendus : marathon Construit, grand écart Construit, Diagonale Accompagné, apnée Accompagné, kitesurf Adapté | ✔ (assertions inchangées depuis la répétition 1) |
+| Adoption P4, annulation, réadoption, relecture | ✔ |
+| Assistant hors ligne (vrai toucher, réponse produite par le moteur) | ✔ |
+| Chemin commun des cinq, révision | ✔ |
+| Hors ligne | ✔ |
+| Généralité (aucun code propre à une ambition) | ✔ (D-42 à D-44 sont des règles générales) |
+| Temps de calcul sous 3 s, captures 360 dp clair et sombre | ⏳ non mesurés : à relever lors de la passe du propriétaire |
+
+**Verdict : ✔ RÉUSSITE de la démonstration robotisée sur appareil.** C'est le critère de fin du Chemin (PLAN-DIRECTEUR §8), hors passe du propriétaire.
+
+**Reste** (DEMO §5.4) : la **passe du propriétaire**, sur l'APK de jalon. Il tape les cinq phrases et une variante libre de chacune, sans aide. Elle n'est pas un test de non-régression : c'est la preuve que la généralité tient avec des mots qui ne sont pas ceux des tests. La continuité après mort de l'application est en cours chez Codex Test Local.
+
+## Carte : désaccord de zoom dans la fixture (#285 `6606995432`)
+
+Le nouveau critère de pixels fonctionne : carte détaillée reconnue dès 0,78 s. Le test échoue seulement parce que la fixture attend le **zoom 14** alors que la page ouvre au **zoom 15**.
+
+**Décision** : la fixture suit **la vraie page**, donc zoom 15, avec la tolérance existante. On ne bouge pas la caméra du produit pour satisfaire le test. Rejouer ensuite **ouverture, suivi, puis réouverture après mort** : c'est cette dernière qui dira si l'écran vide du propriétaire est corrigé.

@@ -1,3 +1,16 @@
+## Mandat propriétaire prioritaire — direction continue jusqu'à livraison, 3 novembre 2026
+
+Work/Codex dirige le développement et l'intégration sur `codex/convergence-experience-20261102` / PR #285 jusqu'à la livraison privée réellement finale. Ce mandat remplace les anciennes restrictions de rôle et d'organisation incompatibles ci-dessous. Claude conserve la vision produit ; ses décisions récentes et les garanties de données restent applicables.
+
+- Développer et intégrer en parallèle avec plusieurs sous-agents utiles, sur des branches ou worktrees isolés. Work reste l'intégrateur unique des fichiers centraux. Réaffecter les agents libérés aux travaux réalisables ; ne pas créer de tâches artificielles.
+- Chaque candidate de test a une source et des empreintes exactes, conservées séparément de la convergence qui continue d'avancer. Préparer une APK, terminer un lot, corriger un bug ou recevoir un succès de test ne termine pas le mandat.
+- Work effectue compilations et tests de développement. **Codex Test Local effectue les essais physiques S21+** ; Work ne reprend pas ces essais ni le dépannage de sa propre connexion ADB quand ce banc fonctionne.
+- Après publication des références et instructions de la candidate, poursuivre immédiatement les autres développements. Consulter #285, l'issue #3, le HEAD Claude et les relais à chaque réception importante, nouveau lot et préparation de candidate. Traiter les défauts entrants sans refaire les campagnes acquises sans motif lié au code.
+- Si une dépendance extérieure ou une décision réservée bloque un chantier, publier un relais précis et continuer les travaux indépendants. Un commentaire GitHub ne réveille pas automatiquement une autre conversation.
+- L'autonomie couvre les décisions techniques réversibles du périmètre produit. Aucune dépense supplémentaire, nouvelle signature, exposition de secret, réinitialisation de téléphone, suppression de données non autorisée ou publication publique n'est autorisée par défaut. Préserver identités et signatures existantes.
+- La fin exige les fonctionnalités du périmètre, les parcours cohérents, les garanties de données et sportives, la qualification proportionnée, le véritable visa final requis et la livraison privée. Une APK de test ou un visa provisoire ne remplace aucun de ces éléments.
+- Si une limite réelle du runtime empêche la poursuite, conserver un checkpoint réutilisable : HEAD/arbre, sources des preuves, worktrees, fichiers non publiés, agents et processus réellement actifs, défauts et décisions, puis prochaine action exécutable. Ne jamais prétendre qu'une exécution continue après son arrêt.
+
 ## Autorisation et convergence propriétaire — Bêta Révélation privée, 24 octobre 2026
 
 [#148](https://github.com/paulhug/programme-sport/issues/148) et ses rectificatifs autorisent préparation, signature historique et livraison privée de la Bêta Révélation sur `codex/studio-coach-20261020`. Avant signature : réception des quatre corrections Experience et **véritable visa final Claude** sur la source convergée, puis qualification technique de l'état livré. R1/R2 relèvent de Codex ; R3/R4 sont reçus sélectivement de Claude, sans fusion de son historique. Aucun nouveau chantier. La revue sur l'ancienne source n'est pas un visa de la nouvelle.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudKeyCheckTest" tests="7" failures="0" skipped="0" time="0.742">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudKeyCheckTest" name="claudeChecksBothModelsWithItsHeaders" time="0.678"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudKeyCheckTest" name="anUnknownModelIsNamed" time="0.004"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudKeyCheckTest" name="redirectsAreReportedWithoutFollowingOrReadingTheirBody" time="0.012"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudKeyCheckTest" name="mistralOkWhenTheConfiguredModelExists" time="0.004"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudKeyCheckTest" name="refusedKeyNetworkAndOtherStatusesAreDistinct" time="0.009"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudKeyCheckTest" name="anAcceptedModelListClosesTheResponseStream" time="0.004"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudKeyCheckTest" name="aHugeModelListStopsReadingAtTheBoundAndClosesTheConnection" time="0.020"></testcase>
+</testsuite>

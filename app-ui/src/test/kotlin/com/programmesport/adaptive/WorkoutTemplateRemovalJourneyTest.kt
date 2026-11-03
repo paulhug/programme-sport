@@ -68,7 +68,7 @@ class WorkoutTemplateRemovalJourneyTest {
             preserved.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).singleOrNull()?.name)
         assertEquals(changed, preserved.values<WorkoutDraft>(WorkoutStudio.DRAFT).single())
         assertEquals(0, removed)
-        compose.onNodeWithText("Ce modèle a changé. Relisez-le avant de le supprimer.").assertExists()
+        compose.onNodeWithText("L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer.").assertExists()
 
         compose.onNodeWithTag("studio-detail-delete").performClick()
         compose.onNodeWithText("Supprimer le modèle").performClick()

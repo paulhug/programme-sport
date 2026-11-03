@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudTransportRevocationBoundaryTest" tests="6" failures="0" skipped="0" time="0.552">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudTransportRevocationBoundaryTest" name="arbiterKeyRemovalAtHttpOpeningDoesNotWriteContext" time="0.434"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudTransportRevocationBoundaryTest" name="anthropicExplicitStopAtHttpOpeningDoesNotWriteContext" time="0.046"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudTransportRevocationBoundaryTest" name="anthropicDoesNotWriteContextAfterCancellationWhileOpeningHttp" time="0.014"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudTransportRevocationBoundaryTest" name="arbiterDoesNotWriteContextAfterCancellationWhileOpeningHttp" time="0.011"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudTransportRevocationBoundaryTest" name="mistralExplicitStopAtHttpOpeningDoesNotWriteContext" time="0.034"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudTransportRevocationBoundaryTest" name="mistralDoesNotWriteContextAfterCancellationWhileOpeningHttp" time="0.011"></testcase>
+</testsuite>
