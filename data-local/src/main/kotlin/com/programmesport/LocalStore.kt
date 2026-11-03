@@ -1172,7 +1172,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                         "Ton ambition a changé : relis-la."
                     }
                     require(chosenDeadline == null || chosenDeadline > now) { "Cette échéance est déjà passée : choisis-en une autre." }
-                    append(kind, goal.id, Codec.json.encodeToString(after), goal.created, source = row.source, sourceId = row.sourceId)
+                    append(kind, goal.id, Codec.json.encodeToString(after), row.at, source = row.source, sourceId = row.sourceId)
                 } else append(kind,goal.id,Codec.json.encodeToString(requireNotNull(draft.goalAfter).copy(modified=now)),goal.created)
             } else {
                 val activity=Codec.json.decodeFromString<Activity>(row.payload)

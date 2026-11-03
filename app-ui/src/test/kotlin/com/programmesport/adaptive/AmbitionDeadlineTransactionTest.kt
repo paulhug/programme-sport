@@ -43,7 +43,7 @@ class AmbitionDeadlineTransactionTest {
             var goal = Goal("ambition-${UUID.randomUUID()}", phrase, null, "free", null, "", 1.0, deadline,
                 GoalStatus.ACTIVE, wall - 1000, wall - 500, notes = "SYNTHETIC existing notes",
                 ambitionConfiguration = AmbitionProtocols.configure(phrase, pack, emptyList()))
-            repo.put("goal", goal.id, Codec.json.encodeToString(goal), goal.created, "file", "SYNTHETIC-goal-source")
+            repo.put("goal", goal.id, Codec.json.encodeToString(goal), goal.created + 123, "file", "SYNTHETIC-goal-source")
             wall += 10
             if (held) {
                 val facts = repo.ambitionFacts(pack)
@@ -52,7 +52,7 @@ class AmbitionDeadlineTransactionTest {
                     "SYNTHETIC-held-decision", "SYNTHETIC-held-proposal", PathDecision.ADOPT, wall,
                     JournalFingerprint.of(facts.journal), AmbitionProtocols.packFingerprint(pack), "Adoption volontaire synthétique."))
                 goal = goal.copy(heldPath = frozen)
-                repo.put("goal", goal.id, Codec.json.encodeToString(goal), goal.created, "file", "SYNTHETIC-goal-source")
+                repo.put("goal", goal.id, Codec.json.encodeToString(goal), goal.created + 123, "file", "SYNTHETIC-goal-source")
                 wall += 10
             }
             return goal
