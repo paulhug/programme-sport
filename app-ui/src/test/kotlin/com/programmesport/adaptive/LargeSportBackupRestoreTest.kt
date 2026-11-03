@@ -172,7 +172,7 @@ class LargeSportBackupRestoreTest {
 
     @Test fun restoresOver50MiBAndPreservesHistoryTombstoneAndIdempotence() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "synthetic-large-sport-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val directory = File(context.cacheDir, "synthetic-large-${UUID.randomUUID()}").apply { mkdirs() }
         var db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         val fixture = File(directory, "synthetic.json")
@@ -232,7 +232,7 @@ class LargeSportBackupRestoreTest {
 
     @Test fun failureDuringCanonicalInsertRollsBackEverything() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "synthetic-rollback-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         val dir = File(context.cacheDir, "synthetic-rollback-${UUID.randomUUID()}").apply { mkdirs() }
         try {
@@ -254,7 +254,7 @@ class LargeSportBackupRestoreTest {
     }
     @Test fun cancellationAfterFirstInsertRollsBackAndDisposesLocalStage() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "synthetic-cancel-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val active = AtomicReference<Job?>()
         val inserts = AtomicInteger()
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name)

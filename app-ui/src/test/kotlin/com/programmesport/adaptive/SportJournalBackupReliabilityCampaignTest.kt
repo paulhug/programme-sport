@@ -155,7 +155,7 @@ class SportJournalBackupReliabilityCampaignTest {
 
     @Test
     fun multiYearEncryptedRoundTripPreservesLifeAndSurvivesReopen() = runBlocking {
-        val name = "SYNTHETIC-sport-life-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         var db = open(name)
         val password = "SYNTHETIC sport life recovery phrase".toCharArray()
         try {
@@ -212,7 +212,7 @@ class SportJournalBackupReliabilityCampaignTest {
 
     @Test
     fun journalRefusalsPreservePriorLifeForConflictSchemaAndWrongPassword() = runBlocking {
-        val name = "SYNTHETIC-sport-refuse-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         var db = open(name)
         val password = "SYNTHETIC sport refuse phrase".toCharArray()
         try {

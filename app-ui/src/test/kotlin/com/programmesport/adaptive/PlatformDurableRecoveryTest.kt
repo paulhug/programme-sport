@@ -26,7 +26,7 @@ class PlatformDurableRecoveryTest {
     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
     private fun shown(id:String,day:String="2026-10-09")=EditorialShown(id,day,EditorialSlot.DAILY,EditorialUserData.week(java.time.LocalDate.parse(day)))
     @Test fun cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen()=runBlocking {
-        val name="SYNTHETIC-atomic-${UUID.randomUUID()}.db";var db=open(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());var db=open(name)
         try {
             val repo=Repository(db);val original=shown("synthetic-original")
             repo.recordEditorialShown(original);repo.setEditorialFavorite(original.entryId,true,original.day)
@@ -51,7 +51,7 @@ class PlatformDurableRecoveryTest {
     }
 
     @Test fun encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen()=runBlocking {
-        val a="SYNTHETIC-export-${UUID.randomUUID()}.db";val b="SYNTHETIC-restore-${UUID.randomUUID()}.db"
+        val a=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());val b=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val source=open(a);var target=open(b);val password="SYNTHETIC password for local test only".toCharArray()
         try {
             val repo=Repository(source);val first=shown("synthetic-quote")

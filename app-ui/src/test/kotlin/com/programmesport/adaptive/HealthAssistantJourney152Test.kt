@@ -37,7 +37,7 @@ class HealthAssistantJourney152Test {
     private val from=LocalDate.of(2024,1,1)
     private val through=LocalDate.of(2025,12,31)
     private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
-        .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-152-${UUID.randomUUID()}.db")
+        .builder(ApplicationProvider.getApplicationContext()).name(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         .callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
             override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)

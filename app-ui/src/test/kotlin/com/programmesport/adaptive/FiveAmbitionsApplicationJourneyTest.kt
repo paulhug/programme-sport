@@ -396,7 +396,7 @@ class FiveAmbitionsApplicationJourneyTest {
     }
     @Test fun marathonFreePhraseP4UndoReadoptionAndActualCandidate()=rehearse(0,setOf(CoverageSeal.BUILT))
     @Test fun splitFreePhraseKeepsBothAxesAndUnmeasuredLimitsHonestThroughP4()=rehearse(1,setOf(CoverageSeal.BUILT))
-    @Test fun diagonaleFreePhraseNeverInventsUltraNightOrTechnicalDescentProgram()=rehearse(2,setOf(CoverageSeal.ADAPTED,CoverageSeal.ACCOMPANIED))
+    @Test fun diagonaleFreePhraseNeverInventsUltraNightOrTechnicalDescentProgram()=rehearse(2,setOf(CoverageSeal.ACCOMPANIED))
     @Test fun apneaFreePhraseRemainsAccompaniedAndNeverManufacturesAnAquaticSession()=rehearse(3,setOf(CoverageSeal.ACCOMPANIED))
     @Test fun kiteFreePhraseKeepsTechniqueAccompaniedAndSourcesExact()=rehearse(4,setOf(CoverageSeal.ADAPTED))
 

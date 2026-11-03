@@ -123,6 +123,11 @@ class VisualComponentsTest {
         compose.onNodeWithTag("route-map").assertIsDisplayed()
         capture("08-trace-hors-ligne")
         compose.onNodeWithTag("route-map").performTouchInput { click(center) }
+        // The point stays private until the existing confirmation explicitly retains it.
+        compose.runOnIdle { org.junit.Assert.assertNull(selected) }
+        compose.onNodeWithText("Choisir ce point ?").assertExists()
+        compose.onNodeWithText("Confirmer").performClick()
+        compose.onNodeWithText("Choisir ce point ?").assertDoesNotExist()
         compose.runOnIdle { org.junit.Assert.assertTrue(selected?.valid() == true) }
     }
 }

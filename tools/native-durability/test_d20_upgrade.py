@@ -152,7 +152,7 @@ class C55UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.C55_SOURCE, old=True) + pair(SOURCE)
 
     def test_second_baseline_is_fixed_to_the_inspected_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 2)
+        self.assertEqual(len(d.KNOWN_BASELINES), 3)
         b = d.baseline_for_hashes(d.C55_APP_SHA256, d.C55_TEST_SHA256)
         self.assertEqual(b.source, "c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d")
         self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
@@ -207,6 +207,76 @@ class C55UpgradePolicyTest(UpgradePolicyTest):
         self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_source=d.OLD_SOURCE)
         self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_source=SOURCE)
         self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_kind="debug")
+
+
+class Source8UpgradePolicyTest(UpgradePolicyTest):
+    """Apply every original refusal to the third independently inspected pair."""
+    def setUp(self):
+        self.artifacts = pair(d.SOURCE8_SOURCE, old=True) + pair(SOURCE)
+
+    def test_third_baseline_is_the_exact_inspected_source8_pair(self):
+        self.assertEqual(len(d.KNOWN_BASELINES), 3)
+        b = d.baseline_for_hashes(d.SOURCE8_APP_SHA256, d.SOURCE8_TEST_SHA256)
+        self.assertEqual(b.source, "aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0")
+        self.assertEqual(b.app_sha256, "0873bbe2033446bf06cc9feeb77017032a5a561a10fd5a273c00986fa5ed958c")
+        self.assertEqual(b.test_sha256, "395e6422e22918f6b96de817bde5ec8a12f84326b1041ff3f2ca47925a5b6509")
+        self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
+
+    def test_all_mixed_pairs_of_the_three_baselines_are_refused(self):
+        for app in d.KNOWN_BASELINES:
+            for test in d.KNOWN_BASELINES:
+                with self.subTest(app=app.source, test=test.source):
+                    if app is test:
+                        self.assertEqual(d.baseline_for_hashes(app.app_sha256, test.test_sha256), app)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "PINNED_OLD_APK_BYTES_DIFFER"):
+                            d.baseline_for_hashes(app.app_sha256, test.test_sha256)
+
+    def test_source8_to_itself_is_not_an_upgrade(self):
+        with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
+            d.validate(*(pair(d.SOURCE8_SOURCE, old=True) + pair(d.SOURCE8_SOURCE)), d.SOURCE8_SOURCE)
+
+    def test_both_historical_baselines_can_target_the_reviewed_source8(self):
+        for source in (d.OLD_SOURCE, d.C55_SOURCE):
+            with self.subTest(source=source):
+                d.validate(*(pair(source, old=True) + pair(d.SOURCE8_SOURCE)), d.SOURCE8_SOURCE)
+
+    def test_third_baseline_cannot_borrow_either_historical_compiled_source(self):
+        for index in (0, 1):
+            for source in (d.OLD_SOURCE, d.C55_SOURCE):
+                with self.subTest(index=index, source=source):
+                    self.reject(index, "INDEPENDENT_COMPILED_IDENTITIES_DIFFER", source=source)
+
+    def test_third_baseline_requires_the_exact_existing_document_provider(self):
+        provider = self.artifacts[1].providers[0]
+        for providers in ((), (replace(provider, name="OtherProvider"),),
+                          (replace(provider, authorities=("other.documents",)),),
+                          (replace(provider, exported=False),), (replace(provider, metadata=()),),
+                          (replace(provider, extras=("grantUriPermissions=true",)),), (provider, provider)):
+            with self.subTest(providers=providers):
+                self.reject(1, "PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED", providers=providers)
+
+    def test_third_baseline_shared_uid_is_refused_on_both_artifacts(self):
+        for index in (0, 1):
+            with self.subTest(index=index):
+                self.reject(index, "SHARED_UID_FORBIDDEN", shared_uid="android.uid.shared")
+
+    def test_third_baseline_requires_the_exact_manifest_source_and_kind(self):
+        for source in (d.OLD_SOURCE, d.C55_SOURCE, SOURCE):
+            with self.subTest(source=source):
+                self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_source=source)
+        self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_kind="debug")
+
+    def test_third_baseline_requires_d20_compiled_isolation(self):
+        for index in (0, 1):
+            for changes in ({"build_type": "debug"}, {"isolated": False}):
+                with self.subTest(index=index, changes=changes):
+                    self.reject(index, "INDEPENDENT_COMPILED_IDENTITIES_DIFFER", **changes)
+            self.reject(index, "PRIVATE_MANIFEST_STAMP_DIFFERS", private_recipe=False)
+
+    def test_third_baseline_cannot_add_an_exported_app_owner(self):
+        self.reject(0, "APP_PROVIDER_SURFACE_DIFFERS", providers=self.artifacts[0].providers +
+                    (d.Provider("OtherProvider", ("other.app",), True, ()),))
 
 
 if __name__ == "__main__":

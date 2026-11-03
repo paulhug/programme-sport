@@ -46,7 +46,7 @@ class HealthDenseRescueBoundaryTest {
         val records = HealthDenseFirstOpenTest::class.java.getDeclaredMethod("fixture").apply { isAccessible = true }
             .invoke(HealthDenseFirstOpenTest()) as List<RawHealthRecord>
         val helper = FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
-            .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-rescue-boundary-${UUID.randomUUID()}.db")
+            .builder(ApplicationProvider.getApplicationContext()).name(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
             .callback(object : SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
                 override fun onConfigure(db: SupportSQLiteDatabase) = HealthDataStore.configureDatabase(db)
                 override fun onCreate(db: SupportSQLiteDatabase) = HealthDataStore.createSchema(db)

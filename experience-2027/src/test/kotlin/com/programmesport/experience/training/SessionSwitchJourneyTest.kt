@@ -74,7 +74,7 @@ class SessionSwitchJourneyTest {
         assertEquals(SwitchStep.REFUSED, s.step)
         assertEquals("Pas de séance guidée pour l'instant", s.questionFr)
         val r = s.refusal!!
-        assertTrue(r.linesFr.single().startsWith("Ces séances se calculent avec un test Luc Léger de moins de 28 jours."))
+        assertTrue(r.linesFr.single().startsWith("Ces séances demandent un test Luc Léger valide de moins de 28 jours ou un test de Cooper valide de moins de 8 semaines."))
         assertTrue("le Cooper est dit, sans servir d'allure", r.linesFr.single().contains("Cooper"))
         assertEquals(listOf(OnDemandAction2027.TAKE_LUC_LEGER, OnDemandAction2027.SEE_EASY_RUN), r.actions.map { it.action })
         assertTrue("prévisible : ni durée ni proposition", r.predictable)

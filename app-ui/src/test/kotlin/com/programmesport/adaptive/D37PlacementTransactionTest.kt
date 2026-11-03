@@ -10,7 +10,6 @@ import com.programmesport.chemin.c5.*
 import com.programmesport.chemin.c6.*
 import com.programmesport.experience.actions.ActionPhase
 import java.time.*
-import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
@@ -121,7 +120,7 @@ class D37PlacementTransactionTest {
     private fun runCase(phrase: String = "Je veux courir 10 km sur route en moins de 50 minutes et réussir un trail de nuit.",
         body: suspend Fixture.() -> Unit) = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "SYNTHETIC-d37-transaction-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(context)
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         try {
             val live = Live()

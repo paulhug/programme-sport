@@ -22,7 +22,7 @@ class WorkoutStudioPersistenceTest {
     ))
 
     @Test fun modelDraftAndRevisionSurviveDatabaseReopenAndBackupWithoutCreatingAnActivity() = runBlocking {
-        val name = "studio-${java.util.UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         fun open() = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         var db = open()
         try {

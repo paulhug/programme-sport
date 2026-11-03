@@ -129,7 +129,7 @@ internal class AmbitionRevisionController(
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                val reason = e.message?.take(400) ?: "La décision n'a pas été enregistrée."
+                val reason = "La décision n'a pas été enregistrée."
                 action.value = action.value?.let { ActionPresentation.refused(it, reason) }
                 errorFr.value = reason; onError(reason)
             }
@@ -153,7 +153,7 @@ internal class AmbitionRevisionController(
     private fun fail(e: Exception, token: Long, fallback: String) {
         if (e is CancellationException) throw e
         if (token != generation) return
-        val reason = e.message?.take(400) ?: fallback
+        val reason = fallback
         errorFr.value = reason; onError(reason)
     }
 }

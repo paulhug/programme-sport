@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 
 /**
  * PaceWindow.labelFr collait « /km » après [RunningGoals.paceLabel], qui rend déjà « m:ss/km ».
- * Les secondes/km, les km/h, les bornes de zone et la politique Léger/Cooper ne changent pas.
+ * Les secondes/km, les km/h et les bornes Léger restent inchangés ; D-44 qualifie séparément Cooper.
  */
 class RunTrainingZonesLabelTest {
     private lateinit var previousLocale: Locale
@@ -69,7 +69,7 @@ class RunTrainingZonesLabelTest {
             assertEquals(RunTrainingZones.kmh(window.fastestSecondsPerKm), window.fastestKmh, 0.0)
             assertEquals(RunTrainingZones.secondsPerKm(window.fastestKmh), window.fastestSecondsPerKm)
         }
-        assertNull(RunTrainingZones.fromCooper(2600.0, at))
+        assertEquals(13.0, RunTrainingZones.fromCooper(2600.0, at)!!.vmaKmh, 1e-12)
         assertNull(RunTrainingZones.fromShuttle(1, 1, at))
         val partial = RunTrainingZones.fromShuttle(6, 1, at)!!
         assertEquals(ShuttleBenchmark.speed(5), partial.vmaKmh, 0.0)

@@ -43,6 +43,49 @@ internal object RegionalMapFiles {
         externalBytes={bytes(ignRoot(context))},externalPackages={count(ignRoot(context))},lock=budgetGate)
 }
 
+/** Only exact application-authored refusals may reach the document import presentation. */
+private object RegionalMapPublicFailure {
+    private const val fallback="Archive refusée ; l'ancienne archive reste disponible."
+    private val approvedBusinessMessages=setOf(
+        "Archive illisible : elle n'est pas publiée.",
+        "Archive régionale trop volumineuse (" + OfflineMapLimits.PACKAGE_BYTES + " octets maximum). Le plafond IGN reste inchangé.",
+        "Identifiant d'archive illisible",
+        "Stockage cartographique plein. L’ancienne archive est conservée ; retirez une zone avant de réessayer.",
+        "Vingt zones cartographiques maximum ; retirez une ancienne zone.",
+        "Publication interrompue : la dernière archive validée reste consultable.",
+        "Déplacement interrompu",
+        "Dossier régional illisible",
+        "Index racine régional supérieur à 16 Kio.",
+        "Index régional trop volumineux.",
+        "Répertoire régional hors de la section feuilles.",
+        "Index régional à plus d’un niveau de feuilles refusé.",
+        "Répertoires régionaux chevauchants.",
+        "Tuile régionale hors de la section de données.",
+        "Emprise ou zooms régionaux invalides.",
+        "Compression régionale non prise en charge.",
+        "Compression interne régionale non prise en charge.",
+        "Index racine régional hors des premiers 16 Kio.",
+        "Sections régionales hors archive ou chevauchantes.",
+        "Identifiants régionaux chevauchants.",
+        "Octets inattendus après l’index régional.",
+        "Entier régional hors limite.",
+        "Décompression au-delà de la limite",
+        "Archive sans identifiant de région",
+        "Archive sans licence",
+        "Archive sans attribution",
+        "Archive sans date de donnée",
+        "Archive trop volumineuse : 64 Mio maximum.",
+    )
+
+    fun message(failure:Throwable):String = when(failure) {
+        is SecurityException -> "Accès au document refusé. Choisissez-le à nouveau."
+        is java.io.IOException -> "Lecture interrompue ; l'ancienne archive reste disponible."
+        is IllegalArgumentException, is IllegalStateException ->
+            failure.message?.takeIf {it.length<=220 && it in approvedBusinessMessages} ?: fallback
+        else -> fallback
+    }
+}
+
 internal data class RegionalMapState(val enabled:Boolean=false,val selected:String?=null,
     val regions:List<RegionalMapStore.Summary> = emptyList(),val opened:RegionalMapStore.Open?=null,
     val busy:Boolean=false,val publishing:Boolean=false,val message:String?=null,val error:String?=null,val revision:Int=0)
@@ -117,11 +160,7 @@ internal class RegionalMapController(context:Context,private val scope:Coroutine
                 mutable.value=mutable.value.copy(message="Lecture annulée ; les archives précédentes sont conservées.");throw c
             } catch(t:Throwable) {
                 if(ScreenFailures.fatal(t))throw t
-                val message=when(t) {
-                    is SecurityException->"Accès au document refusé. Choisissez-le à nouveau."
-                    is java.io.IOException->"Lecture interrompue ; l’ancienne archive reste disponible."
-                    else->t.message?.take(220) ?: "Archive refusée ; l’ancienne archive reste disponible."
-                }
+                val message=RegionalMapPublicFailure.message(t)
                 mutable.value=mutable.value.copy(error=message,message=null)
             } finally {
                 withContext(NonCancellable+Dispatchers.IO) {temp?.delete()}

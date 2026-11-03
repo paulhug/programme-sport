@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
+import java.nio.ByteBuffer
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
@@ -24,13 +26,19 @@ import org.robolectric.annotation.SQLiteMode
 class RestoreSafetyAuditTest {
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
+    /** Keep the complete unique UUID, with room for SQLite's sidecar names in a Windows Robolectric sandbox. */
+    private fun databaseName(): String {
+        val id = UUID.randomUUID()
+        val bytes = ByteBuffer.allocate(16).putLong(id.mostSignificantBits).putLong(id.leastSignificantBits).array()
+        return "a" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes) + ".db"
+    }
     private fun count(db: LocalDatabase, sql: String): Long =
         db.openHelper.readableDatabase.query(sql).use { cursor -> cursor.moveToFirst(); cursor.getLong(0) }
     private val clock = Clock.fixed(Instant.ofEpochMilli(2000), ZoneOffset.UTC)
     private fun fact() = Observation("SYNTHETIC-fact", "weight", 72.0, "kg", 1000, "UTC", Source(Origin.MANUAL, "SYNTHETIC", at = 1000))
 
     @Test fun conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically() = runBlocking {
-        val name = "SYNTHETIC-large-erase-${UUID.randomUUID()}.db"
+        val name = databaseName()
         var db = open(name)
         try {
             val turns = (0..2000).map { i ->
@@ -57,7 +65,7 @@ class RestoreSafetyAuditTest {
     }
 
     @Test fun staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen() = runBlocking {
-        val name = "SYNTHETIC-restore-safety-${UUID.randomUUID()}.db"
+        val name = databaseName()
         var db = open(name)
         try {
             var repo = Repository(db, clock)
@@ -81,7 +89,7 @@ class RestoreSafetyAuditTest {
     }
 
     @Test fun immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite() = runBlocking {
-        val name = "SYNTHETIC-restore-collision-${UUID.randomUUID()}.db"
+        val name = databaseName()
         val db = open(name)
         try {
             val repo = Repository(db, clock); val value = fact()

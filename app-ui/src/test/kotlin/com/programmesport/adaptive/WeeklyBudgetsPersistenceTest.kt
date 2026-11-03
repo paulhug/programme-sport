@@ -8,7 +8,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertEquals
@@ -51,7 +50,7 @@ class WeeklyBudgetsPersistenceTest {
     }
 
     @Test fun legacySettingsSurviveReopenRestoreAndRejectedWrites() = runBlocking {
-        val name = "weekly-budgets-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(context)
         var db = open(name)
         try {
             var repo = Repository(db)
@@ -91,7 +90,7 @@ class WeeklyBudgetsPersistenceTest {
     }
 
     @Test fun recordingAndClearingBudgetsRecalculatesWithoutTouchingEngagementsOrActivities() = runBlocking {
-        val name = "weekly-budgets-plan-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(context)
         var db = open(name)
         try {
             var repo = Repository(db)

@@ -60,7 +60,7 @@ class HealthMultiYearDense2027Test {
     }
 
     @Test fun severalYearsAndADenseSeriesStayExactWithoutHourSplitting() = runBlocking {
-        val name = "SYNTHETIC-multiyear-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         var db = open(name)
         val from = LocalDate.of(2021, 1, 4)
         val through = LocalDate.of(2025, 12, 29)

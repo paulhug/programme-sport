@@ -5,6 +5,8 @@ import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
+import java.nio.ByteBuffer
+import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
@@ -21,6 +23,12 @@ import org.robolectric.annotation.*
 class RepositoryRestoreSafetyTest {
     private val context get()=ApplicationProvider.getApplicationContext<Context>()
     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
+    /** Keep the complete unique UUID, with room for SQLite's sidecar names in a Windows Robolectric sandbox. */
+    private fun databaseName(): String {
+        val id = UUID.randomUUID()
+        val bytes = ByteBuffer.allocate(16).putLong(id.mostSignificantBits).putLong(id.leastSignificantBits).array()
+        return "r" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes) + ".db"
+    }
     private fun payload(id:String, label:String="SYNTHETIC original")=Codec.json.encodeToString(
         Activity(id,"walk",1000,"UTC",duration=60,sources=listOf(Source(Origin.MANUAL,label,at=1000))))
 
@@ -38,7 +46,7 @@ class RepositoryRestoreSafetyTest {
     }
 
     @Test fun erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions()=runBlocking {
-        val name="SYNTHETIC-purge-all-${UUID.randomUUID()}.db";var db=open(name)
+        val name=databaseName();var db=open(name)
         try {
             seedConversation(db,2003);val repo=Repository(db)
             repo.delete("assistant_turn","turn-0000")
@@ -53,7 +61,7 @@ class RepositoryRestoreSafetyTest {
     }
 
     @Test fun failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen()=runBlocking {
-        val name="SYNTHETIC-purge-rollback-${UUID.randomUUID()}.db";var db=open(name)
+        val name=databaseName();var db=open(name)
         try {
             seedConversation(db,201);val repo=Repository(db);val before=repo.backup()
             db.openHelper.writableDatabase.execSQL("CREATE TRIGGER synthetic_purge_abort BEFORE DELETE ON journal WHEN OLD.entity='turn-0150' BEGIN SELECT RAISE(ABORT,'SYNTHETIC_PURGE_ABORT'); END")
@@ -65,7 +73,7 @@ class RepositoryRestoreSafetyTest {
     }
 
     @Test fun oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen()=runBlocking {
-        val name="SYNTHETIC-restore-deletion-${UUID.randomUUID()}.db"; var db=open(name)
+        val name=databaseName(); var db=open(name)
         try {
             val repo=Repository(db);repo.put("activity","a",payload("a"),1000)
             val old=repo.backup();repo.delete("activity","a");val deleted=repo.backup()
@@ -81,7 +89,7 @@ class RepositoryRestoreSafetyTest {
     }
 
     @Test fun collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal()=runBlocking {
-        val name="SYNTHETIC-restore-id-${UUID.randomUUID()}.db";var db=open(name)
+        val name=databaseName();var db=open(name)
         try {
             val repo=Repository(db);repo.put("activity","a",payload("a"),1000);val before=repo.backup()
             val collided=before.copy(entries=before.entries.map {it.copy(payload=payload("a","SYNTHETIC changed"))})

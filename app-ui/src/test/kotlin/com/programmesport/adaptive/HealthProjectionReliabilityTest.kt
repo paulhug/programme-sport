@@ -46,7 +46,7 @@ class HealthProjectionReliabilityTest {
     private suspend fun read(data:HealthDataStore,key:SeriesKey,progress:(Long)->Unit={})=
         readHealthHistory2027(data,key,first,last,HistoryResolution.DAY,zone,progress=progress)
     @Test fun twoSourcesDstUnknownDaysAndOriginalPrecisionSurviveColdAndWarmProjection()=runBlocking {
-        val h=helper("SYNTHETIC-projection-${UUID.randomUUID()}.db")
+        val h=helper(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         try {
             val d=HealthDataStore(h.writableDatabase);val originals=listOf(raw("a"),raw("b",1));originals.forEach {put(d,it)}
             originals.forEach {r->
@@ -67,7 +67,7 @@ class HealthProjectionReliabilityTest {
         } finally {h.close()}
     }
     @Test fun aLateCorrectionRefusesTheWholeReadAndNextReadUsesTheCorrection()=runBlocking {
-        val h=helper("SYNTHETIC-correction-${UUID.randomUUID()}.db")
+        val h=helper(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         try {
             val d=HealthDataStore(h.writableDatabase);val r=raw("a");put(d,r)
             val key=SeriesKey("heart_rate","bpm",HealthMetricExplorer.sourceKey(r));var changed=false
@@ -77,7 +77,7 @@ class HealthProjectionReliabilityTest {
         } finally {h.close()}
     }
     @Test fun aConcurrentImportRefusesMixedProjectionAndReopenUsesAllCommittedPoints()=runBlocking {
-        val name="SYNTHETIC-import-${UUID.randomUUID()}.db";val h=helper(name);val other=helper(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());val h=helper(name);val other=helper(name)
         try {
             val d=HealthDataStore(h.writableDatabase);val r=raw("a");put(d,r)
             val key=SeriesKey("heart_rate","bpm",HealthMetricExplorer.sourceKey(r));var changed=false
@@ -87,7 +87,7 @@ class HealthProjectionReliabilityTest {
         } finally {other.close();h.close()}
     }
     @Test fun closureDuringAReadCannotReturnSuccessAndReopenKeepsOriginals()=runBlocking {
-        val name="SYNTHETIC-close-${UUID.randomUUID()}.db";val h=helper(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());val h=helper(name)
         val r=raw("a");val key=SeriesKey("heart_rate","bpm",HealthMetricExplorer.sourceKey(r))
         try {
             val d=HealthDataStore(h.writableDatabase);put(d,r)
@@ -106,7 +106,7 @@ class HealthProjectionReliabilityTest {
         } finally {h.close()}
     }
     @Test fun cancellationNeverPublishesAPartialResultOrPoisonsTheNextRead()=runBlocking {
-        val h=helper("SYNTHETIC-cancel-${UUID.randomUUID()}.db")
+        val h=helper(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         try {
             val d=HealthDataStore(h.writableDatabase);val r=raw("a");put(d,r)
             val key=SeriesKey("heart_rate","bpm",HealthMetricExplorer.sourceKey(r));var cancelled=false

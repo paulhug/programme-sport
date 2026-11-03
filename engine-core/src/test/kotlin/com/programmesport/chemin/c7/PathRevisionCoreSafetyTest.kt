@@ -121,7 +121,7 @@ class PathRevisionCoreSafetyTest {
 
     @Test fun anUnchangedHonestDocumentWithUnknownRequirementsIsStableWithoutQualifyingItsScope() {
         val f = facts()
-        val unknown = CheminProjector.project(AmbitionUnderstanding.understand("Terminer la Diagonale des Fous dans deux ans"), f)
+        val unknown = CheminProjector.project(AmbitionUnderstanding.understand("Faire 15 tractions strictes"), f)
         assertEquals(PathSeal.OUT_OF_SCOPE, unknown.seal)
         assertTrue(unknown.sessions.isEmpty())
         assertTrue(com.programmesport.chemin.c4.reception.PathStructureCritic.check(unknown, f).isEmpty())

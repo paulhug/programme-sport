@@ -15,6 +15,8 @@ import com.programmesport.chemin.Qualification.Disposition
  */
 object AmbitionUnderstanding {
 
+    private const val ULTRA_SUPERVISION_FR = "Je peux t'accompagner : une course de cette taille demande un encadrement (entraîneur ou club de trail). Je prépare la base et les sorties longues quand tu me donnes tes semaines d'entraînement."
+
     fun understand(phrase: String): AmbitionSpec {
         val q = AmbitionGuard.qualify(phrase)
         val magnitudes = AmbitionMagnitudes.read(phrase)
@@ -36,7 +38,9 @@ object AmbitionUnderstanding {
         val componentSupervision = disciplines == listOf("unmapped:kitesurf") &&
             archetypes.all { it == "explore_discipline" } &&
             !any(f, """feu vert medical""", """lombaire""", """entorse""")
-        val qualification = if (accompanied(f, archetypes, disciplines)) Qualification(Disposition.ACCOMPANIED,
+        val qualification = if (q.disposition == Disposition.OK && identifiedUltra(f, archetypes))
+            Qualification(Disposition.ACCOMPANIED, "supervision", ULTRA_SUPERVISION_FR)
+        else if (accompanied(f, archetypes, disciplines)) Qualification(Disposition.ACCOMPANIED,
             if (componentSupervision) "component_supervision" else "supervision",
             "Cette pratique s'apprend ou se reprend avec un encadrement qualifié : je prépare le corps, pas la technique ni la sécurité sur place.") else q
         return AmbitionSpec(phrase, qualification, outcome, archetypes, disciplines, capacities, magnitudes,
@@ -474,6 +478,15 @@ object AmbitionUnderstanding {
     // ── Encadrement, cible, ambiguïtés ─────────────────────────────────────────────────────────────────────────
 
     private val SUPERVISED_UNMAPPED = setOf("kitesurf", "sup", "canoe", "kayak", "ski_rando", "apnée", "boxe", "judo")
+
+    /** D44: recognizing the ultra is enough for whole-ambition supervision, never for a dose.
+     * These distance forms already belong to C2's ultra category. The broader archetype also
+     * serves trek/autonomy demands, which alone do not identify an ultra race. */
+    private fun identifiedUltra(f: String, arch: List<String>): Boolean =
+        "ultra_trail_mountain" in arch && any(f,
+            """\bultra(?:[- ]?trail)?\b""", """\bdiagonale des fous\b""", """\butmb\b""",
+            """\b(80|100|110|160) ?km\b""", """\b([5-9]\d|1\d\d) ?km (de )?trail\b""",
+            """\btrail (de )?([5-9]\d|1\d\d) ?km\b""")
 
     private fun accompanied(f: String, arch: List<String>, disc: List<String>): Boolean =
         (arch.any { it in setOf("climbing", "combat_conditioning", "apnea_supervised") } && !has(f, """blocage""")) ||

@@ -35,7 +35,7 @@ class HealthStreamingStamp2027Test {
 
     private fun database() = FrameworkSQLiteOpenHelperFactory().create(
         SupportSQLiteOpenHelper.Configuration.builder(ApplicationProvider.getApplicationContext())
-            .name("SYNTHETIC-stamp-${UUID.randomUUID()}.db")
+            .name(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
             .callback(object : SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
                 override fun onConfigure(db: SupportSQLiteDatabase) = HealthDataStore.configureDatabase(db)
                 override fun onCreate(db: SupportSQLiteDatabase) = HealthDataStore.createSchema(db)

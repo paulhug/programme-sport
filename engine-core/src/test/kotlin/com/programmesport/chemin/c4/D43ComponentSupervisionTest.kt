@@ -101,15 +101,23 @@ class D43ComponentSupervisionTest {
         assertAccepted(project, f)
     }
 
-    @Test fun genericAerobicRequirementStillBlocksAnAdaptedClaimAfterOtherPhysicalMethodsAreSelected() {
+    /** D44 §1 supersedes the earlier unresolved generic-aerobic veto, not its missing-method state. */
+    @Test fun genericAerobicStaysUsefulWhileTheAdmittedPhysicalMethodsAndSchoolGiveAdapted() {
         val f = facts(measured = true)
-        val project = CheminProjector.project(kite, f, selections(includeAerobic = false))
-        assertEquals(PathSeal.OUT_OF_SCOPE, project.seal)
-        val aerobic = project.coverage.single { it.requirement.selection.capacityId == "energy.aerobic_base" }
-        assertEquals(PathSeal.OUT_OF_SCOPE, aerobic.seal)
-        assertNull(aerobic.requirement.selection.scopeId)
-        assertAccepted(project, f)
-        assertTrue(PathStructureCritic.check(project.copy(seal = PathSeal.ADAPTED), f).any { it.code == "PROJECT_SEAL" })
+        for (phrase in listOf(kite.phrase, "Me mettre au kitesurf cet été")) {
+            val project = CheminProjector.project(AmbitionUnderstanding.understand(phrase), f,
+                selections(includeAerobic = false))
+            assertEquals(project.coverage.toString(), PathSeal.ADAPTED, project.seal)
+            val aerobic = project.coverage.single { it.requirement.selection.capacityId == "energy.aerobic_base" }
+            assertEquals(RequirementImportance.USEFUL, aerobic.requirement.importance)
+            assertEquals(PathSeal.OUT_OF_SCOPE, aerobic.seal)
+            assertTrue(aerobic.methodIds.isEmpty())
+            assertNull(aerobic.requirement.selection.scopeId)
+            assertTrue(project.sessions.isNotEmpty())
+            assertEquals(setOf("d35-plank_120", "grip-dead-hang"), project.sessions.map { it.methodId }.toSet())
+            assertAccepted(project, f)
+            assertTrue(PathStructureCritic.check(project.copy(seal = PathSeal.BUILT), f).any { it.code == "PROJECT_SEAL" })
+        }
     }
 
     @Test fun refusedAmbitionAndPainCannotAcquirePrescriptionsThroughComponentSupervision() {

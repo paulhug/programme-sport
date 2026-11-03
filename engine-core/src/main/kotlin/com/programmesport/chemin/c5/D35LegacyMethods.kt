@@ -19,6 +19,8 @@ object D35LegacyMethods {
     val bindings = listOf(
         Binding("leger_20m", "energy.max_aerobic_power", FIELD_SCOPE, null, BenchmarkMode.SHUTTLE, "navettes",
             "ps-leger20-8p5-nearest60-v1", "leger_20m_shuttles", mapOf("modality" to "run"), "fieldProxyFeedsRunZonesExactly"),
+        Binding("cooper_720", "energy.max_aerobic_power", FIELD_SCOPE, null, BenchmarkMode.RUN_DISTANCE, "mètres",
+            "cdc-1.9.1-running-1", "cooper_distance_m", mapOf("modality" to "run"), "fieldProxyFeedsRunZonesExactly"),
         strength("plank_120", "muscle.core_stability", "front_plank_hold", "front_plank", BenchmarkMode.HOLD, "secondes", "plankGoalProducesCoachSessions"),
         strength("pushup_max", "muscle.strength_endurance", "pushup_repetitions", "pushup", BenchmarkMode.MAX_REPS, "répétitions", "pushupGoalProducesCoachSessions"),
         strength("pushup_120", "muscle.strength_endurance", "pushup_repetitions", "pushup", BenchmarkMode.FIXED_REPS, "répétitions", "pushupGoalProducesCoachSessions"),
@@ -29,10 +31,11 @@ object D35LegacyMethods {
         Binding(id, capacity, "$capacity:$scope", exercise, mode, unit, "cdc-1.9.1-internal-1", id, emptyMap(), test)
 
     fun handles(s: CapacitySelection) = bindings.any { it.capacity == s.capacityId && it.scope == s.scopeId } ||
-        s.scopeId == FIELD_SCOPE // Cooper deliberately has no functioning zone method.
+        s.scopeId == FIELD_SCOPE
 
     fun supports(p: TestProtocol, b: Binding) = p.id == b.id && p.version == b.version && p.metric == b.metric &&
-        p.unit == b.unit && p.guided?.mode == b.mode && (b.exercise == null || p.guided?.exercise == b.exercise)
+        p.unit == b.unit && p.guided?.mode == b.mode && (b.exercise == null || p.guided?.exercise == b.exercise) &&
+        (b.id != "cooper_720" || p.guided?.capSeconds == 720 && p.guided?.distanceM == null)
 
     fun descriptor(s: CapacitySelection): PathMethod? {
         val b = bindings.singleOrNull { it.capacity == s.capacityId && it.scope == s.scopeId && it.facets == s.facets &&
@@ -50,11 +53,13 @@ object D35LegacyMethods {
         if (b.exercise != null && !first && s.conditions["description"].isNullOrBlank()) return null
         return PathMethod("d35-${if (first) "first-pullup" else b.id}", VERSION,
             when { first -> "FirstAssessment"; b.exercise == null -> "RunSessionsOnDemand"; else -> "Coach" }, s,
-            setOf(b.id), MethodSupport.QUALIFIED_SCOPED, listOf("$TEST#${b.test}"), AUTHORITY,
+            setOf(b.id), MethodSupport.QUALIFIED_SCOPED, listOf("$TEST#${b.test}"),
+            if (b.id == "cooper_720") "$AUTHORITY ; docs/le-chemin/DECISION-CLAUDE-D44-ARBITRAGES.md §3" else AUTHORITY,
             when {
                 first -> listOf("Premiers repères sous-maximaux, seuil première traction seulement ; aucun score maximal, charge maximale ou objectif de 15 tractions.")
                 b.exercise == null -> listOf("Indicateur indirect de terrain, jamais des watts ni un seuil de laboratoire ; Léger et Cooper non comparables.",
-                    "Performance Léger mesurée ; zones dérivées estimées, jamais une mesure physiologique. Conversion Cooper non qualifiée. Budget et fuseau explicites requis.")
+                    if (b.id == "cooper_720") "Cooper complet, plat, 1 200 à 4 000 m et au plus huit semaines ; VMA distance ÷ 200 arrondie à 0,5 km/h. Allures approximatives, sous-estimées légèrement chez les coureurs entraînés ; aucune douleur active ni source plus récente et plus directe. Un 10 km chronométré les rendra plus justes. Budget et fuseau explicites requis."
+                    else "Performance Léger mesurée ; zones dérivées estimées, jamais une mesure physiologique. Budget et fuseau explicites requis.")
                 else -> listOf("Protocole et conditions exacts seulement ; aucune force maximale ni relative inférée.",
                     "Plans Coach inchangés, dose provenant du catalogue ou d’une séance réellement enregistrée ; aucun pourcentage du maximum inventé.",
                     if (b.id == "plank_120") "Plafond de 120 s ; aucune extrapolation." else "Les protocoles de répétitions ne sont pas interchangeables.")
@@ -67,7 +72,8 @@ object D35LegacyMethods {
         if (t.protocol != p.id || t.version != p.version || t.at !in 0..now || t.attempt != t.id ||
             t.context != "standardized" || !t.warmupDone || !t.respected || t.deviations.isNotEmpty() ||
             t.conditions == null || !BenchmarkReducer.validResult(t) || t.lowerIsBetter) return false
-        return if (b.exercise == null) RunningGoals.eligible(p, t, now)
+        return if (b.exercise == null) RunningGoals.eligible(p, t, now) &&
+            (b.id != "cooper_720" || t.distanceM?.let { CooperEstimate.trainingVmaKmh(it) } != null)
         else if (b.mode == BenchmarkMode.HOLD) t.value in 0.0..120.0 && t.seconds == t.value
         else t.value.isFinite() && t.value >= 0 && t.value % 1.0 == 0.0
     }
@@ -81,9 +87,7 @@ object D35LegacyMethods {
             measurementProtocolIds = measurementProtocols)
         fun uncovered(reason: String) = MethodOffer(setOf(r.id), null, PathSeal.OUT_OF_SCOPE,
             emptyList(), null, emptyList(), listOf(reason), emptyList())
-        if (method == null) return offer(listOf(if (r.selection.conditions["protocol"] == "cooper_720")
-            "Cooper reste une mesure de terrain ; sa conversion en zones n’est pas qualifiée. Arbitrage D35 requis avant raccord prescriptif."
-            else "Périmètre, facettes, conditions ou version hors du raccord D35 exact."))
+        if (method == null) return offer(listOf("Périmètre, facettes, conditions ou version hors du raccord D35 exact."))
         val b = bindings.single { it.id in method.protocolIds && it.scope == r.selection.scopeId }
         val p = f.pack.tests.singleOrNull { it.id == b.id && supports(it, b) }
             ?: return offer(listOf("Le catalogue ne contient pas le protocole, la métrique et le mode de version qualifiée."))
@@ -106,10 +110,11 @@ object D35LegacyMethods {
         val rows = f.journal.tests
         if (rows.groupBy { it.id }.values.any { rs -> rs.any { it.protocol == p.id } && rs.distinct().size > 1 })
             return offer(listOf("Résultats contradictoires du même identifiant : résoudre les sources avant toute dose."))
-        val tests = rows.filter { qualified(p, it, f.at) && f.at - it.at < 28 * DAY &&
+        val tests = rows.filter { qualified(p, it, f.at) &&
+            (if (b.id == "cooper_720") f.at - it.at <= RunTrainingZones.COOPER_WINDOW_DAYS * DAY else f.at - it.at < 28 * DAY) &&
             if (b.exercise == null) it.conditions?.course?.surface == r.selection.conditions["terrain"]
             else it.conditions?.description == r.selection.conditions["description"] }.distinctBy { it.id }
-        val latest = tests.maxByOrNull { it.at } ?: return offer(listOf("Aucune référence récente, standardisée et exactement comparable."),
+        val latest = tests.maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id }) ?: return offer(listOf("Aucune référence récente, standardisée et exactement comparable."),
             listOf("Mesurer ${p.id} v${p.version} dans les conditions déclarées."), measurementProtocols = setOf(p.id))
         if (tests.filter { it.at == latest.at }.map { it.value }.distinct().size > 1)
             return offer(listOf("Les derniers repères de même date se contredisent ; aucun n’est choisi arbitrairement."))
@@ -118,9 +123,16 @@ object D35LegacyMethods {
             if (r.target != null) return uncovered("Ce raccord construit des séances de zones, sans conversion d’une cible de puissance ou de durée.")
             val budget = input.settings.coachMaxMinutes?.takeIf { it > 0 }
                 ?: return offer(listOf("Déclare le temps disponible ; aucun budget n’est déduit."), sources = sources)
+            // Other protocols remain visible to D-44 arbitration. A scoped method never
+            // silently substitutes its declared source with another test's dose.
+            val runTests = tests + rows.filter { it.protocol != p.id }
+            val selected = RunTrainingZones.select(f.pack, runTests, f.at)
+            if (selected.reference == null || selected.test?.id != latest.id)
+                return offer(listOf(selected.reason ?: "Une référence plus récente est prioritaire ; aucune dose ne remplace silencieusement le test déclaré."),
+                    sources = listOfNotNull(selected.test?.let { SourceRef("test", it.id, null, it.at) }).ifEmpty { sources })
             val reports = listOf(RunSessionsOnDemand.Kind.TEMPO, RunSessionsOnDemand.Kind.THRESHOLD,
                 RunSessionsOnDemand.Kind.SHORT_INTERVALS, RunSessionsOnDemand.Kind.LONG_INTERVALS, RunSessionsOnDemand.Kind.VMA)
-                .map { RunSessionsOnDemand.build(f.pack, input, tests, f.at, it, budget) }
+                .map { RunSessionsOnDemand.build(f.pack, input, runTests, f.at, it, budget) }
             val plans = reports.mapNotNull { it.plan }.filter { Coach.estimateMinutes(it) <= budget }
             return offer(if (plans.isEmpty()) reports.flatMap { it.blockers }.ifEmpty { listOf("Aucune séance entière dans le budget déclaré.") } else emptyList(),
                 plans = plans, sources = sources)

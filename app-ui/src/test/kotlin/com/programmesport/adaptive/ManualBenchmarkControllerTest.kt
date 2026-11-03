@@ -115,7 +115,7 @@ class ManualBenchmarkControllerTest {
 
     @Test fun canonicalReopenPreservesOldResultsAndFeedsRealC3ThenC4WithoutAnInventedActivity() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<TestSportApplication>()
-        val name = "SYNTHETIC-manual-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = Room.databaseBuilder(app, LocalDatabase::class.java, name).build()
         try {
             val repo = Repository(db, clock)

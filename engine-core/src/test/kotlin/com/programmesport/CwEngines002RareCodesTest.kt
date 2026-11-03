@@ -191,27 +191,20 @@ class CwEngines002RareCodesTest {
             seconds = 720.0, distanceM = distanceM)
     }
 
-    @Test fun RunZonesFromCooperEstimateIsUnreachableByProductPolicy() {
-        // Consolidation canonique : politique Android (programme-sport 15a15423) — un Cooper ne
-        // dérive aucune zone. Le code reste déclaré (compatibilité des contrats), il devient
-        // inatteignable par décision produit ; le Cooper reste exposé comme référence liée.
+    @Test fun RunZonesFromCooperEstimateUsesTheQualifiedD44ApproximationAndActualSource() {
         val test = cooper(2600.0, 3)
-        assertNull(RunTrainingZones.fromCooper(2600.0, test.at))
+        assertEquals(13.0, RunTrainingZones.fromCooper(2600.0, test.at)!!.vmaKmh, 1e-12)
         val x = run(S.input(S.history), listOf(test), RunSessionsOnDemand.Kind.THRESHOLD)
-        assertNull(x.report.plan)
-        assertFalse(x.notices.any { it.code == Code.RUN_ZONES_FROM_COOPER_ESTIMATE })
-        val missing = x.refusals.single { it.code == Code.RUN_REFERENCE_MISSING }
-        assertEquals(ReferenceKind.COOPER_ESTIMATE, missing.facts.reference?.kind)
-        assertEquals(test.id, missing.facts.reference?.id)
-        assertEquals(test.at, missing.facts.reference?.at)
-        assertTrue(missing.legacyText.contains("La conversion Cooper en zones n\u2019est pas qualifi\u00e9e"))
-        // Contre-épreuve : un Luc Léger complet ouvre les zones, Cooper présent ou non.
-        val both = run(S.input(S.history), listOf(test, S.leger()), RunSessionsOnDemand.Kind.THRESHOLD)
+        assertNotNull(x.report.plan)
+        val notice = x.notices.single { it.code == Code.RUN_ZONES_FROM_COOPER_ESTIMATE }
+        assertEquals(ReferenceKind.COOPER_ESTIMATE, notice.facts.reference?.kind)
+        assertEquals(test.id, notice.facts.reference?.id)
+        assertEquals(test.at, notice.facts.reference?.at)
+        val both = run(S.input(S.history), listOf(test, S.leger().copy(at = test.at + 1)), RunSessionsOnDemand.Kind.THRESHOLD)
         assertNotNull(both.report.plan)
         assertFalse(both.notices.any { it.code == Code.RUN_ZONES_FROM_COOPER_ESTIMATE })
         assertTrue(both.notices.any { it.code == Code.RUN_ZONES_FROM_LEGER })
     }
-
     private fun burpeeSession(id: String, daysAgo: Double, reps: Int, rir: Int): Activity {
         val at = NOW - (daysAgo * DAY).toLong()
         val target = Step("$id-main", "burpee", Block.MAIN, 3, reps = reps, rest = 75, rir = 4, tempo = "2 / 1 / 2", instruction = "Burpee", purpose = "Station")

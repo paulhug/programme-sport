@@ -2,14 +2,14 @@ package com.programmesport
 
 import kotlin.math.roundToInt
 
-/** Zones from a valid, dated standardized shuttle test, using explicit km/h to m/s
- * conversion. The laboratory Cooper conversion is unqualified and returns no zones;
- * measured Cooper results stay available to the rest of the product unchanged. */
+/** Dated standardized references only. D-44 Cooper approximations and measured Léger
+ * stage references retain separate fractions and explicit km/h to m/s conversion. */
 object RunTrainingZones {
     private const val DAY = 86_400_000L
 
     /** Fenêtre de validité du test servant de référence (28 j, même règle que le spécifique course). */
     const val WINDOW_DAYS = 28
+    const val COOPER_WINDOW_DAYS = 56
 
     enum class ZoneKind(val label: String, val lowFraction: Double, val highFraction: Double) {
         ENDURANCE("Endurance fondamentale", 0.60, 0.72),
@@ -43,7 +43,7 @@ object RunTrainingZones {
         val vmaMs: Double,
         val at: Long,
         val basis: String,
-        /** Une VMA issue du Cooper (Astrand) est une ESTIMATION ; un Luc Léger complet est une mesure de palier. */
+        /** D-44 Cooper is an approximation; a complete Léger is a measured stage. */
         val estimated: Boolean,
     ) {
         init {
@@ -69,46 +69,79 @@ object RunTrainingZones {
             "Luc Léger : dernier palier entièrement réussi $completed ($kmh km/h)", estimated = false)
     }
 
-    /** No qualified Cooper-to-VMA conversion is available in this integration. */
+    /** D-44 arithmetic only. Protocol, date, competing sources and pain need caller guards. */
     fun fromCooper(distanceM: Double, at: Long): VmaReference? {
-        // The laboratory formula distanceM * 105 / 12000 was labelled m/s but
-        // produces 24.5 m/s for 2800 m. No unverified replacement prescription.
-        // Keep the measured Cooper result; only its zone conversion is unavailable.
-        return null
+        val kmh = CooperEstimate.trainingVmaKmh(distanceM) ?: return null
+        return VmaReference(kmh / 3.6, at,
+            "Cooper : $distanceM m en 12 min, VMA estimée $kmh km/h (approximation D-44)", estimated = true)
     }
+
+    data class Selection(val reference: VmaReference?, val test: TestResult?,
+        /** A more recent direct performance is kept as itself, never converted into a Léger. */
+        val preferredTenKm: TestResult? = null, val reason: String? = null)
 
     /**
      * Référence applicable depuis un test standardisé daté ; null avec raison si absent,
      * périmé ou d'un protocole non-course. Aucune invention.
      */
     fun applicable(pack: Pack, tests: List<TestResult>, now: Long): Pair<VmaReference?, String?> {
+        val selection = select(pack, tests, now)
+        return selection.reference to selection.reason
+    }
+
+    /** Canonical arbitration retains the actual test identity. No clock, writes or 10 km formula. */
+    fun select(pack: Pack, tests: List<TestResult>, now: Long): Selection {
         val leger = pack.tests.firstOrNull { it.id == "leger_20m" }
         val cooper = pack.tests.firstOrNull { it.id == "cooper_720" }
+        val tenKm = pack.tests.firstOrNull { it.id == "run_10k" && it.guided?.mode == BenchmarkMode.RUN_TIME && it.guided?.distanceM == 10_000.0 }
+        val protocols = setOfNotNull(leger?.id, cooper?.id, tenKm?.id)
+        if (tests.groupBy { it.id }.values.any { rows -> rows.any { it.protocol in protocols } && rows.distinct().size > 1 })
+            return Selection(null, null, reason = "Résultats contradictoires du même identifiant : résoudre les sources avant toute allure.")
         val valid = tests.filter { t ->
-            t.at in (now - WINDOW_DAYS * DAY)..now && t.attempt == t.id && t.context == "standardized" &&
+            t.at in 0..now && t.attempt == t.id && t.context == "standardized" &&
                 t.warmupDone && t.respected && t.deviations.isEmpty() && BenchmarkReducer.validResult(t)
+        }.distinct()
+        val candidates = valid.mapNotNull { test ->
+            val ref = when {
+                leger != null && test.protocol == leger.id && test.version == leger.version && test.at >= now - WINDOW_DAYS * DAY &&
+                    test.shuttle != null && test.shuttle!!.stage > 0 ->
+                    fromShuttle(test.shuttle!!.stage, test.shuttle!!.shuttle, test.at)
+                cooper != null && cooper.guided?.mode == BenchmarkMode.RUN_DISTANCE && cooper.guided?.capSeconds == 720 &&
+                    test.at >= now - COOPER_WINDOW_DAYS * DAY && RunningGoals.eligible(cooper, test, now) ->
+                    test.distanceM?.let { fromCooper(it, test.at) }
+                else -> null
+            }
+            ref?.let { test to it }
         }
-        val legerRef = valid
-            .filter { leger != null && it.protocol == leger.id && it.shuttle != null && it.shuttle!!.stage > 0 }
-            .maxByOrNull { it.at }
-            ?.let { fromShuttle(it.shuttle!!.stage, it.shuttle!!.shuttle, it.at) }
-        val cooperRef = valid
-            .filter { cooper != null && it.protocol == cooper.id && it.distanceM != null }
-            .maxByOrNull { it.at }
-            ?.let { fromCooper(it.distanceM!!, it.at) }
-        // Un Luc Léger complet (mesure de palier) prime sur un Cooper (estimation).
-        val ref = legerRef ?: cooperRef
-        return ref to if (ref == null)
-            "Aucun test de course valide dans les $WINDOW_DAYS derniers jours : aucune zone ni allure spécifique ne peut être prescrite ; passe un Luc Léger complet. La conversion Cooper en zones n’est pas qualifiée et ne prescrit aucune allure."
-        else null
+        val newest = candidates.maxWithOrNull(compareBy<Pair<TestResult, VmaReference>> { it.first.at }
+            .thenBy { !it.second.estimated }.thenBy { it.first.id })
+        if (newest != null) {
+            val tied = candidates.filter { it.first.at == newest.first.at && it.second.estimated == newest.second.estimated }
+            if (tied.map { it.second.vmaMs }.distinct().size > 1)
+                return Selection(null, null, reason = "Les derniers repères de même date se contredisent ; aucune allure n'est choisie arbitrairement.")
+            val direct = if (newest.second.estimated) valid
+                .filter { tenKm != null && RunningGoals.eligible(tenKm, it, now) && it.at >= newest.first.at }
+                .maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id }) else null
+            if (direct != null) return Selection(null, direct, direct,
+                "Un 10 km chronométré plus récent ou de même date est une référence plus directe ; aucune zone Cooper ne lui est substituée.")
+            return Selection(newest.second, newest.first)
+        }
+        return Selection(null, null, reason =
+            "Aucun Léger valide dans les $WINDOW_DAYS derniers jours ni Cooper complet, plat et valide dans les $COOPER_WINDOW_DAYS derniers jours : aucune allure spécifique ne peut être prescrite.")
     }
 
     /** Fenêtre d'allure d'une zone depuis la VMA ; null si la référence manque. */
     fun paceWindow(reference: VmaReference?, kind: ZoneKind): PaceWindow? {
         val vma = reference ?: return null
         // Allure (s/km) = 1000 / (fraction × VMA m/s). Plus la fraction est haute, plus l'allure est rapide.
-        val fastest = (1000.0 / (kind.highFraction * vma.vmaMs)).roundToInt()
-        val slowest = (1000.0 / (kind.lowFraction * vma.vmaMs)).roundToInt()
+        val (low, high) = if (vma.estimated) when (kind) {
+            ZoneKind.ENDURANCE -> 0.60 to 0.70
+            ZoneKind.TEMPO -> 0.75 to 0.80
+            ZoneKind.SEUIL -> 0.80 to 0.88
+            ZoneKind.VMA -> 0.95 to 1.00
+        } else kind.lowFraction to kind.highFraction
+        val fastest = (1000.0 / (high * vma.vmaMs)).roundToInt()
+        val slowest = (1000.0 / (low * vma.vmaMs)).roundToInt()
         return PaceWindow(kind, fastest.coerceAtLeast(1), slowest.coerceAtLeast(fastest.coerceAtLeast(1)))
     }
 

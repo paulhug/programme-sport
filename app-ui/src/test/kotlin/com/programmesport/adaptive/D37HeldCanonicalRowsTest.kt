@@ -34,7 +34,7 @@ class D37HeldCanonicalRowsTest {
             override fun instant(): Instant = Instant.ofEpochMilli(wall)
         }
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "SYNTHETIC-d37-held-rows-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         try {
             val repo = Repository(db, clock)

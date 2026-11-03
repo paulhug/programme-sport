@@ -31,7 +31,7 @@ class D37ManualBenchmarkJourneyTest {
 
     @Test fun explicitPersonalFormReviewsConfirmsAndReopensOneExactCanonicalTimeWhileLegacyBytesStayIntact() {
         val app = ApplicationProvider.getApplicationContext<TestSportApplication>()
-        val name = "SYNTHETIC-d37-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = Room.databaseBuilder(app, LocalDatabase::class.java, name).build()
         try {
             val repo = Repository(db, clock)

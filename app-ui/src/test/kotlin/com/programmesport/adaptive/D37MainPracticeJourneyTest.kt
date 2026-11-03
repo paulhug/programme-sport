@@ -62,7 +62,7 @@ class D37MainPracticeJourneyTest {
         val fixtureApp = compose.activity.applicationContext
         val seeded = compose.repositoryFixture {
             val app = fixtureApp
-            val seedName = "SYNTHETIC-d37-closed-fixture-${UUID.randomUUID()}.db"
+            val seedName = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
             val seedDb = Room.databaseBuilder(app, LocalDatabase::class.java, seedName).build()
             try {
                 val seed = Repository(seedDb)

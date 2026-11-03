@@ -58,6 +58,10 @@ class D35LegacyMethodsTest {
                 seconds = ShuttleBenchmark.legs[score.total - 1].endMs / 1000.0,
                 distanceM = score.total * 20.0, shuttle = score)
         }
+        if (id == "cooper_720") return TestResult("ref-$id", id, 2600.0, now - day, true, true,
+            context = "standardized", version = p.version, attempt = "ref-$id", seconds = 720.0, distanceM = 2600.0,
+            conditions = BenchmarkConditions("Piste mesurée", warmupDose = 2,
+                course = BenchmarkCourse("road", true, true, 300, 390)))
         return TestResult("ref-$id", id, if (id == "plank_120") 60.0 else 20.0, now - day, true, true,
             context = "standardized", version = p.version, attempt = "ref-$id",
             conditions = BenchmarkConditions("Conditions réelles A", warmupDose = 2),
@@ -121,10 +125,37 @@ class D35LegacyMethodsTest {
         assertTrue(o.method!!.limitsFr.any { "zones dérivées estimées" in it })
         val absent = f.copy(journal = f.journal.copy(input = f.journal.input.copy(settings = f.journal.input.settings.copy(coachMaxMinutes = null))))
         assertTrue(offer("leger_20m", absent).plans.isEmpty())
-        val cooper = requirement("leger_20m").let { it.copy(selection = it.selection.copy(metric = "cooper_distance_m",
-            conditions = it.selection.conditions + ("protocol" to "cooper_720") + ("protocol_version" to "cdc-1.9.1-running-1"))) }
-        assertEquals(PathSeal.OUT_OF_SCOPE, offer("leger_20m", f, cooper).seal)
-        assertNull(RunTrainingZones.fromCooper(2800.0, now))
+        val cf = facts("cooper_720")
+        val ct = cf.journal.tests.single()
+        val co = offer("cooper_720", cf)
+        assertEquals(PathSeal.BUILT, co.seal); assertEquals(5, co.plans.size)
+        assertTrue(PathMethods.admits(co.method!!))
+        assertEquals(listOf(RunSessionsOnDemand.Kind.TEMPO, RunSessionsOnDemand.Kind.THRESHOLD,
+            RunSessionsOnDemand.Kind.SHORT_INTERVALS, RunSessionsOnDemand.Kind.LONG_INTERVALS, RunSessionsOnDemand.Kind.VMA)
+            .mapNotNull { RunSessionsOnDemand.build(pack, cf.journal.input, cf.journal.tests, now, it, 60).plan }, co.plans)
+        assertEquals(listOf(SourceRef("test", ct.id, null, ct.at)), co.sources)
+        for ((distance, expected) in listOf(1200.0 to 6.0, 1250.0 to 6.5, 2800.0 to 14.0, 4000.0 to 20.0))
+            assertEquals(expected, RunTrainingZones.fromCooper(distance, now)!!.vmaKmh, 1e-12)
+        for (distance in listOf(1199.0, 4001.0)) {
+            assertNull(RunTrainingZones.fromCooper(distance, now))
+            assertTrue(offer("cooper_720", cf.copy(journal = cf.journal.copy(tests =
+                listOf(ct.copy(value = distance, distanceM = distance))))).plans.isEmpty())
+        }
+        val old = ct.copy(at = now - 56 * day - 1)
+        assertTrue(offer("cooper_720", cf.copy(journal = cf.journal.copy(tests = listOf(old)))).plans.isEmpty())
+        assertEquals(5, offer("cooper_720", cf.copy(journal = cf.journal.copy(tests = listOf(ct.copy(at = now - 56 * day))))).plans.size)
+        val recentLeger = f.journal.tests.single().copy(at = ct.at + 1)
+        val preferred = cf.copy(journal = cf.journal.copy(tests = listOf(ct, recentLeger)))
+        assertTrue(offer("cooper_720", preferred).plans.isEmpty())
+        assertEquals(recentLeger.id, RunTrainingZones.select(pack, preferred.journal.tests, now).test!!.id)
+        val timed = ct.copy(id = "ref-10km", attempt = "ref-10km", protocol = "run_10k", at = ct.at + 1,
+            version = pack.tests.single { it.id == "run_10k" }.version,
+            value = 3000.0, seconds = 3000.0, distanceM = 10_000.0, lowerIsBetter = true)
+        val directPreferred = cf.copy(journal = cf.journal.copy(tests = listOf(ct, timed)))
+        val withheld = offer("cooper_720", directPreferred)
+        assertTrue(withheld.plans.isEmpty())
+        assertEquals(listOf(SourceRef("test", timed.id, null, timed.at)), withheld.sources)
+        assertEquals(timed, RunTrainingZones.select(pack, directPreferred.journal.tests, now).preferredTenKm)
     }
 
     @Test fun firstPullupAssessmentRunsOnPullupMax() {

@@ -69,7 +69,7 @@ class JournalScreenLocalStoreTest {
     }
 
     @Test fun historyScreenReadsStoredPartialAbandonedAndCorrectedActivities() {
-        val name = "journal-screen-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         try {
             runBlocking {

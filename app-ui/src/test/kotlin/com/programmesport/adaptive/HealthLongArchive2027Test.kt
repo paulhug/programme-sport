@@ -104,7 +104,7 @@ class HealthLongArchive2027Test {
         record(id, type, at, end, 0, buildJsonObject { put(field, quantity(value, unit)) })
 
     @Test fun aSpanBeyondTheReaderIsRefusedWhole() = runBlocking {
-        val name = "SYNTHETIC-refuse-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val data = HealthDataStore(db.writableDatabase)
@@ -116,7 +116,7 @@ class HealthLongArchive2027Test {
     }
 
     @Test fun fiveYearsOfSeveralFamiliesStayExactAcrossOpenNavigationFilterReturnAndReopen() = runBlocking {
-        val name = "SYNTHETIC-families-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         var db = open(name)
         val days = ChronoUnit.DAYS.between(from, through).toInt() + 1
         val results = mutableListOf<JsonObject>()

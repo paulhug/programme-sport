@@ -43,9 +43,9 @@ class HeldPathTwelveWeekJourneyTest {
     private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
 
     @Test fun twelveWeeksKeepAdoptUndoAndRestorePreserveHistoricalDocumentsWithoutInventingCompletions() = runBlocking {
-        val name = "SYNTHETIC-twelve-week-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         var db = open(name)
-        val destinationName = "SYNTHETIC-twelve-week-restored-${UUID.randomUUID()}.db"
+        val destinationName = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         var destination: LocalDatabase? = null
         try {
             val repo = Repository(db, clock)

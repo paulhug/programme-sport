@@ -84,7 +84,7 @@ class OnDemandTypedAdapterTest {
         assertTrue(bridge.prescriptions.any { it.role == StepPrescriptions.Role.COOLDOWN })
     }
 
-    @Test fun legerReferenceIsTransmittedAndCooperPrescribesNoZone() {
+    @Test fun legerMeasurementAndCooperApproximationKeepTheirActualSources() {
         val absent = OnDemandTypedAdapter.from(
             propose(input(history()), tests = emptyList(), kind = SessionKind.RUN, minutes = 40, run = RunSessionsOnDemand.Kind.VMA),
             pack, now,
@@ -153,21 +153,63 @@ class OnDemandTypedAdapterTest {
         assertEquals(StepPrescriptions.PaceBasis.LEGER_TEST, partialPace.basis)
 
         val cooper = cooper(2600.0, 3)
-        assertNull(RunTrainingZones.fromCooper(2600.0, cooper.at))
+        val cooperReference = RunTrainingZones.fromCooper(2600.0, cooper.at)!!
+        assertTrue(cooperReference.estimated)
+        assertEquals(13.0, cooperReference.vmaKmh, 1e-9)
+        val cooperEngine = RunSessionsOnDemand.explain(pack, input(history()), listOf(cooper), now, RunSessionsOnDemand.Kind.THRESHOLD, 40)
         val cooperBridge = OnDemandTypedAdapter.from(
-            RunSessionsOnDemand.explain(pack, input(history()), listOf(cooper), now, RunSessionsOnDemand.Kind.THRESHOLD, 40),
+            cooperEngine,
             runRequest(40, RunSessionsOnDemand.Kind.THRESHOLD), pack, now,
         )
-        assertNull(cooperBridge.plan)
-        assertEquals(OnDemandTypedAdapter.RunReferenceReading.State.COOPER_WITHOUT_ZONES, cooperBridge.runReference!!.state)
+        assertNotNull(cooperBridge.plan)
+        assertEquals(OnDemandTypedAdapter.RunReferenceReading.State.APPLIED_COOPER, cooperBridge.runReference!!.state)
         assertEquals(cooper.id, cooperBridge.runReference.reference!!.id)
         assertEquals(cooper.at, cooperBridge.runReference.reference.at)
-        assertNull(cooperBridge.report.paceTestAt)
-        assertTrue(cooperBridge.prescriptions.none { it.pace != null })
-        assertTrue(cooperBridge.context.cooperInHistory)
-        assertTrue(cooperBridge.words.linesFr.any { "Cooper" in it })
-        assertTrue(cooperBridge.actions.none { it.action == OnDemandAction2027.SEE_EASY_RUN })
-        assertEquals(OnDemandAction2027.TAKE_LUC_LEGER, cooperBridge.actions.single().action)
+        assertEquals(cooper.at, cooperBridge.report.paceTestAt)
+        assertTrue(cooperBridge.report.paceTestEstimated)
+        assertFalse(fullBridge.report.paceTestEstimated)
+        val cooperPace = cooperBridge.prescriptions.first { it.role == StepPrescriptions.Role.WORK }.pace!!
+        assertEquals(StepPrescriptions.PaceBasis.COOPER_ESTIMATE, cooperPace.basis)
+        assertEquals(cooper.at, cooperPace.basisAt)
+        assertEquals(315, cooperPace.lowSecondsPerKm)
+        assertEquals(346, cooperPace.highSecondsPerKm)
+        assertTrue(cooperBridge.prescriptions.none { it.pace?.basis == StepPrescriptions.PaceBasis.LEGER_TEST })
+        val cooperWords = OnDemandWords.lines(cooperBridge.report, zone, now)
+        assertTrue(cooperWords.linesFr.any { "Cooper" in it && "approximation" in it })
+        // SessionChange uses this existing presentation boundary before preview/start/persistence.
+        val displayed = OnDemandWords.namedPlan(requireNotNull(cooperBridge.plan), cooperBridge.report.request,
+            intents = cooperEngine.intents)
+        val saved = com.programmesport.Codec.json.encodeToString(com.programmesport.Plan.serializer(), displayed)
+        val reopened = com.programmesport.Codec.json.decodeFromString(com.programmesport.Plan.serializer(), saved)
+        assertEquals(displayed.steps, reopened.steps)
+        val said = reopened.steps.map { Prescriptions.of(it, pack.exercises.firstOrNull { e -> e.id == it.exercise }) }
+        assertTrue(said.any { it.paceSourceFr?.contains("approximation") == true })
+        assertTrue(cooperBridge.actions.isEmpty())
+    }
+
+    @Test fun aMoreDirectTenKilometreReferenceStaysTypedAndNeverBecomesCooperOrLegerPaces() {
+        val older = cooper(2600.0, 3)
+        val protocol = pack.tests.single { it.id == "run_10k" }
+        val direct = TestResult("SYNTHETIC-direct-10km", protocol.id, 3000.0, now - DAY, true, true,
+            context = "standardized", version = protocol.version, attempt = "SYNTHETIC-direct-10km",
+            conditions = BenchmarkConditions("Route plate mesurée", warmupDose = 2,
+                course = BenchmarkCourse("road", true, true, 300, 420)),
+            seconds = 3000.0, distanceM = 10_000.0, lowerIsBetter = true)
+        val engine = RunSessionsOnDemand.explain(pack, input(history()), listOf(older, direct), now,
+            RunSessionsOnDemand.Kind.THRESHOLD, 40)
+        val bridge = OnDemandTypedAdapter.from(engine, runRequest(40, RunSessionsOnDemand.Kind.THRESHOLD), pack, now)
+        assertNull(bridge.plan)
+        assertEquals(OnDemandTypedAdapter.RunReferenceReading.State.PREFERRED_TEN_KM, bridge.runReference!!.state)
+        assertEquals(SportReasons.ReferenceKind.TEN_KM_TEST, bridge.runReference.reference!!.kind)
+        assertEquals(direct.id, bridge.runReference.reference.id)
+        assertEquals(direct.at, bridge.runReference.reference.at)
+        assertNull(bridge.report.paceTestAt)
+        assertFalse(bridge.report.paceTestEstimated)
+        assertTrue(bridge.prescriptions.isEmpty())
+        assertTrue(bridge.context.preferredTenKm)
+        assertTrue(bridge.actions.isEmpty())
+        assertTrue(bridge.words.actions.isEmpty())
+        assertEquals(listOf("Ton test de 10 km est prioritaire ; aucune allure n'est déduite de ton test de Cooper."), bridge.words.linesFr)
     }
 
     @Test fun decisionsFollowCodesFactsAndAlternativesNotThePhrase() {

@@ -109,7 +109,7 @@ class UsabilityControlJourneyTest {
     )
 
     @Test fun aBlankProfileRecordsTheLoadThatWasActuallyEntered() = runBlocking {
-        val name = "usability-loaded-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)
@@ -138,7 +138,7 @@ class UsabilityControlJourneyTest {
     }
 
     @Test fun cancellingBeforeAnySetAddsNoObservedPerformance() = runBlocking {
-        val name = "usability-cancel-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)
@@ -166,7 +166,7 @@ class UsabilityControlJourneyTest {
     }
 
     @Test fun aPartialSessionKeepsOnlyTheConfirmedSet() = runBlocking {
-        val name = "usability-partial-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val two = plan.copy(steps = plan.steps.map { if (it.id == "d") it.copy(sets = 2) else it })
         val db = open(name)
         try {
@@ -191,7 +191,7 @@ class UsabilityControlJourneyTest {
     }
 
     @Test fun deletingAnOldGoalKeepsTheJournalAndReleasesTheCoach() = runBlocking {
-        val name = "usability-goal-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)
@@ -225,7 +225,7 @@ class UsabilityControlJourneyTest {
     }
 
     @Test fun deletingAProgramDetachesItsGoals() = runBlocking {
-        val name = "usability-program-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)
@@ -248,7 +248,7 @@ class UsabilityControlJourneyTest {
     }
 
     @Test fun deletingAFictionalWorkoutKeepsGoalsAndTheRealJournal() = runBlocking {
-        val name = "usability-fiction-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)
@@ -284,7 +284,7 @@ class UsabilityControlJourneyTest {
     }
 
     @Test fun pullupsStaySelectedWhenA21kGoalAlsoExists() = runBlocking {
-        val name = "usability-focus-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)
@@ -340,7 +340,7 @@ class UsabilityControlJourneyTest {
     }
 
     @Test fun restSurvivesReopenWithoutCreatingAnActivity() = runBlocking {
-        val name = "usability-rest-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)

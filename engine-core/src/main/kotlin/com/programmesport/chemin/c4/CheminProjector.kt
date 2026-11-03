@@ -72,7 +72,7 @@ object CheminProjector {
                 setOf("mechanics.hip_mobility[axis=flexion]", "mechanics.hip_mobility[axis=abduction]").all { it in spec.capacities }
             val officialRoad = defaultSelection("energy.aerobic_base", mapOf("modality" to "run"), spec, pack)
                 .conditions["protocol"] in officialRoadProtocols
-            val importance = when {
+            val importance = D44DiscoveryAerobic.importance(spec, selection, explicit, pack) ?: when {
                 split && capacity in setOf("mechanics.thoracic_mobility", "mechanics.joint_stability") -> RequirementImportance.USEFUL
                 officialRoad && capacity == "energy.cardiac_recovery" -> RequirementImportance.USEFUL
                 officialRoad && capacity in roadSupportingCapacities -> RequirementImportance.IMPORTANT

@@ -30,7 +30,7 @@ class EditorialPersistenceTest {
     private fun shown(id:String="synthetic-a",day:String="2026-10-08",slot:EditorialSlot=EditorialSlot.DAILY)=
         EditorialShown(id,day,slot,EditorialUserData.week(LocalDate.parse(day)),"synthetic-program")
     @Test fun firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories()=runBlocking {
-        val name="SYNTHETIC-editorial-${UUID.randomUUID()}.db";var db=open(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());var db=open(name)
         try {
             var repo=Repository(db,clock)
             repo.put("observation","synthetic-measure",Codec.json.encodeToString(Observation("synthetic-measure","weight",72.5,"kg",1000,"UTC",Source(Origin.MANUAL,"SYNTHETIC",at=1000))))
