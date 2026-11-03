@@ -849,7 +849,7 @@ fun SportApp(
         }
     }
     // Every entry point resolves the current journal identity before choosing its canonical page.
-    val openGoal: (String, Boolean) -> Unit = openGoal@ { id, restoreOrigin ->
+    val openGoal: (String?, Boolean) -> Unit = openGoal@ { id, restoreOrigin ->
         if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@openGoal
         val goal = vm.state.value.goals.firstOrNull { it.id == id }
         if (goal == null) {
