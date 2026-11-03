@@ -28,7 +28,7 @@ def fixture():
         preflightPath=r'C:\D20-control\local_preflight.py', pythonExe=r'C:\Tools\python.exe',
         ghExe=r'C:\Tools\gh.exe', ghConfigDir=r'C:\D20-auth', adbReadOnlyServerApproved=True,
         adbServerSocket='tcp:127.0.0.1:5038', allowResultComment=False,
-        localSecurity=dict(executorSid=EXECUTOR, controllerOwnerSid=CONTROLLER, adbServerPid=123,
+        localSecurity=dict(executorSid=EXECUTOR, controllerOwnerSid=CONTROLLER, adbServerOwnerSid=EXECUTOR, adbServerPid=123,
             adbServerStartedFiletime='123456789', adbServerImageSha256='a' * 64))
     native = dict(sdk=r'C:\Android\Sdk', git=r'C:\Tools\git.exe')
     return config, native
@@ -80,6 +80,8 @@ class LocalSecurityTests(unittest.TestCase):
     def test_missing_policy_or_same_owner_and_executor_never_proves_separation(self):
         for change in ({'localSecurity':None},{'localSecurity':{}},
                        {'localSecurity':fixture()[0]['localSecurity']|{'controllerOwnerSid':EXECUTOR}},
+                       {'localSecurity':{k:v for k,v in fixture()[0]['localSecurity'].items() if k!='adbServerOwnerSid'}},
+                       {'localSecurity':fixture()[0]['localSecurity']|{'adbServerOwnerSid':'S-1-5-21-100-200-300-1999'}},
                        {'allowResultComment':True},{'adbReadOnlyServerApproved':False}):
             config,native=fixture();config.update(change)
             with self.subTest(change=change),self.assertRaises(Refused):LocalSecurity(config,native,Probe())
@@ -117,6 +119,24 @@ class LocalSecurityTests(unittest.TestCase):
             if 'pid' in change:probe.peer=124;probe.listener_pid=lambda _:124
             with self.subTest(change=change),self.assertRaisesRegex(Refused,SERVER):
                 LocalSecurity(config,native,probe)
+
+    def test_existing_controller_owned_adb_server_is_reused_only_with_its_explicit_owner_pin(self):
+        config,native=fixture();config['localSecurity']['adbServerOwnerSid']=CONTROLLER
+        probe=Probe();probe.server['ownerSid']=CONTROLLER
+        connection=Connection(b'OKAY0006device')
+        with patch('subprocess.Popen',side_effect=AssertionError('spawn forbidden')):
+            guard=LocalSecurity(config,native,probe,lambda *_args,**_kwargs:connection)
+            self.assertEqual('device',guard.adb('-s','SYNTHETIC','get-state'))
+        self.assertEqual(EXECUTOR,probe.user['sid'])
+        self.assertFalse(probe.user['administrator'])
+        self.assertEqual(123,probe.server['pid'])
+        self.assertEqual(CONTROLLER,probe.server['ownerSid'])
+        self.assertEqual(1,len(connection.sent))
+
+    def test_same_adb_pid_with_a_different_preapproved_owner_still_refuses_the_exact_pin(self):
+        config,native=fixture();config['localSecurity']['adbServerOwnerSid']=CONTROLLER
+        probe=Probe() # Same PID, but owner is executor B rather than pinned controller A.
+        with self.assertRaisesRegex(Refused,'^'+SERVER+'$'):LocalSecurity(config,native,probe)
 
     def test_probe_failure_is_closed_and_never_leaks_raw_exception(self):
         def fail(*_):raise OSError('PRIVATE PATH OR KEY MUST NOT ESCAPE')

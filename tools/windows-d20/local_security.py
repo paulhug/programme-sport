@@ -56,9 +56,9 @@ def acl_admitted(observed, trusted, *, ancestor=False):
             require(ace['sid'] in trusted, ACL)
 
 
-def server_admitted(observed, expected, image, executor):
+def server_admitted(observed, expected, image):
     require(type(observed) is dict and type(observed.get('pid')) is int and
-            observed['pid'] == expected['adbServerPid'] and observed.get('ownerSid') == executor and
+            observed['pid'] == expected['adbServerPid'] and observed.get('ownerSid') == expected['adbServerOwnerSid'] and
             observed.get('startedFiletime') == expected['adbServerStartedFiletime'] and
             observed.get('alive') is True and observed.get('imageSha256') == expected['adbServerImageSha256'] and
             type(observed.get('image')) is str and same_path(observed['image'], image), SERVER)
@@ -233,10 +233,14 @@ class LocalSecurity:
         self.probe = probe if probe is not None else WindowsProbe()
         self.connect = connect if connect is not None else socket.create_connection
         expected = config.get('localSecurity')
-        require(type(expected) is dict and set(expected) == {'executorSid', 'controllerOwnerSid', 'adbServerPid',
+        require(type(expected) is dict and set(expected) == {'executorSid', 'controllerOwnerSid', 'adbServerOwnerSid', 'adbServerPid',
             'adbServerStartedFiletime', 'adbServerImageSha256'}, UNVERIFIED)
         require(all(type(expected[k]) is str and SID.fullmatch(expected[k]) for k in ('executorSid', 'controllerOwnerSid')) and
             expected['executorSid'] != expected['controllerOwnerSid'], ACCOUNT)
+        # Reuse the existing server owned by either already approved principal;
+        # never discover or silently substitute an arbitrary third-party owner.
+        require(type(expected['adbServerOwnerSid']) is str and expected['adbServerOwnerSid'] in
+            {expected['executorSid'], expected['controllerOwnerSid']}, SERVER)
         require(type(expected['adbServerPid']) is int and expected['adbServerPid'] > 0 and
             type(expected['adbServerStartedFiletime']) is str and re.fullmatch('[0-9]{1,20}', expected['adbServerStartedFiletime']) and
             type(expected['adbServerImageSha256']) is str and re.fullmatch('[0-9a-f]{64}', expected['adbServerImageSha256']), SERVER)
@@ -272,7 +276,7 @@ class LocalSecurity:
             for path in sorted(self.ancestors - self.paths):
                 acl_admitted(self.probe.acl(path), self.trusted, ancestor=True)
             pid = self.probe.listener_pid(self.port)
-            server_admitted(self.probe.process(pid), self.expected, self.image, self.expected['executorSid'])
+            server_admitted(self.probe.process(pid), self.expected, self.image)
         except Refused:
             raise
         except Exception:
@@ -315,7 +319,7 @@ class LocalSecurity:
             with self.connect(('127.0.0.1', self.port), timeout=3) as connection:
                 connection.settimeout(3)
                 peer = self.probe.peer_pid(self.port, connection.getsockname()[1])
-                server_admitted(self.probe.process(peer), self.expected, self.image, self.expected['executorSid'])
+                server_admitted(self.probe.process(peer), self.expected, self.image)
                 if serial is None:
                     value = 'List of devices attached\n' + self._request(connection, command, sized=True).strip()
                     self.recheck()

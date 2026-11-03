@@ -1,0 +1,33 @@
+test_existing_controller_owned_adb_server_is_reused_only_with_its_explicit_owner_pin (test_local_security.LocalSecurityTests.test_existing_controller_owned_adb_server_is_reused_only_with_its_explicit_owner_pin) ... ERROR
+test_same_adb_pid_with_a_different_preapproved_owner_still_refuses_the_exact_pin (test_local_security.LocalSecurityTests.test_same_adb_pid_with_a_different_preapproved_owner_still_refuses_the_exact_pin) ... FAIL
+
+======================================================================
+ERROR: test_existing_controller_owned_adb_server_is_reused_only_with_its_explicit_owner_pin (test_local_security.LocalSecurityTests.test_existing_controller_owned_adb_server_is_reused_only_with_its_explicit_owner_pin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/android-native-qualification/tools/windows-d20/test_local_security.py", line 128, in test_existing_controller_owned_adb_server_is_reused_only_with_its_explicit_owner_pin
+    guard=LocalSecurity(config,native,probe,lambda *_args,**_kwargs:connection)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/android-native-qualification/tools/windows-d20/local_security.py", line 236, in __init__
+    require(type(expected) is dict and set(expected) == {'executorSid', 'controllerOwnerSid', 'adbServerPid',
+  File "/workspace/android-native-qualification/tools/windows-d20/contract.py", line 29, in require
+    raise Refused(code)
+contract.Refused: LOCAL_SECURITY_UNVERIFIED
+
+======================================================================
+FAIL: test_same_adb_pid_with_a_different_preapproved_owner_still_refuses_the_exact_pin (test_local_security.LocalSecurityTests.test_same_adb_pid_with_a_different_preapproved_owner_still_refuses_the_exact_pin)
+----------------------------------------------------------------------
+contract.Refused: LOCAL_SECURITY_UNVERIFIED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/android-native-qualification/tools/windows-d20/test_local_security.py", line 139, in test_same_adb_pid_with_a_different_preapproved_owner_still_refuses_the_exact_pin
+    with self.assertRaisesRegex(Refused,'^'+SERVER+'$'):LocalSecurity(config,native,probe)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "^ADB_SERVER_NOT_APPROVED$" does not match "LOCAL_SECURITY_UNVERIFIED"
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=1, errors=1)

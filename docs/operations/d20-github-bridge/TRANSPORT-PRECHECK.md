@@ -116,7 +116,7 @@ politiques, outils et ancêtres, et l'absence de reparse points. Une ACL inconnu
 modifiable par l'exécuteur ou un groupe non approuvé, ou une sonde inaccessible
 refuse l'exécution. Les contrôles restent hors du clone candidat.
 
-Le serveur ADB doit déjà exister : PID, SID propriétaire égal à l'exécuteur,
+Le serveur ADB doit déjà exister : PID, SID propriétaire explicitement épinglé,
 instant de création, chemin SDK exact et SHA-256 de l'image sont épinglés, puis
 relus avant chaque transaction. Le PID de la connexion loopback établie est
 également vérifié. Le client fermé utilise directement le protocole smart socket
@@ -127,7 +127,7 @@ du journal n'est admise. Les sept fichiers du précontrôle original sont intact
 
 La configuration désactivée reste désactivée. Une installation locale revue
 devra épingler `localSecuritySha256` et le bloc `localSecurity` : `executorSid`,
-`controllerOwnerSid`, `adbServerPid`, `adbServerStartedFiletime`,
+`controllerOwnerSid`, `adbServerOwnerSid`, `adbServerPid`, `adbServerStartedFiletime`,
 `adbServerImageSha256`. Aucune valeur ne s'apprend automatiquement du PC. Le
 fichier de configuration réellement lu est lui-même contrôlé ; les chemins et
 empreintes doivent provenir de cette initialisation locale, jamais d'une PR.
@@ -145,3 +145,13 @@ exécutées, séparation effective des comptes, serveur existant conforme et
 initialisation des pins. Le canal de retour authentifié reste ouvert à résoudre ;
 `allowResultComment=false` est maintenant exigé par le code. Aucun workflow,
 runner, credential, service ou automatisme PC n'est activé par ce complément.
+
+Correction de réutilisation : `adbServerOwnerSid` est obligatoire et doit être
+exactement l'un des deux comptes déjà approuvés (`controllerOwnerSid` ou
+`executorSid`). Le serveur existant du compte A peut donc être conservé pendant
+le précontrôle du compte non-admin B ; un même PID dont le SID réel diffère du
+pin est refusé. Aucun compte tiers ni découverte automatique. Deux contre-épreuves
+initialement rouges, puis 46 cas ciblés verts (23 sécurité, 11 worker, 12 contrat) ;
+sortie, XML dérivé et empreintes : `evidence/transport-precheck/local-ownerpin*`.
+Les mesures Windows, l'initialisation locale et le retour authentifié restent
+non qualifiés ; aucune configuration désactivée ou commande ADB n'est élargie.
