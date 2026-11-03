@@ -1,0 +1,53 @@
+{
+  "source": "35f51ba3d20ee76656c45b367fef1780690ebcdb",
+  "uniqueTests": 36,
+  "failures": 0,
+  "skipped": 0,
+  "evidence": [
+    "initial-tests-xml/TEST-com.programmesport.adaptive.CloudConfirmedCostTest.xml",
+    "initial-tests-xml/TEST-com.programmesport.adaptive.CloudResponseSizeTest.xml",
+    "initial-tests-xml/TEST-com.programmesport.adaptive.NativeKeystoreSecurityPolicyTest.xml",
+    "initial-tests-xml/TEST-com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest.xml",
+    "robo-tests-xml/TEST-com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest.xml",
+    "robo-tests-xml/TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml",
+    "robo-tests-xml/TEST-com.programmesport.adaptive.HealthHistorySelectionRefreshJourneyTest.xml",
+    "robo-tests-xml/TEST-com.programmesport.adaptive.OutdoorRecordingAcquisitionEpochTest.xml",
+    "robo-tests-xml/TEST-com.programmesport.adaptive.RemoteBinderSendFailureTest.xml"
+  ],
+  "initialEnvironmentFailures": [
+    "initial-tests-xml/TEST-com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest.xml",
+    "initial-tests-xml/TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml",
+    "initial-tests-xml/TEST-com.programmesport.adaptive.HealthHistorySelectionRefreshJourneyTest.xml",
+    "initial-tests-xml/TEST-com.programmesport.adaptive.OutdoorRecordingAcquisitionEpochTest.xml",
+    "initial-tests-xml/TEST-com.programmesport.adaptive.RemoteBinderSendFailureTest.xml"
+  ],
+  "environmentFix": "External Gradle init sets Test.user.home to writable workspace directory; no source modification",
+  "nativeOrPhysicalRuns": 0,
+  "apksBuilt": 0,
+  "compilation": {
+    "result": "PASS",
+    "duration": "6m44s",
+    "executedTasks": 86,
+    "exit": 0
+  },
+  "lint": {
+    "result": "PASS",
+    "duration": "6m7s",
+    "exit": 0,
+    "levels": {
+      "warning": 96
+    },
+    "executedTasks": 47,
+    "upToDateTasks": 82
+  },
+  "sdk": "Official Samsung1.1.0 AAR 501608bytes sha256 f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+  "limits": [
+    "Linux JVM/Robolectric host proof only; no Android/physical execution",
+    "No APK assembled; candidate16 physical qualification unchanged",
+    "Five initial classMethod infrastructure failures precede test bodies and are preserved separately; only affected classes rerun"
+  ],
+  "filesAfterLint": {
+    "unchanged": 3107,
+    "changed": []
+  }
+}

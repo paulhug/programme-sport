@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthHistorySelectionRefreshJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T18:15:01.175Z" hostname="9539f5c5dc39" time="3.635">
+  <properties/>
+  <testcase name="anOlderImportKeepsTheSelectedYearThenItsDayOriginalAndReturn" classname="com.programmesport.adaptive.HealthHistorySelectionRefreshJourneyTest" time="3.629"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

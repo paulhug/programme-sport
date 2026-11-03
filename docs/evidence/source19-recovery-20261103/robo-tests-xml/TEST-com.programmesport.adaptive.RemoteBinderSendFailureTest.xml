@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RemoteBinderSendFailureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T18:15:06.247Z" hostname="9539f5c5dc39" time="1.192">
+  <properties/>
+  <testcase name="oversizedTransactionDoesNotRetireOtherAcceptedRequests" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.954"/>
+  <testcase name="failedStopSignalCannotLeaveTheChatWaitingForAnImpossibleReply" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.031"/>
+  <testcase name="deadSendUnbindsAndNextConversationGetsANewMessengerWithoutWaitingForAndroidCallback" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.03"/>
+  <testcase name="oldSendFailureCannotRetireANewerBindingOrItsPendingReply" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.021"/>
+  <testcase name="rawSendFailureRetiresBindingWithoutInventingAProcessDeath" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.042"/>
+  <testcase name="failedSendAlsoTerminatesOtherRequestsOwnedByTheDeadProcess" classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
