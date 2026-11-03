@@ -1,0 +1,8 @@
+SUPPORT 60 x2 admitted=true seal=ACCOMPANIED
+BLOCKERS [Les plafonds cumulÚs ou le volume de soutien rÚellement connu de la semaine ne permettent pas cette sortie longue (40 % au plus) ; aucune dette ni sÚance ajoutÚe.]
+PLANS []
+ACTUAL [(real-run, 10800), (second-real-easy, 3600)]
+SUPPORT 75 x2 admitted=true seal=ACCOMPANIED
+BLOCKERS []
+PLANS [5940]
+ACTUAL [(real-run, 10800), (second-real-easy, 3600)]

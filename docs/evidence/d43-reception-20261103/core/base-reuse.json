@@ -1,0 +1,255 @@
+{
+  "Compiler": "Kotlin 2.4.20",
+  "SerializationPlugin": "2.4.20",
+  "JvmTarget": 17,
+  "DomainFiles": 58,
+  "ContentFiles": 3,
+  "SourcesVerifiedUnchanged": 61,
+  "SourceHashes": [
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/ActivityFacts.kt",
+      "SHA256": "CC532104F8767647676C60591C0CBBA0A56FE2550D7B89E365C5F590D18E32ED"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/AdaptiveRoadmapModel.kt",
+      "SHA256": "8FE841DFB9F7F6B51B8FC2429087A39C86ADABE2551B21FE21EF216523C79E1B"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/AmbitionConfiguration.kt",
+      "SHA256": "9D1996E3934AF53884B6035FD98232B1194FB4B9952358A7EFC8D224D0475B87"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/AquaticLearning.kt",
+      "SHA256": "2A5AC24C01D6365473B5BCAE2A7436C03F6709C5AB948F380FFDB5E2A80706E0"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/AssistantContextSelection.kt",
+      "SHA256": "EF02299898EC4181B16AB6EE82FE01699D220428323B73DB0F8846D547C13941"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/AssistantHealthMetricContext.kt",
+      "SHA256": "5E5869CEB05B80D9C7428AD5DE72426AA4DCB33F4665DF96CBC3181F7460FBF3"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt",
+      "SHA256": "7952267861C69B78045C93A936590A8D8F958A4923F4BCE1CD51DC4D39C7CE99"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/BatteryResultLink.kt",
+      "SHA256": "EDCC177C8B6BA0BC3FB445D87FE2814E7B151DEBA55E58B71F023F989FF3A46E"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/BenchmarkModel.kt",
+      "SHA256": "1CD6777D5B6551637E8EAAD7E1D024AC559664B6C08217396BAC8D627CDCB89C"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/BodyLocation.kt",
+      "SHA256": "FEA281445E2A632EA3E852435B98CC4C9AF29F5D2D5D9CCBF568714BFAE3A41E"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/CoachModel.kt",
+      "SHA256": "0D546267B8370D370226B412162E55E6622C84D41FDEAA7BA8F31E24E835D58D"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/EditorialUserData.kt",
+      "SHA256": "A21458B9E81EA144EC8924EC1462BFFB48F950FFFCFEE0E052BAD88D53979B82"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/HealthAutoModel.kt",
+      "SHA256": "B3848541E9A6712CF1E2B49F8973007722A3A284D061035A2EEF6E71C5E9C18F"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/HealthImportModel.kt",
+      "SHA256": "0DBF7378F41883D7974C7C57F09296517449EC9058107FFB264DADBC88211190"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/HealthSyncModel.kt",
+      "SHA256": "B3C251240E16A184DDBD20602B397063C1E9125043DA41358B023B3EB833A174"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/HeldAmbitionPath.kt",
+      "SHA256": "F2DB7A073981B8924BC12EED8CB7B640D4860A7B6D8D4D7D3C451F422062130F"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/HumanDuration.kt",
+      "SHA256": "21021AA2A92BA766BAA25BD35EC7A8AF4C651D60CB29446D25752D425FA7CF2D"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/KnowledgeModel.kt",
+      "SHA256": "BF05B97EC0CAB426EA53DC461AD151777E2849897ABD7FCD1C90C0190D92FE71"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/LivePlanEdit.kt",
+      "SHA256": "CD9F994AB8BF182569B48FEAB55DC6A7B1DB8CC23D7F0FA7CC6D040B33372AC8"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/LiveSuggestion.kt",
+      "SHA256": "3E442B8D4DB06B9C5A5DE5BA77BF38DBF2DFDC1341C19D8CE84BAE0185A8F5D9"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+      "SHA256": "D9EF0AC063D75CB28C8233A1D2E01747494F08ABDDBF61C3B7054DD6858F668C"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/OfflineMaps.kt",
+      "SHA256": "CA294165200F6FE56D52F50C0AD77BD828C83D8C471E84AE76501F7E58C530BC"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/OutdoorActivityLink.kt",
+      "SHA256": "1601106E4E7B508A9DA094AE872BFFA0370448D06805683AA17C0D5AD518C4D6"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/OutdoorLocation.kt",
+      "SHA256": "E1195039A9AA06B6C952187478A6B7B83AB207BA9C4025E715D2D0765AB8D33A"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/Routes.kt",
+      "SHA256": "A05D6D1E156B1A26A67779D112665733D1C67306D04870139CA08807B5F1D03C"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/RunningOpponent.kt",
+      "SHA256": "1F1BC7BF8DF85801119A9F3B8166E896C97D5784C292911F5667197176A706FC"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/SessionTiming.kt",
+      "SHA256": "27342F283909474402499EDD1C40D1E1ECBA993DEF64E1EECC46BCC5981B46A0"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/SportPlanningModel.kt",
+      "SHA256": "F4582ED51F17AE766EA643269D7FB7DC05273C2AF45393BF5983431F541963D0"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/WorkoutStudio.kt",
+      "SHA256": "D70430062CFB2BCDD580D8E5EB5B84CE47B5C7235DD042006BBAE58FA4BDC07A"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/experience/assistant/AssistantCommitGate.kt",
+      "SHA256": "BAF7A820539AE84791C9396C933CD3A8BE64BC6939F84258D26F9DA49682277A"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/ActivityTimeline.kt",
+      "SHA256": "91D991D482E694AC7C002A01593ADA9047AD9EA2F0DA2AAEC4A950923510D18C"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/ArchiveIdentity.kt",
+      "SHA256": "B5A513E148E7811F32970B303CFEC4670ACAE2F5B8C5ABB33A5602206FE2AA0B"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/ArchiveModel.kt",
+      "SHA256": "AD81F0568864F6CD46C4B5154049C99395F3E7B3E602954DFF57BB358F8E345A"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/EpisodeEvidenceQuery.kt",
+      "SHA256": "281F4374147CF8F2E2716F63155EB1924911E6E6E072A5273E44A0CB4A9F3722"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/EventIdentity.kt",
+      "SHA256": "DE9AE6AC9ACF1093F11D065E484B73CBCF6995E7A9B01085AD00D46B4B92CAF4"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/EventMetrics.kt",
+      "SHA256": "AE830C3EC0EC9CC59FD91A6D7174E3078F71E3F851271F563F8D7AE87E5372E5"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/EventProjection.kt",
+      "SHA256": "45FB4DFAA7359129E868D41FE99CE1E8591902F95148BEF34883E21236BCC5AE"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt",
+      "SHA256": "9326414546D7E1ADEB375A3D3944A882EE0782A0A12498534256C89497A041C5"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthCorrections.kt",
+      "SHA256": "A725FFD23CFA93F66790095C8BA5C0E6D03532E541A433EFDC83A6487979144A"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthCoverage.kt",
+      "SHA256": "9C246DD50EAA10BD1D0D2B99586706248544106F2C5767FCBED1AEF2E5312898"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthDashboard.kt",
+      "SHA256": "B038BB6BFD88C82375540CF6CE3F6D9722B7C42CF3807E9B3A5C5E161D38851B"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEpisodes.kt",
+      "SHA256": "7594819DAEA070080951A6364A287FD8F94D962B1A03D5F04D247D9C3770673C"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEvidenceAnalysis.kt",
+      "SHA256": "9D754B844EECE0E4EF42E8C1AEAD7E9E86678B415C7CF1A6C0D43894EE811C1D"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthImportDiagnostics.kt",
+      "SHA256": "E6D1D56BB52176E3153F43C9EFA7B4A177DADB3541DE8556DC2BA280C582B366"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthImportModel.kt",
+      "SHA256": "C7CBD2BDD5AB42C8D7A312D248143F11356933559274545EFB5B7F774645817B"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthImportReadingScope.kt",
+      "SHA256": "E893D4065EF9F42E0259DA920C6EC49FA03EAAA5DB3F56F25D575C383C191C08"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt",
+      "SHA256": "F2A38997569BA223E6669385085E7775BAAACFA273267279C67CFE9FAC34C5C4"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricAggregates.kt",
+      "SHA256": "612DE34873C1521911D61B5C48DFAC3C7A60E972D3493FC6E2F9A8C675384699"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricExplorer.kt",
+      "SHA256": "D0D1E7C2EC7C5D4C913ABF979B6496CEFC9336A0E514F2974776146A9777794F"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthOverviewPage.kt",
+      "SHA256": "7FEF3FFD2B256205C79CC8F69420011826F50FF1687A7A01A0D38A3AB74BF69F"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthPlatformFacts.kt",
+      "SHA256": "BC2782C85B284856EE468041AB225FA9CF75C88667B16FF4FCFBDFFDE235A715"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthProducerLabels.kt",
+      "SHA256": "B0AE8580FE9305F8A483865C74703615B6E649593B120E9158DE04CACC44B5EA"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthRecentRead.kt",
+      "SHA256": "34EDDDF7A2182D43EA689E6EAE31B4DA0657B7EE79FB28EBD1E69A4794A9A444"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt",
+      "SHA256": "0DFE7509C99C8A77BD779DC5F29455B3ABD19E14E1281BCC878E425CCD828B10"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/MeasurementComparability.kt",
+      "SHA256": "B636B9994A0AA53BA37F9D5D31355C3C0312ED4D2C3E941332095852FA84BD05"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/HealthTechnicalPreview.kt",
+      "SHA256": "53DDE011021AD2B78B611A0283B2C349CD7EE8EA3EBC3A785530D26F1AF7B97A"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/SamsungPresentation.kt",
+      "SHA256": "E466DDB775F015AEB1C56A62617CBEE629B8DD7867ACC6D4836DD98B5AA234E6"
+    },
+    {
+      "Path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplay.kt",
+      "SHA256": "B2373C3ADBEB34B31F002B30FE24F07256F81E0D1EB46F76FEA16BAC05CC49B1"
+    },
+    {
+      "Path": "content/src/main/kotlin/com/programmesport/ContentPack.kt",
+      "SHA256": "F3D0D0DD098D155F09B32FDD37D6FC8E292BF707966E341CD1D9D686482AFA45"
+    },
+    {
+      "Path": "content/src/main/kotlin/com/programmesport/D37PracticeTexts.kt",
+      "SHA256": "AE045B5731A0C0AF0BA6D76CE141FF6F71F03FD39937C34B36CF9F46998CB404"
+    },
+    {
+      "Path": "content/src/main/kotlin/com/programmesport/KnowledgePacks.kt",
+      "SHA256": "A22FF6763F5572C5F8BFAA2CCA356A021151899DB96F5BBCF0EE1580A2D14174"
+    }
+  ],
+  "Provenance": "Actual successful base CLI compilations retained; no Gradle or Android qualification."
+}

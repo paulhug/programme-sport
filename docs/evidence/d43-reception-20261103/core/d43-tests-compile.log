@@ -1,0 +1,15 @@
+experience2027-work-20261103\engine-core\src\test\kotlin\com\programmesport\chemin\c5\D41UltraMethodsTest.kt:47:32: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+        assertTrue(offer.method!!.protocolIds.isEmpty())
+                               ^^
+experience2027-work-20261103\engine-core\src\test\kotlin\com\programmesport\chemin\c5\D41UltraMethodsTest.kt:49:63: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+        assertTrue(D41UltraMethods.inputsAdmitted(offer.method!!, f))
+                                                              ^^
+experience2027-work-20261103\engine-core\src\test\kotlin\com\programmesport\chemin\c5\D41UltraMethodsTest.kt:50:52: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+        assertFalse(PathMethods.admits(offer.method!!)) // Preparatory until canonical placement and UI are qualified.
+                                                   ^^
+experience2027-work-20261103\engine-core\src\test\kotlin\com\programmesport\chemin\c5\D41UltraMethodsTest.kt:57:129: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+        val direct = RunningPrograms.build(pack, f.journal.input.copy(goals = listOf(offer.goal!!)), emptyList(), at, offer.goal!!.id)
+                                                                                                                                ^^
+experience2027-work-20261103\engine-core\src\test\kotlin\com\programmesport\chemin\c5\D41UltraMethodsTest.kt:105:63: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+        assertTrue(D41UltraMethods.inputsAdmitted(offer.method!!, lessSupport))
+                                                              ^^

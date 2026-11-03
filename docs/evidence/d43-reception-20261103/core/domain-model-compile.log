@@ -1,0 +1,18 @@
+experience2027-work-20261103\domain-model\src\main\kotlin\com\programmesport\AssistantMemory.kt:57:50: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+                if(exact!=null) addAll(tokens(iso!!))
+                                                 ^^
+experience2027-work-20261103\domain-model\src\main\kotlin\com\programmesport\AssistantMemory.kt:60:75: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+            val distanceWords=if(distanceM!=null && !pain) tokens(distance!!.value).toSet() else emptySet()
+                                                                          ^^
+experience2027-work-20261103\domain-model\src\main\kotlin\com\programmesport\healtharchive\HealthBrowseProjection.kt:65:14: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+            a!! to b!!
+             ^^
+experience2027-work-20261103\domain-model\src\main\kotlin\com\programmesport\healtharchive\HealthBrowseProjection.kt:65:21: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+            a!! to b!!
+                    ^^
+experience2027-work-20261103\domain-model\src\main\kotlin\com\programmesport\healtharchive\HealthIntervalTotals.kt:71:68: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+                    if (covering == null || next.until!! > covering!!.until!!) covering = next
+                                                                   ^^
+experience2027-work-20261103\domain-model\src\main\kotlin\com\programmesport\healtharchive\HealthSleepSummary.kt:43:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+                        !stage!!.isString && stage.booleanOrNull!=null ||
+                              ^^

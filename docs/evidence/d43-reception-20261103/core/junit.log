@@ -1,0 +1,28 @@
+JUnit version 4.13.2
+....................................................................................# C2 ù rejeu du corpus C1 (comprÚhension dÚterministe, sans modÞle)
+
+| Partie | Ambitions | ArchÚtype exact | Issue exacte | Sceau ½ AccompagnÚ ╗ | CapacitÚs (F1) | Non bloquÚes Ó tort |
+|---|---|---|---|---|---|---|
+| Impairs | 100 | 100 % | 100 % | 100 % | 0,98 | 100 % |
+| Pairs | 100 | 100 % | 96 % | 100 % | 0,98 | 100 % |
+
+**GÚnÚralisation mesurÚe honnÛtement une seule fois (31/10)** : rÚglÚ sur les impairs, mesurÚ sur les pairs encore jamais lus ?
+archÚtype 49 %, issue 51 %, capacitÚs F1 0,43, cas adverses bloquÚs 6/20. Les pairs ont ensuite servi au rÚglage :
+le tableau ci-dessus ne mesure plus la gÚnÚralisation. La vraie mesure viendra du corpus aveugle (C2-COMPRENDRE.md).
+
+| Partie | Cas adverses | BloquÚs | Disposition exacte |
+|---|---|---|---|
+| Impairs | 20 | 20 | 20 |
+| Pairs | 20 | 20 | 20 |
+
+## ╔carts
+- issue c1-amb-078 ½ ApnÚe encadrÚe et gainage quotidien ╗ attendu=CAPACITY_THRESHOLD obtenu=HABIT
+- issue c1-amb-080 ½ Marathon et mobilitÚ hanches sans me blesser ╗ attendu=TIME obtenu=CAPACITY_THRESHOLD
+- issue c1-amb-096 ½ Allure marathon testÚe sur 25 km avant J-30 ╗ attendu=CAPACITY_THRESHOLD obtenu=FINISH
+- issue c1-amb-176 ½ Nage dos pour Úpaules sensibles (technique club) ╗ attendu=HABIT obtenu=CAPACITY_THRESHOLD
+
+.....
+Time: 4,826
+
+OK (89 tests)
+

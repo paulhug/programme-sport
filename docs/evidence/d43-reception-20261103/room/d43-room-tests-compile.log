@@ -1,0 +1,27 @@
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\AuthorizedAmbitionFactsRepositoryTest.kt:21:2: warning: 'annotation class SQLiteMode : Any, Annotation' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+ ^^^^^^^^^^
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\AuthorizedAmbitionFactsRepositoryTest.kt:21:13: warning: 'annotation class SQLiteMode : Any, Annotation' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+            ^^^^^^^^^^
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\AuthorizedAmbitionFactsRepositoryTest.kt:21:24: warning: 'enum class Mode : Enum<SQLiteMode.Mode!>' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+                       ^^^^
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\CheminD43ToolTest.kt:24:2: warning: 'annotation class SQLiteMode : Any, Annotation' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+ ^^^^^^^^^^
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\CheminD43ToolTest.kt:24:13: warning: 'annotation class SQLiteMode : Any, Annotation' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+            ^^^^^^^^^^
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\CheminD43ToolTest.kt:24:24: warning: 'enum class Mode : Enum<SQLiteMode.Mode!>' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+                       ^^^^
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\PourquoiCheminToolContractTest.kt:26:2: warning: 'annotation class SQLiteMode : Any, Annotation' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+ ^^^^^^^^^^
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\PourquoiCheminToolContractTest.kt:26:13: warning: 'annotation class SQLiteMode : Any, Annotation' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+            ^^^^^^^^^^
+experience2027-work-20261103\app-ui\src\test\kotlin\com\programmesport\adaptive\PourquoiCheminToolContractTest.kt:26:24: warning: 'enum class Mode : Enum<SQLiteMode.Mode!>' is deprecated. Deprecated in Java.
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+                       ^^^^
