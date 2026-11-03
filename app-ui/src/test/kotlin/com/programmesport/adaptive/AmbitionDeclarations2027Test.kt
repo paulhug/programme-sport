@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.programmesport.AmbitionConfiguration
 import com.programmesport.chemin.c5.D35CanonicalDeclarations
 import org.junit.Assert.*
 import org.junit.Rule
@@ -31,19 +32,27 @@ class AmbitionDeclarations2027Test {
     @Test fun declarationTypesAndSchoolFieldsRemainReadableAtTwoHundredPercentWithoutDefaults() {
         var dark by mutableStateOf(false)
         var prepared: Triple<String, String, Map<String, String>>? = null
+        var deletedSource: String? = null
+        val records = listOf("course-vélo" to "Mon vélo puis course", "piscine" to "Ma piscine surveillée").map { (id, label) ->
+            AmbitionDeclarationRecord(id, "revision-$id", AmbitionConfiguration(label, "fixture", "0".repeat(64), emptyList()), false)
+        }
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
                 MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography, shapes = SportShapes) {
                     Column(Modifier.size(360.dp, 720.dp).verticalScroll(rememberScrollState())) {
-                        AmbitionDeclarations2027(emptyList(), false, null, null, true,
+                        AmbitionDeclarations2027(records, false, null, null, true,
                             { label, scope, fields, sourceId -> assertNull(sourceId); prepared = Triple(label, scope, fields) },
-                            {}, {}, {}, {})
+                            { deletedSource = it }, {}, {}, {})
                     }
                 }
             }
         }
         compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Supprimer la déclaration Ma piscine surveillée").performScrollTo().performClick()
+        assertEquals("piscine", deletedSource)
+        compose.onNodeWithContentDescription("Modifier la déclaration Mon vélo puis course").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-label").assertTextContains("Mon vélo puis course")
         compose.onNodeWithTag("ambition-declaration-new").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-declaration-label").performScrollTo().performTextReplacement("SYNTHETIC · mon enchaînement")
         compose.onNodeWithTag("ambition-declaration-kind-personal_multisport_brick").assertIsNotSelected()
@@ -57,7 +66,15 @@ class AmbitionDeclarations2027Test {
         assertEquals(mapOf("sequence" to "bike→run"), prepared!!.third)
         compose.onNodeWithTag("ambition-declaration-kind-autonomous_supervised_pool").performScrollTo().performClick()
         compose.onAllNodesWithText("Oui").assertCountEquals(2)
-        compose.onAllNodesWithText("Oui").onFirst().assertIsNotSelected()
+        compose.onNodeWithContentDescription("Pratique autonome : Oui").assertIsNotSelected()
+        compose.onNodeWithContentDescription("Bassin surveillé : Oui").assertIsNotSelected()
+        compose.onNodeWithContentDescription("Pratique autonome : Oui").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Bassin surveillé : Oui").assertIsNotSelected()
+        compose.onNodeWithContentDescription("Bassin surveillé : Non").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declaration-prepare").performScrollTo().performClick()
+        assertEquals(D35CanonicalDeclarations.SCHOOL, prepared!!.second)
+        assertEquals("true", prepared!!.third["autonomous"])
+        assertEquals("false", prepared!!.third["supervised"])
         for (theme in listOf(false, true)) {
             compose.runOnIdle { dark = theme }
             for (label in listOf("Enchaînement personnel HYROX", "Enchaînement multisport personnel", "Pratique en piscine surveillée")) {

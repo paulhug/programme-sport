@@ -1,0 +1,16 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionDeclarations2027.kt": "0514718c848488e634df99e94190b81d4e1bac74f40cb637ee8d85e53a973bb0",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "38fd5ed527c976d5ff7fa12a6e616027721de02cbe113fca6bc52a32cbadbe0f",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt": "8ca8cb44525d6d40cd0a4f3fc1996451bc81bf11d16191cf70170595b3591ce4",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceRuntime.kt": "d01de575daea78a599abe90842b67c8e4fa481bdb5dc2ecc0b2941aa4da5dd7f",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt": "dec555f20549c717f85154eee719196212ae7c866428ec620179fd820a858e9e",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionDeclarations2027Test.kt": "e4bc1bfdeda6a59ca00093ab4c27a246f4ced0e7c77c0d7d32c0efe6a7b07fcd",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudKeyRevisionTest.kt": "437a8cfe276dfc8a99e70d5cb46683bf617a7e079b9024699bd6af2ba8023f7a",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudTransportRevocationBoundaryTest.kt": "d02334f9eb571162e705fffe9b0d1e3be59dc57471176e82594aeb5560a76a4a",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceRecoveredFinishTest.kt": "7d220d398f31fefab407e2b2fe45a53c8790b1f7cda164a1f642229af0d34656",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingLiveMetricsTest.kt": "9817efbf9fa12009a6881dda5ac3fbbbc0c809faa8aeb3523d18afa7a8d52dc9",
+  "engine-core/src/main/kotlin/com/programmesport/outing/ActivityRecorder.kt": "2d6beec20fa90e8f22149b4063ec918c9110ed2f259630a3555a45b4259e7053",
+  "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorUse.kt": "5ecbecde8bfade8df075d53bcf2fbe21cdfddc41117352d15f1558194da21a92",
+  "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingMetricsTest.kt": "dac37efdc7816e392ec1dd8c8595c49cb101745ed258a779e53b215fa3300db6",
+  "engine-core/src/test/kotlin/com/programmesport/OutdoorSessionTransitionFailureTest.kt": "1101a389a8b2d3d65d06bbec0418a08bdfec9c8fa62a88fe113ba6d601fedc4f"
+}

@@ -29,9 +29,13 @@ class OutdoorGuidanceRecoveredFinishTest {
     private class SyntheticJournal(private val root: File) : OutingPersistence {
         var rejectStop = false
         var rejectStart = false
+        var rejectPause = false
         private fun file(id: String) = File(root, "$id.jsonl")
         override fun append(id: String, line: String) {
             val mark = Json.parseToJsonElement(line).jsonObject["mark"] as? JsonObject
+            if (rejectPause && mark?.get("kind")?.jsonPrimitive?.content == "PAUSE") {
+                throw IOException("SYNTHETIC_PAUSE_NOT_COMMITTED")
+            }
             if (rejectStop && mark?.get("kind")?.jsonPrimitive?.content == "STOP") {
                 throw IOException("SYNTHETIC_STOP_NOT_COMMITTED")
             }
@@ -90,6 +94,88 @@ class OutdoorGuidanceRecoveredFinishTest {
             silences++
             if (failSilence) throw IllegalStateException("SYNTHETIC_AUDIO_STOP_UNCONFIRMED")
         }
+    }
+
+    @Test fun committedPauseRemainsPausedWhenAudioCannotBePaused() = runBlocking {
+        val fixture = Fixture()
+        val guidance = fixture.guidance()
+        val recording = fixture.recording(guidance)
+        recording.start(OutdoorKind.WALK, "Synthetic outing", null, route.id, true, true)
+        assertTrue(guidance.open(route, OutdoorKind.WALK))
+        val id = recording.state.value.metadata!!.id
+        guidance.output = object : GuidanceOutput {
+            override fun speak(cue: CourseCues.Cue) {}
+            override fun haptic(pattern: CourseCues.Haptic) {}
+            override fun silence() {}
+            override fun pause() { throw IllegalStateException("SYNTHETIC_AUDIO_PAUSE_FAILED") }
+        }
+        time = time.plusSeconds(10)
+
+        val failure = runCatching { recording.pause() }.exceptionOrNull()
+
+        assertNull("An audio failure cannot invalidate a committed PAUSE", failure)
+        assertEquals(OutdoorRecordingPhase.PAUSED, recording.state.value.phase)
+        assertEquals(RecorderPhase.PAUSED, fixture.store.loadRecording(id)!!.phase)
+        assertEquals(1, fixture.store.readMarks(id).count { it.kind == OutingMarkKind.PAUSE })
+        assertTrue(guidance.state.value.message.orEmpty().contains("confirm"))
+        assertEquals(guidance.state.value.message, recording.state.value.message)
+        assertEquals("Snapshot persistence must still run after an audio failure", time.toEpochMilli(),
+            Json.parseToJsonElement(fixture.snapshot.readText()).jsonObject.getValue("savedAt").jsonPrimitive.long)
+        guidance.output = null
+        recording.resume(true, true)
+        assertEquals(OutdoorRecordingPhase.RECORDING, recording.state.value.phase)
+        assertEquals(1, fixture.store.readMarks(id).count { it.kind == OutingMarkKind.RESUME })
+    }
+
+    @Test fun committedPauseRemainsPausedWhenGuidanceSnapshotCannotBeSaved() = runBlocking {
+        val fixture = Fixture()
+        val guidance = fixture.guidance()
+        val recording = fixture.recording(guidance)
+        recording.start(OutdoorKind.WALK, "Synthetic outing", null, route.id, true, true)
+        assertTrue(guidance.open(route, OutdoorKind.WALK))
+        val id = recording.state.value.metadata!!.id
+        val samples = fixture.store.readJournal(id)
+        fixture.blockCleanup()
+        time = time.plusSeconds(10)
+
+        val failure = runCatching { recording.pause() }.exceptionOrNull()
+
+        assertNull("A secondary guidance snapshot cannot invalidate a committed PAUSE", failure)
+        assertEquals(OutdoorRecordingPhase.PAUSED, recording.state.value.phase)
+        assertEquals(RecorderPhase.PAUSED, fixture.store.loadRecording(id)!!.phase)
+        assertEquals(samples, fixture.store.readJournal(id))
+        assertEquals(1, fixture.store.readMarks(id).count { it.kind == OutingMarkKind.PAUSE })
+        assertTrue(guidance.state.value.message.orEmpty().contains("reprise"))
+        assertEquals(guidance.state.value.message, recording.state.value.message)
+    }
+
+    @Test fun rejectedPauseIsNotPresentedAsCommittedAndDoesNotTouchGuidance() = runBlocking {
+        val fixture = Fixture()
+        val guidance = fixture.guidance()
+        val recording = fixture.recording(guidance)
+        recording.start(OutdoorKind.WALK, "Synthetic outing", null, route.id, true, true)
+        assertTrue(guidance.open(route, OutdoorKind.WALK))
+        val id = recording.state.value.metadata!!.id
+        val before = fixture.snapshot.readBytes()
+        fixture.storage.rejectPause = true
+        time = time.plusSeconds(10)
+
+        val failure = runCatching { recording.pause() }.exceptionOrNull()
+
+        assertTrue(failure is IOException)
+        assertEquals(OutdoorRecordingPhase.RECORDING, recording.state.value.phase)
+        assertFalse(fixture.store.readMarks(id).any { it.kind == OutingMarkKind.PAUSE })
+        assertArrayEquals(before, fixture.snapshot.readBytes())
+
+        fixture.storage.rejectPause = false
+        recording.accept(origin.lat, origin.lon, time, 5.0, null)
+        assertEquals("A refused PAUSE must not leave the recorder silently paused", 1, recording.state.value.samples)
+        assertEquals(1, fixture.store.readJournal(id).size)
+        time = time.plusSeconds(10)
+        recording.pause()
+        assertEquals(OutdoorRecordingPhase.PAUSED, recording.state.value.phase)
+        assertEquals(RecorderPhase.PAUSED, fixture.store.loadRecording(id)!!.phase)
+        assertEquals(1, fixture.store.readMarks(id).count { it.kind == OutingMarkKind.PAUSE })
     }
 
     @Test fun finishingRecoveredOutingWithoutReopeningGuidanceRemovesOnlyItsResumeSnapshot() = runBlocking {

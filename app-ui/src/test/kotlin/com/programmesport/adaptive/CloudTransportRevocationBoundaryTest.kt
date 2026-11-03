@@ -89,4 +89,87 @@ class CloudTransportRevocationBoundaryTest {
                 .verdict("SYNTHETIC question","SYNTHETIC prior private answer")
         }
     }
+
+    private fun refusesReplyAfterAccessRevoked(anthropic: Boolean, explicitStop: Boolean = false) = runBlocking {
+        val ledger = CloudBudgetLedger(Budget()).apply { setCeiling(10_000_000) }
+        var key: String? = "SYNTHETIC-KEY-NOT-VALID"
+        var disconnected = false
+        var revoke: () -> Unit = { key = null }
+        val payload = if (anthropic) """data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"SYNTHETIC private reply"}}
+            |data: {"type":"message_stop"}
+        """.trimMargin() else """data: {"choices":[{"delta":{"content":"SYNTHETIC private reply"},"finish_reason":"stop"}]}
+            |data: [DONE]
+        """.trimMargin()
+        val connect: (URL) -> HttpURLConnection = { url -> object : HttpURLConnection(url) {
+            override fun getOutputStream() = ByteArrayOutputStream()
+            override fun getResponseCode() = 200
+            override fun getInputStream(): ByteArrayInputStream {
+                revoke() // A blocking read completes after access was revoked.
+                return ByteArrayInputStream(payload.toByteArray())
+            }
+            override fun disconnect() { disconnected = true }
+            override fun connect() {}
+            override fun usingProxy() = false
+        } }
+        val backend: LocalChatBackend = if (anthropic)
+            AnthropicChatBackend({ key }, ledger, AnthropicProtocol.SONNET, connect = connect)
+            else MistralChatBackend({ key }, ledger, connect = connect)
+        if (explicitStop) revoke = {
+            if (backend is AnthropicChatBackend) backend.cancel() else (backend as MistralChatBackend).cancel()
+        }
+        var replays = 0
+        val fallback = object : LocalChatBackend {
+            override val modelId = "SYNTHETIC-fallback"
+            override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+                replays++; return ChatReply("SYNTHETIC replay")
+            }
+        }
+        val route = DualCloudBackend(if (anthropic) fallback else backend, { CloudRouting.Budget(true, 0.0) },
+            { if (anthropic) backend else fallback }, { CloudRouting.Budget(true, 0.0) }, fallback)
+        val visible = StringBuilder()
+        val failure = runCatching { route.chat(conversation.copy(demanding = anthropic), "SYNTHETIC question") { visible.append(it) } }.exceptionOrNull()
+        assertEquals("No private fragment may be published after access was revoked", "", visible.toString())
+        assertTrue(failure is CancellationException)
+        assertEquals("A revoked, possibly charged request cannot be replayed", 0, replays)
+        assertTrue(disconnected)
+        assertEquals("An already transmitted request keeps its possible charge reserved", 1, ledger.snapshot().reservations.size)
+        assertEquals(0L, ledger.snapshot().spentMicros)
+    }
+    @Test fun mistralDoesNotPublishBufferedReplyAfterKeyRemoval() = refusesReplyAfterAccessRevoked(false)
+    @Test fun anthropicDoesNotPublishBufferedReplyAfterKeyRemoval() = refusesReplyAfterAccessRevoked(true)
+    @Test fun mistralDoesNotPublishBufferedReplyAfterExplicitStop() = refusesReplyAfterAccessRevoked(false, true)
+    @Test fun anthropicDoesNotPublishBufferedReplyAfterExplicitStop() = refusesReplyAfterAccessRevoked(true, true)
+
+    private fun lightweightRevisionStopsBufferedReply(anthropic: Boolean) = runBlocking {
+        val ledger = CloudBudgetLedger(Budget()).apply { setCeiling(10_000_000) }
+        var revision = Any()
+        var keyReads = 0
+        val payload = if (anthropic) """data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"SYNTHETIC private reply"}}
+        """ else """data: {"choices":[{"delta":{"content":"SYNTHETIC private reply"}}]}
+        """
+        val connect: (URL) -> HttpURLConnection = { url -> object : HttpURLConnection(url) {
+            override fun getOutputStream() = ByteArrayOutputStream()
+            override fun getResponseCode() = 200
+            override fun getInputStream(): ByteArrayInputStream {
+                revision = Any()
+                return ByteArrayInputStream(payload.toByteArray())
+            }
+            override fun disconnect() {}
+            override fun connect() {}
+            override fun usingProxy() = false
+        } }
+        val readKey = { keyReads++; "SYNTHETIC-KEY-NOT-VALID" }
+        val backend: LocalChatBackend = if (anthropic)
+            AnthropicChatBackend(readKey, ledger, AnthropicProtocol.SONNET, connect = connect, accessRevision = { revision })
+            else MistralChatBackend(readKey, ledger, connect = connect, accessRevision = { revision })
+        val visible = StringBuilder()
+        val failure = runCatching { backend.chat(conversation, "SYNTHETIC question") { visible.append(it) } }.exceptionOrNull()
+        assertTrue(failure is CancellationException)
+        assertEquals("", visible.toString())
+        assertEquals("Decrypt only at request start and before transmitting the body", 2, keyReads)
+        assertEquals(1, ledger.snapshot().reservations.size)
+    }
+    @Test fun mistralRevisionRejectsReplyWithoutReadingTheKeyAgain() = lightweightRevisionStopsBufferedReply(false)
+    @Test fun anthropicRevisionRejectsReplyWithoutReadingTheKeyAgain() = lightweightRevisionStopsBufferedReply(true)
+
 }

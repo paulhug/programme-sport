@@ -153,14 +153,15 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         current.accept(lat,lon,at,accuracy,elevation).also { lastSampleUse=it.use }
         // Le guidage ne doit jamais interrompre l'enregistrement : une erreur de guidage reste dans le guidage.
         guidance?.let {g-> runCatching {g.onFix(lat,lon,at.toEpochMilli(),accuracy)}.onFailure {g.failed(it)}}
-        mutable.value=view(current.summary(),OutdoorRecordingPhase.RECORDING)
+        mutable.value=liveView(current.metrics())
     }
     suspend fun pause() = pauseWithTicket(requireCommandTicket())
     internal suspend fun pauseWithTicket(ticket:String)=io {
         requireCurrentTicket(ticket)
-        val current=requireNotNull(session);val at=now();current.pause(at);positionMutable.value=OutdoorLocationState();guidance?.hold()
+        val current=requireNotNull(session);val at=now();current.pause(at);positionMutable.value=OutdoorLocationState()
         marks+=OutingMark(OutingMarkKind.PAUSE,at.toEpochMilli(),current.summary().samples.size)
-        mutable.value=view(current.summary(),OutdoorRecordingPhase.PAUSED)
+        val guidanceProblem=guidance?.holdOutcome()
+        mutable.value=view(current.summary(),OutdoorRecordingPhase.PAUSED).copy(message=guidanceProblem)
     }
     suspend fun resume(consented: Boolean,permission: Boolean) = resumeWithTicket(requireCommandTicket(),consented,permission)
     internal suspend fun resumeWithTicket(ticket:String,consented:Boolean,permission:Boolean)=io {
@@ -334,6 +335,15 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         } catch (_: Exception) { OutdoorRecordedView(metadata=metadata,incomplete=true) }
         mutable.value=current.copy(phase=if(metadata==null) OutdoorRecordingPhase.EMPTY else OutdoorRecordingPhase.INTERRUPTED,incomplete=true,message=message)
     }
+    /** Per-fix presentation uses current scalars, without copying or rescanning the raw trace. */
+    private fun liveView(saved: RecordingMetrics): OutdoorRecordedView {
+        val report=RecordingRecovery.Report(saved.id,saved.distanceM,saved.movingMs,null,saved.averageSpeedMps,null,
+            saved.paceSecondsPerKm,saved.ascentM,saved.descentM,saved.elevationPartial,
+            setOf(RecordingRecovery.Gap.INSTANT_SPEED_NOT_IN_JOURNAL,RecordingRecovery.Gap.ELAPSED_NOT_IN_JOURNAL))
+        return OutdoorRecordedView(metadata,OutdoorRecordingPhase.RECORDING,report,saved.acceptedSamples,
+            saved.rejectedSamples,incomplete || saved.acceptedSamples==0 || saved.hasGap,lastMeasureAt=saved.lastMeasureAt)
+    }
+
     private fun view(saved: RecordingSummary,phase: OutdoorRecordingPhase): OutdoorRecordedView {
         val good=saved.samples.count {it.use in setOf(SampleUse.ACCEPTED,SampleUse.STILL)}
         // The live recorder already owns the measured counters. Replaying every historical

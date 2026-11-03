@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T18:35:58.861Z" hostname="9539f5c5dc39" time="0.26">
+  <properties/>
+  <testcase name="failureAfterCreatingNewMetadataDoesNotReuseThePreviousFinishedViewAsProof" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.138"/>
+  <testcase name="refusedCleanupCreatesNoNewOutingAndTheServiceKeepsCanonicalFinishedHistory" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.018"/>
+  <testcase name="committedPauseRemainsPausedWhenAudioCannotBePaused" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.014"/>
+  <testcase name="rejectedPauseIsNotPresentedAsCommittedAndDoesNotTouchGuidance" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.009"/>
+  <testcase name="aNewOutingRetiresAValidResidualCheckpointBeforeCreatingAnotherJournal" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.018"/>
+  <testcase name="anUnconfirmedAudioStopCannotKeepGuidanceActiveOrSkipSnapshotCleanup" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.011"/>
+  <testcase name="rejectedStopKeepsTheSnapshotAndRecordingRecoverableUntilTheStopCommits" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.018"/>
+  <testcase name="cleanupFailureStopsGuidanceAndKeepsTheCommittedFinishVisible" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.011"/>
+  <testcase name="finishingRecoveredOutingWithoutReopeningGuidanceRemovesOnlyItsResumeSnapshot" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.013"/>
+  <testcase name="committedPauseRemainsPausedWhenGuidanceSnapshotCannotBeSaved" classname="com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

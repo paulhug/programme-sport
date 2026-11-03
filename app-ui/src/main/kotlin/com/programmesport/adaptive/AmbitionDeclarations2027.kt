@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import com.programmesport.chemin.c5.D35CanonicalDeclarations
@@ -59,9 +61,11 @@ internal fun AmbitionDeclarations2027(records: List<AmbitionDeclarationRecord>, 
                     Text(record.configuration.phrase, style = MaterialTheme.typography.titleSmall)
                     if (record.needsReview) Text("Le catalogue a changé : cette déclaration doit être relue.")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton({ open(record) }, enabled = canEdit, modifier = Modifier.heightIn(min = 48.dp).testTag("ambition-declaration-edit-${record.id}")) { Text("Modifier") }
+                        TextButton({ open(record) }, enabled = canEdit, modifier = Modifier.heightIn(min = 48.dp).testTag("ambition-declaration-edit-${record.id}")
+                            .semantics { contentDescription = "Modifier la déclaration ${record.configuration.phrase}" }) { Text("Modifier") }
                         TextButton({ editing = false; onDelete(record.id) }, enabled = canEdit,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("ambition-declaration-delete-${record.id}")) { Text("Supprimer") }
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("ambition-declaration-delete-${record.id}")
+                                .semantics { contentDescription = "Supprimer la déclaration ${record.configuration.phrase}" }) { Text("Supprimer") }
                     }
                 }
             }
@@ -88,9 +92,11 @@ internal fun AmbitionDeclarations2027(records: List<AmbitionDeclarationRecord>, 
                         label = { Text("Nombre de burpees déclaré") }, modifier = Modifier.fillMaxWidth().testTag("ambition-declaration-repetitions"))
                     D35CanonicalDeclarations.SCHOOL -> {
                         Text("Déclares-tu pratiquer de façon autonome ? Cela ne certifie pas ton niveau.")
-                        FlowRow { listOf("true" to "Oui", "false" to "Non").forEach { (v, n) -> FilterChip(autonomous == v, { onDismiss(); autonomous = v }, { Text(n) }, enabled = canEdit) } }
+                        FlowRow { listOf("true" to "Oui", "false" to "Non").forEach { (v, n) -> FilterChip(autonomous == v, { onDismiss(); autonomous = v }, { Text(n) }, enabled = canEdit,
+                            modifier = Modifier.semantics { contentDescription = "Pratique autonome : $n" }) } }
                         Text("Le bassin sera-t-il surveillé ?")
-                        FlowRow { listOf("true" to "Oui", "false" to "Non").forEach { (v, n) -> FilterChip(supervised == v, { onDismiss(); supervised = v }, { Text(n) }, enabled = canEdit) } }
+                        FlowRow { listOf("true" to "Oui", "false" to "Non").forEach { (v, n) -> FilterChip(supervised == v, { onDismiss(); supervised = v }, { Text(n) }, enabled = canEdit,
+                            modifier = Modifier.semantics { contentDescription = "Bassin surveillé : $n" }) } }
                         OutlinedTextField(pool, { onDismiss(); pool = it }, enabled = canEdit, label = { Text("Longueur du bassin en mètres") }, modifier = Modifier.fillMaxWidth())
                         SwimSchool.focuses.forEach { (value, name) -> FilterChip(focus == value, { onDismiss(); focus = value }, { Text(name) }, enabled = canEdit) }
                     }

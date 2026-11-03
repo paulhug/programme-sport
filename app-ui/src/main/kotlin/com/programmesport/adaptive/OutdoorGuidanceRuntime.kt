@@ -149,7 +149,23 @@ class OutdoorGuidanceRuntime(
      * elles restent lancées (aucune position n'arrive pendant la pause, donc rien n'est dit ni vibré) et reprennent
      * à la reprise de l'enregistrement. Une vibration en cours est seulement interrompue.
      */
-    @Synchronized fun hold() { follow?.holdGuidance() ?: return; output?.pause(); save(force = true) }
+    @Synchronized fun hold() { holdOutcome() }
+
+    /** PAUSE is already journaled by the recording owner; these secondary effects cannot undo it. */
+    @Synchronized internal fun holdOutcome(): String? {
+        follow?.holdGuidance() ?: return null
+        val audioPaused = try { output?.pause(); true } catch (_: Exception) { false }
+        // Still attempt to checkpoint the held cursor if the output failed.
+        val saved = try { save(force = true); true } catch (_: Exception) { false }
+        val problem = when {
+            !audioPaused && !saved -> "$AUDIO_PAUSE_UNCONFIRMED $PAUSE_SNAPSHOT_FAILED"
+            !audioPaused -> AUDIO_PAUSE_UNCONFIRMED
+            !saved -> PAUSE_SNAPSHOT_FAILED
+            else -> null
+        }
+        if (problem != null) mutable.value = mutable.value.copy(message = problem)
+        return problem
+    }
 
     /** Coupe les annonces vocales et haptiques ; le guidage visuel continue. */
     @Synchronized fun stopAnnouncements() {
@@ -297,6 +313,8 @@ class OutdoorGuidanceRuntime(
         const val GUIDANCE_FAILED = "Guidage en erreur ; l’enregistrement continue. Relance le guidage."
         const val CLEANUP_FAILED = "Guidage arrêté. Le nettoyage de la reprise n'a pas abouti."
         const val AUDIO_STOP_UNCONFIRMED = "Guidage arrêté. L'arrêt des annonces n'a pas pu être confirmé."
+        const val AUDIO_PAUSE_UNCONFIRMED = "Sortie en pause. La pause des annonces n'a pas pu être confirmée."
+        const val PAUSE_SNAPSHOT_FAILED = "Sortie en pause. La reprise du guidage n'a pas pu être conservée."
         /** Messages d'échec qui restent visibles jusqu'au prochain lancement ou arrêt du guidage. */
         private val STICKY = setOf(ANNOUNCE_FAILED, GUIDANCE_FAILED)
     }

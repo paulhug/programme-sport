@@ -1,0 +1,5 @@
+allprojects {
+    tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+        systemProperty 'user.home', '/workspace/qualification-source19/user-home'
+    }
+}

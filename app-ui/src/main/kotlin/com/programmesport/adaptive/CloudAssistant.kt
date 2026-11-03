@@ -46,6 +46,10 @@ internal class EncryptedCloudKeyStore(context: Context, provider: String = "mist
 
     fun present(): Boolean = file.baseFile.exists()
 
+    /** Non-secret process-local identity shared by every owner of this key file. */
+    fun accessRevision(): Any = synchronized(lock) { revisions.getOrPut(file.baseFile.absolutePath) { Any() } }
+    private fun revokeRevision() { revisions[file.baseFile.absolutePath] = Any() }
+
     fun read(): String? = synchronized(lock) {
         if (!file.baseFile.exists()) return null
         runCatching {
@@ -65,14 +69,17 @@ internal class EncryptedCloudKeyStore(context: Context, provider: String = "mist
         cipher.init(Cipher.ENCRYPT_MODE, key()); cipher.updateAAD(aad)
         val plain = clean.toByteArray()
         val encrypted = try { cipher.iv + cipher.doFinal(plain) } finally { plain.fill(0) }
+        // Retire requests using the previous key even if this write ultimately fails.
+        revokeRevision()
         val out = file.startWrite()
         try { out.write(encrypted); file.finishWrite(out) } catch (e: Exception) { file.failWrite(out); throw e }
     }
 
-    fun clear() = synchronized(lock) { file.delete() }
+    fun clear() = synchronized(lock) { revokeRevision(); file.delete() }
 
     private companion object {
         val lock = Any()
+        val revisions = mutableMapOf<String, Any>()
         @Synchronized fun key(): SecretKey {
             val alias = "programme-sport-cloud-key-v1"
             val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -172,7 +179,7 @@ private class CloudResponseInputStream(private val source: java.io.InputStream) 
 
 private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: String, headers: Map<String, String>, body: String,
                                attempt: CloudAttempt, onConnection: (HttpURLConnection?) -> Unit,
-                               ensureAllowed: () -> Unit, onLine: (String) -> Unit): Int {
+                               ensureAllowed: () -> Unit, ensureResponseAllowed: () -> Unit, onLine: (String) -> Unit): Int {
     val connection = connect(URL(endpoint)).apply {
         requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
         instanceFollowRedirects = false
@@ -194,7 +201,13 @@ private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: St
         val status = connection.responseCode.also { attempt.status = it }
         if (status != 200) return status
         CloudResponseInputStream(connection.inputStream).bufferedReader().useLines { lines ->
-            for (line in lines) { currentCoroutineContext().ensureActive(); onLine(line) }
+            for (line in lines) {
+                currentCoroutineContext().ensureActive()
+                // A blocking read can finish after the provider was stopped or access revoked.
+                // Buffered fragments must pass the same ownership guard as the outgoing body.
+                ensureResponseAllowed()
+                onLine(line)
+            }
         }
         return status
     } finally { connection.disconnect(); onConnection(null) }
@@ -207,6 +220,7 @@ internal class MistralChatBackend(
     override val modelId: String = MistralProtocol.DEFAULT_MODEL,
     private val outputTokens: Int = 700,
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+    private val accessRevision: (() -> Any)? = null,
 ) : LocalChatBackend {
     @Volatile private var current: HttpURLConnection? = null
     @Volatile private var stopped = false
@@ -217,6 +231,7 @@ internal class MistralChatBackend(
         currentCoroutineContext().ensureActive()
         stopped = false
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Mistral enregistrée.")
+        val revision = accessRevision?.invoke()
         val tools = conversation.toolbox
         val started = System.currentTimeMillis()
         var first = 0L; var input = 0; var output = 0; var finish: String? = null
@@ -236,7 +251,9 @@ internal class MistralChatBackend(
             val attempt = CloudAttempt()
             val status = try {
                 streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt,
-                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.") }) { line ->
+                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.") },
+                    { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
+                        throw CancellationException("Accès Mistral révoqué.") }) { line ->
                     val t = acc.feed(line)
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
                 }
@@ -285,6 +302,7 @@ internal class AnthropicChatBackend(
     override val modelId: String,
     private val outputTokens: Int = 700,
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+    private val accessRevision: (() -> Any)? = null,
 ) : LocalChatBackend {
     @Volatile private var current: HttpURLConnection? = null
     @Volatile private var stopped = false
@@ -295,6 +313,7 @@ internal class AnthropicChatBackend(
         currentCoroutineContext().ensureActive()
         stopped = false
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Claude enregistrée.")
+        val revision = accessRevision?.invoke()
         val tools = conversation.toolbox
         val started = System.currentTimeMillis()
         var first = 0L; var input = 0; var output = 0; var stop: String? = null
@@ -315,7 +334,9 @@ internal class AnthropicChatBackend(
             val attempt = CloudAttempt()
             val status = try {
                 streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt,
-                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.") }) { line ->
+                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.") },
+                    { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
+                        throw CancellationException("Accès Claude révoqué.") }) { line ->
                     val t = acc.feed(line)
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
                 }

@@ -39,6 +39,26 @@ data class RecordingSummary(
     val samples: List<GpsSample>,
 )
 
+/** Immutable scalar reading for the live UI. The complete raw trace remains in [RecordingSummary]. */
+data class RecordingMetrics(
+    val id: String,
+    val kind: OutdoorKind,
+    val phase: RecorderPhase,
+    val distanceM: Double,
+    val movingMs: Long,
+    val elapsedMs: Long,
+    val averageSpeedMps: Double?,
+    val instantSpeedMps: Double?,
+    val paceSecondsPerKm: Double?,
+    val ascentM: Double?,
+    val descentM: Double?,
+    val elevationPartial: Boolean,
+    val acceptedSamples: Int,
+    val rejectedSamples: Int,
+    val hasGap: Boolean,
+    val lastMeasureAt: Long?,
+)
+
 @Serializable
 enum class RecorderPhase { IDLE, RECORDING, PAUSED, STOPPED }
 
@@ -51,6 +71,10 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
     var phase: RecorderPhase = RecorderPhase.IDLE
         private set
     private val samples = ArrayList<GpsSample>()
+    private var acceptedSamples = 0
+    private var hasGap = false
+    private var lastMeasureAt: Long? = null
+    val sampleCount: Int get() = samples.size
     private var distanceM = 0.0
     private var movingMs = 0L
     private var elapsedMs = 0L
@@ -103,7 +127,7 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
         val point = GeoPoint(lat, lon, elevationM)
         val use = classify(point, time.toEpochMilli(), accuracyM)
         val sample = GpsSample(lat, lon, time.toEpochMilli(), accuracyM, elevationM, use)
-        samples += sample
+        remember(sample)
         startedMs?.let { elapsedMs = time.toEpochMilli() - it }
         when (use) {
             SampleUse.GAP -> breakAnchor = true
@@ -119,19 +143,34 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
         return sample
     }
 
-    fun summary(): RecordingSummary {
+    fun metrics(): RecordingMetrics {
         val movingM = distanceM
         val speed = if (movingMs > 0) movingM / (movingMs / 1000.0) else null
         val pace = if (kind == OutdoorKind.BIKE || kind == OutdoorKind.MTB || kind == OutdoorKind.LONG_DISTANCE || movingM < 50.0 || movingMs <= 0) {
             null
         } else movingMs / 1000.0 / (movingM / 1000.0)
-        return RecordingSummary(
+        return RecordingMetrics(
             id, kind, phase, distanceM, movingMs, elapsedMs, speed, lastInstantSpeed, pace,
             if (climbPairs == 0) null else ascent,
             if (climbPairs == 0) null else descent,
             missingClimb > 0,
-            samples.toList(),
+            acceptedSamples, samples.size - acceptedSamples, hasGap, lastMeasureAt,
         )
+    }
+
+    fun summary(): RecordingSummary = metrics().let {
+        RecordingSummary(it.id, it.kind, it.phase, it.distanceM, it.movingMs, it.elapsedMs,
+            it.averageSpeedMps, it.instantSpeedMps, it.paceSecondsPerKm, it.ascentM, it.descentM,
+            it.elevationPartial, samples.toList())
+    }
+
+    private fun remember(sample: GpsSample) {
+        samples += sample
+        if (sample.use == SampleUse.ACCEPTED || sample.use == SampleUse.STILL) {
+            acceptedSamples++
+            lastMeasureAt = sample.timeMs
+        }
+        if (sample.use == SampleUse.GAP) hasGap = true
     }
 
     fun restore(saved: List<GpsSample>, savedPhase: RecorderPhase = RecorderPhase.RECORDING, marks: List<OutingMark> = emptyList()) {
@@ -146,7 +185,7 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
                 breakAnchor = true
             }
             previousTime = sample.timeMs
-            samples += sample
+            remember(sample)
             when (sample.use) {
                 SampleUse.GAP, SampleUse.PAUSED -> {
                     breakAnchor = true
