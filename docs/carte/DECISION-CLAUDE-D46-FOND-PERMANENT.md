@@ -13,3 +13,19 @@
 6. **Tests** : la fixture de carte n'a plus besoin de donner l'accord. Un test vérifie qu'après `pm clear` la carte charge ses tuiles sans action. Un autre vérifie que l'interrupteur coupé affiche le message, et pas un fond vide.
 
 Elle remplace l'exigence d'accord préalable (opt-in) pour le fond de carte dans les documents antérieurs (C10-RESEAU-REEL-OPTIN pour l'usage produit). L'opt-in **des tests** sur le réseau réel reste une règle du banc.
+
+## Complément du propriétaire (03/11) : désactiver le fond en ligne quand il y a peu de réseau
+
+C'est la personne qui coupe le fond en ligne, typiquement avant d'aller dans un endroit avec peu de réseau, après avoir **téléchargé la carte du lieu**. Conséquences :
+
+1. **Fond en ligne coupé et carte téléchargée qui couvre la zone** : la carte s'affiche normalement depuis le téléphone, sans message d'erreur. Une simple mention discrète « Carte hors ligne » apparaît dans un coin.
+2. **Fond en ligne coupé et zone non couverte** : message « Pas de carte téléchargée ici. » avec deux boutons, « Réactiver le fond en ligne » et « Télécharger cette zone » (si le réseau est disponible à ce moment-là).
+3. **Préparer avant de partir** :
+   - quand la personne prépare un parcours ou une sortie (Explorer, préparation de sortie IA-6) dans une zone **sans carte téléchargée**, l'app propose « Télécharger la carte de cette zone pour l'utiliser sans réseau » ;
+   - la taille est annoncée avant le téléchargement ;
+   - le téléchargement utilise les cartes régionales hors ligne existantes (`regionalMode`, paquets hors ligne), dans le respect de la politique d'usage OSM : pas de téléchargement massif de tuiles brutes depuis le serveur OSM public.
+4. **Rappel** : en coupant le fond en ligne alors qu'aucune carte n'est téléchargée pour la position actuelle, l'app le dit une fois : « Aucune carte téléchargée ici : tu verras un fond vide sans réseau. »
+5. **Tests** :
+   - fond coupé et zone couverte : la carte s'affiche depuis le téléphone, sans requête réseau ;
+   - fond coupé et zone non couverte : message et deux boutons ;
+   - préparation de parcours sans carte locale : la proposition de téléchargement apparaît, avec sa taille.
