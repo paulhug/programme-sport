@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.OnDemandTypedAdapterTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:13.919Z" hostname="9539f5c5dc39" time="0.142">
+  <properties/>
+  <testcase name="hyroxTransitionsStayUnknownAndTheChainDoesNotAddSteps" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.021"/>
+  <testcase name="anInvalidTenKilometreResultNeverBecomesThePreferredSourceInTheDisplayedRefusal" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.009"/>
+  <testcase name="planAndEffortStayTheEngineDecision" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.01"/>
+  <testcase name="legerMeasurementAndCooperApproximationKeepTheirActualSources" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.015"/>
+  <testcase name="aSafetyBanNeverOffersTheForbiddenEffort" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.011"/>
+  <testcase name="decisionsFollowCodesFactsAndAlternativesNotThePhrase" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.015"/>
+  <testcase name="longRunKeepsTheDemonstratedReferenceAndRefusesAShortBase" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.008"/>
+  <testcase name="unknownLoadEquipmentAndCarriedNeverBecomeZero" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.017"/>
+  <testcase name="phrasesStayAFallbackAndAreNotDuplicated" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.009"/>
+  <testcase name="confirmationsComeOnlyFromAHostProof" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.02"/>
+  <testcase name="aMoreDirectTenKilometreReferenceStaysTypedAndNeverBecomesCooperOrLegerPaces" classname="com.programmesport.experience.training.OnDemandTypedAdapterTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

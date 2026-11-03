@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D35DownhillTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:40.226Z" hostname="9539f5c5dc39" time="0.039">
+  <properties/>
+  <testcase name="eccentricExposureSpacingAndCap" classname="com.programmesport.chemin.c5.D35DownhillTest" time="0.009"/>
+  <testcase name="canonicalCorrectionsDeletionsAndMalformedLinksInvalidateProgression" classname="com.programmesport.chemin.c5.D35DownhillTest" time="0.007"/>
+  <testcase name="exactProtocolScopeBudgetAndPainRefusalsRemainHonest" classname="com.programmesport.chemin.c5.D35DownhillTest" time="0.007"/>
+  <testcase name="placementsCountPlannedExposuresOnTheActualChosenDateWithoutSimulatingRealizedWork" classname="com.programmesport.chemin.c5.D35DownhillTest" time="0.005"/>
+  <testcase name="absentOrWithheldJ2NeverBecomesNoSorenessAndNeverGrantsHealthAccess" classname="com.programmesport.chemin.c5.D35DownhillTest" time="0.007"/>
+  <testcase name="j2UsesTheDeclaredCivilDayAcrossDstAndKeepsTheHealthTag" classname="com.programmesport.chemin.c5.D35DownhillTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

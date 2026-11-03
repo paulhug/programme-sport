@@ -1,0 +1,67 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityAudit027IntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityAudit027IntegrationTest.kt
+index 1cfd0235..2c0c855b 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityAudit027IntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityAudit027IntegrationTest.kt
+@@ -23,7 +23,8 @@ import org.robolectric.annotation.GraphicsMode
+ @Config(sdk = [34, 36], application = TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class SecurityAudit027IntegrationTest {
+-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
+ 
+     /** Voir UiJourneyTest.openFromMore : « Carte » n'est plus un onglet depuis la 0.34. */
+     private fun openSurface(id: String) {
+@@ -92,6 +93,7 @@ class SecurityAudit027IntegrationTest {
+                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
+         }
+         openSurface("settings")
++        restoreOwner.attach((compose.activity.application as TestSportApplication).fixtureJournalDatabase)
+         compose.repositoryFixture {
+             val a = Activity("existing", "walk", 1800000000000L, "UTC", duration=60, sources=emptyList())
+             vm.repo.put("activity", a.id, Codec.json.encodeToString(a))
+@@ -101,9 +103,10 @@ class SecurityAudit027IntegrationTest {
+             try {
+                 vm.repo.restore(Backup(Versions.DB, a.at, listOf(invalid)))
+                 fail("La restauration malformée doit être refusée")
+-            } catch (_: IllegalArgumentException) { }
++            } catch (refused: IllegalArgumentException) { assertNotEquals("AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",refused.message) }
+             assertEquals(before.entries, vm.repo.backup().entries)
+-            vm.repo.restore(before)
++            val restoreReceipt=vm.repo.restore(before)
++            assertAuthenticatedRestore(vm.repo,restoreReceipt,before.entries,before.entries)
+             assertEquals(before.entries, vm.repo.backup().entries)
+         }
+     }
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityIntegrationTest.kt
+index 6e79bfe8..0308b7f3 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityIntegrationTest.kt
+@@ -27,7 +27,8 @@ import org.robolectric.annotation.GraphicsMode
+ @Config(sdk = [36], application = TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class SecurityIntegrationTest {
+-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
+ 
+     private fun png(): ByteArray {
+         val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
+@@ -40,14 +41,15 @@ class SecurityIntegrationTest {
+ 
+     @Test
+     fun deletedRootPayloadCannotReachTheHealthConnectParserAfterRestore() = runBlocking {
+-        val db = Room.inMemoryDatabaseBuilder(compose.activity, LocalDatabase::class.java).build()
++        val db = Room.inMemoryDatabaseBuilder(compose.activity, LocalDatabase::class.java).build().also(restoreOwner::attach)
+         val repo = Repository(db)
+         try {
+             val unused = "[".repeat(2000) + "0" + "]".repeat(2000)
+             val deleted = Entry("removed", "orphan", "activity", 1, 1, "UTC", unused, null, true)
+             val backup =
+                 Journal.inspect(Codec.json.encodeToString(Backup(Versions.DB, 1, listOf(deleted))))
+-            repo.restore(backup)
++            val restoreReceipt=repo.restore(backup)
++            assertAuthenticatedRestore(repo,restoreReceipt,backup.entries,emptyList())
+             val snapshot = repo.healthSnapshot()
+             assertEquals("null", snapshot.heads.single().payload)
+             assertTrue(HealthImport.review(emptyList(), snapshot).items.isEmpty())

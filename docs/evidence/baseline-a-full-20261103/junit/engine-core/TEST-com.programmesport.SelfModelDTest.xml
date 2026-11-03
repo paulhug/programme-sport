@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SelfModelDTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:13.254Z" hostname="9539f5c5dc39" time="5.691">
+  <properties/>
+  <testcase name="invalidationEtReouverture" classname="com.programmesport.SelfModelDTest" time="0.083"/>
+  <testcase name="conclusionsNommentProgressionStagnationEtInsuffisance" classname="com.programmesport.SelfModelDTest" time="0.01"/>
+  <testcase name="horlogeEvolutiveEgalLeCalculSansCache" classname="com.programmesport.SelfModelDTest" time="0.05"/>
+  <testcase name="surfaceCeQueJeSaisEstUnMiroirExploitable" classname="com.programmesport.SelfModelDTest" time="0.012"/>
+  <testcase name="profilReutilisation20000" classname="com.programmesport.SelfModelDTest" time="5.536"/>
+  <system-out><![CDATA[P8d clock hits=5 misses=2 reuse=0.7142857142857143
+P8d 20000 coldMs=1172 warmSame=48,49,93 warmMoved=146,110,113 hits=6 misses=1
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

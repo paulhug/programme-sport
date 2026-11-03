@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = TestSportApplication::class)
 class HealthIntegrationTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val clock = Clock.fixed(Instant.parse("2026-09-16T12:00:00Z"), ZoneOffset.UTC)
     private val now = clock.millis()
 
@@ -42,7 +43,7 @@ class HealthIntegrationTest {
                 ApplicationProvider.getApplicationContext<Context>(),
                 LocalDatabase::class.java,
             )
-            .build()
+            .build().also(restoreOwner::attach)
 
     private suspend fun review(repo: Repository, vararg records: IncomingHealthRecord) =
         HealthImport.review(records.toList(), repo.healthSnapshot())
@@ -343,7 +344,8 @@ class HealthIntegrationTest {
             val saved = repo.backup()
             val checked = Journal.inspect(Codec.json.encodeToString(saved))
             repo.reset()
-            repo.restore(checked)
+            val restoreReceipt=repo.restore(checked)
+            assertAuthenticatedRestore(repo,restoreReceipt,checked.entries,emptyList())
             assertEquals(saved, repo.backup())
             assertEquals(
                 HealthImportStatus.UNCHANGED,

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SessionChangeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:44:08.348Z" hostname="9539f5c5dc39" time="0.074">
+  <properties/>
+  <testcase name="unrealisticDurationsAreRefusedAndDoNotBecomeASession" classname="com.programmesport.adaptive.SessionChangeTest" time="0.011"/>
+  <testcase name="onlyEngineSportsAreSelectableAndTheOthersStayVisible" classname="com.programmesport.adaptive.SessionChangeTest" time="0.012"/>
+  <testcase name="shortcutsDoNotDefineTheAllowedRange" classname="com.programmesport.adaptive.SessionChangeTest" time="0.015"/>
+  <testcase name="aLiveContextAndShoulderPainDoNotInventASessionOrReintroduceTheShoulder" classname="com.programmesport.adaptive.SessionChangeTest" time="0.011"/>
+  <testcase name="fortyFiveWithoutHistoryNamesTheEstimatedDurationTheBudgetAndTheReason" classname="com.programmesport.adaptive.SessionChangeTest" time="0.013"/>
+  <testcase name="editorialNamesFollowTheAcceptedSessionWithoutChangingItsPrescription" classname="com.programmesport.adaptive.SessionChangeTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

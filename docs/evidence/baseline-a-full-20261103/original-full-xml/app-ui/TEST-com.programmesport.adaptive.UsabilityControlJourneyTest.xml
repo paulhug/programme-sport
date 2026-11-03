@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.UsabilityControlJourneyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:47:03.300Z" hostname="9539f5c5dc39" time="0.625">
+  <properties/>
+  <testcase name="aBlankProfileRecordsTheLoadThatWasActuallyEntered" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.151"/>
+  <testcase name="equipmentChoicesNeverTurnAnUnknownLoadIntoZero" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.048"/>
+  <testcase name="aPartialSessionKeepsOnlyTheConfirmedSet" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.077"/>
+  <testcase name="restSurvivesReopenWithoutCreatingAnActivity" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.052"/>
+  <testcase name="deletingAProgramDetachesItsGoals" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.062"/>
+  <testcase name="pullupsStaySelectedWhenA21kGoalAlsoExists" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.049"/>
+  <testcase name="deletingAFictionalWorkoutKeepsGoalsAndTheRealJournal" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.074"/>
+  <testcase name="deletingAnOldGoalKeepsTheJournalAndReleasesTheCoach" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.057"/>
+  <testcase name="cancellingBeforeAnySetAddsNoObservedPerformance" classname="com.programmesport.adaptive.UsabilityControlJourneyTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

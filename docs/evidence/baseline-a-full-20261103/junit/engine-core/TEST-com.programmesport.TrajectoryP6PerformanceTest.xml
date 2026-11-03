@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.TrajectoryP6PerformanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:30.033Z" hostname="9539f5c5dc39" time="2.545">
+  <properties/>
+  <testcase name="emptyTwelveWeeksFiveYearsAndTenThousandActivitiesRemainDeterministicAndReadOnly" classname="com.programmesport.TrajectoryP6PerformanceTest" time="2.544"/>
+  <system-out><![CDATA[P6_BENCH activities=0 hypotheses=1 nanos=2104906 retainedHeapDeltaBytes=19056; synthetic HotSpot, no Galaxy/peak claim
+P6_BENCH activities=0 hypotheses=3 nanos=3008686 retainedHeapDeltaBytes=48448; synthetic HotSpot, no Galaxy/peak claim
+P6_BENCH activities=36 hypotheses=1 nanos=6050030 retainedHeapDeltaBytes=59008; synthetic HotSpot, no Galaxy/peak claim
+P6_BENCH activities=36 hypotheses=3 nanos=10539533 retainedHeapDeltaBytes=162976; synthetic HotSpot, no Galaxy/peak claim
+P6_BENCH activities=2000 hypotheses=1 nanos=70682430 retainedHeapDeltaBytes=58792; synthetic HotSpot, no Galaxy/peak claim
+P6_BENCH activities=2000 hypotheses=3 nanos=103185236 retainedHeapDeltaBytes=156608; synthetic HotSpot, no Galaxy/peak claim
+P6_BENCH activities=10000 hypotheses=1 nanos=239330434 retainedHeapDeltaBytes=59208; synthetic HotSpot, no Galaxy/peak claim
+P6_BENCH activities=10000 hypotheses=3 nanos=310584415 retainedHeapDeltaBytes=158720; synthetic HotSpot, no Galaxy/peak claim
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

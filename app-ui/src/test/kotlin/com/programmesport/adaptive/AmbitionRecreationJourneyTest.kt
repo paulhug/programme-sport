@@ -22,7 +22,8 @@ import org.robolectric.annotation.SQLiteMode
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class AmbitionRecreationJourneyTest {
-    @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
     private val businessKinds = setOf("goal", "activity", "raw_activity", "test", "observation", "benchmark", "session", "pain")
 
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
@@ -63,6 +64,7 @@ class AmbitionRecreationJourneyTest {
                 seed.backup().also { assertTrue(Journal.validate(it.entries).isEmpty()) }
             } finally { db.close(); app.deleteDatabase(name) }
         }
+        restoreOwner.attach((app as AmbitionPlacementJourneyApplication).restoreFixtureDatabase)
         compose.repositoryFixture { vm.repo.reset(); vm.repo.restore(fixture) }
         await("closed fixture loaded without an adopted goal") {
             vm.state.value.loaded && vm.state.value.activities.any { it.id == "SYNTHETIC-recreation-easy" } && has("nav-today")

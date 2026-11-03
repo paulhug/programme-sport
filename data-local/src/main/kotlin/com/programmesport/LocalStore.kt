@@ -3090,6 +3090,16 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                         require(incomingById[head.id]?.let { b.entries[it] } == head) { "RESTORE_DELETION_HISTORY_REQUIRED" }
                     }
                 }
+                // An archive is not a fresh device consent. Preserve an explicit local
+                // refusal without merging or rewriting the incoming exact snapshot.
+                val settingsKey = "settings" to "preferences"
+                val localSettings = localHeads[settingsKey]?.let { local[it] }
+                val incomingSettings = incomingHeads[settingsKey]?.let { b.entries[it] }
+                val locallyDenied = localSettings != null && (localSettings.deleted ||
+                    !Codec.json.decodeFromString<Settings>(localSettings.payload).assistantHealthAccess)
+                val incomingHealthAccess = incomingSettings != null && !incomingSettings.deleted &&
+                    Codec.json.decodeFromString<Settings>(incomingSettings.payload).assistantHealthAccess
+                require(!locallyDenied || !incomingHealthAccess) { "RESTORE_HEALTH_CONSENT_CONFLICT" }
                 // The current transaction owns a coherent old snapshot until its encrypted,
                 // authenticated private archive is durable. Every earlier archive is preserved.
                 val owner = requireNotNull(db.automaticRestoreBackups) { "AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" }

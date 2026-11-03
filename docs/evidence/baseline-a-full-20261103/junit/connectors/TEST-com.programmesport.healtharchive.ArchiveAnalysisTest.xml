@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.ArchiveAnalysisTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:32.599Z" hostname="9539f5c5dc39" time="0.008">
+  <properties/>
+  <testcase name="missingAndAberrantAreNotZeroOrSilentlyClamped" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.001"/>
+  <testcase name="runningQuestionStartsWithRelevantFamiliesOnly" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.001"/>
+  <testcase name="normalizationDoesNotConfuseSpeedAndPace" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.0"/>
+  <testcase name="outOfWindowResultsCannotLeakToContext" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.002"/>
+  <testcase name="correlationIsNeverCausality" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.001"/>
+  <testcase name="noDataIsExplicit" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.001"/>
+  <testcase name="unauthorizedSecondShelfIsDenied" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.0"/>
+  <testcase name="constantAndSmallSamplesAreInsufficient" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.0"/>
+  <testcase name="summaryIsBoundedAndReferencesRevisions" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.001"/>
+  <testcase name="unitConversionsAreDimensionSpecific" classname="com.programmesport.healtharchive.ArchiveAnalysisTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c7.HeldPathPlacementTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:55.662Z" hostname="9539f5c5dc39" time="0.285">
+  <properties/>
+  <testcase name="changedPackRegistryOrStaleFreshProjectCannotAuthorizePlacement" classname="com.programmesport.chemin.c7.HeldPathPlacementTest" time="0.035"/>
+  <testcase name="changedPainBudgetEquipmentOrTrainingLoadRequiresARealReexamination" classname="com.programmesport.chemin.c7.HeldPathPlacementTest" time="0.057"/>
+  <testcase name="tomorrowUsesOnlyFreshCandidatesWithoutRevisingOrRetimingTheHeldDocument" classname="com.programmesport.chemin.c7.HeldPathPlacementTest" time="0.06"/>
+  <testcase name="doseInstructionsSourcesOrEnvelopeFieldsCannotBeSilentlyReplaced" classname="com.programmesport.chemin.c7.HeldPathPlacementTest" time="0.133"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

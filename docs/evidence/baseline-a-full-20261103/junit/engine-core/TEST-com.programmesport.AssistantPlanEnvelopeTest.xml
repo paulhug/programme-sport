@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantPlanEnvelopeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:52.530Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="a fenced block is unwrapped" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.001"/>
+  <testcase name="an unknown argument key is still refused inside a fenced block" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.0"/>
+  <testcase name="an escaped quote does not confuse the balancing" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.0"/>
+  <testcase name="tolerance stops at the envelope and never at the tool vocabulary" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.0"/>
+  <testcase name="a closing brace inside a string does not close the object early" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.0"/>
+  <testcase name="prose without any object yields no plan but keeps the sentence" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.0"/>
+  <testcase name="a preamble before the object does not lose the turn" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.0"/>
+  <testcase name="the prose around an object is what remains once the object is removed" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.0"/>
+  <testcase name="empty output produces neither plan nor prose" classname="com.programmesport.AssistantPlanEnvelopeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

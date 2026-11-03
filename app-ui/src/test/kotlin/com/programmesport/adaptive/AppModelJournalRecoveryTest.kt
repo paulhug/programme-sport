@@ -204,4 +204,29 @@ class AppModelJournalRecoveryTest {
         assertNull(model.actionReceipt.value)
         println("APP_MODEL_RECOVERY old_auth_preview_refused=true current_preview_retained_open=true epoch_unchanged=true restored=false owner_access_not_required=true")
     }
+    @Test fun revokedHealthAgreementHasAPublicRefusalWithoutChangingJournalOrPreview()=withModel {model->
+        val archive=compose.repositoryFixture {
+            model.repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=true)))
+            model.repo.backup()
+        }
+        compose.repositoryFixture {
+            model.repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=false)))
+        }
+        val before=compose.repositoryFixture {model.repo.backup().entries}
+        val pending=preview(model,archive.entries)
+        val epoch=model.dataEpoch.value
+        compose.runOnIdle {model.message.value=null;model.restore()}
+        compose.awaitOrDump("revoked Health archive refused with a public explanation") {
+            !model.busy.value&&model.message.value!=null
+        }
+        assertEquals("Cette sauvegarde contient un ancien accord Santé révoqué sur cet appareil. Le journal a été conservé.",
+            model.message.value)
+        assertEquals(before,compose.repositoryFixture {model.repo.backup().entries})
+        assertFalse(compose.repositoryFixture {Snapshot(model.repo.current(),true).settings.assistantHealthAccess})
+        assertSame(pending,model.prepared.value!!.entries)
+        assertFalse(pending.closed)
+        assertEquals(epoch,model.dataEpoch.value)
+        assertNull(model.actionReceipt.value)
+    }
+
 }

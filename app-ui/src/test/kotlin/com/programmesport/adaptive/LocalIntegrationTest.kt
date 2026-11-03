@@ -20,6 +20,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
 class LocalIntegrationTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val context
         get() = ApplicationProvider.getApplicationContext<Context>()
 
@@ -49,7 +50,9 @@ class LocalIntegrationTest {
             val checked = Journal.inspect(Codec.json.encodeToString(before))
             repo.reset()
             assertTrue(repo.visible.first().isEmpty())
-            repo.restore(checked)
+            restoreOwner.attach(db)
+            val restoreReceipt=repo.restore(checked)
+            assertAuthenticatedRestore(repo,restoreReceipt,checked.entries,emptyList())
             assertEquals(before, repo.backup())
             assertEquals(1, repo.visible.first().size)
         } finally {
@@ -61,6 +64,7 @@ class LocalIntegrationTest {
     fun failedRestoreLeavesTheDatabaseUntouched() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
         val repo = Repository(db, clock)
+        restoreOwner.attach(db)
         try {
             repo.put("activity", "a", Codec.json.encodeToString(activity("a")))
             val before = repo.backup()

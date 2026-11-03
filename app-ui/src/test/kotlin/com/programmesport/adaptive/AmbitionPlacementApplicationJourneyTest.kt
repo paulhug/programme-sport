@@ -28,7 +28,10 @@ class AmbitionPlacementJourneyApplication : TestSportApplication() {
     // A short name also keeps native SQLite WAL/journal paths below Windows MAX_PATH.
     val databaseName = "s.db"
     private val draftKey by lazy { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
+    lateinit var restoreFixtureDatabase: LocalDatabase
+        private set
     override fun createDatabase(): LocalDatabase = Room.databaseBuilder(this, LocalDatabase::class.java, databaseName).build()
+        .also { restoreFixtureDatabase = it }
     internal override fun createAmbitionDraftPersistence(): AmbitionDraftPersistence = EncryptedAmbitionDraftStore(this) { draftKey }
 }
 

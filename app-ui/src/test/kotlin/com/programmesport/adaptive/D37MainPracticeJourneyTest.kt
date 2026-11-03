@@ -29,7 +29,8 @@ import org.robolectric.annotation.SQLiteMode
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class D37MainPracticeJourneyTest {
-    @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
     private val sports = setOf("activity", "raw_activity", "test", "observation", "benchmark", "session", "pain")
 
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
@@ -85,6 +86,7 @@ class D37MainPracticeJourneyTest {
             } finally { seedDb.close(); app.deleteDatabase(seedName) }
         }
         // Main sees only closed benchmark heads, never historical synthetic live-clock transitions.
+        restoreOwner.attach((fixtureApp as AmbitionPlacementJourneyApplication).restoreFixtureDatabase)
         compose.repositoryFixture { vm.repo.reset(); vm.repo.restore(seeded.second) }
         val goalId = seeded.first
         await("Main has the actual adopted ambition") { vm.state.value.loaded && vm.state.value.goals.any { it.id == goalId } && has("nav-today") }

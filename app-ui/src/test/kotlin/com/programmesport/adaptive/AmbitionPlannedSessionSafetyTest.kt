@@ -74,4 +74,21 @@ class AmbitionPlannedSessionSafetyTest {
         assertEquals(persistedPlanned, compose.repositoryFixture { vm.repo.activity(planned.id) })
         assertTrue(compose.repositoryFixture { vm.repo.currentKinds(setOf("session", "decision")).isEmpty() })
     }
+    @Test fun onlyTypedSafetyRefusalsExposeTheirFixedPublicSentence() {
+        val vm = AppModel(ApplicationProvider.getApplicationContext())
+        models.put("SYNTHETIC-public-safety", vm)
+        compose.setContent { MaterialTheme { Text("SYNTHETIC · refus public sportif") } }
+        val generic = "L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer."
+        val failures = SessionActionSafety.Reason.entries.map { SessionActionSafety.Refusal(it) to it.publicSentence } +
+            listOf(IllegalArgumentException("SYNTHETIC-private-detail") to generic)
+        failures.forEach { (failure, expected) ->
+            var refused: String? = null
+            compose.awaitOrDump("operation available") { !vm.busy.value }
+            compose.runOnIdle { vm.run(onError = { refused = it }) { throw failure } }
+            compose.awaitOrDump("public refusal received") { refused != null && !vm.busy.value }
+            assertEquals(expected, refused)
+            assertEquals(expected, vm.message.value)
+        }
+    }
+
 }

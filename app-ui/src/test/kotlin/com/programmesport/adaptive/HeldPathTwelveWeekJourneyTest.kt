@@ -29,6 +29,7 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [34], application = TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HeldPathTwelveWeekJourneyTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val pack by lazy { ContentPack.load() }
     private val phrase = "Je veux tenir un dead hang de 60 secondes en pronation."
     private val start = 1_800_000_000_000L
@@ -40,7 +41,7 @@ class HeldPathTwelveWeekJourneyTest {
         override fun instant() = Instant.ofEpochMilli(now)
     }
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
-    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
+    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
 
     @Test fun twelveWeeksKeepAdoptUndoAndRestorePreserveHistoricalDocumentsWithoutInventingCompletions() = runBlocking {
         val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
@@ -257,7 +258,8 @@ class HeldPathTwelveWeekJourneyTest {
             assertThrows(IllegalArgumentException::class.java) { AmbitionProtocols.selections(historical.goal, laterPack) }
             destination = open(destinationName)
             val restored = Repository(destination!!, clock)
-            restored.restore(Journal.inspect(Codec.json.encodeToString(saved)))
+            val restoreReceipt=restored.restore(Journal.inspect(Codec.json.encodeToString(saved)))
+            assertAuthenticatedRestore(restored,restoreReceipt,saved.entries,emptyList())
             val reread = restored.readAmbitionPath(id, pack)
             assertEquals(finalRead, reread)
             assertEquals(saved.entries, restored.backup().entries)

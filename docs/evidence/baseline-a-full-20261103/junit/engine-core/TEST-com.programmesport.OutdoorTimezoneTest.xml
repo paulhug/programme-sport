@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutdoorTimezoneTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:14.921Z" hostname="9539f5c5dc39" time="0.707">
+  <properties/>
+  <testcase name="legacyPreimageAndAssociationFingerprintStayExactWithoutRewritingFrames" classname="com.programmesport.OutdoorTimezoneTest" time="0.002"/>
+  <testcase name="legacyEncryptedBackupRestoresSameFramesAndFingerprintAndIsIdempotent" classname="com.programmesport.OutdoorTimezoneTest" time="0.369"/>
+  <testcase name="fusionRetainsKnownUtcAndExplicitTimestampCorrectionProvenance" classname="com.programmesport.OutdoorTimezoneTest" time="0.001"/>
+  <testcase name="knownZoneParticipatesInFingerprintAndSurvivesEncryptedRestore" classname="com.programmesport.OutdoorTimezoneTest" time="0.333"/>
+  <testcase name="noteCorrectionPreservesCapturedZoneMeasuredFieldsAndQuality" classname="com.programmesport.OutdoorTimezoneTest" time="0.001"/>
+  <testcase name="invalidZoneCannotBeWrittenOrRestoredAsCapturedContext" classname="com.programmesport.OutdoorTimezoneTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

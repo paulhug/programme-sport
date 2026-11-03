@@ -112,7 +112,10 @@ class OutdoorLocalDataResetTest {
         // Reset does not permanently disable a subsequent explicit recording or guidance.
         r.recording.start(OutdoorKind.WALK,"SYNTHETIC new choice",null,null,true,true)
         assertEquals(OutdoorRecordingPhase.RECORDING,r.recording.state.value.phase)
+        // A subsequent explicit write recreates even a removed, empty parent directory.
+        assertTrue(r.resume.delete())
         assertTrue(r.guidance.open(r.route,OutdoorKind.WALK,announce=false))
+        assertTrue(snapshot.isFile)
         assertFalse(r.guidance.state.value.resumed)
     }
 
@@ -120,9 +123,13 @@ class OutdoorLocalDataResetTest {
         for(phase in listOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
             withRig {r->
                 r.seedDocuments()
-                assertTrue(r.guidance.open(r.route,OutdoorKind.WALK,announce=false))
                 val snapshot=File(r.resume,"resume.json")
+                assertTrue(r.guidance.open(r.route,OutdoorKind.WALK,announce=false))
                 r.recording.start(OutdoorKind.WALK,"SYNTHETIC active",null,null,true,true)
+                assertFalse("A new recording retires the previous guidance checkpoint",snapshot.exists())
+                // Seed guidance belonging to this recording, not the retired predecessor.
+                assertTrue(r.guidance.open(r.route,OutdoorKind.WALK,announce=false))
+                assertTrue(snapshot.isFile)
                 when(phase) {
                     OutdoorRecordingPhase.PAUSED->r.recording.pause()
                     OutdoorRecordingPhase.INTERRUPTED->r.recording.interrupt("SYNTHETIC interrupted")

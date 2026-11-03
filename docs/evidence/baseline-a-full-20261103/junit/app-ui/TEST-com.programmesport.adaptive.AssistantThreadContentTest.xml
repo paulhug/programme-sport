@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantThreadContentTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:17:42.765Z" hostname="9539f5c5dc39" time="0.518">
+  <properties/>
+  <testcase name="a greeting is stored once" classname="com.programmesport.adaptive.AssistantThreadContentTest" time="0.147"/>
+  <testcase name="a follow-up about the goal just created is answered by the engine" classname="com.programmesport.adaptive.AssistantThreadContentTest" time="0.111"/>
+  <testcase name="a turn records why the local model was not used" classname="com.programmesport.adaptive.AssistantThreadContentTest" time="0.061"/>
+  <testcase name="confirming clears the contradiction between the reply and the receipt" classname="com.programmesport.adaptive.AssistantThreadContentTest" time="0.072"/>
+  <testcase name="a stored turn keeps the reply, the engine facts and the actions apart" classname="com.programmesport.adaptive.AssistantThreadContentTest" time="0.05"/>
+  <testcase name="disabling local AI never attempts the model" classname="com.programmesport.adaptive.AssistantThreadContentTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:11.493Z" hostname="9539f5c5dc39" time="2.997">
+  <properties/>
+  <testcase name="actualControllerExplainsRejectionsWithoutChangingSelectionOrKeepingCoordinates[34]" classname="com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest" time="0.094"/>
+  <testcase name="callbackPublicationAndMeasurementAgeRemainSeparateAndOptInOnly[34]" classname="com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest" time="0.018"/>
+  <testcase name="actualControllerExplainsRejectionsWithoutChangingSelectionOrKeepingCoordinates" classname="com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest" time="2.792"/>
+  <testcase name="callbackPublicationAndMeasurementAgeRemainSeparateAndOptInOnly" classname="com.programmesport.adaptive.OutdoorAcquisitionReliabilityTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

@@ -1,0 +1,192 @@
+{
+  "ActivityCourseBindingTest": [
+    "explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion"
+  ],
+  "AmbitionAdoptionTest": [
+    "explicitGoalOnlyAdoptionPersistsExactPhraseAndBackupWithoutInventedPlanning"
+  ],
+  "AmbitionConfigurationTest": [
+    "chosenProtocolSurvivesAdoptionReopenAndCanonicalBackupRestoreWithoutMeasurements"
+  ],
+  "AmbitionDeclarationSourceRepositoryTest": [
+    "editingASelectedMetadataSourceDoesNotRewriteItsGoalAndPageAndBodyFailClosed",
+    "rawJournalAndRestoreKeepTheSourceGrammarClosedAndAnOldBackupReadable",
+    "creatingMetadataViaP4AddsNoCoachGoalPriorityDoseOrSportingFactAndRestoresExactly"
+  ],
+  "AmbitionRecreationJourneyTest": [
+    "explicitReturnAfterRealP4AdoptionSurvivesMainRecreationAndTheAmbitionStillOpensVoluntarily"
+  ],
+  "AquaticLearningPersistenceTest": [
+    "preparationPracticeCorrectionReopenAndRestoreKeepSourcesWithoutDuplicateActivity"
+  ],
+  "AssistantMemoryIntegrationTest": [
+    "kilometre search uses canonical distance metadata and follows corrections[34]",
+    "conversation pages retain old turns and resume only the chosen thread[34]",
+    "kilometre search uses canonical distance metadata and follows corrections",
+    "conversation pages retain old turns and resume only the chosen thread"
+  ],
+  "AssistantPurgeRaceTest": [
+    "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot[34]",
+    "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot"
+  ],
+  "BackupConvergenceSafetyTest": [
+    "unrelatedArchiveAddsItsFactsWithoutDroppingTheLocalJournalAndIsIdempotent",
+    "olderBackupCannotUndoTheDeviceHealthRevocation"
+  ],
+  "BatteryCanonicalJourneyTest": [
+    "orderedBatteryRecoversAfterTheFinishedAttemptAndRestorationKeepsTheGate",
+    "realResultCorrectionAndRestoreKeepOneCanonicalIdentityAndOneLink",
+    "interruptedPreparationRestoresItsContextWithoutAScoreOrCompletedBattery",
+    "voluntaryResumeDateSurvivesCanonicalUpdatesAndRestoreWithoutInventingLegacyDates"
+  ],
+  "BenchmarkIntegrationTest": [
+    "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[34]",
+    "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[35]",
+    "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore"
+  ],
+  "CalibrationIntegrationTest": [
+    "referenceStatusReplaysThroughCorrectionBackupAndRestoreWithoutDuplicatingActivity"
+  ],
+  "CoachCycleIntegrationTest": [
+    "ConcurrentCoachEditsMergeIntoLatestSettingsAndInvalidRestorePreservesDatabase",
+    "InvalidOrDuplicateDraftBatchesRollbackAndRevisionsSurviveRestore"
+  ],
+  "CoachJourneyTest": [
+    "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+    "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated"
+  ],
+  "CorrectionIntegrationTest": [
+    "sameDateRecordsKeepTheirOrderAcrossRestoreAndPagination",
+    "editingAClosedSessionRevisesItsActivityAndRestoresWithBothRawVersions",
+    "completedResetRemovesItsActivityAtomicallyAndBackupKeepsTheCorrection"
+  ],
+  "D37MainPracticeJourneyTest": [
+    "mainChoosesNightConditionsThenExplicitC7AndP4PlaceOneActivityWhichUndoAndReopenKeepConsistent"
+  ],
+  "DetailedBodyJourneyTest": [
+    "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]",
+    "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide"
+  ],
+  "EditorialPersistenceTest": [
+    "firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories"
+  ],
+  "EquipmentRangeIntegrationTest": [
+    "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads[34]",
+    "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads[35]",
+    "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads"
+  ],
+  "ExtendedRunningJourneyTest": [
+    "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]",
+    "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]",
+    "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore",
+    "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity"
+  ],
+  "FeatureDiscoveryJourneyTest": [
+    "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]",
+    "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore"
+  ],
+  "FunctionalConvergenceRepositoryTest": [
+    "outdoorReviewAndRestoreKeepTheSameFactsWithoutPromotingAnUnverifiedOuting"
+  ],
+  "GoalLifecycleJourneyTest": [
+    "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]",
+    "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore"
+  ],
+  "HealthIntegrationTest": [
+    "repeatImportUpdateAndBackupRestorePreserveOneCurrentValueAndFullAudit",
+    "anArchivedAssociationPreventsReimportAfterTheActivityIsRecreated",
+    "samsungWinsInEitherImportOrderWithAnIntactRawAuditAndRepeatRestoreIsIdempotent",
+    "linkingRetainsActualSetsAndDeletionDoesNotResurrectTheLinkedSource",
+    "samsungUpdateCollisionIsNotAppliedUntilChosenAndRestoresWithoutAnotherCurrentCopy",
+    "localChangeRequiresExplicitReplacementAndDeletionSurvivesImportAndRestore"
+  ],
+  "HealthSyncIntegrationTest": [
+    "encryptedCheckpointSurvivesReopenAndIsExcludedFromBackupAndInvalidatedByRestore",
+    "sourceDeletionRequiresSelectionAndCreatesAnAuditedTombstoneWithoutReplay"
+  ],
+  "HeldPathRepositoryTest": [
+    "initialAdoptionIsOneVisibleGoalTwoAtomicRevisionsExactPathBackupReopenAndUndo",
+    "explicitReconfirmationPersistsOnlyFreshBaselineKeepsExactPathAndUndoRestoresIt",
+    "missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication",
+    "keepDecisionPersistsSuppressesSameFactAndUndoRestoresProposalThenAdoption",
+    "journalOverFiveThousandHeadsAndTwoMegabytesAdoptsExactlyWithoutCopyingItsFacts"
+  ],
+  "HeldPathTwelveWeekJourneyTest": [
+    "twelveWeeksKeepAdoptUndoAndRestorePreserveHistoricalDocumentsWithoutInventingCompletions"
+  ],
+  "LargeSportBackupRestoreTest": [
+    "cancellationAfterFirstInsertRollsBackAndDisposesLocalStage",
+    "authenticated416EventArchiveOver50MiBReopensWithExactHistoryAndHeldPath",
+    "restoresOver50MiBAndPreservesHistoryTombstoneAndIdempotence",
+    "failureDuringCanonicalInsertRollsBackEverything"
+  ],
+  "LiveEditIntegrationTest": [
+    "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[34]",
+    "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[35]",
+    "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest"
+  ],
+  "LocalIntegrationTest": [
+    "exportResetRestoreReplaysTheExactDatabase[34]",
+    "exportResetRestoreReplaysTheExactDatabase[35]",
+    "exportResetRestoreReplaysTheExactDatabase"
+  ],
+  "PainFollowupIntegrationTest": [
+    "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[34]",
+    "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[35]",
+    "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession"
+  ],
+  "PlatformDurableRecoveryTest": [
+    "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen[34]",
+    "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen"
+  ],
+  "RecoveryIntegrationTest": [
+    "closedRecoveryRemainsReplayableAfterCorrectionAndRestore"
+  ],
+  "RepositoryRestoreSafetyTest": [
+    "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen[34]",
+    "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen"
+  ],
+  "RestoreSafetyAuditTest": [
+    "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen[34]",
+    "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically[34]",
+    "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen",
+    "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically"
+  ],
+  "RunningBenchmarkJourneyTest": [
+    "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]",
+    "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity"
+  ],
+  "RunningGoalsJourneyTest": [
+    "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance[34]",
+    "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance"
+  ],
+  "RunningOpponentJourneyTest": [
+    "chooseCorrectRestoreAndRemoveATargetWithoutCreatingAPerformance"
+  ],
+  "SecurityAudit027IntegrationTest": [
+    "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+    "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores"
+  ],
+  "SecurityIntegrationTest": [
+    "deletedRootPayloadCannotReachTheHealthConnectParserAfterRestore"
+  ],
+  "SportJournalBackupReliabilityCampaignTest": [
+    "multiYearEncryptedRoundTripPreservesLifeAndSurvivesReopen",
+    "journalRefusalsPreservePriorLifeForConflictSchemaAndWrongPassword"
+  ],
+  "SportJournalJourneyTest": [
+    "anOldActivityWithoutTheCorrectedFieldRestoresAndReopensUnchanged"
+  ],
+  "WeeklyBudgetsPersistenceTest": [
+    "recordingAndClearingBudgetsRecalculatesWithoutTouchingEngagementsOrActivities",
+    "legacySettingsSurviveReopenRestoreAndRejectedWrites"
+  ],
+  "WorkoutStudioPersistenceTest": [
+    "modelDraftAndRevisionSurviveDatabaseReopenAndBackupWithoutCreatingAnActivity",
+    "hundredsOfModelsDeletionUndoAndStaleEditsNeverRemovePerformedActivities"
+  ],
+  "WorkoutStudioSportJourneysTest": [
+    "personalCombatRoundsUseTheSameLiveScreenTimersAndJournal",
+    "supervisedSchoolProducesOnlyTheThreePerformedTechnicalPassages"
+  ]
+}

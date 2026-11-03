@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.TrainingEngineTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:14.177Z" hostname="9539f5c5dc39" time="0.039">
+  <properties/>
+  <testcase name="loadStepsFollowTheRealInventoryThenTheUsualGrid" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.0"/>
+  <testcase name="occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.008"/>
+  <testcase name="aLiveReplacementIsReportedAndItsResultsAreKept" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.005"/>
+  <testcase name="thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.0"/>
+  <testcase name="theReportDistinguishesSkippedDeferredAndInterruptedSteps" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.001"/>
+  <testcase name="cuesNeverReplayAndRespectWhatHappened" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.001"/>
+  <testcase name="theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.005"/>
+  <testcase name="aPerformedSetThenDeferredExerciseRemainsPartialAfterStopping" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.001"/>
+  <testcase name="aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.008"/>
+  <testcase name="everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.001"/>
+  <testcase name="liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.004"/>
+  <testcase name="finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

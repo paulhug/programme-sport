@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ConfirmBusyStateTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:21:07.790Z" hostname="9539f5c5dc39" time="0.56">
+  <properties/>
+  <testcase name="anIdleConfirmStaysDirectlyActionable[34]" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.087"/>
+  <testcase name="aRealDialogBackClosesIdleButCannotDismissWhileTheOperationIsBusy[34]" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.115"/>
+  <testcase name="aBusyConfirmIsInertAndShowsProgressInsteadOfLookingIdle[34]" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.063"/>
+  <testcase name="anIdleConfirmStaysDirectlyActionable" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.104"/>
+  <testcase name="aRealDialogBackClosesIdleButCannotDismissWhileTheOperationIsBusy" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.119"/>
+  <testcase name="aBusyConfirmIsInertAndShowsProgressInsteadOfLookingIdle" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

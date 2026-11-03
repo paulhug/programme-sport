@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteNetworkRankTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:27.816Z" hostname="9539f5c5dc39" time="0.009">
+  <properties/>
+  <testcase name="publicLoopTrailShareStaysTheShortSentierOnly" classname="com.programmesport.RouteNetworkRankTest" time="0.001"/>
+  <testcase name="hillsDoNotPromoteASentierAheadOfTheShorterRoad" classname="com.programmesport.RouteNetworkRankTest" time="0.001"/>
+  <testcase name="trailPreferenceAsksForSupportedImportanceNotNature" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="syntheticCarriageStillLeadingIsNotAMountainTrail" classname="com.programmesport.RouteNetworkRankTest" time="0.001"/>
+  <testcase name="anOutOfCapSentierDoesNotHideAnInCapPath" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="aCarriageLeadYieldsWhenTheReceivedVariantLeavesTheRoadInsideTheCap" classname="com.programmesport.RouteNetworkRankTest" time="0.001"/>
+  <testcase name="blankNatureClassIsUnknownAndCarriagewayKeepsAccents" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="footVariantIsPresentedFirstOnlyInsideTheDetourCap" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="unknownRestrictedAndRoadModeAreNotPromoted" classname="com.programmesport.RouteNetworkRankTest" time="0.001"/>
+  <testcase name="ceillacOneWayDoesNotCountGravelAsTrail" classname="com.programmesport.RouteNetworkRankTest" time="0.003"/>
+  <testcase name="anUnknownShortestDoesNotHideAQualifiedSentierInsideTheCap" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="syntheticSentierOutranksAnEqualFootShareOfChemin" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="identicalGeometriesStayIdentical" classname="com.programmesport.RouteNetworkRankTest" time="0.0"/>
+  <testcase name="syntheticCheminIsNotTitledAsASentier" classname="com.programmesport.RouteNetworkRankTest" time="0.001"/>
+  <system-out><![CDATA[CEILLAC aller simple : part à pied 0.491 (avant, avec route empierrée 0.620), voirie 2817.8 m
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

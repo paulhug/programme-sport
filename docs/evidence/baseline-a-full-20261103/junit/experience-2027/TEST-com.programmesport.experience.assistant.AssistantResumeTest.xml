@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.assistant.AssistantResumeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:01.852Z" hostname="9539f5c5dc39" time="0.005">
+  <properties/>
+  <testcase name="sameDayRestoresReadingButKeepsTheBottomWhenTheUserWasThere" classname="com.programmesport.experience.assistant.AssistantResumeTest" time="0.001"/>
+  <testcase name="aGlanceAwayKeepsTheExactReadingPosition" classname="com.programmesport.experience.assistant.AssistantResumeTest" time="0.0"/>
+  <testcase name="noHistoryOrAClockGoingBackwardsOpensAtTheBottom" classname="com.programmesport.experience.assistant.AssistantResumeTest" time="0.0"/>
+  <testcase name="aNewDayOpensAtTheBottomWithADayMarkerAndAWayBack" classname="com.programmesport.experience.assistant.AssistantResumeTest" time="0.001"/>
+  <testcase name="midnightAloneDoesNotResetAConversationInProgress" classname="com.programmesport.experience.assistant.AssistantResumeTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

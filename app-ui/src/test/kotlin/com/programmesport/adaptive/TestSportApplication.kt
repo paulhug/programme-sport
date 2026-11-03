@@ -23,8 +23,10 @@ open class TestSportApplication : SportApplication() {
         super.onCreate()
     }
 
+    internal lateinit var fixtureJournalDatabase: LocalDatabase
+        private set
     override fun createDatabase(): LocalDatabase =
-        Room.inMemoryDatabaseBuilder(this, LocalDatabase::class.java).build()
+        Room.inMemoryDatabaseBuilder(this, LocalDatabase::class.java).build().also { fixtureJournalDatabase=it }
 
     /** Toujours [TestHealthGateway] : un relais unique, dont seule la réponse se change. */
     override fun createHealthGateway(): HealthGateway = TestHealthGateway

@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CoachJourneyTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun settled(test:()->Boolean) { compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm().busy.value && test() } }
     private fun click(text:String) {
@@ -131,6 +132,7 @@ class CoachJourneyTest {
         compose.onAllNodesWithText("Données insuffisantes pour une projection fiable.").onFirst().performScrollTo().assertExists()
         capture("analyse-sans-faux-resultat")
         val before=vm.state.value.goals.sortedBy {it.id}
+        restoreOwner.attach((compose.activity.application as TestSportApplication).fixtureJournalDatabase)
         compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()

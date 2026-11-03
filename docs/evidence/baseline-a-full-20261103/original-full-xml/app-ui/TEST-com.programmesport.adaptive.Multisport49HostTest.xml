@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Multisport49HostTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:37:06.608Z" hostname="9539f5c5dc39" time="0.219">
+  <properties/>
+  <testcase name="theRealCatalogueOffersAllSixDisciplinesWithoutInventingClimbPrescription" classname="com.programmesport.adaptive.Multisport49HostTest" time="0.125"/>
+  <testcase name="intervalsAreTransportedPreviewedAndRecheckedAtTheRealStart" classname="com.programmesport.adaptive.Multisport49HostTest" time="0.05"/>
+  <testcase name="poolMustBeConfirmedAndRevokingProfileAccessRefusesTheStart" classname="com.programmesport.adaptive.Multisport49HostTest" time="0.014"/>
+  <testcase name="conversationIntervalsStayWithBikeOrSwimAndNeverBecomeRunning" classname="com.programmesport.adaptive.Multisport49HostTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

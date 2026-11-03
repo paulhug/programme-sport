@@ -26,6 +26,7 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [36], application = TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class AmbitionDeclarationSourceRepositoryTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     private class MutableClock(var now: Long) : Clock() {
         override fun instant() = Instant.ofEpochMilli(now)
         override fun getZone(): ZoneId = ZoneOffset.UTC
@@ -72,6 +73,7 @@ class AmbitionDeclarationSourceRepositoryTest {
         assertEquals(draft(), Codec.json.decodeFromString<AmbitionConfiguration>(source.payload))
         val otherDb = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try {
+            restoreOwner.attach(otherDb)
             val restored = Repository(otherDb, clock)
             restored.restore(repo.backup())
             assertEquals(listOf(source), restored.currentKinds(setOf(kind)))
@@ -148,6 +150,7 @@ class AmbitionDeclarationSourceRepositoryTest {
         assertTrue(runCatching { repo.prepareAmbitionDeclaration(old, pack, "SYNTHETIC-historical") }.isFailure)
         val otherDb = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try {
+            restoreOwner.attach(otherDb)
             val restored = Repository(otherDb, clock)
             restored.restore(legacy)
             assertEquals(emptyList<Entry>(), restored.currentKinds(setOf(kind, "goal")))
@@ -181,6 +184,7 @@ class AmbitionDeclarationSourceRepositoryTest {
         assertTrue(AmbitionPathFeedBinding.read(repo.readAmbitionPath(goal.id, pack)).unavailable.isEmpty())
         val restoredDb = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try {
+            restoreOwner.attach(restoredDb)
             val restored = Repository(restoredDb, clock)
             restored.restore(repo.backup())
             val restoredRead = restored.readAmbitionPath(goal.id, pack)

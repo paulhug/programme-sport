@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudWebRiskPreferencesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:19:59.158Z" hostname="9539f5c5dc39" time="0.125">
+  <properties/>
+  <testcase name="currentMonthAdmissionIsAtomicAndAnotherMonthsReceiptCannotEraseItsMarker" classname="com.programmesport.adaptive.CloudWebRiskPreferencesTest" time="0.057"/>
+  <testcase name="refusedArmingKeepsAConservativeProcessSharedGuardAndReportsFailure" classname="com.programmesport.adaptive.CloudWebRiskPreferencesTest" time="0.021"/>
+  <testcase name="failedCleanupLeavesTheConfirmedPreSendMarkerForRecreatedOwners" classname="com.programmesport.adaptive.CloudWebRiskPreferencesTest" time="0.019"/>
+  <testcase name="guardSurvivesRecreationCountsOtherReservationsAndExpiresNextLedgerMonth" classname="com.programmesport.adaptive.CloudWebRiskPreferencesTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

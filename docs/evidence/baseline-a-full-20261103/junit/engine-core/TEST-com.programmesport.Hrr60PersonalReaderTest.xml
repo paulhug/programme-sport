@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.Hrr60PersonalReaderTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:09.943Z" hostname="9539f5c5dc39" time="0.003">
+  <properties/>
+  <testcase name="futureExcludedAndCorrectedSameRecordCannotCreateANewComparison" classname="com.programmesport.Hrr60PersonalReaderTest" time="0.001"/>
+  <testcase name="negativeAndZeroDropsRemainPersonalValuesWithoutNorms" classname="com.programmesport.Hrr60PersonalReaderTest" time="0.0"/>
+  <testcase name="hrr60ComparableOnlyWithSameSensorAndProtocol" classname="com.programmesport.Hrr60PersonalReaderTest" time="0.001"/>
+  <testcase name="existingC3ReadBudgetFailsClosedInsteadOfTruncatingSources" classname="com.programmesport.Hrr60PersonalReaderTest" time="0.0"/>
+  <testcase name="missingSensorOrMethodCannotBecomeComparableThroughEqualUnknownKeys" classname="com.programmesport.Hrr60PersonalReaderTest" time="0.0"/>
+  <testcase name="declaredMedicalGuardsAndUnknownsNeverOfferTheProtocol" classname="com.programmesport.Hrr60PersonalReaderTest" time="0.0"/>
+  <testcase name="hrvRestingHeartRateDeclarationsAndAmbiguousValuesAreNotHrr60" classname="com.programmesport.Hrr60PersonalReaderTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,29 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+index 1fb749fd..82313740 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -1512,9 +1512,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
+             requireNotNull(approved) {
+                 "Cette séance n’est pas compatible avec les informations actuelles"
+             }
+-            require(approved.steps == plan.steps && approved.calibration == plan.calibration) {
+-                "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer."
+-            }
++            if (approved.steps != plan.steps || approved.calibration != plan.calibration) throw PublicOperationRefusal(
++                "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer.",
++                IllegalArgumentException("PRESCRIPTION_PREVIEW_CHANGED"))
+             val sessionClock = activeSession.runtime.clock.now()
+             val now = sessionClock.wall
+             val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningJourneyTest.kt
+index 7907f445..2ad1a0b6 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningJourneyTest.kt
+@@ -245,6 +245,7 @@ class PlanningJourneyTest {
+         compose.waitForIdle()
+         assertNull("An outdated UI snapshot must never authorize a session", model.state.value.live)
+         assertNotNull("The user must be told to review the prescription", error)
++        assertEquals("La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer.",error)
+         val stored = compose.repositoryFixture { model.repo.backup() }
+         assertEquals(2, Journal.visible(stored.entries).count { it.kind == "session" })
+     }

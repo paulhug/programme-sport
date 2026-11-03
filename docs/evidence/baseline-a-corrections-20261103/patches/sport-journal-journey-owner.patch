@@ -1,0 +1,25 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalJourneyTest.kt
+index 14639a0e..38e22984 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalJourneyTest.kt
+@@ -22,6 +22,7 @@ import org.robolectric.annotation.SQLiteMode
+ @Config(sdk = [34], application = TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class SportJournalJourneyTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val context get() = ApplicationProvider.getApplicationContext<Context>()
+     private val boot = "sport-journal-boot"
+     private val start = 1_700_000_000_000L
+@@ -200,8 +201,11 @@ class SportJournalJourneyTest {
+             assertEquals(backup.entries, Repository(db).backup().entries)
+             val target = open(other)
+             try {
++                restoreOwner.attach(target)
+                 val inspected = Journal.inspect(EncryptedBackup.decrypt(encrypted, password).toString(Charsets.UTF_8))
+-                Repository(target).restore(inspected)
++                val restored=Repository(target)
++                val restoreReceipt=restored.restore(inspected)
++                assertAuthenticatedRestore(restored,restoreReceipt,inspected.entries,emptyList())
+             } finally {
+                 target.close()
+             }

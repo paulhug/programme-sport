@@ -1,0 +1,43 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AppModelJournalRecoveryTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AppModelJournalRecoveryTest.kt
+@@ -204,4 +204,29 @@
+         assertNull(model.actionReceipt.value)
+         println("APP_MODEL_RECOVERY old_auth_preview_refused=true current_preview_retained_open=true epoch_unchanged=true restored=false owner_access_not_required=true")
+     }
++    @Test fun revokedHealthAgreementHasAPublicRefusalWithoutChangingJournalOrPreview()=withModel {model->
++        val archive=compose.repositoryFixture {
++            model.repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=true)))
++            model.repo.backup()
++        }
++        compose.repositoryFixture {
++            model.repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=false)))
++        }
++        val before=compose.repositoryFixture {model.repo.backup().entries}
++        val pending=preview(model,archive.entries)
++        val epoch=model.dataEpoch.value
++        compose.runOnIdle {model.message.value=null;model.restore()}
++        compose.awaitOrDump("revoked Health archive refused with a public explanation") {
++            !model.busy.value&&model.message.value!=null
++        }
++        assertEquals("Cette sauvegarde contient un ancien accord Santé révoqué sur cet appareil. Le journal a été conservé.",
++            model.message.value)
++        assertEquals(before,compose.repositoryFixture {model.repo.backup().entries})
++        assertFalse(compose.repositoryFixture {Snapshot(model.repo.current(),true).settings.assistantHealthAccess})
++        assertSame(pending,model.prepared.value!!.entries)
++        assertFalse(pending.closed)
++        assertEquals(epoch,model.dataEpoch.value)
++        assertNull(model.actionReceipt.value)
++    }
++
+ }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -2212,6 +2212,8 @@
+                     "Cette sauvegarde ne contient pas les corrections locales les plus récentes. Le journal a été conservé."
+                 "RESTORE_DELETED_ENTITY_CONFLICT", "RESTORE_DELETION_HISTORY_REQUIRED" ->
+                     "Cette sauvegarde ne respecte pas les suppressions protégées. Le journal a été conservé."
++                "RESTORE_HEALTH_CONSENT_CONFLICT" ->
++                    "Cette sauvegarde contient un ancien accord Santé révoqué sur cet appareil. Le journal a été conservé."
+                 "RESTORE_EVENT_ID_CONFLICT" ->
+                     "Cette sauvegarde contient un événement incompatible avec le journal actuel. Le journal a été conservé."
+                 else -> throw error

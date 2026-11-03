@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RunningGoalToolTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:28.107Z" hostname="9539f5c5dc39" time="0.02">
+  <properties/>
+  <testcase name="an unknown argument is rejected by the schema" classname="com.programmesport.RunningGoalToolTest" time="0.004"/>
+  <testcase name="an out-of-range distance is refused without executing anything" classname="com.programmesport.RunningGoalToolTest" time="0.003"/>
+  <testcase name="a missing chrono is reported rather than invented" classname="com.programmesport.RunningGoalToolTest" time="0.007"/>
+  <testcase name="create_running_goal binds distance, chrono and plan request" classname="com.programmesport.RunningGoalToolTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

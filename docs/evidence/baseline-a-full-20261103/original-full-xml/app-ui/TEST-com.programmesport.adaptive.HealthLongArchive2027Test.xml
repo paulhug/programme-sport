@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthLongArchive2027Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:30:17.560Z" hostname="9539f5c5dc39" time="6.319">
+  <properties/>
+  <testcase name="aSpanBeyondTheReaderIsRefusedWhole" classname="com.programmesport.adaptive.HealthLongArchive2027Test" time="0.022"/>
+  <testcase name="fiveYearsOfSeveralFamiliesStayExactAcrossOpenNavigationFilterReturnAndReopen" classname="com.programmesport.adaptive.HealthLongArchive2027Test" time="6.293"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

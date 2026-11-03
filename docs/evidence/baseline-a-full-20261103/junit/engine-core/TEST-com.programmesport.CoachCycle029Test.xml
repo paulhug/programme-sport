@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CoachCycle029Test" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:59.188Z" hostname="9539f5c5dc39" time="0.125">
+  <properties/>
+  <testcase name="GoalHistoryRefusesCrossEntityComparisons" classname="com.programmesport.CoachCycle029Test" time="0.006"/>
+  <testcase name="RecalculationComparesDecisionEvidenceWithoutClaimingCausality" classname="com.programmesport.CoachCycle029Test" time="0.006"/>
+  <testcase name="CoverageRejectsMissingBlocksPaceAndStrengthEffortTargets" classname="com.programmesport.CoachCycle029Test" time="0.01"/>
+  <testcase name="ObservationSourcesRemainSeparateAndRetainTheirOwnTargetGap" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="CustomDistanceAndGeneralObjectivesHaveNoInventedPerformance" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="StaleAndInsufficientDataExplainAbstentionWithoutCreatingFacts" classname="com.programmesport.CoachCycle029Test" time="0.004"/>
+  <testcase name="PreferenceRanksOnlySafeCandidatesAndNeverAddsAPrescription" classname="com.programmesport.CoachCycle029Test" time="0.006"/>
+  <testcase name="GoalRevisionsExposeTargetDeadlinePriorityAndStatusWithoutChangingFacts" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="WorkResultsStayAccessibleWhenAGuidedTestExists" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="ReturnLadderNeedsThreeActualExposuresBeforeNormalWork" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="RegressionBeyondTargetAndAlreadyAchievedBaselineAreNotClampedOrInvented" classname="com.programmesport.CoachCycle029Test" time="0.004"/>
+  <testcase name="ImportedPreferencesRejectMalformedRangesAndContradictoryChoices" classname="com.programmesport.CoachCycle029Test" time="0.006"/>
+  <testcase name="BudgetFiltersCompletePlansAndCannotBeOverriddenByPreference" classname="com.programmesport.CoachCycle029Test" time="0.011"/>
+  <testcase name="OfflineDraftsParseExactTargetsDistancesLoadAndExplicitDates" classname="com.programmesport.CoachCycle029Test" time="0.008"/>
+  <testcase name="AnatomicalLoadUsesCompletedPastSetsAndKeepsSideUncertaintyVisible" classname="com.programmesport.CoachCycle029Test" time="0.004"/>
+  <testcase name="MultisportNeedsUseRecordedContributionsAndPausedGoalsDoNotTakePriority" classname="com.programmesport.CoachCycle029Test" time="0.007"/>
+  <testcase name="QualityPreferenceCannotOverrideUnavailableGearOrRunRestriction" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="PreferenceExpiresAfter24HoursOrNewRealActivityAndIgnoresFutureRecords" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="ExerciseAndQualityRecoveryKeepTheirEvidenceSeparate" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="RecoveryUsesOnlyRelevantPastActivitiesAndNeverCreatesDebt" classname="com.programmesport.CoachCycle029Test" time="0.005"/>
+  <testcase name="DraftParserRejectsAmbiguityUnknownConditionsAndOverflow" classname="com.programmesport.CoachCycle029Test" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

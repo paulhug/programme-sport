@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorMapLocationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:41.571Z" hostname="9539f5c5dc39" time="2.359">
+  <properties/>
+  <testcase name="plannerKeepsTheBackgroundEnabledAcrossGpsActivationWithoutSavingThePosition[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.223"/>
+  <testcase name="onlinePreferenceIsIndependentFromGpsAndExternalCentreRequiresAnExplicitAction[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.104"/>
+  <testcase name="dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.078"/>
+  <testcase name="accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.071"/>
+  <testcase name="plannerKeepsTheBackgroundEnabledAcrossGpsActivationWithoutSavingThePosition" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="1.323"/>
+  <testcase name="onlinePreferenceIsIndependentFromGpsAndExternalCentreRequiresAnExplicitAction" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.232"/>
+  <testcase name="dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.127"/>
+  <testcase name="accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.144"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,31 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/RecoveryIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/RecoveryIntegrationTest.kt
+index 19e2ab31..83da3145 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/RecoveryIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/RecoveryIntegrationTest.kt
+@@ -19,6 +19,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [36], application = TestSportApplication::class)
+ class RecoveryIntegrationTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     @Test
+     fun closedRecoveryRemainsReplayableAfterCorrectionAndRestore() = runBlocking {
+         val db =
+@@ -26,7 +27,7 @@ class RecoveryIntegrationTest {
+                     ApplicationProvider.getApplicationContext<Context>(),
+                     LocalDatabase::class.java,
+                 )
+-                .build()
++                .build().also(restoreOwner::attach)
+         val day = 86400000L
+         val now = 100 * day
+         val repo = Repository(db, Clock.fixed(Instant.ofEpochMilli(now + 2 * day), ZoneOffset.UTC))
+@@ -111,7 +112,8 @@ class RecoveryIntegrationTest {
+             )
+             val original = Journal.inspect(Codec.json.encodeToString(repo.backup()))
+             repo.reset()
+-            repo.restore(original)
++            val restoreReceipt=repo.restore(original)
++            assertAuthenticatedRestore(repo,restoreReceipt,original.entries,emptyList())
+             val restored = Snapshot(repo.visible.first(), true)
+             assertEquals("return", restored.activities.first { it.id == "new" }.context)
+             assertEquals(

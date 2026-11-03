@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseExplorer2027Test" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:23:24.252Z" hostname="9539f5c5dc39" time="2.24">
+  <properties/>
+  <testcase name="otherExercisesKeepTheirPoses[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.138"/>
+  <testcase name="admittedMachineDoesNotOverflowAndroidAccessibilityActions[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.297"/>
+  <testcase name="theTimelineIsScrubbable[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.252"/>
+  <testcase name="fromALiveSessionTheExplorerFollowsThePrescribedTempo[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.154"/>
+  <testcase name="guidedExerciseOpensTheExplorerWithStepsLayersAndErrors[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.222"/>
+  <testcase name="otherExercisesKeepTheirPoses" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.187"/>
+  <testcase name="admittedMachineDoesNotOverflowAndroidAccessibilityActions" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.276"/>
+  <testcase name="theTimelineIsScrubbable" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.245"/>
+  <testcase name="fromALiveSessionTheExplorerFollowsThePrescribedTempo" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.159"/>
+  <testcase name="guidedExerciseOpensTheExplorerWithStepsLayersAndErrors" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.297"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

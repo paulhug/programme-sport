@@ -23,7 +23,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34, 36], application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SecurityAudit027IntegrationTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     /** Voir UiJourneyTest.openFromMore : « Carte » n'est plus un onglet depuis la 0.34. */
     private fun openSurface(id: String) {
@@ -92,6 +93,7 @@ class SecurityAudit027IntegrationTest {
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
         }
         openSurface("settings")
+        restoreOwner.attach((compose.activity.application as TestSportApplication).fixtureJournalDatabase)
         compose.repositoryFixture {
             val a = Activity("existing", "walk", 1800000000000L, "UTC", duration=60, sources=emptyList())
             vm.repo.put("activity", a.id, Codec.json.encodeToString(a))
@@ -101,9 +103,10 @@ class SecurityAudit027IntegrationTest {
             try {
                 vm.repo.restore(Backup(Versions.DB, a.at, listOf(invalid)))
                 fail("La restauration malformée doit être refusée")
-            } catch (_: IllegalArgumentException) { }
+            } catch (refused: IllegalArgumentException) { assertNotEquals("AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",refused.message) }
             assertEquals(before.entries, vm.repo.backup().entries)
-            vm.repo.restore(before)
+            val restoreReceipt=vm.repo.restore(before)
+            assertAuthenticatedRestore(vm.repo,restoreReceipt,before.entries,before.entries)
             assertEquals(before.entries, vm.repo.backup().entries)
         }
     }

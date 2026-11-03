@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 36], application = TestSportApplication::class)
 class AssistantPurgeRaceTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     private fun test(block: suspend (LocalDatabase, Repository) -> Unit) = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try { block(db, Repository(db)) } finally { db.close() }
@@ -80,6 +81,7 @@ class AssistantPurgeRaceTest {
         assertTrue(repo.current().isEmpty())
     }
     @Test fun successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot() = test { db, repo ->
+        restoreOwner.attach(db)
         val lease = repo.beginAssistantCommit("synthetic-thread")
         val backup = repo.backup()
         Repository(db).restore(backup)

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudAssistantTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:19:56.865Z" hostname="9539f5c5dc39" time="0.351">
+  <properties/>
+  <testcase name="stopsTooFarFromTheStartAreReportedAndNoRouteIsInvented" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.079"/>
+  <testcase name="aRefusedKeyCostsNothingAndTheLocalModelTakesTheTurn" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.029"/>
+  <testcase name="atTheCeilingNothingIsSentAndTheLocalModelAnswers" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.003"/>
+  <testcase name="aRefusedKeyFallbackSaysWhyUnderThePhoneReply" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.006"/>
+  <testcase name="claudeKeepsItsSignedReasoningWhenItCallsATool" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.107"/>
+  <testcase name="nanoNativeNameStillShowsNanoAndForcedOfflineNotesKeepTheActualCause" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.001"/>
+  <testcase name="threeHoursOfHikingIsTwelveKilometresAndStopsAreSearchedWithinHalfOfIt" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.0"/>
+  <testcase name="aRouteNeedsALengthOrStops" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.001"/>
+  <testcase name="theAnswerStreamsAndTheExactCostIsSettled" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.004"/>
+  <testcase name="withoutARouteTheOutingToolSaysSo" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.004"/>
+  <testcase name="everyResponderHasItsName" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.001"/>
+  <testcase name="withoutAKeyTheCloudIsNeverCalled" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.002"/>
+  <testcase name="aRecordedRunIsCommentedFromItsMeasuredTraceOnly" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.041"/>
+  <testcase name="aWaterStopGoesToOpenStreetMapAndAFailurePlacesNothing" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.003"/>
+  <testcase name="withoutLocationPermissionTheToolAsksForAPlaceAndNeverGuesses" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.001"/>
+  <testcase name="whenTheCloudFailsThePhoneGetsItsOwnInstructionsAndNoTools" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.013"/>
+  <testcase name="anAfternoonHikeInDecemberIsWarnedAboutTheNight" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.015"/>
+  <testcase name="mistralCallsAnAppToolThenAnswersWithItsResult" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.031"/>
+  <testcase name="aProviderThatAlreadySpokeIsNotOverwrittenByAnother" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.002"/>
+  <testcase name="forcedCloudBackendHasNoHiddenFallbackAndReportsHttpCause" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.006"/>
+  <testcase name="everydayTurnsGoToMistralThenClaudeThenThePhone" classname="com.programmesport.adaptive.CloudAssistantTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

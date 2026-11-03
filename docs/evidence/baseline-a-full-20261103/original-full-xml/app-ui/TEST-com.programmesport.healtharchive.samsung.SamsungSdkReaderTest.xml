@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:49:38.109Z" hostname="9539f5c5dc39" time="0.093">
+  <properties/>
+  <testcase name="paginationAndInterruptionResumeFromDurableCursor" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.052"/>
+  <testcase name="revocationDuringReadNeverPersistsItsPayload" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.002"/>
+  <testcase name="associationCannotLinkUnexpectedParent" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.004"/>
+  <testcase name="energyRequiresExplicitLocalDateWindow" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.001"/>
+  <testcase name="allSnapshotAndChangesBuildersUseActualSdk" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.004"/>
+  <testcase name="repeatedProviderTokenFailsWithoutSecondCommit" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.002"/>
+  <testcase name="aggregateMissingValueRetainsQueryAndNeverInventsDevice" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.004"/>
+  <testcase name="everyAggregateBuilderCanBuild" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.004"/>
+  <testcase name="associationPreservesExplicitParentChildRelation" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.002"/>
+  <testcase name="cursorCannotBeReusedForAnotherFamilyOrWindow" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.0"/>
+  <testcase name="cancellationIsNotConvertedToEmptySuccess" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.002"/>
+  <testcase name="routeChoiceNeedsAdditionalReadPermission" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.001"/>
+  <testcase name="noReaderEverRequestsWrite" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.001"/>
+  <testcase name="changesOfSameUidRetainOrderAndSourceTimes" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.007"/>
+  <testcase name="revokedPermissionPreventsRead" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.001"/>
+  <testcase name="changesProviderIgnoringSingleEventBudgetIsRejected" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.001"/>
+  <testcase name="profileIsObservationNotNewWeightMeasurement" classname="com.programmesport.healtharchive.samsung.SamsungSdkReaderTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

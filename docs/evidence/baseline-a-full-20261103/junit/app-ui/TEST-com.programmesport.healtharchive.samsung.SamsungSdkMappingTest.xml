@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:49:37.672Z" hostname="9539f5c5dc39" time="0.431">
+  <properties/>
+  <testcase name="changeNotificationIsAuditContextNotDifferentRawMeasurement" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.052"/>
+  <testcase name="sourceIdentityMetadataAndOffsetsSurvive" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.0"/>
+  <testcase name="musclePercentAndWaterLitresAreNotChangedToKilograms" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.0"/>
+  <testcase name="providerGoalsAndDailyTotalsRetainDocumentedUnits" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.001"/>
+  <testcase name="unknownVo2UnitCannotBecomeAnImplicitConversion" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.035"/>
+  <testcase name="everyDeclaredRecordFamilyHasAProjection" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.002"/>
+  <testcase name="unknownRuntimeFieldIsRejected" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.002"/>
+  <testcase name="continuousGlucoseIsKeptAsSeries" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.05"/>
+  <testcase name="sourceDeletionTimeRoundTripsSeparatelyFromDetection" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.007"/>
+  <testcase name="nonFiniteSourceValueIsPreservedAsFlagNeverEstimated" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.0"/>
+  <testcase name="sleepStagesRetainTimesAcrossAutumnOffsetChange" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.001"/>
+  <testcase name="twoHoursOfFineExerciseSamplesSurviveWithSeparateProviderMean" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.277"/>
+  <testcase name="missingUidFailsClosed" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.001"/>
+  <testcase name="absoluteTemperaturesKeepCelsiusWithoutBecomingDeltas" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.0"/>
+  <testcase name="zeroEnergyScoreIsNotMissing" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.001"/>
+  <testcase name="nutritionDoesNotFillMissingNutrientsWithZero" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.0"/>
+  <testcase name="routeCannotLeakThroughDefaultProjection" classname="com.programmesport.healtharchive.samsung.SamsungSdkMappingTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

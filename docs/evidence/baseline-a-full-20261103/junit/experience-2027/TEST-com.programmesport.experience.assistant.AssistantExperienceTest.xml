@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.assistant.AssistantExperienceTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:01.738Z" hostname="9539f5c5dc39" time="0.107">
+  <properties/>
+  <testcase name="nothingIsRetainedOnceNoTurnIsInFlight" classname="com.programmesport.experience.assistant.AssistantExperienceTest" time="0.0"/>
+  <testcase name="aReplySaysWhenTheHealthArchiveWasRead" classname="com.programmesport.experience.assistant.AssistantExperienceTest" time="0.0"/>
+  <testcase name="theDraftNeverEntersSavedStateAndFollowsItsThread" classname="com.programmesport.experience.assistant.AssistantExperienceTest" time="0.0"/>
+  <testcase name="ordinaryQuestionsAreNotPulledTowardsSportOrHealth" classname="com.programmesport.experience.assistant.AssistantExperienceTest" time="0.104"/>
+  <testcase name="theWelcomeIsGeneralistAndDataIsAChoice" classname="com.programmesport.experience.assistant.AssistantExperienceTest" time="0.001"/>
+  <testcase name="aLateAnswerNeverRecreatesAnErasedThread" classname="com.programmesport.experience.assistant.AssistantExperienceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

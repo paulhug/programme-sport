@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34, 36], application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EncryptedBackupIntegrationTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     /** Voir UiJourneyTest.openFromMore : « Profil » n'est plus un onglet depuis la 0.34. */
     private fun openSurface(id: String) { compose.openProductDestination(id) }
@@ -93,9 +94,25 @@ class EncryptedBackupIntegrationTest {
         assertEquals(before.entries, model.prepared.value?.entries)
         // Decryption only prepares a preview; replacing the journal is a separate action.
         assertEquals(0L, model.dataEpoch.value)
+        // This Room fixture intentionally proves the production fail-closed boundary
+        // before assembling the same authenticated archive owner as LocalDatabase.open.
+        compose.repositoryFixture {
+            try {model.repo.restore(before);fail("A bare Room database must not restore without its encrypted return owner")}
+            catch(refused:IllegalArgumentException) {assertEquals("AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",refused.message)}
+            assertEquals(before.entries,model.repo.backup().entries)
+        }
+        restoreOwner.attach((compose.activity.application as TestSportApplication).fixtureJournalDatabase)
         compose.runOnIdle { model.restore() }
         idle(model)
-        assertEquals(1L, model.dataEpoch.value)
+        assertEquals(model.message.value,1L, model.dataEpoch.value)
+        compose.repositoryFixture {
+            assertEquals(before.entries,model.repo.backup().entries)
+            val points=model.repo.automaticJournalBackups()
+            assertEquals(1,points.size)
+            val previous=model.repo.prepareAutomaticJournalBackup(points.single().id)
+            try {assertEquals(before.entries,previous.entries.toList())}
+            finally {(previous.entries as? java.io.Closeable)?.close()}
+        }
     }
 
     @Test

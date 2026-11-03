@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:56.732Z" hostname="9539f5c5dc39" time="0.361">
+  <properties/>
+  <testcase name="anUnchangedHonestDocumentWithUnknownRequirementsIsStableWithoutQualifyingItsScope" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.051"/>
+  <testcase name="amendedActivePainRecomputesWithTrueCanonicalRevisionAndDeterministicRefusalIdentity" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.089"/>
+  <testcase name="sameMethodAndDayDoesNotHideAnAmendedDoseOrMilestoneCriterion" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.042"/>
+  <testcase name="aCurrentCanonicalAmbitionReplacesTheHeldUnderstandingOnlyInTheProposal" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.053"/>
+  <testcase name="aPreviouslyUnservedHonestDocumentCanBeReexaminedAfterARecordedConstraintChange" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.032"/>
+  <testcase name="fullFingerprintsNoticeConditionsRedFlagsAndCollisionPronePayloads" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.011"/>
+  <testcase name="anExpiredReviewOrChangedSnapshotIsNeverAdmissibleForAdoption" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.032"/>
+  <testcase name="timeAloneAndFutureIntentNeverBecomeProgressOrResolvedPain" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.045"/>
+  <testcase name="metadataOnlyGoalHeadsDoNotTriggerButBusinessFieldsStillDo" classname="com.programmesport.chemin.c7.PathRevisionCoreSafetyTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

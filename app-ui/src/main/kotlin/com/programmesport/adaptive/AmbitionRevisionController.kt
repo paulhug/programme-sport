@@ -9,6 +9,7 @@ import com.programmesport.chemin.c6.AmbitionProtocols
 import com.programmesport.chemin.c7.PathRevisionEngine
 import com.programmesport.experience.actions.*
 import com.programmesport.experience.ambition.AmbitionRevisionScene
+import java.time.Clock
 import java.time.ZoneId
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +23,9 @@ internal class AmbitionRevisionController(
     private val render: (HeldPathRead, PathProject?, PathRevisionEngine.Assessment?) -> AmbitionRevisionScene,
     private val onReceipt: (ActionReceipt) -> Unit,
     private val onError: (String) -> Unit,
+    clock: Clock = Clock.systemUTC(),
 ) {
-    private val gateway = AssistantGateway()
+    private val gateway = AssistantGateway(clock)
     private var generation = 0L
     private var work: Job? = null
     private var goalId: String? = null

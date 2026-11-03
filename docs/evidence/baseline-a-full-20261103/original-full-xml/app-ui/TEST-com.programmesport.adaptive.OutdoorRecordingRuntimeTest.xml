@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:39:14.867Z" hostname="9539f5c5dc39" time="0.407">
+  <properties/>
+  <testcase name="persistedJournalSurvivesNewRuntimeAndResumesWithoutJoiningTheUnobservedPeriod" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.048"/>
+  <testcase name="incompletePowerLossTailRecoversTheCommittedPrefixAndNextWriteRemainsReadable" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.086"/>
+  <testcase name="atlasLookupRequiresCanonicalRouteIdentityAndDoesNotSelectOrWrite" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.026"/>
+  <testcase name="consentAndPermissionAreBothRequiredAndRefusalCreatesNoJournal" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.02"/>
+  <testcase name="departureZoneSurvivesTravelProcessDeathAndInterruptedFinishWithoutNewIdentity" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.054"/>
+  <testcase name="permissionWithdrawalInterruptsAndRefusesResumeUntilReauthorized" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.026"/>
+  <testcase name="aSignalGapOrUnobservedActiveTailRemainsIncompleteAfterFinishing" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.026"/>
+  <testcase name="aLongVoluntaryPauseIsNotMistakenForAnUnobservedActivePeriod" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.022"/>
+  <testcase name="authenticatedCorruptionIsNotSilentlyReplacedByAnEmptyActivity" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.022"/>
+  <testcase name="twoRealRecordedPassagesReachTheRibbonAndGhostWithTheirCanonicalIdentities" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.07"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

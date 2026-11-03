@@ -19,7 +19,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RunningGoalsJourneyTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
     private fun click(text:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
         val node=compose.onAllNodesWithText(text).onLast()
@@ -88,7 +89,10 @@ class RunningGoalsJourneyTest {
         val goals=vm.state.value.goals
         compose.repositoryFixture {
             val backup=vm.repo.backup();vm.repo.reset()
-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
+            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
+            assertAuthenticatedRestore(vm.repo,receipt,backup.entries,emptyList())
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals==goals }
         assertTrue(vm.state.value.tests.isEmpty());assertTrue(vm.state.value.activities.isEmpty());assertTrue(vm.state.value.observations.isEmpty())

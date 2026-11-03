@@ -935,8 +935,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 task()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                message.value = if (e is PublicOperationRefusal) e.publicSentence
-                    else "L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer."
+                message.value = when (e) {
+                    is PublicOperationRefusal -> e.publicSentence
+                    is SessionActionSafety.Refusal -> e.reason.publicSentence
+                    else -> "L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer."
+                }
                 onError?.invoke(message.value!!)
             } finally {
                 busy.value = false
@@ -1512,9 +1515,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             requireNotNull(approved) {
                 "Cette séance n’est pas compatible avec les informations actuelles"
             }
-            require(approved.steps == plan.steps && approved.calibration == plan.calibration) {
-                "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer."
-            }
+            if (approved.steps != plan.steps || approved.calibration != plan.calibration) throw PublicOperationRefusal(
+                "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer.",
+                IllegalArgumentException("PRESCRIPTION_PREVIEW_CHANGED"))
             val sessionClock = activeSession.runtime.clock.now()
             val now = sessionClock.wall
             val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
@@ -1848,18 +1851,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                     context.ensureActive()
                                 }
                             }
-                        require(saved.contentEquals(file)) {
-                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommence l’export ; le journal est intact."
-                        }
+                        if (!saved.contentEquals(file)) throw PublicOperationRefusal(
+                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommence l’export ; le journal est intact.",
+                            IllegalArgumentException("BACKUP_EXPORT_BYTES_MISMATCH"))
                         val reread = EncryptedBackup.decrypt(saved, password)
                         try {
-                            require(
-                                java.security.MessageDigest.getInstance("SHA-256")
-                                    .digest(reread)
-                                    .contentEquals(expectedDigest)
-                            ) {
-                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommence l’export ; le journal est intact."
-                            }
+                            if (!java.security.MessageDigest.getInstance("SHA-256")
+                                    .digest(reread).contentEquals(expectedDigest)) throw PublicOperationRefusal(
+                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommence l’export ; le journal est intact.",
+                                IllegalArgumentException("BACKUP_EXPORT_DIGEST_MISMATCH"))
                         } finally {
                             reread.fill(0)
                         }
@@ -1896,9 +1896,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         context.ensureActive()
                     }
                 }
-            require(saved.toString(Charsets.UTF_8) == text) {
-                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommence l’export ; le journal est intact."
-            }
+            if (saved.toString(Charsets.UTF_8) != text) throw PublicOperationRefusal(
+                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommence l’export ; le journal est intact.",
+                IllegalArgumentException("CSV_EXPORT_BYTES_MISMATCH"))
         }
         message.value = "CSV non chiffré exporté à ta demande."
     }
@@ -2208,6 +2208,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     "Cette sauvegarde ne contient pas les corrections locales les plus récentes. Le journal a été conservé."
                 "RESTORE_DELETED_ENTITY_CONFLICT", "RESTORE_DELETION_HISTORY_REQUIRED" ->
                     "Cette sauvegarde ne respecte pas les suppressions protégées. Le journal a été conservé."
+                "RESTORE_HEALTH_CONSENT_CONFLICT" ->
+                    "Cette sauvegarde contient un ancien accord Santé révoqué sur cet appareil. Le journal a été conservé."
                 "RESTORE_EVENT_ID_CONFLICT" ->
                     "Cette sauvegarde contient un événement incompatible avec le journal actuel. Le journal a été conservé."
                 else -> throw error

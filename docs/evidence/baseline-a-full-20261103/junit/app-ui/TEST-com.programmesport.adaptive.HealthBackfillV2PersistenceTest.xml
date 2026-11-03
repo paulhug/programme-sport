@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:27:44.093Z" hostname="9539f5c5dc39" time="2.149">
+  <properties/>
+  <testcase name="coverageDoesNotGrantConsentAndChangedSelectionIsNotReused" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.047"/>
+  <testcase name="v1MigratesWithoutForgettingHistoryOrClaimingTodayBeyondNine" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.024"/>
+  <testcase name="manualYearsSurviveReopenAndDoNotEnableAutomaticConsent" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.024"/>
+  <testcase name="incompleteOrUnconfirmedOrDifferentSelectionNeverConfirmsTheWholePeriod" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.029"/>
+  <testcase name="nineThenSixteenRefreshesButFourteenMinutesIsQuiet" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.021"/>
+  <testcase name="restoringSourcesDoesNotEraseTheLocalCursorOrEnableCollection" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="1.77"/>
+  <testcase name="passStopsRepeatedWindowsAndExplicitOlderRemainsOneWindow" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.012"/>
+  <testcase name="oneAutomaticPassDrainsYearsAndQuietRecentDoesNotBlockHistory" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.145"/>
+  <testcase name="aFullyReadButUnconfirmedPreviewDoesNotBecomeCoverage" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.022"/>
+  <testcase name="channelsAndReturningSelectionsRetainIndependentHistory" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.024"/>
+  <testcase name="aConfirmedPartialImportStillDoesNotClaimItsWholePeriod" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

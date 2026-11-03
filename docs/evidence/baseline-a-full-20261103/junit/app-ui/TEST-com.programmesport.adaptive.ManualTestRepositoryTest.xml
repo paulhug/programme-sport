@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ManualTestRepositoryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:36:31.171Z" hostname="9539f5c5dc39" time="0.547">
+  <properties/>
+  <testcase name="newFactAndIdenticalRetryAfterReopenProduceExactlyOneCanonicalTest" classname="com.programmesport.adaptive.ManualTestRepositoryTest" time="0.269"/>
+  <testcase name="concurrentDifferentPayloadsWithOneIdentityCommitOnlyOneFact" classname="com.programmesport.adaptive.ManualTestRepositoryTest" time="0.093"/>
+  <testcase name="deletedIdentityGuidedAttemptAndExistingForeignResultCanNeverBeReplaced" classname="com.programmesport.adaptive.ManualTestRepositoryTest" time="0.087"/>
+  <testcase name="invalidProtocolConditionsAttestationsFutureOrGuidedShapeWriteNothing" classname="com.programmesport.adaptive.ManualTestRepositoryTest" time="0.092"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PainFollowupJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:39:58.588Z" hostname="9539f5c5dc39" time="16.392">
+  <properties/>
+  <testcase name="frontAndBackKeepTheUsersLeftSideAndDraftAcrossRecreation[34]" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="0.902"/>
+  <testcase name="editingUsingTheListPreservesLegacyExpiryAndHiddenFollowupFields[34]" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="0.209"/>
+  <testcase name="frontAndBackKeepTheUsersLeftSideAndDraftAcrossRecreation[35]" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="6.681"/>
+  <testcase name="editingUsingTheListPreservesLegacyExpiryAndHiddenFollowupFields[35]" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="0.774"/>
+  <testcase name="frontAndBackKeepTheUsersLeftSideAndDraftAcrossRecreation" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="6.846"/>
+  <testcase name="editingUsingTheListPreservesLegacyExpiryAndHiddenFollowupFields" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="0.742"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

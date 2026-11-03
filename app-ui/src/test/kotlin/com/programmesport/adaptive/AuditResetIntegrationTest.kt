@@ -91,14 +91,23 @@ class AuditResetIntegrationTest {
             compose.waitUntil(15000) {
                 pumpDueMainTask()
                 compose.mainClock.advanceTimeByFrame()
-                !model.busy.value && compose.onAllNodesWithText("Données locales effacées")
+                !model.busy.value && model.dataEpoch.value == 1L &&
+                    compose.onAllNodesWithText("Données locales effacées", substring = true)
                     .fetchSemanticsNodes().size == 1
             }
             assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
             assertEquals(offlinePurgeCalls+1,ShadowResetOfflineMapPurge.calls)
             assertEquals("Reset failed: ${model.message.value}", 1L, model.dataEpoch.value)
             compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
-            compose.onNodeWithText("Données locales effacées").assertExists()
+            // This journey proves journal/form erasure. SDK cache acknowledgement has
+            // its own result and must remain honestly visible when pending or incomplete.
+            val resetSentence = model.message.value
+            assertTrue("Unexpected reset result: $resetSentence", resetSentence in setOf(
+                "Données locales effacées",
+                "Données locales effacées. Le nettoyage du fond de carte se poursuit.",
+                "Données locales effacées. Le nettoyage du fond de carte reste incomplet ; ferme la carte puis réessaie la réinitialisation.",
+            ))
+            compose.onNodeWithText(requireNotNull(resetSentence)).assertExists()
         } finally {
             compose.mainClock.autoAdvance = autoAdvance
         }
@@ -106,7 +115,7 @@ class AuditResetIntegrationTest {
         // 320x470 test display. Let it expire before sending another touch.
         compose.mainClock.advanceTimeBy(5000)
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("Données locales effacées").fetchSemanticsNodes().isEmpty()
+            compose.onAllNodesWithText("Données locales effacées", substring = true).fetchSemanticsNodes().isEmpty()
         }
         compose.openProgressAnalysis("Évolution corporelle")
         compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()

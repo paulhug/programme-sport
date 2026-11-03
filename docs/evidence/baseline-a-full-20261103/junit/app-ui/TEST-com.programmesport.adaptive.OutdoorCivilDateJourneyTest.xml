@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:15.872Z" hostname="9539f5c5dc39" time="2.825">
+  <properties/>
+  <testcase name="actualJournalAndActivitySheetKeepDepartureDateAfterTravel" classname="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" time="2.477"/>
+  <testcase name="actualCalendarAndItsActivitySheetUseSameDepartureDay" classname="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" time="0.337"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.editorial.EditorialTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:53:16.970Z" hostname="9539f5c5dc39" time="5.318">
+  <properties/>
+  <testcase name="historyAndFavoritesAreSearchableAndSortable" classname="com.programmesport.editorial.EditorialTest" time="0.426"/>
+  <testcase name="quoteSheetCarriesEverythingAndShareKeepsAttribution" classname="com.programmesport.editorial.EditorialTest" time="0.018"/>
+  <testcase name="scalesToTenThousandEntries" classname="com.programmesport.editorial.EditorialTest" time="2.168"/>
+  <testcase name="aYearOfDailyPicksStaysVariedWithoutVisibleRepetition" classname="com.programmesport.editorial.EditorialTest" time="0.787"/>
+  <testcase name="smallOrFilteredCorpusRelaxesRulesInsteadOfFailing" classname="com.programmesport.editorial.EditorialTest" time="0.004"/>
+  <testcase name="retiredReferencesStayListedAsRetiredNeverReplaced" classname="com.programmesport.editorial.EditorialTest" time="0.002"/>
+  <testcase name="weekTitleHoldsAllWeekAndNeverRepeatsInAYear" classname="com.programmesport.editorial.EditorialTest" time="0.036"/>
+  <testcase name="dailyPickIsStableWithinADayAndRecordedOnce" classname="com.programmesport.editorial.EditorialTest" time="0.002"/>
+  <testcase name="corpusIsCleanAndCoversEveryCategory" classname="com.programmesport.editorial.EditorialTest" time="0.004"/>
+  <testcase name="attributionsReadNaturally" classname="com.programmesport.editorial.EditorialTest" time="0.001"/>
+  <testcase name="crudeEntriesCanBeExcluded" classname="com.programmesport.editorial.EditorialTest" time="0.502"/>
+  <testcase name="inventedTextIsNeverPresentedAsAQuote" classname="com.programmesport.editorial.EditorialTest" time="0.001"/>
+  <testcase name="validationCatchesProvenanceMistakes" classname="com.programmesport.editorial.EditorialTest" time="0.004"/>
+  <testcase name="contextNudgesButNeverGoverns" classname="com.programmesport.editorial.EditorialTest" time="1.319"/>
+  <testcase name="searchFindsByTextPeopleWorksAndFilters" classname="com.programmesport.editorial.EditorialTest" time="0.039"/>
+  <system-out><![CDATA[10 000 entrées (JVM de développement, pas un téléphone) : index + 1re requête 1226 ms, requête 10.0 ms, tirage 9.7 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

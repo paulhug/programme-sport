@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestSportApplication::class)
 class WorkoutStudioPersistenceTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private fun draft() = WorkoutDraft(name = "Force personnelle", steps = listOf(
         Step("squat-personal", "squat", Block.MAIN, 2, reps = 8, rest = 60, rir = 4,
@@ -42,9 +43,16 @@ class WorkoutStudioPersistenceTest {
             val backup = Journal.inspect(Codec.json.encodeToString(reopened.backup()))
             val other = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
             try {
+                restoreOwner.attach(other)
                 val restored = Repository(other)
-                restored.restore(backup)
-                restored.restore(backup)
+                val first=restored.restore(backup)
+                val second=restored.restore(backup)
+                assertEquals(0,first.automaticBackup.entryCount)
+                assertEquals(backup.entries.size,second.automaticBackup.entryCount)
+                restoreOwner.assertPrivateArchive(other,first.automaticBackup)
+                restoreOwner.assertPrivateArchive(other,second.automaticBackup)
+                assertEquals(setOf(first.automaticBackup,second.automaticBackup),restored.automaticJournalBackups().toSet())
+                assertEquals(backup.entries,restored.backup().entries)
                 assertEquals(snapshot.values<WorkoutDraft>(WorkoutStudio.DRAFT),
                     Snapshot(restored.current(), true).values<WorkoutDraft>(WorkoutStudio.DRAFT))
                 assertEquals(1, Snapshot(restored.current(), true).values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size)
@@ -119,7 +127,14 @@ class WorkoutStudioPersistenceTest {
             assertTrue(runCatching { repo.restoreWorkoutTemplate(template,deletion) }.isFailure)
             val restored = Repository(restoredDb)
             val backup = Journal.inspect(Codec.json.encodeToString(repo.backup()))
-            restored.restore(backup); restored.restore(backup)
+            restoreOwner.attach(restoredDb)
+            val first=restored.restore(backup);val second=restored.restore(backup)
+            assertEquals(0,first.automaticBackup.entryCount)
+            assertEquals(backup.entries.size,second.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(restoredDb,first.automaticBackup)
+            restoreOwner.assertPrivateArchive(restoredDb,second.automaticBackup)
+            assertEquals(setOf(first.automaticBackup,second.automaticBackup),restored.automaticJournalBackups().toSet())
+            assertEquals(backup.entries,restored.backup().entries)
             val result = Snapshot(restored.current(),true)
             assertEquals(201,result.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size)
             assertEquals(listOf(activity),result.activities)

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CoachExtensionTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:59.316Z" hostname="9539f5c5dc39" time="0.131">
+  <properties/>
+  <testcase name="DeclineRemovesTheCandidateWithoutMovingItTomorrowAndExpiresAfterNewActivity" classname="com.programmesport.CoachExtensionTest" time="0.009"/>
+  <testcase name="SharedAndEqualGoalsDoNotInventAConflictOrWinner" classname="com.programmesport.CoachExtensionTest" time="0.011"/>
+  <testcase name="ExerciseFactsKeepTimedSetsLoadAndSideSeparateFromObjectivesAndWarmups" classname="com.programmesport.CoachExtensionTest" time="0.005"/>
+  <testcase name="ChangedTargetsNeverCreateFasterPacesAndPausedGoalsDoNotServeTheHorizon" classname="com.programmesport.CoachExtensionTest" time="0.01"/>
+  <testcase name="PriorityIsIndependentFromIntensityAndNeverOverridesRestrictions" classname="com.programmesport.CoachExtensionTest" time="0.007"/>
+  <testcase name="NearDeadlineBlocksOnlyDirectHardWorkAndKeepsSeparateGoalPhases" classname="com.programmesport.CoachExtensionTest" time="0.007"/>
+  <testcase name="DeadlinePhasesAreContinuousAndNeverInferAResult" classname="com.programmesport.CoachExtensionTest" time="0.005"/>
+  <testcase name="OldGoalsDecodeWithDefaultsAndStructuredGoalsRoundTripWithoutInventingBaseline" classname="com.programmesport.CoachExtensionTest" time="0.006"/>
+  <testcase name="InvalidStructuredGoalAndDeferredDecisionCannotEnterABackup" classname="com.programmesport.CoachExtensionTest" time="0.006"/>
+  <testcase name="LegacyNullSelectionUsesAllActiveGoalsAndExplicitEmptySelectionInventsNone" classname="com.programmesport.CoachExtensionTest" time="0.005"/>
+  <testcase name="ForecastUsesComparableObservedHistoryAndRejectsFutureEstimatedAndStaleFacts" classname="com.programmesport.CoachExtensionTest" time="0.004"/>
+  <testcase name="TimedAndUntimedRepetitionsCannotCreateOneTrend" classname="com.programmesport.CoachExtensionTest" time="0.01"/>
+  <testcase name="ANewUnreliableExerciseResultCannotLeaveAnOldPositiveForecastActive" classname="com.programmesport.CoachExtensionTest" time="0.006"/>
+  <testcase name="ExplicitSelectionKeepsSeveralExerciseAndQualityGoalsInOneTrajectory" classname="com.programmesport.CoachExtensionTest" time="0.008"/>
+  <testcase name="OldSettingsDecodeWithAllGoalsSelectedAndMalformedSelectionsAreRejected" classname="com.programmesport.CoachExtensionTest" time="0.005"/>
+  <testcase name="CompetingDeadlinesAreExplainedWithoutMutatingOrPausingEitherGoal" classname="com.programmesport.CoachExtensionTest" time="0.007"/>
+  <testcase name="MergedHorizonServesSeveralGoalsWithoutDuplicatingRunningProgramsOrWritingFacts" classname="com.programmesport.CoachExtensionTest" time="0.011"/>
+  <testcase name="GuidedStrengthTestsServeOnlyMatchingBodyweightAndTimeWindowGoals" classname="com.programmesport.CoachExtensionTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

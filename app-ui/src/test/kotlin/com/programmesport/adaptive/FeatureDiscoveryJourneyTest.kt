@@ -20,7 +20,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class FeatureDiscoveryJourneyTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
@@ -159,7 +160,13 @@ class FeatureDiscoveryJourneyTest {
         compose.repositoryFixture {
             val backup = vm.repo.backup()
             vm.repo.reset()
-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
+            assertEquals(backup.entries,vm.repo.backup().entries)
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.singleOrNull { it.id == pair.id } == saved }
         assertTrue(vm.state.value.activities.isEmpty())

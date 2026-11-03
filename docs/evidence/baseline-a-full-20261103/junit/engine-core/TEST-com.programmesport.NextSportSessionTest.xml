@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.NextSportSessionTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:13.274Z" hostname="9539f5c5dc39" time="0.178">
+  <properties/>
+  <testcase name="aucunExerciceNEstAjoutePourRemplirUnQuota" classname="com.programmesport.NextSportSessionTest" time="0.056"/>
+  <testcase name="leMaterielIndisponibleRetireLesExercicesQuiLExigent" classname="com.programmesport.NextSportSessionTest" time="0.008"/>
+  <testcase name="demandeEstimationEtDureeObserveeNeSontJamaisConfondues" classname="com.programmesport.NextSportSessionTest" time="0.009"/>
+  <testcase name="laDouleurActiveAvecSigneAlerteRefuseTouteSeance" classname="com.programmesport.NextSportSessionTest" time="0.006"/>
+  <testcase name="leCasQuaranteCinqDemandeesEstDitAvecCeQuIlFautMesurer" classname="com.programmesport.NextSportSessionTest" time="0.01"/>
+  <testcase name="laCourseAvecAllureDeclareeDonneUnePlageChiffree" classname="com.programmesport.NextSportSessionTest" time="0.012"/>
+  <testcase name="laSuiteSportiveNWriteRien" classname="com.programmesport.NextSportSessionTest" time="0.005"/>
+  <testcase name="laCourseSansReferenceNInventePasDAllureEtDitLaVoie" classname="com.programmesport.NextSportSessionTest" time="0.005"/>
+  <testcase name="ceQuiChangeEstLuDansLeRealise" classname="com.programmesport.NextSportSessionTest" time="0.007"/>
+  <testcase name="uneChargeDifferenteEstUnChangementMemeQuandLesRepetitionsRestentIdentiques" classname="com.programmesport.NextSportSessionTest" time="0.026"/>
+  <testcase name="laDureeAfficheeComprendChaqueBlocReel" classname="com.programmesport.NextSportSessionTest" time="0.005"/>
+  <testcase name="laDureeObserveeResteInconnueQuandElleNEstPasMesuree" classname="com.programmesport.NextSportSessionTest" time="0.005"/>
+  <testcase name="lesTroisDureesDemandablesOntChacuneLeurDureeAffichee" classname="com.programmesport.NextSportSessionTest" time="0.012"/>
+  <testcase name="uneSeancePlusLongueQueLaDemandeEstDite" classname="com.programmesport.NextSportSessionTest" time="0.006"/>
+  <testcase name="lesChargesNeSontJamaisInventees" classname="com.programmesport.NextSportSessionTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+{
+  "base": "0ff02a7782e1760e6453a63df1155f81eb4627ac",
+  "sourceFiles": 70,
+  "productionFiles": 4,
+  "patches": 30,
+  "receivedAtUtc": "2026-11-03T21:59:42.083105+00:00",
+  "originalHostCases": 6438,
+  "originalFailures": 120,
+  "originalSkipped": 6,
+  "originalExitCode": null,
+  "originalTerminalOutcome": "FAILED",
+  "sourceStatus": "RECEIVED, corrective qualification pending",
+  "newApks": 0,
+  "newDeviceTests": 0
+}

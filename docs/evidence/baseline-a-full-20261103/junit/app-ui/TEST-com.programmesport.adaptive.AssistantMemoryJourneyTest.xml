@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantMemoryJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:16:37.233Z" hostname="9539f5c5dc39" time="0.658">
+  <properties/>
+  <testcase name="olderFactsRemainReachableWithoutLoadingTheWholeArchive[34]" classname="com.programmesport.adaptive.AssistantMemoryJourneyTest" time="0.283"/>
+  <testcase name="olderFactsRemainReachableWithoutLoadingTheWholeArchive" classname="com.programmesport.adaptive.AssistantMemoryJourneyTest" time="0.368"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

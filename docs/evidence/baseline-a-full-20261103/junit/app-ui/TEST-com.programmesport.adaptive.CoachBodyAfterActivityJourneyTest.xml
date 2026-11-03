@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:19:59.295Z" hostname="9539f5c5dc39" time="8.947">
+  <properties/>
+  <testcase name="theRegionSurvivesTheDetourItOpened" classname="com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest" time="7.153"/>
+  <testcase name="theCoachTellsTheRealChangeAndTheBodyShowsWhatWasRecorded" classname="com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest" time="1.015"/>
+  <testcase name="theBodyAndTheCoachStayReadableAtTwoHundredPercentOnASmallScreen" classname="com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest" time="0.719"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

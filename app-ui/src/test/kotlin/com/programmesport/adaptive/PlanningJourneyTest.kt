@@ -245,6 +245,7 @@ class PlanningJourneyTest {
         compose.waitForIdle()
         assertNull("An outdated UI snapshot must never authorize a session", model.state.value.live)
         assertNotNull("The user must be told to review the prescription", error)
+        assertEquals("La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer.",error)
         val stored = compose.repositoryFixture { model.repo.backup() }
         assertEquals(2, Journal.visible(stored.entries).count { it.kind == "session" })
     }

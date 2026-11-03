@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.HealthConvergenceFactsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:05.834Z" hostname="9539f5c5dc39" time="0.016">
+  <properties/>
+  <testcase name="revisionMarkerFollowsProviderEvidenceAndPreservesExactObservation" classname="com.programmesport.experience.health.HealthConvergenceFactsTest" time="0.007"/>
+  <testcase name="aggregateWithoutIntervalProofIsStillExplicitlyUnverified" classname="com.programmesport.experience.health.HealthConvergenceFactsTest" time="0.001"/>
+  <testcase name="otherProducersAndTransportReplayNeverChangeThisSourceTotal" classname="com.programmesport.experience.health.HealthConvergenceFactsTest" time="0.001"/>
+  <testcase name="crossingMidnightAndUnknownWindowNeverBecomeVerifiedDayTotals" classname="com.programmesport.experience.health.HealthConvergenceFactsTest" time="0.0"/>
+  <testcase name="compactSleepFactsGiveTotalsWithoutInventingABandOrAnAwakening" classname="com.programmesport.experience.health.HealthConvergenceFactsTest" time="0.004"/>
+  <testcase name="verifiedReceivedSumAndOverlapAreDifferentAndUncertainTotalsHaveNoStatistics" classname="com.programmesport.experience.health.HealthConvergenceFactsTest" time="0.001"/>
+  <testcase name="probableAndAmbiguousEpisodeCandidatesStaySeparateRegardlessOfOverlap" classname="com.programmesport.experience.health.HealthConvergenceFactsTest" time="0.001"/>
+  <testcase name="dstDaysUseTheirReal23And25HourBoundaries" classname="com.programmesport.experience.health.HealthConvergenceFactsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

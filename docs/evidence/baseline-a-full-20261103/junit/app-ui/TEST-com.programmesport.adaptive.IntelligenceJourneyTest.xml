@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.IntelligenceJourneyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:34:40Z" hostname="9539f5c5dc39" time="19.941">
+  <properties/>
+  <testcase name="reducedMotionFreezesTheLensAndTheOrbButKeepsEverythingReadable" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="10.014"/>
+  <testcase name="anEmptyJournalKeepsTheBriefQuietAndTheOrbCalmWithoutAnyModel" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.072"/>
+  <testcase name="liveSessionExerciseGuideAndReturnKeepTheSameSessionAndSets" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.679"/>
+  <testcase name="aMuscleIsQuestionedInPlaceAndTheCopilotReturnsToIt" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="2.054"/>
+  <testcase name="aLateGoalWithARestrictionPutsTheDecisionFirstAndTheOrbOpensIt" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.758"/>
+  <testcase name="aTimelineEventIsLongPressedAndTheGraphIsTraversed" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.847"/>
+  <testcase name="largeLens" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="1.438"/>
+  <testcase name="aLongPauseIsSaidWithoutReproachAndLeadsToTheThread" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.31"/>
+  <testcase name="darkLens" classname="com.programmesport.adaptive.IntelligenceJourneyTest" time="0.987"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

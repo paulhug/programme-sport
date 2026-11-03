@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:13:39.154Z" hostname="9539f5c5dc39" time="2.49">
+  <properties/>
+  <testcase name="realApplicationPlacesOneChosenPrescriptionThroughP4ReopensItAndUndoesIt" classname="com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest" time="2.481"/>
+  <system-out><![CDATA[PLACEMENT_JOURNEY selected_future day=2026-11-04 zone=UTC time=10:17
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ExtendedRunningJourneyTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun vm(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
@@ -138,7 +139,13 @@ class ExtendedRunningJourneyTest {
         compose.repositoryFixture {
             val backup = Journal.inspect(Codec.json.encodeToString(vm.repo.backup()))
             vm.repo.reset()
-            vm.repo.restore(backup)
+            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(backup)
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
+            assertEquals(backup.entries,vm.repo.backup().entries)
         }
         waitFor(vm) { vm.state.value.tests.size == 1 }
         assertEquals(t, vm.state.value.tests.single())
@@ -192,7 +199,13 @@ class ExtendedRunningJourneyTest {
             vm.repo.recordBenchmarkAudio(fault)
             assertEquals(once.entries, vm.repo.backup().entries)
             vm.repo.reset()
-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(once)))
+            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(once)))
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
+            assertEquals(once.entries,vm.repo.backup().entries)
         }
         waitFor(vm) { vm.state.value.tests.singleOrNull()?.context == "free" }
         assertEquals(1, vm.state.value.activities.size)

@@ -113,7 +113,12 @@ class WorkoutStudioAdvancedJourneyTest {
         assertTrue(compose.onAllNodesWithText("200 modèles",substring=true).fetchSemanticsNodes().isNotEmpty())
         click("Modèles suivants")
         field("Rechercher mes modèles",chosen.templateId!!)
-        waitFor("un modèle précis"){compose.onAllNodesWithText("1 modèles",substring=true).fetchSemanticsNodes().isNotEmpty()}
+        waitFor("un modèle précis"){
+            compose.onAllNodesWithText("1 modèle · page 1 sur 1").fetchSemanticsNodes().size==1 &&
+                compose.onAllNodesWithTag("studio-template-${chosen.templateId}").fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithText("1 modèle · page 1 sur 1").assertExists()
+        compose.onNodeWithTag("studio-template-${chosen.templateId}").assertExists()
         tag("studio-delete-${chosen.templateId}")
         click("Supprimer le modèle")
         waitFor("suppression exacte"){vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size==199}

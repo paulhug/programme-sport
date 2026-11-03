@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CloudBudgetLedgerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:59.172Z" hostname="9539f5c5dc39" time="0.006">
+  <properties/>
+  <testcase name="month rollover keeps unresolved reservations and lowering ceiling blocks new calls" classname="com.programmesport.CloudBudgetLedgerTest" time="0.001"/>
+  <testcase name="confirmed receipt preserves excess charge after restart and blocks even a zero reservation" classname="com.programmesport.CloudBudgetLedgerTest" time="0.001"/>
+  <testcase name="failed confirmed settlement keeps reservation without reporting a successful charge" classname="com.programmesport.CloudBudgetLedgerTest" time="0.001"/>
+  <testcase name="late confirmed excess is charged in current month without releasing unresolved costs" classname="com.programmesport.CloudBudgetLedgerTest" time="0.001"/>
+  <testcase name="strict permit settlement negative costs and overflow stay closed" classname="com.programmesport.CloudBudgetLedgerTest" time="0.0"/>
+  <testcase name="restart cannot forget pending cost and zero is the default" classname="com.programmesport.CloudBudgetLedgerTest" time="0.001"/>
+  <testcase name="failed persistence prevents transport reservation" classname="com.programmesport.CloudBudgetLedgerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

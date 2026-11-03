@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.FrontEquipment2027Test" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:01:02.739Z" hostname="9539f5c5dc39" time="6.379">
+  <properties/>
+  <testcase name="counterExample_aLimbThatLeavesTheArcOfTheMachine" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.127"/>
+  <testcase name="woodchopRotatesTheChestOverThePelvisAlongTheCable" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.215"/>
+  <testcase name="aSequenceChangesViewPerStepWithoutStretchingOrBlendingLimbs" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.653"/>
+  <testcase name="counterExample_aCableThroughTheTrunk" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.081"/>
+  <testcase name="cablesRunFromTheirFixedPulleyToTheGripOfEveryFrame" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.68"/>
+  <testcase name="counterExample_dumbbellInAFlatHandAndBackThroughTheBackrest" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.472"/>
+  <testcase name="hip90SitsOnTheFloorOnSeatFeetAndHandsWithoutSinking" classname="com.programmesport.visual.FrontEquipment2027Test" time="1.66"/>
+  <testcase name="counterExample_seatedWithoutSolvingSinksOrFloats" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.001"/>
+  <testcase name="arnoldPressHoldsDumbbellsThatTurnWithTheForearmOnASeatAndBackrest" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.631"/>
+  <testcase name="topViewShowsFliesAndTheOpenBookFromTheCeiling" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.476"/>
+  <testcase name="profileSpecsCannotMixInFrameViews" classname="com.programmesport.visual.FrontEquipment2027Test" time="0.0"/>
+  <testcase name="machineLeversTurnAboutAFixedAxisWithThePadOnTheLimb" classname="com.programmesport.visual.FrontEquipment2027Test" time="1.381"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

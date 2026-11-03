@@ -1,0 +1,84 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+index 1fb749fd..ae027240 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -1848,18 +1848,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
+                                     context.ensureActive()
+                                 }
+                             }
+-                        require(saved.contentEquals(file)) {
+-                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommence l’export ; le journal est intact."
+-                        }
++                        if (!saved.contentEquals(file)) throw PublicOperationRefusal(
++                            "Export incomplet : le fichier choisi n’a pas conservé la sauvegarde complète. Recommence l’export ; le journal est intact.",
++                            IllegalArgumentException("BACKUP_EXPORT_BYTES_MISMATCH"))
+                         val reread = EncryptedBackup.decrypt(saved, password)
+                         try {
+-                            require(
+-                                java.security.MessageDigest.getInstance("SHA-256")
+-                                    .digest(reread)
+-                                    .contentEquals(expectedDigest)
+-                            ) {
+-                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommence l’export ; le journal est intact."
+-                            }
++                            if (!java.security.MessageDigest.getInstance("SHA-256")
++                                    .digest(reread).contentEquals(expectedDigest)) throw PublicOperationRefusal(
++                                "Export incomplet : la sauvegarde écrite ne se relit pas fidèlement. Recommence l’export ; le journal est intact.",
++                                IllegalArgumentException("BACKUP_EXPORT_DIGEST_MISMATCH"))
+                         } finally {
+                             reread.fill(0)
+                         }
+@@ -1896,9 +1893,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
+                         context.ensureActive()
+                     }
+                 }
+-            require(saved.toString(Charsets.UTF_8) == text) {
+-                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommence l’export ; le journal est intact."
+-            }
++            if (saved.toString(Charsets.UTF_8) != text) throw PublicOperationRefusal(
++                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommence l’export ; le journal est intact.",
++                IllegalArgumentException("CSV_EXPORT_BYTES_MISMATCH"))
+         }
+         message.value = "CSV non chiffré exporté à ta demande."
+     }
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/EncryptedBackupIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/EncryptedBackupIntegrationTest.kt
+index 9a102b12..561acca5 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/EncryptedBackupIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EncryptedBackupIntegrationTest.kt
+@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
+ @Config(sdk = [34, 36], application = TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class EncryptedBackupIntegrationTest {
+-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
+ 
+     /** Voir UiJourneyTest.openFromMore : « Profil » n'est plus un onglet depuis la 0.34. */
+     private fun openSurface(id: String) { compose.openProductDestination(id) }
+@@ -93,9 +94,25 @@ class EncryptedBackupIntegrationTest {
+         assertEquals(before.entries, model.prepared.value?.entries)
+         // Decryption only prepares a preview; replacing the journal is a separate action.
+         assertEquals(0L, model.dataEpoch.value)
++        // This Room fixture intentionally proves the production fail-closed boundary
++        // before assembling the same authenticated archive owner as LocalDatabase.open.
++        compose.repositoryFixture {
++            try {model.repo.restore(before);fail("A bare Room database must not restore without its encrypted return owner")}
++            catch(refused:IllegalArgumentException) {assertEquals("AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",refused.message)}
++            assertEquals(before.entries,model.repo.backup().entries)
++        }
++        restoreOwner.attach((compose.activity.application as TestSportApplication).fixtureJournalDatabase)
+         compose.runOnIdle { model.restore() }
+         idle(model)
+-        assertEquals(1L, model.dataEpoch.value)
++        assertEquals(model.message.value,1L, model.dataEpoch.value)
++        compose.repositoryFixture {
++            assertEquals(before.entries,model.repo.backup().entries)
++            val points=model.repo.automaticJournalBackups()
++            assertEquals(1,points.size)
++            val previous=model.repo.prepareAutomaticJournalBackup(points.single().id)
++            try {assertEquals(before.entries,previous.entries.toList())}
++            finally {(previous.entries as? java.io.Closeable)?.close()}
++        }
+     }
+ 
+     @Test

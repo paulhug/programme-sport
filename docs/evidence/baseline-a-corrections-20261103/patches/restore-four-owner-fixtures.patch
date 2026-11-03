@@ -1,0 +1,141 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt
+index c739c0d..08ccc25 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt
+@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
+ @Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class ExtendedRunningJourneyTest {
+-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
+ 
+     private fun vm(): AppModel {
+         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+@@ -138,7 +139,13 @@ class ExtendedRunningJourneyTest {
+         compose.repositoryFixture {
+             val backup = Journal.inspect(Codec.json.encodeToString(vm.repo.backup()))
+             vm.repo.reset()
+-            vm.repo.restore(backup)
++            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
++            restoreOwner.attach(database)
++            val receipt=vm.repo.restore(backup)
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
++            assertEquals(backup.entries,vm.repo.backup().entries)
+         }
+         waitFor(vm) { vm.state.value.tests.size == 1 }
+         assertEquals(t, vm.state.value.tests.single())
+@@ -192,7 +199,13 @@ class ExtendedRunningJourneyTest {
+             vm.repo.recordBenchmarkAudio(fault)
+             assertEquals(once.entries, vm.repo.backup().entries)
+             vm.repo.reset()
+-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(once)))
++            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
++            restoreOwner.attach(database)
++            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(once)))
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
++            assertEquals(once.entries,vm.repo.backup().entries)
+         }
+         waitFor(vm) { vm.state.value.tests.singleOrNull()?.context == "free" }
+         assertEquals(1, vm.state.value.activities.size)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureDiscoveryJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureDiscoveryJourneyTest.kt
+index 7e32c66..d6aa2c6 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureDiscoveryJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureDiscoveryJourneyTest.kt
+@@ -20,7 +20,8 @@ import org.robolectric.annotation.GraphicsMode
+ @Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class FeatureDiscoveryJourneyTest {
+-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
+ 
+     private fun ready(): AppModel {
+         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+@@ -159,7 +160,13 @@ class FeatureDiscoveryJourneyTest {
+         compose.repositoryFixture {
+             val backup = vm.repo.backup()
+             vm.repo.reset()
+-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
++            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
++            restoreOwner.attach(database)
++            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
++            assertEquals(backup.entries,vm.repo.backup().entries)
+         }
+         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.singleOrNull { it.id == pair.id } == saved }
+         assertTrue(vm.state.value.activities.isEmpty())
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt
+index e4a47f2..69ccf75 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt
+@@ -17,6 +17,7 @@ import org.robolectric.annotation.SQLiteMode
+ @Config(sdk=[34],application=TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class FunctionalConvergenceRepositoryTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val f=FunctionalConvergenceFixture
+     private val pack=ContentPack.load()
+     private fun test(body:suspend (Repository)->Unit)=runBlocking {
+@@ -66,13 +67,25 @@ class FunctionalConvergenceRepositoryTest {
+         val saved=repo.backup()
+         val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(),LocalDatabase::class.java).build()
+         try {
+-            val restored=Repository(db,Clock.fixed(f.instant,f.zone));restored.restore(saved)
++            val restored=Repository(db,Clock.fixed(f.instant,f.zone))
++            val refused=runCatching { restored.restore(saved) }.exceptionOrNull()
++            assertTrue(refused is IllegalArgumentException)
++            assertEquals("AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",refused!!.message)
++            assertTrue(restored.backup().entries.isEmpty())
++            restoreOwner.attach(db)
++            val receipt=restored.restore(saved)
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),restored.automaticJournalBackups())
++            assertEquals(saved.entries,restored.backup().entries)
+             val snapshot=Snapshot(restored.current(),true)
+             assertEquals(Snapshot(repo.current(),true).activities.sortedBy {it.id},snapshot.activities.sortedBy {it.id})
+             assertEquals(before.tests,snapshot.tests);assertEquals(before.pain,snapshot.pain)
+             assertFalse(snapshot.settings.assistantHealthAccess)
+             assertEquals(1,snapshot.activities.count {it.id==verified.id})
+             restored.restore(saved)
++            assertEquals(2,restored.automaticJournalBackups().size)
++            assertEquals(saved.entries,restored.backup().entries)
+             assertEquals(snapshot.activities.sortedBy {it.id},Snapshot(restored.current(),true).activities.sortedBy {it.id})
+             val a=CapabilityUi.invoke(CapabilityRequest.WeekReview,Snapshot(repo.current(),true),pack,f.now)
+             val b=CapabilityUi.invoke(CapabilityRequest.WeekReview,Snapshot(restored.current(),true),pack,f.now)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalLifecycleJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalLifecycleJourneyTest.kt
+index db17ba9..31557a6 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalLifecycleJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalLifecycleJourneyTest.kt
+@@ -19,7 +19,8 @@ import org.robolectric.annotation.GraphicsMode
+ @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class GoalLifecycleJourneyTest {
+-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
+     private fun click(s:String) {
+         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
+         val node=compose.onAllNodesWithText(s).onLast()
+@@ -99,7 +100,13 @@ class GoalLifecycleJourneyTest {
+         compose.repositoryFixture {
+             val backup=vm.repo.backup()
+             vm.repo.reset()
+-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
++            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
++            restoreOwner.attach(database)
++            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
++            assertEquals(backup.entries,vm.repo.backup().entries)
+         }
+         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.size==10 }
+         assertFalse(vm.state.value.goals.any{it.id==custom.id})

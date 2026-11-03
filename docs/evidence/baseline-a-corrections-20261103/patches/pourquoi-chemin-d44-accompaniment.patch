@@ -1,0 +1,39 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/PourquoiCheminToolContractTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PourquoiCheminToolContractTest.kt
+@@ -62,7 +62,7 @@
+         assertTrue(output.text, output.text.contains(CheminToolContract.STALE_CONFIGURATION))
+     }
+ 
+-    @Test fun anHonestlyUnknownDiagonaleIsStableImmediatelyAfterItsOwnP4WithoutInventingAnyCondition() = room { repo ->
++    @Test fun anAccompaniedDiagonaleWithUnknownPrescriptionIsStableAfterItsOwnP4WithoutInventingAnyCondition() = room { repo ->
+         val text = "Terminer la Diagonale des Fous dans deux ans"
+         val spec = AmbitionUnderstanding.understand(text)
+         val facts = repo.ambitionFacts(pack)
+@@ -71,7 +71,14 @@
+         }
+         val configuration = AmbitionProtocols.configure(text, pack, listOf(AmbitionProtocolChoice(unknown.id)))
+         val project = CheminProjector.project(spec, facts, AmbitionProtocols.selections(text, facts, configuration))
+-        assertEquals(com.programmesport.chemin.c4.PathSeal.OUT_OF_SCOPE, project.seal)
++        // D-44 §2 (88507998): whole-ultra accompaniment is independent of prescription admission.
++        assertEquals(com.programmesport.chemin.c4.PathSeal.ACCOMPANIED, project.seal)
++        val ultra = project.coverage.single { it.requirement.selection.capacityId == "energy.ultra_endurance" }
++        assertEquals(com.programmesport.chemin.c4.PathSeal.OUT_OF_SCOPE, ultra.seal)
++        assertTrue(ultra.methodIds.isEmpty())
++        assertNull(ultra.requirement.selection.scopeId)
++        assertTrue(ultra.requirement.selection.conditions.isEmpty())
++        assertTrue(spec.magnitudes.none { it.kind == com.programmesport.chemin.Magnitude.Kind.DISTANCE })
+         assertTrue(project.sessions.isEmpty())
+         val review = repo.prepareAmbition(project, 0, pack, configuration = configuration)
+         val gateway = AssistantGateway(clock)
+@@ -83,6 +90,11 @@
+         assertFalse(read.healthSourcesWithheld)
+         assertNotNull(read.current); assertNotNull(read.before)
+         assertEquals(project.seal, read.current!!.seal)
++        val currentUltra = read.current!!.coverage.single { it.requirement.selection.capacityId == "energy.ultra_endurance" }
++        assertEquals(com.programmesport.chemin.c4.PathSeal.OUT_OF_SCOPE, currentUltra.seal)
++        assertTrue(currentUltra.methodIds.isEmpty())
++        assertNull(currentUltra.requirement.selection.scopeId)
++        assertTrue(currentUltra.requirement.selection.conditions.isEmpty())
+         assertTrue(read.current!!.sessions.isEmpty())
+         assertEquals(configuration, read.goal.ambitionConfiguration)
+         assertEquals(emptyMap<String, String?>(), read.goal.ambitionConfiguration!!.choices.single().conditions)

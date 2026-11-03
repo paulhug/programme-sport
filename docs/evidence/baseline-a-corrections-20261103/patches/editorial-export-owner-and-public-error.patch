@@ -1,0 +1,58 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialExportRelayTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialExportRelayTest.kt
+@@ -21,12 +21,18 @@
+ import org.robolectric.Shadows.shadowOf
+ import org.robolectric.annotation.Config
+ 
++class EditorialExportRelayApplication : TestSportApplication() {
++    lateinit var restoreFixtureDatabase: LocalDatabase
++    override fun createDatabase(): LocalDatabase = super.createDatabase().also { restoreFixtureDatabase = it }
++}
++
+ /** Actual AppModel export/restore/erasure pipeline on synthetic metadata, not Keystore/SQLCipher or OS backup. */
+ @RunWith(RobolectricTestRunner::class)
+-@Config(sdk=[34],application=TestSportApplication::class,
++@Config(sdk=[34],application=EditorialExportRelayApplication::class,
+     shadows=[ShadowResetHealthArchivePurge::class,ShadowResetOfflineMapPurge::class])
+ class EditorialExportRelayTest {
+-    @get:Rule val compose=createComposeRule()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose=createComposeRule()
+     /** Fixed technical labels only: no journal, preference values or exception messages. */
+     private fun <T> phase(name:String, block:()->T):T {
+         println("EDITORIAL_EXPORT_PHASE $name BEGIN")
+@@ -43,6 +49,7 @@
+     @Test fun realEncryptedExportIncludesInterimBeforeSnapshotAndRestoreAndErasureKeepTheirContracts() {
+         compose.setContent {Text("SYNTHETIC export fixture")}
+         val context=ApplicationProvider.getApplicationContext<Application>();val model=AppModel(context)
++        restoreOwner.attach((context as EditorialExportRelayApplication).restoreFixtureDatabase)
+         val owner=ViewModelStore();owner.put("synthetic-model",model)
+         val prefs=EditorialInterimMigration.preferences(context)
+         val shown=EditorialShown("synthetic-export","2026-10-08",EditorialSlot.DAILY,"2026-W41")
+@@ -77,6 +84,15 @@
+             assertEquals(expected,compose.repositoryFixture {model.repo.editorialState()})
+             assertEquals(backup.entries,compose.repositoryFixture {model.repo.backup().entries})
+             assertEquals(3L,model.dataEpoch.value)
++            assertTrue(model.message.value, model.message.value!!.startsWith("Sauvegarde restaurée :"))
++            // Authenticate the real automatic return archive: the journal before this restore was empty.
++            compose.repositoryFixture {
++                val automatic = model.repo.automaticJournalBackups().single()
++                restoreOwner.assertPrivateArchive(context.restoreFixtureDatabase, automatic)
++                val previous = model.repo.prepareAutomaticJournalBackup(automatic.id)
++                try { assertTrue(previous.entries.toList().isEmpty()) }
++                finally { (previous.entries as? java.io.Closeable)?.close() }
++            }
+         } finally {prefs.edit().clear().commit();owner.clear()}
+     }
+     @Test fun aCorruptInterimBlocksCsvExportBeforeWritingAndLeavesBothStoresIntact() {
+@@ -120,7 +136,9 @@
+             assertEquals(0,output.size());assertEquals(corrupt,prefs.getString("history",null))
+             assertEquals(preferencesBefore,prefs.all.toMap())
+             assertEquals(before,phase("BACKUP_AFTER") {compose.repositoryFixture {model.repo.backup().entries}})
+-            assertEquals(expectedError,model.message.value)
++            assertEquals("L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer.", model.message.value)
++            assertFalse(model.message.value!!.contains(corrupt))
++            assertFalse(model.message.value!!.contains(expectedError))
+         } finally {
+             // ViewModel cleanup still runs if clearing the interim preferences fails.
+             try {

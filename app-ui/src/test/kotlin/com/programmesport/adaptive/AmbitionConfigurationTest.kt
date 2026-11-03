@@ -22,6 +22,7 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [34], application = TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class AmbitionConfigurationTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     private val pack get() = ContentPack.load()
     private val phrase = "Je veux tenir un dead hang de 60 secondes en pronation."
     private var now = 1_800_000_000_000L
@@ -74,6 +75,7 @@ class AmbitionConfigurationTest {
         val backup = Journal.inspect(Codec.json.encodeToString(repo.backup()))
         val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
         try {
+            restoreOwner.attach(destination)
             val target = Repository(destination, clock)
             target.restore(backup)
             assertEquals(goal, saved(target))

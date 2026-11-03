@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MeasuredTraceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:12.960Z" hostname="9539f5c5dc39" time="0.004">
+  <properties/>
+  <testcase name="emptyAndSinglePointAreNotDrawableAndHaveNoInventedLength" classname="com.programmesport.MeasuredTraceTest" time="0.001"/>
+  <testcase name="invalidSamplesAndAManualInterruptionDoNotBridgeTheHole" classname="com.programmesport.MeasuredTraceTest" time="0.0"/>
+  <testcase name="epochTimesDoNotMoveWhenTheZoneChanges" classname="com.programmesport.MeasuredTraceTest" time="0.0"/>
+  <testcase name="removedJournalKeepsTheTraceAndAMissingArchiveDoesNotInventAnActivity" classname="com.programmesport.MeasuredTraceTest" time="0.001"/>
+  <testcase name="aCorruptJournalIsUnreadableAndLeftUntouched" classname="com.programmesport.MeasuredTraceTest" time="0.0"/>
+  <testcase name="mapLibreAndFallbackReceiveTheSameBreaks" classname="com.programmesport.MeasuredTraceTest" time="0.0"/>
+  <testcase name="restoringATraceReopensTheSameGeometryAndDoesNotCreateASecondOuting" classname="com.programmesport.MeasuredTraceTest" time="0.001"/>
+  <testcase name="aGpsGapDoesNotBecomeALineAndRejectedPointsStayOut" classname="com.programmesport.MeasuredTraceTest" time="0.0"/>
+  <testcase name="pauseGapAndInterruptionStayOpenAndMatchTheRecordedGpxCuts" classname="com.programmesport.MeasuredTraceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

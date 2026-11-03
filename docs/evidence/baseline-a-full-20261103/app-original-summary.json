@@ -1,0 +1,745 @@
+{
+  "counts": {
+    "tests": 2702,
+    "failures": 117,
+    "errors": 0,
+    "skipped": 5
+  },
+  "xmlFiles": 618,
+  "failures": [
+    {
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "initialAdoptionIsOneVisibleGoalTwoAtomicRevisionsExactPathBackupReopenAndUndo",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "explicitReconfirmationPersistsOnlyFreshBaselineKeepsExactPathAndUndoRestoresIt",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "keepDecisionPersistsSuppressesSameFactAndUndoRestoresProposalThenAdoption",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "case": "journalOverFiveThousandHeadsAndTwoMegabytesAdoptsExactlyWithoutCopyingItsFacts",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RecoveryIntegrationTest",
+      "case": "closedRecoveryRemainsReplayableAfterCorrectionAndRestore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "case": "sameDateRecordsKeepTheirOrderAcrossRestoreAndPagination",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "case": "editingAClosedSessionRevisesItsActivityAndRestoresWithBothRawVersions",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "case": "completedResetRemovesItsActivityAtomicallyAndBackupKeepsTheCorrection",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "case": "changingRunTypeInvalidatesAnEasyProposalAndMissingReferenceRefusesIntervals",
+      "message": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms",
+      "type": "androidx.compose.ui.test.ComposeTimeoutException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "repeatImportUpdateAndBackupRestorePreserveOneCurrentValueAndFullAudit",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "anArchivedAssociationPreventsReimportAfterTheActivityIsRecreated",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "samsungWinsInEitherImportOrderWithAnIntactRawAuditAndRepeatRestoreIsIdempotent",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "linkingRetainsActualSetsAndDeletionDoesNotResurrectTheLinkedSource",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "samsungUpdateCollisionIsNotAppliedUntilChosenAndRestoresWithoutAnotherCurrentCopy",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "case": "localChangeRequiresExplicitReplacementAndDeletionSurvivesImportAndRestore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "unrelatedArchiveAddsItsFactsWithoutDroppingTheLocalJournalAndIsIdempotent",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "olderBackupCannotUndoTheDeviceHealthRevocation",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.CalibrationIntegrationTest",
+      "case": "referenceStatusReplaysThroughCorrectionBackupAndRestoreWithoutDuplicatingActivity",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "case": "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+      "case": "isolatedCompletedActivityHasAnExplicitP4ReconfirmationThenAllowsTheNextExactPlacement",
+      "message": "java.lang.AssertionError: Une s\u00e9ance ne peut pas \u00eatre plac\u00e9e dans le pass\u00e9. expected:<PREPARED> but was:<null>",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[35]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "case": "ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "case": "anOldActivityWithoutTheCorrectedFieldRestoresAndReopensUnchanged",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AquaticLearningPersistenceTest",
+      "case": "preparationPracticeCorrectionReopenAndRestoreKeepSourcesWithoutDuplicateActivity",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "case": "searchTwoHundredSimilarModelsDeleteTheChosenOneAndUndoAtLargeText",
+      "message": "java.lang.AssertionError: un mod\u00e8le pr\u00e9cis : toujours faux apr\u00e8s 20000 ms.\n\u2014 fen\u00eatre 1 sur 2 \u2014\nText = '[Aujourd'hui]'\nText = '[Le Fil]'\nText = '[Chapitres]'\nText = '[MARDI 3 NOVEMBRE \u00b7 SEMAINE 45]'\nText = '[Souviens-toi que tu vas mourir., titre de la semaine \u00b7 Proverbe latin]'\nText = '[CE MATIN]'\nText = '[Ton journal est vide : rien ne m\u00e9rite encore de t'interrompre. La premi\u00e8re s\u00e9ance enregistr\u00e9e nourrira ce brief.]'\nText = '[R\u00e9ponse du moteur, sans mod\u00e8le de langage.]'\nText = '[Revue de semaine \u00b7 faits et propositions]'\nText = '[TON CORPS \u00b7 7 DERNIERS JOURS, Corps au repos, Aucune s\u00e9rie enregistr\u00e9e ces 7 derniers jours. Ta prochaine s\u00e9ance l'allumera., peu \u2192 beaucoup \u00b7 estim\u00e9 d'apr\u00e8s tes s\u00e9ries, pas une mesure]'\nText = '[0, sur 7, MA SEMAINE, 0, jour actif, 0, min v\u00e9rifi\u00e9es \u00b7 rep\u00e8re OMS 150]'\nText = '[Pour commencer]'\nText = '[Sans historique, la s\u00e9ance propos\u00e9e est une prise de rep\u00e8res : courte et facile, elle situe votre point de d\u00e9part. Rien n'est enregistr\u00e9 sans votre validation ; une autre activit\u00e9 reste possible.]'\nText = '[Compris]'\nText = '[Avant-hier]'\nText = '[Hier]'\nText = '[Aujourd'hui]'\nText = '[Ensuite]'\nText = '[\u00ab Une dictature, c'est quand les gens sont communistes, d\u00e9j\u00e0. Qu'ils ont froid, avec des chapeaux gris et des chaussures \u00e0 fermeture \u00e9clair. \u00bb, \u2014 Hubert Bonisseur de La Bath \u2014 OSS 117 : Rio ne r\u00e9pond plus (2009)]'\nText = '[PROCHAINE S\u00c9ANCE, Prise de rep\u00e8res \u00b7 corps entier, 27 min, Intensit\u00e9 Facile, Priorit\u00e9 haute, Entretien g\u00e9n\u00e9ral, \u00c9CHAUFFEMENT, PRINCIPAL, GAINAGE, RETOUR AU CALME, 10 exercices \u00b7 14 s\u00e9ries \u00b7 glisser sur la barre pour les parcourir]'\nText = '[+5 muscles]'\nText = '[Voir la s\u00e9ance compl\u00e8te]'\nText = '[Pourquoi cette s\u00e9ance ?]'\nText = '[Changer ma s\u00e9ance]'\nText = '[R\u00e9glages d'aujourd'hui]'\nText = '[MA SEMAINE]'\n\u2026 29 autre(s).\n\u2014 fen\u00eatre 2 sur 2 \u2014\nText = '[Studio]'\nText = '[Brouillon conserv\u00e9 sur cet appareil]'\nText = '[Fermer]'\nText = '[TA S\u00c9ANCE]'\nText = '[Nom de la s\u00e9ance]'\nText = '[2 mouvements \u00b7 4 s\u00e9ries, Renforcement]'\nText = '[Mettre \u00e0 jour mon mod\u00e8le]'\nText = '[Supprimer ce mod\u00e8le enregistr\u00e9]'\nText = '[S\u00e9ance de prise de rep\u00e8res]'\nText = '[Ces r\u00e9sultats serviront de rep\u00e8res ; ils resteront s\u00e9par\u00e9s des s\u00e9ances habituelles dans les comparaisons.]'\nText = '[S\u00e9ance \u00b7 2]'\nText = '[Ajouter]'\nText = '[Mod\u00e8les \u00b7 200]'\nText = '[Mes mod\u00e8les]'\nText = '[Un mod\u00e8le garde tes choix, jamais une prescription valid\u00e9e : il est rev\u00e9rifi\u00e9 \u00e0 chaque utilisation.]'\nText = '[Rechercher mes mod\u00e8les]'\nText = '[1 mod\u00e8le \u00b7 page 1 sur 1]'\nText = '[Force 0]'\nText = '[2 mouvements \u00b7 rep\u00e8re d9f923]'\nText = '[Ouvert dans l\u2019atelier]'\nText = '[Supprimer]'\nText = '[Repartir de z\u00e9ro ou d\u2019une copie]'\nText = '[Nouveau mod\u00e8le]'\nText = '[Cr\u00e9er une copie ind\u00e9pendante]'\nText = '[V\u00e9rifier la s\u00e9ance compl\u00e8te]'",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "exportResetRestoreReplaysTheExactDatabase[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "exportResetRestoreReplaysTheExactDatabase[35]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "case": "exportResetRestoreReplaysTheExactDatabase",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "case": "modelDraftAndRevisionSurviveDatabaseReopenAndBackupWithoutCreatingAnActivity",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "case": "hundredsOfModelsDeletionUndoAndStaleEditsNeverRemovePerformedActivities",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "orderedBatteryRecoversAfterTheFinishedAttemptAndRestorationKeepsTheGate",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "realResultCorrectionAndRestoreKeepOneCanonicalIdentityAndOneLink",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "interruptedPreparationRestoresItsContextWithoutAScoreOrCompletedBattery",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "case": "voluntaryResumeDateSurvivesCanonicalUpdatesAndRestoreWithoutInventingLegacyDates",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "case": "anHonestlyUnknownDiagonaleIsStableImmediatelyAfterItsOwnP4WithoutInventingAnyCondition",
+      "message": "java.lang.AssertionError: expected:<OUT_OF_SCOPE> but was:<ACCOMPANIED>",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "case": "cancellationAfterFirstInsertRollsBackAndDisposesLocalStage",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "case": "authenticated416EventArchiveOver50MiBReopensWithExactHistoryAndHeldPath",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "case": "restoresOver50MiBAndPreservesHistoryTombstoneAndIdempotence",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "case": "failureDuringCanonicalInsertRollsBackEverything",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "case": "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "case": "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "case": "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "case": "realEncryptedExportIncludesInterimBeforeSnapshotAndRestoreAndErasureKeepTheirContracts",
+      "message": "java.lang.AssertionError: expected:<EditorialUserState(history=[EditorialShown(entryId=synthetic-export, day=2026-10-08, slot=DAILY, isoWeek=2026-W41, programId=null, format=1)], favorites=[EditorialFavorite(entryId=synthetic-export, addedAt=2026-10-08, format=1)])> but was:<EditorialUserState(history=[], favorites=[])>",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "case": "aCorruptInterimBlocksCsvExportBeforeWritingAndLeavesBothStoresIntact",
+      "message": "org.junit.ComparisonFailure: expected:<[Unexpected JSON token at offset 0: Expected start of the array '[', but had '{' instead at path: $\nJSON input: {corrupt SYNTHETIC]> but was:<[L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer.]>",
+      "type": "org.junit.ComparisonFailure"
+    },
+    {
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "case": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "case": "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+      "case": "amendingAnActivePainBlocksTheOldPlannedActivityWithoutEditingItOrStartingASession",
+      "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer.",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.PlanningJourneyTest",
+      "case": "changedInventoryCannotSilentlyAlterOrStartAnOutdatedPreview",
+      "message": "java.lang.AssertionError: Failed to assert the following: (Text + InputText + EditableText contains 'chang\u00e9 depuis l\u2019aper\u00e7u' (ignoreCase: false) as substring)\nSemantics of the node:\nNode #2372 at (l=16.0, t=763.0, r=395.0, b=811.0)px, Tag: 'plan-start-error'\nText = '[L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer.]'\nActions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]\nHas 1 sibling\nSelector used: (TestTag = 'plan-start-error')\n",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+      "case": "multiYearEncryptedRoundTripPreservesLifeAndSurvivesReopen",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+      "case": "journalRefusalsPreservePriorLifeForConflictSchemaAndWrongPassword",
+      "message": "org.junit.ComparisonFailure: expected:<[RESTORE_NEWER_REVISION_CONFLICT]> but was:<[AUTOMATIC_BACKUP_OWNER_UNAVAILABLE]>",
+      "type": "org.junit.ComparisonFailure"
+    },
+    {
+      "class": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "case": "erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm",
+      "message": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms",
+      "type": "androidx.compose.ui.test.ComposeTimeoutException"
+    },
+    {
+      "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "case": "deletedRootPayloadCannotReachTheHealthConnectParserAfterRestore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "kilometre search uses canonical distance metadata and follows corrections[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "conversation pages retain old turns and resume only the chosen thread[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "kilometre search uses canonical distance metadata and follows corrections",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "case": "conversation pages retain old turns and resume only the chosen thread",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "case": "successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest",
+      "case": "twelveWeeksKeepAdoptUndoAndRestorePreserveHistoricalDocumentsWithoutInventingCompletions",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+      "case": "explicitReturnAfterRealP4AdoptionSurvivesMainRecreationAndTheAmbitionStillOpensVoluntarily",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "case": "encryptedCheckpointSurvivesReopenAndIsExcludedFromBackupAndInvalidatedByRestore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "case": "sourceDeletionRequiresSelectionAndCreatesAnAuditedTombstoneWithoutReplay",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "case": "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "case": "personalCombatRoundsUseTheSameLiveScreenTimersAndJournal",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "case": "supervisedSchoolProducesOnlyTheThreePerformedTechnicalPassages",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "case": "recordingAndClearingBudgetsRecalculatesWithoutTouchingEngagementsOrActivities",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "case": "legacySettingsSurviveReopenRestoreAndRejectedWrites",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "explicitGoalOnlyAdoptionPersistsExactPhraseAndBackupWithoutInventedPlanning",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "case": "editingASelectedMetadataSourceDoesNotRewriteItsGoalAndPageAndBodyFailClosed",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "case": "rawJournalAndRestoreKeepTheSourceGrammarClosedAndAnOldBackupReadable",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "case": "creatingMetadataViaP4AddsNoCoachGoalPriorityDoseOrSportingFactAndRestoresExactly",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.TrustJourneyTest",
+      "case": "yearsOfDataSurviveConsultationAssistantBackupAndVerifiedRestore",
+      "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer.",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "case": "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "case": "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession[35]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "case": "painRevisionAndReviewSurviveBackupWithoutLosingPausedSession",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+      "case": "chooseCorrectRestoreAndRemoveATargetWithoutCreatingAPerformance",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "case": "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "case": "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads[35]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "case": "RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[35]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "case": "replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+      "message": "java.lang.AssertionError: expected:<1> but was:<0>",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport[34]",
+      "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer.",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "truncatedCsvReadbackFailsHonestlyToo[34]",
+      "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer.",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "encryptedExportWrongPasswordAndExplicitRestore",
+      "message": "java.lang.AssertionError: expected:<1> but was:<0>",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport",
+      "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer.",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "truncatedCsvReadbackFailsHonestlyToo",
+      "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer.",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "case": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "case": "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "case": "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "case": "firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "case": "ConcurrentCoachEditsMergeIntoLatestSettingsAndInvalidRestorePreservesDatabase",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "case": "InvalidOrDuplicateDraftBatchesRollbackAndRevisionsSurviveRestore",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.D37MainPracticeJourneyTest",
+      "case": "mainChoosesNightConditionsThenExplicitC7AndP4PlaceOneActivityWhichUndoAndReopenKeepConsistent",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "case": "recordingPausedAndInterruptedEachRefuseBeforeJoiningOrErasingAnything",
+      "message": "java.io.FileNotFoundException: /tmp/SYNTHETIC-outdoor-reset-3650814958928576007/resume/resume.json (No such file or directory)",
+      "type": "java.io.FileNotFoundException"
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "case": "chosenProtocolSurvivesAdoptionReopenAndCanonicalBackupRestoreWithoutMeasurements",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "case": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "case": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    },
+    {
+      "class": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "case": "outdoorReviewAndRestoreKeepTheSameFactsWithoutPromotingAnUnverifiedOuting",
+      "message": "java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",
+      "type": "java.lang.IllegalArgumentException"
+    }
+  ],
+  "skipped": [
+    {
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "case": "tourOfEveryUniverseWithAnEmptyJournal",
+      "message": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>",
+      "type": "org.junit.AssumptionViolatedException"
+    },
+    {
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "case": "tourOfTheSessionStudio",
+      "message": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>",
+      "type": "org.junit.AssumptionViolatedException"
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "case": "dark",
+      "message": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>",
+      "type": "org.junit.AssumptionViolatedException"
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "case": "large",
+      "message": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>",
+      "type": "org.junit.AssumptionViolatedException"
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "case": "light",
+      "message": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>",
+      "type": "org.junit.AssumptionViolatedException"
+    }
+  ]
+}

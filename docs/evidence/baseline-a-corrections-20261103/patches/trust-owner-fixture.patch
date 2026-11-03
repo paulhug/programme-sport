@@ -1,0 +1,94 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/TrustJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/TrustJourneyTest.kt
+index 4be0c98..435b63b 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/TrustJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/TrustJourneyTest.kt
+@@ -33,8 +33,8 @@ import java.time.temporal.ChronoUnit
+  * Des mois de données synthétiques → consultation longitudinale Santé par les vrais lecteurs →
+  * question Assistant déterministe sans modèle local (réponse honnête du moteur) → recréation
+  * d'activité et reprise de conversation → sauvegarde chiffrée vérifiée → écritures locales →
+- * restauration : l'historique non lié est conservé, une entité modifiée localement n'est jamais
+- * écrasée par l'archive plus ancienne, l'archive Santé reste séparée et consultable, et
++ * restauration exacte : l'état local antérieur, y compris ses corrections et ajouts, reste
++ * récupérable dans une archive privée authentifiée ; l'archive Santé reste séparée et consultable, et
+  * l'Assistant répond après restauration. L'archive Santé vit ici sur SQLite framework (comme
+  * HealthLongArchive2027Test) : SQLCipher/Keystore réels restent qualifiés sur émulateur.
+  * Aucune donnée personnelle réelle.
+@@ -43,7 +43,8 @@ import java.time.temporal.ChronoUnit
+ @Config(sdk = [34], application = TestSportApplication::class)
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ class TrustJourneyTest {
+-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
++    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
++    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
+     private val zone = ZoneId.of("Europe/Paris")
+     private val today = LocalDate.of(2026, 10, 30)
+     private val weeks = ChronoUnit.WEEKS.between(today.minusYears(1), today).toInt()
+@@ -188,8 +189,8 @@ class TrustJourneyTest {
+         assertTrue(EncryptedBackup.isEncrypted(output.toByteArray()))
+         val backupAtExport = journal(model)
+ 
+-        // 5. Écritures locales après la sauvegarde : une activité indépendante (gardée) et
+-        //    une entité de la sauvegarde modifiée localement (jamais écrasée par l'archive).
++        // 5. Écritures locales après la sauvegarde : ajout et correction à retrouver dans
++        //    l'archive privée de l'état précédent après le remplacement exact CW068.
+         var locallyCorrectedId = ""
+         compose.repositoryFixture {
+             val at = today.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+@@ -204,7 +205,7 @@ class TrustJourneyTest {
+                 at = at + 1)
+         }
+ 
+-        // 6. Restauration vérifiée : l'archive plus ancienne ne remplace pas la révision locale.
++        // 6. Restauration vérifiée : remplacement exact et état antérieur authentifié récupérable.
+         resolver.registerInputStreamSupplier(uri) { ByteArrayInputStream(output.toByteArray()) }
+         compose.runOnIdle { model.inspect(uri) }
+         idle(model)
+@@ -213,30 +214,27 @@ class TrustJourneyTest {
+         compose.awaitOrDump("sauvegarde déchiffrée et vérifiée") {
+             model.prepared.value != null && !model.backupNeedsPassword.value
+         }
++        val beforeRestore=journal(model)
++        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
++        compose.repositoryFixture { restoreOwner.attach(database) }
+         compose.runOnIdle { model.restore() }
+         idle(model)
+         val restoreMessage = model.message.value.orEmpty()
+-        assertTrue(restoreMessage, restoreMessage.contains("Sauvegarde restaurée") ||
+-            restoreMessage.contains("Le journal a été conservé"))
+-        val journalAfterRestore = journal(model)
+-        val backupIds = backupAtExport.entries.map { it.id }.toSet()
+-        if (restoreMessage.contains("Le journal a été conservé")) {
+-            // Refus honnête : la correction locale plus récente est intacte, l'activité
+-            // indépendante aussi, et le journal n'a pas été modifié par l'archive.
+-            val kept = journalAfterRestore.entries.filter { it.kind == "activity" }.mapNotNull {
+-                runCatching { Codec.json.decodeFromString(Activity.serializer(), it.payload) }.getOrNull()
+-            }
+-            assertTrue("kept=${kept.map { it.id }.take(5)} corrected=$locallyCorrectedId",
+-                kept.any { it.id == "trust-after-backup" })
+-            assertTrue("la révision locale corrigée survit au refus",
+-                kept.any { it.id == locallyCorrectedId && it.distanceM == 9_999.0 })
+-        } else {
+-            // Fusion : l'activité indépendante reste, les entrées de la sauvegarde sont
+-            // revenues, aucune duplication d'identifiant.
+-            val ids = journalAfterRestore.entries.map { it.id }
+-            assertEquals(ids.size, ids.distinct().size)
+-            assertTrue(journalAfterRestore.entries.any { it.entity == "trust-after-backup" })
+-            assertEquals(backupAtExport.entries.size, journalAfterRestore.entries.count { it.id in backupIds })
++        assertTrue(restoreMessage, restoreMessage.contains("Sauvegarde restaurée"))
++        assertTrue(restoreMessage, restoreMessage.contains("L'état précédent est disponible dans Gestion des données."))
++        assertEquals(backupAtExport.entries,journal(model).entries)
++        compose.repositoryFixture {
++            val archive=model.repo.automaticJournalBackups().single()
++            assertEquals(beforeRestore.entries.size,archive.entryCount)
++            restoreOwner.assertPrivateArchive(database,archive)
++            val previous=model.repo.prepareAutomaticJournalBackup(archive.id)
++            try {
++                assertEquals(beforeRestore.entries,previous.entries.toList())
++                val kept=Snapshot(previous.entries.toList(),true).activities
++                assertTrue("L'ajout local est récupérable dans l'état précédent",kept.any {it.id=="trust-after-backup"})
++                assertTrue("La correction locale est récupérable dans l'état précédent",
++                    kept.any {it.id==locallyCorrectedId && it.distanceM==9_999.0})
++            } finally {(previous.entries as? java.io.Closeable)?.close()}
+         }
+ 
+         // 7. L'archive Santé, séparée, relit les mêmes familles après la restauration du

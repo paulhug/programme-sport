@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:16:27.664Z" hostname="9539f5c5dc39" time="2.437">
+  <properties/>
+  <testcase name="longFineWindowUsesTrueCountsExtremaAndWeightedMeanWithoutFillingEmptyDays" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.2"/>
+  <testcase name="livePermissionIsCheckedBeforeOpenAndRevocationBeforeDeliveryWithdrawsFacts" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.059"/>
+  <testcase name="selectionReReadsCorrectionsAndRevisionsAtSendAndKeepsSourceUnitAndRawArchiveSeparate" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.062"/>
+  <testcase name="disabledAbsentAndOversizedAccessNeverCallPortAndSelectionOnlyAppliesToChosenMessage" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.329"/>
+  <testcase name="limitedReaderNeverDeliversAReassuringSubset" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="1.782"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

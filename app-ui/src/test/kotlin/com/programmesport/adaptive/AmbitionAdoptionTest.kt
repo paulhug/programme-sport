@@ -25,6 +25,7 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [34], application = TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class AmbitionAdoptionTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val pack get() = ContentPack.load()
     private var now = 1_800_000_000_000L
     private val clock = object : Clock() {
@@ -80,8 +81,12 @@ class AmbitionAdoptionTest {
         assertEquals(saved, portable)
         val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
         try {
+            restoreOwner.attach(destination)
             val restored = Repository(destination, clock)
-            restored.restore(portable)
+            val receipt=restored.restore(portable)
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(destination,receipt.automaticBackup)
+            assertEquals(1,restored.automaticJournalBackups().size)
             assertEquals(saved.entries, restored.backup().entries)
         } finally { destination.close() }
         db.close()

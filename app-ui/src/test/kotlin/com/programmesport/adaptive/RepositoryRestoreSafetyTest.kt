@@ -21,6 +21,7 @@ import org.robolectric.annotation.*
 @Config(sdk=[34,36], application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class RepositoryRestoreSafetyTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val context get()=ApplicationProvider.getApplicationContext<Context>()
     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
     /** Keep the complete unique UUID, with room for SQLite's sidecar names in a Windows Robolectric sandbox. */
@@ -75,13 +76,18 @@ class RepositoryRestoreSafetyTest {
     @Test fun oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen()=runBlocking {
         val name=databaseName(); var db=open(name)
         try {
+            restoreOwner.attach(db)
             val repo=Repository(db);repo.put("activity","a",payload("a"),1000)
             val old=repo.backup();repo.delete("activity","a");val deleted=repo.backup()
             assertThrows(IllegalArgumentException::class.java) {runBlocking {repo.restore(old)}}
             assertEquals(deleted.entries,repo.backup().entries)
             assertThrows(IllegalArgumentException::class.java) {runBlocking {repo.restore(old.copy(entries=emptyList()))}}
             assertEquals(deleted.entries,repo.backup().entries)
-            repo.restore(deleted);repo.restore(deleted)
+            assertTrue(repo.automaticJournalBackups().isEmpty())
+            val first=repo.restore(deleted);val second=repo.restore(deleted)
+            restoreOwner.assertPrivateArchive(db,first.automaticBackup)
+            restoreOwner.assertPrivateArchive(db,second.automaticBackup)
+            assertEquals(listOf(deleted.entries.size,deleted.entries.size),repo.automaticJournalBackups().map {it.entryCount})
             db.close();db=open(name);val reopened=Repository(db)
             assertEquals(deleted.entries,reopened.backup().entries)
             assertTrue(Journal.visible(reopened.backup().entries).isEmpty())

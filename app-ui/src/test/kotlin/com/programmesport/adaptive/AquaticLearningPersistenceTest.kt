@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34], application=TestSportApplication::class)
 class AquaticLearningPersistenceTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     @Test fun preparationPracticeCorrectionReopenAndRestoreKeepSourcesWithoutDuplicateActivity() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         // The method already owns a private sandbox; preserve its native disk reopen
@@ -42,6 +43,7 @@ class AquaticLearningPersistenceTest {
             val corrected=observed.copy(observations=observed.observations.map { it.copy(note="Avec appui au bord") })
             repo.saveAquaticLesson(corrected, snap.entries.single { it.kind==AquaticLearning.KIND }.id)
             val backup=Journal.inspect(Codec.json.encodeToString(repo.backup()))
+            restoreOwner.attach(db)
             repo.reset(); repo.restore(backup); repo.restore(backup)
             snap=Snapshot(repo.current(),true)
             assertEquals(corrected,snap.values<AquaticLesson>(AquaticLearning.KIND).single())

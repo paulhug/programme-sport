@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.InferenceDiagnosisTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:10.097Z" hostname="9539f5c5dc39" time="0.006">
+  <properties/>
+  <testcase name="an unexplained runtime error falls back to configuration, never to the model" classname="com.programmesport.InferenceDiagnosisTest" time="0.002"/>
+  <testcase name="a dead process with no reason yet says so instead of guessing" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="an absent graph cache is spelled out as a cold start, not left implicit" classname="com.programmesport.InferenceDiagnosisTest" time="0.002"/>
+  <testcase name="a bad model file wins over every performance consideration" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="a timeout spent loading without a cache indicts the configuration first" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="a SIGKILL is read as a memory kill, which is how the low-memory killer reaps" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="a process killed for memory while modest indicts process priority first" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="an answer below the usable rate is reported as unusable, not as success" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="an error naming the backend points at the backend" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="an empty answer is a configuration problem, not a healthy model" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="a timeout spent generating is slowness, not death" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="a native crash is never reported as a memory problem" classname="com.programmesport.InferenceDiagnosisTest" time="0.001"/>
+  <testcase name="the report leads with the verdict and carries the post-mortem" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="an unrecognised file header is caught even when the run otherwise completed" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="the report states plainly when no post-mortem was available" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="a timeout spent loading despite a warm cache indicts the model size" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="a native allocation failure is named as such, not as a configuration problem" classname="com.programmesport.InferenceDiagnosisTest" time="0.001"/>
+  <testcase name="a fast coherent answer moves the suspicion downstream, into our own pipeline" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <testcase name="a process killed for memory while oversized indicts the model, not the pipeline" classname="com.programmesport.InferenceDiagnosisTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

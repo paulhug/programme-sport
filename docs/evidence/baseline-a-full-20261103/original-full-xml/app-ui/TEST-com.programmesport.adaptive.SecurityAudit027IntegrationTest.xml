@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecurityAudit027IntegrationTest" tests="8" skipped="0" failures="2" errors="0" timestamp="2026-11-03T21:43:59.998Z" hostname="9539f5c5dc39" time="4.198">
+  <properties/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.388">
+    <failure message="java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE
+	at com.programmesport.Repository$restoreLocked$2$3$1.invokeSuspend(LocalStore.kt:3095)
+	at com.programmesport.Repository$restoreLocked$2$3$1.invoke(LocalStore.kt)
+	at com.programmesport.Repository$restoreLocked$2$3$1.invoke(LocalStore.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invokeSuspend(RoomDatabase.android.kt:2045)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invokeSuspend(RoomDatabase.android.kt:2059)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatched(Undispatched.kt:66)
+	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:43)
+	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:497)
+	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+	at _COROUTINE._BOUNDARY._(CoroutineDebugging.kt:42)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+	at com.programmesport.Repository$restoreLocked$2$3.invokeSuspend(LocalStore.kt:3066)
+	at com.programmesport.JournalRestoreBackupsKt.finalizingJournalRestore(JournalRestoreBackups.kt:38)
+	at com.programmesport.Repository$restoreLocked$2.invokeSuspend(LocalStore.kt:3065)
+	at com.programmesport.Repository$restore$2$1$1.invokeSuspend(LocalStore.kt:2999)
+	at com.programmesport.JournalRestoreBackupsKt$committingJournalRestore$2.invokeSuspend(JournalRestoreBackups.kt:31)
+	at com.programmesport.Repository$restore$2$1.invokeSuspend(LocalStore.kt:2999)
+	at com.programmesport.AssistantCommitBoundary.invalidating(AssistantCommitLease.kt:22)
+	at com.programmesport.Repository.restore(LocalStore.kt:2998)
+	at com.programmesport.adaptive.SecurityAudit027IntegrationTest$malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores$2.invokeSuspend(SecurityAudit027IntegrationTest.kt:106)
+	at com.programmesport.adaptive.ProductNavigationKt$repositoryFixture$1.invokeSuspend(ProductNavigation.kt:126)
+Caused by: java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE
+	at com.programmesport.Repository$restoreLocked$2$3$1.invokeSuspend(LocalStore.kt:3095)
+	at com.programmesport.Repository$restoreLocked$2$3$1.invoke(LocalStore.kt)
+	at com.programmesport.Repository$restoreLocked$2$3$1.invoke(LocalStore.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invokeSuspend(RoomDatabase.android.kt:2045)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invokeSuspend(RoomDatabase.android.kt:2059)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatched(Undispatched.kt:66)
+	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:43)
+	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:497)
+	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:22)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1.run(RoomDatabase.android.kt:2085)
+	at androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.android.kt:38)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.251"/>
+  <testcase name="impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.099"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="1.422"/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.379">
+    <failure message="java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" type="java.lang.IllegalArgumentException">java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE
+	at com.programmesport.Repository$restoreLocked$2$3$1.invokeSuspend(LocalStore.kt:3095)
+	at com.programmesport.Repository$restoreLocked$2$3$1.invoke(LocalStore.kt)
+	at com.programmesport.Repository$restoreLocked$2$3$1.invoke(LocalStore.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invokeSuspend(RoomDatabase.android.kt:2045)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invokeSuspend(RoomDatabase.android.kt:2059)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatched(Undispatched.kt:66)
+	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:43)
+	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:497)
+	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+	at _COROUTINE._BOUNDARY._(CoroutineDebugging.kt:42)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+	at com.programmesport.Repository$restoreLocked$2$3.invokeSuspend(LocalStore.kt:3066)
+	at com.programmesport.JournalRestoreBackupsKt.finalizingJournalRestore(JournalRestoreBackups.kt:38)
+	at com.programmesport.Repository$restoreLocked$2.invokeSuspend(LocalStore.kt:3065)
+	at com.programmesport.Repository$restore$2$1$1.invokeSuspend(LocalStore.kt:2999)
+	at com.programmesport.JournalRestoreBackupsKt$committingJournalRestore$2.invokeSuspend(JournalRestoreBackups.kt:31)
+	at com.programmesport.Repository$restore$2$1.invokeSuspend(LocalStore.kt:2999)
+	at com.programmesport.AssistantCommitBoundary.invalidating(AssistantCommitLease.kt:22)
+	at com.programmesport.Repository.restore(LocalStore.kt:2998)
+	at com.programmesport.adaptive.SecurityAudit027IntegrationTest$malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores$2.invokeSuspend(SecurityAudit027IntegrationTest.kt:106)
+	at com.programmesport.adaptive.ProductNavigationKt$repositoryFixture$1.invokeSuspend(ProductNavigation.kt:126)
+Caused by: java.lang.IllegalArgumentException: AUTOMATIC_BACKUP_OWNER_UNAVAILABLE
+	at com.programmesport.Repository$restoreLocked$2$3$1.invokeSuspend(LocalStore.kt:3095)
+	at com.programmesport.Repository$restoreLocked$2$3$1.invoke(LocalStore.kt)
+	at com.programmesport.Repository$restoreLocked$2$3$1.invoke(LocalStore.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invokeSuspend(RoomDatabase.android.kt:2045)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invokeSuspend(RoomDatabase.android.kt:2059)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatched(Undispatched.kt:66)
+	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:43)
+	at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:497)
+	at kotlinx.coroutines.BuildersKt.withContext(Unknown Source)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:22)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1.run(RoomDatabase.android.kt:2085)
+	at androidx.room.TransactionExecutor.execute$lambda$1$lambda$0(TransactionExecutor.android.kt:38)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.376"/>
+  <testcase name="impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.112"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="1.159"/>
+  <system-out><![CDATA[audit_saved_state_bytes=27172
+audit_saved_state_bytes=27192
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

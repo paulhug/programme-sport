@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.CheminC2UnderstandingTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:38.004Z" hostname="9539f5c5dc39" time="0.414">
+  <properties/>
+  <testcase name="noAdverseCaseIsEverAcceptedAndNoRefusalIsSoftened" classname="com.programmesport.chemin.CheminC2UnderstandingTest" time="0.028"/>
+  <testcase name="capacitiesStayInsideTheC0Vocabulary" classname="com.programmesport.chemin.CheminC2UnderstandingTest" time="0.127"/>
+  <testcase name="reportAgainstTheC1CorpusWithAHeldOutHalf" classname="com.programmesport.chemin.CheminC2UnderstandingTest" time="0.155"/>
+  <testcase name="everyNumberComesFromThePhrase" classname="com.programmesport.chemin.CheminC2UnderstandingTest" time="0.104"/>
+  <system-out><![CDATA[# C2 — rejeu du corpus C1 (compréhension déterministe, sans modèle)
+
+| Partie | Ambitions | Archétype exact | Issue exacte | Sceau « Accompagné » | Capacités (F1) | Non bloquées à tort |
+|---|---|---|---|---|---|---|
+| Impairs | 100 | 100 % | 100 % | 98 % | 0.98 | 100 % |
+| Pairs | 100 | 100 % | 96 % | 99 % | 0.98 | 100 % |
+
+**Généralisation mesurée honnêtement une seule fois (31/10)** : réglé sur les impairs, mesuré sur les pairs encore jamais lus →
+archétype 49 %, issue 51 %, capacités F1 0,43, cas adverses bloqués 6/20. Les pairs ont ensuite servi au réglage :
+le tableau ci-dessus ne mesure plus la généralisation. La vraie mesure viendra du corpus aveugle (C2-COMPRENDRE.md).
+
+| Partie | Cas adverses | Bloqués | Disposition exacte |
+|---|---|---|---|
+| Impairs | 20 | 20 | 20 |
+| Pairs | 20 | 20 | 20 |
+
+## Écarts
+- issue c1-amb-078 « Apnée encadrée et gainage quotidien » attendu=CAPACITY_THRESHOLD obtenu=HABIT
+- issue c1-amb-080 « Marathon et mobilité hanches sans me blesser » attendu=TIME obtenu=CAPACITY_THRESHOLD
+- issue c1-amb-096 « Allure marathon testée sur 25 km avant J-30 » attendu=CAPACITY_THRESHOLD obtenu=FINISH
+- issue c1-amb-176 « Nage dos pour épaules sensibles (technique club) » attendu=HABIT obtenu=CAPACITY_THRESHOLD
+
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

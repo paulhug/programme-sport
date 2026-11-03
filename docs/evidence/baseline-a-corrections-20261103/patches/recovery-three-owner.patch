@@ -1,0 +1,100 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/PlatformDurableRecoveryTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PlatformDurableRecoveryTest.kt
+@@ -22,6 +22,7 @@
+ @Config(sdk=[34,36],application=TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class PlatformDurableRecoveryTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val context get()=ApplicationProvider.getApplicationContext<Context>()
+     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
+     private fun shown(id:String,day:String="2026-10-09")=EditorialShown(id,day,EditorialSlot.DAILY,EditorialUserData.week(java.time.LocalDate.parse(day)))
+@@ -66,7 +67,12 @@
+             assertEquals(empty.entries,Repository(target).backup().entries)
+             val inspected=Journal.inspect(EncryptedBackup.decrypt(encrypted,password).toString(Charsets.UTF_8))
+             assertEquals(empty.entries,Repository(target).backup().entries) // preview is not consent
+-            Repository(target).restore(inspected);target.close();target=open(b)
++            restoreOwner.attach(target)
++            val receipt=Repository(target).restore(inspected)
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(target,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),Repository(target).automaticJournalBackups())
++            target.close();target=open(b)
+             val fresh=Repository(target)
+             assertEquals(backup.entries,fresh.backup().entries)
+             assertEquals(first,fresh.recordEditorialShown(shown("synthetic-different-after-restore")))
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/RepositoryRestoreSafetyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/RepositoryRestoreSafetyTest.kt
+@@ -21,6 +21,7 @@
+ @Config(sdk=[34,36], application=TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class RepositoryRestoreSafetyTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val context get()=ApplicationProvider.getApplicationContext<Context>()
+     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
+     /** Keep the complete unique UUID, with room for SQLite's sidecar names in a Windows Robolectric sandbox. */
+@@ -75,13 +76,18 @@
+     @Test fun oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen()=runBlocking {
+         val name=databaseName(); var db=open(name)
+         try {
++            restoreOwner.attach(db)
+             val repo=Repository(db);repo.put("activity","a",payload("a"),1000)
+             val old=repo.backup();repo.delete("activity","a");val deleted=repo.backup()
+             assertThrows(IllegalArgumentException::class.java) {runBlocking {repo.restore(old)}}
+             assertEquals(deleted.entries,repo.backup().entries)
+             assertThrows(IllegalArgumentException::class.java) {runBlocking {repo.restore(old.copy(entries=emptyList()))}}
+             assertEquals(deleted.entries,repo.backup().entries)
+-            repo.restore(deleted);repo.restore(deleted)
++            assertTrue(repo.automaticJournalBackups().isEmpty())
++            val first=repo.restore(deleted);val second=repo.restore(deleted)
++            restoreOwner.assertPrivateArchive(db,first.automaticBackup)
++            restoreOwner.assertPrivateArchive(db,second.automaticBackup)
++            assertEquals(listOf(deleted.entries.size,deleted.entries.size),repo.automaticJournalBackups().map {it.entryCount})
+             db.close();db=open(name);val reopened=Repository(db)
+             assertEquals(deleted.entries,reopened.backup().entries)
+             assertTrue(Journal.visible(reopened.backup().entries).isEmpty())
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreSafetyAuditTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreSafetyAuditTest.kt
+@@ -24,8 +24,9 @@
+ @Config(sdk = [34, 36], application = TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class RestoreSafetyAuditTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val context get() = ApplicationProvider.getApplicationContext<Context>()
+-    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
++    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
+     /** Keep the complete unique UUID, with room for SQLite's sidecar names in a Windows Robolectric sandbox. */
+     private fun databaseName(): String {
+         val id = UUID.randomUUID()
+@@ -49,7 +50,10 @@
+             val kept = Entry("SYNTHETIC-event-kept", other.id, "assistant_turn", 1000, 1000, "UTC", Codec.json.encodeToString(other), null, false)
+             val revision = turns.first().copy(id = "SYNTHETIC-revision", recorded = 1001, supersedes = turns.first().id)
+             val repo = Repository(db, clock)
+-            repo.restore(Backup(Versions.DB, 2000, turns + kept + revision))
++            val receipt=repo.restore(Backup(Versions.DB, 2000, turns + kept + revision))
++            assertEquals(0,receipt.automaticBackup.entryCount)
++            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
++            assertEquals(listOf(receipt.automaticBackup),repo.automaticJournalBackups())
+             assertEquals(2002L, count(db, "SELECT COUNT(*) FROM journal_search WHERE journal_search MATCH 'input'"))
+             repo.deleteConversation("SYNTHETIC-delete")
+             assertEquals(listOf(kept), repo.backup().entries)
+@@ -83,7 +87,11 @@
+             db.close(); db = open(name); repo = Repository(db, clock)
+             assertEquals(deleted.entries, repo.backup().entries)
+             assertTrue(repo.current().none { it.kind == "observation" })
+-            repo.restore(deleted); repo.restore(deleted)
++            assertTrue(repo.automaticJournalBackups().isEmpty())
++            val first=repo.restore(deleted);val second=repo.restore(deleted)
++            restoreOwner.assertPrivateArchive(db,first.automaticBackup)
++            restoreOwner.assertPrivateArchive(db,second.automaticBackup)
++            assertEquals(listOf(deleted.entries.size,deleted.entries.size),repo.automaticJournalBackups().map {it.entryCount})
+             assertEquals(deleted.entries, repo.backup().entries)
+         } finally { db.close(); context.deleteDatabase(name) }
+     }
+@@ -102,6 +110,7 @@
+             try { repo.restore(collision); fail("Collision accepted") }
+             catch (expected: IllegalArgumentException) { assertEquals("RESTORE_EVENT_ID_CONFLICT", expected.message) }
+             assertEquals(before.entries, repo.backup().entries)
++            assertTrue(repo.automaticJournalBackups().isEmpty())
+         } finally { db.close(); context.deleteDatabase(name) }
+     }
+ }

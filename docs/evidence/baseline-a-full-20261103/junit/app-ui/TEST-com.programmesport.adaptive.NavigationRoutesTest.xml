@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NavigationRoutesTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:37:21.955Z" hostname="9539f5c5dc39" time="10.342">
+  <properties/>
+  <testcase name="the product hub opens the profile" classname="com.programmesport.adaptive.NavigationRoutesTest" time="1.939"/>
+  <testcase name="the product hub opens synchronisation" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.434"/>
+  <testcase name="the bottom bar opens Today" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.546"/>
+  <testcase name="the sync hub actually opens the file import" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.357"/>
+  <testcase name="the bottom bar opens the goals trajectory" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.579"/>
+  <testcase name="the product hub opens the body map and not the route planner" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.38"/>
+  <testcase name="the product hub opens the programmes hub" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.436"/>
+  <testcase name="the product hub opens the local health destination and keeps imports in the source hub" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.575"/>
+  <testcase name="the product hub opens the exercise library" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.728"/>
+  <testcase name="the quick access shortcut for tests opens the tests screen" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.412"/>
+  <testcase name="the sync hub does not claim a synchronisation that never happened" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.274"/>
+  <testcase name="the bottom bar opens the assistant" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.336"/>
+  <testcase name="the sync hub actually opens Health Connect" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.562"/>
+  <testcase name="the product hub opens routes" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.421"/>
+  <testcase name="the feature finder opens the body map" classname="com.programmesport.adaptive.NavigationRoutesTest" time="1.115"/>
+  <testcase name="the product hub opens settings" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.282"/>
+  <testcase name="the product hub opens guided tests" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.4"/>
+  <testcase name="the bottom bar opens progress" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.196"/>
+  <testcase name="the sync hub actually opens Samsung Health" classname="com.programmesport.adaptive.NavigationRoutesTest" time="0.357"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.timeline.LifeTimelineTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:13.339Z" hostname="9539f5c5dc39" time="0.127">
+  <properties/>
+  <testcase name="severalYearsOfHistoryAggregateByLaneWithoutEverCountingAnUnknownDuration" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.016"/>
+  <testcase name="aHealthArchiveThatDoesNotPrecedeTheSportJournalOrLiesInTheFutureChangesNothing" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.001"/>
+  <testcase name="movedBeyondTheShortHorizonIsNeverCountedOnItsOriginalDay" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.007"/>
+  <testcase name="extendedCommitmentsDoNotExtendCoachProposalsOrFillUnknownPeriods" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.027"/>
+  <testcase name="beyondThePlanningHorizonOnlyDeadlinesRemainInTheFog" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.001"/>
+  <testcase name="testsPainsAndTheLiveSessionAreMarkersNotVolume" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.001"/>
+  <testcase name="aHealthArchiveAloneExtendsTheThreadWithoutInventingAnyActivity" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.001"/>
+  <testcase name="fiveYearJournalKeepsAllTwoThousandFactsAtEveryScale" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.064"/>
+  <testcase name="anOlderHealthArchiveGivesTheThreadTwoOriginsButYearsOfPracticeStaySporting" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.001"/>
+  <testcase name="eachFactKeepsItsProvenanceAndItsCaveat" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.0"/>
+  <testcase name="anEmptyJournalStillDrawsTodayAndThePlannedFutureWithAnHonestHeadline" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.006"/>
+  <testcase name="lensFiguresSayWhatIsKnownAndNameWhatIsNot" classname="com.programmesport.experience.timeline.LifeTimelineTest" time="0.0"/>
+  <system-out><![CDATA[P5_JVM_TIMELINE_EVENTS computeNanos=6940617 activities=2000; shared by four scales, not Galaxy
+P5_JVM_TIMELINE scale=DAYS computeNanos=23615192 buckets=1834 activities=2000; not Galaxy
+P5_JVM_TIMELINE scale=WEEKS computeNanos=10745176 buckets=268 activities=2000; not Galaxy
+P5_JVM_TIMELINE scale=MONTHS computeNanos=6807701 buckets=65 activities=2000; not Galaxy
+P5_JVM_TIMELINE scale=YEARS computeNanos=7955878 buckets=72 activities=2000; not Galaxy
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

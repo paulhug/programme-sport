@@ -22,6 +22,7 @@ import org.xmlpull.v1.XmlPullParser
 @Config(sdk=[34,36],application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class PlatformDurableRecoveryTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val context get()=ApplicationProvider.getApplicationContext<Context>()
     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
     private fun shown(id:String,day:String="2026-10-09")=EditorialShown(id,day,EditorialSlot.DAILY,EditorialUserData.week(java.time.LocalDate.parse(day)))
@@ -66,7 +67,12 @@ class PlatformDurableRecoveryTest {
             assertEquals(empty.entries,Repository(target).backup().entries)
             val inspected=Journal.inspect(EncryptedBackup.decrypt(encrypted,password).toString(Charsets.UTF_8))
             assertEquals(empty.entries,Repository(target).backup().entries) // preview is not consent
-            Repository(target).restore(inspected);target.close();target=open(b)
+            restoreOwner.attach(target)
+            val receipt=Repository(target).restore(inspected)
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(target,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),Repository(target).automaticJournalBackups())
+            target.close();target=open(b)
             val fresh=Repository(target)
             assertEquals(backup.entries,fresh.backup().entries)
             assertEquals(first,fresh.recordEditorialShown(shown("synthetic-different-after-restore")))

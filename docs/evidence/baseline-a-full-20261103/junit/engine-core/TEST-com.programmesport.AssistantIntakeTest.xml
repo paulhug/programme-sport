@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantIntakeTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:51.522Z" hostname="9539f5c5dc39" time="0.033">
+  <properties/>
+  <testcase name="one sentence yields separate reviewed intentions" classname="com.programmesport.AssistantIntakeTest" time="0.003"/>
+  <testcase name="pain intensity is retained when explicitly declared" classname="com.programmesport.AssistantIntakeTest" time="0.001"/>
+  <testcase name="existing goal update must resolve to one canonical goal" classname="com.programmesport.AssistantIntakeTest" time="0.002"/>
+  <testcase name="missing pain intensity is retained as unknown without blocking other declarations" classname="com.programmesport.AssistantIntakeTest" time="0.001"/>
+  <testcase name="planned activities remain planned and assistant provenance is explicit" classname="com.programmesport.AssistantIntakeTest" time="0.0"/>
+  <testcase name="independently reviewed alert is preserved without inventing pain intensity" classname="com.programmesport.AssistantIntakeTest" time="0.006"/>
+  <testcase name="objective statement reuses the canonical goal parser" classname="com.programmesport.AssistantIntakeTest" time="0.015"/>
+  <testcase name="negated or conditional pain is not a new pain declaration" classname="com.programmesport.AssistantIntakeTest" time="0.001"/>
+  <testcase name="completed activity rejects invalid effort before writing" classname="com.programmesport.AssistantIntakeTest" time="0.001"/>
+  <testcase name="invalid hour is reviewed without crashing and tomorrow keeps its date" classname="com.programmesport.AssistantIntakeTest" time="0.0"/>
+  <testcase name="completed run declaration is raw evidence for later reconciliation" classname="com.programmesport.AssistantIntakeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

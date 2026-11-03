@@ -24,6 +24,7 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk=[34],application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class EditorialPersistenceTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val context get()=ApplicationProvider.getApplicationContext<Context>()
     private val clock=Clock.fixed(Instant.parse("2026-10-08T20:00:00Z"),ZoneOffset.UTC)
     private fun open(name:String)=Room.databaseBuilder(context,LocalDatabase::class.java,name).build()
@@ -55,7 +56,11 @@ class EditorialPersistenceTest {
             val portable=Journal.inspect(decoded.toString(Charsets.UTF_8));assertEquals(backup,portable)
             db.close();db=open(name);repo=Repository(db,clock)
             assertEquals(expected,repo.editorialState());assertEquals(first,repo.recordEditorialShown(shown("synthetic-new-cold")))
-            repo.restore(portable);repo.restore(portable)
+            restoreOwner.attach(db)
+            val receipt=repo.restore(portable);repo.restore(portable)
+            assertEquals(backup.entries.size,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(db,receipt.automaticBackup)
+            assertEquals(2,repo.automaticJournalBackups().size)
             assertEquals(expected,repo.editorialState());assertEquals(backup.entries,repo.backup().entries)
             assertTrue(repo.editorialHistory().any {it.entryId==first.entryId})
             assertFalse(repo.editorialFavorites().any {it.entryId=="synthetic-removed"})
@@ -69,6 +74,7 @@ class EditorialPersistenceTest {
     @Test fun concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData()=runBlocking {
         val db=Room.inMemoryDatabaseBuilder(context,LocalDatabase::class.java).build()
         try {
+            restoreOwner.attach(db)
             val a=Repository(db,clock);val b=Repository(db,clock)
             val winners=awaitAll(async(Dispatchers.Default) {a.recordEditorialShown(shown("synthetic-a"))},async(Dispatchers.Default) {b.recordEditorialShown(shown("synthetic-b"))})
             assertEquals(1,winners.distinct().size);assertEquals(1,a.editorialHistory().size)

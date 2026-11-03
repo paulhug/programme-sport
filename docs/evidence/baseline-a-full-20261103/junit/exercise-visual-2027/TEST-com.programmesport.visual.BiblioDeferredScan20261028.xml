@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.BiblioDeferredScan20261028" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:01:00.487Z" hostname="9539f5c5dc39" time="0.125">
+  <properties/>
+  <testcase name="scan" classname="com.programmesport.visual.BiblioDeferredScan20261028" time="0.125"/>
+  <system-out><![CDATA[dead_hang bad=0/21 first=null
+sled_push bad=0/21 first=null
+sled_pull bad=0/21 first=null
+strict_press bad=0/21 first=null
+goblet_squat bad=0/21 first=null
+hip_thrust bad=0/21 first=null
+reverse_lunge bad=0/21 first=null
+front_plank bad=0/21 first=null
+dips bad=0/21 first=null
+bear_crawl bad=0/21 first=null
+hanging_knee bad=0/21 first=null
+burpee bad=0/21 first=null
+bulgarian_split bad=0/21 first=null
+box_jump bad=0/21 first=null
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

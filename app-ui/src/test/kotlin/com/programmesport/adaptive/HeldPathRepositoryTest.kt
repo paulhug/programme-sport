@@ -24,6 +24,7 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [34], application = TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HeldPathRepositoryTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val pack get() = ContentPack.load()
     private val phrase = "Je veux tenir un dead hang de 60 secondes en pronation."
     private var now = 1_800_000_000_000L
@@ -33,7 +34,7 @@ class HeldPathRepositoryTest {
         override fun instant() = Instant.ofEpochMilli(now)
     }
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
-    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
+    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
     private fun test(body: suspend (Repository, LocalDatabase, String) -> Unit) = runBlocking {
         val name = "s.db"; val db = open(name)
         try { body(Repository(db, clock), db, name) } finally { db.close(); context.deleteDatabase(name) }
@@ -74,10 +75,11 @@ class HeldPathRepositoryTest {
         assertEquals(read.goal.modified, Codec.json.decodeFromString<Goal>(all.entries.first().payload).modified)
         assertEquals(1, read.history.size)
         assertNull(PathRevisionEngine.evaluate(read.current!!, read.before!!, read.facts))
-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
         try {
             val restored = Repository(destination, clock)
-            restored.restore(Journal.inspect(Codec.json.encodeToString(all)))
+            val restoreReceipt=restored.restore(Journal.inspect(Codec.json.encodeToString(all)))
+            assertAuthenticatedRestore(restored,restoreReceipt,all.entries,emptyList())
             assertEquals(read.current, restored.readAmbitionPath(receipt.entity, pack).current)
             assertEquals(read.before, restored.readAmbitionPath(receipt.entity, pack).before)
         } finally { destination.close() }
@@ -131,7 +133,7 @@ class HeldPathRepositoryTest {
         assertTrue(kept.refusedProposalIds.contains(review.decision.proposalId))
         assertTrue(kept.lastDecision!!.refs.any { it.kind == "settings" && it.revision != null })
         refuse { repo.preparePathDecision(initial.id, PathDecision.ADOPT, pack) }
-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
         try {
             val restored = Repository(destination, clock); restored.restore(repo.backup())
             assertEquals(kept.refusedProposalIds, restored.readAmbitionPath(initial.id, pack).refusedProposalIds)
@@ -246,7 +248,7 @@ class HeldPathRepositoryTest {
         assertEquals(com.programmesport.chemin.c7.JournalFingerprint.of(source.journal), held.lastDecision.factFingerprint)
         assertTrue(Codec.json.encodeToString(held).toByteArray(Charsets.UTF_8).size <= HeldAmbitionPath.MAX_TOTAL_BYTES)
         val portable = repo.backup()
-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
         try {
             val restored = Repository(destination, clock); restored.restore(portable)
             val reread = restored.readAmbitionPath(receipt.entity, pack)
@@ -281,7 +283,7 @@ class HeldPathRepositoryTest {
         assertEquals(activity, Codec.json.decodeFromString<Activity>(repo.currentKinds(setOf("activity")).single().payload))
         refuse { confirm(repo, review) }
         refuse { repo.preparePathDecision(initial.id, PathDecision.RECONFIRM_CURRENT, pack) }
-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
         try {
             val restored = Repository(destination, clock); restored.restore(repo.backup())
             assertEquals(read.before, restored.readAmbitionPath(initial.id, pack).before)
@@ -308,7 +310,7 @@ class HeldPathRepositoryTest {
 
     @Test fun missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication() = test { repo, _, _ ->
         val receipt = adopt(repo); val backup = repo.backup()
-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
         try {
             val restored = Repository(destination, clock)
             val entry = backup.entries.last()

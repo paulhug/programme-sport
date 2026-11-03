@@ -18,7 +18,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DetailedBodyJourneyTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
     private fun click(text:String)=compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     private fun capture(name:String) {
@@ -59,7 +60,12 @@ class DetailedBodyJourneyTest {
         compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
+            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
+            assertEquals(0,receipt.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,receipt.automaticBackup)
+            assertEquals(listOf(receipt.automaticBackup),vm.repo.automaticJournalBackups())
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.pain.singleOrNull()==p }
         compose.mainClock.advanceTimeBy(5000)

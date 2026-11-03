@@ -9,7 +9,10 @@ import org.junit.Test
 /** Couverture catalogue : toutes les postures livrées sont admises, sans exception pending. */
 class IllustrationCoverage2027Test {
     private val catalogueIds get() = ContentPack.load().exercises.map { it.id }.toSet()
-    private val outsideHistoricalSnapshot = setOf("combat_shadow", "swim_freestyle")
+    private val outsideHistoricalSnapshot = setOf(
+        "combat_shadow", "swim_freestyle",
+        "hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk",
+    )
 
     @Test fun currentCatalogueHasNoRemainingUnillustratedStubAfterLcl34Resources() {
         assertEquals(201, IllustrationReview2027.register.entries.size)

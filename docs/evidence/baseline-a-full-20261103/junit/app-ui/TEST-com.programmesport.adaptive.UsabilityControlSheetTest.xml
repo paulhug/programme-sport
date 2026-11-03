@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.UsabilityControlSheetTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:47:03.933Z" hostname="9539f5c5dc39" time="1.693">
+  <properties/>
+  <testcase name="anEmptyHomeStillOffersAFreeSession" classname="com.programmesport.adaptive.UsabilityControlSheetTest" time="0.251"/>
+  <testcase name="anOpenSessionOffersOnlyResumeEvenWhenAnotherPlanExists" classname="com.programmesport.adaptive.UsabilityControlSheetTest" time="0.157"/>
+  <testcase name="theRequestedGoalOpensInsteadOfTheHighestPriority" classname="com.programmesport.adaptive.UsabilityControlSheetTest" time="0.449"/>
+  <testcase name="closingTheFreeSessionSheetCreatesNothingAndEquipmentIsExplicit" classname="com.programmesport.adaptive.UsabilityControlSheetTest" time="0.246"/>
+  <testcase name="computationDoesNotPresentAnInventedAbsenceOfPlan" classname="com.programmesport.adaptive.UsabilityControlSheetTest" time="0.106"/>
+  <testcase name="aProposedRunDoesNotHideTheFreeSession" classname="com.programmesport.adaptive.UsabilityControlSheetTest" time="0.093"/>
+  <testcase name="managingAGoalIsReachableFromTheDefaultTrajectory" classname="com.programmesport.adaptive.UsabilityControlSheetTest" time="0.388"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

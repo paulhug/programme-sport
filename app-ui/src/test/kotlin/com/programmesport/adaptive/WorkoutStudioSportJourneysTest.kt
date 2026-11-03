@@ -17,7 +17,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",fontScale=2f,application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WorkoutStudioSportJourneysTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun waitFor(label:String, p:()->Boolean)=compose.awaitOrDump(label,20_000,p)
     private fun tap(tag:String) {
@@ -100,7 +101,16 @@ class WorkoutStudioSportJourneysTest {
         val before=activity
         compose.repositoryFixture {
             val backup=Journal.inspect(Codec.json.encodeToString(model.repo.backup()))
-            model.repo.reset();model.repo.restore(backup);model.repo.restore(backup)
+            model.repo.reset()
+            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
+            restoreOwner.attach(database)
+            val first=model.repo.restore(backup);val second=model.repo.restore(backup)
+            assertEquals(0,first.automaticBackup.entryCount)
+            assertEquals(backup.entries.size,second.automaticBackup.entryCount)
+            restoreOwner.assertPrivateArchive(database,first.automaticBackup)
+            restoreOwner.assertPrivateArchive(database,second.automaticBackup)
+            assertEquals(setOf(first.automaticBackup,second.automaticBackup),model.repo.automaticJournalBackups().toSet())
+            assertEquals(backup.entries,model.repo.backup().entries)
         }
         waitFor("bilan restauré"){vm().state.value.activities.singleOrNull()?.id==session.id}
         assertEquals(before,vm().state.value.activities.single())
