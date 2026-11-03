@@ -8,7 +8,7 @@ import com.programmesport.chemin.Qualification.Disposition
  * C2 — la compréhension déterministe des formes fréquentes (plan directeur §4.1). Elle couvre ce qu'une table
  * d'ontologie peut reconnaître sans modèle : archétype, disciplines, capacités C0, issue visée. Le modèle local
  * viendra plus tard **compléter** ce qu'elle ne reconnaît pas ; il ne pourra jamais contredire la garde
- * ([AmbitionGuard]) ni ajouter un chiffre absent de la phrase ([AmbitionMagnitudes]).
+ * ([AmbitionGuard]) ni ajouter une grandeur non exprimée ([AmbitionMagnitudes]).
  *
  * Mesure : `CheminC2UnderstandingTest` rejoue le corpus C1 et écrit `build/chemin-c2/REPORT.md`. La généralisation
  * réelle se mesure sur un corpus écrit à l'aveugle (voir `docs/le-chemin/C2-COMPRENDRE.md`).
@@ -419,7 +419,7 @@ object AmbitionUnderstanding {
     private fun explore(f: String, c: MutableSet<String>) {
         val u = unmapped(f)
         when {
-            u == "kitesurf" -> { c += "muscle.core_stability"; c += "muscle.grip_strength"; c += "mechanics.balance"; if (!has(f, """force relative""")) c += AERO else c += "muscle.relative_strength"; c += "skill.unmapped:kitesurf" }
+            u == "kitesurf" -> { c += "muscle.core_stability"; c += "muscle.grip_endurance"; c += "mechanics.balance"; if (!has(f, """force relative""")) c += AERO else c += "muscle.relative_strength"; c += "skill.unmapped:kitesurf" }
             u == "sup" -> { c += "muscle.core_stability"; c += "mechanics.balance"; c += AERO; c += "skill.unmapped:stand_up_paddle" }
             u == "salsa" || u == "danse" -> { c += AERO; c += "mechanics.ankle_mobility"; c += "mechanics.joint_stability"; c += "skill.unmapped:dance_${u}" }
             u == "football" -> { c += AERO; c += "energy.anaerobic_capacity"; c += "mechanics.impact_tolerance"; c += "skill.unmapped:football" }

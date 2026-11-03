@@ -37,7 +37,7 @@ object CheminProjector {
         val project = PathComposer.compose(checked, requirements, normalized, capacities, offers)
         val violations = PathPrescriptionCritic.violations(project, normalized)
         val limitations = listOf(
-            "Les capacités de C2 sont conservées ; sans carte C5, toutes sont traitées comme déterminantes par prudence.",
+            "Les capacités de C2 sont conservées ; pour le grand écart, les axes de hanche sont déterminants, la mobilité thoracique et la stabilité articulaire utiles.",
             "Les protocoles run_21k et run_42k mesurent 21 000 et 42 000 m : aucune équivalence avec semi-marathon ou marathon officiels.",
             "La cible d'une ambition composite n'est attribuée qu'à sa grandeur explicite ; aucun nombre de tractions ne devient une durée de suspension.")
         return project.copy(sessions = if (violations.isEmpty()) project.sessions else emptyList(),
@@ -64,7 +64,11 @@ object CheminProjector {
                     else -> false
                 }
             }
-            PathRequirement(id, index, selection, targets.singleOrNull(), RequirementImportance.DETERMINING,
+            val split = Regex("\\bgrands?\\s+ecarts?\\b").containsMatchIn(AmbitionText.fold(spec.phrase)) &&
+                setOf("mechanics.hip_mobility[axis=flexion]", "mechanics.hip_mobility[axis=abduction]").all { it in spec.capacities }
+            val importance = if (split && capacity in setOf("mechanics.thoracic_mobility", "mechanics.joint_stability"))
+                RequirementImportance.USEFUL else RequirementImportance.DETERMINING
+            PathRequirement(id, index, selection, targets.singleOrNull(), importance,
                 "Capacité comprise par C2 dans « ${spec.phrase} » ; périmètre confirmé ou inconnu, jamais déduit d'un proxy.")
         }
     }
