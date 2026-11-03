@@ -103,7 +103,7 @@ class MapLayersTest {
         compose.onNodeWithTag("map-tiles-suspended").assertDoesNotExist()
     }
 
-    @Test fun aPrivatePositionDoesNotLoadTilesUntilThePersonAllowsThatViewport() {
+    @Test fun anExplicitlyDisabledBackgroundOffersReactivationForTheSameViewport() {
         var allowed = 0
         compose.setContent {
             MaterialTheme {
@@ -112,8 +112,8 @@ class MapLayersTest {
                 }
             }
         }
-        compose.onNodeWithTag("map-tiles-suspended").assertExists()
-        compose.onNodeWithTag("map-allow-live-tiles").performScrollTo().performClick()
+        compose.onNodeWithText("Fond de carte en ligne désactivé").assertExists()
+        compose.onNodeWithTag("map-background-enable").performScrollTo().performClick()
         assertEquals(1, allowed)
     }
 

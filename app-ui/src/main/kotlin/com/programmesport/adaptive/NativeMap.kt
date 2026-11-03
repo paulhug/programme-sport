@@ -213,6 +213,9 @@ internal fun NativeRouteMap(
     compact: Boolean = false,
     acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
     onAllowLiveTiles: (() -> Unit)? = null,
+    onDownloadRegion: (() -> Unit)? = null,
+    onLocalCoverageChanged: (Boolean) -> Unit = {},
+    networkAvailable: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     bare: Boolean = false,
     controls: OutdoorMapControls? = null,
@@ -339,10 +342,20 @@ internal fun NativeRouteMap(
     // L'état régional est observé une seule fois ; le choix hors ligne en dépend (lint StateFlowValueCalledInComposition).
     val atlas=regionalMaps?.state?.collectAsState()?.value ?: RegionalMapState()
     val local=offlineSelected && offlineManifest!=null && !atlas.enabled
-    val regionalOn=atlas.enabled
+    val regionalOn=atlas.enabled && (!online || atlas.opened?.card?.covers(GeoPoint(lat, lon)) == true)
     val regional=atlas.opened?.takeIf {regionalOn && it.card.covers(GeoPoint(lat,lon))}
     val regionalPath=regional?.file?.absolutePath
     val regionalAttribution=regional?.card?.attribution
+    val currentCoverage = regionalPath != null || local && offlineManifest?.let { manifest ->
+        OfflineMapGeometry.coverage(manifest).any { it.contains(GeoPoint(lat, lon)) } } == true
+    SideEffect { onLocalCoverageChanged(currentCoverage) }
+    LaunchedEffect(online, networkAvailable, lat, lon, atlas.regions, atlas.selected, atlas.enabled, atlas.busy) {
+        if ((!online || !networkAvailable) && !atlas.busy) {
+            val here = GeoPoint(lat, lon)
+            val covering = atlas.regions.firstOrNull { it.presence == RegionalMapStore.Presence.READY && it.card?.covers(here) == true }
+            if (covering != null && (atlas.selected != covering.slug || !atlas.enabled)) regionalMaps?.select(covering.slug)
+        }
+    }
     var regionalLabels by remember {mutableStateOf<List<Pair<GeoPoint,String>>>(emptyList())}
     val importRegional=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri->
         if(uri!=null)regionalMaps?.importDocument(uri)
@@ -410,6 +423,17 @@ internal fun NativeRouteMap(
     )
     val focalX = inset.focalX(pixels.width)
     val focalY = inset.focalY(pixels.height)
+    // A conservative circle includes rotated viewport corners; it never promises full local coverage from the centre alone.
+    val visibleRadius = kotlin.math.hypot(
+        maxOf(focalX - inset.left, pixels.width - inset.right - focalX).toDouble(),
+        maxOf(focalY - inset.top, pixels.height - inset.bottom - focalY).toDouble()) /
+        ((if (native) 512 else 256) * density * 2.0.pow(zoom))
+    val coverageNorthWest = geographic(wx - visibleRadius, wy - visibleRadius)
+    val coverageSouthEast = geographic(wx + visibleRadius, wy + visibleRadius)
+    val coverageEnvelope = MapBounds(coverageNorthWest.lon, coverageSouthEast.lat, coverageSouthEast.lon, coverageNorthWest.lat)
+    val coverageAreas = if (regionalPath != null) listOf(requireNotNull(regional).card.bounds())
+        else offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty()
+    val partialLocalCoverage = currentCoverage && (!coverageEnvelope.valid() || !OfflineMapGeometry.covers(coverageAreas, coverageEnvelope))
     val sx = wx * scale - focalX
     val sy = wy * scale - focalY
     val visible =
@@ -552,6 +576,7 @@ internal fun NativeRouteMap(
         if(regionalMaps!=null) {
             FilterChip(regionalOn,{if(regionalOn)regionalMaps.disable() else regionalMaps.enable()},
                 label={Text("Région hors ligne · ${atlas.regions.count {it.presence==RegionalMapStore.Presence.READY}} prête(s)")},modifier=Modifier.testTag("regional-map-choice"))
+            RegionalMapPreparation(GeoPoint(lat, lon), currentCoverage, networkAvailable) { importRegional.launch(arrayOf("*/*")) }
             TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Importer une archive régionale")}
             if(atlas.busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -726,10 +751,8 @@ internal fun NativeRouteMap(
                     GeoPoint((place.bounds.north+place.bounds.south)/2,(place.bounds.west+place.bounds.east)/2)
                 lat=point.lat;lon=point.lon;zoom=zoom.coerceAtLeast(15.0)
             }
-        } else if (!online)
-            Empty(
-                "Hors ligne : tracé et tuiles déjà consultées en cache. Les zones non chargées restent vides."
-            )
+        } else if (!online && !regionalOn)
+            Text("Fond de carte en ligne désactivé. Le tracé reste disponible.")
         else if (failed || native && nativeFailures>0)
             Empty(
                 "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessaye avec une connexion."
@@ -966,7 +989,7 @@ internal fun NativeRouteMap(
                     }
                 }
             }
-            if (!local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0 || !online)) {
+            if (online && networkAvailable && !local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0)) {
                 Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),
                     shape=RoundedCornerShape(16.dp), color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
                     MapLoadStatus(online, tilesLoading, failed || native && nativeFailures>0,
@@ -977,6 +1000,15 @@ internal fun NativeRouteMap(
                         failed=false;GuardedMapResources.failures.value=0;tilesLoading=true
                         if(native) MapLoadCenter.retry() else retryRequest++
                     }
+                }
+            }
+            val localCoverage = currentCoverage
+            if ((!online || !networkAvailable) && (localCoverage || onAllowLiveTiles != null)) {
+                Surface(Modifier.align(Alignment.TopCenter).padding(top = 80.dp, start = 56.dp, end = 56.dp),
+                    shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .96f)) {
+                    MapBackgroundNotice(online, localCoverage, networkAvailable, onAllowLiveTiles ?: {}, onDownloadRegion,
+                        fundUnavailable = !tilesLoading && images.isEmpty() && fundLoad.received == 0 &&
+                            (failed || fundFailed || nativeFailures > 0), partialCoverage = partialLocalCoverage)
                 }
             }
             if (!bare) {
@@ -997,26 +1029,6 @@ internal fun NativeRouteMap(
                     Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
                     Text("−")
-                }
-            }
-            if (privateViewport && !online && !local && !regionalOn) {
-                Surface(
-                    Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 52.dp).fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = .96f),
-                ) {
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(
-                            "Fond en ligne suspendu : aucune tuile n’est demandée tant que la position peut être révélée. L’image restante peut être agrandie.",
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.testTag("map-tiles-suspended"),
-                        )
-                        if (onAllowLiveTiles != null) {
-                            TextButton(onClick = onAllowLiveTiles, modifier = Modifier.testTag("map-allow-live-tiles")) {
-                                Text("Autoriser les fonds autour de ma position")
-                            }
-                        }
-                    }
                 }
             }
             Surface(

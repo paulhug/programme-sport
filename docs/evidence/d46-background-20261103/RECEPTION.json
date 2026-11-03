@@ -1,0 +1,44 @@
+{
+  "base": "35f51ba3 complete source overlay with previously received30, Coach/native5 and D46; frozen patch applieseaacc6d4",
+  "finalD46PatchSha256": "fc68efa8e15361c78e1f5de79a9cc9e138060a9d42851069fc56e0c12aa51a42",
+  "sourceFiles": 8,
+  "matchesImmutableFrozenPatch": true,
+  "uniqueAcquiredCases": 17,
+  "stages": [
+    {
+      "log": "d46-background-qualification.log",
+      "cases": 17,
+      "passed": 16,
+      "failed": 1,
+      "cause": "Ready notice hidden under !bare; product defect, not physical map evidence"
+    },
+    {
+      "log": "d46-notice-final.log",
+      "cases": 4,
+      "passed": 4,
+      "classes": [
+        "MapBackgroundPolicyTest"
+      ],
+      "nativeTypecheck": "PASS"
+    },
+    {
+      "log": "d46-final-cache-root.log",
+      "cases": 1,
+      "passed": 1,
+      "method": "aReadyRegionFallsBackToTheEnabledBackgroundWhenTheViewportLeavesItsCoverage",
+      "extension": "Leave ready regional coverage, then lose network; keep compatible cached raster background instead of returning to empty region",
+      "duration": "3m49s",
+      "nativeTypecheck": "PASS"
+    }
+  ],
+  "retainedClassCases": {
+    "MapLayersTest": 5,
+    "OutdoorMapLocationTest": 8,
+    "MapBackgroundPolicyTest": 4
+  },
+  "scopeNote": "17 distinct cases across targeted reception stages; final extended method supersedes its earlier execution. The other13 are preserved and not rerun. This is not one complete-suite run on a published SHA.",
+  "d47Applied": false,
+  "sdkRasterCacheBytes": 209715200,
+  "nativeDeviceTests": 0,
+  "apksBuilt": 0
+}

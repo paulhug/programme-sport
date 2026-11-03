@@ -217,7 +217,13 @@ internal fun RoutePlannerScreen(
     var suggestions by rememberSaveable { mutableStateOf(false) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
-    var online by rememberSaveable { mutableStateOf(false) }
+    var online by rememberMapBackgroundPreference()
+    val mapNetworkAvailable by rememberMapNetworkAvailability()
+    var backgroundCovered by remember { mutableStateOf(false) }
+    var backgroundWarned by rememberSaveable { mutableStateOf(false) }
+    var backgroundWarning by rememberSaveable { mutableStateOf(false) }
+    val regionalState by vm.regionalMaps.state.collectAsState()
+    val regionalImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm.regionalMaps::importDocument) }
     var mode by rememberSaveable { mutableStateOf("EASY") }
     var travel by rememberSaveable { mutableStateOf("RUN") }
     // One recipe for the saved list and global search. An explicit new selection reloads
@@ -467,7 +473,7 @@ internal fun RoutePlannerScreen(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
                     state.selected,
                     if (special) venue else null,
-                    outdoorOnlineAllowed(online,privateViewport,liveTilesConsent) && !offline.busy,
+                    online,
                     if (pickOnMap && !outingVisible)
                         { point ->
                             val pending = state.places.getOrNull(pendingIndex)
@@ -500,9 +506,10 @@ internal fun RoutePlannerScreen(
                     // The foreground recording owns this fix; the stopped consultation
                     // controller cannot supply acquisition timings for another provider session.
                     acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
-                    onAllowLiveTiles=if (privateViewport && !liveTilesConsent) {
-                        { liveTilesConsent = true; online = true }
-                    } else null,
+                    onAllowLiveTiles={ online = true },
+                    onDownloadRegion={ mapControls.options = true },
+                    onLocalCoverageChanged={ backgroundCovered = it },
+                    networkAvailable=mapNetworkAvailable,
                     contentPadding = cameraPadding,
                     bare = !outingVisible,
                     controls = mapControls,
@@ -518,10 +525,14 @@ internal fun RoutePlannerScreen(
                             onRetry=location.retry,progress=progress,
                             onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
                             settingsError=location.settingsError)
-                        if (privateViewport && !liveTilesConsent) {
-                            Text("Les fonds en ligne révèlent la zone affichée à leur fournisseur.",Modifier.testTag("outdoor-live-network-paused"))
-                            Secondary("Autoriser les fonds IGN / OSM autour de ma position") { liveTilesConsent=true; online=true }
-                        } else FilterChip(online, { online=!online; if(!online)liveTilesConsent=false }, label={Text("Fonds en ligne")})
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text("Fond de carte en ligne", Modifier.weight(1f))
+                            Switch(online, { enabled ->
+                                online = enabled
+                                if (!enabled && !backgroundCovered && !backgroundWarned) { backgroundWarning = true; backgroundWarned = true }
+                            }, Modifier.testTag("map-background-switch"))
+                        }
+                        if (backgroundWarning) Text("Aucune carte téléchargée ici : tu verras un fond vide sans réseau.", Modifier.testTag("map-background-warning"))
                     },
                 )
     }
@@ -645,7 +656,6 @@ internal fun RoutePlannerScreen(
                             searchingStop = null
                             editingStopId = null
                             pickOnMap = true
-                            online = true
                         },
                         Modifier.weight(1f),
                     ) {
@@ -890,12 +900,15 @@ internal fun RoutePlannerScreen(
             Box(Modifier.fillMaxWidth().onGloballyPositioned { planY = it.positionInParent().y.toInt() }) {
                 Text("Préparer un parcours", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             }
+            RegionalMapPreparation(state.selected?.origin ?: origin,
+                regionalState.regions.any { it.presence == com.programmesport.regional.RegionalMapStore.Presence.READY &&
+                    (state.selected?.origin ?: origin)?.let { point -> it.card?.covers(point) } == true },
+                mapNetworkAvailable, { regionalImport.launch(arrayOf("*/*")) })
             if(!special) RouteWaypointsEditor(shape,stops,startLabel,
                 onShape={shape=it;searchingStop=null;editingStopId=null;invalidate()},
                 onStops={commitStops(RouteWaypointEdits.change(stops,it))},
                 onAdd={index,map->
                     searchingStop=index;editingStopId=null;searchingVenue=false;query="";pickOnMap=map
-                    if(map)online=true
                     uiScope.launch { pageScroll.animateScrollTo(if(map) 0 else planY) }
                 },onEdit={id ->
                     val at=stops.indexOfFirst { it.id==id }
@@ -979,7 +992,6 @@ internal fun RoutePlannerScreen(
                         { choose(it.point, it.label) },
                         {
                             pickOnMap = true
-                            online = true
                             uiScope.launch { pageScroll.animateScrollTo(0) }
                         },
                         { pendingIndex = -1 },
@@ -1190,7 +1202,6 @@ internal fun RoutePlannerScreen(
                             },
                             {
                                 pickOnMap = true
-                                online = true
                                 uiScope.launch { pageScroll.animateScrollTo(0) }
                             },
                             { pendingIndex = -1 },
@@ -1206,7 +1217,6 @@ internal fun RoutePlannerScreen(
                     Secondary("Choisir le terrain sur la carte") {
                         searchingVenue = true
                         pickOnMap = true
-                        online = true
                         uiScope.launch { pageScroll.animateScrollTo(0) }
                     }
                     Empty(
@@ -1278,7 +1288,6 @@ internal fun RoutePlannerScreen(
                         if(request.shape==RouteShape.GENERATED_LOOP)RouteMath.target(request) else RouteItinerary.points(request)
                     }
                     localError = null
-                    online = true
                     placeLookup = false
                     if(special) controller.calculate(request) else controller.inquire(AtlasChoice.Intention(
                         discipline=when(request.travel) {
@@ -1349,10 +1358,9 @@ internal fun RoutePlannerScreen(
                 primaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
                 secondaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
                 onSecondary={if(usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
-                notice=if(pickOnMap || !online || privateViewport && !liveTilesConsent) ({
+                notice=if(pickOnMap) ({
                     if(pickOnMap) OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
-                    else if(privateViewport && !liveTilesConsent) OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
-                    else OutdoorNotice2027("Fond de carte désactivé", "Afficher", {online=true})
+                    else OutdoorNotice2027("Fond de carte en ligne désactivé", "Réactiver", {online=true})
                 }) else null,
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
                     header={OutdoorPanelTitle2027(state.selected?.name ?: "Tracer un parcours", {plannerOpen=false})},
@@ -1623,9 +1631,9 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
     }
 }
 
-/** Online map consent predating GPS cannot silently authorize revealing a live viewport. */
+/** D46: map background preference is independent from voluntary GPS activation. */
 internal fun outdoorOnlineAllowed(online:Boolean,privateViewport:Boolean,liveTilesConsent:Boolean):Boolean =
-    online && (!privateViewport || liveTilesConsent)
+    online
 
 /** The dashboard deliberately excludes route geometry. Read only this page and the open expedition. */
 internal suspend fun readOutdoorRoutes(repo: Repository, pageIds: List<String>, referencedIds: Set<String>): List<RunningRoute> =
