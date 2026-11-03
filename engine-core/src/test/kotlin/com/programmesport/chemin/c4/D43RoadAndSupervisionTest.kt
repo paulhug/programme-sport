@@ -104,6 +104,9 @@ class D43RoadAndSupervisionTest {
         val technique = unknownKite.coverage.single { it.requirement.selection.capacityId == "skill.unmapped:kitesurf" }
         assertEquals(PathSeal.ACCOMPANIED, technique.seal)
         assertTrue(technique.reasonsFr.any { "encadrement" in it })
+        val balance = unknownKite.coverage.single { it.requirement.selection.capacityId == "mechanics.balance" }
+        assertEquals(PathSeal.ACCOMPANIED, balance.seal)
+        assertTrue(balance.methodIds.isEmpty()) // D42 places this component at school, not in a new solver.
         assertEquals(PathSeal.ADAPTED, CheminProjector.supervisionCeiling(PathSeal.BUILT, listOf(kite)))
         assertEquals(PathSeal.ACCOMPANIED, CheminProjector.supervisionCeiling(PathSeal.OUT_OF_SCOPE, listOf(apnea)))
         assertEquals(PathSeal.REFUSED, CheminProjector.project(AmbitionUnderstanding.understand("Tenir une minute en apnée seul dans l'eau"), facts()).seal)

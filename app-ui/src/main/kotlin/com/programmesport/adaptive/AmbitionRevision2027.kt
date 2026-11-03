@@ -92,6 +92,7 @@ private fun PathVersion(version: AmbitionPathVersionScene, proposed: Boolean,
                         .testTag("ambition-revision-session-${session.candidate.id}")) {
                     Text("${session.titleFr} · ouvrir l'aperçu")
                 } else Text(session.titleFr)
+                session.carriedFr?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
             }
             revisionPresentationLimits(version.limitsFr).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         }

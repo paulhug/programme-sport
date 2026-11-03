@@ -1,0 +1,178 @@
+# D20 — mise à jour contrôlée du banc S21+ existant
+
+Cette recette concerne le banc jetable D20 déjà qualifié sur le S21+ SM-G996B,
+utilisateur Android 0. Les deux C10 réussis restent acquis au SHA ci-dessous.
+Elle prépare la qualification des documents, de la restauration et des parcours
+sport intégrés. Elle ne qualifie pas ces nouveaux parcours par sa seule exécution.
+
+La recette de [première installation](D20-ISOLATED-VARIANT.md) reste inchangée :
+elle refuse toujours une présence D20 existante. Elle n'est pas une recette de
+mise à jour. Les restrictions historiques concernant le Debug personnel restent
+applicables. Le pont automatique #349 n'est pas nécessaire et n'est pas activé.
+
+## Départ fermé
+
+| Élément | Valeur attendue |
+|---|---|
+| App | `com.programmesport.adaptive.d20` |
+| Runner | `com.programmesport.adaptive.d20.test` |
+| Ancienne source app et test | `f17f51a6dfbcd10558c6a387091f1cc541a9ea7c` |
+| Ancien SHA-256 APK app | `eacee800fced7197712c27b4375a6997b5c8af4451ad02f1b48cc39f3455cbc8` |
+| Ancien SHA-256 APK test | `e91244b4c995cd599e7485d1befd991162771bbbb49093b334c1c126f57c3f09` |
+| Certificat SHA-256 des quatre APK | `dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd` |
+| Marqueur privé | `no_backup/native-d20-isolated-fixture-v1` |
+| Contenu ancien exact, sans retour ligne | `d20-fixture-v1:f17f51a6dfbcd10558c6a387091f1cc541a9ea7c` |
+
+Les deux anciennes empreintes et le certificat sont fixés dans le précontrôle,
+sans argument permettant de les remplacer. Une déclaration de SHA source ne
+remplace jamais la lecture des constantes DEX et du manifeste réels.
+
+## 1. Préparer et contrôler les fichiers, sans appareil
+
+Construire le nouveau couple app/test depuis le même SHA de convergence #285
+revu, committé et propre, avec la variante D20 existante et sa signature Debug
+existante. Ne pas créer, lire, exporter ou copier une clé. Conserver le SDK Samsung
+officiel et la vérification stricte des dépendances. La construction D20 refuse
+elle-même une source sale ou un SHA imposé par argument.
+
+```text
+gradle :app-ui:assembleD20 :app-ui:assembleD20AndroidTest -Pd20Qualification=true -Pd20TestBuildType=d20 --dependency-verification=strict
+```
+
+Depuis le dépôt, utiliser Python 3.11+ et les outils officiels du SDK déjà installé :
+
+```text
+python tools/native-durability/d20_upgrade.py --old-app <APK-app-f17> --old-test <APK-test-f17> --new-app <nouvel-APK-app-D20> --new-test <nouvel-APK-test-D20> --source <SHA40-revu> --sdk <SDK-existant> --java <java-existant>
+```
+
+Le contrôle lit les octets ZIP, vérifie la signature V2 et son unique certificat,
+désassemble les véritables BuildConfig avec `apkanalyzer`, puis compare le
+manifeste complet. Le seul nouveau provider permis est celui du runner D20 :
+
+| Champ | Valeur autorisée |
+|---|---|
+| Authority | `com.programmesport.adaptive.d20.test.native-test-documents` |
+| Classe | `com.programmesport.adaptive.NativeDocumentProvider` |
+| Exporté | `true`, avec contrôle compilé de l'appelant D20, signature, source et URI synthétique |
+| Métadonnée | `com.programmesport.d20.documents=isolated-documents-v1` |
+
+L'ancien runner f17 n'avait aucun provider. Cette addition précise est donc
+attendue. L'authority documentaire Debug historique est toujours interdite dans
+D20.test. Les trois authorities app restent exactement `D20.partage`,
+`D20.mlkitinitprovider`, `D20.androidx-startup`, avec `D20` remplacé par le package
+app ci-dessus, toutes non exportées. Aucune autre composante, permission ou
+surface de manifeste nouvelle n'est admise. Aucun partage d'UID n'est admis.
+
+Le schéma Room 18 est conservé : les définitions DEX réelles de
+`LocalDatabase_Impl` et de toutes ses classes imbriquées doivent correspondre
+exactement à l'APK ancien cryptographiquement fixé, après exclusion des seules
+lignes de débogage/commentaires. Toute différence SQL, constante, instruction ou
+classe bloque la procédure et demande une qualification de migration distincte.
+Un numéro de schéma fourni par argument ou trouvé dans une simple chaîne n'est
+pas accepté comme preuve.
+
+Le rapport reste `OFFLINE_ARTIFACT_PREFLIGHT_ONLY`, avec
+`live_installed_pair_verified=false` et `installation_performed=false`.
+Un succès n'autorise pas à sauter les contrôles installés suivants.
+
+## 2. Vérifier le départ réel sur le banc local existant
+
+Codex Test Local utilise son accès ADB habituel et un numéro de série
+explicitement sélectionné. Avant toute écriture :
+
+1. Relire `get-state`, le modèle réel `SM-G996B` et l'utilisateur courant 0.
+   Énumérer tous les utilisateurs et l'état des deux packages sur chacun :
+   remplacer un APK modifie son code pour tous les utilisateurs. N'admettre
+   que le banc D20 attendu sur user0, sans seconde installation utilisateur.
+2. Lire les deux chemins de code installés et calculer les SHA-256 des APK
+   réellement installés, au besoin après copie des seuls APK dans le répertoire
+   de reçus du banc. Exiger les deux anciennes empreintes fixées ci-dessus.
+   Refuser les splits ou chemins supplémentaires inattendus. Ne jamais lire une
+   base, une préférence, une archive ou une clé pour cette preuve de code.
+3. Lire PackageManager : UIDs distincts app/test, cible effective de
+   l'instrumentation, certificat, manifeste et source f17 concordants.
+   Conserver les deux UIDs, les permissions déclarées/accordées et les données
+   de package utiles au reçu, sans exporter de données applicatives.
+4. Lire, via le `run-as` du seul package D20, le marqueur privé exact ci-dessus.
+   Un marqueur absent, mauvais, trop long, terminé par un retour ligne ou associé
+   à une autre source bloque. Ne pas l'initialiser ou le réparer ici.
+5. Résoudre les authorities avec PackageManager et l'inventaire des providers
+   de tous les packages/utilisateurs. Les trois authorities app doivent être
+   possédées par D20. La nouvelle authority documentaire ne doit être détenue
+   par aucun autre package ; avant cette première mise à jour elle est absente.
+   Le provider documentaire Debug personnel peut rester installé : il n'est
+   jamais une cible ou une solution de repli.
+
+Si un contrôle échoue, conserver le reçu de refus et arrêter cette mise à jour.
+Aucune désinstallation, `pm clear`, effacement de cache/données, changement de
+profil, re-signature, nouvelle clé, downgrade ou réparation de marqueur.
+Les paquets personnels ne sont jamais une cible.
+
+## 3. Mettre à jour le couple vérifié, en préservant ses données
+
+Seulement après réussite complète des étapes 1 et 2, arrêter les processus du
+seul banc D20 puis remplacer ses deux APK avec l'option de conservation des
+données (`adb -s <série-vérifiée> install -r <APK-vérifié>` pour chaque fichier).
+Ne pas utiliser `-d`, `-g`, `-t` ajouté opportunément, ni désinstaller pour
+contourner un refus. Aucune invocation instrumentée entre les deux remplacements.
+
+En cas de mise à jour partielle ou de résultat ambigu, arrêter les tests et
+conserver l'ancien marqueur. Ne pas tenter automatiquement un retour arrière.
+Un état partiel reste explicitement non qualifié.
+
+Après les deux succès, relire les APK effectivement installés et exiger leurs
+SHA-256 nouveaux exacts, le certificat fixé, les constantes app/test et la
+métadonnée source au SHA nouveau revu. Vérifier à nouveau cible instrumentation,
+providers et propriétaires, UIDs app/test **inchangés**, permissions accordées
+non augmentées et absence de nouveau partage d'UID. Le marqueur doit encore
+contenir la valeur ancienne exacte. Aucun test applicatif ne précède ces preuves.
+
+Alors seulement, dans le répertoire privé `no_backup` du seul package D20,
+préparer un fichier temporaire contenant exactement `d20-fixture-v1:<SHA40-nouveau>`
+en UTF-8 sans BOM ni retour ligne ; relire ses octets puis remplacer le marqueur
+par renommage atomique dans le même répertoire. Relire et comparer la valeur
+finale exacte. Ne jamais créer le marqueur Debug `native-durability-disposable`
+dans D20 ou dans une application personnelle. Ce changement de marqueur
+n'effectue aucun reset de la base et ne donne aucune permission.
+
+## 4. Qualifier les parcours explicitement admis
+
+Le lancement ciblé utilise le runner D20, `nativePlatformFixture=true`,
+`nativeD20IsolatedFixture=true`, et `nativeSourceSha=<SHA40-nouveau-vérifié>`.
+Les sauvegardes et smoke exigent **en plus** `nativeD20DataFixture=true`,
+désactivé par défaut : ces scénarios réinitialisent la fixture D20 synthétique
+après admission complète. Ne pas lancer la classe entière ou inventer un suffixe
+de méthode. Les gardes sont vérifiées à chaque invocation, avant le premier reset.
+
+| Classe | Méthode exacte | Contrôle spécifique |
+|---|---|---|
+| `NativeFunctionalConvergenceTest` | `contentResolverTcxPreviewSurvivesActivityRecreationAndFailedReplacementWithoutImplicitImport` | Identité réelle du provider documentaire D20, UID/signature/métadonnée ; aucun repli Debug |
+| `NativePlatformDurabilityTest` | `aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts` | Opt-in données ; sauvegarde/restauration réelle, provenance et seconde restauration sans doublon |
+| `NativeFunctionalConvergenceTest` | `sessionNavigationNotificationActivityRecreationAndActualFinish` | Opt-in données ; vraie navigation, notification, recréation Activity, fin de séance |
+| `NativeFunctionalConvergenceTest` | `weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity` | Opt-in données ; adoption et départ guidé sans activité canonique doublonnée |
+
+Les FQN des classes ont le préfixe `com.programmesport.adaptive.`. Le paramètre
+instrumentation `class` doit inclure `FQN#méthode`. Conserver la sortie complète,
+le nombre de tests effectivement exécutés et leur identité ; zéro test, skip,
+timeout ou échec ne constitue pas un PASS. Le marqueur/source et les empreintes
+du couple restent attachés à chaque reçu.
+
+Aucune nouvelle permission Santé ou GPS n'est accordée. La notification demande
+le consentement existant approprié sur cette fixture ; un refus n'est pas
+contourné par une permission globale ou dirigée vers le package personnel.
+Les cartes et leur opt-in réseau OSM existant restent indépendants. La grande
+sauvegarde, la mort du processus, les cinq ambitions natives et les lectures
+Santé ne sont pas déclarées qualifiées par les quatre méthodes ci-dessus.
+
+## Preuves host et absence d'écriture après refus
+
+```text
+python -m unittest discover -s tools/native-durability -p test_d20_upgrade.py
+```
+
+`NativeFixtureAdmissionTest` exerce les véritables statements JUnit `@Before` et
+`@After` : un refus entraîne zéro reset initial, zéro corps de test et zéro
+cleanup. Une fixture admise conserve son cleanup même après échec du corps.
+Les contre-épreuves utilisent des fichiers réels pour les marqueurs manquants,
+invalides et le refus Debug physique user0 ; les gardes ne les créent/réparent pas.
+Ce sont des preuves host de sécurité d'admission, pas des résultats Android.

@@ -35,7 +35,11 @@ class D37ExistingEasyOuting private constructor(val plan: Plan) {
                 project.at != facts.at || project.sessions.singleOrNull { it.id == candidate.id } != candidate) return null
             val plan = candidate.plan
             val knownEasy = candidate.methodId == "eccentric-downhill-run" && plan.id == "d35-downhill-run" ||
-                candidate.methodId == "running-flat" && plan.id.startsWith("custom-running-easy-")
+                candidate.methodId == "running-flat" && plan.id.startsWith("custom-running-easy-") ||
+                candidate.methodId == UltraRunning.METHOD && candidate.methodVersion == UltraRunning.VERSION &&
+                    (plan.id.startsWith("ultra-running-j1-custom-running-easy-") ||
+                        plan.id.startsWith("ultra-running-j2-custom-running-easy-") ||
+                        plan.id.startsWith("custom-running-easy-"))
             return plan.takeIf { knownEasy && safeShape(it) }?.let(::D37ExistingEasyOuting)
         }
 

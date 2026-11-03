@@ -5,6 +5,8 @@ import com.programmesport.AmbitionProtocolChoice
 import com.programmesport.Pack
 import com.programmesport.TestProtocol
 import com.programmesport.chemin.c6.AmbitionProtocolQuestion
+import com.programmesport.chemin.c6.AmbitionConfigurationForm
+import com.programmesport.chemin.c5.D38LoadedMethods
 
 /** Presentation of the runtime-qualified inventory supplied by AmbitionProtocols, never a method registry. */
 data class AmbitionConditionValueScene(val value: String, val labelFr: String)
@@ -16,12 +18,16 @@ data class AmbitionProtocolOptionScene(val protocol: TestProtocol,
 data class AmbitionDeclarationOptionScene(val reference: AmbitionDeclarationReference, val labelFr: String,
     val detailFr: String, val recordedAtFr: String)
 
+data class AmbitionConfigurationBindingScene(val key: String, val labelFr: String, val conditions: Map<String, String>)
 data class AmbitionConfigurationFormScene(val scope: String, val labelFr: String,
-    val fields: List<AmbitionConditionFieldScene>, val requiredKeys: Set<String>)
+    val fields: List<AmbitionConditionFieldScene>, val requiredKeys: Set<String>,
+    val bindingOptions: List<AmbitionConfigurationBindingScene> = emptyList(), val bindingRequired: Boolean = false,
+    val unknownsFr: String = "Une durée d'épreuve non renseignée reste inconnue. Aucune date ni fatigue n'est choisie à ta place.")
 data class AmbitionProtocolQuestionScene(val requirementId: String, val titleFr: String,
     val options: List<AmbitionProtocolOptionScene>, val selected: AmbitionProtocolChoice?,
     val whyFr: String, val consequenceFr: String, val declarations: List<AmbitionDeclarationOptionScene> = emptyList(),
-    val declarationSupported: Boolean = false, val configurationForm: AmbitionConfigurationFormScene? = null)
+    val declarationSupported: Boolean = false, val configurationForm: AmbitionConfigurationFormScene? = null,
+    val configurationForms: List<AmbitionConfigurationFormScene> = listOfNotNull(configurationForm))
 data class AmbitionClarificationScene(val questions: List<AmbitionProtocolQuestionScene>,
     val moreQuestions: Boolean = false, val selections: List<AmbitionProtocolQuestionScene> = emptyList(),
     /** Inventory for a person's ongoing edit, before the three visible-question limit. Never rendered wholesale. */
@@ -59,7 +65,7 @@ object AmbitionProtocolScenes {
                 source.detailFr, source.recordedAt?.let { at -> "Enregistrée le " +
                     java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm").withZone(java.time.ZoneOffset.UTC)
                         .format(java.time.Instant.ofEpochMilli(at)) + " UTC" } ?: "Date de version non disponible") }
-            val form = question.configurationScope?.let { scope -> AmbitionConfigurationFormScene(scope,
+            val legacyForm = question.configurationScope?.let { scope -> AmbitionConfigurationFormScene(scope,
                 "Préparer les sorties longues ultra", question.configurationFields.sorted().map { key ->
                     AmbitionConditionFieldScene(key, when (key) {
                         "cycle_start" -> "Lundi de début du cycle (AAAA-MM-JJ)"
@@ -73,13 +79,40 @@ object AmbitionProtocolScenes {
                         AmbitionConditionValueScene(value, if (value == "true") "Oui" else "Non")
                     })
                 }, question.configurationFields - "race_duration_hours") }
-            if (options.isEmpty() && !question.declarationSupported && form == null) null else question to AmbitionProtocolQuestionScene(question.requirement.id,
+            val forms = question.configurationAlternatives.map(::configurationForm).ifEmpty { listOfNotNull(legacyForm) }
+            val form = forms.singleOrNull { it.scope == question.selected?.conditions?.get("scope_id") } ?: forms.singleOrNull()
+            if (options.isEmpty() && !question.declarationSupported && forms.isEmpty()) null else question to AmbitionProtocolQuestionScene(question.requirement.id,
                 names[question.requirement.id] ?: "Capacité à préciser", options, question.selected, question.whyFr,
-                question.consequenceFr, declarations, question.declarationSupported, form)
+                question.consequenceFr, declarations, question.declarationSupported, form, forms)
         }
         val available = rows.filter { requestedEdit || it.first.needsClarification }.map { it.second }
         val selections = if (requestedEdit) emptyList() else rows
             .filter { !it.first.needsClarification && it.first.selected != null }.map { it.second }
         return AmbitionClarificationScene(available.take(3), available.size > 3, selections, rows.map { it.second })
     }
+
+    private fun configurationForm(form: AmbitionConfigurationForm): AmbitionConfigurationFormScene = AmbitionConfigurationFormScene(
+        form.scope, when (form.scope) {
+            D38LoadedMethods.WALK_SCOPE -> "Préparer une marche avec sac"
+            D38LoadedMethods.KIT_SCOPE -> "Porter le sac de course dans une sortie facile"
+            else -> "Préciser cette préparation"
+        }, form.fields.map { key -> AmbitionConditionFieldScene(key, when (key) {
+            "carried_kg" -> if (form.scope == D38LoadedMethods.KIT_SCOPE) "Poids de ton sac de course (3 kg au plus)." else "Poids réel de ton sac en kg"
+            "terrain" -> "Terrain : plat ou vallonné ?"
+            "change" -> "Que veux-tu préparer cette semaine ?"
+            "duration_minutes" -> "Combien de temps as-tu ? (en minutes)"
+            "for_civil_day" -> "Jour de la sortie (AAAA-MM-JJ)"
+            "heat" -> "Fera-t-il très chaud ce jour-là ?"
+            else -> "Condition déclarée"
+        }, form.conditionOptions[key].orEmpty().map { value -> AmbitionConditionValueScene(value, when (value) {
+            "FLAT" -> "Plat"; "HILLY" -> "Vallonné"
+            "INITIAL" -> "Commencer"; "MAINTAIN" -> "Garder la même dose"
+            "LOAD" -> "Augmenter le poids"; "DURATION" -> "Augmenter la durée"
+            "STRONG" -> "Oui"; "NOT_STRONG" -> "Non"; "UNKNOWN" -> "Je ne sais pas"
+            else -> "À préciser"
+        }) }) }, form.requiredKeys,
+        form.bindingOptions.map { AmbitionConfigurationBindingScene(it.key, it.labelFr, it.conditions) }, form.bindingRequired,
+        if (form.scope == D38LoadedMethods.WALK_SCOPE)
+            "Poids ou durée non renseignés : inconnus. Sans durée choisie, seule une durée déjà marchée peut servir de point de départ. 2 h au plus, préparation comprise."
+        else "Poids non renseigné : inconnu. La date d'échéance vient de cette ambition ; si elle a changé, relis-la. La sortie garde sa durée et son intensité.")
 }

@@ -76,7 +76,8 @@ class D41PlacementTransactionTest {
     }
     private fun runCase(longMinutes: Int = 90, body: suspend Fixture.() -> Unit) = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "SYNTHETIC-d41-placement-${UUID.randomUUID()}.db"
+        // Robolectric isolates every method; keep native Windows SQLite journal paths below MAX_PATH.
+        val name = "s.db"
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         try {
             val live = Live()

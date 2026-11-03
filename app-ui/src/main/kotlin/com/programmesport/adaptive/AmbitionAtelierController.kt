@@ -281,8 +281,25 @@ internal class AmbitionAtelierController(
     }
 
     private fun readProjection(facts: PathFacts, text: String, selected: AmbitionConfiguration?, existingGoal: String?): Composed {
+        require(facts.canonicalRevision == com.programmesport.chemin.c6.AmbitionAdoption.revision(facts.journal.entries)) {
+            "Le journal a changé : relis cette ambition."
+        }
         val exclusions = setOfNotNull(existingGoal)
-        val selections = try { AmbitionProtocols.selections(text, facts, selected, exclusions) }
+        // An exact persisted edit may read its own declaration. A creation or modified draft
+        // never acquires that authority merely because another Goal has the same words.
+        val canonicalGoal = facts.journal.input.goals.singleOrNull {
+            it.id == existingGoal && it.name == text && it.ambitionConfiguration == selected
+        }?.takeIf { goal ->
+            val head = facts.journal.entries.singleOrNull {
+                it.kind == "goal" && it.entity == goal.id && !it.deleted &&
+                    it.at in 0..facts.at && it.recorded in 0..facts.at
+            }
+            head != null && runCatching { Codec.json.decodeFromString<Goal>(head.payload) }.getOrNull() == goal
+        }
+        val selections = try {
+            if (canonicalGoal != null) AmbitionProtocols.selections(canonicalGoal, facts)
+            else AmbitionProtocols.selections(text, facts, selected, exclusions)
+        }
         catch (e: IllegalArgumentException) {
             if (selected == null) throw e
             // Fresh inventory is only for explicit repair. NEVER compose with legacy defaults here.

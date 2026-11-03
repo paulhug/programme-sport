@@ -17,6 +17,7 @@ import com.programmesport.ActivityState
 import com.programmesport.chemin.c4.PathSessionCandidate
 import com.programmesport.chemin.c6.PathPlacement
 import com.programmesport.experience.actions.ActionView
+import com.programmesport.experience.ambition.AmbitionScenes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -77,12 +78,16 @@ internal fun AmbitionPlacement2027(
     val sameReview = input != null && submitted == input && ready != null &&
         ready.candidate == candidate && ready.choice.civilDate == input.date && ready.choice.localTime == input.time &&
         ready.choice.zoneId == input.zoneId && ready.choice.offsetSeconds == input.offset &&
-        intended != null && intended.state == ActivityState.PLANNED && intended.at == ready.startAt && intended.targets == candidate.plan.steps
+        intended != null && intended.state == ActivityState.PLANNED && intended.at == ready.startAt &&
+        intended.targets == candidate.plan.steps && intended.carriedKg == candidate.carriedKg
     val mayConfirm = sameReview && reviewCurrent && !busy && errorFr == null && rejected == null
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)
         .testTag("ambition-placement"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         FitText("Choisir un créneau", MaterialTheme.typography.headlineSmall, Modifier.semantics { heading() })
         Text(candidate.plan.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("ambition-placement-session"))
+        AmbitionScenes.carriedWeightFr(candidate.carriedKg)?.let {
+            Text(it, modifier = Modifier.fillMaxWidth().testTag("ambition-placement-carried"))
+        }
         if (date == null || zone == null || envelope == null) {
             Text("Cette séance a changé : relis-la avant de choisir l'heure.", Modifier.testTag("ambition-placement-invalid-envelope"))
         } else {

@@ -47,11 +47,13 @@ internal fun AmbitionDetail2027(
     onClarifyConditions: (() -> Unit)? = null,
     onInspectSource: ((ProofSource) -> Unit)? = null,
     onReviewPath: (() -> Unit)? = null,
+    onPrepareDeadline: ((com.programmesport.Goal, Long?) -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
     var notesOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
     var receiptSourceOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
+    var deadlineGoal by remember(scene.goalId) { mutableStateOf<com.programmesport.Goal?>(null) }
     val palette = universe(Universe.TRAINING)
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
         .testTag("ambition-detail"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -86,6 +88,7 @@ internal fun AmbitionDetail2027(
                     .testTag("ambition-detail-next-session")) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(session.titleFr)
+                        session.carriedFr?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
                         Text("Ouvrir l'aperçu", style = MaterialTheme.typography.labelMedium)
                     }
                 }
@@ -148,6 +151,7 @@ internal fun AmbitionDetail2027(
                                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(session.titleFr, style = MaterialTheme.typography.titleMedium)
                                     Text(session.timingFr, style = MaterialTheme.typography.bodyMedium)
+                                    session.carriedFr?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
                                     Text("Ouvrir l'aperçu existant", style = MaterialTheme.typography.labelMedium)
                                 }
                             }
@@ -225,6 +229,11 @@ internal fun AmbitionDetail2027(
             .forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         SectionHeader("Agir sur cette ambition")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (onPrepareDeadline != null) OutlinedButton({ deadlineGoal = scene.goal },
+                Modifier.heightIn(min = 48.dp).testTag("ambition-detail-deadline"),
+                enabled = scene.canRequestPause && !refreshing) {
+                Text(if (scene.goal.deadline == null) "Choisir une échéance" else "Modifier l'échéance")
+            }
             OutlinedButton(onPreparePause, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-pause"), enabled = scene.canRequestPause) {
                 Text("Mettre en pause")
             }
@@ -239,6 +248,9 @@ internal fun AmbitionDetail2027(
             }
         }
         Spacer(Modifier.height(16.dp))
+    }
+    deadlineGoal?.let { editing ->
+        if (onPrepareDeadline != null) AmbitionDeadline2027(editing, zoneId, { deadlineGoal = null }, onPrepareDeadline)
     }
 }
 

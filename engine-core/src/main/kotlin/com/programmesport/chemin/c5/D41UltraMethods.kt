@@ -73,16 +73,26 @@ object D41UltraMethods {
             distance).metric, target = null, unit = "s")
         val current = RunningPrograms.buildUltra(facts.pack, source.input.copy(goals = listOf(goal)),
             facts.journal.tests, facts.at, goal.id, source.context)
-        if (current.running.plans.none { it == candidate.plan })
-            return listOf("Le volume réalisé ou prévu a réduit la marge hebdomadaire : recompose cette sortie avant placement.")
         if (current.stage == UltraRunning.Stage.UNKNOWN)
             return listOf("Cette sortie ultra n'est plus autorisée par les faits et la fatigue courants.")
+        if (current.running.plans.none { it == candidate.plan }) {
+            // D37 replaces one existing easy segment, retaining the original ultra dose/identity
+            // under its typed marker. Only an exact current C4 replay may authenticate that change.
+            val hasDeclaredPractice = candidate.plan.steps.any { D37PracticeMarkers.read(it.id) != null }
+            val project = if (!hasDeclaredPractice) null else runCatching {
+                CheminProjector.project(com.programmesport.chemin.AmbitionUnderstanding.understand(source.goal.name),
+                    facts, AmbitionProtocols.selections(source.goal, facts))
+            }.getOrNull()
+            val replay = project?.sessions?.singleOrNull { it.id == candidate.id }
+            if (replay != candidate)
+                return listOf("Le volume réalisé, prévu ou les conditions de pratique ont changé : recompose cette sortie avant placement.")
+        }
         return emptyList()
     }
 
     /** Only engine-authored ultra targets require this additional transaction-time replay. */
     fun requiresPlacementReplay(activities: List<Activity>): Boolean = activities.any { activity ->
-        activity.targets.any { it.id.startsWith("ultra-j1-") || it.id.startsWith("ultra-j2-") }
+        activity.targets.any { UltraRunning.isUltraStep(it.id) }
     }
 
     /** Additional refusal gate inside the existing P4 transaction, never a separate write permit. */
@@ -96,9 +106,11 @@ object D41UltraMethods {
         if (candidate.methodId != UltraRunning.METHOD || candidate.methodVersion != UltraRunning.VERSION ||
             review.sources != candidate.sources || activity.targets != candidate.plan.steps || activity.at != review.startAt)
             return refuse()
-        val source = candidate.sources.singleOrNull { it.kind == "goal" } ?: return refuse()
-        val head = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == source.id && !it.deleted }
-            ?.takeIf { it.id == source.revision && it.at == source.at } ?: return refuse()
+        val sources = candidate.sources.filter { it.kind == "goal" }
+        val pairs = sources.mapNotNull { source -> facts.journal.entries.singleOrNull {
+            it.kind == "goal" && it.entity == source.id && !it.deleted && it.id == source.revision && it.at == source.at
+        }?.let { source to it } }
+        val (source, head) = pairs.singleOrNull() ?: return refuse()
         val goal = runCatching { Codec.json.decodeFromString<Goal>(head.payload) }.getOrNull() ?: return refuse()
         val project = runCatching { CheminProjector.project(
             com.programmesport.chemin.AmbitionUnderstanding.understand(goal.name), facts, selections(goal, facts)) }

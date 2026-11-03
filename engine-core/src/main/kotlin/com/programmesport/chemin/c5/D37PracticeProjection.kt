@@ -23,9 +23,14 @@ object D37PracticeProjection {
         fun refuse() = listOf("La pratique ou ses protections ont changé : relis la sortie avant de la placer.")
         if (review.adoption.activities.size != 1 || review.adoption.activities.single().targets != review.candidate.plan.steps ||
             review.adoption.activities.single().at != review.startAt) return refuse()
-        val source = review.candidate.sources.singleOrNull { it.kind == "goal" } ?: return refuse()
-        val head = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == source.id && !it.deleted }
-            ?.takeIf { it.id == source.revision } ?: return refuse()
+        // A combined D41/D37 candidate can cite two instants of this same immutable Goal.
+        // D37's declaration is witnessed by its actual recording instant, never a free source.
+        val sources = review.candidate.sources.filter { it.kind == "goal" }
+        val matches = sources.mapNotNull { source -> facts.journal.entries.singleOrNull {
+            it.kind == "goal" && it.entity == source.id && !it.deleted &&
+                it.id == source.revision && it.recorded == source.at
+        } }
+        val head = matches.singleOrNull() ?: return refuse()
         val goal = runCatching { Codec.json.decodeFromString<Goal>(head.payload) }.getOrNull() ?: return refuse()
         val project = runCatching { CheminProjector.project(AmbitionUnderstanding.understand(goal.name), facts, selections(goal, facts)) }
             .getOrNull() ?: return refuse()
@@ -40,7 +45,8 @@ object D37PracticeProjection {
         candidate.envelope?.civilDay.orEmpty(), candidate.envelope?.zoneId.orEmpty(),
         candidate.envelope?.estimatedMinutes?.toString().orEmpty(), candidate.envelope?.declaredBudgetMinutes?.toString().orEmpty(),
         candidate.envelope?.committedMinutes?.toString().orEmpty(),
-    )).toByteArray(Charsets.UTF_8))
+    ) + if (candidate.carriedKg == null) emptyList() else listOf("carried_kg", candidate.carriedKg.toString()))
+        .toByteArray(Charsets.UTF_8))
 
     fun project(base: PathProject, facts: PathFacts): PathProject {
         val requested = base.requirements.filter { D37PracticeDeclaration.handles(it.selection) }

@@ -9,6 +9,8 @@ import com.programmesport.chemin.c5.D35Downhill
 import com.programmesport.chemin.c5.D35CanonicalDeclarations
 import com.programmesport.chemin.c5.D37PracticeDeclaration
 import com.programmesport.chemin.c5.D41UltraMethods
+import com.programmesport.chemin.c5.D38LoadedMethods
+import com.programmesport.chemin.c5.D38LoadedProjection
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -20,12 +22,19 @@ data class AmbitionProtocolOption(val protocol: TestProtocol, val conditionKeys:
     val labelFr: String? = null, val measureLabelFr: String? = "Le mesurer plutôt")
 data class AmbitionDeclarationOption(val reference: AmbitionDeclarationReference, val labelFr: String,
     val detailFr: String, val recordedAt: Long?)
+
+/** A person selects one current outing; its technical witnesses are never editable text fields. */
+data class AmbitionConfigurationBinding(val key: String, val labelFr: String, val conditions: Map<String, String>)
+data class AmbitionConfigurationForm(val scope: String, val fields: List<String>, val requiredKeys: Set<String>,
+    val conditionOptions: Map<String, List<String>> = emptyMap(),
+    val bindingOptions: List<AmbitionConfigurationBinding> = emptyList(), val bindingRequired: Boolean = false)
 data class AmbitionProtocolQuestion(val requirement: PathRequirement, val options: List<AmbitionProtocolOption>,
     val selected: AmbitionProtocolChoice?, val whyFr: String, val consequenceFr: String,
     val needsClarification: Boolean = true, val declarations: List<AmbitionDeclarationOption> = emptyList(),
     val declarationSupported: Boolean = false,
     val configurationScope: String? = null, val configurationFields: Set<String> = emptySet(),
-    val configurationOptions: Map<String, List<String>> = emptyMap())
+    val configurationOptions: Map<String, List<String>> = emptyMap(),
+    val configurationAlternatives: List<AmbitionConfigurationForm> = emptyList())
 
 /** Typed, optional Goal declaration. C3 comparison and the existing C4 adapters remain authoritative. */
 object AmbitionProtocols {
@@ -201,6 +210,12 @@ object AmbitionProtocols {
                 }
                 return@forEach
             }
+            if (choice.conditions["scope_id"] in setOf(D38LoadedMethods.WALK_SCOPE, D38LoadedMethods.KIT_SCOPE)) {
+                require(D38LoadedMethods.validChoice(requirement, choice)) {
+                    "Relis le poids, le terrain, le jour et la chaleur de cette préparation avec sac."
+                }
+                return@forEach
+            }
             val available = options(pack, requirement)
             val option = choice.protocolId?.let { id -> requireNotNull(available.singleOrNull {
                 it.protocol.id == id && it.protocol.version == choice.protocolVersion
@@ -282,6 +297,14 @@ object AmbitionProtocols {
                 } }
                 if (head == null || current == null) base
                 else D41UltraMethods.selection(current.id, head.id, choice.requirementId)
+            } else if (choice != null && D38LoadedMethods.validChoice(requirement, choice)) {
+                val current = canonicalGoal?.takeIf { it.name == phrase && it.ambitionConfiguration == configuration }
+                val head = current?.let { goal -> facts?.journal?.entries?.singleOrNull {
+                    it.kind == "goal" && it.entity == goal.id && !it.deleted
+                } }
+                if (head == null || current == null) base
+                else D38LoadedMethods.selection(current.id, head.id, choice.requirementId,
+                    requireNotNull(choice.conditions["scope_id"]))
             } else if (choice?.protocolId == null) base else {
                 val protocol = pack.tests.single { it.id == choice.protocolId && it.version == choice.protocolVersion }
                 val directShape = descriptor(requirement, protocol)?.takeIf { admitted(pack, requirement, it) != null }
@@ -307,6 +330,27 @@ object AmbitionProtocols {
         if (configuration != null) validate(phrase, facts.pack, configuration)
         val currentSelections = selections(phrase, facts, configuration, excludedEntityIds)
         return requirements(phrase, facts.pack).mapNotNull { requirement ->
+            if (D38LoadedMethods.supports(requirement)) {
+                val choice = configuration?.choices?.singleOrNull { it.requirementId == requirement.id }
+                val goal = facts.journal.input.goals.singleOrNull { it.id in excludedEntityIds && it.name == phrase }
+                val kitOptions = goal?.let { D38LoadedProjection.options(it, facts) }.orEmpty()
+                val heatOptions = mapOf("heat" to listOf("STRONG", "NOT_STRONG", "UNKNOWN"))
+                return@mapNotNull AmbitionProtocolQuestion(requirement, emptyList(), choice,
+                    "Le poids du sac, le terrain et la chaleur sont tes déclarations du jour. Une marche réalisée sert de point de départ ; un sac de course se porte seulement dans une sortie facile déjà proposée.",
+                    "Après revue et confirmation, ces conditions sont conservées dans cette ambition. Aucune sortie ni mesure n'est enregistrée. La dose et les protections sont relues avant chaque placement.",
+                    needsClarification = choice == null || !D38LoadedMethods.validChoice(requirement, choice),
+                    configurationAlternatives = listOf(
+                        AmbitionConfigurationForm(D38LoadedMethods.WALK_SCOPE,
+                            listOf("carried_kg", "terrain", "change", "duration_minutes", "for_civil_day", "heat"),
+                            setOf("terrain", "change", "for_civil_day", "heat"),
+                            heatOptions + mapOf("terrain" to listOf("FLAT", "HILLY"),
+                                "change" to listOf("INITIAL", "MAINTAIN", "LOAD", "DURATION"))),
+                        AmbitionConfigurationForm(D38LoadedMethods.KIT_SCOPE,
+                            listOf("carried_kg", "for_civil_day", "heat"), setOf("for_civil_day", "heat"), heatOptions,
+                            kitOptions.map { option -> AmbitionConfigurationBinding(option.candidateId, option.labelFr,
+                                mapOf("candidate_id" to option.candidateId, "base_plan_id" to option.planId,
+                                    "base_hash" to option.baseHash)) }, bindingRequired = true)))
+            }
             if (D41UltraMethods.supports(requirement)) {
                 val choice = configuration?.choices?.singleOrNull { it.requirementId == requirement.id }
                 val context = choice?.let { D41UltraMethods.context(it.conditions) }
@@ -399,6 +443,7 @@ object AmbitionProtocols {
             }
             D37PracticeDeclaration.describeChoice(choice)?.let { return@joinToString it }
             D41UltraMethods.describeChoice(choice)?.let { return@joinToString it }
+            D38LoadedMethods.describeChoice(choice)?.let { return@joinToString it }
             val protocol = pack.tests.firstOrNull { it.id == choice.protocolId && it.version == choice.protocolVersion }
             val name = protocol?.let { "${it.name} · ${it.version}" }
                 ?: choice.protocolId?.let { "$it · ${choice.protocolVersion} (ancien catalogue)" } ?: "Protocole inconnu"

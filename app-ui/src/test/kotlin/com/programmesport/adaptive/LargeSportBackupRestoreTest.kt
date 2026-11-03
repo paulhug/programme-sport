@@ -39,20 +39,7 @@ import org.robolectric.annotation.SQLiteMode
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class LargeSportBackupRestoreTest {
     private fun encryptFixture(plain: File, target: File, password: CharArray) {
-        val salt = ByteArray(16) { it.toByte() }; val nonce = ByteArray(12) { (it + 20).toByte() }
-        val header = ByteBuffer.allocate(45).put("PSBACKUP".toByteArray()).put(1.toByte())
-            .putInt(600_000).putInt(plain.length().toInt()).put(salt).put(nonce).array()
-        val spec = PBEKeySpec(password, salt, 600_000, 256)
-        val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-        try {
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
-                init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, nonce)); updateAAD(header)
-            }
-            target.outputStream().use { output ->
-                output.write(header)
-                CipherOutputStream(output, cipher).use { encrypted -> plain.inputStream().use { it.copyTo(encrypted, 8192) } }
-            }
-        } finally { key.fill(0); spec.clearPassword() }
+        LargeSportArchive416.encrypt(plain, target, password)
     }
 
     /** The native 416-event fixture, through real v1 authentication and Room reopen.
@@ -61,8 +48,10 @@ class LargeSportBackupRestoreTest {
     @Test fun authenticated416EventArchiveOver50MiBReopensWithExactHistoryAndHeldPath() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val suffix = UUID.randomUUID().toString()
-        val sourceName = "SYNTHETIC-large-source-$suffix.db"
-        val targetName = "SYNTHETIC-large-target-$suffix.db"
+        // Robolectric already isolates this method's application directory; short filenames also
+        // fit the actual Windows SQLite native path limit under that per-method sandbox.
+        val sourceName = "s.db"
+        val targetName = "t.db"
         val directory = File(context.cacheDir, "SYNTHETIC-large-roundtrip-$suffix").apply { check(mkdirs()) }
         val clock = Clock.fixed(Instant.ofEpochMilli(1_800_000_000_000L), ZoneOffset.UTC)
         val archivedAt = 1_450_000_000_000L
@@ -85,31 +74,18 @@ class LargeSportBackupRestoreTest {
             phase("canonical-small-fixture")
             source = open(sourceName)
             val sourceRepo = Repository(checkNotNull(source), clock)
-            // Keep the historical JSON byte-for-byte, without adding current optional fields.
-            val legacyJson = """{"id":"SYNTHETIC-legacy-goal","name":"SYNTHETIC ancien objectif","quality":null,"metric":"free","target":null,"unit":"","priority":1.0,"deadline":null,"status":"ACTIVE","created":1450000000000,"modified":1450000000000}"""
-            sourceRepo.put("goal", "SYNTHETIC-legacy-goal", legacyJson, archivedAt)
-            val oldActivity = Activity("SYNTHETIC-old-walk", "walk", archivedAt, "UTC", duration = 90, sources = emptyList())
-            sourceRepo.put("activity", oldActivity.id, Codec.json.encodeToString(oldActivity), archivedAt)
-            sourceRepo.put("activity", oldActivity.id, Codec.json.encodeToString(oldActivity.copy(notes = "SYNTHETIC corrected note")), archivedAt)
             val pack = ContentPack.load()
-            val shown = CheminProjector.project(AmbitionUnderstanding.understand(
-                "Je veux tenir un dead hang de 60 secondes en pronation."), sourceRepo.ambitionFacts(pack))
-            val review = sourceRepo.prepareAmbition(shown, 0, pack)
-            val gateway = AssistantGateway(clock)
-            val receipt = sourceRepo.confirmAmbition(review, gateway, gateway.approveReviewed(review.request, false), pack)
-            val original = sourceRepo.readAmbitionPath(receipt.entity, pack)
-            val small = sourceRepo.backup()
+            val fixture = LargeSportArchive416.seed(sourceRepo, pack)
+            val legacyJson = LargeSportArchive416.legacyJson
+            val oldActivity = LargeSportArchive416.oldActivity
+            val original = fixture.original
+            val small = fixture.small
             assertEquals(5, small.entries.size)
-            assertEquals(2, small.entries.count { it.kind == "goal" && it.entity == receipt.entity })
+            assertEquals(2, small.entries.count { it.kind == "goal" && it.entity == fixture.goalId })
             assertNotNull(original.goal.heldPath)
             val sortedSmall = small.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
 
-            val payload = Codec.json.encodeToString(RawActivityObservation("SYNTHETIC-heavy-history",
-                Activity("SYNTHETIC-heavy-history", "bike", archivedAt, "UTC", duration = 3600,
-                    sources = emptyList(), notes = "s".repeat(128 * 1024)), receivedAt = archivedAt))
-            fun heavy(index: Int) = Entry("SYNTHETIC-heavy-$index", "SYNTHETIC-heavy-history", "raw_activity",
-                archivedAt, archivedAt + index, "UTC", if (index == revisions - 1) "{}" else payload,
-                if (index == 0) null else "SYNTHETIC-heavy-${index - 1}", deleted = index == revisions - 1)
+            fun heavy(index: Int) = LargeSportArchive416.heavy(index)
             val plain = File(directory, "SYNTHETIC.json")
             val encrypted = File(directory, "SYNTHETIC.psbackup")
             phase("stream-real-v1-archive")
@@ -173,7 +149,7 @@ class LargeSportBackupRestoreTest {
                         assertTrue(it.moveToFirst()); assertEquals("SYNTHETIC-heavy-${revisions - 1}", it.getString(0))
                     }
                     readable.query("SELECT COUNT(*) FROM heads").use { assertTrue(it.moveToFirst()); assertEquals(4, it.getInt(0)) }
-                    val restored = repo.readAmbitionPath(receipt.entity, pack)
+                    val restored = repo.readAmbitionPath(fixture.goalId, pack)
                     assertEquals(original.current, restored.current)
                     assertEquals(original.before, restored.before)
                     assertEquals(original.goal, restored.goal)

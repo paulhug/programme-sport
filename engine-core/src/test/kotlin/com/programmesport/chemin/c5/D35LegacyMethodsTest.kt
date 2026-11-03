@@ -16,6 +16,24 @@ class D35LegacyMethodsTest {
     private val pack = ContentPack.load()
     private val now = 1_800_000_000_000L
     private val day = 86_400_000L
+
+    @Test fun missingLegacyReferenceUsesTheAdmittedProtocolOnlyAndNeverAProseSuggestion() {
+        for (id in listOf("plank_120", "pushup_max", "pushup_120", "pullup_max", "dips_max", "leger_20m")) {
+            val f = facts(id)
+            val missing = f.copy(journal = f.journal.copy(tests = emptyList()))
+            val o = offer(id, missing)
+            assertEquals(id, setOf(id), o.measurementProtocolIds)
+            assertTrue(o.plans.isEmpty())
+            assertTrue(offer(id, f).measurementProtocolIds.isEmpty())
+            assertTrue(offer(id, missing.copy(journal = missing.journal.copy(input =
+                missing.journal.input.copy(declined = true)))).measurementProtocolIds.isEmpty())
+            assertTrue(offer(id, missing, requirement(id).let { it.copy(selection = it.selection.copy(conditions =
+                it.selection.conditions + ("protocol_version" to "future"))) }).measurementProtocolIds.isEmpty())
+        }
+        val first = offer("pullup_max", facts("pullup_max").let { it.copy(journal = it.journal.copy(tests = emptyList())) },
+            requirement("pullup_max", first = true))
+        assertTrue(first.measurementProtocolIds.isEmpty()) // A submaximal assessment is not a prescribed maximum test.
+    }
     private fun binding(id: String, first: Boolean = false) = D35LegacyMethods.bindings.single {
         it.id == id && (it.scope == D35LegacyMethods.FIRST_SCOPE) == first }
     private fun requirement(id: String, first: Boolean = false): PathRequirement {

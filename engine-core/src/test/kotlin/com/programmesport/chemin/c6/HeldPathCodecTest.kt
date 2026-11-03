@@ -42,6 +42,33 @@ class HeldPathCodecTest {
         assertEquals(AmbitionProtocols.packFingerprint(pack), decoded.packFingerprint)
         assertTrue(decoded.toString().contains("PRIVATE")); assertFalse(decoded.toString().contains(phrase))
     }
+    @Test fun optionalBagMassSurvivesExactlyAndLegacyMissingMassRemainsUnknown() {
+        val (old, project) = held()
+        assertTrue(project.sessions.isNotEmpty())
+        assertTrue(project.sessions.all { it.carriedKg == null })
+        assertTrue(old.project.getValue("sessions").jsonArray.all { "carriedKg" !in it.jsonObject })
+        assertEquals(project, HeldPathCodec.readProject(old))
+
+        val loaded = project.copy(sessions = project.sessions.mapIndexed { index, candidate ->
+            if (index == 0) candidate.copy(carriedKg = 2.375) else candidate
+        })
+        val frozen = HeldPathCodec.capture(loaded, facts().journal, pack, at, old.lastDecision)
+        val read = HeldPathCodec.readProject(frozen)
+        assertEquals(2.375, requireNotNull(read.sessions.first().carriedKg), 0.0)
+        assertEquals(loaded, read)
+        assertEquals(project.sessions.first().plan, read.sessions.first().plan)
+        assertEquals(project.sessions.first().envelope, read.sessions.first().envelope)
+        assertEquals(project.sessions.first().constraintsFr, read.sessions.first().constraintsFr)
+
+        // Exact version-one legacy shape: a missing optional member does not become zero.
+        val legacyJson = JsonObject(frozen.project + ("sessions" to JsonArray(frozen.project.getValue("sessions").jsonArray.map {
+            JsonObject(it.jsonObject.filterKeys { key -> key != "carriedKg" })
+        })))
+        val legacy = frozen.copy(project = legacyJson,
+            snapshotId = AssistantGateway.digest(legacyJson.toString().toByteArray(Charsets.UTF_8)))
+        assertEquals(project, HeldPathCodec.readProject(legacy))
+        assertNull(HeldPathCodec.readProject(legacy).sessions.first().carriedKg)
+    }
     @Test fun legacyGoalWithoutHeldPathRemainsReadableWithoutAnAddedNullField() {
         val goal = AmbitionAdoption.goal(held().second, 0, at)
         val json = Codec.json.encodeToString(goal)

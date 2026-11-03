@@ -11,7 +11,8 @@ object D35HipRom {
     const val VERSION = "d35-c5-v1"
     data class Request(val axis: String, val side: String?, val surface: String)
     data class Report(val plan: Plan?, val blockers: List<String>, val sources: List<SourceRef>,
-        val measurementsFr: List<String>, val notes: List<String>)
+        val measurementsFr: List<String>, val notes: List<String>,
+        val measurementProtocolIds: Set<String> = emptySet())
     fun protocol(axis: String): String? = when (axis) {
         "flexion" -> "split_longitudinal_gap"
         "abduction" -> "split_straddle_gap"
@@ -25,7 +26,8 @@ object D35HipRom {
         val notes = listOf("D35 : trois séries de 30 à 60 s, au plus 180 s par position et par jour ; 3 à 6 séances par semaine.",
             "Jeunes adultes actifs ; aucun effet préventif sur les blessures annoncé. Abduction : consensus, pas essai contrôlé.",
             "Centimètres bassin-sol seulement ; aucun angle ni délai de réussite déduit.")
-        fun blocked(reason: String, measures: List<String> = emptyList()) = Report(null, listOf(reason), emptyList(), measures, notes)
+        fun blocked(reason: String, measures: List<String> = emptyList(), protocols: Set<String> = emptySet()) =
+            Report(null, listOf(reason), emptyList(), measures, notes, protocols)
         val protocolId = protocol(request.axis) ?: return blocked("Déclare l’axe de hanche.")
         if (request.surface.isBlank() || request.surface.length > 200 ||
             request.axis == "flexion" && request.side !in setOf("left", "right") || request.axis == "abduction" && request.side != null)
@@ -54,7 +56,8 @@ object D35HipRom {
         }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id }) }
         if (bySide.values.any { it.isEmpty() }) return blocked(
             if (request.axis == "flexion") "La routine bilatérale exige un premier test comparable de chaque jambe avant ; aucun côté n’est déduit de l’autre." else "Le premier test comparable de cet axe est requis.",
-            sides.map { "Mesurer ${p.id} v${p.version} : ${conditionsDescription(request.axis, it, request.surface)}. Cinq minutes d’échauffement, trois essais, meilleure distance conservée." })
+            sides.map { "Mesurer ${p.id} v${p.version} : ${conditionsDescription(request.axis, it, request.surface)}. Cinq minutes d'échauffement, trois essais, meilleure distance conservée." },
+            setOf(p.id))
         if (bySide.values.any { rows -> rows.groupBy { it.at }.values.any { same -> same.map { it.value }.distinct().size > 1 } })
             return blocked("Deux mesures comparables de même date se contredisent ; corrige le journal.")
         val doses = bySide.values.map { rows ->

@@ -49,7 +49,7 @@ data class ChapterBand(val id: String, val titleFr: String, val entryCriteriaFr:
     val exitCriteriaFr: List<String>, val conditional: Boolean)
 data class Milestone(val id: String, val criterionFr: String, val sources: List<ProofSource>)
 data class SessionScene(val candidate: PathSessionCandidate, val titleFr: String,
-    val sources: List<ProofSource>, val timingFr: String)
+    val sources: List<ProofSource>, val timingFr: String, val carriedFr: String? = null)
 data class RefusalScene(val titleFr: String, val reasonFr: String, val safeWayFr: String, val sourceFr: String = "Par sécurité")
 data class PathScene(val seal: CoverageSeal?, val sealExplanationFr: String, val sealProvenanceFr: String?,
     val coverage: List<CoverageRow>, val chapters: List<ChapterBand>, val milestones: List<Milestone>,
@@ -131,7 +131,7 @@ object AmbitionScenes {
             p?.sessions.orEmpty().map { SessionScene(it, it.plan.name, sources(it.sources, zone),
                 it.startAt?.let { at -> "Proposition du ${date(at, zone)}" }
                     ?: it.envelope?.let { e -> "Option pour le ${e.civilDay} · ${e.estimatedMinutes} min estimées ; horaire à confirmer" }
-                    ?: "Séance proposée, sans date confirmée") },
+                    ?: "Séance proposée, sans date confirmée", carriedWeightFr(it.carriedKg)) },
             p?.coverage.orEmpty().filter { it.seal in setOf(PathSeal.OUT_OF_SCOPE, PathSeal.ACCOMPANIED) }
                 .map { "${capacityName(it.requirement.selection.capacityId)} : ${seal(it.seal).labelFr}. ${it.reasonsFr.joinToString(" ", transform = ::words)}" },
             p?.reasonsFr.orEmpty().map(::words), p?.unknownsFr.orEmpty().map(::words),
@@ -195,6 +195,11 @@ object AmbitionScenes {
         .split(',').filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
     private fun words(text: String): String = AmbitionDisplayText.text(text)
 
+    /** Exact physical field; neither a plan name nor an explanatory note supplies carried mass. */
+    fun carriedWeightFr(kilograms: Double?): String? = kilograms?.takeIf { it.isFinite() && it > 0 }?.let {
+        "Sac : ${BigDecimal.valueOf(it).stripTrailingZeros().toPlainString().replace('.', ',')} kg"
+    }
+
     fun capacityName(id: String): String = names[id] ?: "Capacité à préciser"
     private val names = mapOf(
         "energy.aerobic_base" to "Endurance aérobie", "energy.threshold" to "Seuil", "energy.max_aerobic_power" to "Puissance aérobie maximale",
@@ -211,5 +216,5 @@ object AmbitionScenes {
         "composition_respiration.body_composition" to "Composition corporelle", "composition_respiration.static_dry_apnea" to "Apnée statique à sec",
         "composition_respiration.breath_control" to "Contrôle respiratoire", "skill.running" to "Technique de course", "skill.cycling" to "Technique de vélo",
         "skill.swimming" to "Technique de natation", "skill.climbing" to "Technique d'escalade", "skill.combat" to "Technique de combat",
-        "skill.hybrid_transitions" to "Transitions hybrides")
+        "skill.hybrid_transitions" to "Transitions hybrides", "skill.unmapped:kitesurf" to "Technique du kitesurf")
 }

@@ -100,12 +100,15 @@ private fun WPathTimeEnvelope.read() = PathTimeEnvelope(civilDay, zoneId, estima
     val sources: List<WSourceRef>,
     val reasonsFr: List<String>,
     val constraintsFr: List<String>,
-    val envelope: WPathTimeEnvelope?
+    val envelope: WPathTimeEnvelope?,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val carriedKg: Double? = null
 )
 
-private fun PathSessionCandidate.wire() = WPathSessionCandidate(id, methodId, methodVersion, requirementIds, plan, startAt, sources.map { it.wire() }, reasonsFr, constraintsFr, envelope?.let { it.wire() })
+private fun PathSessionCandidate.wire() = WPathSessionCandidate(id, methodId, methodVersion, requirementIds, plan, startAt, sources.map { it.wire() }, reasonsFr, constraintsFr, envelope?.let { it.wire() }, carriedKg)
 
-private fun WPathSessionCandidate.read() = PathSessionCandidate(id, methodId, methodVersion, requirementIds, plan, startAt, sources.map { it.read() }, reasonsFr, constraintsFr, envelope?.let { it.read() })
+private fun WPathSessionCandidate.read() = PathSessionCandidate(id, methodId, methodVersion, requirementIds, plan, startAt, sources.map { it.read() }, reasonsFr, constraintsFr, envelope?.let { it.read() }, carriedKg)
 
 @Serializable private data class WAmbitionSpec(
     val phrase: String,
@@ -406,6 +409,7 @@ object HeldPathCodec {
         return Codec.json.decodeFromJsonElement<WPathProject>(held.project).read().also {
             require(it.canonicalRevision == held.sourceRevision && it.at <= held.adoptedAt)
             require(it.sessions.all { candidate -> candidate.plan.steps.isNotEmpty() })
+            require(it.sessions.all { candidate -> candidate.carriedKg?.let { kg -> kg.isFinite() && kg >= 0 } != false })
         }
     }
 

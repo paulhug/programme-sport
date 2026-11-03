@@ -30,6 +30,7 @@ object PathMethods {
         com.programmesport.chemin.c5.D35Downhill.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35CanonicalDeclarations.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D37PracticeDeclaration.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D38LoadedMethods.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D41UltraMethods.descriptor(method.selection) == method
 
     /** TEST admission remains catalogue-backed. Only named D35 descriptors may use actual canonical declarations. */
@@ -39,6 +40,7 @@ object PathMethods {
         MethodBasis.CANONICAL_DECLARATION -> method.protocolIds.isEmpty() && method.declarationKind != null &&
             (com.programmesport.chemin.c5.D35CanonicalDeclarations.inputsAdmitted(method, facts) ||
                 com.programmesport.chemin.c5.D37PracticeDeclaration.inputsAdmitted(method, facts) ||
+                com.programmesport.chemin.c5.D38LoadedMethods.inputsAdmitted(method, facts) ||
                 com.programmesport.chemin.c5.D41UltraMethods.inputsAdmitted(method, facts))
     }
 
@@ -69,6 +71,7 @@ object PathMethods {
 
     /** Rechecked at the actual explicit placement, including canonical future PLANNED activities. */
     fun placementBlockers(candidate: PathSessionCandidate, facts: PathFacts, startAt: Long): List<String> =
+        com.programmesport.chemin.c5.D38LoadedMethods.placementBlockers(candidate, facts, startAt) +
         com.programmesport.chemin.c5.D37PracticeProjection.placementBlockers(candidate, facts, startAt) + if (candidate.methodId in setOf("hip-rom-split-flexion", "hip-rom-split-abduction")) {
             if (candidate.methodVersion != VERSION) listOf("La version de la méthode D35 a changé ; relire la séance.")
             else com.programmesport.chemin.c5.D35HipRom.placementBlockers(candidate.plan, facts.journal, facts.at, startAt)
@@ -81,6 +84,7 @@ object PathMethods {
 
     private fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
         val s = r.selection
+        if (com.programmesport.chemin.c5.D38LoadedMethods.handles(s)) return com.programmesport.chemin.c5.D38LoadedMethods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D41UltraMethods.handles(s)) return com.programmesport.chemin.c5.D41UltraMethods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D37PracticeDeclaration.handles(s)) return com.programmesport.chemin.c5.D37PracticeDeclaration.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35Methods.handles(s)) return com.programmesport.chemin.c5.D35Methods.evaluate(r, f)

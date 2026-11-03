@@ -8,6 +8,7 @@ import com.programmesport.chemin.c6.AmbitionProtocols
 import com.programmesport.chemin.c6.HeldPathCodec
 import com.programmesport.chemin.c5.D37PracticeDeclaration
 import com.programmesport.chemin.c5.D41UltraMethods
+import com.programmesport.chemin.c5.D38LoadedMethods
 
 /** A fresh placement proposal is not a revision of the held document and never a placement permit.
  * P4 must still review an explicit instant through PathPlacement, including the current method's
@@ -61,16 +62,32 @@ object HeldPathPlacement {
         fun sameRequirement(a: PathRequirement, b: PathRequirement): Boolean {
             val conditions = a.selection.conditions
             if (conditions["declaration_id"] != old.entity || conditions["declaration_revision"] != old.id ||
-                !(D37PracticeDeclaration.handles(a.selection) || D41UltraMethods.handles(a.selection))) return false
+                !(D37PracticeDeclaration.handles(a.selection) || D41UltraMethods.handles(a.selection) || D38LoadedMethods.handles(a.selection))) return false
             return a.copy(selection = a.selection.copy(conditions = conditions +
                 ("declaration_revision" to current.id))) == b
         }
         fun sameCandidate(a: PathSessionCandidate, b: PathSessionCandidate): Boolean {
             // D41 cites the event's sporting instant; D37 cites when its declaration was recorded.
             // The immutable Goal witness above admits only this self-reference metadata change.
-            val before = if (a.methodId == UltraRunning.METHOD) oldSource.copy(at = old.at) else oldSource
-            val after = if (a.methodId == UltraRunning.METHOD) newSource.copy(at = current.at) else newSource
+            val before = if (a.methodId == UltraRunning.METHOD || a.methodId == D38LoadedMethods.WALK_METHOD || a.carriedKg != null) oldSource.copy(at = old.at) else oldSource
+            val after = if (a.methodId == UltraRunning.METHOD || a.methodId == D38LoadedMethods.WALK_METHOD || a.carriedKg != null) newSource.copy(at = current.at) else newSource
             if (before !in a.sources || after !in b.sources) return false
+            val combinedPractice = (a.methodId == UltraRunning.METHOD || a.carriedKg != null) &&
+                a.plan.steps.any { com.programmesport.chemin.c5.D37PracticeMarkers.read(it.id) != null } &&
+                b.plan.steps.any { com.programmesport.chemin.c5.D37PracticeMarkers.read(it.id) != null }
+            if (combinedPractice) {
+                // Both declarations cite this same immutable Goal: D41 uses its business instant,
+                // D37 its recording instant. An equal pair can become distinct after P4 metadata.
+                // Normalize only these two witnessed event timestamps for the local comparison.
+                val canonical = after
+                val previous = a.copy(sources = a.sources.map {
+                    if (it == before || it == oldSource) canonical else it
+                }.distinct())
+                val next = b.copy(sources = b.sources.map {
+                    if (it == after || it == newSource) canonical else it
+                }.distinct())
+                return sameContentForFreshEnvelope(previous, next)
+            }
             return sameContentForFreshEnvelope(a.copy(sources = a.sources.map { if (it == before) after else it }), b)
         }
     }

@@ -1,0 +1,284 @@
+package com.programmesport.adaptive
+
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.programmesport.*
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.cos
+import kotlin.math.abs
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.geometry.LatLng
+
+/** CW065: new diagnostic scenarios, not a replay of the two already-qualified C10 methods.
+ * Only synthetic public locations enter a real NativeRouteMap. No Android location provider,
+ * permission, cache setting, concurrency parameter, network transport or journal is modified.
+ */
+@RunWith(AndroidJUnit4::class)
+class NativeMapDynamicPerformanceDeviceTest {
+    @get:Rule val compose = createEmptyComposeRule()
+    private val args get() = InstrumentationRegistry.getArguments()
+    private val publicStart = GeoPoint(45.0, 6.0)
+
+    @Before fun requireExplicitIsolatedDynamicFixture() {
+        requireNativeD20Fixture(realNetwork = true)
+        check(args.getString("nativeMapDynamicScenario") == "cw065-v1") { "CW065_EXPLICIT_SCENARIO_REQUIRED" }
+        check(args.getString("nativeMapPixelCapture") == "true") { "CW065_EXPLICIT_PIXEL_CAPTURE_REQUIRED" }
+        check(args.getString("nativeMapDynamicRun").orEmpty().matches(Regex("[a-z0-9][a-z0-9-]{7,39}"))) {
+            "CW065_RUN_ID_REQUIRED"
+        }
+    }
+
+    /** CW065 1 + 2 + pixels: one bounded grouped observation, no provider tuning. */
+    @Test fun sixtySecondFollowingThenFiveScreensAndThreeZoomLevelsWithPixels() {
+        DynamicScene("following-and-traversal").use { scene ->
+            scene.open()
+            scene.followForSixtySeconds()
+            scene.enableLocation(false)
+            repeat(5) { index -> scene.panOneScreen(index + 1) }
+            repeat(3) { index -> scene.zoomOutOneLevel(index + 1) }
+        }
+    }
+
+    /** CW065 4: the bench must actually supply the externally limited mobile connection.
+     * A declared rate is metadata, not a measurement or proof of network shaping.
+     */
+    @Test fun externallyLimitedCellularFollowingWithPixels() {
+        check(args.getString("nativeMapLimitedNetwork") == "true") { "CW065_LIMITED_NETWORK_EXPLICIT_OPT_IN_REQUIRED" }
+        val limit = args.getString("nativeMapDeclaredLimitKbps")?.toIntOrNull()
+        check(limit != null && limit in 64..100_000) { "CW065_DECLARED_EXTERNAL_RATE_LIMIT_REQUIRED" }
+        val connectivity = InstrumentationRegistry.getInstrumentation().targetContext
+            .getSystemService(ConnectivityManager::class.java)
+        val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+        check(capabilities != null && capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+            !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+            !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+            "CW065_VALIDATED_CELLULAR_CONNECTION_REQUIRED_NO_NETWORK_SWITCHING_BY_TEST"
+        }
+        DynamicScene("limited-cellular-following").use { scene ->
+            scene.open()
+            scene.followForSixtySeconds(JSONObject().put("transport", "validated_cellular")
+                .put("external_limit_declared_kbps", limit).put("limit_independently_verified_by_test", false))
+        }
+    }
+
+    /** Run once, then let the existing bench force-stop ONLY the isolated D20 app. */
+    @Test fun coldProcessReopenBaselineWithPixels() {
+        DynamicScene("reopen-baseline").use { scene ->
+            val opening = scene.open()
+            scene.evidence.saveBaseline(opening)
+        }
+    }
+
+    /** A new app process is mandatory. ActivityScenario.recreate cannot satisfy the witness. */
+    @Test fun reopenAfterActualProcessDeathWithPixels() {
+        DynamicScene("reopen-after-process-death").use { scene ->
+            val before = scene.evidence.requireActualProcessReopen()
+            scene.open(JSONObject().put("comparison", "same_public_viewport_new_process_no_cache_reset")
+                .put("baseline_http_200", before.getLong("http_200"))
+                .put("baseline_http_304", before.getLong("http_304"))
+                .put("cache_conclusion", "review_counts_and_pixel_witnesses_no_blank_tile_assumption"))
+        }
+    }
+
+    private inner class DynamicScene(scenario: String) : AutoCloseable {
+        private val scene = NativeMapScene(compose)
+        private val online = mutableStateOf(false)
+        private val locationEnabled = mutableStateOf(false)
+        private val location = mutableStateOf(OutdoorLocationState())
+        private val controls = OutdoorMapControls()
+        private val nativeView = AtomicReference<MapView>()
+        private val nativeMap = AtomicReference<MapLibreMap>()
+        private val nativeWindow = AtomicReference<Window>()
+        val evidence: NativeMapDynamicEvidence
+
+        init {
+            try {
+                scene.onActivity { activity -> activity.setContent { MaterialTheme {
+                    Column(Modifier.fillMaxSize()) {
+                        Row {
+                            TextButton(onClick = { controls.zoomOut() }, modifier = Modifier.testTag("cw065-zoom-out")) { Text("−") }
+                        }
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            NativeRouteMap(publicStart, null, null, online.value,
+                                location = location.value, locationEnabled = locationEnabled.value,
+                                modifier = Modifier.fillMaxSize(), bare = true, controls = controls)
+                            // The real bare map delegates attribution to its host. Keep it
+                            // visible in this host and in the composed-window pixel witness.
+                            Text(controls.attribution, style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.align(Alignment.BottomEnd)
+                                    .background(MaterialTheme.colorScheme.surface).padding(4.dp))
+                        }
+                    }
+                } } }
+                waitFor("native map creation") {
+                    scene.onActivity { activity -> findMap(activity.window.decorView)?.let { view ->
+                        nativeWindow.set(activity.window); nativeView.set(view); view.getMapAsync { nativeMap.set(it) }
+                    } }
+                    nativeMap.get() != null && nativeView.get()?.isShown == true
+                }
+                evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario)
+                // Choose OSM using the real page's controls while online is still false.
+                compose.runOnIdle { controls.options = true }
+                compose.onNodeWithText("OSM", useUnmergedTree = true).performClick()
+                compose.runOnIdle { controls.options = false }
+                waitFor("OSM chosen without an IGN network request") { controls.layer == MapLayer.OSM.title }
+            } catch (failure: Throwable) { scene.close(); throw failure }
+        }
+
+        fun open(extra: JSONObject = JSONObject()): JSONObject {
+            evidence.begin("opening", existingStyle = false)
+            compose.runOnIdle { online.value = true }
+            settle("opening")
+            return evidence.report(extra.put("following", false).put("network", "production_guarded_osm"))
+        }
+
+        fun enableLocation(enabled: Boolean) {
+            compose.runOnIdle { locationEnabled.value = enabled }
+            if (!enabled) waitFor("camera leaves follow mode") { !controls.following }
+        }
+
+        private fun fix(distanceM: Double) = OutdoorLocationState(
+            OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE,
+            OutdoorLocationFix(GeoPoint(publicStart.lat,
+                publicStart.lon + distanceM / (111_320.0 * cos(Math.toRadians(publicStart.lat)))),
+                5.0, SystemClock.elapsedRealtimeNanos(), provider = "cw065-public-synthetic"))
+
+        fun followForSixtySeconds(profile: JSONObject = JSONObject()) {
+            compose.runOnIdle { location.value = fix(0.0); locationEnabled.value = true }
+            waitFor("real follow mode enabled") { controls.following }
+            evidence.begin("following-60s")
+            val began = SystemClock.elapsedRealtime()
+            var lastStep = -1L
+            var updates = 0
+            while (SystemClock.elapsedRealtime() - began < 60_000) {
+                val step = (SystemClock.elapsedRealtime() - began) / 2_000
+                if (step != lastStep) {
+                    compose.runOnIdle { location.value = fix(step * 2.8) }
+                    lastStep = step; updates++
+                    check(controls.following) { "CW065_FOLLOW_MODE_WAS_LOST" }
+                }
+                evidence.pulse(); Thread.sleep(16)
+            }
+            compose.runOnIdle { location.value = fix(84.0) }; updates++
+            pump(600)
+            var target: GeoPoint? = null
+            scene.onActivity { nativeMap.get().cameraPosition.target?.let { target = GeoPoint(it.latitude, it.longitude) } }
+            val moved = requireNotNull(target).let { RouteMath.distance(publicStart, it) }
+            assertTrue("Synthetic movement did not reach the real native camera", moved in 40.0..200.0)
+            val expected = GeoPoint(publicStart.lat,
+                publicStart.lon + 84.0 / (111_320.0 * cos(Math.toRadians(publicStart.lat))))
+            assertTrue("The native camera did not follow the final synthetic fix", RouteMath.distance(expected, requireNotNull(target)) <= 20.0)
+            evidence.report(profile.put("following", true).put("synthetic_speed_mps", 1.4)
+                .put("synthetic_duration_ms", 60_000).put("synthetic_distance_m", 84)
+                .put("fix_count", updates).put("fix_interval_target_ms", 2_000))
+        }
+
+        fun panOneScreen(screen: Int) {
+            evidence.begin("pan-screen-$screen")
+            var before: GeoPoint? = null
+            scene.onActivity { nativeMap.get().cameraPosition.target?.let { before = GeoPoint(it.latitude, it.longitude) } }
+            val input = AtomicReference<NativeMapTestTouchInput>()
+            scene.onActivity { input.set(NativeMapTestTouchInput(nativeView.get(), compose)) }
+            // Two half-screen tactile swipes = one viewport width, repeated for five screens.
+            repeat(2) {
+                val touch = input.get()
+                touch.down(touch.width * .75f, touch.height * .5f)
+                try {
+                    repeat(16) {
+                        Thread.sleep(32)
+                        touch.moveBy(-touch.width / 32f, 0f)
+                        evidence.pulse()
+                    }
+                } finally { touch.releaseAll() }
+                pump(100)
+            }
+            settle("pan-screen-$screen", requireIdle = true)
+            var changed = false
+            var observedWidth = 0.0
+            scene.onActivity { nativeMap.get().cameraPosition.target?.let {
+                changed = before != GeoPoint(it.latitude, it.longitude)
+                val old = requireNotNull(before)
+                val oldPixel = nativeMap.get().projection.toScreenLocation(LatLng(old.lat, old.lon))
+                val newPixel = nativeMap.get().projection.toScreenLocation(it)
+                observedWidth = abs(oldPixel.x - newPixel.x).toDouble() / nativeView.get().width
+            } }
+            assertTrue("Long pan did not move the actual native camera", changed)
+            evidence.report(JSONObject().put("following", false).put("screen_index", screen)
+                .put("requested_touch_distance_in_viewport_widths", 1.0)
+                .put("observed_camera_shift_in_viewport_widths", observedWidth))
+        }
+
+        fun zoomOutOneLevel(level: Int) {
+            evidence.begin("zoom-out-$level")
+            var before = 0.0
+            scene.onActivity { before = nativeMap.get().cameraPosition.zoom }
+            compose.onNodeWithTag("cw065-zoom-out").performClick()
+            settle("zoom-out-$level", requireIdle = true)
+            var after = 0.0
+            scene.onActivity { after = nativeMap.get().cameraPosition.zoom }
+            assertTrue("Real native camera did not zoom out", before - after > .8)
+            evidence.report(JSONObject().put("following", false).put("zoom_out_index", level)
+                .put("actual_zoom_delta", before - after))
+        }
+
+        private fun settle(label: String, requireIdle: Boolean = false) {
+            val began = SystemClock.elapsedRealtime()
+            waitFor("settled $label", 60_000) {
+                evidence.pulse()
+                val s = evidence.snapshot()
+                s.styleReady && s.fullFrames > 0 && GuardedMapResources.activeRequests == 0 &&
+                    (!requireIdle || evidence.cameraSettledSincePhase()) &&
+                    SystemClock.elapsedRealtime() - began >= 500
+            }
+            assertEquals("Native loading failed during $label", 0L, evidence.snapshot().failures)
+        }
+
+        private fun pump(milliseconds: Long) {
+            val until = SystemClock.elapsedRealtime() + milliseconds
+            while (SystemClock.elapsedRealtime() < until) { evidence.pulse(); Thread.sleep(16) }
+        }
+
+        private fun waitFor(label: String, timeout: Long = 60_000, condition: () -> Boolean) {
+            val until = SystemClock.elapsedRealtime() + timeout
+            while (!condition()) {
+                check(SystemClock.elapsedRealtime() < until) { "CW065_TIMEOUT: $label" }
+                compose.mainClock.advanceTimeByFrame(); Thread.sleep(16)
+            }
+        }
+
+        override fun close() { try { evidence.close() } finally { scene.close() } }
+    }
+
+    private fun findMap(view: View): MapView? {
+        if (view is MapView) return view
+        if (view is ViewGroup) for (index in 0 until view.childCount) findMap(view.getChildAt(index))?.let { return it }
+        return null
+    }
+}

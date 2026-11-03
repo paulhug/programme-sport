@@ -281,6 +281,7 @@ internal fun AmbitionAtelier2027(
                                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(session.titleFr, style = MaterialTheme.typography.titleMedium)
                                     Text(session.timingFr, style = MaterialTheme.typography.bodyMedium)
+                                    session.carriedFr?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
                                     Text("Ouvrir l'aperçu de séance", style = MaterialTheme.typography.labelMedium)
                                 }
                             }

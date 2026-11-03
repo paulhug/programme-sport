@@ -27,6 +27,11 @@ import org.junit.runner.RunWith
 /** Real Activity/Application/service. Only a fresh disposable debug installation is accepted. */
 @RunWith(AndroidJUnit4::class)
 class NativePlatformDurabilityTest {
+    private var fixtureMethod: String? = null
+    @get:Rule(order = 0) val fixtureSelection = org.junit.rules.TestRule { base, description ->
+        fixtureMethod = description.methodName
+        base
+    }
     private val composeClock=androidx.compose.ui.test.junit4.createEmptyComposeRule()
     @get:Rule val mapLaunchClock=org.junit.rules.TestRule { base,description ->
         if(description.methodName in setOf("nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss",
@@ -35,20 +40,30 @@ class NativePlatformDurabilityTest {
             composeClock.apply(base,description) else base
     }
     private lateinit var app: SportApplication
+    private val fixtureAdmission = NativeFixtureAdmission()
     @Before fun setup() = runBlocking {
         val instrumentation=InstrumentationRegistry.getInstrumentation()
-        check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture")=="true") { "EXPLICIT_DISPOSABLE_INSTALL_REQUIRED" }
         app=instrumentation.targetContext.applicationContext as SportApplication
-        check(app.packageName=="com.programmesport.adaptive.debug")
-        val marker=File(app.noBackupFilesDir,"native-durability-disposable")
-        check(marker.exists() || !app.getDatabasePath(EncryptedDatabase.NAME).exists()) { "EXISTING_USER_DATABASE_REFUSED" }
-        marker.writeText("fixture-only")
+        fixtureAdmission.verify {
+            check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture")=="true") { "EXPLICIT_DISPOSABLE_INSTALL_REQUIRED" }
+            if (app.packageName == D20FixturePolicy.APP) {
+                check(D20FixtureScenarios.kind(NativePlatformDurabilityTest::class.java.name,
+                    fixtureMethod.orEmpty(), InstrumentationRegistry.getArguments().getString("nativeD20DataFixture") == "true")
+                    == D20FixtureScenarios.Kind.BACKUP) { "D20_PLATFORM_SCENARIO_NOT_ADMITTED" }
+                requireNativeD20Fixture()
+            } else {
+                requireExistingNativeDebugFixture(app.packageName,
+                    android.os.Build.HARDWARE in setOf("ranchu", "goldfish"),
+                    app.getSystemService(android.os.UserManager::class.java).isSystemUser,
+                    File(app.noBackupFilesDir,"native-durability-disposable"))
+            }
+        }
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_RESET_REQUESTED)
         app.repo.reset()
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_READY)
     }
     @After fun cleanup() = runBlocking {
-        if(::app.isInitialized) {
+        if(fixtureAdmission.admitted && ::app.isInitialized) {
             app.activeSession.runtime.release()
             app.stopService(Intent(app,ActiveSessionService::class.java))
             app.repo.reset(); OfflineMapFiles.purge(app)

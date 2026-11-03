@@ -39,6 +39,7 @@ object ActionPresentation {
     fun verbFr(capability: String) = when (capability) {
         "complete_goal" -> "Terminer l’objectif"
         "extend_goal_deadline" -> "Prolonger l’échéance"
+        "set_ambition_deadline" -> "Modifier l'échéance de l'ambition"
         "pause_goal" -> "Mettre en pause l'objectif"
         "cancel_planned_activity" -> "Annuler la séance prévue"
         else -> "Appliquer"

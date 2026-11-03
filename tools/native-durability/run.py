@@ -131,11 +131,69 @@ def main():
     print(json.dumps({'status': 'VALIDÉ INSTRUMENTATION', 'tests': len(result['tests']), 'output': str(args.output)}))
 
 
+def large_backup_host_request(package, runner, selection, ready, result_file, extra, receipt):
+    """Closed parameters for this new D20 use of the existing process helper, before any ADB call."""
+    app = 'com.programmesport.adaptive.d20'
+    method = 'authenticated416EventsSurviveActualHostProcessDeath'
+    expected = 'com.programmesport.adaptive.NativeLargeSportBackupTest#' + method
+    found = re.fullmatch(r'no_backup/SYNTHETIC-large-backup-([a-zA-Z0-9_-]{8,64})/ready\.json', ready)
+    if (package != app or runner != app+'.test/androidx.test.runner.AndroidJUnitRunner' or selection != expected or
+            result_file != 'files/native-platform-results.json' or found is None):
+        raise ValueError('Closed D20 large backup selection required')
+    run = found.group(1)
+    if receipt != f'files/native-large-backup-{run}-receipt.json' or len(extra) != 15:
+        raise ValueError('Exact D20 run receipt and flags required')
+    flags = {}
+    for offset in range(0, len(extra), 3):
+        switch, key, value = extra[offset:offset+3]
+        if switch != '-e' or key in flags:
+            raise ValueError('Duplicated or non-instrumentation large backup flag')
+        flags[key] = value
+    expected_flags = {'nativePlatformFixture':'true','nativeD20IsolatedFixture':'true',
+        'nativeD20LargeBackupFixture':'true','nativeLargeBackupRun':run,'nativeSourceSha':flags.get('nativeSourceSha')}
+    if flags != expected_flags or not re.fullmatch(r'[0-9a-f]{40}', flags.get('nativeSourceSha','')) or flags['nativeSourceSha'] == '0'*40:
+        raise ValueError('Exact D20 source and independent opt-ins required')
+    return run, flags['nativeSourceSha'], ready.rsplit('/',1)[0]
+
+
+def validate_large_backup_process_receipt(checkpoint, receipt, result):
+    """Native rows/authentication and process birth must agree with the observed host checkpoint."""
+    required = ('source', 'run', 'method', 'committed_rows', 'heads', 'plain_bytes', 'encrypted_bytes',
+                'plain_sha256', 'encrypted_sha256', 'expected_sha256', 'journal_sha256')
+    if any(receipt.get(key) != checkpoint.get(key) or key not in checkpoint for key in required):
+        raise ValueError('Large backup receipt differs from the committed writer')
+    if (receipt.get('complete') is not True or receipt.get('synthetic') is not True or
+            receipt.get('process_death_confirmed') is not True or receipt.get('synthetic_files_removed') is not True or
+            receipt.get('native_sqlcipher_verified') is not True or receipt.get('two_connections_reopened') is not True or
+            receipt.get('auth_staging_restore_retry_verified') is not True or receipt.get('committed_rows') != 416 or
+            receipt.get('heads') != 4 or not isinstance(receipt.get('plain_bytes'), int) or receipt['plain_bytes'] <= 50*1024*1024):
+        raise ValueError('Incomplete native large backup proof')
+    writer, reader = checkpoint.get('pid'), receipt.get('reader_pid')
+    old_start, new_start = checkpoint.get('process_start_elapsed_ms'), receipt.get('reader_process_start_elapsed_ms')
+    if (not isinstance(writer, int) or writer <= 0 or not isinstance(reader, int) or reader <= 0 or reader == writer or
+            result.get('process_pid') != reader or receipt.get('writer_pid') != writer or
+            receipt.get('writer_process_start_elapsed_ms') != old_start or
+            not isinstance(old_start, int) or not isinstance(new_start, int) or new_start <= old_start or
+            not isinstance(checkpoint.get('checkpoint_elapsed_ms'), int) or new_start < checkpoint['checkpoint_elapsed_ms']):
+        raise ValueError('Actual distinct reader process birth is missing')
+
+
 def force_stop(adb, call, output, timeout, *, package=PACKAGE, runner=RUNNER,
                checkpoint_class='com.programmesport.NativeProcessCheckpointTest',
                ready='files/native-durability-checkpoint-ready.json',
-               result_file='files/native-durability-results.json', extra=()):
-    call('shell', 'run-as', package, 'rm', '-f', ready)
+               result_file='files/native-durability-results.json', extra=(), process_receipt=None):
+    # Large-backup writers require a fresh run directory themselves; retain any previous
+    # checkpoint on a refused run instead of deleting its diagnostic evidence first.
+    large_request = None
+    if process_receipt is not None:
+        large_request = large_backup_host_request(package,runner,checkpoint_class,ready,result_file,extra,process_receipt)
+        # The package and the private relative path above contain only closed, allowlisted characters.
+        # One shell command preserves quoting through adb; no APK/data/key is read or modified here.
+        probe = f"run-as {package} sh -c 'if test -e {large_request[2]}; then printf EXISTS; else printf ABSENT; fi'"
+        if call('shell',probe).strip() != 'ABSENT':
+            raise ValueError('Existing synthetic large backup run refused before writer launch')
+    else:
+        call('shell', 'run-as', package, 'rm', '-f', ready)
     writer_args = ['shell', 'am', 'instrument', '-w', '-r', '-e', 'class', checkpoint_class, *extra, '-e', 'durabilityPhase', 'write', runner]
     with (output/'force-stop-writer.txt').open('w') as log:
         writer = subprocess.Popen([*adb, *writer_args], stdout=log, stderr=subprocess.STDOUT)
@@ -153,6 +211,9 @@ def force_stop(adb, call, output, timeout, *, package=PACKAGE, runner=RUNNER,
                     time.sleep(1)
             if checkpoint is None:
                 raise RuntimeError('No committed checkpoint; refusing process-death claim')
+            if large_request is not None and (checkpoint.get('run') != large_request[0] or
+                    checkpoint.get('source') != large_request[1] or checkpoint.get('method') != checkpoint_class.split('#')[1]):
+                raise ValueError('Checkpoint is not the selected new D20 large backup run')
             (output/'force-stop-writer-checkpoint.json').write_text(json.dumps(checkpoint, indent=2)+'\n')
             pid = checkpoint['pid']
             running = call('shell', 'pidof', package).split()
@@ -172,11 +233,16 @@ def force_stop(adb, call, output, timeout, *, package=PACKAGE, runner=RUNNER,
             result = json.loads(call('shell', 'run-as', package, 'cat', result_file))
             (output/'force-stop-reader-results.json').write_text(json.dumps(result, indent=2)+'\n')
             classify(result)
-            if result['run_count'] != 1 or result['tests'][0].get('class') != checkpoint_class:
+            validate_selection(result, [checkpoint_class])
+            if result['run_count'] != 1:
                 raise RuntimeError('Reader proof belongs to another instrumentation')
             # Native runner metadata, never inferred from recreating an object.
             if not isinstance(result.get('process_pid'), int) or result['process_pid'] == pid:
                 raise RuntimeError('Missing new reader PID')
+            if process_receipt is not None:
+                receipt = json.loads(call('shell', 'run-as', package, 'cat', process_receipt))
+                validate_large_backup_process_receipt(checkpoint, receipt, result)
+                (output/'force-stop-native-large-backup.json').write_text(json.dumps(receipt, indent=2)+'\n')
             proof = {'level': 'process réellement tué', 'mechanism': 'adb am force-stop',
                      'writer_pid': pid,
                      'writer_alive_before_kill': True, 'writer_absent_after_kill': True,

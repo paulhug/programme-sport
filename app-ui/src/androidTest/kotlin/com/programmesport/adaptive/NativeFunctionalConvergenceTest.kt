@@ -39,11 +39,11 @@ class NativeFunctionalConvergenceTest {
             check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture")=="true")
             val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SportApplication
             if (app.packageName == D20FixturePolicy.APP) {
-                // This admission opens the document scenario only, not the other UI/system-setting suites.
-                check(fixtureMethod == "contentResolverTcxPreviewSurvivesActivityRecreationAndFailedReplacementWithoutImplicitImport") {
-                    "D20_DOCUMENT_SCENARIO_ONLY"
-                }
-                documentRoot = requireNativeD20DocumentsFixture()
+                val scenario = checkNotNull(D20FixtureScenarios.kind(NativeFunctionalConvergenceTest::class.java.name,
+                    fixtureMethod.orEmpty(), InstrumentationRegistry.getArguments().getString("nativeD20DataFixture") == "true")) {
+                    "D20_FUNCTIONAL_SCENARIO_NOT_ADMITTED" }
+                documentRoot = if (scenario == D20FixtureScenarios.Kind.DOCUMENTS) requireNativeD20DocumentsFixture()
+                    else { requireNativeD20Fixture(); "" }
             } else {
                 check(app.packageName=="com.programmesport.adaptive.debug")
                 val emulator = android.os.Build.HARDWARE in setOf("ranchu", "goldfish")

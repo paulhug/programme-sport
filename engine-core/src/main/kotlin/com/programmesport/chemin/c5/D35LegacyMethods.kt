@@ -75,8 +75,10 @@ object D35LegacyMethods {
     fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
         val method = descriptor(r.selection)
         fun offer(blockers: List<String>, measures: List<String> = emptyList(), plans: List<Plan> = emptyList(),
-            sources: List<SourceRef> = emptyList(), goal: Goal? = null) = MethodOffer(setOf(r.id), method,
-            if (method == null) PathSeal.OUT_OF_SCOPE else PathSeal.BUILT, plans, goal, sources, blockers, measures)
+            sources: List<SourceRef> = emptyList(), goal: Goal? = null,
+            measurementProtocols: Set<String> = emptySet()) = MethodOffer(setOf(r.id), method,
+            if (method == null) PathSeal.OUT_OF_SCOPE else PathSeal.BUILT, plans, goal, sources, blockers, measures,
+            measurementProtocolIds = measurementProtocols)
         fun uncovered(reason: String) = MethodOffer(setOf(r.id), null, PathSeal.OUT_OF_SCOPE,
             emptyList(), null, emptyList(), listOf(reason), emptyList())
         if (method == null) return offer(listOf(if (r.selection.conditions["protocol"] == "cooper_720")
@@ -108,7 +110,7 @@ object D35LegacyMethods {
             if (b.exercise == null) it.conditions?.course?.surface == r.selection.conditions["terrain"]
             else it.conditions?.description == r.selection.conditions["description"] }.distinctBy { it.id }
         val latest = tests.maxByOrNull { it.at } ?: return offer(listOf("Aucune référence récente, standardisée et exactement comparable."),
-            listOf("Mesurer ${p.id} v${p.version} dans les conditions déclarées."))
+            listOf("Mesurer ${p.id} v${p.version} dans les conditions déclarées."), measurementProtocols = setOf(p.id))
         if (tests.filter { it.at == latest.at }.map { it.value }.distinct().size > 1)
             return offer(listOf("Les derniers repères de même date se contredisent ; aucun n’est choisi arbitrairement."))
         val sources = listOf(SourceRef("test", latest.id, null, latest.at))

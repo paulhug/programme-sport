@@ -153,4 +153,34 @@ class D35HipRomTest {
         }
         assertEquals(4, pack.exercises.count { it.id in setOf("hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk") && it.version == D35HipRom.VERSION })
     }
+
+    @Test fun missingComparableHipMeasuresHaveTypedProtocolsButStopsAndReadyMeasuresDoNot() {
+        val empty = PathFacts(pack, journal(emptyList()), now, "missing-hip", true)
+        for ((axis, side) in listOf("flexion" to "left", "abduction" to null)) {
+            val r = requirement(axis, side)
+            val missing = PathMethods.evaluate(listOf(r), empty).single()
+            assertEquals(setOf(D35HipRom.protocol(axis)), missing.measurementProtocolIds)
+            assertTrue(missing.plans.isEmpty())
+            assertTrue(PathMethods.admits(requireNotNull(missing.method)))
+            val ready = PathMethods.evaluate(listOf(r), empty.copy(journal = journal())).single()
+            assertTrue(ready.measurementProtocolIds.isEmpty())
+            assertTrue(ready.plans.isNotEmpty())
+            val paused = empty.copy(journal = empty.journal.copy(input = empty.journal.input.copy(declined = true)))
+            assertTrue(PathMethods.evaluate(listOf(r), paused).single().measurementProtocolIds.isEmpty())
+            assertTrue(PathMethods.evaluate(listOf(r.copy(selection = r.selection.copy(conditions =
+                r.selection.conditions + ("protocol_version" to "unqualified")))), empty).single().measurementProtocolIds.isEmpty())
+        }
+        val leftOnly = empty.copy(journal = journal(listOf(result("flexion", "left"))))
+        assertEquals(setOf("split_longitudinal_gap"), PathMethods.evaluate(listOf(requirement("flexion", "left")), leftOnly)
+            .single().measurementProtocolIds)
+        val spec = AmbitionUnderstanding.understand("Réussir le grand écart")
+        val project = CheminProjector.project(spec, empty, mapOf(
+            "a0/mechanics.hip_mobility[axis=flexion]" to selection("flexion", "left"),
+            "a0/mechanics.hip_mobility[axis=abduction]" to selection("abduction", null)))
+        assertEquals(setOf("split_longitudinal_gap", "split_straddle_gap"), project.measurementProtocolIds)
+        assertTrue(project.sessions.isEmpty())
+        val summary = CheminVoice.summary(project, { "Mobilité de hanche" }) { id -> pack.tests.singleOrNull { it.id == id }?.name }
+        assertTrue(summary, "Mesure à faire d'abord : " + pack.tests.single { it.id == "split_longitudinal_gap" }.name in summary)
+        assertFalse(summary, "split_longitudinal_gap" in summary)
+    }
 }

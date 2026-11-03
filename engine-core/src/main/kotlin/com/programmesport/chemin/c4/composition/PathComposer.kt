@@ -53,13 +53,10 @@ object PathComposer {
             val seal = if (accompanied) PathSeal.ACCOMPANIED else
                 matching.minByOrNull { rank(offerSeal(it)) }?.let(::offerSeal) ?: PathSeal.OUT_OF_SCOPE
             PathCoverage(req, seal, matching.mapNotNull { it.method?.id }.distinct(),
-                if (accompanied) listOf("Cette composante technique se travaille avec un encadrement.")
+                if (accompanied) listOf("Cette composante se travaille avec un encadrement.")
                 else if (matching.isEmpty()) listOf("Aucune méthode admissible pour ce périmètre exact.") else matching.flatMap { it.measurementsFr })
         }
-        val determining = coverage.filter { it.requirement.importance == RequirementImportance.DETERMINING }.ifEmpty { coverage }
-        var seal = determining.maxByOrNull { rank(it.seal) }?.seal ?: PathSeal.OUT_OF_SCOPE
-        // D43 distinguishes a guard on the whole practice from one technical component.
-        seal = CheminProjector.supervisionCeiling(seal, ambitions)
+        var seal = CheminProjector.coverageCeiling(coverage.map { it.requirement to it.seal }, ambitions)
         if (guardBlocked) seal = if (ambitions.any { it.qualification.disposition == Disposition.REFUSE }) PathSeal.REFUSED else PathSeal.OUT_OF_SCOPE
         requirements.forEach { req ->
             val state = capacities.states.firstOrNull { it.selection == req.selection }
@@ -111,8 +108,10 @@ object PathComposer {
                     if (failures.isNotEmpty()) { reasons += failures; continue }
                     val qualities = hardQualities(plan, facts.pack)
                     val minutes = Coach.estimateMinutes(plan)
+                    val loadedDay = com.programmesport.chemin.c5.D38LoadedMethods.allowedCivilDay(offer, facts)
                     val date = (0 until HORIZON).map { today.plusDays(it.toLong()) }.firstOrNull { day ->
                         (offer.method!!.id != UltraRunning.METHOD || day == today) &&
+                            (offer.method.id != com.programmesport.chemin.c5.D38LoadedMethods.WALK_METHOD || day.toString() == loadedDay) &&
                             day !in unresolved && day !in ledger.map { it.first } &&
                             hasRoom(day, zone, input.settings.windows, minutes, facts.at, busy) &&
                             (input.settings.weeklyMinutes?.get(day.dayOfWeek.value)?.let { minutes + (used[day] ?: 0) <= it } ?: true) &&
@@ -140,7 +139,8 @@ object PathComposer {
                         listOf("Enveloppe conditionnelle du $date : $minutes min estimées par Coach ; budget ${budget?.let { "$it min" } ?: "inconnu"} ; total commun ${used[date]} min engagements compris.",
                             "Une seule trajectoire : journée réservée dans le ledger commun ; récupération de toutes les capacités et engagements arbitrée.",
                             "Créneau horaire et récupération à revalider après chaque réalisé ; aucune date de séance n'est validée."),
-                        PathTimeEnvelope(date.toString(), zone.id, minutes, budget, (used[date] ?: minutes) - minutes))
+                        PathTimeEnvelope(date.toString(), zone.id, minutes, budget, (used[date] ?: minutes) - minutes),
+                        carriedKg = offer.carriedKg)
                 }
             }
         }
@@ -160,7 +160,8 @@ object PathComposer {
         val composed = PathProject(ambitions, facts.at, facts.canonicalRevision, requirements, capacities, coverage, seal,
             chapters, milestones, sessions, reasons.distinct(), unknowns.distinct(), limits.distinct(),
             measurementProtocolIds = qualified.flatMap { it.measurementProtocolIds }.filter { id -> facts.pack.tests.any { it.id == id } }.toSet())
-        return if (applyDeclaredPractices) com.programmesport.chemin.c5.D37PracticeProjection.project(composed, facts) else composed
+        return if (applyDeclaredPractices) com.programmesport.chemin.c5.D37PracticeProjection.project(
+            com.programmesport.chemin.c5.D38LoadedProjection.project(composed, facts), facts) else composed
     }
 
     private fun protocolCriteria(offers: List<MethodOffer>, pack: Pack): List<String> =

@@ -1226,8 +1226,10 @@ fun SportApp(
             )
             }
         } },
-        snackbarHost = { if (!assistantOpen) SnackbarHost(snackbar) },
         bottomBar = { Column {
+            // Reserve the receipt's height in Scaffold's content padding on every screen.
+            // The Assistant keeps its own receipt above its composer.
+            if (!assistantOpen) SnackbarHost(snackbar, Modifier.fillMaxWidth().testTag("global-receipt-dock"))
             if (!(routeOpen && routeOutingVisible) && !liveVisible) {
             state.live?.takeIf { state.loaded && !liveVisible && state.liveBenchmark == null }?.let { live ->
                 var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
@@ -1384,6 +1386,7 @@ fun SportApp(
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
                     onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },
+                    onPrepareDeadline = { expected, deadline -> vm.prepareAmbitionDeadline(expected, deadline) },
                     onInspectSource = proofInspector::open,
                     onReviewPath = { ambitionRevisionGoalId = page.goalId },
                     onSession = { candidate ->

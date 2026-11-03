@@ -49,7 +49,18 @@ class AmbitionSheetLifecycleTest {
         }
     }
 
-    private fun awaitOpen() = compose.waitUntil(10_000) { ::state.isInitialized && state.currentValue == SheetValue.Expanded }
+    private fun awaitOpen() {
+        compose.waitForIdle() // Apply the new dialog's measure/layout before awaiting its animation.
+        try {
+            compose.waitUntil(10_000) { ::state.isInitialized && state.currentValue == SheetValue.Expanded }
+        } catch (failure: ComposeTimeoutException) {
+            throw AssertionError("Sheet did not open: open=$open, closed=$closed, writing=$writing, " +
+                "current=${if (::state.isInitialized) state.currentValue else null}, " +
+                "target=${if (::state.isInitialized) state.targetValue else null}, " +
+                "expandedAnchor=${if (::state.isInitialized) state.hasExpandedState else null}\n" +
+                compose.onAllNodes(isRoot(), useUnmergedTree = true).printToString(), failure)
+        }
+    }
     private fun hideWithoutMaterialDismissCallback() = compose.runOnIdle { scope.launch { state.hide() } }
 
     @Test fun hiddenSheetRemovesTheDialogOnceAndKeepsTheTypedDraftForReopening() {
@@ -87,4 +98,5 @@ class AmbitionSheetLifecycleTest {
         assertEquals(1, closed)
         compose.onAllNodes(isDialog()).assertCountEquals(0)
     }
+
 }

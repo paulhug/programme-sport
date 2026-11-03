@@ -32,9 +32,10 @@ object D35Methods {
 
     fun evaluate(r: PathRequirement, facts: PathFacts): MethodOffer {
         fun result(method: PathMethod?, blockers: List<String>, measures: List<String> = emptyList(),
-            plans: List<Plan> = emptyList(), sources: List<SourceRef> = emptyList()) =
+            plans: List<Plan> = emptyList(), sources: List<SourceRef> = emptyList(),
+            measurementProtocols: Set<String> = emptySet()) =
             MethodOffer(setOf(r.id), method, if (method == null) PathSeal.OUT_OF_SCOPE else PathSeal.BUILT,
-                plans, null, sources, blockers, measures)
+                plans, null, sources, blockers, measures, measurementProtocolIds = measurementProtocols)
         val method = descriptor(r.selection) ?: return result(null, listOf("Axe, côté, sol, métrique ou protocole/version non admis par D35."))
         if (r.target != null && !(r.target.kind == Magnitude.Kind.DISTANCE && r.target.unit == "cm" &&
                 r.target.value.toDoubleOrNull()?.let { it.isFinite() && it >= 0 } == true))
@@ -43,6 +44,7 @@ object D35Methods {
         val s = r.selection
         val report = SessionOnDemand.hipRomSplit(facts.pack, facts.journal, facts.at,
             D35HipRom.Request(s.facets.getValue("axis"), s.conditions["side"], s.conditions.getValue("surface")))
-        return result(method, report.blockers, report.measurementsFr, listOfNotNull(report.plan), report.sources)
+        return result(method, report.blockers, report.measurementsFr, listOfNotNull(report.plan), report.sources,
+            report.measurementProtocolIds)
     }
 }

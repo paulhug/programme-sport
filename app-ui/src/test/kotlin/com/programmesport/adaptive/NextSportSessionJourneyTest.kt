@@ -119,11 +119,12 @@ class NextSportSessionJourneyTest {
         await("next-sport-session-blocks")
 
         // Changer de durée ne réécrit rien : la demande affichée change, le reste reste vrai.
-        val before = compose.repositoryFixture { vm().repo.backup().entries.filter {
+        val model = vm()
+        val before = compose.repositoryFixture { model.repo.backup().entries.filter {
             it.kind in setOf("session", "activity", "raw_activity", "goal", "test", "observation", "pain", "engagement") } }
         tap("next-sport-session-choice-60")
         assertTrue(text("next-sport-session-requested").contains("60 min demandées"))
-        assertEquals(before, compose.repositoryFixture { vm().repo.backup().entries.filter {
+        assertEquals(before, compose.repositoryFixture { model.repo.backup().entries.filter {
             it.kind in setOf("session", "activity", "raw_activity", "goal", "test", "observation", "pain", "engagement") } })
 
         // La fermeture rend l'accueil : le bilan se referme, et la suite sportive disparaît avec lui.

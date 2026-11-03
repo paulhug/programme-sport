@@ -66,8 +66,20 @@ object UltraRunning {
         .filter { now - it.first.at < 42 * DAY }.maxWithOrNull(compareBy<Pair<Activity, Long>> { it.second }
             .thenBy { it.first.at }.thenBy { it.first.id })?.first
 
+    /** D37 wraps a machine step ID without changing its original ultra role or dose.
+     * Decode its closed marker format only; free notes and malformed/nested markers are not identities.
+     */
+    fun originalStepId(stepId: String): String =
+        com.programmesport.chemin.c5.D37PracticeMarkers.read(stepId)?.originalStepId ?: stepId
+
+    fun isUltraStep(stepId: String): Boolean = originalStepId(stepId).let {
+        it.startsWith("ultra-j1-") || it.startsWith("ultra-j2-")
+    }
+
+    fun isSecondDayStep(stepId: String): Boolean = originalStepId(stepId).startsWith("ultra-j2-")
+
     fun longRunVolume(activity: Activity, seconds: Long): Boolean = seconds >= LONG_MIN_SECONDS ||
-        activity.targets.any { it.id.startsWith("ultra-j1-") || it.id.startsWith("ultra-j2-") }
+        activity.targets.any { isUltraStep(it.id) }
 
     /** A planned session's mobility, rests and walking do not establish supporting running volume. */
     fun plannedRunningSeconds(activity: Activity): Long? {

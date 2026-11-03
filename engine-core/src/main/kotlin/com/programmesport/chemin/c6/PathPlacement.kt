@@ -139,6 +139,7 @@ object PathPlacement {
                 "Révision canonique : ${facts.canonicalRevision}. Références du solveur (pas de nouvelles mesures) : " +
                 selected.sources.joinToString { "${it.kind}:${it.id} @${it.at} (révision ${it.revision ?: "non renseignée"})" },
             targets = plan.steps, state = ActivityState.PLANNED, context = if (plan.calibration) "calibration" else "normal",
+            carriedKg = selected.carriedKg,
             planned = plan.steps.groupBy { it.exercise }.mapValues { (_, steps) -> steps.sumOf { it.sets } })
         val adoption = WeekAdoption.issued(listOf(activity), p4JournalRevisions, start, end,
             listOf("Une seule séance choisie explicitement, prescription inchangée de ${selected.methodId} ${selected.methodVersion}.",

@@ -78,7 +78,7 @@ object RunningPrograms {
         val yesterday = facts.filter { java.time.Instant.ofEpochMilli(it.first.at).atZone(zone).toLocalDate() == today.minusDays(1) &&
             it.second >= UltraRunning.BACK_TO_BACK_MIN_SECONDS && it.first.rpe?.let { r -> r in 1.0..6.0 } == true }
             .maxByOrNull { it.second }
-        val priorPairs = facts.filter { (j2, j2Seconds) -> j2.targets.any { s -> s.id.startsWith("ultra-j2-") } ||
+        val priorPairs = facts.filter { (j2, j2Seconds) -> j2.targets.any { s -> UltraRunning.isSecondDayStep(s.id) } ||
             j2.rpe?.let { it in 1.0..6.0 } == true && facts.any { (j1, j1Seconds) ->
                 val j2Date = java.time.Instant.ofEpochMilli(j2.at).atZone(zone).toLocalDate()
                 val j1Date = java.time.Instant.ofEpochMilli(j1.at).atZone(zone).toLocalDate()
@@ -87,7 +87,7 @@ object RunningPrograms {
             }
         }
         val cadenceOpen = priorPairs.all { now - it.first.at >= UltraRunning.BACK_TO_BACK_INTERVAL_DAYS * DAY } &&
-            input.activities.none { ActivityFacts.isIntent(it) && it.targets.any { s -> s.id.startsWith("ultra-j2-") } &&
+            input.activities.none { ActivityFacts.isIntent(it) && it.targets.any { s -> UltraRunning.isSecondDayStep(s.id) } &&
                 kotlin.math.abs(now - it.at) < UltraRunning.BACK_TO_BACK_INTERVAL_DAYS * DAY }
         val pair = yesterday != null && stage == UltraRunning.Stage.PROGRESSION && cadenceOpen
         if (pair) dose = yesterday!!.second * 55 / 100

@@ -28,14 +28,21 @@ class ActionDraft internal constructor(
     val keptFr: String = if(week!=null) "Les activités réalisées, leurs corrections, les objectifs et les engagements sont conservés. Ces séances seront prévues, jamais réalisées." else if(settingsBefore!=null) "Tous les autres réglages et consentements sont conservés." else if(goal!=null) "Les autres champs de l’objectif sont conservés." else "Date, unités, sources et contenu conservés."
     fun changes(zone:java.time.ZoneId):List<ActionFieldChange> {
         fun date(at:Long?)=at?.let {java.time.Instant.ofEpochMilli(it).atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))} ?: "absente"
-        if(week!=null) return week.activities.map { activity -> ActionFieldChange("Séance prévue", "non enregistrée",
-            "${date(activity.at)} · ${activity.sport} · ${activity.targets.joinToString(" ; ") { it.label() }}") }
+        if(week!=null) return week.activities.flatMap { activity ->
+            listOf(ActionFieldChange("Séance prévue", "non enregistrée",
+                "${date(activity.at)} · ${activity.sport} · ${activity.targets.joinToString(" ; ") { it.label() }}")) +
+                listOfNotNull(activity.carriedKg?.let { kg ->
+                    require(kg.isFinite() && kg >= 0) { "Relis le poids du sac avant de confirmer." }
+                    val exact = java.math.BigDecimal.valueOf(kg).stripTrailingZeros().toPlainString().replace('.', ',')
+                    ActionFieldChange("Poids du sac", "non enregistré", "$exact kg")
+                })
+        }
         if(settingsBefore!=null) return (settingsBefore.weeklyMinutes.orEmpty().keys + weeklyMinutesAfter.orEmpty().keys).sorted().map { day ->
             ActionFieldChange(java.time.DayOfWeek.of(day).getDisplayName(java.time.format.TextStyle.FULL,java.util.Locale.FRENCH),
                 settingsBefore.weeklyMinutes?.get(day)?.let { "$it min" } ?: "non renseigné",
                 weeklyMinutesAfter?.get(day)?.let { "$it min" } ?: "non renseigné")
         }
-        return listOf(if(capability=="extend_goal_deadline") ActionFieldChange("Échéance",date(goal?.deadline),date(goalAfter?.deadline))
+        return listOf(if(capability in setOf("extend_goal_deadline", "set_ambition_deadline")) ActionFieldChange("Échéance",date(goal?.deadline),date(goalAfter?.deadline))
         else ActionFieldChange("État",if(goal!=null) {if(goal.status==GoalStatus.MAINTAIN) "maintien" else "actif"} else "prévue",
             when(capability) {"complete_goal"->"terminé";"pause_goal"->"en pause";else->"annulée"}))
     }

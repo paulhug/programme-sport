@@ -36,6 +36,22 @@ class AmbitionAtelierSceneTest {
         assertFalse(scene.writes)
     }
 
+    @Test fun carriedMassIsExactTypedInformationAndNeverInferredFromExplanatoryNotes() {
+        val original = project(true)
+        val base = original.sessions.first()
+        // Presentation fixture only: this does not admit another physical method or change a dose.
+        val typed = base.copy(carriedKg = 2.375, reasonsFr = listOf("Sac : 99 kg dans une ancienne note"))
+        val scene = AmbitionScenes.atelier(spec, original.copy(sessions = listOf(typed)), AtelierStep.PATH, true)
+        val rendered = scene.path.sessions.single()
+        assertEquals("Sac : 2,375 kg", rendered.carriedFr)
+        assertEquals(typed, rendered.candidate)
+        assertEquals(base.plan, rendered.candidate.plan)
+        assertEquals(base.envelope, rendered.candidate.envelope)
+        val unknown = AmbitionScenes.atelier(spec, original.copy(sessions = listOf(typed.copy(carriedKg = null))),
+            AtelierStep.PATH, true).path.sessions.single()
+        assertNull(unknown.carriedFr)
+    }
+
     @Test fun measuredFortySecondsRetainsNatureDateSourceWithoutCallingItReadiness() {
         val project = project(true)
         val scene = AmbitionScenes.atelier(spec, project, AtelierStep.KNOWN, true)

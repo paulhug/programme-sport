@@ -99,11 +99,34 @@ object CheminProjector {
             requirements.any { it.id in offer.requirementIds && it.ambitionIndex == requirement.ambitionIndex &&
                 it.selection.capacityId == "energy.aerobic_base" && it.selection.facets == mapOf("modality" to "run") } }
 
-    internal fun componentSupervision(requirement: PathRequirement, ambitions: List<AmbitionSpec>): Boolean =
-        requirement.selection.capacityId == "skill.unmapped:kitesurf" &&
-            ambitions.getOrNull(requirement.ambitionIndex)?.qualification?.let {
-                it.disposition == Qualification.Disposition.ACCOMPANIED && it.supervisionScope == Qualification.SupervisionScope.COMPONENT
-            } == true
+    /** D42 §5: the school supplies kitesurf balance and technique, never an invented app method. */
+    private val supervisedComponents = mapOf(
+        "unmapped:kitesurf" to setOf("mechanics.balance", "skill.unmapped:kitesurf"))
+
+    internal fun componentSupervision(requirement: PathRequirement, ambitions: List<AmbitionSpec>): Boolean {
+        val ambition = ambitions.getOrNull(requirement.ambitionIndex) ?: return false
+        return ambition.qualification.disposition == Qualification.Disposition.ACCOMPANIED &&
+            ambition.qualification.supervisionScope == Qualification.SupervisionScope.COMPONENT &&
+            ambition.disciplines.any { requirement.selection.capacityId in supervisedComponents[it].orEmpty() }
+    }
+
+    /** One rule for the composer and its independent structural replay (D42/D43).
+     * Only a component actually covered by school supervision is removed from the physical
+     * preparation aggregate. Missing physical methods stay missing; a method's own Accompanied
+     * ceiling (for example D41 ultra) is never lowered by an unrelated supervised component.
+     */
+    internal fun coverageCeiling(rows: List<Pair<PathRequirement, PathSeal>>, ambitions: List<AmbitionSpec>): PathSeal {
+        if (ambitions.any { it.qualification.disposition == Qualification.Disposition.REFUSE } ||
+            rows.any { it.second == PathSeal.REFUSED }) return PathSeal.REFUSED
+        val determining = rows.filter { it.first.importance == RequirementImportance.DETERMINING }.ifEmpty { rows }
+        val physical = determining.filterNot { (requirement, seal) ->
+            seal == PathSeal.ACCOMPANIED && componentSupervision(requirement, ambitions) }
+        val base = physical.maxByOrNull { (_, seal) -> when (seal) {
+            PathSeal.BUILT -> 0; PathSeal.ADAPTED -> 1; PathSeal.ACCOMPANIED -> 2
+            PathSeal.OUT_OF_SCOPE -> 3; PathSeal.REFUSED -> 4
+        } }?.second ?: PathSeal.OUT_OF_SCOPE
+        return supervisionCeiling(base, ambitions)
+    }
 
     internal fun supervisionCeiling(seal: PathSeal, ambitions: List<AmbitionSpec>): PathSeal = when {
         ambitions.any { it.qualification.disposition == Qualification.Disposition.ACCOMPANIED &&

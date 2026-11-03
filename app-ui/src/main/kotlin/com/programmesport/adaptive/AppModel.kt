@@ -753,6 +753,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val actionReviewHeads = MutableStateFlow<List<String>?>(null)
     val actionReceipt = MutableStateFlow<ActionReceipt?>(null)
     private var actionPreparation: Job? = null
+    fun prepareAmbitionDeadline(expected: Goal, deadline: Long?) {
+        if (actionView.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.UNDOING)) return
+        dismissActionDraft()
+        actionPreparation = viewModelScope.launch {
+            try {
+                val (prepared, heads) = withContext(Dispatchers.IO) {
+                    val current = repo.current()
+                    repo.prepareAmbitionDeadline(expected, deadline) to actionVisibleHeads(current)
+                }
+                actionReviewHeads.value = heads
+                actionDraft.value = prepared
+                actionReceipt.value = null
+                val zone = ZoneId.of(state.value.settings.timeZoneId ?: ZoneId.systemDefault().id)
+                actionView.value = ActionPresentation.prepared(ActionFacts(prepared.capability, prepared.objectFr,
+                    prepared.changes(zone).map { ActionChange(it.labelFr, it.beforeFr, it.afterFr) }, prepared.keptFr))
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                message.value = e.message?.take(220) ?: "Cette échéance ne peut pas être préparée."
+            }
+        }
+    }
     fun prepareCapabilityAction(request:CapabilityRequest,turnId:String?=null) {
         if(actionView.value?.phase in setOf(ActionPhase.WRITING,ActionPhase.UNDOING))return
         dismissActionDraft()

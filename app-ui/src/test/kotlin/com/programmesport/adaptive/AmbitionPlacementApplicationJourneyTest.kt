@@ -24,7 +24,9 @@ import org.robolectric.annotation.SQLiteMode
 
 /** Synthetic disk-backed journal and software key; neither hardware encryption nor process death is qualified here. */
 class AmbitionPlacementJourneyApplication : TestSportApplication() {
-    val databaseName = "SYNTHETIC-placement-application-${UUID.randomUUID()}.db"
+    // The synthetic application lives in an isolated Robolectric directory for each method.
+    // A short name also keeps native SQLite WAL/journal paths below Windows MAX_PATH.
+    val databaseName = "s.db"
     private val draftKey by lazy { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
     override fun createDatabase(): LocalDatabase = Room.databaseBuilder(this, LocalDatabase::class.java, databaseName).build()
     internal override fun createAmbitionDraftPersistence(): AmbitionDraftPersistence = EncryptedAmbitionDraftStore(this) { draftKey }

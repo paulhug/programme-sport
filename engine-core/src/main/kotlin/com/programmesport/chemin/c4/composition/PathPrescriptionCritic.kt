@@ -22,11 +22,15 @@ object PathPrescriptionCritic {
         val authorized = PathMethods.evaluate(project.requirements, facts).filter { offer ->
             offer.method?.let(PathMethods::admits) == true && offer.blockersFr.isEmpty() && offer.sources.isNotEmpty()
         }
-        val practiceRequested = project.requirements.any { com.programmesport.chemin.c5.D37PracticeDeclaration.handles(it.selection) }
+        val practiceRequested = project.requirements.any {
+            com.programmesport.chemin.c5.D37PracticeDeclaration.handles(it.selection) ||
+                com.programmesport.chemin.c5.D38LoadedMethods.handles(it.selection)
+        }
         val practiceReplay = if (practiceRequested) {
             val base = PathComposer.compose(project.ambitions, project.requirements, facts, project.capacities,
                 PathMethods.evaluate(project.requirements, facts), applyDeclaredPractices = false)
-            com.programmesport.chemin.c5.D37PracticeProjection.project(base, facts)
+            com.programmesport.chemin.c5.D37PracticeProjection.project(
+                com.programmesport.chemin.c5.D38LoadedProjection.project(base, facts), facts)
         } else null
         if (practiceReplay != null && project.sessions != practiceReplay.sessions)
             violations += "La pratique déclarée ne remplace pas exactement une seule candidate du projet recalculé."
@@ -43,6 +47,7 @@ object PathPrescriptionCritic {
             val matching = authorized.any { offer ->
                 offer.method!!.id == session.methodId && offer.method.version == session.methodVersion &&
                     offer.requirementIds == session.requirementIds && offer.sources == session.sources &&
+                    offer.carriedKg == session.carriedKg &&
                     session.plan in offer.plans
             }
             val exactPracticeReplay = practiceReplay?.sessions?.singleOrNull { it.id == session.id } == session

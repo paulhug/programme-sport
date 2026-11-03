@@ -13,6 +13,7 @@ import com.programmesport.chemin.c5.D37PracticeRuntime
 import com.programmesport.chemin.c5.D37PracticeProjection
 import com.programmesport.chemin.c5.D37PracticeMarkers
 import com.programmesport.chemin.c5.D41UltraMethods
+import com.programmesport.chemin.c5.D38LoadedMethods
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -1071,6 +1072,24 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         dao.currentKinds(listOf("settings","pain","session","benchmark","goal","availability","sport_engagement"))
             .associate { "${it.kind}:${it.entity}" to it.id }
 
+    /** Local application P4 only. This operation has no CapabilityCatalog/cloud entry. */
+    suspend fun prepareAmbitionDeadline(expected: Goal, deadline: Long?): ActionDraft = mutex.withLock {
+        db.withTransaction {
+            val row = requireNotNull(dao.head("goal:${expected.id}")?.takeUnless { it.deleted }) {
+                "Cette ambition n'est plus disponible."
+            }
+            val goal = Codec.json.decodeFromString<Goal>(row.payload)
+            require(goal == expected && Coach.active(goal) && AmbitionAdoption.isAmbition(goal) &&
+                goal.metric == "free" && goal.quality == null) { "Ton ambition a changé : relis-la." }
+            require(deadline != goal.deadline) { "Cette échéance est déjà enregistrée." }
+            require(deadline == null || deadline > clock.millis()) { "Choisis une échéance à venir." }
+            ActionDraft("set_ambition_deadline", goal.id,
+                "Échéance actuelle", if (deadline == null) "Échéance retirée" else "Nouvelle échéance choisie",
+                "Ton ambition relue avant validation", row.id, actionGuards(),
+                goal = goal, goalAfter = goal.copy(deadline = deadline))
+        }
+    }
+
     /** Read-only binding to canonical revisions, shared by the UI and Copilot. */
     suspend fun prepareAction(value: CapabilityValue, turnId:String?=null, pack:Pack?=null,
         practiceReview: PathPlacement.Review? = null): ActionDraft = mutex.withLock {
@@ -1145,7 +1164,16 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 val goal=Codec.json.decodeFromString<Goal>(row.payload)
                 require(goal==draft.goal && goal.status in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN))
                 if(draft.capability=="extend_goal_deadline") require(requireNotNull(draft.goalAfter?.deadline)>now) { "La nouvelle échéance est déjà passée." }
-                append(kind,goal.id,Codec.json.encodeToString(requireNotNull(draft.goalAfter).copy(modified=now)),goal.created)
+                if (draft.capability == "set_ambition_deadline") {
+                    val after = requireNotNull(draft.goalAfter)
+                    val chosenDeadline = after.deadline
+                    require(Coach.active(goal) && AmbitionAdoption.isAmbition(goal) && goal.metric == "free" && goal.quality == null &&
+                        after == goal.copy(deadline = chosenDeadline) && chosenDeadline != goal.deadline) {
+                        "Ton ambition a changé : relis-la."
+                    }
+                    require(chosenDeadline == null || chosenDeadline > now) { "Cette échéance est déjà passée : choisis-en une autre." }
+                    append(kind, goal.id, Codec.json.encodeToString(after), goal.created, source = row.source, sourceId = row.sourceId)
+                } else append(kind,goal.id,Codec.json.encodeToString(requireNotNull(draft.goalAfter).copy(modified=now)),goal.created)
             } else {
                 val activity=Codec.json.decodeFromString<Activity>(row.payload)
                 require(activity==draft.activity && activity.state==ActivityState.PLANNED)
@@ -1153,7 +1181,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 require(dao.currentKinds(listOf("benchmark")).none { Codec.json.decodeFromString<BenchmarkRun>(it.payload).finished==null }) { "Un test est actif. Terminez-le avant de modifier la planification." }
                 append(kind,activity.id,Codec.json.encodeToString(activity.copy(state=ActivityState.CANCELLED)),activity.at,source=row.source,sourceId=row.sourceId)
             }
-            val message=when(draft.capability) { "complete_goal" -> "Objectif terminé"; "extend_goal_deadline" -> "Échéance prolongée"; "pause_goal" -> "Objectif mis en pause"; else -> "Activité planifiée annulée" }
+            val message=when(draft.capability) { "complete_goal" -> "Objectif terminé"; "extend_goal_deadline" -> "Échéance prolongée";
+                "set_ambition_deadline" -> if (draft.goalAfter?.deadline == null) "Échéance retirée" else "Échéance enregistrée";
+                "pause_goal" -> "Objectif mis en pause"; else -> "Activité planifiée annulée" }
             draft.turn?.let { previous ->
                 val turn=Codec.json.decodeFromString<AssistantTurn>(previous.payload)
                 val action=AssistantAction(if(draft.goal!=null) AssistantActions.OPEN_GOAL else AssistantActions.OPEN_ACTIVITY,"Voir le résultat",draft.entity)
@@ -1180,8 +1210,21 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         if (D41UltraMethods.requiresPlacementReplay(week.activities) || practiceReview?.candidate?.methodId == UltraRunning.METHOD) {
             val review = requireNotNull(practiceReview) { "Relis la sortie ultra et son créneau avant de confirmer." }
             require(review.adoption == week) { "La revue ne correspond plus à la sortie ultra choisie." }
-            val facts = AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis())
+            val currentFacts = AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis())
+            val facts = if (D37PracticeProjection.requiresPlacementReplay(week.activities))
+                withPracticeProtection(currentFacts) else currentFacts
             val blockers = D41UltraMethods.replayPlacement(review, facts,
+                dao.current().map { it.id }.sorted(), AmbitionProtocols::selections)
+            require(blockers.isEmpty()) { blockers.joinToString(" ") }
+        }
+        if (D38LoadedMethods.requiresPlacementReplay(week.activities) || practiceReview?.candidate?.carriedKg != null ||
+            practiceReview != null && week.activities.any { it.carriedKg != null }) {
+            val review = requireNotNull(practiceReview) { "Relis le sac et le créneau de la sortie avant de confirmer." }
+            require(review.adoption == week) { "La revue ne correspond plus à la sortie avec sac choisie." }
+            val currentFacts = AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis())
+            val facts = if (D37PracticeProjection.requiresPlacementReplay(week.activities))
+                withPracticeProtection(currentFacts) else currentFacts
+            val blockers = D38LoadedMethods.replayPlacement(review, facts,
                 dao.current().map { it.id }.sorted(), AmbitionProtocols::selections)
             require(blockers.isEmpty()) { blockers.joinToString(" ") }
         }

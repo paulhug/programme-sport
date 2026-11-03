@@ -8,7 +8,15 @@ import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import com.programmesport.chemin.AmbitionUnderstanding
 import com.programmesport.chemin.c4.CheminProjector
+import com.programmesport.chemin.c4.CheminVoice
+import com.programmesport.chemin.c4.PathSeal
 import com.programmesport.chemin.c4.PathMethods
+import com.programmesport.chemin.c6.AmbitionAdoption
+import com.programmesport.chemin.c6.AmbitionProtocols
+import com.programmesport.chemin.c7.PathRevisionEngine
+import com.programmesport.chemin.c7.PathRevisionKind
+import com.programmesport.chemin.c7.RevisionChangeKind
+import com.programmesport.experience.ambition.AmbitionScenes
 import com.programmesport.experience.actions.ActionPhase
 import com.programmesport.experience.ambition.CoverageSeal
 import com.programmesport.experience.ambition.ProofSource
@@ -51,10 +59,16 @@ class FiveAmbitionsApplicationJourneyTest {
             if(node.fetchSemanticsNode().boundsInRoot.center.y>b.top+b.height*.65f)
                 body.performTouchInput {swipeUp(startY=height*.65f,endY=height*.4f,durationMillis=600)}
         }
+        // A newly mounted dialog must complete its real layout before asserting and touching its control.
+        compose.waitForIdle()
         node.assertIsDisplayed().performClick()
     }
     @Before fun syntheticJournal() {
         vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        // Leave Today before seeding: its automatic editorial receipts are genuine journal writes.
+        ready("initial Main ready") {vm.state.value.loaded && has("nav-today")}
+        compose.openProductDestination("programs")
+        compose.waitForIdle()
         val now=System.currentTimeMillis()
         // Offline fixture policy only; no credentials/model/network are installed or accessed.
         vm.cloudPreferences.enabled=false
@@ -91,7 +105,14 @@ class FiveAmbitionsApplicationJourneyTest {
         val run=BenchmarkRun(id,protocol,conditions,created,BenchmarkPlanning.warmup(protocol,conditions.warmupDose,conditions.course),
             "SYNTHETIC-recorded-preparation",warmupClock=clock(created))
         vm.repo.startBenchmark(run,vm.repo.current().map {it.id}.toSet())
-        suspend fun apply(action:BenchmarkAction)=vm.repo.actBenchmark(action,vm.repo.current().map {it.id}.toSet())
+        suspend fun apply(action:BenchmarkAction) {
+            val expected=vm.repo.current()
+            try { vm.repo.actBenchmark(action,expected.map {it.id}.toSet()) }
+            catch(failure:IllegalArgumentException) {
+                note("fixture_concurrent_revisions",vm.repo.current().filter {row->expected.none {it.id==row.id}}.map {it.kind to it.entity})
+                throw failure
+            }
+        }
         var elapsed=0L
         run.warmup.forEachIndexed {index,step->
             elapsed += (step.seconds?.toLong() ?: step.reps?.let {it*3L} ?: 20L)*1000
@@ -143,7 +164,9 @@ class FiveAmbitionsApplicationJourneyTest {
         click("ambition-step-demands")
         assertTrue(initial.demands.rows.isNotEmpty())
         assertTrue(initial.demands.rows.all {it.demandFr.isNotBlank() && it.importanceFr.isNotBlank()})
-        compose.onNodeWithTag("ambition-demand-source").performScrollTo().assertIsDisplayed()
+        val demandSource=compose.onNodeWithTag("ambition-demand-source").performScrollTo()
+        compose.waitForIdle()
+        demandSource.assertIsDisplayed()
         note("requirements",initial.demands)
         click("ambition-step-known")
         // An explicit unknown is tested without choosing the first protocol or inventing a fact.
@@ -165,7 +188,7 @@ class FiveAmbitionsApplicationJourneyTest {
     }
     private fun configureKnownProtocols() {
         // Named choices only. No inferred numeric conditions, no fabricated measurement.
-        val desired=listOf("run_10k","split_longitudinal_gap","split_straddle_gap","hang_max","plank_120")
+        val desired=listOf("run_marathon_42195","run_10k","split_longitudinal_gap","split_straddle_gap","hang_max","plank_120")
         for(protocol in desired) {
             val questions=vm.ambitionAtelier.clarifications.value.questions.filter {q->q.options.any {it.protocol.id==protocol}}
             for(question in questions) {
@@ -219,7 +242,13 @@ class FiveAmbitionsApplicationJourneyTest {
     private fun inspectSource(source:ProofSource) {
         click("space-tab-preuves")
         val before=compose.repositoryFixture {vm.repo.current()}
-        compose.onAllNodesWithTag("ambition-source-${source.kind}-${source.id}").onFirst().performScrollTo().performClick()
+        val node=compose.onAllNodesWithTag("ambition-source-${source.kind}-${source.id}").onFirst().performScrollTo()
+        compose.waitForIdle()
+        note("source_tap_before",mapOf("bounds" to node.fetchSemanticsNode().boundsInRoot,
+            "undo" to compose.onAllNodesWithText("Annuler").fetchSemanticsNodes().map {it.boundsInRoot},
+            "inspector" to vm.proofInspector.state.value))
+        node.assertIsDisplayed().performClick()
+        note("source_tap_after",vm.proofInspector.state.value)
         ready("actual exact source inspector") {has("proof-source-status") && !has("proof-source-loading")}
         compose.onNodeWithTag("proof-source-status").assertTextContains("Version citée")
         click("proof-source-return")
@@ -259,6 +288,63 @@ class FiveAmbitionsApplicationJourneyTest {
             .map {Codec.json.decodeFromString<Activity>(it.payload)}.single {it.id==planned.id}})} finally {second.close()}
         note("placement_P4_exact_reopened",candidate.methodId)
     }
+    private fun commonFrame():String=compose.repositoryFixture {
+        val facts=vm.repo.authorizedAmbitionFacts(vm.pack,{false})
+        val goals=facts.journal.input.goals.filter {it.status==GoalStatus.ACTIVE && AmbitionAdoption.isAmbition(it)}.sortedBy {it.id}
+        val selections=goals.flatMapIndexed {index,goal->AmbitionProtocols.selections(goal,facts)
+            .map {(key,value)->key.replaceFirst(Regex("^a0/"),"a$index/") to value}}.toMap()
+        val project=CheminProjector.project(goals.map {AmbitionUnderstanding.understand(it.name)},facts,selections)
+        val component=project.coverage.filter {it.seal==PathSeal.ACCOMPANIED}
+            .map {AmbitionScenes.capacityName(it.requirement.selection.capacityId)}.distinct().joinToString(", ").ifBlank {"la pratique"}
+        val firstTest=project.measurementProtocolIds.sorted().firstNotNullOfOrNull {id->vm.pack.tests.singleOrNull {it.id==id}?.name}
+        CheminVoice.frame(project.seal,firstTest,component.takeIf {project.seal==PathSeal.ACCOMPANIED})
+    }
+    private fun actualOfflineAnswer(question:String):String {
+        assertFalse(vm.cloudPreferences.enabled)
+        assertEquals("ENGINE",vm.cloudPreferences.forced)
+        val count=compose.repositoryFixture {vm.repo.conversationTurnCount(vm.assistantConversation.value)}
+        compose.onNodeWithTag("assistant-input").performTextReplacement(question)
+        click("assistant-send")
+        ready("actual offline Assistant terminal") {vm.assistantPending.value==null &&
+            (vm.assistantFailed.value!=null || compose.repositoryFixture {
+                vm.repo.conversationTurnCount(vm.assistantConversation.value)}>count)}
+        assertNull("The actual offline Assistant failed",vm.assistantFailed.value)
+        val answer=compose.repositoryFixture {vm.repo.conversation(vm.assistantConversation.value)}
+            .lastOrNull {it.userText==question}?.answer
+        assertNotNull("The real offline route must answer: $question; failure=${vm.assistantFailed.value}",answer)
+        note("assistant_actual",answer)
+        assertFalse(vm.cloudPreferences.enabled)
+        assertEquals("ENGINE",vm.cloudPreferences.forced)
+        return requireNotNull(answer)
+    }
+    private fun commonWhyFrame():String=compose.repositoryFixture {
+        val goal=vm.state.value.goals.filter {it.status==GoalStatus.ACTIVE && it.heldPath!=null}.sortedBy {it.id}.first()
+        val read=vm.repo.readAuthorizedAmbitionPath(goal.id,vm.pack) {false}
+        val assessment=PathRevisionEngine.assess(requireNotNull(read.current),requireNotNull(read.before),read.facts,
+            AmbitionProtocols.selections(read.goal,read.facts),read.refusedProposalIds,
+            afterAmbitions=listOf(AmbitionUnderstanding.understand(goal.name)))
+        // Other ambitions were adopted after this document. Those real canonical changes are not STABLE.
+        assertEquals(PathRevisionKind.RECOMPOSE,assessment.kind)
+        assertEquals(setOf(RevisionChangeKind.AMBITION_CHANGED),assessment.causeKinds)
+        note("common_typed_revision",assessment.kind to assessment.causeKinds)
+        CheminVoice.revisionFrame(assessment.kind,"ambition")
+    }
+    private fun stableAssistantAfterOwnAdoption(goal:Goal) {
+        val untouched=compose.repositoryFixture {vm.repo.currentKinds(sports)}
+        val expectedFrame=commonFrame()
+        backToAmbitions()
+        compose.openProductDestination("assistant")
+        ready("actual offline Assistant after this adoption") {has("assistant-input")}
+        assertTrue(actualOfflineAnswer("Où en est mon chemin ?").startsWith(expectedFrame))
+        assertTrue(actualOfflineAnswer("Pourquoi mon chemin a changé ?")
+            .startsWith(CheminVoice.revisionFrame(PathRevisionKind.STABLE)))
+        assertEquals(untouched,compose.repositoryFixture {vm.repo.currentKinds(sports)})
+        click("assistant-back")
+        compose.openProductDestination("programs")
+        ready("ambition inventory after Assistant") {has("ambition-new")}
+        click("ambition-goal-${goal.id}")
+        ready("same canonical ambition after Assistant") {vm.ambitionPage.value?.goalId==goal.id && has("ambition-detail")}
+    }
     private fun rehearse(index:Int,expected:Set<CoverageSeal>) {
         val phrase=phrases[index]
         open(phrase)
@@ -284,6 +370,7 @@ class FiveAmbitionsApplicationJourneyTest {
         val source=page.state.rows.flatMap {it.sources}.firstOrNull {it.kind=="test" && it.revision!=null}
         if(source!=null) {inspectSource(source);click("space-tab-chemin")}
         else note("source_NOT_AVAILABLE","No measured source; the UI must keep unknowns honest")
+        stableAssistantAfterOwnAdoption(adopted)
         placeIfAvailable(adopted)
         note("demo_expected_seal",expected)
         assertTrue("DEMO_SEAL_MISMATCH phrase=$phrase expected=$expected actual=$actualSeal; limits=${shown.path.notPreparedFr}",actualSeal in expected)
@@ -336,33 +423,31 @@ class FiveAmbitionsApplicationJourneyTest {
         val goalsBefore=vm.state.value.goals.toSet()
         val untouched=compose.repositoryFixture {vm.repo.currentKinds(sports)}
         val issues=mutableListOf<String>()
+        val expectedCommonFrame=commonFrame()
+        val expectedWhyFrame=commonWhyFrame()
         compose.openProductDestination("assistant")
         ready("real Assistant input") {has("assistant-input")}
         for(question in listOf("Où en est mon chemin ?","Pourquoi mon chemin a changé ?")) {
-            compose.onNodeWithTag("assistant-input").performTextReplacement(question)
-            click("assistant-send")
-            ready("Assistant terminal reply or honest unavailable") {vm.assistantPending.value==null &&
-                (has("assistant-reply") || vm.assistantFailed.value!=null)}
-            val turns=compose.repositoryFixture {vm.repo.conversation(vm.assistantConversation.value)}
-            val answer=turns.lastOrNull {it.userText==question}?.answer
-            note("assistant_actual",answer ?: vm.assistantFailed.value)
-            if(answer==null || if(question.startsWith("Pourquoi")) !answer.contains("rien de nouveau",ignoreCase=true)
-                else listOf("Construit","Adapté","Accompagné","Hors champ").none {answer.contains(it,ignoreCase=true)})
-                issues += "CW044 actual question unavailable/non-path answer: $question; answer=$answer; failure=${vm.assistantFailed.value}"
+            val answer=actualOfflineAnswer(question)
+            val expectedFrame=if(question.startsWith("Pourquoi")) expectedWhyFrame else expectedCommonFrame
+            assertTrue("The actual offline answer must use its exact D43 frame: $question; expected=$expectedFrame; answer=$answer",
+                answer.startsWith(expectedFrame))
         }
         assertEquals(untouched,compose.repositoryFixture {vm.repo.currentKinds(sports)})
         compose.onNodeWithTag("assistant-back").performClick()
+        compose.openProductDestination("programs")
+        val now=System.currentTimeMillis()
+        // A second authenticated attempt uses the same public lifecycle as the original measured 40 s.
+        val testHead=compose.repositoryFixture {
+            canonicalBenchmark("SYNTHETIC-demo-new-pronation","hang_max",45.0,now-60_000L,
+                BenchmarkConditions("pronation",warmupDose=1))
+            val backup=vm.repo.backup()
+            assertEquals(emptyList<String>(),BenchmarkReducer.journalIssues(backup.entries))
+            assertEquals(backup.entries,Journal.inspect(Codec.json.encodeToString(backup)).entries)
+            vm.repo.currentKinds(setOf("test")).single {it.entity=="SYNTHETIC-demo-new-pronation"}.id
+        }
         compose.onNodeWithTag("nav-today").performClick()
         compose.onNodeWithTag("space-tab-today").performClick()
-        val now=System.currentTimeMillis()
-        // Public repository fixture simulates a newly observed synthetic test, never a UI decision.
-        val testHead=compose.repositoryFixture {
-            val protocol=vm.pack.tests.single {it.id=="hang_max"}
-            val measured=TestResult("SYNTHETIC-demo-new-pronation",protocol.id,45.0,now,true,true,context="standardized",
-                version=protocol.version,attempt="SYNTHETIC-demo-new-pronation",conditions=BenchmarkConditions("pronation",warmupDose=1),seconds=45.0)
-            vm.repo.put("test",measured.id,Codec.json.encodeToString(measured),measured.at)
-            vm.repo.currentKinds(setOf("test")).single {it.entity==measured.id}.id
-        }
         ready("feed reread after actual test head") {!vm.ambitionPathFeedRead.value.loading && testHead in vm.ambitionPathFeedRead.value.headIds}
         val notices=vm.ambitionPathFeedRead.value.scene.notices
         note("new_measurement_notices",notices)

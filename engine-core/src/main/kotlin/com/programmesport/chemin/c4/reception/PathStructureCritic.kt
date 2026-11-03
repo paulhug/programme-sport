@@ -44,9 +44,7 @@ object PathStructureCritic {
         }
         if (project.coverage.any { it.requirement.id !in ids })
             reject("COVERAGE_UNKNOWN", "Une couverture désigne une exigence absente du projet.")
-        val determining = allowed.filter { it.first.importance == RequirementImportance.DETERMINING }.ifEmpty { allowed }
-        var ceiling = determining.maxByOrNull { rank(it.second) }?.second ?: PathSeal.OUT_OF_SCOPE
-        ceiling = CheminProjector.supervisionCeiling(ceiling, project.ambitions)
+        var ceiling = CheminProjector.coverageCeiling(allowed, project.ambitions)
         if (project.ambitions.any { it.qualification.disposition == Disposition.REFUSE }) ceiling = PathSeal.REFUSED
         else if (project.ambitions.isEmpty() || project.ambitions.any { !it.qualification.proceeds } || !facts.understandingConfirmed)
             ceiling = PathSeal.OUT_OF_SCOPE

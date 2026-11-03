@@ -62,7 +62,7 @@ class AmbitionPlacement2027JourneyTest {
     private var chosen: PathPlacement.Choice? = null
     private var confirms = 0
     private var closes = 0
-    private fun show(f: Fixture) = compose.setContent {
+    private fun show(f: Fixture, reviewFromHost: (PathPlacement.Result.Ready) -> PathPlacement.Result.Ready = { it }) = compose.setContent {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
             MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography, shapes = SportShapes) {
@@ -71,7 +71,9 @@ class AmbitionPlacement2027JourneyTest {
                         onPrepare = { id, date, time, zone, offset ->
                             val choice = PathPlacement.Choice(date, time, zone, f.facts.at, offset)
                             chosen = choice
-                            preparation = PathPlacement.prepare(f.project, f.facts, id, choice, f.facts.journal.entries.map { it.id })
+                            preparation = PathPlacement.prepare(f.project, f.facts, id, choice, f.facts.journal.entries.map { it.id }).let {
+                                if (it is PathPlacement.Result.Ready) reviewFromHost(it) else it
+                            }
                             val ready = preparation as? PathPlacement.Result.Ready
                             current = ready != null
                             action = ready?.let { result ->
@@ -92,6 +94,11 @@ class AmbitionPlacement2027JourneyTest {
         compose.onNodeWithTag("ambition-placement-time").performScrollTo().performTextReplacement(time)
         compose.onNodeWithTag("ambition-placement-prepare").performScrollTo().performClick()
     }
+    /** Negative boundary fixture only; the production issuer and constructor remain private. */
+    private fun hostAdoptionWithMass(original: WeekAdoption, mass: Double): WeekAdoption =
+        WeekAdoption::class.java.declaredConstructors.single { it.parameterCount == 5 }
+            .apply { isAccessible = true }.newInstance(original.activities.map { it.copy(carriedKg = mass) },
+                original.journalRevisions, original.from, original.until, original.reasons) as WeekAdoption
 
     @Test fun exactOffGridTimeIsNotChosenByDefaultAndOnlyP4ConfirmCanRequestAWrite() {
         val f = fixture(); val original = f.facts.journal
@@ -126,6 +133,41 @@ class AmbitionPlacement2027JourneyTest {
         compose.onNodeWithTag("ambition-placement-time").performScrollTo().performTextReplacement("10:18")
         compose.onAllNodesWithTag("action-card-prepared").assertCountEquals(0)
         assertEquals(0, confirms)
+    }
+
+    @Test fun exactCarriedMassIsVisibleAndADifferentActivityMassCannotBeConfirmed() {
+        val f = fixture()
+        val original = f.facts.journal
+        val carried = f.candidate.copy(carriedKg = 2.375)
+        // Real C4/placement review, then a deliberately inconsistent host payload at the UI boundary.
+        // Physical D38 admission is exercised separately by its canonical integration tests.
+        show(f.copy(candidate = carried)) { ready ->
+            ready.copy(review = ready.review.copy(candidate = carried,
+                adoption = hostAdoptionWithMass(ready.review.adoption, 2.0)))
+        }
+        compose.onNodeWithTag("ambition-placement-carried").performScrollTo().assertTextEquals("Sac : 2,375 kg")
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithTag("ambition-placement-carried").fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
+        val massLayout = layouts.single()
+        assertFalse("360 dp, 200 %, exact mass: size=${massLayout.size}, width=${massLayout.didOverflowWidth}, " +
+            "height=${massLayout.didOverflowHeight}, lines=${massLayout.lineCount}, " +
+            "bottom=${massLayout.getLineBottom(massLayout.lineCount - 1)}", massLayout.hasVisualOverflow)
+        choose("10:17")
+        compose.onNodeWithTag("action-confirm").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("ambition-placement-review-stale").performScrollTo().assertIsDisplayed()
+        assertEquals(0, confirms)
+        val mismatched = preparation as PathPlacement.Result.Ready
+        assertEquals(2.0, mismatched.review.adoption.activities.single().carriedKg!!, 0.0)
+        preparation = mismatched.copy(review = mismatched.review.copy(
+            adoption = hostAdoptionWithMass(mismatched.review.adoption, carried.carriedKg!!)))
+        compose.onNodeWithTag("action-confirm").performScrollTo().assertIsEnabled().performClick()
+        assertEquals(1, confirms)
+        assertEquals(original, f.facts.journal)
+        assertEquals(f.candidate.plan, carried.plan)
+        compose.onNodeWithTag("ambition-placement-time").performScrollTo().performTextReplacement("10:18")
+        compose.onAllNodesWithTag("action-card-prepared").assertCountEquals(0)
+        assertEquals(1, confirms)
     }
 
     @Test fun autumnOverlapRequiresThePersonsExplicitOffsetWithoutPickingTheFirstOccurrence() {

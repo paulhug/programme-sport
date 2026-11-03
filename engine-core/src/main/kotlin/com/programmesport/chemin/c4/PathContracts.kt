@@ -38,7 +38,9 @@ data class MethodOffer(val requirementIds: Set<String>, val method: PathMethod?,
     val plans: List<Plan>, val goal: Goal?, val sources: List<SourceRef>,
     val blockersFr: List<String>, val measurementsFr: List<String>,
     val declarationCriteriaFr: List<String> = emptyList(),
-    val measurementProtocolIds: Set<String> = emptySet())
+    val measurementProtocolIds: Set<String> = emptySet(),
+    /** Exact prescribed bag mass, independent of strength Step.load; null remains unknown. */
+    val carriedKg: Double? = null)
 
 data class PathCoverage(val requirement: PathRequirement, val seal: PathSeal, val methodIds: List<String>,
     val reasonsFr: List<String>)
@@ -53,7 +55,9 @@ data class PathTimeEnvelope(val civilDay: String, val zoneId: String, val estima
 
 data class PathSessionCandidate(val id: String, val methodId: String, val methodVersion: String,
     val requirementIds: Set<String>, val plan: Plan, val startAt: Long?, val sources: List<SourceRef>,
-    val reasonsFr: List<String>, val constraintsFr: List<String>, val envelope: PathTimeEnvelope? = null)
+    val reasonsFr: List<String>, val constraintsFr: List<String>, val envelope: PathTimeEnvelope? = null,
+    /** Preserved in the adopted snapshot and P4 review without rereading later declarations. */
+    val carriedKg: Double? = null)
 
 data class PathProject(val ambitions: List<AmbitionSpec>, val at: Long, val canonicalRevision: String,
     val requirements: List<PathRequirement>, val capacities: CandidateCapacityReport,

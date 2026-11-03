@@ -42,19 +42,21 @@ import org.json.JSONObject
 class NativeOutdoorReliabilityTest {
     @get:Rule val compose = createEmptyComposeRule()
     private lateinit var app: SportApplication
+    private val fixtureAdmission = NativeFixtureAdmission()
     @Before fun setup() = runBlocking {
         val args = InstrumentationRegistry.getArguments()
         check(args.getString("nativePlatformFixture") == "true")
         app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SportApplication
-        check(app.packageName == "com.programmesport.adaptive.debug")
-        check(android.os.Build.HARDWARE in setOf("ranchu", "goldfish"))
-        val marker = File(app.noBackupFilesDir, "native-durability-disposable")
-        check(marker.exists() || !app.getDatabasePath(com.programmesport.EncryptedDatabase.NAME).exists())
-        marker.writeText("fixture-only")
+        fixtureAdmission.verify {
+            check(android.os.Build.HARDWARE in setOf("ranchu", "goldfish"))
+            requireExistingNativeDebugFixture(app.packageName, emulator = true,
+                app.getSystemService(android.os.UserManager::class.java).isSystemUser,
+                File(app.noBackupFilesDir, "native-durability-disposable"))
+        }
         app.repo.reset()
         NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_READY)
     }
-    @After fun cleanup() = runBlocking { if(::app.isInitialized)app.repo.reset() }
+    @After fun cleanup() = runBlocking { if(fixtureAdmission.admitted && ::app.isInitialized)app.repo.reset() }
     private fun find(view: android.view.View): MapView? {
         if (view is MapView) return view
         if (view is android.view.ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i))?.let { return it }
