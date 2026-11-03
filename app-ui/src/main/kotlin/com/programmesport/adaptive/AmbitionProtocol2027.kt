@@ -26,6 +26,9 @@ internal fun AmbitionProtocolQuestion2027(
     var protocolVersion by rememberSaveable(question.requirementId, question.selected) { mutableStateOf(question.selected?.protocolVersion) }
     var fields by remember(question.requirementId, question.selected) { mutableStateOf(question.selected?.conditions.orEmpty()) }
     var details by rememberSaveable(question.requirementId) { mutableStateOf(false) }
+    var configurationSelected by rememberSaveable(question.requirementId, question.selected) {
+        mutableStateOf(question.configurationForm?.let { question.selected?.conditions?.get("scope_id") == it.scope } == true)
+    }
     val selectedOption = question.options.singleOrNull { it.protocol.id == protocolId && it.protocol.version == protocolVersion }
     val declared = selectedOption?.let { option ->
         AmbitionProtocolChoice(question.requirementId, option.protocol.id, option.protocol.version,
@@ -39,12 +42,44 @@ internal fun AmbitionProtocolQuestion2027(
         shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Préciser ${question.titleFr}", style = MaterialTheme.typography.titleMedium)
-            Text(if (question.options.isEmpty() && question.declarationSupported) "Quelle déclaration veux-tu utiliser ?" else "Précise comment tu veux le mesurer.",
+            Text(if (question.configurationForm != null) "Précise les conditions de tes sorties longues. Ce ne sont pas des mesures."
+                else if (question.options.isEmpty() && question.declarationSupported) "Quelle déclaration veux-tu utiliser ?" else "Précise comment tu veux le mesurer.",
                 Modifier.testTag("ambition-protocol-declaration"))
             TextButton({ details = !details }, Modifier.heightIn(min = 48.dp).testTag("ambition-protocol-why-${question.requirementId}")) {
                 Text("Pourquoi je te le demande")
             }
             if (details) { Text(question.whyFr); Text(question.consequenceFr) }
+            question.configurationForm?.let { form ->
+                OutlinedButton({
+                    configurationSelected = true; protocolId = null; protocolVersion = null; fields = emptyMap()
+                }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-configuration-option-${question.requirementId}")) {
+                    Text(form.labelFr)
+                }
+                if (configurationSelected) {
+                    form.fields.forEach { field ->
+                        Text(field.labelFr, style = MaterialTheme.typography.labelLarge)
+                        if (field.options.isEmpty()) OutlinedTextField(fields[field.key].orEmpty(),
+                            { value -> fields = fields + (field.key to value) },
+                            Modifier.fillMaxWidth().testTag("ambition-configuration-field-${question.requirementId}-${field.key}"),
+                            label = { Text(field.labelFr) }, singleLine = true)
+                        else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            field.options.forEach { value ->
+                                FilterChip(fields[field.key] == value.value, { fields = fields + (field.key to value.value) },
+                                    { Text(value.labelFr) }, Modifier.heightIn(min = 48.dp)
+                                        .testTag("ambition-configuration-condition-${question.requirementId}-${field.key}-${value.value}"))
+                            }
+                        }
+                    }
+                    Text("Une durée d'épreuve non renseignée reste inconnue. Aucune date ni fatigue n'est choisie à ta place.")
+                    Text(question.consequenceFr, style = MaterialTheme.typography.bodySmall)
+                    val completeForm = form.requiredKeys.all { !fields[it].isNullOrBlank() }
+                    Button({
+                        onConfigurationChange(AmbitionProtocolChoice(question.requirementId,
+                            conditions = form.fields.associate { it.key to fields[it.key]?.takeIf(String::isNotBlank) } + ("scope_id" to form.scope)))
+                    }, enabled = completeForm, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .testTag("ambition-configuration-save-${question.requirementId}")) { Text("Relire ces conditions déclarées") }
+                }
+            }
             if (question.declarationSupported) {
                 Text("Déclaration enregistrée à utiliser", style = MaterialTheme.typography.labelLarge)
                 Text("Choisis laquelle utiliser.")
@@ -100,10 +135,10 @@ internal fun AmbitionProtocolQuestion2027(
                 Text("Utiliser ces conditions déclarées")
             }
             TextButton({
-                protocolId = null; protocolVersion = null; fields = emptyMap()
+                protocolId = null; protocolVersion = null; fields = emptyMap(); configurationSelected = false
                 onConfigurationChange(AmbitionProtocolChoice(question.requirementId))
             }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-unknown-${question.requirementId}")) { Text("Je ne sais pas") }
-            if (question.selected?.let { it.protocolId == null && it.declarationRef == null } == true) Text("D'accord, on laisse ça inconnu. Rien n'est deviné.")
+            if (question.selected?.let { it.protocolId == null && it.declarationRef == null && it.conditions.isEmpty() } == true) Text("D'accord, on laisse ça inconnu. Rien n'est deviné.")
         }
     }
 }

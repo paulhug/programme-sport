@@ -98,6 +98,6 @@ internal object CheminToolContract {
     const val AMBITION_LIMIT = "Je compose tes 16 premières ambitions actives."
     const val STALE_CONFIGURATION = "Ton chemin adopté doit être relu : ses conditions ont changé."
     const val HEALTH_UNAVAILABLE = "Ton chemin utilise des données Santé que tu n'as pas autorisées pour l'Assistant. Ouvre-le dans Ambitions."
-    const val HEALTH_UNKNOWN = "Les capacités qui dépendent de données Santé restent inconnues (Santé non autorisée pour l'Assistant)."
+    const val HEALTH_UNKNOWN = "Je n'utilise pas tes données Santé (non autorisées pour l'Assistant) : ce qui en dépend reste inconnu."
     const val UNAVAILABLE = "Je ne peux pas relire ton chemin pour l'instant. Ouvre-le dans Ambitions."
 }

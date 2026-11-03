@@ -51,6 +51,7 @@ internal fun AmbitionDetail2027(
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
     var notesOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
+    var receiptSourceOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
     val palette = universe(Universe.TRAINING)
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
         .testTag("ambition-detail"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -202,11 +203,23 @@ internal fun AmbitionDetail2027(
             scene.path.unknownsFr.forEach { Text(it) }
         }
         scene.savedNotesFr?.let { notes ->
+            val receipt = AmbitionDisplayText.isAdoptionReceipt(scene.goal.notes)
             SectionHeader(scene.notesLabelFr)
             TextButton({ notesOpen = !notesOpen }, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-toggle-notes")) {
-                Text(if (notesOpen) "Replier tes notes" else "Lire tes notes")
+                Text(if (receipt) { if (notesOpen) "Replier le reçu" else "Lire le reçu" }
+                    else { if (notesOpen) "Replier tes notes" else "Lire tes notes" })
             }
-            if (notesOpen) Text(notes, Modifier.testTag("ambition-detail-saved-notes"))
+            if (notesOpen) {
+                Text(notes, Modifier.testTag("ambition-detail-saved-notes"))
+                if (receipt) {
+                    TextButton({ receiptSourceOpen = !receiptSourceOpen }, Modifier.heightIn(min = 48.dp)
+                        .testTag("ambition-detail-toggle-receipt-source")) {
+                        Text(if (receiptSourceOpen) "Replier la source technique" else "Consulter la source technique du reçu")
+                    }
+                    if (receiptSourceOpen) Text(requireNotNull(scene.goal.notes),
+                        Modifier.testTag("ambition-detail-receipt-source"), style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
         revisionPresentationLimits(scene.limitsFr.filterNot { !scene.isCurrent && it == "Ton journal a changé : je relis." })
             .forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -222,7 +235,7 @@ internal fun AmbitionDetail2027(
         }
         action?.let { view ->
             Box(Modifier.testTag("ambition-detail-action")) {
-                ActionCard2027(view, onConfirmAction, onDismissAction, onUndoAction, confirmEnabled = !refreshing)
+                ActionCard2027(AmbitionDisplayText.action(view), onConfirmAction, onDismissAction, onUndoAction, confirmEnabled = !refreshing)
             }
         }
         Spacer(Modifier.height(16.dp))

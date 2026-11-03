@@ -47,7 +47,7 @@ class D41UltraMethodsTest {
         assertTrue(offer.method!!.protocolIds.isEmpty())
         assertTrue(f.journal.tests.isEmpty())
         assertTrue(D41UltraMethods.inputsAdmitted(offer.method!!, f))
-        assertFalse(PathMethods.admits(offer.method!!)) // Preparatory until canonical placement and UI are qualified.
+        assertTrue(PathMethods.admits(offer.method!!)) // The canonical configuration and transaction-time placement are connected.
     }
 
     @Test fun missingNinetyMinutesReturnsTheRealExistingBaseWithoutCreatingAnUltraTest() {

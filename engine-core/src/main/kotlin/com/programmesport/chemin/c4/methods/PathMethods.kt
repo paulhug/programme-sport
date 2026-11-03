@@ -29,7 +29,8 @@ object PathMethods {
         com.programmesport.chemin.c5.D35LegacyMethods.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35Downhill.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35CanonicalDeclarations.descriptor(method.selection) == method ||
-        com.programmesport.chemin.c5.D37PracticeDeclaration.descriptor(method.selection) == method
+        com.programmesport.chemin.c5.D37PracticeDeclaration.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D41UltraMethods.descriptor(method.selection) == method
 
     /** TEST admission remains catalogue-backed. Only named D35 descriptors may use actual canonical declarations. */
     fun inputsAdmitted(method: PathMethod, facts: PathFacts): Boolean = admits(method) && when (method.basis) {
@@ -37,7 +38,8 @@ object PathMethods {
             method.protocolIds.all { id -> facts.pack.tests.any { it.id == id } }
         MethodBasis.CANONICAL_DECLARATION -> method.protocolIds.isEmpty() && method.declarationKind != null &&
             (com.programmesport.chemin.c5.D35CanonicalDeclarations.inputsAdmitted(method, facts) ||
-                com.programmesport.chemin.c5.D37PracticeDeclaration.inputsAdmitted(method, facts))
+                com.programmesport.chemin.c5.D37PracticeDeclaration.inputsAdmitted(method, facts) ||
+                com.programmesport.chemin.c5.D41UltraMethods.inputsAdmitted(method, facts))
     }
 
     private fun descriptor(s: CapacitySelection): PathMethod? {
@@ -73,10 +75,13 @@ object PathMethods {
         } else if (candidate.methodId == "eccentric-downhill-run") {
             if (candidate.methodVersion != VERSION) listOf("La version de la descente D35 a changé ; relire la sortie.")
             else com.programmesport.chemin.c5.D35Downhill.placementBlockers(candidate.plan, facts.journal, facts.at, startAt)
+        } else if (candidate.methodId == UltraRunning.METHOD) {
+            com.programmesport.chemin.c5.D41UltraMethods.placementBlockers(candidate, facts, startAt)
         } else emptyList()
 
     private fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
         val s = r.selection
+        if (com.programmesport.chemin.c5.D41UltraMethods.handles(s)) return com.programmesport.chemin.c5.D41UltraMethods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D37PracticeDeclaration.handles(s)) return com.programmesport.chemin.c5.D37PracticeDeclaration.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35Methods.handles(s)) return com.programmesport.chemin.c5.D35Methods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35LegacyMethods.handles(s)) return com.programmesport.chemin.c5.D35LegacyMethods.evaluate(r, f)

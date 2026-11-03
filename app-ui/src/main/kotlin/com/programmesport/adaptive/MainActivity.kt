@@ -921,9 +921,10 @@ fun SportApp(
     if (ambitionOpen) {
         val writingAtelier by rememberUpdatedState(ambitionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING ||
             declarationAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING)
-        ModalBottomSheet(onDismissRequest = closeAmbitionAtelier,
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
-                confirmValueChange = { value -> value != SheetValue.Hidden || !writingAtelier })) {
+        val atelierSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+            confirmValueChange = { value -> value != SheetValue.Hidden || !writingAtelier })
+        val dismissAtelierSheet = rememberAmbitionSheetDismissal(atelierSheetState, writingAtelier, closeAmbitionAtelier)
+        ModalBottomSheet(onDismissRequest = dismissAtelierSheet, sheetState = atelierSheetState) {
             AmbitionAtelier2027(ambitionScene,
                 { if (!writingAtelier) ambitionController.edit(it) },
                 { if (!writingAtelier) ambitionController.confirmUnderstanding() },

@@ -64,8 +64,10 @@ class AmbitionPageSceneTest {
             assertTrue(scene.proofs.isEmpty())
             assertTrue(scene.path.sessions.isEmpty())
             assertTrue(scene.path.chapters.isEmpty())
-            assertEquals(goal.notes, scene.savedNotesFr)
-            assertEquals("Tes notes sur cette ambition", scene.notesLabelFr)
+            assertEquals(goal, scene.goal) // The stored receipt remains exact even when the projection is stale.
+            assertTrue(requireNotNull(scene.savedNotesFr).contains(goal.name))
+            assertFalse(scene.savedNotesFr.contains("OUT_OF_SCOPE"))
+            assertEquals("Reçu de l'adoption", scene.notesLabelFr)
         }
         val later = AmbitionPageScenes.read(goal, revision, at + 28 * 86_400_000L, AmbitionPageProjection(goal, project))
         assertFalse(later.isCurrent)

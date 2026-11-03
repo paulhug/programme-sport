@@ -95,7 +95,7 @@ object AmbitionScenes {
             proof(demand, state, zone)
         }
         val questions = available?.capacities?.questions.orEmpty().filter { it.status == CapacityQuestionStatus.USEFUL }.take(3).map {
-            QuestionScene(it.id, it.promptFr, it.whyFr, it.possibleConsequenceFr,
+            QuestionScene(it.id, words(it.promptFr), words(it.whyFr), words(it.possibleConsequenceFr),
                 (it.answers + CapacityAnswer.I_DO_NOT_KNOW).distinct())
         }
         val understanding = UnderstandingScene(spec.phrase.ifBlank { "Quelle est ton ambition ?" },
@@ -107,7 +107,7 @@ object AmbitionScenes {
             DemandsScene(demands, "J'ai reconnu ce que ça demande. Je n'ai pas de fiche pour ce défi précis."),
             StateScene(stateRows, questions, available?.capacities?.measurements.orEmpty().map {
                 "Pour savoir où tu en es en ${capacityName(it.selection.capacityId)} : ${protocolNames[it.protocolId] ?: "un test"}."
-            }.distinct(), available?.capacities?.restrictions.orEmpty().map { it.whyFr },
+            }.distinct(), available?.capacities?.restrictions.orEmpty().map { words(it.whyFr) },
                 if (stateRows.all { it.nature == CapacityNature.UNKNOWN })
                     "Je ne connais pas encore ces capacités. Les mesures utiles restent à réaliser." else null),
             path(available, confirmed, refusal, zone), refusal)
@@ -126,18 +126,18 @@ object AmbitionScenes {
         }, p?.let { "Calculé le ${date(it.at, zone)}" },
             p?.coverage.orEmpty().map { CoverageRow(it.requirement.id, capacityName(it.requirement.selection.capacityId),
                 seal(it.seal), it.methodIds, it.reasonsFr.map(::words)) },
-            p?.chapters.orEmpty().map { ChapterBand(it.id, it.titleFr, it.entryCriteriaFr.map(::words), it.exitCriteriaFr.map(::words), it.conditional) },
+            p?.chapters.orEmpty().map { ChapterBand(it.id, words(it.titleFr), it.entryCriteriaFr.map(::words), it.exitCriteriaFr.map(::words), it.conditional) },
             p?.milestones.orEmpty().map { Milestone(it.id, words(it.criterionFr), sources(it.sources, zone)) },
             p?.sessions.orEmpty().map { SessionScene(it, it.plan.name, sources(it.sources, zone),
                 it.startAt?.let { at -> "Proposition du ${date(at, zone)}" }
                     ?: it.envelope?.let { e -> "Option pour le ${e.civilDay} · ${e.estimatedMinutes} min estimées ; horaire à confirmer" }
                     ?: "Séance proposée, sans date confirmée") },
             p?.coverage.orEmpty().filter { it.seal in setOf(PathSeal.OUT_OF_SCOPE, PathSeal.ACCOMPANIED) }
-                .map { "${capacityName(it.requirement.selection.capacityId)} : ${seal(it.seal).labelFr}. ${it.reasonsFr.joinToString(" ")}" },
+                .map { "${capacityName(it.requirement.selection.capacityId)} : ${seal(it.seal).labelFr}. ${it.reasonsFr.joinToString(" ", transform = ::words)}" },
             p?.reasonsFr.orEmpty().map(::words), p?.unknownsFr.orEmpty().map(::words),
             (p?.limitsFr.orEmpty().filterNot {
                 it == "Candidat sans écriture ni adoption. Aucune réussite future n'alimente le journal."
-            }.map(::words) + "Pas de préparation spécifique à ce défi : seulement une préparation générale.").distinct(),
+            }.map(::words) + "Le sceau décrit ce que le chemin sait préparer, pas ton niveau actuel.").distinct(),
             confirmed && refusal == null && p != null,
             when {
                 refusal != null -> "Je ne propose pas ça, par sécurité."
@@ -193,10 +193,7 @@ object AmbitionScenes {
 
     private fun facets(raw: String): Map<String, String> = raw.substringAfter('[', "").substringBeforeLast(']', "")
         .split(',').filter { '=' in it }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
-    private fun words(text: String): String = text.replace("C2", "la compréhension")
-        .replace("C3", "tes mesures").replace("C4", "la composition du chemin")
-        .replace("C5", "les méthodes connues").replace("ledger", "ton temps disponible")
-        .replace("RunningPrograms", "la course").replace("GripPrograms", "la préhension")
+    private fun words(text: String): String = AmbitionDisplayText.text(text)
 
     fun capacityName(id: String): String = names[id] ?: "Capacité à préciser"
     private val names = mapOf(

@@ -95,8 +95,8 @@ object AmbitionPageScenes {
                 "Étape proposée, sans durée annoncée.",
                 path.milestones.firstOrNull()?.criterionFr,
                 "Données insuffisantes pour situer la trajectoire.", "Écart à la cible non évalué.", path.sessions.firstOrNull()),
-            demands, state, path, goal.notes,
-            "Tes notes sur cette ambition",
+            demands, state, path, goal.notes?.let(AmbitionDisplayText::adoptionReceipt),
+            if (AmbitionDisplayText.isAdoptionReceipt(goal.notes)) "Reçu de l'adoption" else "Tes notes sur cette ambition",
             emptyList(), "Pas encore de révision.",
             (listOfNotNull(unavailable) + path.limitsFr +
                 (if (!active) listOf("Ambition ${status(goal.status).lowercase()} : pas de prochaine séance.") else emptyList())).distinct(),

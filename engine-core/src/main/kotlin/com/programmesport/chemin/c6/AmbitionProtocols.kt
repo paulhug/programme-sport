@@ -8,6 +8,7 @@ import com.programmesport.chemin.c5.D35LegacyMethods
 import com.programmesport.chemin.c5.D35Downhill
 import com.programmesport.chemin.c5.D35CanonicalDeclarations
 import com.programmesport.chemin.c5.D37PracticeDeclaration
+import com.programmesport.chemin.c5.D41UltraMethods
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -22,7 +23,9 @@ data class AmbitionDeclarationOption(val reference: AmbitionDeclarationReference
 data class AmbitionProtocolQuestion(val requirement: PathRequirement, val options: List<AmbitionProtocolOption>,
     val selected: AmbitionProtocolChoice?, val whyFr: String, val consequenceFr: String,
     val needsClarification: Boolean = true, val declarations: List<AmbitionDeclarationOption> = emptyList(),
-    val declarationSupported: Boolean = false)
+    val declarationSupported: Boolean = false,
+    val configurationScope: String? = null, val configurationFields: Set<String> = emptySet(),
+    val configurationOptions: Map<String, List<String>> = emptyMap())
 
 /** Typed, optional Goal declaration. C3 comparison and the existing C4 adapters remain authoritative. */
 object AmbitionProtocols {
@@ -192,6 +195,12 @@ object AmbitionProtocols {
                 }
                 return@forEach
             }
+            if (choice.conditions["scope_id"] == UltraRunning.SCOPE) {
+                require(D41UltraMethods.validChoice(requirement, choice)) {
+                    "Les conditions ultra ne correspondent pas au besoin ; aucune fatigue ni date de cycle n'est devinée."
+                }
+                return@forEach
+            }
             val available = options(pack, requirement)
             val option = choice.protocolId?.let { id -> requireNotNull(available.singleOrNull {
                 it.protocol.id == id && it.protocol.version == choice.protocolVersion
@@ -266,6 +275,13 @@ object AmbitionProtocols {
                 else D37PracticeDeclaration.selection(head, current, choice)?.takeIf {
                     it.capacityId == requirement.selection.capacityId && it.facets == requirement.selection.facets
                 } ?: base
+            } else if (choice != null && D41UltraMethods.validChoice(requirement, choice)) {
+                val current = canonicalGoal?.takeIf { it.name == phrase && it.ambitionConfiguration == configuration }
+                val head = current?.let { goal -> facts?.journal?.entries?.singleOrNull {
+                    it.kind == "goal" && it.entity == goal.id && !it.deleted
+                } }
+                if (head == null || current == null) base
+                else D41UltraMethods.selection(current.id, head.id, choice.requirementId)
             } else if (choice?.protocolId == null) base else {
                 val protocol = pack.tests.single { it.id == choice.protocolId && it.version == choice.protocolVersion }
                 val directShape = descriptor(requirement, protocol)?.takeIf { admitted(pack, requirement, it) != null }
@@ -291,6 +307,19 @@ object AmbitionProtocols {
         if (configuration != null) validate(phrase, facts.pack, configuration)
         val currentSelections = selections(phrase, facts, configuration, excludedEntityIds)
         return requirements(phrase, facts.pack).mapNotNull { requirement ->
+            if (D41UltraMethods.supports(requirement)) {
+                val choice = configuration?.choices?.singleOrNull { it.requirementId == requirement.id }
+                val context = choice?.let { D41UltraMethods.context(it.conditions) }
+                val zone = runCatching { ZoneId.of(requireNotNull(facts.journal.input.settings.timeZoneId)) }.getOrNull()
+                val incomplete = context == null || zone == null || UltraRunning.contextIssues(context, facts.at, zone).isNotEmpty()
+                return@mapNotNull AmbitionProtocolQuestion(requirement, emptyList(), choice,
+                    "Le cycle et les deux semaines de fatigue sont des déclarations. La sortie de 90 min et le volume viennent seulement du journal réel.",
+                    "Après revue et validation P4, ces conditions sont conservées dans cette ambition. Aucune séance ni mesure n'est enregistrée ; le chemin doit ensuite être relu.",
+                    needsClarification = incomplete, configurationScope = UltraRunning.SCOPE,
+                    configurationFields = D41UltraMethods.fields - "scope_id",
+                    configurationOptions = mapOf("fatigue_previous_week" to listOf("true", "false"),
+                        "fatigue_current_week" to listOf("true", "false")))
+            }
             val available = options(facts.pack, requirement)
             val supportsDeclaration = D35CanonicalDeclarations.definitions.any { it.capacityId == requirement.selection.capacityId &&
                 requirement.selection.facets.isEmpty() && (requirement.selection.scopeId == null || requirement.selection.scopeId == it.scopeId) &&
@@ -369,6 +398,7 @@ object AmbitionProtocols {
                     ?: "Déclaration choisie auparavant · source à relire"
             }
             D37PracticeDeclaration.describeChoice(choice)?.let { return@joinToString it }
+            D41UltraMethods.describeChoice(choice)?.let { return@joinToString it }
             val protocol = pack.tests.firstOrNull { it.id == choice.protocolId && it.version == choice.protocolVersion }
             val name = protocol?.let { "${it.name} · ${it.version}" }
                 ?: choice.protocolId?.let { "$it · ${choice.protocolVersion} (ancien catalogue)" } ?: "Protocole inconnu"

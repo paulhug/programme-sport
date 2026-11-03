@@ -68,7 +68,7 @@ internal object AmbitionRevisionBinding {
             },
             proposal?.causes.orEmpty().map { cause -> AmbitionRevisionCauseScene(displayText(cause.natureFr),
                 if (cause.kind == RevisionChangeKind.METHOD_QUALIFIED) "Qualification observée le ${date(cause.at, zone)} ; date initiale non fournie" else "Fait daté du ${date(cause.at, zone)}", cause.references.map { sourceLabel(it.kind, it.id, it.at, read, zone) }.distinct()) },
-            changes, history, canAdopt, held != null && proposal != null && proposal.criticFindings.isEmpty(),
+            changes.map(::displayText), history, canAdopt, held != null && proposal != null && proposal.criticFindings.isEmpty(),
             if (stage == AmbitionRevisionStage.SAFETY_HOLD)
                 "Garder le document adopté ne lève pas les restrictions. Les activités déjà planifiées ne sont ni supprimées ni remplacées ; elles repassent les gardes au lancement."
             else assessment?.reasonsFr?.takeIf { stage == AmbitionRevisionStage.UNAVAILABLE }?.joinToString(" ")?.let(::displayText),
@@ -107,13 +107,13 @@ internal object AmbitionRevisionBinding {
         val path = document.path.copy(sessions = candidates, waitingFr = waiting, canRequestAdoption = false,
             sealExplanationFr = "Couverture du document de chemin adopté, pas une mesure du niveau personnel ni une levée des restrictions actuelles.",
             sealProvenanceFr = "Document adopté · calcul du ${date(held.at, zone(read))}",
-            limitsFr = (document.path.limitsFr + placement.reasonsFr + comparison.limitsFr).distinct())
+            limitsFr = (document.path.limitsFr + placement.reasonsFr + comparison.limitsFr).map(::displayText).distinct())
         return currentPage.copy(seal = document.seal, sealExplanationFr = path.sealExplanationFr,
             sealProvenanceFr = path.sealProvenanceFr, sharedProjectSeal = document.sharedProjectSeal,
             path = path, cap = document.cap.copy(nextSession = candidates.firstOrNull(),
                 chapterPositionFr = "Chapitre du document adopté ; position et passage de critère non mesurés."),
             revisions = history, revisionsNoticeFr = historyNotice, revision = comparison,
-            limitsFr = (currentPage.limitsFr + comparison.limitsFr + placement.reasonsFr).distinct())
+            limitsFr = (currentPage.limitsFr + comparison.limitsFr + placement.reasonsFr).map(::displayText).distinct())
     }
 
     private fun historicalGoal(read: HeldPathRead, project: PathProject): Goal {
@@ -162,8 +162,8 @@ internal object AmbitionRevisionBinding {
     private fun displayText(text: String): String = if (text.contains(
         " : prescription, méthode, exigences ou sources différentes des offres recalculées des solveurs autorisés."))
         "Cette séance a changé : relis la proposition."
-    else text.replace("no_heavy", "pas d'effort intense")
+    else AmbitionDisplayText.text(text.replace("no_heavy", "pas d'effort intense")
         .replace("no_run", "pas de course").replace("no_impact", "sans impact")
         .replace("no_overhead", "pas d'effort au-dessus de la tête").replace("no_deep_squat", "pas de squat profond")
-        .replace("guérison déclarée", "levée déclarée de la douleur")
+        .replace("guérison déclarée", "levée déclarée de la douleur"))
 }

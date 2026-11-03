@@ -12,6 +12,7 @@ import com.programmesport.chemin.c6.PathPlacement
 import com.programmesport.chemin.c5.D37PracticeRuntime
 import com.programmesport.chemin.c5.D37PracticeProjection
 import com.programmesport.chemin.c5.D37PracticeMarkers
+import com.programmesport.chemin.c5.D41UltraMethods
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -1173,6 +1174,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val facts = withPracticeProtection(AmbitionAdoption.facts(pack,
                 dao.currentIncludingDeleted().map { it.entry() }, clock.millis()))
             val blockers = D37PracticeProjection.replayPlacement(review, facts,
+                dao.current().map { it.id }.sorted(), AmbitionProtocols::selections)
+            require(blockers.isEmpty()) { blockers.joinToString(" ") }
+        }
+        if (D41UltraMethods.requiresPlacementReplay(week.activities) || practiceReview?.candidate?.methodId == UltraRunning.METHOD) {
+            val review = requireNotNull(practiceReview) { "Relis la sortie ultra et son créneau avant de confirmer." }
+            require(review.adoption == week) { "La revue ne correspond plus à la sortie ultra choisie." }
+            val facts = AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis())
+            val blockers = D41UltraMethods.replayPlacement(review, facts,
                 dao.current().map { it.id }.sorted(), AmbitionProtocols::selections)
             require(blockers.isEmpty()) { blockers.joinToString(" ") }
         }

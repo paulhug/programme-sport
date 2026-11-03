@@ -15,10 +15,13 @@ data class AmbitionProtocolOptionScene(val protocol: TestProtocol,
     val labelFr: String? = null, val measureLabelFr: String? = "Le mesurer plutôt")
 data class AmbitionDeclarationOptionScene(val reference: AmbitionDeclarationReference, val labelFr: String,
     val detailFr: String, val recordedAtFr: String)
+
+data class AmbitionConfigurationFormScene(val scope: String, val labelFr: String,
+    val fields: List<AmbitionConditionFieldScene>, val requiredKeys: Set<String>)
 data class AmbitionProtocolQuestionScene(val requirementId: String, val titleFr: String,
     val options: List<AmbitionProtocolOptionScene>, val selected: AmbitionProtocolChoice?,
     val whyFr: String, val consequenceFr: String, val declarations: List<AmbitionDeclarationOptionScene> = emptyList(),
-    val declarationSupported: Boolean = false)
+    val declarationSupported: Boolean = false, val configurationForm: AmbitionConfigurationFormScene? = null)
 data class AmbitionClarificationScene(val questions: List<AmbitionProtocolQuestionScene>,
     val moreQuestions: Boolean = false, val selections: List<AmbitionProtocolQuestionScene> = emptyList(),
     /** Inventory for a person's ongoing edit, before the three visible-question limit. Never rendered wholesale. */
@@ -56,9 +59,23 @@ object AmbitionProtocolScenes {
                 source.detailFr, source.recordedAt?.let { at -> "Enregistrée le " +
                     java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm").withZone(java.time.ZoneOffset.UTC)
                         .format(java.time.Instant.ofEpochMilli(at)) + " UTC" } ?: "Date de version non disponible") }
-            if (options.isEmpty() && !question.declarationSupported) null else question to AmbitionProtocolQuestionScene(question.requirement.id,
+            val form = question.configurationScope?.let { scope -> AmbitionConfigurationFormScene(scope,
+                "Préparer les sorties longues ultra", question.configurationFields.sorted().map { key ->
+                    AmbitionConditionFieldScene(key, when (key) {
+                        "cycle_start" -> "Lundi de début du cycle (AAAA-MM-JJ)"
+                        "fatigue_week" -> "Lundi de la semaine de fatigue déclarée (AAAA-MM-JJ)"
+                        "fatigue_previous_week" -> "Fatigue forte la semaine précédente"
+                        "fatigue_current_week" -> "Fatigue forte cette semaine"
+                        "race_distance_m" -> "Distance de l'épreuve en mètres"
+                        "race_duration_hours" -> "Durée prévue de l'épreuve en heures, si tu la connais"
+                        else -> "Condition déclarée"
+                    }, question.configurationOptions[key].orEmpty().map { value ->
+                        AmbitionConditionValueScene(value, if (value == "true") "Oui" else "Non")
+                    })
+                }, question.configurationFields - "race_duration_hours") }
+            if (options.isEmpty() && !question.declarationSupported && form == null) null else question to AmbitionProtocolQuestionScene(question.requirement.id,
                 names[question.requirement.id] ?: "Capacité à préciser", options, question.selected, question.whyFr,
-                question.consequenceFr, declarations, question.declarationSupported)
+                question.consequenceFr, declarations, question.declarationSupported, form)
         }
         val available = rows.filter { requestedEdit || it.first.needsClarification }.map { it.second }
         val selections = if (requestedEdit) emptyList() else rows

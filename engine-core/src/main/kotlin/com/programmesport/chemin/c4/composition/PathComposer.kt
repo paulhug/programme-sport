@@ -112,7 +112,8 @@ object PathComposer {
                     val qualities = hardQualities(plan, facts.pack)
                     val minutes = Coach.estimateMinutes(plan)
                     val date = (0 until HORIZON).map { today.plusDays(it.toLong()) }.firstOrNull { day ->
-                        day !in unresolved && day !in ledger.map { it.first } &&
+                        (offer.method!!.id != UltraRunning.METHOD || day == today) &&
+                            day !in unresolved && day !in ledger.map { it.first } &&
                             hasRoom(day, zone, input.settings.windows, minutes, facts.at, busy) &&
                             (input.settings.weeklyMinutes?.get(day.dayOfWeek.value)?.let { minutes + (used[day] ?: 0) <= it } ?: true) &&
                             (input.settings.coachMaxMinutes?.let { minutes <= it } ?: true) &&

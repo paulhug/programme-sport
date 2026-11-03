@@ -4,7 +4,10 @@ import com.programmesport.*
 import com.programmesport.chemin.c4.*
 import com.programmesport.chemin.c6.AmbitionAdoption
 import com.programmesport.chemin.c6.AmbitionProtocols
+import com.programmesport.chemin.c6.PathPlacement
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
 
 /** D41 extends RunningPrograms; configuration is a voluntary declaration, never a test or score. */
 object D41UltraMethods {
@@ -24,6 +27,95 @@ object D41UltraMethods {
             boolean("fatigue_current_week"), number("race_distance_m"), number("race_duration_hours"))
     }
     fun validFields(conditions: Map<String, String?>): Boolean = context(conditions) != null
+
+    fun supports(requirement: PathRequirement): Boolean = requirement.selection.capacityId == "energy.ultra_endurance" &&
+        requirement.selection.facets in setOf(emptyMap(), mapOf("modality" to "run")) &&
+        requirement.selection.scopeId in setOf(null, UltraRunning.SCOPE)
+
+    fun validChoice(requirement: PathRequirement, choice: AmbitionProtocolChoice): Boolean =
+        supports(requirement) && choice.requirementId == requirement.id && choice.protocolId == null &&
+            choice.protocolVersion == null && choice.declarationRef == null && context(choice.conditions) != null
+
+    fun describeChoice(choice: AmbitionProtocolChoice): String? {
+        val c = context(choice.conditions) ?: return null
+        if (choice.protocolId != null || choice.protocolVersion != null || choice.declarationRef != null) return null
+        fun fatigue(value: Boolean?) = when (value) { true -> "forte"; false -> "pas de fatigue forte"; null -> "inconnue" }
+        return listOf("Sorties longues ultra : conditions déclarées, aucune mesure ajoutée.",
+            "Début de cycle : ${c.cycleStart ?: "inconnu"}.", "Semaine de fatigue : ${c.fatigueWeek ?: "inconnue"}.",
+            "Fatigue précédente : ${fatigue(c.strongFatiguePreviousWeek)} ; actuelle : ${fatigue(c.strongFatigueCurrentWeek)}.",
+            "Distance de l'épreuve : ${c.raceDistanceM?.let { "$it m" } ?: "inconnue"} ; durée : ${c.raceDurationHours?.let { "$it h" } ?: "inconnue"}.",
+            "La base aérobie précède la progression si une sortie réelle de 90 min ou une semaine de référence manque.")
+            .joinToString("\n")
+    }
+
+    /** A P4 placement consumes the current canonical weekly margins again, never a prior preview. */
+    fun placementBlockers(candidate: PathSessionCandidate, facts: PathFacts, startAt: Long): List<String> {
+        if (candidate.methodId != UltraRunning.METHOD || candidate.methodVersion != UltraRunning.VERSION)
+            return listOf("La méthode ultra doit être relue.")
+        val zone = runCatching { ZoneId.of(requireNotNull(facts.journal.input.settings.timeZoneId)) }.getOrNull()
+            ?: return listOf("Déclare un fuseau valide avant de placer cette sortie.")
+        if (startAt < facts.at || Instant.ofEpochMilli(startAt).atZone(zone).toLocalDate() !=
+            Instant.ofEpochMilli(facts.at).atZone(zone).toLocalDate())
+            return listOf("Relis la sortie et déclare la fatigue du jour choisi ; aucune déclaration future n'est supposée.")
+        val resolved = facts.journal.input.goals.flatMap { goal ->
+            val head = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == goal.id && !it.deleted }
+                ?: return@flatMap emptyList()
+            if (candidate.sources.none { it.kind == "goal" && it.id == goal.id && it.revision == head.id })
+                return@flatMap emptyList()
+            goal.ambitionConfiguration?.choices.orEmpty().filter { it.requirementId in candidate.requirementIds && context(it.conditions) != null }
+                .mapNotNull { choice -> resolve(selection(goal.id, head.id, choice.requirementId), facts)?.let { choice.requirementId to it } }
+        }
+        if (resolved.size != 1) return listOf("Relis la déclaration canonique ultra et son besoin exact avant placement.")
+        val (_, source) = resolved.single()
+        val distance = source.context.raceDistanceM?.takeIf { it in 100.0..200_000.0 }
+            ?: return listOf("Distance ultra inconnue ou hors du contrat du moteur.")
+        val goal = source.goal.copy(quality = "run", metric = RunningGoals.protocolForDistance(facts.pack,
+            distance).metric, target = null, unit = "s")
+        val current = RunningPrograms.buildUltra(facts.pack, source.input.copy(goals = listOf(goal)),
+            facts.journal.tests, facts.at, goal.id, source.context)
+        if (current.running.plans.none { it == candidate.plan })
+            return listOf("Le volume réalisé ou prévu a réduit la marge hebdomadaire : recompose cette sortie avant placement.")
+        if (current.stage == UltraRunning.Stage.UNKNOWN)
+            return listOf("Cette sortie ultra n'est plus autorisée par les faits et la fatigue courants.")
+        return emptyList()
+    }
+
+    /** Only engine-authored ultra targets require this additional transaction-time replay. */
+    fun requiresPlacementReplay(activities: List<Activity>): Boolean = activities.any { activity ->
+        activity.targets.any { it.id.startsWith("ultra-j1-") || it.id.startsWith("ultra-j2-") }
+    }
+
+    /** Additional refusal gate inside the existing P4 transaction, never a separate write permit. */
+    fun replayPlacement(review: PathPlacement.Review, facts: PathFacts, p4CurrentIds: List<String>,
+        selections: (Goal, PathFacts) -> Map<String, CapacitySelection>): List<String> {
+        if (!requiresPlacementReplay(review.adoption.activities) && review.candidate.methodId != UltraRunning.METHOD)
+            return emptyList()
+        fun refuse() = listOf("Les faits, la fatigue ou les marges ultra ont changé : relis la sortie avant de la placer.")
+        val candidate = review.candidate
+        val activity = review.adoption.activities.singleOrNull() ?: return refuse()
+        if (candidate.methodId != UltraRunning.METHOD || candidate.methodVersion != UltraRunning.VERSION ||
+            review.sources != candidate.sources || activity.targets != candidate.plan.steps || activity.at != review.startAt)
+            return refuse()
+        val source = candidate.sources.singleOrNull { it.kind == "goal" } ?: return refuse()
+        val head = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == source.id && !it.deleted }
+            ?.takeIf { it.id == source.revision && it.at == source.at } ?: return refuse()
+        val goal = runCatching { Codec.json.decodeFromString<Goal>(head.payload) }.getOrNull() ?: return refuse()
+        val project = runCatching { CheminProjector.project(
+            com.programmesport.chemin.AmbitionUnderstanding.understand(goal.name), facts, selections(goal, facts)) }
+            .getOrNull() ?: return refuse()
+        val replay = PathPlacement.prepare(project, facts, candidate.id, review.choice, p4CurrentIds)
+        if (replay !is PathPlacement.Result.Ready || replay.review.candidate != candidate ||
+            replay.review.startAt != review.startAt || replay.review.endAt != review.endAt ||
+            replay.review.adoption.journalRevisions != review.adoption.journalRevisions) return refuse()
+        val expected = replay.review.adoption.activities.single()
+        if (activity.sources.size != expected.sources.size || activity.sources.any {
+                it.at?.let { sourceAt -> sourceAt in review.choice.chosenAt..facts.at } != true }) return refuse()
+        // A live replay may advance the clock; only the already reviewed source-read instant differs.
+        val normalized = activity.copy(sources = activity.sources.mapIndexed { index, sourceEntry ->
+            sourceEntry.copy(at = expected.sources[index].at) })
+        if (normalized != expected) return refuse()
+        return emptyList()
+    }
 
     fun selection(goalId: String, revision: String, requirementId: String) = CapacitySelection("energy.ultra_endurance",
         mapOf("modality" to "run"), UltraRunning.SCOPE, "longest_actual_run_seconds", mapOf(

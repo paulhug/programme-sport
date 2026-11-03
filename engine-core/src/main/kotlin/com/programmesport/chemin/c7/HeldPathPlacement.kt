@@ -7,6 +7,7 @@ import com.programmesport.chemin.c4.reception.PathStructureCritic
 import com.programmesport.chemin.c6.AmbitionProtocols
 import com.programmesport.chemin.c6.HeldPathCodec
 import com.programmesport.chemin.c5.D37PracticeDeclaration
+import com.programmesport.chemin.c5.D41UltraMethods
 
 /** A fresh placement proposal is not a revision of the held document and never a placement permit.
  * P4 must still review an explicit instant through PathPlacement, including the current method's
@@ -60,13 +61,17 @@ object HeldPathPlacement {
         fun sameRequirement(a: PathRequirement, b: PathRequirement): Boolean {
             val conditions = a.selection.conditions
             if (conditions["declaration_id"] != old.entity || conditions["declaration_revision"] != old.id ||
-                !D37PracticeDeclaration.handles(a.selection)) return false
+                !(D37PracticeDeclaration.handles(a.selection) || D41UltraMethods.handles(a.selection))) return false
             return a.copy(selection = a.selection.copy(conditions = conditions +
                 ("declaration_revision" to current.id))) == b
         }
         fun sameCandidate(a: PathSessionCandidate, b: PathSessionCandidate): Boolean {
-            if (oldSource !in a.sources || newSource !in b.sources) return false
-            return sameContentForFreshEnvelope(a.copy(sources = a.sources.map { if (it == oldSource) newSource else it }), b)
+            // D41 cites the event's sporting instant; D37 cites when its declaration was recorded.
+            // The immutable Goal witness above admits only this self-reference metadata change.
+            val before = if (a.methodId == UltraRunning.METHOD) oldSource.copy(at = old.at) else oldSource
+            val after = if (a.methodId == UltraRunning.METHOD) newSource.copy(at = current.at) else newSource
+            if (before !in a.sources || after !in b.sources) return false
+            return sameContentForFreshEnvelope(a.copy(sources = a.sources.map { if (it == before) after else it }), b)
         }
     }
 

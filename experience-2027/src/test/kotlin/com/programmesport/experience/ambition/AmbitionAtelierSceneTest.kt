@@ -132,7 +132,7 @@ class AmbitionAtelierSceneTest {
             assertEquals(understood.ambiguitiesFr, scene.understanding.toClarifyFr)
             assertEquals(project.chapters.size, scene.path.chapters.size)
             assertTrue(scene.path.sessions.isEmpty())
-            assertTrue(scene.path.limitsFr.any { it.contains("Pas de préparation spécifique à ce défi") })
+            assertTrue("Le sceau décrit ce que le chemin sait préparer, pas ton niveau actuel." in scene.path.limitsFr)
         }
     }
 

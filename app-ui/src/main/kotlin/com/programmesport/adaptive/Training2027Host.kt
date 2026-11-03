@@ -212,9 +212,18 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
             runCatching {
                 val now = System.currentTimeMillis()
                 val debrief = if (s.finished == null) null else runCatching { SelfKnowledgeBinding.debrief(state, vm.pack, now, zone, s.id) }.getOrNull()
+                // #300 — la suite SPORTIVE : les trois durées demandables (30, 45, 60), la durée RÉELLE
+                // du contenu, l'écart expliqué et le contenu complet. Calculée hors du fil principal ;
+                // un refus de calcul n'empêche jamais le bilan de s'afficher.
+                val sport = runCatching {
+                    val input = state.input(vm.pack)
+                    NextSportSessionBinding.of(
+                        vm.pack, input, now, s, input.settings.coachMaxMinutes ?: 45, state.tests, zone,
+                    )
+                }.getOrNull()
                 // D-14 — source unique : la carte « Faite » de Jour appelle ce même raccord, donc la
                 // phrase est identique pour la même séance et le même état des données.
-                NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief)
+                NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief, sport)
             }.getOrNull()
         }
     }

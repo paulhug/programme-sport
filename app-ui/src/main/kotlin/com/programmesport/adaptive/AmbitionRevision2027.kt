@@ -45,7 +45,7 @@ internal fun AmbitionRevision2027(scene: AmbitionRevisionScene,
             Text("Ce qui changerait", style = MaterialTheme.typography.titleMedium)
             scene.changesFr.forEach { Text(it) }
         }
-        if (action != null) ActionCard2027(action, onConfirmAction, onDismissAction, onUndoAction,
+        if (action != null) ActionCard2027(AmbitionDisplayText.action(action), onConfirmAction, onDismissAction, onUndoAction,
             confirmEnabled = scene.canPrepareAdoption || scene.canPrepareKeep || scene.canPrepareReconfirmation)
         else {
             // Equal controls: keeping the held path is a first-class, separately reviewed decision.

@@ -36,6 +36,6 @@ object AmbitionRevisionPresentation {
         "Chemin adopté · document conservé" -> "Ton chemin adopté"
         "Même contenu · contexte actuel à confirmer" -> "Même chemin, à confirmer"
         "Proposition calculée avec les faits actuels" -> "Proposition d'après ton journal actuel"
-        else -> value
+        else -> AmbitionDisplayText.text(value)
     }
 }

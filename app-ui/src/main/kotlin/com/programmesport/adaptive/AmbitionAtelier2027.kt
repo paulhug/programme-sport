@@ -194,6 +194,8 @@ internal fun AmbitionAtelier2027(
                                 val declared = answer.declarations.singleOrNull { it.reference == answer.selected?.declarationRef }
                                 val protocol = answer.options.singleOrNull { it.protocol.id == answer.selected?.protocolId &&
                                     it.protocol.version == answer.selected?.protocolVersion }
+                                val configured = answer.configurationForm?.takeIf {
+                                    answer.selected?.conditions?.get("scope_id") == it.scope }
                                 if (editingConfiguration != proof.id) {
                                     if (declared != null) {
                                         Text("Déclaration choisie · ${declared.labelFr}", Modifier.testTag("ambition-declaration-selected-${proof.id}"))
@@ -201,9 +203,22 @@ internal fun AmbitionAtelier2027(
                                         Text(declared.recordedAtFr, style = MaterialTheme.typography.bodySmall)
                                     } else if (protocol != null) Text("Test choisi · ${protocol.labelFr ?: protocol.protocol.name}",
                                         Modifier.testTag("ambition-protocol-selected-${proof.id}"))
-                                    if (declared != null || protocol != null) TextButton({ editingConfiguration = proof.id },
-                                        Modifier.heightIn(min = 48.dp).testTag(if (declared != null)
-                                            "ambition-declaration-edit-${proof.id}" else "ambition-protocol-edit-${proof.id}")) { Text("Modifier ce choix") }
+                                    else if (configured != null) {
+                                        Text("Conditions déclarées · ${configured.labelFr}",
+                                            Modifier.testTag("ambition-configuration-selected-${proof.id}"))
+                                        configured.fields.forEach { field ->
+                                            val raw = answer.selected?.conditions?.get(field.key)
+                                            val readable = field.options.singleOrNull { it.value == raw }?.labelFr
+                                                ?: raw?.takeIf(String::isNotBlank) ?: "inconnue"
+                                            Text("${field.labelFr} : $readable", style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                    if (declared != null || protocol != null || configured != null) TextButton({ editingConfiguration = proof.id },
+                                        Modifier.heightIn(min = 48.dp).testTag(when {
+                                            declared != null -> "ambition-declaration-edit-${proof.id}"
+                                            configured != null -> "ambition-configuration-edit-${proof.id}"
+                                            else -> "ambition-protocol-edit-${proof.id}"
+                                        })) { Text("Modifier ce choix") }
                                 } else TextButton({ editingConfiguration = null }, Modifier.heightIn(min = 48.dp)
                                     .testTag("ambition-protocol-edit-close-${proof.id}")) { Text("Terminer le choix") }
                             }
@@ -280,7 +295,7 @@ internal fun AmbitionAtelier2027(
                         scene.path.limitsFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                         if (action != null) {
                             Box(Modifier.testTag("ambition-adoption-action")) {
-                                ActionCard2027(action, onConfirmAction, onDismissAction, onUndoAction,
+                                ActionCard2027(AmbitionDisplayText.action(action), onConfirmAction, onDismissAction, onUndoAction,
                                     confirmEnabled = scene.path.canRequestAdoption)
                             }
                         } else if (scene.path.canRequestAdoption) {
