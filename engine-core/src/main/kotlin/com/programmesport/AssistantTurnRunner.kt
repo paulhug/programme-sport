@@ -268,6 +268,7 @@ object AssistantTurnRunner {
             if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e
             return failed(plan, requestedModelId, intent, AssistantFallbackReason.TIMEOUT, e.message, clock() - started)
         } catch (t: Throwable) {
+            if (ScreenFailures.fatal(t)) throw t
             return failed(plan, requestedModelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started)
         }
 

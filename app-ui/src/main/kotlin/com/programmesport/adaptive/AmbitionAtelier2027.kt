@@ -13,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -29,13 +31,28 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.AmbitionProtocolChoice
 import com.programmesport.CapacityAnswer
 import com.programmesport.CapacityNature
+import com.programmesport.Codec
 import com.programmesport.chemin.c4.PathSessionCandidate
 import com.programmesport.experience.actions.ActionView
 import com.programmesport.experience.ambition.*
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
 
 private val AmbitionGold = Color(0xFFE9B865)
 private val AmbitionInstrument = Color(0xFF0C0810)
+
+// Changing a canonical choice while its editor is hidden invalidates the old unsaved draft.
+private fun conditionDraftKey(question: AmbitionProtocolQuestionScene): String =
+    question.requirementId + "\n" + Codec.json.encodeToString(
+        question.selected?.let { it.copy(conditions = it.conditions.toSortedMap()) })
+
+private val ConditionDraftKeysSaver = mapSaver<MutableMap<String, String>>(
+    save = { it },
+    restore = { saved ->
+        if (saved.values.any { it !is String }) null
+        else saved.mapValues { (_, value) -> value as String }.toMutableMap()
+    },
+)
 
 /** One progressive sheet; the host owns the encrypted draft, calculations and canonical P4 action. */
 @Composable
@@ -68,6 +85,22 @@ internal fun AmbitionAtelier2027(
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val phraseFocus = remember { FocusRequester() }
+    // A different step hides the editor, not the person's unsubmitted input.
+    // A new phrase owns a different set of drafts; no condition is applied by navigation.
+    val (conditionDrafts, savedConditionKeys) = key(scene.phrase) {
+        rememberSaveableStateHolder() to rememberSaveable(saver = ConditionDraftKeysSaver) { mutableMapOf<String, String>() }
+    }
+    val currentConditionKeys = (clarification?.questions.orEmpty() + clarification?.editableQuestions.orEmpty() +
+        clarification?.selections.orEmpty()).distinctBy { it.requirementId }
+        .associate { it.requirementId to conditionDraftKey(it) }
+    SideEffect {
+        // Observe canonical changes even while PATH hides the forms. Forgetting the old state also
+        // prevents A -> B -> A from reviving an input draft that belonged to the earlier choice.
+        savedConditionKeys.filter { (id, previous) -> currentConditionKeys[id] != previous }
+            .values.forEach(conditionDrafts::removeState)
+        savedConditionKeys.clear()
+        savedConditionKeys.putAll(currentConditionKeys)
+    }
     var editingConfiguration by rememberSaveable(scene.phrase) { mutableStateOf<String?>(null) }
     val editingQuestion = (clarification?.editableQuestions.orEmpty() + clarification?.selections.orEmpty())
         .distinctBy { it.requirementId }.singleOrNull { it.requirementId == editingConfiguration }
@@ -224,12 +257,16 @@ internal fun AmbitionAtelier2027(
                             }
                             if (onConfigurationChange != null) clarificationRows
                                 .filter { it.requirementId == proof.id }.forEach { question ->
-                                    AmbitionProtocolQuestion2027(question, onConfigurationChange, onOpenTest)
+                                    conditionDrafts.SaveableStateProvider(conditionDraftKey(question)) {
+                                        AmbitionProtocolQuestion2027(question, onConfigurationChange, onOpenTest)
+                                    }
                                 }
                         }
                         if (onConfigurationChange != null) clarificationRows
                             .filter { question -> scene.state.rows.none { it.id == question.requirementId } }.forEach { question ->
-                                AmbitionProtocolQuestion2027(question, onConfigurationChange, onOpenTest)
+                                conditionDrafts.SaveableStateProvider(conditionDraftKey(question)) {
+                                    AmbitionProtocolQuestion2027(question, onConfigurationChange, onOpenTest)
+                                }
                             }
                         if (clarification?.moreQuestions == true) Text("D’autres précisions pourront être reprises plus tard.")
                         scene.state.questions.take((3 - clarificationRows.size).coerceAtLeast(0)).forEach { question ->

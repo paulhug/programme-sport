@@ -1,0 +1,130 @@
+[
+  {
+    "Path": "README.md",
+    "Sha256": "31a639f252d76120506d5687e44c4417a1550141912b68ebf5f6877f0e00788c"
+  },
+  {
+    "Path": "studio-library-captures-sources.json",
+    "Sha256": "86e79f62d078fa09357a34c3874124ce3d320f749fb89e6b14d8d77acf0ebfcf"
+  },
+  {
+    "Path": "studio-library-controls-after-sources.json",
+    "Sha256": "13a26aa60b0097e613b96a9be0bd0e9831ba92b60aa17961803c4f46f63d5e9b"
+  },
+  {
+    "Path": "studio-library-controls-ink-oracle-sources.json",
+    "Sha256": "4dee1101a49ff8c3128af809faba4a91253b91ee1abfc48359545408adb83ffa"
+  },
+  {
+    "Path": "studio-library-final-plural-sources.json",
+    "Sha256": "25eba939a39901810d6b5139e4cf71cab339e2263e9d8c7dd62ec6d605ddbc2a"
+  },
+  {
+    "Path": "captures/dark-360-100-commands.png",
+    "Sha256": "85560a28500d5a29fd25444b7fb4d4742130b0b0a548a65bc2c56bd676a04b85"
+  },
+  {
+    "Path": "captures/dark-360-100-confirmation.png",
+    "Sha256": "11e8f5b16159fe1cfa3d0ca874c7333def144d3ab59e1e6a60d32ddff082bf6c"
+  },
+  {
+    "Path": "captures/dark-360-200-commands.png",
+    "Sha256": "fc3fb16cb1dce05b6e8b55bc7e58c69d58ed38f66dda3e5c38a0468680d389a4"
+  },
+  {
+    "Path": "captures/dark-360-200-confirmation.png",
+    "Sha256": "5ea66482417411b22ce3a989be3583025a6022f53edc2f95361c574f6a196ca1"
+  },
+  {
+    "Path": "captures/light-360-100-commands.png",
+    "Sha256": "8bc5d9637584d5679694ae10ff4bf58a2b5f19461d100512ffc616025999ea78"
+  },
+  {
+    "Path": "captures/light-360-100-confirmation.png",
+    "Sha256": "326170198dec994ddcb8d8850aee6b84797728667848973f0915775fdef24972"
+  },
+  {
+    "Path": "captures/light-360-200-commands.png",
+    "Sha256": "61be5e5044fcab0d95b4590ad02045096846b4918fa02ffe2e9b0e267cb2678d"
+  },
+  {
+    "Path": "captures/light-360-200-confirmation.png",
+    "Sha256": "cc8c926503a4adc2fa1a52d92e162833023c6dbefcb078386de66ff195fb0d65"
+  },
+  {
+    "Path": "captures/WorkoutStudioLibraryCaptureTest.kt",
+    "Sha256": "ef96144ca471e3a047683485631eb7ba2fa2110a04227503afff965457c755f9"
+  },
+  {
+    "Path": "studio-library-captures-mandate16/studio-library-captures-mandate16-runtime-provenance.json",
+    "Sha256": "80d4524f0e38f2ab49dcfb3765c8073695c5dea8f02c24d0c425eddf84c9e291"
+  },
+  {
+    "Path": "studio-library-captures-mandate16/studio-library-captures-mandate16.log",
+    "Sha256": "beea0c636b9b47159ceabc2f3a71681d53b06617d774f74b9c68e80e776cf85f"
+  },
+  {
+    "Path": "studio-library-captures-mandate16/TEST-com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest.xml",
+    "Sha256": "2e79046c49cc65b303b81a2d2876e79682203ef53679dfd31eb806c55232fc92"
+  },
+  {
+    "Path": "studio-library-controls-before-mandate16/studio-library-controls-before-mandate16-runtime-provenance.json",
+    "Sha256": "42b7882c97bdaf3422b9ffc07d798dfe1cf18a65b8fee4efb77a67adcaccf1a8"
+  },
+  {
+    "Path": "studio-library-controls-before-mandate16/studio-library-controls-before-mandate16.log",
+    "Sha256": "7c11266beaacd2121d4ca8d5252fbe82708fbad14ae32625881d2b3e47ec347b"
+  },
+  {
+    "Path": "studio-library-controls-before-mandate16/TEST-com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest.xml",
+    "Sha256": "ba04c6fad0e6362b84ea32e8923fd26d8d45f5ecda8920e28f25c59c878b22f2"
+  },
+  {
+    "Path": "studio-library-final-captures-mandate16/studio-library-final-captures-mandate16-runtime-provenance.json",
+    "Sha256": "d35a4cd68904e418937e84afd2b443a149fbe2c1f613cdfc197174be2e8a44ce"
+  },
+  {
+    "Path": "studio-library-final-captures-mandate16/studio-library-final-captures-mandate16.log",
+    "Sha256": "c521fc7832e0526b8ed5ca263c37f9b224be9e794a5e0efb655e351f2e4dcb04"
+  },
+  {
+    "Path": "studio-library-final-captures-mandate16/TEST-com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest.xml",
+    "Sha256": "38b0f832f71fd13eae5ac8b356a017a592e58ac707eb07a235b134a80c937666"
+  },
+  {
+    "Path": "studio-library-ink-after-mandate16/studio-library-ink-after-mandate16-runtime-provenance.json",
+    "Sha256": "d7417f6591a0e7c807b64926a86d6d33bf595eae50f329995f5e3deb0055caac"
+  },
+  {
+    "Path": "studio-library-ink-after-mandate16/studio-library-ink-after-mandate16.log",
+    "Sha256": "ba006f16e558fca775c4baf0baeca8faedd8c58f01dbf004124dc08ea112c30c"
+  },
+  {
+    "Path": "studio-library-ink-after-mandate16/TEST-com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest.xml",
+    "Sha256": "b0582c5b4a3e78a4f90bf7059ccd2ca7e19dde6fe583dcd68eafc75fc6cfae8e"
+  },
+  {
+    "Path": "studio-library-ink-before-mandate16/studio-library-ink-before-mandate16-runtime-provenance.json",
+    "Sha256": "02e4be2cf979eedb4706123a3107102f610818eae5e2b7836eb7af3aac7a1687"
+  },
+  {
+    "Path": "studio-library-ink-before-mandate16/studio-library-ink-before-mandate16.log",
+    "Sha256": "edde85be2df323410f50aff6f18bd5f4333d7c86e33ef9fc3383c1da8a9651ed"
+  },
+  {
+    "Path": "studio-library-ink-before-mandate16/TEST-com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest_largeTextKeepsOpeningAndDeletionReadableAndOpensTheExactSavedDraft.xml",
+    "Sha256": "ef87c27bfb2b90096cdc4030e5ff766d507badc70afbe8fcecf8588cc181dd5b"
+  },
+  {
+    "Path": "studio-library-ink-diagnostic-mandate16/studio-library-ink-diagnostic-mandate16-runtime-provenance.json",
+    "Sha256": "97bff9e2f94cc25a87c1f0e3067793901cc78da871f3abb6aff9d02846c0852f"
+  },
+  {
+    "Path": "studio-library-ink-diagnostic-mandate16/studio-library-ink-diagnostic-mandate16.log",
+    "Sha256": "516834affb1e07a37e158f65583b91466783eab6e9102bb51ebebd1066a58f70"
+  },
+  {
+    "Path": "studio-library-ink-diagnostic-mandate16/TEST-com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest_largeTextKeepsOpeningAndDeletionReadableAndOpensTheExactSavedDraft.xml",
+    "Sha256": "e23d9fc864f14382e84ff1a491b8003242d5e218fb51f0d8b194518cd4f304bb"
+  }
+]

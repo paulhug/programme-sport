@@ -39,12 +39,13 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
 /** Same opaque route host and private store as Samsung. Only opaque references/filters are saved. */
 @Composable fun HealthConnectDataEntry(dataOverride: HealthDataStore?=null,
     transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
-    browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,dismiss: ()->Unit) {
+    browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,
+    clientOverride:HealthConnectClient?=null,dismiss: ()->Unit) {
     val catchUpTarget=remember { BringIntoViewRequester() }
     var catchUpFocused by rememberSaveable { mutableStateOf(false) }
     val context=LocalContext.current;val activity=context.healthActivity();val scope=rememberCoroutineScope()
     val lifecycle=LocalLifecycleOwner.current.lifecycle
-    val client=remember { lazy { HealthConnectClient.getOrCreate(context.applicationContext) } }
+    val client=remember { lazy { clientOverride ?: HealthConnectClient.getOrCreate(context.applicationContext) } }
     val transport=remember { lazy { transportOverride ?: AndroidHealthConnectArchiveTransport(client.value) } }
     var data by remember { mutableStateOf<HealthDataStore?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
@@ -285,6 +286,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     }
     val permissions=rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted->
         status="${granted.size} autorisation(s) accordée(s). La lecture vérifiera chaque famille sélectionnée."
+        tick++
     }
     DisposableEffect(lifecycle,activity) {
         val releasePrivacy=HealthWindowPrivacy.acquire(activity?.window)
@@ -293,8 +295,14 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         onDispose { lifecycle.removeObserver(observer);job?.cancel();releasePrivacy() }
     }
     LaunchedEffect(tick,busy) {
-        if(data==null && !busy && tried!=tick && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            tried=tick;action { data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) };refresh();completionStatus="Samsung et Health Connect partagent les mêmes épisodes, avec toutes les sources conservées." }
+        if((data==null || historyCatchUpOnly) && !busy && tried!=tick && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            tried=tick
+            action {
+                if(data==null)data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
+                // This route never imports on resume, but its permission-dependent plan must be current.
+                refresh()
+                completionStatus="Samsung et Health Connect partagent les mêmes épisodes, avec toutes les sources conservées."
+            }
         }
     }
     LaunchedEffect(data,tick,busy,browseOnly) {

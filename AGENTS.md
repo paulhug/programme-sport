@@ -4,7 +4,7 @@
 
 **Décisions du propriétaire du 25 octobre 2026 (organisation Claude n°1 / Codex n°2, refonte Outdoor et UX, suppression de séances, croquis) : lire [MAITRE-D-OEUVRE-20261025](docs/MAITRE-D-OEUVRE-20261025.md) en premier ; elles complètent PROJECT-LAWS sur ces seuls points.**
 
-Priorité actuelle : directive propriétaire du 23 octobre 2026 dans PROJECT-LAWS. Codex porte développement et intégration ; bêtas fantômes sans APK utilisateur. Les anciens mandats Work ci-dessous sont historiques dans les points remplacés.
+Priorité actuelle : **mandat propriétaire du 3 novembre 2026**, en tête de [PROJECT-LAWS](PROJECT-LAWS.md). Work dirige le développement continu jusqu'à livraison privée finale, avec sous-agents isolés ; Codex Test Local assure les essais physiques. Une APK de test ne clôt pas le travail. Les anciens mandats ci-dessous sont historiques dans les points remplacés.
 
 Vérifier le HEAD distant de la branche autorisée avant modification. Lire dans l’ordre [PROJECT-LAWS](PROJECT-LAWS.md) → [HANDOFF](HANDOFF.md) → [DECISIONS](DECISIONS.md) → [KNOWN_ISSUES](KNOWN_ISSUES.md), puis l’aperçu de [BOUNDARIES-2027](docs/BOUNDARIES-2027.md). Pour concevoir : [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). Vérifier le code réel du lot.
 

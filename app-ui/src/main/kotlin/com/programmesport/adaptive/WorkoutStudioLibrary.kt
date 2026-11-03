@@ -64,7 +64,7 @@ internal fun WorkoutStudioLibrary(vm: AppModel, state: Snapshot, busy: Boolean, 
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Modèle supprimé. Les activités réalisées et le contenu du brouillon sont conservés.", color = MaterialTheme.colorScheme.inverseOnSurface,
                     style = MaterialTheme.typography.bodyMedium)
-                TextButton({ if (!busy) vm.restoreWorkoutTemplate(template, revision, { error = it }) { undo = null; error = null } }, Modifier.heightIn(min = 48.dp)) {
+                TextButton({ vm.restoreWorkoutTemplate(template, revision, { error = it }) { undo = null; error = null } }, Modifier.heightIn(min = 48.dp), enabled = !busy) {
                     Text("Annuler la suppression du modèle", color = MaterialTheme.colorScheme.inversePrimary)
                 }
             }
@@ -73,9 +73,9 @@ internal fun WorkoutStudioLibrary(vm: AppModel, state: Snapshot, busy: Boolean, 
     Field("Rechercher mes modèles", query, { query = it.take(200); page = 0 })
     val lastPage = ((templates.size - 1).coerceAtLeast(0)) / 10
     val currentPage = page.coerceAtMost(lastPage)
-    Text("${templates.size} modèles · page ${currentPage + 1} sur ${lastPage + 1}", style = MaterialTheme.typography.labelLarge,
+    Text("${templates.size} ${if (templates.size == 1) "modèle" else "modèles"} · page ${currentPage + 1} sur ${lastPage + 1}", style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (templates.isEmpty()) Text(if (query.isBlank()) "Aucun modèle pour l’instant. Composez une séance puis « Enregistrer mon modèle »."
+    if (templates.isEmpty()) Text(if (query.isBlank()) "Aucun modèle pour l'instant. Compose une séance puis « Enregistrer mon modèle »."
         else "Aucun modèle ne correspond à cette recherche.", style = MaterialTheme.typography.bodyMedium)
     templates.drop(currentPage * 10).take(10).forEach { t ->
         val revision = state.entries.first { it.kind == WorkoutStudio.TEMPLATE && it.entity == t.id }.id
@@ -92,15 +92,16 @@ internal fun WorkoutStudioLibrary(vm: AppModel, state: Snapshot, busy: Boolean, 
                 Text(t.name, style = MaterialTheme.typography.titleMedium)
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (current) Text("Ouvert dans l’atelier", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                ActionPair(start = {
                     if (!current) TextButton({
                         if (!busy) open(WorkoutDraft(templateId = t.id, templateRevision = revision,
                             name = t.name, calibration = t.calibration, steps = t.steps, blocks = t.blocks, guided = t.guided))
                     }, Modifier.heightIn(min = 48.dp), enabled = !busy) { Text("Ouvrir dans l’atelier") }
-                    TextButton({ removal = t to revision }, enabled = !busy,
+                }, end = {
+                    TextButton({ removal = t to revision; error = null }, enabled = !busy,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("studio-delete-${t.id}")
                         .semantics { contentDescription = "Supprimer le modèle ${t.name}" }) { Text("Supprimer") }
-                }
+                })
             }
         }
     }
@@ -112,8 +113,8 @@ internal fun WorkoutStudioLibrary(vm: AppModel, state: Snapshot, busy: Boolean, 
     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     removal?.let { (template, revision) ->
         Confirm("Supprimer ce modèle ?", "${template.name} · repère ${template.id.takeLast(6)}. Les séances réalisées restent dans le journal. Le brouillon ouvert garde ses exercices comme copie indépendante.",
-            "Supprimer le modèle", { removal = null }) {
-            if (!busy) vm.deleteWorkoutTemplate(template.id, revision, { error = it; removal = null }) {
+            "Supprimer le modèle", { removal = null }, busy = busy) {
+            vm.deleteWorkoutTemplate(template.id, revision, { error = it; removal = null }) {
                 undo = template to it; removal = null; deleted(template.id)
             }
         }
@@ -130,7 +131,7 @@ internal fun WorkoutStudioBlocks(steps: List<Step>, blocks: List<WorkoutBlock>, 
     var after by rememberSaveable { mutableStateOf("60") }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    StudioSection("Blocs et supersets", "Choisissez les exercices avec « Grouper ». Un superset alterne les exercices à chaque passage. Il reste optionnel : choisissez du matériel proche et disponible.") {}
+    StudioSection("Blocs et supersets", "Choisis les exercices avec « Grouper ». Un superset alterne les exercices à chaque passage. Il reste optionnel : choisis du matériel proche et disponible.") {}
     blocks.forEach { b ->
         StudioPanel("${b.name} · ${if (b.mode == WorkoutBlockMode.SUPERSET) "Superset" else "Bloc successif"} · ${b.steps.size} exercices", SportIcons.Programs) {
         if (b.mode == WorkoutBlockMode.SUPERSET) Text("Repos : ${b.betweenSeconds} s entre exercices, ${b.afterSeconds} s après chaque passage.",
@@ -166,13 +167,13 @@ internal fun WorkoutStudioBlocks(steps: List<Step>, blocks: List<WorkoutBlock>, 
         WideButton(if (editing == null) "Créer ce bloc" else "Enregistrer ce bloc", !busy) {
             try {
                 val chosen = steps.filter { it.id in selected }
-                require(chosen.size == selected.size && chosen.isNotEmpty()) { "Choisissez les exercices du bloc." }
+                require(chosen.size == selected.size && chosen.isNotEmpty()) { "Choisis les exercices du bloc." }
                 require(blocks.filterNot { it.id == editing }.none { b -> b.steps.any { it in selected } }) {
-                    "Dissociez d’abord le bloc existant."
+                    "Dissocie d'abord le bloc existant."
                 }
                 val superset = mode == WorkoutBlockMode.SUPERSET.name
                 val n = if (superset) requireNotNull(rounds.toIntOrNull()) else 1
-                require(n in 1..20) { "Choisissez de 1 à 20 passages." }
+                require(n in 1..20) { "Choisis de 1 à 20 passages." }
                 val b = WorkoutBlock(editing ?: java.util.UUID.randomUUID().toString(), name.trim(), chosen.map { it.id },
                     WorkoutBlockMode.valueOf(mode), if (superset) between.toInt() else 0, if (superset) after.toInt() else 0)
                 val members = chosen.map { if (superset) it.copy(sets = n) else it }
@@ -184,7 +185,7 @@ internal fun WorkoutStudioBlocks(steps: List<Step>, blocks: List<WorkoutBlock>, 
                     "Un superset réunit 2 à 6 exercices de la même partie de séance. Repos : 0 à 3 600 secondes ; maximum 190 étapes après répétition."
                 }
                 change(reordered, next); select(emptyList()); editing = null; error = null
-            } catch (e: Exception) { error = e.message ?: "Vérifiez les paramètres du bloc." }
+            } catch (e: Exception) { error = e.message ?: "Vérifie les paramètres du bloc." }
         }
         Secondary("Annuler la composition du bloc") { select(emptyList()); editing = null; error = null }
     }

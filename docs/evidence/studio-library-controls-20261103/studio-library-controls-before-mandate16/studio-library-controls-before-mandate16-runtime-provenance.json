@@ -1,0 +1,38 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeFile": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-controls-before-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-controls-before-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryControlsJourneyTest.class",
+          "Hash": "B5C32D1DA4281DE511273B42A76A061E9382471CC74CED692A557C05F554DB70"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-controls-before-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryControlsJourneyTest$busyLibraryKeepsTheConfirmationInertAndOffersRealUndoWhenAvailable$after$1.class",
+          "Hash": "05A70E2B0E4D9659E5D5DD244C4E358AD63E2D27EC6F6D20C90577ADABC9C548"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-controls-before-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryControlsJourneyTest$busyLibraryKeepsTheConfirmationInertAndOffersRealUndoWhenAvailable$saved$1.class",
+          "Hash": "A2EDF07992B75499BE23A284035DE52F4F176B0EA4597E126FE1F3E68E231D69"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-controls-before-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryControlsJourneyTest$largeTextKeepsOpeningAndDeletionReadableAndOpensTheExactSavedDraft$after$1.class",
+          "Hash": "49E3671542A95DEB078B7892AB9BC51C1781DA2E3190385580CDCEFFAF3D6F99"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-controls-before-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryControlsJourneyTest$largeTextKeepsOpeningAndDeletionReadableAndOpensTheExactSavedDraft$saved$1.class",
+          "Hash": "EADEC97A7C49030B8880F5A355D6059F4BB93C603814B53B9044084432915BCF"
+        }
+      ]
+    }
+  ]
+}

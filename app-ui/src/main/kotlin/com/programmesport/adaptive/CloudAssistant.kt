@@ -227,7 +227,15 @@ internal class MistralChatBackend(
             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val calls = acc.toolCalls
             if (calls.isEmpty() || tools == null) break
-            val results = calls.map { (id, name, args) -> MistralProtocol.Accumulator.toolResult(id, name, tools.execute(name, args)) }
+            if (round >= com.programmesport.AssistantToolbox.MAX_ROUNDS) throw unavailable(
+                "Limite des tours d'outils atteinte ; aucun nouvel outil exécuté.", IOException("Tool round limit reached"), true)
+            val owner = currentCoroutineContext()
+            val results = calls.map { (id, name, args) ->
+                MistralProtocol.Accumulator.toolResult(id, name, tools.execute(name, args) {
+                    owner.ensureActive()
+                    if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué pendant les outils.")
+                })
+            }
             extra = kotlinx.serialization.json.JsonArray(extra + acc.assistantMessage() + results)
         }
         ChatReply(visible.toString(), ChatStats(backend = "cloud:mistral", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
@@ -297,7 +305,15 @@ internal class AnthropicChatBackend(
             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val uses = acc.toolUses
             if (acc.stopReason != "tool_use" || uses.isEmpty() || tools == null) break
-            val results = uses.map { (id, name, args) -> id to tools.execute(name, args) }
+            if (round >= com.programmesport.AssistantToolbox.MAX_ROUNDS) throw unavailable(
+                "Limite des tours d'outils atteinte ; aucun nouvel outil exécuté.", IOException("Tool round limit reached"), true)
+            val owner = currentCoroutineContext()
+            val results = uses.map { (id, name, args) ->
+                id to tools.execute(name, args) {
+                    owner.ensureActive()
+                    if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué pendant les outils.")
+                }
+            }
             extra = kotlinx.serialization.json.JsonArray(extra + acc.assistantMessage() + AnthropicProtocol.Accumulator.toolResults(results))
         }
         ChatReply(visible.toString(), ChatStats(backend = "cloud:anthropic", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,

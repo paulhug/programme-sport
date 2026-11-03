@@ -39,9 +39,19 @@ class AssistantToolbox(
 
     val specs: List<ToolSpec> by lazy { ENGINE_SPECS + external.map { it.spec } }
 
-    suspend fun execute(name: String, argumentsJson: String): String {
+    suspend fun execute(name: String, argumentsJson: String): String = execute(name, argumentsJson) {}
+
+    /** The transport supplies its current turn/access check; engine-core has no coroutine runtime. */
+    suspend fun execute(name: String, argumentsJson: String, ensureCurrent: () -> Unit): String {
+        ensureCurrent()
         val args = runCatching { Json.parseToJsonElement(argumentsJson.ifBlank { "{}" }).jsonObject }.getOrElse { JsonObject(emptyMap()) }
-        val output = runCatching { run(name, args) }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; ToolOutput("L'outil $name a échoué : ${it.message ?: "erreur"}. Rien n'a été modifié.") }
+        val output = runCatching { run(name, args) }.getOrElse {
+            if (it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it)) throw it
+            // Exceptions can contain credentials, personal values or private paths. They are
+            // not model grounding and must never become a tool result sent to a provider.
+            ToolOutput("L'outil $name n'a pas pu terminer. Aucun résultat n'est disponible.")
+        }
+        ensureCurrent()
         collectedActions += output.actions
         output.navigation?.let { navigation = it }
         val text = output.text.take(MAX_RESULT_CHARACTERS)

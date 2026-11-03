@@ -1,0 +1,107 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeFile": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.experience.progress.ProgressUniverseTest",
+    "com.programmesport.adaptive.Progress2027JourneyTest"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ActivityWhen.class",
+          "Hash": "8516415ED42105E0CC62625EEAD6CBD979B555DB8DEA7C090BBED9DFE898BBCE"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\DetailRow.class",
+          "Hash": "4BA7432171A1A53FCB3F09E4D4C3F8889C7060E3DB03F8658322CF35618B6318"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\LineGroup.class",
+          "Hash": "176D5AB8F6C859DBB2340C8EF16158003BAD9022FD7807169057FF8C1CAACC04"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressDetail.class",
+          "Hash": "6537036D30C9D188E13EC7F698F994063B836698DF97722FDE4B266F6187DFA7"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressDomain.class",
+          "Hash": "CE4580DF5A86CBCD52F559100B8AD58D64F3C26ABB103C394D1D596ED8F16106"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressFacts.class",
+          "Hash": "CD766CB9B5EF26C9915B982E4175786678BBABB97ABEA9329D60AA8949E2A7F1"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressHomeScene.class",
+          "Hash": "402D54DFEE4B0DBC77D998AF3406150546AE6826C9DB885A03F3F13B1186631A"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressInputs.class",
+          "Hash": "64FC49EEBF0EAD1308F3DA5ED4C6EA614FEF17584D4FD388DC3AE8B18EE210B8"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressLine.class",
+          "Hash": "626F7B48F43F55FD38EA772457D6EE69209E03BEC19DAE233AFED51053DDC2A5"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressPeriod.class",
+          "Hash": "D04231B0029658566DD483C44C546B81B41D537B5E156502CB843C0B7D238037"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse.class",
+          "Hash": "20AB9ADB087FFF363FBF5452B93B00718D3DC42F6A640A4D0297F2D6F3B49AC9"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse$exerciseDetail$$inlined$sortedByDescending$1.class",
+          "Hash": "EA05818C03A953F8EC78CD2B0E4C6ACEBC72CCB94499BE72E6CF0CAE8BCDBD15"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse$exerciseLines$$inlined$sortedByDescending$1.class",
+          "Hash": "C6982B20A9A2A2CB33CA2E06444C4F4F898EBAA1FC576C0574B40F1D87706491"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse$goalDetail$1.class",
+          "Hash": "DAF2518118BF4939B3407F728F98497FFF0E5AA452F372B0EE0A6BF226DA6FB6"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse$runDetail$$inlined$sortedByDescending$1.class",
+          "Hash": "5F76D50A80488D08867E24A6AC76F05164B9BED373236EA39122297CF9E26DF5"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse$testDetail$$inlined$sortedBy$1.class",
+          "Hash": "0EEE100E099841145612D4BA473BC69F5F6F1D085173E0D6AB6A751C310CC972"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse$testDetail$$inlined$sortedByDescending$1.class",
+          "Hash": "9564F98E45FDBAD35FE42A2CAE5C7F9F866C39D35250286D66A7732C0F84FA9D"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse$testLines$$inlined$sortedByDescending$1.class",
+          "Hash": "E763A5D29C2C79B5361DAF5D5F5731B6A1CF219DC725EF0A87B3C852D15FDD43"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverse$testLines$lambda$2$$inlined$sortedBy$1.class",
+          "Hash": "2DB3BF878F1123033F56884D6FC917C464B7C5DE4F3AD7863404EEB8BF44DB79"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\progress\\ProgressUniverseTest.class",
+          "Hash": "09D7531E902D2D3DA726C91B65A1B855E25126F6CE2BB71EB8EA683F7CDBA34B"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\training\\TrainingDemo.class",
+          "Hash": "A81F559FAC3CDF29AA87AA55DBBF723FC1DF110816F812F977FC9933FA6FD0D5"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\progress-comparability-final-classes\\com\\programmesport\\experience\\training\\TrainingDemo$Driver.class",
+          "Hash": "AE219E114EA0DD0207C87FFBCD15D4817387005D9D6886B67E29E82C28A8F97A"
+        }
+      ]
+    }
+  ]
+}

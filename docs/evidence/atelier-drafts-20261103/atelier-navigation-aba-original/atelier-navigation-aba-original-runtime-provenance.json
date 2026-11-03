@@ -1,0 +1,55 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeFile": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.adaptive.AmbitionAtelierDraftNavigationTest#returningToAnEarlierCanonicalChoiceCannotResurrectItsDiscardedDraft"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-aba-test-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-aba-test-classes\\com\\programmesport\\adaptive\\AmbitionAtelierDraftNavigationTest.class",
+          "Hash": "24412750D03854F7EBA38280239A99C8553A7CF55AF09E79024703CF83BCBE26"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-aba-test-classes\\com\\programmesport\\adaptive\\AmbitionAtelierDraftNavigationTest$show$1$1$1$1$7$1.class",
+          "Hash": "C89A722B1C38B7C4F9BE2DBADE5D9BE340EFB9DAB5AEB461A551FAB5CE7AEFA7"
+        }
+      ]
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-corrected-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-corrected-classes\\com\\programmesport\\adaptive\\AmbitionAtelier2027Kt.class",
+          "Hash": "9E56AD8B9ECDD5B7E552DA0D0089068A1D7C583A66B0BFA0F372ED14BDDEC2C4"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-corrected-classes\\com\\programmesport\\adaptive\\AmbitionAtelier2027Kt$AmbitionAtelier2027$editPhrase$1.class",
+          "Hash": "61738ECF8F20DE399AE778E9D80957C15354569E3F96C7A797824C7956182BE0"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-corrected-classes\\com\\programmesport\\adaptive\\AmbitionAtelier2027Kt$WhenMappings.class",
+          "Hash": "C3FB7B2D516343FF413D55F39B42F941F6ADF48EB6123787B486F51AFCDDC900"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-corrected-classes\\com\\programmesport\\adaptive\\AmbitionAtelierDraftNavigationTest.class",
+          "Hash": "A2A683C822B9CB965442AF147254210C72F8CB262801CA77D57FF400D5184E03"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-corrected-classes\\com\\programmesport\\adaptive\\AmbitionAtelierDraftNavigationTest$show$1$1$1$1$7$1.class",
+          "Hash": "C89A722B1C38B7C4F9BE2DBADE5D9BE340EFB9DAB5AEB461A551FAB5CE7AEFA7"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\atelier-navigation-corrected-classes\\com\\programmesport\\adaptive\\ComposableSingletons$AmbitionAtelier2027Kt.class",
+          "Hash": "82B2B80D542180C02853293D09DFEF18E08BF9F2313BD9174991C3C3BE945742"
+        }
+      ]
+    }
+  ]
+}

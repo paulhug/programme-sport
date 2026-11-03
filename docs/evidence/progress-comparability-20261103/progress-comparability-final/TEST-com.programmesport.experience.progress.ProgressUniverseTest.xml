@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.progress.ProgressUniverseTest" tests="7" failures="0" skipped="0" time="0.716">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.experience.progress.ProgressUniverseTest" name="theHistoricalRowsFollowTheLatestExactExerciseSeriesWithoutChangingTheirFacts" time="0.525"></testcase>
+<testcase classname="com.programmesport.experience.progress.ProgressUniverseTest" name="aGapFollowsTheSeriesCadenceNotAFixedDuration" time="0.010"></testcase>
+<testcase classname="com.programmesport.experience.progress.ProgressUniverseTest" name="testRowsCarryTheSameVersionAndConditionRefusalsAsTheirChartPoints" time="0.022"></testcase>
+<testcase classname="com.programmesport.experience.progress.ProgressUniverseTest" name="chartsLinkOnlyComparablePointsAndDrawGapsInsteadOfLines" time="0.053"></testcase>
+<testcase classname="com.programmesport.experience.progress.ProgressUniverseTest" name="aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering" time="0.044"></testcase>
+<testcase classname="com.programmesport.experience.progress.ProgressUniverseTest" name="historicalExerciseRowsExplainWhyAnotherLoadOrEquipmentIsOutsideTheCurrentSeries" time="0.002"></testcase>
+<testcase classname="com.programmesport.experience.progress.ProgressUniverseTest" name="theHomeSaysWhatWasDoneAndComparesOnlyWhatIsComparable" time="0.049"></testcase>
+</testsuite>

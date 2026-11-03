@@ -97,6 +97,78 @@ class ProgressUniverseTest {
         // Une semaine sans séance dans un rythme de trois par semaine n'est pas une lacune (plancher de 14 jours).
         assertTrue(ProgressCharts.scene(pts(30, 28, 26, 24, 15, 13, 11), { "$it" }, zone)!!.gaps.isEmpty())
     }
+
+    @Test fun historicalExerciseRowsExplainWhyAnotherLoadOrEquipmentIsOutsideTheCurrentSeries() {
+        val differentLoad = bench("load40", 8, listOf(12), 40.0)
+        val differentEquipment = bench("other-bar", 7, listOf(10), 60.0).let { activity ->
+            activity.copy(sets = activity.sets.map { it.copy(load = it.load.copy(equipment = "other-bar20")) })
+        }
+        val differentSide = bench("per-side", 6, listOf(10), 60.0).let { activity ->
+            activity.copy(sets = activity.sets.map { it.copy(perSide = true) })
+        }
+        val activities = listOf(differentLoad, differentEquipment, differentSide,
+            bench("usual", 5, listOf(9), 60.0), bench("light", 4, listOf(11), 60.0, context = "light"),
+            bench("unknown-technique", 3, listOf(10), 60.0, technique = false), bench("latest", 1, listOf(8), 60.0))
+        val detail = ProgressUniverse.exerciseDetail(inputs(activities), "bench")
+        fun row(id: String) = detail.rows.single { it.id.startsWith("$id:") }
+
+        assertEquals("Every historical fact remains visible", activities.size, detail.rows.size)
+        for (id in listOf("load40", "other-bar", "per-side")) {
+            assertFalse("$id does not share the current series", row(id).comparable)
+            assertFalse(detail.chart!!.points.any { it.point.id == row(id).id })
+        }
+        assertEquals("charge ou matériel différents", row("load40").noteFr)
+        assertEquals("charge ou matériel différents", row("other-bar").noteFr)
+        assertEquals("modalité par côté différente", row("per-side").noteFr)
+        assertTrue(row("usual").comparable)
+        assertTrue(row("latest").comparable)
+        assertEquals("contexte modifié", row("light").noteFr)
+        assertEquals("technique non confirmée", row("unknown-technique").noteFr)
+        assertFalse(row("light").comparable)
+        assertFalse(row("unknown-technique").comparable)
+        assertTrue(row("load40").valueFr.contains("40 kg"))
+    }
+
+    @Test fun theHistoricalRowsFollowTheLatestExactExerciseSeriesWithoutChangingTheirFacts() {
+        val initial = listOf(bench("older40", 8, listOf(12), 40.0), bench("latest60", 2, listOf(8), 60.0))
+        val before = ProgressUniverse.exerciseDetail(inputs(initial), "bench")
+        val after = ProgressUniverse.exerciseDetail(inputs(initial + bench("new40", 1, listOf(13), 40.0)), "bench")
+        val olderBefore = before.rows.single { it.id.startsWith("older40:") }
+        val olderAfter = after.rows.single { it.id == olderBefore.id }
+        assertFalse(olderBefore.comparable)
+        assertTrue(olderAfter.comparable)
+        assertEquals(olderBefore.valueFr, olderAfter.valueFr)
+        assertEquals(olderBefore.dateFr, olderAfter.dateFr)
+        assertNull(olderAfter.noteFr)
+        assertFalse(after.rows.single { it.id.startsWith("latest60:") }.comparable)
+        assertEquals(setOf("older40", "new40"), after.chart!!.points.map { it.point.id.substringBefore(':') }.toSet())
+    }
+
+    @Test fun testRowsCarryTheSameVersionAndConditionRefusalsAsTheirChartPoints() {
+        val results = listOf(
+            TestResult("old-version", "pullup_max", 15.0, now - 8 * day, true, true,
+                context = "Note historique conservée", version = "1.0.0"),
+            TestResult("conditions", "pullup_max", 12.0, now - 5 * day, true, false, version = "2.0.0"),
+            TestResult("warmup", "pullup_max", 10.0, now - 3 * day, false, true, version = "2.0.0"),
+            TestResult("latest", "pullup_max", 8.0, now - day, true, true, version = "2.0.0"),
+        )
+        val detail = ProgressUniverse.testDetail(inputs(emptyList(), results), "pullup_max")
+        val chart = requireNotNull(detail.chart)
+        assertEquals(results.size, detail.rows.size)
+        assertEquals(results.size, chart.points.size)
+        for (row in detail.rows) {
+            val point = chart.points.single { it.point.id == row.id }.point
+            assertEquals("${row.id}: the fact and plotted point have one comparability", point.comparable, row.comparable)
+            point.noteFr?.let { assertTrue("${row.id}: the reason stays visible", row.noteFr.orEmpty().contains(it)) }
+        }
+        val old = detail.rows.single { it.id == "old-version" }
+        assertTrue(old.noteFr.orEmpty().contains("Note historique conservée"))
+        assertTrue(old.noteFr.orEmpty().contains("version 1.0.0 du protocole"))
+        assertEquals("conditions non respectées", detail.rows.single { it.id == "conditions" }.noteFr)
+        assertEquals("sans échauffement", detail.rows.single { it.id == "warmup" }.noteFr)
+        assertTrue(detail.rows.single { it.id == "latest" }.comparable)
+    }
+
     @Test fun aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering() {
         val g = com.programmesport.Goal("goal", "Tractions", null, "pullup_max", 12.0, "rép.", 1.0, null,
             com.programmesport.GoalStatus.ACTIVE, now, now)

@@ -248,8 +248,10 @@ object ProgressUniverse {
         val rows = all.sortedByDescending { it.at }.map { e ->
             DetailRow("${e.activity}:${e.key}", dateFr(e.at, input.zone),
                 "${Prescriptions.loadFr(e.key.load)} · " + e.sets.joinToString(" / ") { s -> listOfNotNull(s.reps?.let { "$it" }, s.seconds?.let { "$it s" }).joinToString("") },
-                listOfNotNull(if (!e.usual) "contexte modifié" else null, if (!e.techniqueKnown) "technique non confirmée" else null).joinToString(" · ").ifBlank { null },
-                e.usual && e.techniqueKnown)
+                listOfNotNull(if (e.key.load != latest?.key?.load) "charge ou matériel différents" else null,
+                    if (e.key.perSide != latest?.key?.perSide) "modalité par côté différente" else null,
+                    if (!e.usual) "contexte modifié" else null, if (!e.techniqueKnown) "technique non confirmée" else null).joinToString(" · ").ifBlank { null },
+                e.key == latest?.key && e.usual && e.techniqueKnown)
         }
         return ProgressDetail("exercise:$exercise", name,
             latest?.let { "Meilleure série par séance, à la charge exacte de la dernière fois : ${Prescriptions.loadFr(it.key.load).replaceFirstChar { c -> c.lowercase() }}" } ?: "Aucune série de travail enregistrée",
@@ -284,9 +286,15 @@ object ProgressUniverse {
                     if (!r.respected) "conditions non respectées" else null, if (!r.warmupDone) "sans échauffement" else null).joinToString(" · ").ifBlank { null },
                 comparable = r.version == version && respected)
         }
+        val byId = points.associateBy { it.id }
         return ProgressDetail("test:$protocolId", p.name, ProgramsHub.measures(p),
             ProgressCharts.scene(points, { ProgramsHub.value(p, it) }, input.zone, lowerIsBetter = lowerIsBetter(p)),
-            ordered.sortedByDescending { it.at }.map { r -> DetailRow(r.id, dateFr(r.at, input.zone), ProgramsHub.value(p, r.value), r.context, r.respected && r.warmupDone) },
+            ordered.sortedByDescending { it.at }.map { r ->
+                val point = byId.getValue(r.id)
+                DetailRow(r.id, dateFr(r.at, input.zone), ProgramsHub.value(p, r.value),
+                    listOfNotNull(r.context?.takeIf { it.isNotBlank() }, point.noteFr).distinct().joinToString(" · ").ifBlank { null },
+                    point.comparable)
+            },
             listOf("Seuls les résultats de la même version du protocole, conditions respectées, sont reliés."))
     }
 

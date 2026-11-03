@@ -1,0 +1,23 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-health\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\HealthConnectDataEntry.kt",
+      "Hash": "CEF3EBD465C6A47531AD088763ED47B29434A3C60F429E2747EF32D8161FED67"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-health\\app-ui\\src\\samsungTest\\kotlin\\com\\programmesport\\adaptive\\HealthConnectPermissionReturnJourneyTest.kt",
+      "Hash": "70F3CA313BFF3EE0BAF157C840EBC1FBAF2EF4377253E0DC296AF89F6B3AB6D7"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-health\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\HealthHistoryCatchUpJourneyTest.kt",
+      "Hash": "D36550C69CDBF682458D54D30C08F8EEE12787D65817D3279D430AA9CF2B1D9A"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-health\\app-ui\\src\\samsungTest\\kotlin\\com\\programmesport\\adaptive\\HealthLocalHubJourneyTest.kt",
+      "Hash": "0F6D5E37268F9DE5B8B7695BBE3C6E63D69CE1E31F3890997B405EACB057D128"
+    }
+  ]
+}

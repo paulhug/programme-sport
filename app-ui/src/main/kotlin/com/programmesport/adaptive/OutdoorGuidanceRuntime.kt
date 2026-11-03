@@ -94,8 +94,14 @@ class OutdoorGuidanceRuntime(
      */
     @Synchronized fun open(route: RunningRoute, kind: OutdoorKind, roadbook: Roadbook? = null, announce: Boolean = true): Boolean {
         if (route.points.size < 2) { fail("Ce tracé n’a pas de géométrie suivable."); return false }
-        val b = roadbook ?: book?.takeIf { this.route?.id == route.id }
-            ?: roadbooks?.load(route.id, com.programmesport.OfflineCoverage.geometryKey(route))?.takeIf { it.kind == kind }
+        val routeKey = com.programmesport.OfflineCoverage.geometryKey(route)
+        if (roadbook != null && (roadbook.routeKey != routeKey || roadbook.kind != kind)) {
+            fail("Le roadbook ne correspond pas à ce tracé ou à cette pratique."); return false
+        }
+        // Retained annotations belong to one geometry and practice, even when an edited
+        // route keeps its id. An explicitly supplied incompatible book remains a refusal.
+        val b = roadbook ?: book?.takeIf { this.route?.id == route.id && it.routeKey == routeKey && it.kind == kind }
+            ?: roadbooks?.load(route.id, routeKey)?.takeIf { it.kind == kind }
             ?: OutdoorGuidanceUse.roadbook(route, kind)
         val sheet = OutdoorGuidanceUse.roadbookSheet(route, b, today())
         val saved = store.load()?.takeIf { it.routeKey == sheet.routeKey }
@@ -182,7 +188,8 @@ class OutdoorGuidanceRuntime(
 
     /** Fin du guidage (arrivée, arrêt, fin de sortie) : l'instantané de reprise est effacé. */
     @Synchronized fun close(arrived: Boolean = false) {
-        val f = follow ?: return
+        // A recovered outing can finish before this runtime opens its saved guidance.
+        val f = follow ?: run { store.clear(); return }
         if (!arrived) f.stopAnnouncements()
         follow = null
         store.clear()

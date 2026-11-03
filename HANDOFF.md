@@ -1,4 +1,14 @@
-# Convergence Experience #249 — 31 octobre 2026
+# Réception active — 3 novembre 2026
+
+Convergence unique : `codex/convergence-experience-20261102`, [PR285](https://github.com/paulhug/programme-sport/pull/285). Le mandat de direction continue du propriétaire est en tête de PROJECT-LAWS ; les sections antérieures ci-dessous sont historiques dans les points remplacés.
+
+Candidate de banc figée : source16 `9df4092461a2496aa23cfeb12f6dea148ebe00b6`, SDK Samsung officiel et signature existante, [artefacts et recette](docs/evidence/candidate16-private-20261103/README.md). Qualification hôte :114cas uniques,110PASS+4SKIP, [preuves et limites](docs/evidence/mandate16-integrated-20261103/README.md). AppModel1/1 et Five8/8 physiques source12 restent acquis, reconnus par Claude CW070 ; ce verdict ne vaut pas visa final.
+
+Le développement continue séparément de cette candidate : arrêt natif LiteRT0.16 reçu dans source17 `0c5639c3b833effb4ad19f27f505603a1b827236`, puis corrections de restauration, guidage et formulaires. L'interruption Windows et les WIP ont été consignés dans [le checkpoint](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6609215397) ; [reprise effective et préservation](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6609644952). Codex Test Local porte les essais S21+ ; Work ne les exécute pas. Le vrai visa final reste à recevoir.
+
+---
+
+# Convergence Experience #249 - 31 octobre 2026
 
 [PR brouillon #249](https://github.com/paulhug/programme-sport/pull/249), branche `codex/experience-convergence-batch-20261031`, issue de #246 `e549c3b6`. Source compilée/testée `202c059d972d81082bc48b58e48aaac7368b14bb` ; suivi de workflow/proofs au HEAD final. Reçus sélectifs : #245 `f1875316`, #244 `d83c5da1`, #248 `fe9526ec`. Pas de copie massive des archives ; aucune branche source ni convergence/main modifiée.
 
