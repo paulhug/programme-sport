@@ -100,10 +100,14 @@ class NativeMapDynamicPerformanceDeviceTest {
     @Test fun reopenAfterActualProcessDeathWithPixels() {
         DynamicScene("reopen-after-process-death").use { scene ->
             val before = scene.evidence.requireActualProcessReopen()
-            scene.open(JSONObject().put("comparison", "same_public_viewport_new_process_no_cache_reset")
+            val after = scene.open(JSONObject().put("comparison", "same_public_viewport_new_process_no_cache_reset")
                 .put("baseline_http_200", before.getLong("http_200"))
                 .put("baseline_http_304", before.getLong("http_304"))
+                .put("baseline_map_width_px", before.getInt("map_width_px"))
+                .put("baseline_map_height_px", before.getInt("map_height_px"))
                 .put("cache_conclusion", "review_actual_pixel_presence_not_zero_http"), alreadySeenZone = true)
+            assertEquals("CW069: reopening changed the calibrated map width", before.getInt("map_width_px"), after.getInt("map_width_px"))
+            assertEquals("CW069: reopening changed the calibrated map height", before.getInt("map_height_px"), after.getInt("map_height_px"))
         }
     }
 
@@ -148,7 +152,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                     } }
                     nativeMap.get() != null && nativeView.get()?.isShown == true
                 }
-                evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario, exposure.get())
+                evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario, exposure.get()) { controls.layer }
                 waitFor("OSM preselected without an IGN request or a second view") { controls.layer == MapLayer.OSM.title }
             } catch (failure: Throwable) { exposure.get()?.load?.close(); scene.close(); throw failure }
         }
@@ -167,7 +171,7 @@ class NativeMapDynamicPerformanceDeviceTest {
             val observation = evidence.report(extra.put("following", false)
                 .put("network", "production_guarded_osm").put("already_seen_zone", alreadySeenZone))
             assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
-            assertTrue("CW068: no calibrated raster was observed in window pixels before one second", observation.getBoolean("raster_visible_before_1000ms"))
+            assertTrue("CW069: no non-uniform raster in the calibrated opening viewport was observed before one second", observation.getBoolean("raster_visible_before_1000ms"))
             if (alreadySeenZone) assertTrue("CW068: already-seen zone was not observed in window pixels before 300ms",
                 observation.getBoolean("seen_zone_visible_before_300ms"))
             assertEquals("Native loading failed during opening", 0L, evidence.snapshot().failures)

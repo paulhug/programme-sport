@@ -152,7 +152,7 @@ class C55UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.C55_SOURCE, old=True) + pair(SOURCE)
 
     def test_second_baseline_is_fixed_to_the_inspected_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 3)
+        self.assertEqual(len(d.KNOWN_BASELINES), 4)
         b = d.baseline_for_hashes(d.C55_APP_SHA256, d.C55_TEST_SHA256)
         self.assertEqual(b.source, "c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d")
         self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
@@ -215,14 +215,14 @@ class Source8UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.SOURCE8_SOURCE, old=True) + pair(SOURCE)
 
     def test_third_baseline_is_the_exact_inspected_source8_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 3)
+        self.assertEqual(len(d.KNOWN_BASELINES), 4)
         b = d.baseline_for_hashes(d.SOURCE8_APP_SHA256, d.SOURCE8_TEST_SHA256)
         self.assertEqual(b.source, "aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0")
         self.assertEqual(b.app_sha256, "0873bbe2033446bf06cc9feeb77017032a5a561a10fd5a273c00986fa5ed958c")
         self.assertEqual(b.test_sha256, "395e6422e22918f6b96de817bde5ec8a12f84326b1041ff3f2ca47925a5b6509")
         self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
 
-    def test_all_mixed_pairs_of_the_three_baselines_are_refused(self):
+    def test_all_mixed_pairs_of_the_closed_baselines_are_refused(self):
         for app in d.KNOWN_BASELINES:
             for test in d.KNOWN_BASELINES:
                 with self.subTest(app=app.source, test=test.source):
@@ -277,6 +277,33 @@ class Source8UpgradePolicyTest(UpgradePolicyTest):
     def test_third_baseline_cannot_add_an_exported_app_owner(self):
         self.reject(0, "APP_PROVIDER_SURFACE_DIFFERS", providers=self.artifacts[0].providers +
                     (d.Provider("OtherProvider", ("other.app",), True, ()),))
+
+
+class Source11UpgradePolicyTest(UpgradePolicyTest):
+    """Source11 was independently inspected and installed on the S21+ (6605647676)."""
+    def setUp(self):
+        self.artifacts = pair(d.SOURCE11_SOURCE, old=True) + pair(SOURCE)
+
+    def test_source11_is_the_exact_inspected_and_physically_received_pair(self):
+        baseline = d.baseline_for_hashes(d.SOURCE11_APP_SHA256, d.SOURCE11_TEST_SHA256)
+        self.assertEqual(baseline.source, "3f45889b255f51c0a8bb9a5b5be43a23b8641f45")
+        self.assertEqual(baseline.app_sha256, "204c1ba6336f1a0bb482a3f184cac07aac5e369994d14c7b813877a7c2774122")
+        self.assertEqual(baseline.test_sha256, "df19411c56818ce1d557e8b4eccc9e0b3fc398373f3d814820c33c0179d78090")
+        self.assertEqual(baseline.test_providers, (d.DOCUMENT_PROVIDER,))
+
+    def test_source11_cannot_borrow_a_historical_compiled_source(self):
+        for baseline in d.KNOWN_BASELINES:
+            if baseline.source != d.SOURCE11_SOURCE:
+                for index in (0, 1):
+                    with self.subTest(source=baseline.source, index=index):
+                        self.reject(index, "INDEPENDENT_COMPILED_IDENTITIES_DIFFER", source=baseline.source)
+
+    def test_source11_requires_its_existing_document_provider(self):
+        self.reject(1, "PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED", providers=())
+
+    def test_source11_to_itself_is_not_an_upgrade(self):
+        with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
+            d.validate(*(pair(d.SOURCE11_SOURCE, old=True) + pair(d.SOURCE11_SOURCE)), d.SOURCE11_SOURCE)
 
 
 if __name__ == "__main__":

@@ -155,7 +155,7 @@ native_run.force_stop(
 
 ## 4. Campagne en ligne : CW065 MapDynamic
 
-Terminer/archiver les campagnes hors ligne avant le changement de contexte. Le banc rétablit explicitement le réseau OSM de production pour cette seule campagne ; les préférences IA restent désactivées, aucune clé ou permission GPS/Santé n'est ajoutée. Identifiant inédit : `[a-z0-9][a-z0-9-]{7,39}`.
+Ordre courant CW-UX27-069 : campagne carte corrigée d'abord (ouverture, baseline puis reader après mort réelle), puis admission AppModel, puis répétition 2 des cinq ambitions. Les Library29+reader et Large2 réussis sur source11 restent acquis. Le banc établit explicitement le réseau OSM de production pour cette seule campagne ; les préférences IA restent désactivées, aucune clé ou permission GPS/Santé n'est ajoutée. Identifiant inédit : `[a-z0-9][a-z0-9-]{7,39}`.
 
 ```powershell
 $MapRun = '<identifiant-neuf-cw065>'
@@ -186,6 +186,8 @@ Après résultat terminal archivé, débuter la comparaison dans un nouveau proc
 
 Le même SHA et le même identifiant relient baseline et reader. Le contrôle natif exige PID distinct et nouvelle naissance après la fin de baseline ; une recréation d'Activity ne suffit pas. « Cold process » signifie ici mémoire de processus neuve, sans suppression du cache disque.
 
+Le critère CW069 exige ≥60% de pixels non neutres dans chacun des quatre quarts et une variance RGB calibrée, avec caméra/couche effectivement conformes à l'ouverture publique. Les seuils restent strictement <1000ms pour l'ouverture et <300ms pour le reader ; dix secondes entières sont recueillies avant verdict. Exporter les preuves carte avant l'admission AppModel ultérieure. L'autorisation Claude d'effacer le seul D20 synthétique pour cette admission ne s'applique jamais entre baseline et reader carte ; aucun marqueur ni cache n'est recréé pour faire admettre une réouverture.
+
 Seulement si le banc possède **réellement** une connexion cellulaire validée, sans Wi-Fi/VPN, et un profil externe borné vérifié, ajouter cette quatrième invocation :
 
 ```powershell
@@ -200,4 +202,4 @@ Chaque invocation Map exige un résultat terminal neuf du bon cas et la collecte
 
 ## Relais bref à publier avec les pins réels
 
-> Nouvelle paire D20 #285 à qualifier, sans attendre #349. Avant lancement : mise à jour contrôlée complète, SHA app/test/marqueur et empreintes APK réellement installées concordants, certificat `dd4472…c7851bd`, provider Documents appartenant uniquement au runner D20.test. Exécuter les campagnes ciblées de ce manifeste : Five puis Large en mode hors ligne ; ensuite MapDynamic avec opt-in OSM distinct, et cas cellulaire seulement si le profil externe existe réellement. Aucun paquet personnel, nouvelle permission, clé ou rejeu C10 statique. Joindre terminaux et reçus de chaque cas avec source/deux hashes ; refuser zéro test, ancien reçu, skip, timeout ou échec. Un build ou un précontrôle APK n'est pas une qualification Android.
+> Nouvelle paire D20 #285 à qualifier, sans attendre #349. Avant lancement : mise à jour contrôlée complète, SHA app/test/marqueur et empreintes APK réellement installées concordants, certificat `dd4472…c7851bd`, provider Documents appartenant uniquement au runner D20.test. Selon CW069 : MapDynamic avec opt-in OSM distinct, ouverture puis réouverture après mort réelle, export des preuves ; ensuite admission synthétique AppModel consignée et répétition 2 des cinq ambitions. Library29+reader et Large2 source11 acquis ne sont pas rejoués. Cas cellulaire seulement si le profil externe existe réellement. Aucun paquet personnel, nouvelle permission, clé ou rejeu C10 statique. Joindre terminaux et reçus de chaque cas avec source/deux hashes ; refuser zéro test, ancien reçu, skip, timeout ou échec. Un build ou un précontrôle APK n'est pas une qualification Android.

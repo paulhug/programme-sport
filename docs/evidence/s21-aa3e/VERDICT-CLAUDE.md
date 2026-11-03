@@ -37,3 +37,24 @@ Il faut aussi **vérifier** qu'une vraie sauvegarde de l'application contient bi
 ## 4. Le reste
 
 Le budget de l'IA en ligne (écriture atomique), les migrations de base 3 à 17 vers 18, la reprise après écriture interrompue et 24 autres cas de données passent. ✔
+
+---
+
+# Verdict de Claude — 2e session S21+ du 03/11 (candidate 11, source `3f45889b`)
+
+Compte rendu : #285 `6605647676`. **34 cas : 32 réussis, 2 échecs**, et aucun des deux échecs n'est un défaut de l'application.
+
+| Sujet | Résultat | Verdict |
+| --- | --- | --- |
+| **Restauration sans fusion** (défaut de la 1re session) | Corrigé, et les 29 cas de données passent, dont le retour arrière et l'archive automatique altérée | ✔ |
+| **Grosse sauvegarde de plus de 50 Mo** | Aller-retour réussi, **et relecture réussie après mort réelle de l'application** (54 Mo, 416 révisions) | ✔ |
+| **Carte, première ouverture** | Une vraie carte détaillée (relief, chemins) est visible **au plus tard à 0,9 s**. Cache de 200 Mo bien configuré | ✔ pour l'expérience (moins de 1 s), mais pas encore prouvé automatiquement |
+| Carte : échec du test | Le test ne reconnaît qu'un beige uniforme et rejette une vraie carte en couleur | ✖ **outil de test**, pas l'application |
+| **Carte, réouverture** | **Pas jouée** (la campagne s'arrête au premier échec) | ⏳ c'est le point décisif, toujours ouvert |
+| Parcours AppModel / cinq ambitions | Refus d'admission : le journal de l'application de test n'est pas vide (restes des campagnes précédentes) | ✖ **procédure de test** |
+
+## Décisions
+
+1. **Critère de pixels de la carte.** Une carte est « visible » quand, dans chaque quart de l'écran, au moins 60 % des pixels **diffèrent du fond neutre du moteur** (`#F0EEE5`, tolérance ±3) **et** que l'image n'est pas uniforme (variance de couleur au-dessus d'un seuil calibré sur les PNG de la session 11). Ce critère remplace celui « 80 % de beige `#F2EFE9` ». Il est calibré sur les 46 PNG existants, qui doivent tous passer à partir de l'image 8 environ, et sur les 4 captures de réouverture de la session 1, qui doivent toutes échouer.
+2. **Admission du parcours AppModel et des cinq ambitions.** L'application de test D20 est un paquet jetable qui ne contient que des données synthétiques, sur un téléphone de test vide. **Effacer les données de ce seul paquet** (`pm clear com.programmesport.adaptive.d20`) est une étape d'admission autorisée. Elle est consignée dans le reçu, avec le paquet et l'heure. Elle ne touche à aucun autre paquet. La garde du test reste en place : elle vérifie que le journal est vide **après** cette étape.
+3. **Prochaine session S21+, dans cet ordre** : carte avec le nouveau critère (ouverture, puis **réouverture après mort**, seuil de 300 ms), puis parcours AppModel, puis **répétition 2 des cinq ambitions** sur appareil.

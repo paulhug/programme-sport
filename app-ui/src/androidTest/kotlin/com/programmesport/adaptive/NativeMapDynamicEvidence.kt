@@ -20,6 +20,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.abs
 import org.json.JSONObject
 import org.json.JSONArray
 import org.maplibre.android.maps.MapLibreMap
@@ -34,7 +35,7 @@ internal data class NativeMapExposureOrigin(
 )
 
 /** Fixed, map-only synthetic D20 evidence. Never screenshots another app/window, never clears a cache.
- * CW068 classifies only the pinned public opening viewport; all pan/zoom pixels remain for review.
+ * CW069 classifies only the pinned public opening viewport; all pan/zoom pixels remain for review.
  */
 internal class NativeMapDynamicEvidence(
     private val compose: ComposeTestRule,
@@ -43,6 +44,7 @@ internal class NativeMapDynamicEvidence(
     private val window: Window,
     scenario: String,
     private val exposure: NativeMapExposureOrigin,
+    private val openingLayer: () -> String,
 ) : AutoCloseable {
     companion object {
         /** Called immediately before the FIRST MapView composition, never after a cache read. */
@@ -89,6 +91,22 @@ internal class NativeMapDynamicEvidence(
         sdk.tile(NativeTileOperation.valueOf(operation.name))
     }
     private val styleListener = MapView.OnDidFinishLoadingStyleListener { sdk.ready(epoch) }
+
+    /** Read on Main beside PixelCopy's bounds checks; never moves or waits for the camera. */
+    private fun openingViewport(): JSONObject {
+        val camera = map.cameraPosition
+        val target = camera.target
+        val layer = openingLayer()
+        val matches = target != null && abs(target.latitude - 45.0) < 0.00001 &&
+            abs(target.longitude - 6.0) < 0.00001 && abs(camera.zoom - 14.0) < 0.01 &&
+            minOf(abs(camera.bearing), abs(camera.bearing - 360.0)) < 0.01 &&
+            abs(camera.tilt) < 0.01 && layer == MapLayer.OSM.title
+        return JSONObject().put("latitude", target?.latitude ?: JSONObject.NULL)
+            .put("longitude", target?.longitude ?: JSONObject.NULL).put("zoom", camera.zoom)
+            .put("bearing", camera.bearing).put("tilt", camera.tilt).put("layer", layer)
+            .put("width_px", view.width).put("height_px", view.height)
+            .put("matches_opening_fixture", matches)
+    }
 
     init {
         requireNativeD20Fixture(realNetwork = true)
@@ -153,6 +171,7 @@ internal class NativeMapDynamicEvidence(
         val interval = if (phase == "opening") { if (now - phaseAt < 1_000) 50L else 250L } else 500L
         nextCaptureAt = now + interval
         val bounds = Rect()
+        var viewportBefore: JSONObject? = null
         instrumentation.runOnMainSync {
             check(view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
                 (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0 && view.getLocalVisibleRect(bounds)) {
@@ -160,6 +179,7 @@ internal class NativeMapDynamicEvidence(
             }
             val origin = IntArray(2).also(view::getLocationInWindow)
             bounds.offset(origin[0], origin[1])
+            if (phase == "opening") viewportBefore = openingViewport()
         }
         check(pixels < 320 && pixelBytes < 192L * 1024 * 1024) { "CW065_PIXEL_BUDGET_EXHAUSTED" }
         // Still the actual foreground window's MapView rectangle, scaled by PixelCopy to a
@@ -173,6 +193,7 @@ internal class NativeMapDynamicEvidence(
         try {
             val status = AtomicInteger(-1)
             val callbackAt = AtomicLong()
+            var viewportAfter: JSONObject? = null
             val requestedAt = SystemClock.elapsedRealtime()
             PixelCopy.request(window, bounds, bitmap, { result ->
                 callbackAt.set(SystemClock.elapsedRealtime()); status.set(result); completed.countDown()
@@ -183,9 +204,14 @@ internal class NativeMapDynamicEvidence(
             instrumentation.runOnMainSync {
                 check(view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
                     (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0) { "CW065_PUBLIC_MAP_LOST_FOREGROUND" }
+                if (phase == "opening") viewportAfter = openingViewport()
             }
             val sample = if (phase == "opening") NativeOpeningRasterPixels.inspect(width, height, bitmap::getPixel) else null
-            if (sample != null) openingPixels.observe(requestedAt - phaseAt, callbackAt.get() - phaseAt, sample)
+            val fixtureMatches = viewportBefore?.getBoolean("matches_opening_fixture") == true &&
+                viewportAfter?.getBoolean("matches_opening_fixture") == true &&
+                viewportBefore.getInt("width_px") == viewportAfter.getInt("width_px") &&
+                viewportBefore.getInt("height_px") == viewportAfter.getInt("height_px")
+            if (sample != null) openingPixels.observe(requestedAt - phaseAt, callbackAt.get() - phaseAt, sample, fixtureMatches)
             lastCaptureAt?.let { maxCaptureGapMs = maxOf(maxCaptureGapMs, requestedAt - it) }
             lastCaptureAt = requestedAt
             val row = JSONObject().put("phase", phase).put("at_elapsed_ms", requestedAt)
@@ -197,9 +223,16 @@ internal class NativeMapDynamicEvidence(
                 .put("sdk_complete_callbacks", snapshot().fullFrames)
                 .put("active_transport_requests", GuardedMapResources.activeRequests)
                 .put("pixel_classifier", if (sample != null) NativeOpeningRasterPixels.FIXTURE else "visual_review_only")
-            if (sample != null) row.put("calibrated_raster_visible", sample.visible)
-                .put("raster_samples_by_quadrant", JSONArray(sample.rasterByQuadrant))
+            if (sample != null) row.put("calibrated_raster_visible", sample.visible && fixtureMatches)
+                .put("pixel_criterion_satisfied", sample.visible)
+                .put("opening_viewport_before_pixelcopy", viewportBefore)
+                .put("opening_viewport_after_pixelcopy", viewportAfter)
+                .put("opening_fixture_matches", fixtureMatches)
+                .put("non_neutral_samples_by_quadrant", JSONArray(sample.nonNeutralByQuadrant))
                 .put("neutral_samples_by_quadrant", JSONArray(sample.neutralByQuadrant))
+                .put("pixel_count_by_quadrant", JSONArray(sample.pixelCountByQuadrant))
+                .put("opaque_samples_by_quadrant", JSONArray(sample.opaqueByQuadrant))
+                .put("rgb_variance", sample.rgbVariance)
             pendingBytes += bitmap.allocationByteCount
             check(pendingBytes <= 32L * 1024 * 1024 && pendingPixels.size < 128) { "CW068_PIXEL_MEMORY_BUDGET_EXHAUSTED" }
             pendingPixels += PendingPixel(bitmap, pixels, row)
@@ -290,6 +323,12 @@ internal class NativeMapDynamicEvidence(
             .put("display_gpu_fps", "not_measured").put("position_source", "fixed_public_synthetic_no_android_location_provider")
         if (phase == "opening") result
             .put("pixel_classifier", NativeOpeningRasterPixels.FIXTURE)
+            .put("renderer_background_rgb", "F0EEE5")
+            .put("renderer_background_channel_tolerance", NativeOpeningRasterPixels.BACKGROUND_TOLERANCE)
+            .put("minimum_non_neutral_percent_per_quadrant", NativeOpeningRasterPixels.MIN_NON_NEUTRAL_PERCENT)
+            .put("minimum_rgb_variance", NativeOpeningRasterPixels.MIN_RGB_VARIANCE)
+            .put("opening_viewport_requirement", "OSM latitude45 longitude6 zoom14 bearing0 tilt0; unchanged dimensions across PixelCopy")
+            .put("opening_viewport_check", "actual_camera_and_layer_before_and_after_pixelcopy_no_wait_or_camera_mutation")
             .put("pixel_observation_window_target_ms", NativeOpeningRasterPixels.WINDOW_MS)
             .put("pixel_observation_window_complete", openingPixels.complete(observedMs))
             .put("first_pixel_request_after_view_exposure_ms", openingPixels.firstRequestMs ?: JSONObject.NULL)
