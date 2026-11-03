@@ -653,7 +653,7 @@ fun SportApp(
             ambitionCatalogue = false
             ambitionGoalId = id
             coachOpen = false
-            ambitionController.closeEditor()
+            ambitionController.consumeAdoptionNavigation(id)
         }
     }
     var coachReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
