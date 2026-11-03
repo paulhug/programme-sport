@@ -21,3 +21,5 @@ Les styles sont originaux ; aucune copie de style tiers. Clair/sombre, végétat
 Les garanties de transport (annulation/revocation, compteurs, taille pendant lecture et refus de redirection) restent au raccord Outdoor, pas remplacées par ce contrat pur.
 
 Qualification locale : compilation Kotlin2.4.20/JVM17 sous Java21 (nouvelles classes seules),3JUnit/3PASS ; validateur officiel MapLibre style-spec26.5.1 : zéro erreur clair/sombre. Classes/types réels, aucune stubs. Logs, JSON et empreintes runtime/sources joints. Aucun Android, réseau de tuiles, capture, FPS ou cache matériel mesuré.
+
+Endpoints confirmés dans [configuration officielle `c469c2d`, PBF](https://github.com/hyperknot/openfreemap/blob/c469c2deb88dc4a53b0834b61eada9322b67a6b6/linux_host/linux_host_lib/nginx_config_gen.py#L297) : `/planet/latest/...` est servi par `try_files` interne, sans redirection externe ; [glyphes, alias local](https://github.com/hyperknot/openfreemap/blob/c469c2deb88dc4a53b0834b61eada9322b67a6b6/linux_host/nginx_templates/static_blocks.conf#L7) et substitution du domaine dans`common.conf`L36. Preuve de configuration, pas réponse de production observée.
