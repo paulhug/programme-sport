@@ -59,7 +59,8 @@ class AmbitionMeasuredMethodsTest {
         assertEquals(setOf("terrain", "slope_percent", "technical"), o.conditionKeys)
         assertEquals(listOf("false"), o.conditionOptions["technical"])
         assertFalse(o.conditionOptions.containsKey("terrain")) // Existing exact descriptions are not silently renamed.
-        assertTrue(o.labelFr!!.contains("prérequis")); assertTrue(o.measureLabelFr!!.contains("prérequis"))
+        assertTrue(o.labelFr!!.contains("prérequis"))
+        assertEquals("Prérequis : courir 20 min sans t'arrêter. Ce n'est pas un test de descente.", o.measureLabelFr)
         val p = o.protocol
         val test = TestResult("SYNTHETIC-continuous", p.id, 60.0, now - 1000, true, true, context = "standardized", version = p.version,
             conditions = D35ManualProtocols.benchmarkConditions(ManualProtocolConditions(p.id, terrain = "road")))

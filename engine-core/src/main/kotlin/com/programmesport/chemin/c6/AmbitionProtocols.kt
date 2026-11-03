@@ -51,6 +51,10 @@ object AmbitionProtocols {
     // a documentary C0/D35 scope. Rejection by PathMethods removes an option from this inventory.
     private fun descriptor(requirement: PathRequirement, protocol: TestProtocol): CapacitySelection? {
         val raw = requirement.selection
+        val submax = com.programmesport.chemin.c5.D35PushupSubmax
+        if (raw.capacityId == "muscle.strength_endurance" && raw.facets.isEmpty() &&
+            (raw.scopeId == null || raw.scopeId == submax.SCOPE) && submax.supports(protocol))
+            return submax.comparisonSelection(protocol, mapOf("variant" to submax.COACH_VARIANT, "amplitude" to submax.COACH_AMPLITUDE, "margin" to PROBE_GRIP))
         val legacy = D35LegacyMethods.bindings.singleOrNull { binding ->
             binding.capacity == raw.capacityId &&
                 (raw.scopeId == null || raw.scopeId == binding.scope) &&
@@ -109,7 +113,10 @@ object AmbitionProtocols {
         val method = directMethod ?: return@mapNotNull null
         val keys = probe.conditions.keys - reserved
         val enumerated = keys.mapNotNull { key ->
-            val candidates = when (key) { "terrain" -> if (probe.scopeId == D35Downhill.SCOPE) emptyList()
+            val candidates = when (key) {
+                "variant" -> listOf(com.programmesport.chemin.c5.D35PushupSubmax.COACH_VARIANT)
+                "amplitude" -> listOf(com.programmesport.chemin.c5.D35PushupSubmax.COACH_AMPLITUDE)
+                "terrain" -> if (probe.scopeId == D35Downhill.SCOPE) emptyList()
                     else listOf("road", "flat", "trail", "track", "treadmill")
                 "load" -> listOf("bodyweight", "external", "bodyweight_plus", "assisted")
                 "grip_category" -> listOf("narrow", "shoulder", "wider")

@@ -32,7 +32,7 @@ class ProofSourceControllerTest {
         conditions = BenchmarkConditions("pronation", warmupDose = 1))
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private fun fixture(body: suspend (Repository, LocalDatabase, CoroutineScope) -> Unit) = runBlocking {
-        val name = "SYNTHETIC-proof-${UUID.randomUUID()}.db"
+        val name = "p.db"
         val db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try { body(Repository(db, Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)), db, scope) }

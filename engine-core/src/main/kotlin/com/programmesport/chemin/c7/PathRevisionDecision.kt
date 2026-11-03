@@ -47,8 +47,7 @@ object PathRevisionDecider {
         val byKind = facts.changes.groupBy { it.kind }
 
         // UNAVAILABLE — preuves insuffisantes, périmètre non qualifié, source devenue inaccessible.
-        if (current == null || current.seal == PathSeal.REFUSED ||
-            current.seal == PathSeal.OUT_OF_SCOPE && current.sessions.isEmpty() && facts.changes.isEmpty())
+        if (current == null || current.seal == PathSeal.REFUSED)
             return PathRevisionDecision(PathRevisionKind.UNAVAILABLE, facts.changes,
                 listOfNotNull(current?.let { "Le chemin détenu n'est pas qualifié pour être révisé : recomposition nécessaire avant toute révision." }
                     ?: "Aucun chemin détenu : rien à réviser."))
@@ -92,7 +91,9 @@ object PathRevisionDecider {
                 reviewCauses.map { it.natureFr }.distinct() + listOf(
                     "Nouvelles preuves à examiner : la comparaison et la décision de progression restent à la personne."))
 
-        // STABLE — séances isolées, mesures déclarées isolées, résultats non comparables : rien ne déclenche.
+        // STABLE also applies to an honestly incomplete adopted document with no new fact.
+        // Its OUT_OF_SCOPE seal and absent prescriptions remain unchanged; no method is qualified here.
+        // Séances isolées, mesures déclarées isolées, résultats non comparables : rien ne déclenche.
         return PathRevisionDecision(PathRevisionKind.STABLE, emptyList(),
             listOf("Rien de nouveau ne justifie de modifier le chemin : les faits isolés restent des faits, pas des décisions."))
     }

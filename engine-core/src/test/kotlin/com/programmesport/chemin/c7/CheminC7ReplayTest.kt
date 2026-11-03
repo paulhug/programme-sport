@@ -173,12 +173,17 @@ class CheminC7ReplayTest {
             weeklyMinutes = (1..7).associateWith { 90 })
         val decision = PathRevisionComposer.propose(pack, base, both, ambitions, ambitions, heldPath(base, selection), t0 + day, selection)
         assertEquals(PathRevisionKind.SAFETY_HOLD, decision.decision)
-        // Sans chemin qualifié (budget déclaré insuffisant : aucune séance prescrite), la révision
-        // ne peut pas s'appuyer sur un périmètre vide : indisponible, jamais une révision silencieuse.
+        // Le document conserve honnêtement son budget insuffisant et son absence de séances.
+        // Aucun fait nouveau n'en change le contenu : STABLE ne qualifie pas ce périmètre.
         val starved = journal(t0 + day, tests, weeklyMinutes = (1..7).associateWith { 10 })
         val emptyScope = PathRevisionComposer.propose(pack, starved, starved, ambitions, ambitions, heldPath(starved, selection), t0 + day, selection)
-        assertEquals(PathRevisionKind.UNAVAILABLE, emptyScope.decision)
+        assertEquals(PathRevisionKind.STABLE, emptyScope.decision)
         assertEquals(PathSeal.OUT_OF_SCOPE, emptyScope.current!!.seal)
+        assertTrue(emptyScope.current!!.sessions.isEmpty())
+        assertNull(emptyScope.recomposed)
+        assertTrue(emptyScope.changedSessions.isEmpty())
+        val noHeldPath = PathRevisionComposer.propose(pack, starved, starved, ambitions, ambitions, null, t0 + day, selection)
+        assertEquals(PathRevisionKind.UNAVAILABLE, noHeldPath.decision)
     }
 
     @Test fun adoptionIsRefusedOnceTheJournalMovedAgain() {

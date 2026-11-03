@@ -164,13 +164,35 @@ class PersonalHyroxDeclarationAdapterTest {
         val facts = AmbitionAdoption.facts(pack, heads, data.getValue("at").jsonPrimitive.long)
         assertEquals(before, facts.journal)
         val goal = facts.journal.input.goals.single()
-        val selections = AmbitionProtocols.selections(goal, facts)
-        val fresh = CheminProjector.project(old.ambitions, facts, selections)
+        // The frozen v1 document keeps its old catalogue fingerprint. A current-pack
+        // declaration must be explicitly reviewed; no historical source is silently relabelled.
+        assertThrows(IllegalArgumentException::class.java) { AmbitionProtocols.selections(goal, facts) }
+        assertEquals(old, HeldPathCodec.readProject(held))
+        assertEquals(frozen, Codec.json.encodeToString(held))
+        val oldSource = heads.single { it.kind == D35CanonicalDeclarations.CONFIGURATION_KIND }
+        val oldDeclaration = Codec.json.decodeFromString<AmbitionConfiguration>(oldSource.payload)
+        val oldChoice = oldDeclaration.choices.single()
+        val reviewedDeclaration = AmbitionDeclarationDrafts.configure(oldDeclaration.phrase, D35CanonicalDeclarations.HYROX,
+            oldChoice.conditions.filterKeys { it != "scope_id" }.mapValues { requireNotNull(it.value) }, pack,
+            oldChoice.requirementId)
+        val reviewedSource = oldSource.copy(id = "SYNTHETIC-profile-reviewed-current-pack", recorded = at + 1,
+            supersedes = oldSource.id, payload = Codec.json.encodeToString(reviewedDeclaration))
+        val reference = requireNotNull(goal.ambitionConfiguration).choices.single().declarationRef!!
+        val reviewedConfiguration = AmbitionProtocols.configure(goal.name, pack, listOf(AmbitionProtocolChoice(
+            "a0/skill.hybrid_transitions", declarationRef = reference.copy(revision = reviewedSource.id))))
+        val reviewedGoal = goal.copy(ambitionConfiguration = reviewedConfiguration)
+        val oldGoal = heads.single { it.kind == "goal" && it.entity == goal.id }
+        val reviewedGoalHead = oldGoal.copy(id = "SYNTHETIC-goal-reviewed-current-pack", recorded = at + 2,
+            supersedes = oldGoal.id, payload = Codec.json.encodeToString(reviewedGoal))
+        val reviewedHeads = heads.filterNot { it.id == oldSource.id || it.id == oldGoal.id } + reviewedSource + reviewedGoalHead
+        val current = AmbitionAdoption.facts(pack, reviewedHeads, at + 3)
+        val selections = AmbitionProtocols.selections(reviewedGoal, current)
+        val fresh = CheminProjector.project(old.ambitions, current, selections)
         assertTrue(fresh.reasonsFr.toString(), fresh.sessions.isNotEmpty())
         assertTrue(fresh.sessions.all { it.methodVersion == D35CanonicalDeclarations.HYROX_VERSION })
         assertNotEquals(old.sessions.first().plan, fresh.sessions.first().plan)
-        assertTrue(PathPrescriptionCritic.violations(old, facts).isNotEmpty())
-        val assessment = PathRevisionEngine.assess(old, before, facts, selections)
+        assertTrue(PathPrescriptionCritic.violations(old, current).isNotEmpty())
+        val assessment = PathRevisionEngine.assess(old, before, current, selections)
         assertEquals(assessment.reasonsFr.toString(), PathRevisionKind.RECOMPOSE, assessment.kind)
         val proposal = requireNotNull(assessment.proposal) { assessment.criticFindings.toString() }
         assertEquals(old, proposal.current)

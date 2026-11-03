@@ -4,6 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.Before
+import org.junit.After
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -11,6 +14,9 @@ import kotlin.math.roundToInt
  * Les secondes/km, les km/h, les bornes de zone et la politique Léger/Cooper ne changent pas.
  */
 class RunTrainingZonesLabelTest {
+    private lateinit var previousLocale: Locale
+    @Before fun useRecordedLabelLocale() { previousLocale = Locale.getDefault(Locale.Category.FORMAT); Locale.setDefault(Locale.Category.FORMAT, Locale.US) }
+    @After fun restoreLocale() { Locale.setDefault(Locale.Category.FORMAT, previousLocale) }
     private val at = 1_800_000_000_000L
 
     @Test fun stageSixLabelsUseOneMinutePerKilometreUnit() {

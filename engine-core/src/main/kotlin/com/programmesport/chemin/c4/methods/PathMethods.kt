@@ -27,6 +27,7 @@ object PathMethods {
     fun admits(method: PathMethod): Boolean = descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35Methods.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35LegacyMethods.descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.D35PushupSubmax.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35Downhill.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35CanonicalDeclarations.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D37PracticeDeclaration.descriptor(method.selection) == method ||
@@ -88,6 +89,7 @@ object PathMethods {
         if (com.programmesport.chemin.c5.D41UltraMethods.handles(s)) return com.programmesport.chemin.c5.D41UltraMethods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D37PracticeDeclaration.handles(s)) return com.programmesport.chemin.c5.D37PracticeDeclaration.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35Methods.handles(s)) return com.programmesport.chemin.c5.D35Methods.evaluate(r, f)
+        if (com.programmesport.chemin.c5.D35PushupSubmax.handles(s)) return com.programmesport.chemin.c5.D35PushupSubmax.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35LegacyMethods.handles(s)) return com.programmesport.chemin.c5.D35LegacyMethods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35Downhill.handles(s)) return com.programmesport.chemin.c5.D35Downhill.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35CanonicalDeclarations.handles(s)) return com.programmesport.chemin.c5.D35CanonicalDeclarations.evaluate(r, f)

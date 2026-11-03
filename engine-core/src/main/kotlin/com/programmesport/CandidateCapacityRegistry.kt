@@ -60,6 +60,22 @@ class CandidateCapacityRegistry private constructor(
             })), exercises, sports)
     }
 
+    /** D35/CW035 versioned manual count, never a maximum or an implicit legacy-result promotion. */
+    fun withD35SubmaxMeasurements(): CandidateCapacityRegistry {
+        val submax = com.programmesport.chemin.c5.D35PushupSubmax
+        val scope = scopes.getValue(submax.SCOPE)
+        val binding = tests.getValue(submax.ID)
+        require(scope.capacityId == "muscle.strength_endurance" && scope.facets.isEmpty() &&
+            binding.metric == submax.METRIC && binding.unit == "répétitions" && binding.version in setOf(null, submax.VERSION))
+        val replacement = binding.copy(version = submax.VERSION, links = binding.links.map { link ->
+            if (link.scopeId == submax.SCOPE && link.capacityId == scope.capacityId && link.facets.isEmpty())
+                link.copy(assessment = "QUALIFIED_PROTOCOL", limit = "Compte sous-maximal dans les mêmes conditions déclarées ; aucun maximum déduit.")
+            else link })
+        return CandidateCapacityRegistry(if (version.endsWith("+${submax.VERSION}")) version else "$version+${submax.VERSION}",
+            capacities, scopes + (scope.id to scope.copy(protocolIds = scope.protocolIds + submax.ID)),
+            tests + (replacement.id to replacement), exercises, sports)
+    }
+
     /** Explicit D35 measurement projection. It adds no method, dose, physiological proxy or validity policy. */
     fun withD35ManualMeasurements(): CandidateCapacityRegistry {
         val d35 = com.programmesport.chemin.c5.D35ManualProtocols

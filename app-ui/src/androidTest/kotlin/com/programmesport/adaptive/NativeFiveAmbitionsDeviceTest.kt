@@ -361,10 +361,13 @@ class NativeFiveAmbitionsDeviceTest {
         note("source_tap_before",mapOf("bounds" to node.fetchSemanticsNode().boundsInRoot,
             "undo" to compose.onAllNodesWithText("Annuler").fetchSemanticsNodes().map {it.boundsInRoot},
             "inspector" to vm.proofInspector.state.value))
+        val application=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SportApplication
+        val direct=repository {application.proofSourceReader.read(SourceRef(source.kind,source.id,source.revision,source.at))}
+        assertEquals("The cited source must identify the exact canonical current revision",ProofSourceStatus.EXACT_CURRENT,direct.status)
         node.assertIsDisplayed().performClick()
-        note("source_tap_after",vm.proofInspector.state.value)
         ready("actual exact source inspector") {has("proof-source-status") && !has("proof-source-loading")}
-        compose.onNodeWithTag("proof-source-status").assertTextContains("Version citée")
+        assertEquals(source,vm.proofInspector.state.value?.source)
+        compose.onNodeWithTag("proof-source-status").assertTextEquals("Version cit\u00E9e \u00B7 actuelle")
         click("proof-source-return")
         assertEquals(before,repository {vm.repo.current()})
         note("source_inspected",source)

@@ -227,7 +227,7 @@ class CoachPlannerCoherenceTest {
         checkNotNull(proposed.proposal.plan) { "proposition sans séance : ${proposed.reason}" }
 
     private fun dump(name: String, text: String) {
-        val dir = File("/tmp/coach-planner-coherence")
+        val dir = File(System.getProperty("java.io.tmpdir"), "coach-planner-coherence")
         dir.mkdirs()
         File(dir, "$name.txt").writeText(text)
     }

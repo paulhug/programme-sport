@@ -43,7 +43,9 @@ class PathStructureCriticTest {
     @Test fun aDeclaredTargetNeverExcusesAnInjectedChapterWithoutMeasurementCriteria() {
         val f = AmbitionAdoption.facts(pack, emptyList(), now)
         val p = CheminProjector.project(AmbitionUnderstanding.understand("Courir un marathon en 3 h 30 l'an prochain"), f)
-        assertTrue(p.chapters.isEmpty())
+        assertTrue(p.sessions.isEmpty())
+        assertTrue(p.chapters.all { it.entryCriteriaFr.isNotEmpty() && it.exitCriteriaFr.isNotEmpty() })
+        assertTrue("run_10k" in p.measurementProtocolIds)
         val forged = p.copy(chapters = listOf(PathChapter("injected", "Construire", p.requirements.map { it.id }.toSet(),
             listOf("Compréhension confirmée"), emptyList(), true)))
         assertTrue("CHAPTER_CRITERIA" in codes(forged, f))
@@ -63,8 +65,12 @@ class PathStructureCriticTest {
 
     @Test fun anEmptyPrescriptionListDoesNotHideInventedCoverage() {
         val f = facts()
-        val p = project(f)
-        val unknown = p.coverage.first { it.seal == PathSeal.OUT_OF_SCOPE }
+        // D43 now covers all determining road requirements with the same running method.
+        // Keep a genuinely unsupported determining requirement for this forgery counterproof.
+        val p = CheminProjector.project(listOf(ambition,
+            AmbitionUnderstanding.understand("Je veux faire 15 tractions strictes.")), f)
+        val unknown = p.coverage.first { it.seal == PathSeal.OUT_OF_SCOPE &&
+            it.requirement.importance == RequirementImportance.DETERMINING }
         val forged = p.copy(seal = PathSeal.BUILT, coverage = p.coverage.map {
             if (it == unknown) it.copy(seal = PathSeal.BUILT, methodIds = listOf("invented-solver")) else it
         })

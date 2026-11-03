@@ -60,11 +60,15 @@ object CandidateCapacityReader {
         if (prepared.withheldHealth > 0) limits += "HEALTH_NOT_READ"
         if (deleted.isNotEmpty() || context.excludedSourceIds.isNotEmpty()) limits += "EXCLUDED_OR_DELETED_SOURCES"
         val d35 = com.programmesport.chemin.c5.D35ManualProtocols
+        val submax = com.programmesport.chemin.c5.D35PushupSubmax.evidence(prepared, registry)
+        val representedSubmaxSources = submax.flatMap { it.sources }.map { it.id }.toSet()
         val ordinary = CandidateCapacitySources.collect(prepared, registry).filterNot { evidence ->
             evidence.id.startsWith("test:") && evidence.data.any { it.metric in d35.ids } &&
-                registry.tests.values.any { it.metric == evidence.data.firstOrNull()?.metric && it.version == d35.VERSION }
+                registry.tests.values.any { it.metric == evidence.data.firstOrNull()?.metric && it.version == d35.VERSION } ||
+                evidence.conditions["protocol"] == com.programmesport.chemin.c5.D35PushupSubmax.ID &&
+                    evidence.sources.any { it.id in representedSubmaxSources }
         }
-        val byCapacity = (ordinary + d35.evidence(prepared, registry)).groupBy { it.capacityId }
+        val byCapacity = (ordinary + d35.evidence(prepared, registry) + submax).groupBy { it.capacityId }
         val states = selections.distinct().sortedBy(::selectionKey).map { selection ->
             state(selection, byCapacity[selection.capacityId].orEmpty(), registry, context, now,
                 limits.filter { it in setOf("RECORD_BOUND_EXCEEDED", "AMBIGUOUS_SOURCE_ID", "HEALTH_NOT_READ", "EXCLUDED_OR_DELETED_SOURCES") })
@@ -169,7 +173,8 @@ object CandidateCapacityReader {
                     (state.selection.metric == null || state.selection.metric == binding.metric) }.map { link ->
                     val protocol = pack.tests.find { it.id == binding.id }
                     val scope = registry.scopes[link.scopeId]
-                    val manual = protocol?.let(com.programmesport.chemin.c5.D35ManualProtocols::supports) == true
+                    val manual = protocol?.let { com.programmesport.chemin.c5.D35ManualProtocols.supports(it) ||
+                        com.programmesport.chemin.c5.D35PushupSubmax.supports(it) } == true
                     val qualified = link.assessment == "QUALIFIED_PROTOCOL" && (protocol?.guided != null || manual) &&
                         protocol != null &&
                         protocol.version == binding.version && protocol.metric == binding.metric && protocol.unit == binding.unit
@@ -188,7 +193,8 @@ object CandidateCapacityReader {
                         else if (canCheck) causes.ifEmpty { listOf("BenchmarkPlanning : aucun refus observé dans cette lecture ; revérification nécessaire avant toute exécution.") }
                         else listOf("Prérequis non évalués : qualification et périmètre exigés avant appel de la garde BenchmarkPlanning."),
                         listOf(link.limit, "DOCUMENTARY_ONLY_NO_TEST_EXECUTION", "NO_TEST_SCHEDULING"),
-                        if (manual) "D35 docs/le-chemin/DECISION-CLAUDE-C5-V1.md §3 ; pack ${pack.id}@${pack.version}"
+                        if (protocol?.id == com.programmesport.chemin.c5.D35PushupSubmax.ID) "D35 docs/le-chemin/DECISION-CLAUDE-C5-V1.md §1 ; CW-UX27-035 ; pack ${pack.id}@${pack.version}"
+                        else if (manual) "D35 docs/le-chemin/DECISION-CLAUDE-C5-V1.md §3 ; pack ${pack.id}@${pack.version}"
                         else "C0 ${registry.version}/bindings.tests/${binding.id}; pack ${pack.id}@${pack.version}",
                         link.assessment, status)
                 }

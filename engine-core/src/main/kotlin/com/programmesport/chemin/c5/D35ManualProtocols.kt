@@ -110,17 +110,20 @@ object D35ManualProtocols {
         return c
     }
 
-    internal fun evidence(prepared: Prepared, registry: CandidateCapacityRegistry): List<CapacityEvidence> = prepared.tests.flatMap { test ->
-        val binding = registry.tests[test.protocol]?.takeIf { it.id in ids && it.version == VERSION } ?: return@flatMap emptyList()
-        val context = qualified(prepared.pack, test)
-        binding.links.filter { context == null || it.scopeId == definition(context)?.scopeId }.map { link ->
-            CapacityEvidence("d35-test:${test.id}:${link.scopeId}", link.capacityId, link.facets, link.scopeId,
-                if (test.value.isFinite()) listOf(CapacityDatum(binding.metric, test.value, binding.unit)) else emptyList(),
-                if (test.context == "standardized") CapacityNature.MEASUREMENT else CapacityNature.DECLARATION,
-                listOf(SourceRef("test", test.id, prepared.revisionByEntity[test.id], test.at)),
-                if (context != null) evidenceConditions(context) else mapOf("protocol" to test.protocol, "protocol_version" to test.version),
-                context != null, listOf(link.limit) + if (context == null) listOf("D35_MANUAL_CONDITIONS_UNMET") else emptyList(),
-                "D35 manual protocol / BenchmarkReducer")
+    internal fun evidence(prepared: Prepared, registry: CandidateCapacityRegistry): List<CapacityEvidence> {
+        val testRevisions = revisionIndex(prepared.entries.filter { it.kind == "test" })
+        return prepared.tests.flatMap { test ->
+            val binding = registry.tests[test.protocol]?.takeIf { it.id in ids && it.version == VERSION } ?: return@flatMap emptyList()
+            val context = qualified(prepared.pack, test)
+            binding.links.filter { context == null || it.scopeId == definition(context)?.scopeId }.map { link ->
+                CapacityEvidence("d35-test:${test.id}:${link.scopeId}", link.capacityId, link.facets, link.scopeId,
+                    if (test.value.isFinite()) listOf(CapacityDatum(binding.metric, test.value, binding.unit)) else emptyList(),
+                    if (test.context == "standardized") CapacityNature.MEASUREMENT else CapacityNature.DECLARATION,
+                    listOf(SourceRef("test", test.id, testRevisions[test.id], test.at)),
+                    if (context != null) evidenceConditions(context) else mapOf("protocol" to test.protocol, "protocol_version" to test.version),
+                    context != null, listOf(link.limit) + if (context == null) listOf("D35_MANUAL_CONDITIONS_UNMET") else emptyList(),
+                    "D35 manual protocol / BenchmarkReducer")
+            }
         }
     }
 }

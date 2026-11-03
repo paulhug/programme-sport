@@ -48,12 +48,15 @@ object AmbitionProtocolScenes {
                 AmbitionProtocolOptionScene(protocol, option.conditionKeys.sorted().map { key ->
                     AmbitionConditionFieldScene(key, when (key) {
                         "description" -> "Conditions exactes du test enregistré"
+                        "variant" -> "Variante de pompes utilisée"; "amplitude" -> "Amplitude et repère utilisés"
+                        "margin" -> "Marge conservée, avec tes mots"
                         "grip_category" -> "Largeur de prise déclarée"; "strict" -> "Traction stricte"; "kipping" -> "Avec élan"
                         "slope_percent" -> "Pente descendante en % (plus de 0, au plus 10)"; "technical" -> "Descente technique"
                         "grip" -> "Type de prise exact"; "load" -> "Charge du protocole"; "terrain" -> "Terrain demandé"
                         "side" -> "Côté demandé"; "surface" -> "Sol pour comparer"; "segment_id" -> "Segment de montée"; "modality" -> "Marche ou course"
                         else -> "Condition du protocole"
                     }, option.conditionOptions[key].orEmpty().map { value -> AmbitionConditionValueScene(value, when (value) {
+                        "pushup" -> "Pompes au sol, sans lest"; "catalogue" -> "Amplitude de la fiche des pompes au sol"
                         "road" -> "Route"; "flat" -> "Terrain plat"; "bodyweight" -> "Poids du corps"
                         "narrow" -> "Prise serrée"; "shoulder" -> "Largeur des épaules"; "wider" -> "Prise plus large"
                         "true" -> "Oui"; "false" -> "Non"; "track" -> "Piste"; "trail" -> "Sentier"; "treadmill" -> "Tapis"

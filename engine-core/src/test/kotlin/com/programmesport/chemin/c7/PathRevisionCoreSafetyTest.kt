@@ -119,6 +119,23 @@ class PathRevisionCoreSafetyTest {
         assertSame(empty, proposal.current)
     }
 
+    @Test fun anUnchangedHonestDocumentWithUnknownRequirementsIsStableWithoutQualifyingItsScope() {
+        val f = facts()
+        val unknown = CheminProjector.project(AmbitionUnderstanding.understand("Terminer la Diagonale des Fous dans deux ans"), f)
+        assertEquals(PathSeal.OUT_OF_SCOPE, unknown.seal)
+        assertTrue(unknown.sessions.isEmpty())
+        assertTrue(com.programmesport.chemin.c4.reception.PathStructureCritic.check(unknown, f).isEmpty())
+        val result = PathRevisionEngine.assess(unknown, f.journal, f)
+        assertEquals(result.reasonsFr.toString(), PathRevisionKind.STABLE, result.kind)
+        assertNull(result.proposal)
+        assertTrue(result.causeKinds.isEmpty())
+        assertEquals(PathSeal.OUT_OF_SCOPE, unknown.seal)
+        val unchangedFacts = RevisionFactsReader.read(pack, f.journal, f.journal, unknown.ambitions, unknown.ambitions, now)
+        assertEquals(PathRevisionKind.UNAVAILABLE, PathRevisionDecider.decide(pack, unchangedFacts, null, now).kind)
+        assertEquals(PathRevisionKind.UNAVAILABLE, PathRevisionDecider.decide(pack, unchangedFacts,
+            unknown.copy(seal = PathSeal.REFUSED), now).kind)
+    }
+
     @Test fun aCurrentCanonicalAmbitionReplacesTheHeldUnderstandingOnlyInTheProposal() {
         val before = facts(); val current = held(before)
         val revised = AmbitionUnderstanding.understand("Je veux tenir un dead hang de 90 secondes en pronation.")

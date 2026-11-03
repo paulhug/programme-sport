@@ -15,12 +15,33 @@ class ExerciseAnatomyTest {
     @Test
     fun `chaque exercice du catalogue de Work a son anatomie, et rien d autre`() {
         assertEquals(pack.exercises.map { it.id }.toSet(), anatomy.exercises.exerciseIds)
-        // 201 entrées historiques + swim_freestyle + combat_shadow. L'égalité des identifiants reste exacte :
-        // le contrôle n'est pas abaissé, il suit les 203 exercices du catalogue.
-        assertEquals(203, anatomy.exercises.exerciseIds.size)
+        // 201 entrées historiques + swim_freestyle + combat_shadow + les quatre exercices D35.
+        // L'égalité des identifiants reste exacte : aucune entrée du catalogue n'est exclue.
+        assertEquals(207, anatomy.exercises.exerciseIds.size)
         assertTrue("swim_freestyle" in anatomy.exercises.exerciseIds)
         assertTrue("combat_shadow" in anatomy.exercises.exerciseIds)
         assertTrue(CatalogueDiscrepancies.compute(anatomy, pack).none { it.exerciseId == "combat_shadow" })
+    }
+
+    @Test
+    fun `les quatre fiches D35 ciblent les muscles nommes et reprennent les schemas existants`() {
+        val hamstring = checkNotNull(anatomy.exercises["hamstring_stretch"])
+        assertEquals(MovementPattern.MOBILITY, hamstring.pattern)
+        assertEquals(mapOf(StructureId.muscle("hamstrings") to MuscleRole.PRIMARY), hamstring.muscles)
+        assertEquals(setOf(StructureId.joint("hip"), StructureId.joint("knee")), hamstring.joints)
+        val adductor = checkNotNull(anatomy.exercises["adductor_straddle_stretch"])
+        assertEquals(MovementPattern.MOBILITY, adductor.pattern)
+        assertEquals(mapOf(StructureId.muscle("adductors") to MuscleRole.PRIMARY), adductor.muscles)
+        assertEquals(setOf(StructureId.joint("hip")), adductor.joints)
+        assertEquals(checkNotNull(anatomy.exercises["hip_stretch"]).copy(exerciseId = "couch_stretch"),
+            anatomy.exercises["couch_stretch"])
+        val downhill = checkNotNull(anatomy.exercises["downhill_walk"])
+        assertEquals(checkNotNull(anatomy.exercises["walk"]).copy(exerciseId = "downhill_walk"), downhill)
+        assertTrue(StructureId.joint("foot") in downhill.joints)
+        assertEquals("cheville", taxonomy[StructureId.joint("foot")].legacyZone)
+        assertEquals(setOf("hanche", "genou", "cheville"), pack.exercises.single { it.id == "downhill_walk" }.zones.toSet())
+        val added = setOf("hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk")
+        assertTrue(CatalogueDiscrepancies.compute(anatomy, pack).none { it.exerciseId in added })
     }
 
     @Test
@@ -64,7 +85,8 @@ class ExerciseAnatomyTest {
     @Test
     fun `les 201 entrees anterieures a swim_freestyle restent identiques`() {
         val lines = ExerciseAnatomyCatalogV2.entries
-            .filter { it.exerciseId !in setOf("swim_freestyle", "combat_shadow") }
+            .filter { it.exerciseId !in setOf("swim_freestyle", "combat_shadow", "hamstring_stretch",
+                "adductor_straddle_stretch", "couch_stretch", "downhill_walk") }
             .map { canonical(it) }
             .sorted()
         assertEquals(201, lines.size)

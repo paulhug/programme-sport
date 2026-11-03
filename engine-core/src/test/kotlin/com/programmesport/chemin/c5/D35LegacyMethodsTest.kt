@@ -243,7 +243,8 @@ class D35LegacyMethodsTest {
             assertNull(read(t.copy(version = "future")).value)
             if (id == "leger_20m") assertNull(read(t.copy(audio = "unknown")).value)
         }
-        assertEquals("PROXY_ONLY", registry.tests.getValue("pushup_submax").links.single().assessment)
+        assertEquals("QUALIFIED_PROTOCOL", registry.tests.getValue("pushup_submax").links.single().assessment)
+        assertEquals(D35PushupSubmax.VERSION, registry.tests.getValue("pushup_submax").version)
         val pull = requirement("pullup_max").selection
         assertEquals(mapOf("pattern" to "vertical"), registry.scopes.getValue(pull.scopeId!!).facets)
         assertNull(D35LegacyMethods.descriptor(pull.copy(scopeId = "muscle.pull_strength:relative_strength")))

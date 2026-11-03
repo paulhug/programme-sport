@@ -61,7 +61,8 @@ class FiveAmbitionsApplicationJourneyTest {
         }
         // A newly mounted dialog must complete its real layout before asserting and touching its control.
         compose.waitForIdle()
-        node.assertIsDisplayed().performClick()
+        ready("actual control enabled before tap: $tag") {runCatching {node.assertIsEnabled()}.isSuccess}
+        node.assertIsDisplayed().assertIsEnabled().performClick()
     }
     @Before fun syntheticJournal() {
         vm=ViewModelProvider(compose.activity)[AppModel::class.java]
@@ -166,6 +167,9 @@ class FiveAmbitionsApplicationJourneyTest {
         assertTrue(initial.demands.rows.all {it.demandFr.isNotBlank() && it.importanceFr.isNotBlank()})
         val demandSource=compose.onNodeWithTag("ambition-demand-source").performScrollTo()
         compose.waitForIdle()
+        note("demand_source_layout",mapOf("bounds" to demandSource.fetchSemanticsNode().boundsInRoot,
+            "roots" to compose.onAllNodes(isRoot()).fetchSemanticsNodes().map {it.boundsInRoot}))
+        ready("the actual demand citation is displayed after layout") {runCatching {demandSource.assertIsDisplayed()}.isSuccess}
         demandSource.assertIsDisplayed()
         note("requirements",initial.demands)
         click("ambition-step-known")
@@ -245,12 +249,14 @@ class FiveAmbitionsApplicationJourneyTest {
         val node=compose.onAllNodesWithTag("ambition-source-${source.kind}-${source.id}").onFirst().performScrollTo()
         compose.waitForIdle()
         note("source_tap_before",mapOf("bounds" to node.fetchSemanticsNode().boundsInRoot,
-            "undo" to compose.onAllNodesWithText("Annuler").fetchSemanticsNodes().map {it.boundsInRoot},
-            "inspector" to vm.proofInspector.state.value))
+            "undo" to compose.onAllNodesWithText("Annuler").fetchSemanticsNodes().map {it.boundsInRoot}))
+        val application=ApplicationProvider.getApplicationContext<SportApplication>()
+        val direct=compose.repositoryFixture {application.proofSourceReader.read(SourceRef(source.kind,source.id,source.revision,source.at))}
+        assertEquals("The cited source must identify the exact canonical current revision",ProofSourceStatus.EXACT_CURRENT,direct.status)
         node.assertIsDisplayed().performClick()
-        note("source_tap_after",vm.proofInspector.state.value)
         ready("actual exact source inspector") {has("proof-source-status") && !has("proof-source-loading")}
-        compose.onNodeWithTag("proof-source-status").assertTextContains("Version citée")
+        assertEquals(source,vm.proofInspector.state.value?.source)
+        compose.onNodeWithTag("proof-source-status").assertTextEquals("Version cit\u00E9e \u00B7 actuelle")
         click("proof-source-return")
         assertEquals(before,compose.repositoryFixture {vm.repo.current()})
         note("source_inspected",source)

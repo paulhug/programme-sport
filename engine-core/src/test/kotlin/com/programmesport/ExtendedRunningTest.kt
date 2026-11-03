@@ -107,7 +107,7 @@ class ExtendedRunningTest {
     @Test
     fun OnlyRequestedFixedDistancesExistAndEveryLongResultSurvivesBackup() {
         assertEquals(
-            listOf(5000.0, 10000.0, 15000.0, 21000.0, 30000.0, 42000.0),
+            listOf(5000.0, 10000.0, 15000.0, 21000.0, 30000.0, 42000.0, 21097.5, 42195.0),
             pack.tests
                 .filter { it.guided?.mode == BenchmarkMode.RUN_TIME }
                 .map { it.guided!!.distanceM },
@@ -128,6 +128,25 @@ class ExtendedRunningTest {
                 save(review, duration, distance = km * 1000.0 - 100).result!!.context,
             )
         }
+        // D43 adds exact official distances; the six existing protocols above keep their own metres.
+        for ((id, distance) in mapOf("run_half_marathon_21097p5" to 21097.5, "run_marathon_42195" to 42195.0)) {
+            val duration = distance * 0.42
+            val review = stop(live(id), (duration * 1000).toLong())
+            val run = save(review, duration, distance = distance)
+            assertEquals(id, run.result!!.protocol)
+            assertEquals(p(id).version, run.result!!.version)
+            assertEquals("standardized", run.result!!.context)
+            assertEquals(distance, run.result!!.distanceM!!, 0.0)
+            assertEquals(distance, BenchmarkReducer.activity(run, "UTC").distanceM!!, 0.0)
+            assertTrue(BenchmarkReducer.journalIssues(rows(run)).isEmpty())
+            val restored = Journal.inspect(Codec.json.encodeToString(Backup(Versions.DB, now + 40000000, rows(run))))
+            assertEquals(rows(run), restored.entries)
+            assertEquals(run.result, Codec.json.decodeFromString<TestResult>(restored.entries.single { it.kind == "test" }.payload))
+            val legacyDistance = if (id == "run_half_marathon_21097p5") 21000.0 else 42000.0
+            assertEquals("free", save(review, duration, distance = legacyDistance).result!!.context)
+        }
+        assertEquals(21000.0, p("run_21k").guided!!.distanceM!!, 0.0)
+        assertEquals(42000.0, p("run_42k").guided!!.distanceM!!, 0.0)
     }
 
     @Test

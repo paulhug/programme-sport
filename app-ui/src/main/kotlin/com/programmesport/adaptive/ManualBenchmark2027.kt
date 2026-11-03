@@ -30,6 +30,7 @@ internal fun ManualBenchmark2027(
     onSaved: (TestResult) -> Unit = {},
 ) {
     var value by remember(controller) { mutableStateOf("") }
+    var submax by remember(controller) { mutableStateOf(ManualProtocolConditions(com.programmesport.chemin.c5.D35PushupSubmax.ID)) }
     var day by remember(controller) { mutableStateOf("") }
     var time by remember(controller) { mutableStateOf("") }
     var side by remember(controller) { mutableStateOf<String?>(null) }
@@ -61,6 +62,7 @@ internal fun ManualBenchmark2027(
     androidx.activity.compose.BackHandler(busy) { }
     fun changed() { controller.discard(); review = null; error = null; saved = null }
     fun conditions() = when (protocol.id) {
+        com.programmesport.chemin.c5.D35PushupSubmax.ID -> submax.copy(variant = submax.variant?.trim(), amplitude = submax.amplitude?.trim(), margin = submax.margin?.trim())
         "split_longitudinal_gap" -> ManualProtocolConditions(protocol.id, axis = "flexion", side = side, surface = surface.trim())
         "split_straddle_gap" -> ManualProtocolConditions(protocol.id, axis = "abduction", surface = surface.trim())
         "side_plank_hold" -> ManualProtocolConditions(protocol.id, side = side)
@@ -170,6 +172,8 @@ internal fun ManualBenchmark2027(
                 enabled = !busy, label = { Text("Ressenti réel d’effort · de 0 à 10") }, singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal))
         }
+        if (protocol.id == com.programmesport.chemin.c5.D35PushupSubmax.ID)
+            PushupSubmaxFields2027(submax, !busy) { submax = it; changed() }
         Row {
             Checkbox(warmed, { warmed = it; changed() }, enabled = !busy, modifier = Modifier.testTag("manual-benchmark-warmup"))
             Text("J'ai fait l'échauffement indiqué")

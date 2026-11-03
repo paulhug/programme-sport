@@ -72,7 +72,16 @@ class CheminProjectorJourneyTest {
         assertEquals(PathSeal.OUT_OF_SCOPE, project.seal)
         assertTrue(project.requirements.any { it.target?.kind == Magnitude.Kind.REPS && it.target?.value == "15" })
         assertTrue(project.limitsFr.any { it.contains("42 000") })
-        assertTrue(project.coverage.any { it.requirement.selection.capacityId.contains("pull") && it.seal == PathSeal.OUT_OF_SCOPE })
+        val pullups = project.requirements.single { it.selection.capacityId == "muscle.strength_endurance" &&
+            it.selection.facets["pattern"] == "vertical" }
+        assertEquals(Magnitude.Kind.REPS, pullups.target!!.kind)
+        assertEquals("15", pullups.target!!.value)
+        assertTrue(project.coverage.any { it.requirement == pullups && it.seal == PathSeal.OUT_OF_SCOPE })
+        assertTrue(project.coverage.filter { it.requirement == pullups }.all { "grip-dead-hang" !in it.methodIds })
+        val marathon = project.requirements.single { it.selection.capacityId == "energy.aerobic_base" }
+        assertEquals("run_marathon_42195", marathon.selection.conditions["protocol"])
+        assertEquals(42195.0, pack.tests.single { it.id == "run_marathon_42195" }.guided!!.distanceM!!, 0.0)
+        assertEquals(42000.0, pack.tests.single { it.id == "run_42k" }.guided!!.distanceM!!, 0.0)
     }
 
     @Test fun aDeletedReferenceNeverReachesALegacySolver() {

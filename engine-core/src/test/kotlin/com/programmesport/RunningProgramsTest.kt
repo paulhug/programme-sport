@@ -37,7 +37,7 @@ class RunningProgramsTest {
 
     @Test fun EveryRunningGoalGetsSpecificWorkOnlyFromItsOwnStandardizedResult() {
         val protocols=RunningGoals.protocols(pack)
-        assertEquals(8,protocols.size)
+        assertEquals(10,protocols.size)
         for(p in protocols) {
             val value=when(p.guided!!.mode){BenchmarkMode.RUN_TIME->1800.0;BenchmarkMode.RUN_DISTANCE->2500.0;BenchmarkMode.SHUTTLE->100.0;else->error("mode")}
             val r=result(p,value)

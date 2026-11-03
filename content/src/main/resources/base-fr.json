@@ -13514,6 +13514,7 @@
         "steps": [
           "Assieds-toi, la jambe à étirer tendue devant toi, l’autre confortablement fléchie.",
           "Incline doucement le bassin vers la jambe tendue, dos allongé ; garde une tension supportable, sans rebond.",
+          "Respire régulièrement, sans apnée imposée.",
           "Arrête la position au temps indiqué ; reste libre de t’arrêter plus tôt."
         ],
         "checks": [
@@ -13564,6 +13565,7 @@
         "steps": [
           "Assieds-toi au sol, jambes écartées et tendues dans une amplitude confortable.",
           "Incline très légèrement le bassin vers l’avant, sans pousser sur les genoux ni rebondir.",
+          "Respire régulièrement, sans apnée imposée.",
           "Arrête la position au temps indiqué ; reste libre de t’arrêter plus tôt."
         ],
         "checks": [
@@ -13615,6 +13617,7 @@
         "steps": [
           "Pose un genou sur un support confortable près du mur, pied derrière ; l’autre pied est posé devant.",
           "Redresse doucement le buste, bassin contrôlé ; rapproche-toi du mur seulement si la position reste confortable.",
+          "Respire régulièrement, sans apnée imposée.",
           "Arrête la position au temps indiqué ; reste libre de t’arrêter plus tôt."
         ],
         "checks": [
@@ -13667,6 +13670,7 @@
         "steps": [
           "Choisis une descente régulière, non technique, connue et de pente au plus 10 %.",
           "Descends en marchant facilement, par petits pas contrôlés ; garde la possibilité de t’arrêter.",
+          "Respire régulièrement, sans apnée imposée.",
           "Arrête la position au temps indiqué ; reste libre de t’arrêter plus tôt."
         ],
         "checks": [
@@ -14891,7 +14895,8 @@
       "metric": "pushup_reps",
       "unit": "répétitions",
       "instruction": "Même variante et amplitude à chaque mesure. Arrêter avant la dégradation technique, conserver une marge et la noter. Aucune comparaison avec un test maximal réglementaire.",
-      "warmup": "4 min de marche ; 8 glissements au mur ; 5 pompes faciles au mur ; 90 s de repos."
+      "warmup": "4 min de marche ; 8 glissements au mur ; 5 pompes faciles au mur ; 90 s de repos.",
+      "version": "ps-pushup-submax-v1"
     },
     {
       "id": "pullup_max",

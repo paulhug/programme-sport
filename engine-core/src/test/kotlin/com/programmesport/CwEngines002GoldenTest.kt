@@ -4,7 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import org.junit.Before
+import org.junit.After
 import java.io.File
+import java.util.Locale
 
 /**
  * Portage canonique (grokbot3/sport-canonical-port) — non-régression contre la sortie
@@ -40,6 +43,9 @@ import java.io.File
  * rendu joints par « === »), seul le transport change.
  */
 class CwEngines002GoldenTest {
+    private lateinit var previousLocale: Locale
+    @Before fun useHistoricalGoldenLocale() { previousLocale = Locale.getDefault(Locale.Category.FORMAT); Locale.setDefault(Locale.Category.FORMAT, Locale.US) }
+    @After fun restoreLocale() { Locale.setDefault(Locale.Category.FORMAT, previousLocale) }
     private val goldenPath = "src/test/resources/cw-engines-002/golden-android-82461af4.txt.gz"
     private val vmaPath = "src/test/resources/cw-engines-002/golden-vma-units-after.txt.gz"
     private val durationPath = "src/test/resources/cw-engines-002/golden-on-demand-duration-after.b64"

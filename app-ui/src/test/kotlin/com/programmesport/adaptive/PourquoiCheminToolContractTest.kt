@@ -59,6 +59,46 @@ class PourquoiCheminToolContractTest {
         assertEquals(before, repo.backup().entries)
         assertFalse("A real adopted path became an assertion that none exists: ${output.text}",
             output.text.contains("pas encore de chemin adopté"))
+        assertTrue(output.text, output.text.contains(CheminToolContract.STALE_CONFIGURATION))
+    }
+
+    @Test fun anHonestlyUnknownDiagonaleIsStableImmediatelyAfterItsOwnP4WithoutInventingAnyCondition() = room { repo ->
+        val text = "Terminer la Diagonale des Fous dans deux ans"
+        val spec = AmbitionUnderstanding.understand(text)
+        val facts = repo.ambitionFacts(pack)
+        val unknown = CheminProjector.requirements(listOf(spec), pack).single {
+            it.selection.capacityId == "energy.ultra_endurance"
+        }
+        val configuration = AmbitionProtocols.configure(text, pack, listOf(AmbitionProtocolChoice(unknown.id)))
+        val project = CheminProjector.project(spec, facts, AmbitionProtocols.selections(text, facts, configuration))
+        assertEquals(com.programmesport.chemin.c4.PathSeal.OUT_OF_SCOPE, project.seal)
+        assertTrue(project.sessions.isEmpty())
+        val review = repo.prepareAmbition(project, 0, pack, configuration = configuration)
+        val gateway = AssistantGateway(clock)
+        val receipt = repo.confirmAmbition(review, gateway, gateway.approveReviewed(review.request, false), pack)
+        now += 10
+        val read = repo.readAuthorizedAmbitionPath(receipt.entity, pack) { false }
+        assertTrue(read.hasAdoptedPath)
+        assertFalse(read.staleConfiguration)
+        assertFalse(read.healthSourcesWithheld)
+        assertNotNull(read.current); assertNotNull(read.before)
+        assertEquals(project.seal, read.current!!.seal)
+        assertTrue(read.current!!.sessions.isEmpty())
+        assertEquals(configuration, read.goal.ambitionConfiguration)
+        assertEquals(emptyMap<String, String?>(), read.goal.ambitionConfiguration!!.choices.single().conditions)
+        val assessment = PathRevisionEngine.assess(read.current!!, read.before!!, read.facts,
+            AmbitionProtocols.selections(read.goal, read.facts), read.refusedProposalIds,
+            afterAmbitions = listOf(spec))
+        assertEquals(assessment.reasonsFr.toString(), com.programmesport.chemin.c7.PathRevisionKind.STABLE, assessment.kind)
+        assertNull(assessment.proposal)
+        assertTrue(assessment.causeKinds.isEmpty())
+        val before = repo.backup()
+        val output = PourquoiCheminTool(repo, pack, { "Capacité à préciser" }, { false }).run(JsonObject(emptyMap()))
+        assertTrue(output.text, output.text.contains(CheminVoice.revisionFrame(com.programmesport.chemin.c7.PathRevisionKind.STABLE)))
+        assertFalse(output.text, output.text.contains(CheminVoice.revisionFrame(com.programmesport.chemin.c7.PathRevisionKind.UNAVAILABLE)))
+        assertFalse(output.text, output.text.contains(text))
+        assertTrue(output.actions.isEmpty()); assertNull(output.navigation)
+        assertEquals(before, repo.backup())
     }
 
     @Test fun aFilteredBaselineNeverClaimsThatTheUnfilteredAdoptedPathIsStable() = room { repo ->

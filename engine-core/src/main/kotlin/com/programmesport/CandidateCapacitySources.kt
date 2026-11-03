@@ -3,8 +3,11 @@ package com.programmesport
 /** Projection of P8's already gated, deduplicated canonical facts, once per read. */
 internal object CandidateCapacitySources {
     fun collect(prepared: Prepared, registry: CandidateCapacityRegistry): List<CapacityEvidence> = buildList {
+        // A guided attempt deliberately shares an entity across benchmark, activity and test.
+        // Select the revision within the source's canonical kind before looking up its entity.
+        val revisionsByKind = prepared.entries.groupBy { it.kind }.mapValues { revisionIndex(it.value) }
         fun source(kind: String, id: String, at: Long) =
-            SourceRef(kind, id, prepared.revisionByEntity[id], at)
+            SourceRef(kind, id, revisionsByKind[kind]?.get(id), at)
         prepared.activities.filter { it.state == ActivityState.COMPLETED }.forEach { a ->
             val nature = sourceNature(a.sources)
             val data = buildList {
