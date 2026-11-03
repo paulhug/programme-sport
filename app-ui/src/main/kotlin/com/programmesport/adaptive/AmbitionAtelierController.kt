@@ -172,6 +172,23 @@ internal class AmbitionAtelierController(
         if (confirmed) compose()
     }
 
+    /** Consume navigation once. A committed creation is no longer a resumable draft. */
+    fun consumeAdoptionNavigation(goalId: String) {
+        if (adoptedGoalId.value != goalId) return
+        if (editingGoalId.value != null) {
+            // An existing-goal edit may have suspended a different creation draft.
+            closeEditor()
+        } else {
+            ++generation; work?.cancel(); busy.value = false
+            phrase = ""; configuration.value = null; confirmed = false; step = AtelierStep.UNDERSTOOD
+            project = null; questions = emptyList(); notice.value = null; creationBeforeEdit = null
+            review = null; configurationReview = null; action.value = null
+            publish()
+            // Successful adoption already owns disk cleanup; consuming navigation writes nothing.
+        }
+        adoptedGoalId.value = null
+    }
+
     fun prepareAdoption() {
         if (!confirmed || busy.value || action.value?.phase == ActionPhase.WRITING) return
         val token = ++generation

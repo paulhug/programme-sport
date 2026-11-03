@@ -1,0 +1,43 @@
+{
+  "status": "RED_PRODUCT_REPRODUCED",
+  "runtime_base": "0175c16f9c149ad447f75139d2e5102946a03c4b",
+  "branch": "codex/chemin-recreation-stabilization-20261103",
+  "test_class": "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+  "test_case": "explicitReturnAfterRealP4AdoptionSurvivesMainRecreationAndTheAmbitionStillOpensVoluntarily",
+  "test_source_sha256": "499df2c1c7512f0f03288d81e33164fdb45499660d26d81a70b28a8a5ef1b9d7",
+  "xml": "adoption-recreation-red.xml",
+  "xml_sha256": "c3c7fc386aee09ff28526c63863be849261e0dd994ef9d611e2ae92695521acd",
+  "result": {
+    "tests": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 7.877
+  },
+  "failure": "After actual Atelier/P4 adoption, explicit Back to Ambitions and Main recreation, the settled UI contains ambition-detail again.",
+  "verified_before_failure": [
+    "Actual Main pointer gestures issue the canonical P4 adoption through its gateway.",
+    "One Goal has exactly its two legitimate atomic initial revisions, linked by supersedes.",
+    "The complete goal and sport journal revisions remain unchanged after recreation.",
+    "The retained AppModel has finished its ambitionPageReading and Main has rendered destination content."
+  ],
+  "not_reached_on_red": "Voluntary reopening and final journal comparison remain assertions in the same case for the corrected production run.",
+  "recipe": {
+    "sdk": 36,
+    "runner": "RobolectricTestRunner",
+    "java": 21,
+    "gradle": "9.6.0",
+    "offline": true,
+    "dependency_verification": "strict",
+    "max_workers": 1,
+    "gradle_heap_mib": 1536,
+    "lock": "/tmp/experience2027-gradle.lock",
+    "minimum_free_bytes": 1610612736,
+    "samsung_aar_sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654"
+  },
+  "limits": [
+    "Synthetic Room database and software fixture key only.",
+    "No physical Android, process-death or personal database qualification.",
+    "Production source was unchanged during the red run."
+  ]
+}

@@ -70,7 +70,14 @@ class CheminC2UnderstandingTest {
             for (m in spec.magnitudes + listOfNotNull(spec.target)) {
                 assertTrue("${o.s("id")} : « ${m.raw} » absent de « $phrase »", phrase.contains(m.raw))
                 val digitsRaw = m.raw.filter { it.isDigit() }
-                assertTrue("${o.s("id")} : ${m.value} invente des chiffres (extrait « ${m.raw} »)", m.value.filter { it.isDigit() }.trimEnd('0').all { it in digitsRaw } )
+                val lexicalApnea = Regex("""\bapnee\b""").containsMatchIn(AmbitionText.fold(phrase)) &&
+                    m.kind == Magnitude.Kind.DURATION && when {
+                        Regex("""(?i)une\s+minute""").matches(m.raw) -> m.value == "1" && m.unit == "min"
+                        Regex("""(?i)une\s+minute\s+trente""").matches(m.raw) -> m.value == "90" && m.unit == "s"
+                        else -> false
+                    }
+                assertTrue("${o.s("id")} : ${m.value} invente des chiffres (extrait « ${m.raw} »)",
+                    lexicalApnea || m.value.filter { it.isDigit() }.trimEnd('0').all { it in digitsRaw })
             }
             spec.horizon?.let { assertTrue(phrase.contains(it.text)) }
         }

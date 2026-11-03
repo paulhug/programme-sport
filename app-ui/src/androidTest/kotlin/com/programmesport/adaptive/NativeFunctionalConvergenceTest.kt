@@ -25,17 +25,37 @@ import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import org.junit.runner.RunWith
 
-/** Actual Android/SQLCipher/Keystore, only in the explicitly disposable debug fixture. */
+/** Actual Android/SQLCipher/Keystore, only in explicitly disposable fixtures. */
 @RunWith(AndroidJUnit4::class)
 class NativeFunctionalConvergenceTest {
+    private var fixtureMethod: String? = null
+    private lateinit var documentRoot: String
     @get:Rule(order=0) val fixture=object:ExternalResource() {
+        override fun apply(base: org.junit.runners.model.Statement, description: Description): org.junit.runners.model.Statement {
+            fixtureMethod = description.methodName
+            return super.apply(base, description)
+        }
         override fun before() {
             check(InstrumentationRegistry.getArguments().getString("nativePlatformFixture")=="true")
             val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as SportApplication
-            check(app.packageName=="com.programmesport.adaptive.debug")
-            val marker=File(app.noBackupFilesDir,"native-durability-disposable")
-            check(marker.readTextOrNull()=="fixture-only" || !app.getDatabasePath(EncryptedDatabase.NAME).exists()) {"EXISTING_USER_DATABASE_REFUSED"}
-            marker.writeText("fixture-only")
+            if (app.packageName == D20FixturePolicy.APP) {
+                // This admission opens the document scenario only, not the other UI/system-setting suites.
+                check(fixtureMethod == "contentResolverTcxPreviewSurvivesActivityRecreationAndFailedReplacementWithoutImplicitImport") {
+                    "D20_DOCUMENT_SCENARIO_ONLY"
+                }
+                documentRoot = requireNativeD20DocumentsFixture()
+            } else {
+                check(app.packageName=="com.programmesport.adaptive.debug")
+                val emulator = android.os.Build.HARDWARE in setOf("ranchu", "goldfish")
+                check(emulator || !app.getSystemService(android.os.UserManager::class.java).isSystemUser) {
+                    "PERSONAL_DEBUG_USER0_REFUSED"
+                }
+                val marker=File(app.noBackupFilesDir,"native-durability-disposable")
+                check(marker.isFile && marker.length() == 12L && marker.readText()=="fixture-only") {
+                    "EXISTING_DISPOSABLE_DEBUG_MARKER_REQUIRED"
+                }
+                documentRoot = "content://com.programmesport.adaptive.native-test-documents/"
+            }
             runBlocking {app.repo.reset()}
         }
     }
@@ -80,7 +100,6 @@ class NativeFunctionalConvergenceTest {
             }
         }
     }
-    private fun File.readTextOrNull()=if(exists())readText() else null
     private fun waitTag(tag:String) {
         phase="waiting for $tag"
         compose.waitUntil(120_000) {compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()}
@@ -92,7 +111,7 @@ class NativeFunctionalConvergenceTest {
         val vm=model()
         fun activityFacts()=runBlocking {vm.repo.current().filter {it.kind in setOf("activity","raw_activity")}}
         val before=activityFacts()
-        val root="content://com.programmesport.adaptive.native-test-documents/"
+        val root=documentRoot
         compose.runOnIdle { vm.readActivityFile(android.net.Uri.parse(root+"valid.disguised")) }
         waitFor("TCX provider read") { !vm.activityImportReading.value }
         val reviewed=vm.activityImportPreview.value
