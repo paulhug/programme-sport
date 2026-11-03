@@ -80,6 +80,8 @@ class NativeFiveAmbitionsDeviceTest {
                 check(!File(app.filesDir,"native-five-ambitions-$run-$actualMethod.json").exists()) {
                     "D20_FIVE_AMBITIONS_EXISTING_RECEIPT_REFUSED" }
             }
+            check(!OutdoorLocalDataReset.hasStoredData(app)) {
+                "D20_FIVE_REQUIRES_INITIAL_EMPTY_OUTDOOR_STORES_NO_RESET" }
             val preferences=CloudAssistantPreferences(app)
             val oldEnabled=preferences.enabled
             val oldForced=preferences.forced
@@ -105,6 +107,8 @@ class NativeFiveAmbitionsDeviceTest {
                     runBlocking {
                         check(original.entries.isEmpty() && app.repo.automaticJournalBackups().isEmpty()) {
                             "D20_FIVE_UNACQUIRED_RECOVERY_ARCHIVES_REFUSE_CLEANUP" }
+                        check(!OutdoorLocalDataReset.hasStoredData(app)) {
+                            "D20_FIVE_UNACQUIRED_OUTDOOR_DATA_REFUSE_CLEANUP" }
                         app.repo.reset() // restore(empty) would manufacture a new automatic archive.
                         check(app.repo.backup().entries==original.entries && app.repo.automaticJournalBackups().isEmpty()) {
                             "D20_FIVE_AMBITIONS_ORIGINAL_JOURNAL_NOT_RESTORED" }
@@ -381,11 +385,20 @@ class NativeFiveAmbitionsDeviceTest {
     }
     private fun placeIfAvailable(goal:Goal) {
         val scene=requireNotNull(vm.ambitionPage.value)
-        val candidate=scene.path.sessions.firstOrNull()?.candidate
-        if(candidate==null) {
+        val candidates=scene.path.sessions.mapNotNull {it.candidate}
+        if(candidates.isEmpty()) {
             compose.onNodeWithTag("ambition-detail-no-sessions").assertExists()
             note("placement_NOT_EXECUTABLE","no candidate; no prescription invented for ${goal.name}");return
         }
+        // Choose an actual offered future day once; never substitute a prescription after P4 review.
+        val candidate=requireNotNull(candidates.firstOrNull {offered ->
+            val envelope=offered.envelope ?: return@firstOrNull false
+            java.time.LocalDate.parse(envelope.civilDay).isAfter(
+                java.time.LocalDate.now(java.time.ZoneId.of(envelope.zoneId)))
+        }) { "D20_FIVE_REAL_FUTURE_DAY_CANDIDATE_REQUIRED" }
+        val envelope=requireNotNull(candidate.envelope)
+        val expected=java.time.LocalDate.parse(envelope.civilDay).atTime(java.time.LocalTime.parse("10:17"))
+            .atZone(java.time.ZoneId.of(envelope.zoneId)).toInstant().toEpochMilli()
         val exact=Codec.json.encodeToString(candidate.plan.steps)
         click("ambition-detail-session-${candidate.id}","ambition-detail")
         ready("placement sheet") {has("ambition-placement") && vm.ambitionPlacement.state.value.candidate!=null}
@@ -395,6 +408,8 @@ class NativeFiveAmbitionsDeviceTest {
         click("ambition-placement-confirm-date")
         compose.onNodeWithTag("ambition-placement-time").performScrollTo().performTextReplacement("10:17")
         val before=repository {vm.repo.current()}
+        assertTrue("The chosen offered date must still be at least five minutes in the future",
+            expected>System.currentTimeMillis()+5*60_000)
         click("ambition-placement-prepare")
         ready("placement P4 no write") {vm.ambitionPlacement.state.value.reviewCurrent}
         assertEquals(before,repository {vm.repo.current()})
@@ -402,9 +417,6 @@ class NativeFiveAmbitionsDeviceTest {
         ready("one planned only") {vm.state.value.activities.count {it.state==ActivityState.PLANNED}==1 && !has("ambition-placement")}
         val planned=vm.state.value.activities.single {it.state==ActivityState.PLANNED}
         assertEquals(exact,Codec.json.encodeToString(planned.targets))
-        val envelope=requireNotNull(candidate.envelope)
-        val expected=java.time.LocalDate.parse(envelope.civilDay).atTime(java.time.LocalTime.parse("10:17"))
-            .atZone(java.time.ZoneId.of(envelope.zoneId)).toInstant().toEpochMilli()
         assertEquals(expected,planned.at)
         val app=this.app
         val second=LocalDatabase.open(app)

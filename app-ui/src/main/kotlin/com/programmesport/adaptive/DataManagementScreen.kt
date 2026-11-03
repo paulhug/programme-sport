@@ -68,9 +68,9 @@ internal fun DataManagementScreen(
         Secondary("Retour", back)
 
         SignatureSurface(SignatureTone.CALM) {
-            Overline("CE QUI EST ENREGISTRÉ")
+            Overline("JOURNAL SPORTIF")
             Text(total.toString(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
-            Text("entrées actuelles effaçables", style = MaterialTheme.typography.titleMedium)
+            Text("entrées actuelles du journal", style = MaterialTheme.typography.titleMedium)
             Text("Tes réglages, intégrations et préférences ne sont jamais effacés par catégorie.", style = MaterialTheme.typography.bodyMedium)
         }
         SectionHeader("Sauvegarder et restaurer")

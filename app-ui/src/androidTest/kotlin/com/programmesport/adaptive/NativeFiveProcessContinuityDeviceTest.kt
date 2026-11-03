@@ -82,6 +82,9 @@ class NativeFiveProcessContinuityDeviceTest {
                     "FIVE_CONTINUITY_EXACT_SELECTION_AND_OPT_IN_REQUIRED" }
                 requireNativeD20Fixture()
                 requireOffline()
+                // Both phases refuse unacquired Outdoor stores before Main or any fixture mutation.
+                check(!OutdoorLocalDataReset.hasStoredData(app)) {
+                    "FIVE_CONTINUITY_REQUIRES_EMPTY_OUTDOOR_STORES_NO_RESET" }
                 requireExistingDraftAlias()
                 draftOwnership=NativeFiveDraftOwnership(app.noBackupFilesDir)
                 if(selected==NativeFiveContinuityPolicy.Phase.WRITE)
@@ -384,6 +387,8 @@ class NativeFiveProcessContinuityDeviceTest {
         check(saved.backup.entries.isEmpty()) { "FIVE_CONTINUITY_NONEMPTY_ORIGINAL_NOT_ACQUIRED" }
         assertEquals("Refuse cleanup of recovery archives not acquired by this writer",
             expected?.automaticBackupOwnership.orEmpty(),repository {recoveryOwnership(app.repo)})
+        check(!OutdoorLocalDataReset.hasStoredData(app)) {
+            "FIVE_CONTINUITY_UNACQUIRED_OUTDOOR_DATA_REFUSE_CLEANUP" }
         requireExistingDraftAlias()
         draftOwnership.verifyOwnedFootprintBeforeClear()
         EncryptedAmbitionDraftStore(app).clear() // actual store, only the authenticated acquired namespace

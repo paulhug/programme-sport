@@ -78,19 +78,30 @@ class AmbitionPlacementApplicationJourneyTest {
         val page = requireNotNull(vm.ambitionPage.value)
         assertTrue("The canonical 10K capsule must expose a C4 candidate: ${page.path.reasonsFr}; ${page.path.limitsFr}; ${page.path.unknownsFr}",
             page.path.sessions.isNotEmpty())
-        val selected = page.path.sessions.first().candidate
+        // Make the initial UI choice on a genuine future day, including when this runs after 23:00.
+        val selected = requireNotNull(page.path.sessions.firstOrNull { session ->
+            session.candidate.envelope?.let { envelope ->
+                LocalDate.parse(envelope.civilDay).isAfter(LocalDate.now(ZoneId.of(envelope.zoneId)))
+            } == true
+        }?.candidate) { "The actual path must expose a proposed future civil day for placement." }
+        val envelope = requireNotNull(selected.envelope)
+        val chosenTime = LocalTime.of(10, 17)
+        val expectedAt = LocalDate.parse(envelope.civilDay).atTime(chosenTime).atZone(ZoneId.of(envelope.zoneId)).toInstant().toEpochMilli()
+        assertTrue("The chosen time must be future in the selected proposal's zone", expectedAt > System.currentTimeMillis())
+        println("PLACEMENT_JOURNEY selected_future day=${envelope.civilDay} zone=${envelope.zoneId} time=$chosenTime")
         val targets = Codec.json.encodeToString(selected.plan.steps)
         compose.onNodeWithTag("ambition-detail-session-${selected.id}").performScrollTo().performClick()
         compose.awaitOrDump("explicit placement sheet", 20_000) {
             vm.ambitionPlacement.state.value.candidate != null && compose.onAllNodesWithTag("ambition-placement").fetchSemanticsNodes().isNotEmpty()
         }
+        assertEquals(selected, vm.ambitionPlacement.state.value.candidate)
         compose.onNodeWithTag("ambition-placement-prepare").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("ambition-placement-preview").performScrollTo().performClick()
         compose.onNodeWithTag("training-preview").assertExists()
         assertEquals(selected.plan, vm.ambitionPlacement.state.value.candidate!!.plan)
         compose.onNodeWithTag("training-preview-close").performClick()
         compose.onNodeWithTag("ambition-placement-confirm-date").performScrollTo().performClick()
-        compose.onNodeWithTag("ambition-placement-time").performScrollTo().performTextReplacement("10:17")
+        compose.onNodeWithTag("ambition-placement-time").performScrollTo().performTextReplacement(chosenTime.toString())
         val beforePlacement = compose.repositoryFixture { vm.repo.current() }
         compose.onNodeWithTag("ambition-placement-prepare").performScrollTo().performClick()
         compose.awaitOrDump("one placement reviewed without write", 20_000) { vm.ambitionPlacement.state.value.reviewCurrent }
@@ -105,8 +116,6 @@ class AmbitionPlacementApplicationJourneyTest {
                 compose.onAllNodesWithTag("ambition-placement").fetchSemanticsNodes().isEmpty()
         }
         val planned = vm.state.value.activities.single { it.state == ActivityState.PLANNED }
-        val envelope = requireNotNull(selected.envelope)
-        val expectedAt = LocalDate.parse(envelope.civilDay).atTime(LocalTime.parse("10:17")).atZone(ZoneId.of(envelope.zoneId)).toInstant().toEpochMilli()
         assertEquals(expectedAt, planned.at)
         assertEquals(targets, Codec.json.encodeToString(planned.targets))
         assertTrue(planned.sets.isEmpty())

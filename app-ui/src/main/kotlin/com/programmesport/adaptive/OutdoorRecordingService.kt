@@ -26,13 +26,17 @@ class OutdoorRecordingService : Service() {
         const val PAUSE="com.programmesport.outdoor.PAUSE"
         const val RESUME="com.programmesport.outdoor.RESUME"
         const val STOP="com.programmesport.outdoor.STOP"
+        internal const val COMMAND_TICKET="outdoor-command-ticket"
         const val NOTICE=7091
         fun permitted(context: Context)=context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED ||
             context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED
         fun command(context: Context, action: String, kind: OutdoorKind=OutdoorKind.WALK, title: String="Sortie libre", plannedM: Double?=null, routeId: String?=null) {
             require(action in setOf(START,PAUSE,RESUME,STOP))
+            val runtime=(context.applicationContext as SportApplication).outdoorRecordingForReset
+            val ticket=runtime.commandTicket() ?: run {runtime.failure("Réinitialisation en cours : aucune commande de sortie.");return}
             val i=Intent(context,OutdoorRecordingService::class.java).setAction(action)
                 .putExtra("kind",kind.name).putExtra("title",title).putExtra("consent",action==START || action==RESUME)
+                .putExtra(COMMAND_TICKET,ticket)
             plannedM?.let {i.putExtra("plannedM",it)};routeId?.let {i.putExtra("routeId",it)}
             // START/RESUME are called only by the visible UI after its own consent dialog.
             if(action==START || action==RESUME) {
@@ -40,7 +44,6 @@ class OutdoorRecordingService : Service() {
                 // service, a service that stops without startForeground() crashes the whole process
                 // (ForegroundServiceDidNotStartInTimeException, reproduced on API 34 by
                 // OutdoorLocationDeniedDeviceTest). A refusal must never take down the app.
-                val runtime=(context.applicationContext as SportApplication).outdoorRecording
                 if(!permitted(context)) {runtime.failure("Localisation non autorisée : aucun démarrage.");return}
                 try {context.startForegroundService(i)}
                 catch(_:IllegalStateException) {runtime.failure("Android a refusé le service de localisation. Reprends depuis l’application visible.")}
@@ -50,6 +53,8 @@ class OutdoorRecordingService : Service() {
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private val commands=Channel<suspend () -> Unit>(Channel.UNLIMITED)
     private lateinit var runtime:OutdoorRecordingRuntime
+    private val serviceOwner=java.util.UUID.randomUUID().toString()
+    private var admittedTicket:String?=null
     private var listener:LocationListener?=null
     private var generation=0L
     private var cleanStop=false
@@ -93,8 +98,7 @@ class OutdoorRecordingService : Service() {
         }
     }
     override fun onCreate() {
-        super.onCreate();runtime=(application as SportApplication).outdoorRecording
-        runtime.serviceAttached=true
+        super.onCreate();runtime=(application as SportApplication).outdoorRecordingForReset
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel("outdoor_recording","Enregistrement Outdoor",NotificationManager.IMPORTANCE_LOW).apply {
                 setSound(null,null);enableVibration(false);lockscreenVisibility=Notification.VISIBILITY_PRIVATE
@@ -102,7 +106,8 @@ class OutdoorRecordingService : Service() {
         scope.launch {
             for(work in commands) try {work()} catch(c:CancellationException) {throw c} catch(_:Exception) {
                 unsubscribe()
-                runtime.failClosed("Enregistrement interrompu ; seules les données persistées sont conservées.")
+                admittedTicket?.let {runtime.failClosedFromService(serviceOwner,it,
+                    "Enregistrement interrompu ; seules les données persistées sont conservées.")}
                 cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);publishStopped(OutingNotification.Stop.SERVICE);stopSelf()
                 break
             }
@@ -120,20 +125,28 @@ class OutdoorRecordingService : Service() {
             catch(_:RuntimeException) {fail("Android a refusé le service de localisation. Reprends depuis l’application visible.");return START_NOT_STICKY}
         }
         commands.trySend {
+            val ticket=intent?.getStringExtra(COMMAND_TICKET)
+            if(ticket==null || !runtime.attachService(serviceOwner,ticket)) {
+                // A command sent before a reset cannot attach a producer or recreate erased data.
+                cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()
+                return@trySend
+            }
+            admittedTicket=ticket
+            runtime.guidance=(application as SportApplication).outdoorGuidance
             when(action) {
                 START -> {
                     if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {publish(silentMs());return@trySend}
                     runtime.refresh()
-                    runtime.start(OutdoorKind.valueOf(intent!!.getStringExtra("kind")!!),intent.getStringExtra("title") ?: "Sortie libre",
+                    runtime.startWithTicket(ticket,OutdoorKind.valueOf(intent!!.getStringExtra("kind")!!),intent.getStringExtra("title") ?: "Sortie libre",
                         intent.getDoubleExtra("plannedM",Double.NaN).takeIf {it.isFinite()},intent.getStringExtra("routeId"),true,permitted(this))
                     subscribe()
                 }
                 RESUME -> {
-                    if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resume(true,permitted(this));subscribe()}
+                    if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resumeWithTicket(ticket,true,permitted(this));subscribe()}
                     else publish(silentMs())
                 }
-                PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {unsubscribe();runtime.pause();publish(null)}}
-                STOP -> {unsubscribe();runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finish();cleanStop=true;runtime.clearNotice();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()}
+                PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {unsubscribe();runtime.pauseWithTicket(ticket);publish(null)}}
+                STOP -> {unsubscribe();runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finishWithTicket(ticket);cleanStop=true;runtime.clearNotice();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()}
             }
         }
         return START_NOT_STICKY
@@ -215,14 +228,14 @@ class OutdoorRecordingService : Service() {
         }
     }
     private fun unsubscribe() {
-        generation++;runtime.position(null,false);handler.removeCallbacks(watch)
+        generation++;admittedTicket?.let {runtime.clearPositionFromService(serviceOwner,it)};handler.removeCallbacks(watch)
         currentRequests.forEach {it.cancel()};currentRequests.clear();providerSnapshot=emptyList();acceptedFix=null
         listener?.let {try {manager?.removeUpdates(it)} catch(_:SecurityException) {}}
         listener=null
     }
     private fun fail(reason:String, stop:OutingNotification.Stop = OutingNotification.Stop.SERVICE) {
         unsubscribe();runtime.failure(reason)
-        commands.trySend {try {runtime.interrupt(reason)} finally {
+        commands.trySend {try {admittedTicket?.let {runtime.interruptFromService(serviceOwner,it,reason)}} finally {
             cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);publishStopped(stop);stopSelf()
         }}
     }
@@ -280,7 +293,7 @@ class OutdoorRecordingService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(publicVersion)
         for(action in card.actions) when(action) {
             OutingNotification.Action.PAUSE -> builder.addAction(0,OutingNotification.ACTION_PAUSE,PendingIntent.getService(this,2,
-                Intent(this,OutdoorRecordingService::class.java).setAction(PAUSE),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                Intent(this,OutdoorRecordingService::class.java).setAction(PAUSE).putExtra(COMMAND_TICKET,admittedTicket),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             OutingNotification.Action.OPEN -> builder.addAction(0,OutingNotification.ACTION_OPEN,open)
         }
         return builder.build()
@@ -288,15 +301,13 @@ class OutdoorRecordingService : Service() {
     override fun onTaskRemoved(rootIntent:Intent?) {super.onTaskRemoved(rootIntent)} // Service stays visible; OS may still stop it.
     override fun onBind(intent:Intent?)=null
     override fun onDestroy() {
-        unsubscribe();commands.close();scope.cancel();runtime.serviceAttached=false
-        if(runtime.state.value.phase != OutdoorRecordingPhase.INTERRUPTED) runtime.clearNotice()
-        if(!cleanStop) (application as SportApplication).outdoorRecordingScope.launch {
-            if(!runtime.serviceAttached) {
-                try {runtime.interrupt(OutingNotification.TEXT_SERVICE);publishStopped(OutingNotification.Stop.SERVICE)}
+        unsubscribe();commands.close();scope.cancel()
+        admittedTicket?.let {ticket -> (application as SportApplication).outdoorRecordingScope.launch {
+                try {if(runtime.releaseService(serviceOwner,ticket,cleanStop,OutingNotification.TEXT_SERVICE) && !cleanStop)
+                    publishStopped(OutingNotification.Stop.SERVICE)}
                 catch(c:CancellationException) {throw c}
                 catch(t:Throwable) {if(com.programmesport.ScreenFailures.fatal(t)) throw t;runtime.failure("La sortie n’a pas pu être relue ; aucune reprise automatique.")}
-            }
-        }
+        } }
         super.onDestroy()
     }
 }

@@ -40,7 +40,9 @@ open class SportApplication : Application() {
     protected open fun createOutdoorGuidanceRuntime() = OutdoorGuidanceRuntime(java.io.File(noBackupFilesDir,"outdoor-guidance"),
         roadbooks=OutdoorRoadbookStore(EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"outdoor-roadbooks"))))
     val outdoorGuidance by lazy { createOutdoorGuidanceRuntime().also { it.purgeExpired(); it.output=AndroidGuidanceOutput(this) } }
-    val outdoorRecording by lazy { createOutdoorRecordingRuntime().also { it.guidance=outdoorGuidance } }
+    private val outdoorRecordingOwner = lazy { createOutdoorRecordingRuntime() }
+    internal val outdoorRecordingForReset: OutdoorRecordingRuntime get() = outdoorRecordingOwner.value
+    val outdoorRecording by lazy { outdoorRecordingOwner.value.also { it.guidance=outdoorGuidance } }
     /** Expéditions, relief et carnet. Même clé de journal Outdoor, dossier distinct des traces GPS. */
     val outdoorUniverse by lazy {
         com.programmesport.experience.outdoor.OutdoorUniverseStore(
@@ -918,7 +920,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private class JournalRestoreRefusal(val publicSentence: String, cause: Exception) : Exception(cause)
+    private class PublicOperationRefusal(val publicSentence: String, cause: Exception) : Exception(cause)
 
     fun run(onError: ((String) -> Unit)? = null, task: suspend () -> Unit) {
         if (busy.value) return
@@ -928,7 +930,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 task()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                message.value = if (e is JournalRestoreRefusal) e.publicSentence
+                message.value = if (e is PublicOperationRefusal) e.publicSentence
                     else "L'opération n'a pas pu être terminée. Relis l'état actuel avant de réessayer."
                 onError?.invoke(message.value!!)
             } finally {
@@ -2185,7 +2187,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun restore(expected: Backup?) = run {
         if (expected == null || prepared.value !== expected)
-            throw JournalRestoreRefusal("L'aperçu a changé. Examine à nouveau la sauvegarde avant de confirmer.",
+            throw PublicOperationRefusal("L'aperçu a changé. Examine à nouveau la sauvegarde avant de confirmer.",
                 IllegalStateException("BACKUP_PREVIEW_CHANGED"))
         val b = expected
         cancelBackupImport()
@@ -2205,7 +2207,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     "Cette sauvegarde contient un événement incompatible avec le journal actuel. Le journal a été conservé."
                 else -> throw error
             }
-            throw JournalRestoreRefusal(refusal, error)
+            throw PublicOperationRefusal(refusal, error)
         }
         journalRecoveryGeneration++
         journalRecoveryPoints.value = null
@@ -2230,10 +2232,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun reset() = run {
+        try {
+            OutdoorLocalDataReset.purge(getApplication<SportApplication>()) {
+                offlineMaps.stopAndJoin()
+                regionalMaps.stopAndJoin()
+            }
+        } catch (refused: OutdoorLocalResetRefused) {
+            val sentence = when (refused.problem) {
+                OutdoorLocalResetProblem.RECORDING_NOT_STOPPED ->
+                    "Termine ou abandonne l'enregistrement de sortie avant de réinitialiser les données."
+                OutdoorLocalResetProblem.PURGE_INCOMPLETE ->
+                    "L'effacement des données de sortie n'est pas terminé. Certaines données peuvent déjà avoir été effacées ; vérifie l'état actuel avant de réessayer."
+            }
+            throw PublicOperationRefusal(sentence, refused)
+        }
         invalidateJournalRecovery()
         EditorialInterimMigration.eraseSource(getApplication<Application>())
-        offlineMaps.stopAndJoin()
-        regionalMaps.stopAndJoin()
         withContext(Dispatchers.IO) { OfflineMapFiles.purge(getApplication<Application>()) }
         withContext(Dispatchers.IO) { SamsungArchiveFiles.purge(getApplication<Application>()) }
         cancelBackupImport()

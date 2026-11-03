@@ -62,7 +62,7 @@ class OutdoorNotificationServiceTest {
         assertFalse("Tâche de destruction Outdoor non terminée", pending())
     }
 
-    private fun startIntent() = Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START)
+    private fun startIntent() = Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket())
         .putExtra("consent", true).putExtra("kind", "WALK").putExtra("title", "Col de Guillestre")
         .putExtra("plannedM", 15_000.0)
 
@@ -130,7 +130,7 @@ class OutdoorNotificationServiceTest {
             assertEquals(app.outdoorRecording.state.value.metadata!!.id, shadowOf(live.contentIntent).savedIntent.getStringExtra(OutingNotification.EXTRA_ID))
             assertEquals(live.extras.getCharSequence(Notification.EXTRA_TITLE), live.publicVersion.extras.getCharSequence(Notification.EXTRA_TITLE))
             assertFalse(live.publicVersion.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty().contains("Guillestre"))
-            service.onStartCommand(Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE), 0, 2)
+            service.onStartCommand(Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket()), 0, 2)
             pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.PAUSED }
             val paused = notice()
             assertEquals(OutingNotification.TITLE_PAUSED, paused.extras.getCharSequence(Notification.EXTRA_TITLE).toString())

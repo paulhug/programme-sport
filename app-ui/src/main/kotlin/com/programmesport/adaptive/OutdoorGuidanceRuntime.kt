@@ -187,6 +187,18 @@ class OutdoorGuidanceRuntime(
             message = if (arrived) "Arrivée : guidage terminé." else "Guidage arrêté.")
     }
 
+    /** Explicit global erasure, including an unopened resume snapshot and the retained roadbook. */
+    @Synchronized internal fun purgeForLocalReset() {
+        follow=null;route=null;book=null;lastSavedMs=0L
+        mutable.value=OutdoorGuidanceView()
+        output?.silence()
+        store.clear()
+        roadbooks?.let {
+            it.deleteAll()
+            check(it.count()==0) { "Outdoor roadbooks remain after erasure." }
+        }
+    }
+
     val roadbook: Roadbook? @Synchronized get() = book
 
     /**

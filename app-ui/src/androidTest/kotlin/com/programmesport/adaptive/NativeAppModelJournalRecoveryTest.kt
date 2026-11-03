@@ -5,7 +5,15 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.programmesport.*
+import com.programmesport.experience.outdoor.*
+import com.programmesport.outing.*
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.NoSuchFileException
+import java.nio.file.attribute.BasicFileAttributes
+import java.security.MessageDigest
+import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -51,6 +59,7 @@ class NativeAppModelJournalRecoveryTest {
         requireNativeD20Fixture()
         val app = instrumentation.targetContext.applicationContext as SportApplication
         check(app.javaClass == SportApplication::class.java) { "PRODUCTION_SPORT_APPLICATION_REQUIRED" }
+        check(!OutdoorLocalDataReset.hasStoredData(app)) { "PREEXISTING_OUTDOOR_DATA_REFUSED_NO_RESET_PERFORMED" }
         val receipt = File(app.filesDir, "native-appmodel-journal-recovery-$run.json")
         check(!receipt.exists()) { "EXISTING_RECOVERY_RUN_REFUSED" }
         val repo = app.repo
@@ -148,9 +157,88 @@ class NativeAppModelJournalRecoveryTest {
             val purgedPreview = requireNotNull(vm.prepared.value)
             assertEquals(a.entries, purgedPreview.entries.toList())
             exact(b.entries) // No purge unless the current journal still belongs exclusively to this run.
-            action { vm.reset() }
+            // These five roots were empty at admission and are checked again immediately before seeding.
+            // No service, position acquisition, network request or measured sample is started by this fixture.
+            check(!OutdoorLocalDataReset.hasStoredData(app)) { "UNOWNED_OUTDOOR_DATA_REFUSED_NO_RESET_PERFORMED" }
+            val outdoorRoots=listOf("outdoor-recordings","outdoor-guidance","outdoor-roadbooks","outdoor-universe","offline-altitude")
+            fun outdoorFiles():Map<String,Map<String,String>> = outdoorRoots.associateWith { name ->
+                val root=File(app.noBackupFilesDir,name).toPath()
+                val attributes=try {Files.readAttributes(root,BasicFileAttributes::class.java,LinkOption.NOFOLLOW_LINKS)}
+                    catch (_:NoSuchFileException) {return@associateWith emptyMap<String,String>()}
+                check(attributes.isDirectory && !attributes.isSymbolicLink) {"UNOWNED_OUTDOOR_ROOT_REFUSED"}
+                Files.newDirectoryStream(root).use {files -> files.associate { file ->
+                    check(Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS) && !Files.isSymbolicLink(file)) {
+                        "UNOWNED_OUTDOOR_ENTRY_REFUSED"
+                    }
+                    file.fileName.toString() to MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file))
+                        .joinToString("") {"%02x".format(it)}
+                }.toSortedMap()}
+            }
+            val seedAt=System.currentTimeMillis()
+            val route=RunningRoute("SYNTHETIC-native-reset-$run","SYNTHETIC private route",GeoPoint(45.0,6.0),
+                listOf(GeoPoint(45.0,6.0),GeoPoint(45.001,6.0)),111.0,null,null,mode=RunMode.EASY,computedAt=seedAt)
+            val recording=app.outdoorRecording
+            check(!recording.serviceAttached && recording.state.value.phase==OutdoorRecordingPhase.EMPTY) {
+                "UNOWNED_RECORDING_RUNTIME_REFUSED"
+            }
+            val recorded=OutingMetadata("SYNTHETIC-native-reset-$run",OutdoorKind.WALK,"SYNTHETIC stopped fixture",
+                seedAt,null,route.id,"UTC")
+            recording.store.create(recorded)
+            // A finished journal with zero GPS samples: no synthetic location becomes a measured activity.
+            OutdoorUse.Session(recorded.id,recorded.kind,null,recording.store).apply {
+                start(Instant.ofEpochMilli(seedAt));stop(Instant.ofEpochMilli(seedAt+1000))
+            }
+            recording.refresh()
+            assertEquals(OutdoorRecordingPhase.FINISHED,recording.state.value.phase)
+            assertEquals(recorded,recording.state.value.metadata)
+            assertTrue(recording.store.readJournal(recorded.id).isEmpty())
+            val guidance=app.outdoorGuidance
+            assertTrue(guidance.open(route,OutdoorKind.WALK,announce=false))
+            assertTrue(guidance.declare(Roadbook.Point("SYNTHETIC-stop",Roadbook.Role.PAUSE,"SYNTHETIC private stop",
+                45.0005,6.0,pauseSeconds=60)))
+            val retainedBook=requireNotNull(guidance.roadbook)
+            val expedition=(Expedition2027.create("SYNTHETIC-native-outdoor-$run",ExpeditionKind.RANDONNEE,1,seedAt)
+                as ExpeditionResult.Ok).expedition
+            app.outdoorUniverse.saveExpedition(expedition)
+            val altitude=AltitudeGrid(route.id,AltitudeCorridor2027.stamp(route),seedAt,resource="SYNTHETIC",
+                sourceFr="SYNTHETIC fixture, not terrain",alongStepM=80.0,
+                samples=listOf(AltitudeSample(45.0,6.0,123.0,sourceFr="SYNTHETIC fixture")))
+            app.offlineAltitude.save(altitude)
+            // Fresh real persistence owners use the existing Android Keystore path; no test key or crypto substitute.
+            assertEquals(recorded,OutingStore(EncryptedOutingPersistence(File(app.noBackupFilesDir,"outdoor-recordings")))
+                .metadata(recorded.id))
+            assertEquals(retainedBook,OutdoorRoadbookStore(EncryptedOutingPersistence(File(app.noBackupFilesDir,"outdoor-roadbooks")))
+                .load(route.id,OfflineCoverage.geometryKey(route)))
+            val reopenedUniverse=OutdoorUniverseStore(EncryptedOutingPersistence(File(app.noBackupFilesDir,"outdoor-universe"))).index()
+            assertEquals(listOf(expedition),reopenedUniverse.expeditions)
+            assertTrue(reopenedUniverse.adventures.isEmpty());assertEquals(0,reopenedUniverse.unreadable)
+            assertEquals(altitude,OfflineAltitudeStore(EncryptedOutingPersistence(File(app.noBackupFilesDir,"offline-altitude")))
+                .read(route.id))
+            val ownedOutdoor=outdoorFiles()
+            assertTrue("Exactly one newly owned file in each private root",ownedOutdoor.values.all {it.size==1})
+            val universeFile=File(app.noBackupFilesDir,"outdoor-universe").listFiles()!!.single()
+            assertFalse(universeFile.readBytes().toString(Charsets.ISO_8859_1).contains(expedition.name))
+            check(!recording.serviceAttached && !guidance.state.value.announcing)
+            exact(b.entries)
+            action {
+                check(ownedOutdoor==outdoorFiles()) {"OUTDOOR_OWNERSHIP_CHANGED_NO_RESET_PERFORMED"}
+                check(!recording.serviceAttached && recording.state.value.phase==OutdoorRecordingPhase.FINISHED) {
+                    "UNOWNED_RECORDING_RUNTIME_REFUSED"
+                }
+                vm.reset()
+            }
             assertTrue(repo.backup().entries.isEmpty())
             assertTrue(repo.automaticJournalBackups().isEmpty())
+            assertTrue(outdoorFiles().values.all {it.isEmpty()})
+            assertFalse(OutdoorLocalDataReset.hasStoredData(app))
+            assertEquals(OutdoorRecordedView(),recording.state.value)
+            assertEquals(OutdoorLocationState(),recording.position.value)
+            assertTrue(recording.history.value.isEmpty());assertNull(recording.restoredTrace.value);assertNull(recording.notice.value)
+            assertFalse(recording.serviceAttached);assertTrue(recording.store.ids().isEmpty())
+            assertEquals(OutdoorGuidanceView(),guidance.state.value);assertNull(guidance.roadbook)
+            val erasedUniverse=app.outdoorUniverse.index()
+            assertTrue(erasedUniverse.expeditions.isEmpty());assertTrue(erasedUniverse.adventures.isEmpty())
+            assertEquals(0,erasedUniverse.unreadable);assertNull(app.offlineAltitude.read(route.id))
             assertNull(vm.prepared.value)
             closed(purgedPreview.entries)
             val afterPurge = vm.dataEpoch.value
@@ -166,6 +254,9 @@ class NativeAppModelJournalRecoveryTest {
                 .put("run", run).put("application", app.javaClass.name).put("private_production_owner", true)
                 .put("consultation_and_preview_no_mutation", true).put("vm_restore_and_previous_state", true)
                 .put("independent_sqlcipher_reopen", true).put("purge_invalidates_preview", true)
+                .put("outdoor_five_private_roots_seeded_and_ownership_checked", true)
+                .put("outdoor_default_encrypted_owners_reopened", true).put("outdoor_disk_and_runtime_erased", true)
+                .put("outdoor_gps_service_and_network_used", false)
                 .put("direct_vm_confirmation", true).put("system_authentication_verified", false)
                 .put("biometric_ui_verified", false).toString())
         } finally {

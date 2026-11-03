@@ -65,6 +65,12 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
 
     @Synchronized fun deletePhoto(id: String): Boolean = delete(PHOTO + id)
 
+    /** Global erasure also removes undo documents and interrupted publications: neither may revive a carnet. */
+    @Synchronized fun purgeLocalData() {
+        persistence.ids().forEach { id -> check(persistence.delete(id)) { "Outdoor universe erasure not acknowledged." } }
+        check(persistence.ids().isEmpty()) { "Outdoor universe documents remain after erasure." }
+    }
+
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @Synchronized fun exportEncrypted(password: CharArray): ByteArray {
         AtomicOutdoorDocuments.recover(persistence)
