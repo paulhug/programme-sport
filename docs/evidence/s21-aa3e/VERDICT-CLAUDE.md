@@ -58,3 +58,31 @@ Compte rendu : #285 `6605647676`. **34 cas : 32 réussis, 2 échecs**, et aucun 
 1. **Critère de pixels de la carte.** Une carte est « visible » quand, dans chaque quart de l'écran, au moins 60 % des pixels **diffèrent du fond neutre du moteur** (`#F0EEE5`, tolérance ±3) **et** que l'image n'est pas uniforme (variance de couleur au-dessus d'un seuil calibré sur les PNG de la session 11). Ce critère remplace celui « 80 % de beige `#F2EFE9` ». Il est calibré sur les 46 PNG existants, qui doivent tous passer à partir de l'image 8 environ, et sur les 4 captures de réouverture de la session 1, qui doivent toutes échouer.
 2. **Admission du parcours AppModel et des cinq ambitions.** L'application de test D20 est un paquet jetable qui ne contient que des données synthétiques, sur un téléphone de test vide. **Effacer les données de ce seul paquet** (`pm clear com.programmesport.adaptive.d20`) est une étape d'admission autorisée. Elle est consignée dans le reçu, avec le paquet et l'heure. Elle ne touche à aucun autre paquet. La garde du test reste en place : elle vérifie que le journal est vide **après** cette étape.
 3. **Prochaine session S21+, dans cet ordre** : carte avec le nouveau critère (ouverture, puis **réouverture après mort**, seuil de 300 ms), puis parcours AppModel, puis **répétition 2 des cinq ambitions** sur appareil.
+
+---
+
+# Verdict de Claude — 3e session S21+ (candidate 16, source `9df40924`)
+
+Compte rendu : #285 `6612370698`. **3 cas : 2 réussis, 1 échec.**
+
+| Sujet | Résultat | Verdict |
+| --- | --- | --- |
+| **Continuité des ambitions après mort réelle de l'application** | Réussie : journal, conditions et chemins conservés, reprise explicite | ✔ acquis |
+| Placement d'une séance (test rapide sur le marathon) | Test vert, mais **aucune séance candidate** : le 10 km de la fixture est ancien et non comparable, donc pas de séance (D-43 : on propose d'abord le test) | ◐ **le produit se comporte bien**, la fixture du test est mal choisie |
+| **Carte** | **Aucune tuile** : 0 requête réseau, 21 téléchargements annulés, 45 erreurs du moteur, fond uni pendant 10 s | ✖ à diagnostiquer, voir ci-dessous |
+
+## Carte : probablement une conséquence de l'effacement, pas une régression du code
+
+- **Le code de la carte est identique entre la candidate 12 (18 tuiles reçues) et la candidate 16** (`git diff 7450307f 9df40924` : aucun changement dans `MapLibreRouteRenderer`, le transport ou le cache).
+- Entre les deux, il y a eu le `pm clear` d'admission. Il a effacé **l'accord « fond de carte en ligne »** stocké dans l'application. Sans cet accord, `GuardedTileRequest` refuse chaque requête avant le réseau (`MapLoadCenter.consentAbsent()`, `MapLibreRouteRenderer.kt:256`). Ça donne exactement 0 requête, des annulations et des erreurs du moteur.
+- **À vérifier en premier** (Codex Test Local, sans changer le code) : lire `MapLoadCenter` ou le reçu pour voir si l'état « accord absent » est levé. Si oui, la fixture de carte doit **donner l'accord explicitement** avant la mesure, comme le ferait une personne, puis on rejoue.
+- **Point d'expérience révélé, quelle que soit la cause** : sans accord, la carte reste un fond uni **sans rien dire**. C'est un défaut d'écran. **Règle** : quand le fond en ligne n'est pas autorisé, la carte affiche en clair « Fond de carte en ligne désactivé » avec le bouton « Autoriser » ; jamais un fond vide muet. À vérifier aussi chez le propriétaire : si son accord avait été perdu sur le S25+, ce serait une cause possible de son écran vide.
+
+## Placement : décision
+
+La fixture du test rapide de placement ajoute un **10 km synthétique récent et comparable** (moins de 28 jours, même protocole). Le marathon a alors des séances candidates, et le placement P4 est réellement exécuté. Le produit ne change pas : sans référence récente, il propose d'abord le test, ce qui est le bon comportement.
+
+## Ordre de la prochaine session
+
+1. Carte avec l'accord donné explicitement par la fixture : ouverture, suivi, réouverture après mort.
+2. Placement avec la fixture corrigée.
