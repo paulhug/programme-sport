@@ -43,3 +43,22 @@ Si `queueMs` domine, les suspects 1 et 4 sont confirmés. Si la réouverture ret
 ## Expérience attendue (Claude)
 
 La carte est utilisable en moins de 2 s, sans écran blanc. Une zone déjà vue s'affiche instantanément, même sans réseau. Glisser, zoomer et suivre sa position restent fluides : aucune tuile visible ne doit rester vide plus d'une seconde en 4G.
+
+## Complément du 03/11 — premier test physique S21+ et scénarios qui reproduisent le constat du propriétaire
+
+**Résultat S21+ (source `f17f51a6`, Codex Test Local)** : avec OSM réel, première tuile SDK en 1,58 s et première frame complète en 1,76 s ; glisser et zoomer fluides. C'est **encourageant, mais ça ne reproduit pas le constat** (des dizaines de secondes, pire avec la géolocalisation). Le test part d'une position fixe, sans GPS, au Wi-Fi, en processus neuf, sur 16 tuiles.
+
+Scénarios à jouer ensuite sur le S21+ (même variante D20, une fois chacun), dans cet ordre :
+
+1. **Suivi de position** : GPS simulé qui avance à allure de marche (environ 1,4 m/s) pendant 60 s, mode suivi actif. Mesurer le nombre de tuiles demandées, annulées et rendues, l'attente en file (`queueMs`) et la durée la plus longue avec une tuile visible vide. Ce scénario vérifie les suspects 1 et 4.
+2. **Déplacement long** : glisser sur 5 écrans d'affilée, puis dézoomer de 3 niveaux. Mesurer le temps avant un écran complet après chaque geste.
+3. **Réouverture** : tuer l'application, la rouvrir au même endroit. Compter les tuiles retéléchargées : si c'est presque toutes, le suspect 2 (pas de cache disque) est confirmé.
+4. **Réseau mobile limité** : profil 4G moyen (ou débit bridé). Mêmes mesures que 1.
+5. **Pixels visibles** : capture d'écran toutes les 500 ms pendant les scénarios 1 à 3, pour voir le premier rendu réel et non le seul callback du SDK.
+
+**Seuils d'expérience (Claude)**, à vérifier dans ces scénarios :
+- aucune tuile visible ne reste vide plus d'une seconde ;
+- une zone déjà vue se réaffiche en moins de 300 ms ;
+- en suivi, le repère avance sans « trous » de carte.
+
+Si ces seuils tiennent sur le S21+ mais pas sur le S25+ du propriétaire, comparer les deux appareils (version de l'application, réseau, densité d'écran) avant toute modification du transport.

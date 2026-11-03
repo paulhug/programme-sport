@@ -153,3 +153,17 @@ D-37 (descente personnelle) et la réception HYROX/enchaînements : aucun texte 
 | « {heure} · {zone.id} » (ex. « · Europe/Paris ») | Masquer le fuseau quand c'est celui du téléphone (CW040). |
 | « {session.id} : prescription, méthode, exigences ou sources différentes des offres recalculées des solveurs autorisés. » | « Cette séance a changé : relis la proposition. » Jamais l'identifiant à l'écran. |
 | « … ; itinéraire parcouru de jour : oui ; sentier balisé : oui ; sol sec : oui ; vêtement chaud : oui. Fatigue : … » (résumé sur une ligne) | Une liste à puces cochée, une ligne par point. « Fatigue » devient « Fatigue déclarée : {niveau} ». |
+
+## Septième passe (03/11, nuit) — raccord IA du Chemin dans la convergence (D-36, D-43 a à g)
+
+**Accordé, conforme.** Contrôle de lecture sur `codex/convergence-experience-20261102` :
+- a. Lecture Santé : seulement `authorizedAmbitionFacts` et `readAuthorizedAmbitionPath`, avec `healthAllowed` ; « Santé non autorisée » est dit. ✔
+- b. Repli cloud différé : `offlineMessageProvider` présent. ✔
+- c. Pas de prose C7 libre : le commentaire et le code l'indiquent ; phrases issues de `revisionFrame`. ✔
+- e. Phrase ACCOMPAGNÉ conforme à D-43. ✔
+- f. Limite 16 : « Je compose tes 16 premières ambitions actives. » ✔
+- g. « Ton chemin adopté doit être relu : ses conditions ont changé. » ✔
+
+Seule suggestion, non bloquante : « Les capacités qui dépendent de données Santé restent inconnues (Santé non autorisée pour l'Assistant). » peut devenir « Je n'utilise pas tes données Santé (non autorisées pour l'Assistant) : ce qui en dépend reste inconnu. »
+
+**La répétition 2 des cinq ambitions peut être lancée** sur ce HEAD (D-42, D-43 et raccord IA présents).
