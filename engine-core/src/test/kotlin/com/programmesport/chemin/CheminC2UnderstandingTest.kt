@@ -76,8 +76,14 @@ class CheminC2UnderstandingTest {
                         Regex("""(?i)une\s+minute\s+trente""").matches(m.raw) -> m.value == "90" && m.unit == "s"
                         else -> false
                     }
+                val namedRoad = m.kind == Magnitude.Kind.DISTANCE && m.unit == "km" && when {
+                    m.raw.matches(Regex("""(?i)semi(?:[- ]marathon)?""")) -> m.value == "21.0975"
+                    m.raw.equals("marathon", true) -> m.value == "42.195"
+                    Regex("""(?i)\bsemi\b""").containsMatchIn(phrase) && m.raw.matches(Regex("""21(?:[.,]1)?\s*km""")) -> m.value == "21.0975"
+                    else -> false
+                }
                 assertTrue("${o.s("id")} : ${m.value} invente des chiffres (extrait « ${m.raw} »)",
-                    lexicalApnea || m.value.filter { it.isDigit() }.trimEnd('0').all { it in digitsRaw })
+                    lexicalApnea || namedRoad || m.value.filter { it.isDigit() }.trimEnd('0').all { it in digitsRaw })
             }
             spec.horizon?.let { assertTrue(phrase.contains(it.text)) }
         }

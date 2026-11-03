@@ -30,9 +30,14 @@ object AmbitionUnderstanding {
             listOf("strength_general") else recognized
         val disciplines = disciplines(f, archetypes)
         val outcome = outcome(f, archetypes)
-        val repetitionTarget = statedRepetitions?.takeIf { it == target(outcome, magnitudes) }
+        val repetitionTarget = statedRepetitions?.takeIf { it == target(outcome, magnitudes) ||
+            "strength" in disciplines && archetypes.any { a -> a in setOf("road_5k", "road_10k", "road_half", "road_marathon") } }
         val capacities = capacities(f, archetypes, disciplines, outcome, repetitionTarget)
-        val qualification = if (accompanied(f, archetypes, disciplines)) Qualification(Disposition.ACCOMPANIED, "supervision",
+        val componentSupervision = disciplines == listOf("unmapped:kitesurf") &&
+            archetypes.all { it == "explore_discipline" } &&
+            !any(f, """feu vert medical""", """lombaire""", """entorse""")
+        val qualification = if (accompanied(f, archetypes, disciplines)) Qualification(Disposition.ACCOMPANIED,
+            if (componentSupervision) "component_supervision" else "supervision",
             "Cette pratique s'apprend ou se reprend avec un encadrement qualifié : je prépare le corps, pas la technique ni la sécurité sur place.") else q
         return AmbitionSpec(phrase, qualification, outcome, archetypes, disciplines, capacities, magnitudes,
             target(outcome, magnitudes), horizon, ambiguities(f, archetypes, outcome, magnitudes))
@@ -51,8 +56,8 @@ object AmbitionUnderstanding {
         Arch("ski_mountaineering", listOf("""ski (de )?rando""", """ski[- ]alpinisme""", """skimo""", """ski alpin""")),
         Arch("ultra_trail_mountain", listOf("""\bultra""", """diagonale""", """utmb""", """\braid\b""", """\btrek""", """\b(80|100|110|160) ?km""", """nuit sous tente""",
             """\b([5-9]\d|1\d\d) ?km (de )?trail""", """trail (de )?([5-9]\d|1\d\d) ?km""", """\bgr\b.*jours""", """autonomie""")),
-        Arch("road_half", listOf("""\bsemi\b""", """semi-marathon""", """\b21 ?km""", """\bhalf\b""", """course en duo""")),
-        Arch("road_marathon", listOf("""marathon""", """\b42 ?km""", """42,195""")),
+        Arch("road_half", listOf("""\bsemi\b""", """semi-marathon""", """\b21(?:[.,](?:1|0975))?\s*km\b""", """\bhalf\b""", """course en duo""")),
+        Arch("road_marathon", listOf("""marathon""", """\b42(?:[.,]195)?\s*km\b""", """42,195""")),
         Arch("hybrid_race", listOf("""hyrox""", """\bocr\b""", """spartan""", """crossfit""", """\bwod\b""", """tabata""", """burpee""", """thruster""", """race indoor""", """simulacre""",
             """\bsled\b""", """wall ?balls?""", """mud run""", """jump rope""", """corde a sauter""")),
         Arch("swim_endurance", listOf("""\bnag""", """natation""", """crawl""", """piscine""", """eau libre""", """palmes""", """brasse""")),
@@ -328,6 +333,10 @@ object AmbitionUnderstanding {
             "explore_discipline" -> explore(f, c)
         }
         if (arch.isEmpty()) general(f, c)
+        // A numeric repetition ambition remains present beside a timed road ambition.
+        // Weak archetype pruning must not discard its separately expressed strength requirement.
+        if ("strength" in disc && "strength_general" !in arch && repetitionTarget != null)
+            strength(f, c, true, repetitionTarget)
         if (has(f, """chaleur""") && "road_5k" !in arch) c += "terrain.heat_tolerance"
         if (has(f, """altitude""")) c += "terrain.altitude_tolerance"
         if (has(f, """recuperer cardiaquement|recuperation cardiaque""")) c += "energy.cardiac_recovery"

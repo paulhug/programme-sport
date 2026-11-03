@@ -48,14 +48,18 @@ object PathComposer {
         limits += offers.flatMap { it.method?.limitsFr.orEmpty() }
         reasons += offers.flatMap { it.blockersFr }
         val coverage = requirements.map { req ->
-            val matching = qualified.filter { req.id in it.requirementIds }
-            val seal = matching.minByOrNull { rank(offerSeal(it)) }?.let(::offerSeal) ?: PathSeal.OUT_OF_SCOPE
+            val matching = CheminProjector.coverageOffers(req, qualified, requirements)
+            val accompanied = CheminProjector.componentSupervision(req, ambitions)
+            val seal = if (accompanied) PathSeal.ACCOMPANIED else
+                matching.minByOrNull { rank(offerSeal(it)) }?.let(::offerSeal) ?: PathSeal.OUT_OF_SCOPE
             PathCoverage(req, seal, matching.mapNotNull { it.method?.id }.distinct(),
-                if (matching.isEmpty()) listOf("Aucune méthode admissible pour ce périmètre exact.") else matching.flatMap { it.measurementsFr })
+                if (accompanied) listOf("Cette composante technique se travaille avec un encadrement.")
+                else if (matching.isEmpty()) listOf("Aucune méthode admissible pour ce périmètre exact.") else matching.flatMap { it.measurementsFr })
         }
         val determining = coverage.filter { it.requirement.importance == RequirementImportance.DETERMINING }.ifEmpty { coverage }
         var seal = determining.maxByOrNull { rank(it.seal) }?.seal ?: PathSeal.OUT_OF_SCOPE
-        if (ambitions.any { it.qualification.disposition == Disposition.ACCOMPANIED } && rank(seal) < rank(PathSeal.ACCOMPANIED)) seal = PathSeal.ACCOMPANIED
+        // D43 distinguishes a guard on the whole practice from one technical component.
+        seal = CheminProjector.supervisionCeiling(seal, ambitions)
         if (guardBlocked) seal = if (ambitions.any { it.qualification.disposition == Disposition.REFUSE }) PathSeal.REFUSED else PathSeal.OUT_OF_SCOPE
         requirements.forEach { req ->
             val state = capacities.states.firstOrNull { it.selection == req.selection }
@@ -153,7 +157,8 @@ object PathComposer {
                 measurementCriteria, milestones.map { it.criterionFr } + "Recomposer depuis les résultats réellement observés et les mêmes protocoles ; aucune durée de progression garantie.", true))
         if (sessions.isNotEmpty()) reasons += "Toutes les ambitions partagent un seul ledger de budget et de récupération ; ${sessions.size} séance(s) conditionnelle(s), sans programmation concurrente."
         val composed = PathProject(ambitions, facts.at, facts.canonicalRevision, requirements, capacities, coverage, seal,
-            chapters, milestones, sessions, reasons.distinct(), unknowns.distinct(), limits.distinct())
+            chapters, milestones, sessions, reasons.distinct(), unknowns.distinct(), limits.distinct(),
+            measurementProtocolIds = qualified.flatMap { it.measurementProtocolIds }.filter { id -> facts.pack.tests.any { it.id == id } }.toSet())
         return if (applyDeclaredPractices) com.programmesport.chemin.c5.D37PracticeProjection.project(composed, facts) else composed
     }
 

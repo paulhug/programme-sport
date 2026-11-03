@@ -625,6 +625,23 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         db.withTransaction { withPracticeProtection(AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, at)) }
     }
 
+    /** D-43: authorization is checked before the read and again before publishing its projection.
+     * Unlike ambitionFacts, this callback never hands an unfiltered journal to the Assistant.
+     */
+    suspend fun authorizedAmbitionFacts(pack: Pack, healthAllowed: () -> Boolean,
+        at: Long = clock.millis()): PathFacts = mutex.withLock {
+        val permission = healthAllowed()
+        require(at in 0..clock.millis())
+        db.withTransaction {
+            val heads = dao.currentIncludingDeleted().map { it.entry() }
+            val storedAccess = heads.firstOrNull { it.kind == "settings" && !it.deleted }
+                ?.let { Codec.json.decodeFromString<Settings>(it.payload).assistantHealthAccess } ?: false
+            val facts = PathFacts.authorized(pack, heads, at, permission && storedAccess)
+            check(healthAllowed() == permission) { "L’autorisation Santé a changé pendant la lecture." }
+            facts
+        }
+    }
+
     private suspend fun withPracticeProtection(facts: PathFacts): PathFacts {
         val reader = readPracticeProtection ?: return facts
         val protection = reader(facts)
@@ -827,6 +844,75 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     /** One transaction supplies both the held history and the current sporting facts. */
     suspend fun readAmbitionPath(goalId: String, pack: Pack): HeldPathRead = mutex.withLock {
         db.withTransaction { readAmbitionPathInside(goalId, pack, clock.millis()) }
+    }
+
+    /** Assistant C7 counterpart: immutable references are filtered before sporting decoding.
+     * The denied branch never decodes or returns the raw historical PathProject.
+     */
+    suspend fun readAuthorizedAmbitionPath(goalId: String, pack: Pack,
+        healthAllowed: () -> Boolean): AuthorizedAmbitionPath = mutex.withLock {
+        val permission = healthAllowed()
+        db.withTransaction {
+            val now = clock.millis()
+            val heads = dao.currentIncludingDeleted().map { it.entry() }
+            val storedAccess = heads.firstOrNull { it.kind == "settings" && !it.deleted }
+                ?.let { Codec.json.decodeFromString<Settings>(it.payload).assistantHealthAccess } ?: false
+            val allowed = permission && storedAccess
+            val facts = PathFacts.authorized(pack, heads, now, allowed)
+            val entry = requireNotNull(heads.singleOrNull { it.kind == "goal" && it.entity == goalId && !it.deleted }) {
+                "Cette ambition n’est plus disponible." }
+            val goal = Codec.json.decodeFromString<Goal>(entry.payload)
+            require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n’est pas une ambition du Chemin." }
+            val held = goal.heldPath
+            val stale = held?.packFingerprint?.let { it != AmbitionProtocols.packFingerprint(pack) } == true ||
+                runCatching { AmbitionProtocols.selections(goal.copy(heldPath = null), facts) }.isFailure
+            val references = held?.let { heldReferenceEntries(it) }.orEmpty()
+            val before = held?.let { HeldPathCodec.readAuthorizedBefore(it, references, allowed) }
+            val allowedReferenceIds = before?.entries.orEmpty().map { it.id }.toSet()
+            val healthSourcesWithheld = !allowed && references.any {
+                it.kind in setOf("observation", "activity", "raw_activity", "test") && it.id !in allowedReferenceIds
+            }
+            val current = if (held == null || stale) null else if (allowed) HeldPathCodec.readProject(held) else {
+                val baseline = requireNotNull(before)
+                val baselineGoal = requireNotNull(baseline.input.goals.singleOrNull { it.id == goalId }) {
+                    "Les faits historiques de cette ambition sont incomplets." }
+                val originalAt = requireNotNull(held.project["at"] as? kotlinx.serialization.json.JsonPrimitive)
+                    .content.toLong().also { require(it in 0..held.adoptedAt) }
+                val baselineFacts = PathFacts(pack, baseline, originalAt,
+                    held.sourceRevision, true, assistantHealthAuthorized = false)
+                CheminProjector.project(com.programmesport.chemin.AmbitionUnderstanding.understand(baselineGoal.name),
+                    baselineFacts, AmbitionProtocols.selections(baselineGoal, baselineFacts))
+            }
+            // Decision metadata is independent from the historical prescriptions and facts.
+            // Read every KEEP since the last adoption, including canonical undo semantics.
+            val refused = authorizedRefusedProposals(requireNotNull(dao.byId(entry.id)))
+            check(healthAllowed() == permission) { "L’autorisation Santé a changé pendant la lecture." }
+            AuthorizedAmbitionPath(goal.copy(heldPath = null), current, before, facts, refused, held != null, stale,
+                healthSourcesWithheld)
+        }
+    }
+
+    private suspend fun authorizedRefusedProposals(row: EventRow): Set<String> {
+        val reverse = mutableListOf<HeldPathDecision?>()
+        val seen = mutableSetOf<String>()
+        var event: EventRow? = row
+        while (event != null) {
+            val current = event
+            require(seen.add(current.id) && seen.size <= 4096) { "L’historique de cette ambition est invalide ou trop volumineux." }
+            reverse += if (current.deleted) null else Codec.json.decodeFromString<Goal>(current.payload).heldPath?.lastDecision
+            event = current.supersedes?.let { id -> requireNotNull(dao.byId(id)) { "Une révision historique est manquante." } }
+        }
+        val history = mutableListOf<HeldPathDecision>()
+        reverse.asReversed().forEach { decision ->
+            if (decision == null) history.clear() else {
+                val existing = history.indexOfFirst { it.id == decision.id }
+                if (existing >= 0) while (history.lastIndex > existing) history.removeAt(history.lastIndex)
+                else history += decision
+            }
+        }
+        val lastAdopt = history.indexOfLast { it.decision != PathDecision.KEEP_CURRENT }
+        return history.drop((lastAdopt + 1).coerceAtLeast(0)).filter { it.decision == PathDecision.KEEP_CURRENT }
+            .map { it.proposalId }.toSet()
     }
 
     private suspend fun heldReferenceEntries(held: HeldAmbitionPath): List<Entry> =

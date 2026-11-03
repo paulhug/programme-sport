@@ -15,6 +15,98 @@ data class RunningProgramReport(
 object RunningPrograms {
     private const val DAY = 86_400_000L
 
+    /** D41 only. The legacy build and every non-ultra prescription remain unchanged. */
+    fun buildUltra(pack: Pack, input: Input, tests: List<TestResult>, now: Long,
+        goalId: String?, context: UltraRunning.Context?): UltraRunning.Report {
+        val base = build(pack, input, tests, now, goalId)
+        val facts = UltraRunning.actualRuns(input, now)
+        val longest = UltraRunning.longest(input, now)
+        val longestSeconds = longest?.let { ActiveDuration.admissibleSeconds(it) }
+        val ceiling = UltraRunning.ceiling(context)
+        fun report(stage: UltraRunning.Stage, plans: List<Plan>, blockers: List<String>, week: java.time.LocalDate? = null,
+            longCap: Long? = null, totalCap: Long? = null, pair: Boolean = false) = UltraRunning.Report(
+                base.copy(plans = plans, blockers = blockers), stage, longest, context, ceiling, week, longCap, totalCap, pair,
+                UltraRunning.limitsFr)
+        // D41 fallback is the ACTUAL pre-existing aerobic base, never a fabricated 90-minute outing.
+        if (longestSeconds == null || longestSeconds < UltraRunning.LONG_MIN_SECONDS)
+            return report(UltraRunning.Stage.BASE, base.plans, base.blockers +
+                "La base aérobie actuelle précède l’ultra : aucune sortie réelle de 90 min dans les six dernières semaines.")
+        val zone = runCatching { java.time.ZoneId.of(input.settings.timeZoneId ?: "UTC") }.getOrNull()
+            ?: return report(UltraRunning.Stage.UNKNOWN, emptyList(), listOf("Fuseau déclaré invalide."))
+        val issues = UltraRunning.contextIssues(context, now, zone)
+        if (issues.isNotEmpty()) return report(UltraRunning.Stage.UNKNOWN, emptyList(), issues)
+        val run = pack.exercises.firstOrNull { it.id == "run" }
+        val runStep = Step("ultra-restriction-probe", "run", Block.MAIN, 1, seconds = 60, rest = 0,
+            instruction = "", purpose = "")
+        if (RestrictionGate.redFlag(input.pain, now) || RestrictionGate.matching(runStep, run, input.pain, now).isNotEmpty() ||
+            input.pain.any { RestrictionGate.isOpen(it, now) && BodyLocation.affects(it.zone, setOf("hanche", "genou", "cheville")) })
+            return report(UltraRunning.Stage.UNKNOWN, emptyList(), listOf("Douleur active ou restriction de course : progression ultra arrêtée, relire RestrictionGate."))
+        val easy = base.plans.firstOrNull { it.id.startsWith("custom-running-easy-") }
+            ?: return report(UltraRunning.Stage.UNKNOWN, emptyList(), base.blockers)
+        val goal = base.goal ?: return report(UltraRunning.Stage.UNKNOWN, emptyList(), base.blockers)
+        val stage = UltraRunning.stage(requireNotNull(context), now, zone)
+        val week = UltraRunning.week(now, zone)
+        val referenceWeekSeconds = UltraRunning.bestPreviousWeeklySeconds(input, now, zone)
+            ?: return report(UltraRunning.Stage.BASE, base.plans, base.blockers +
+                "Aucune semaine réellement faite dans les trois semaines précédentes : la base aérobie existante est conservée.", week)
+        val previous = facts.filter { UltraRunning.week(it.first.at, zone) == week.minusWeeks(1) }
+        val current = facts.filter { UltraRunning.week(it.first.at, zone) == week }
+        val currentIds = current.map { it.first.id }.toSet()
+        if (input.activities.any { it.sport == "run" && ActivityFacts.isObserved(it) &&
+                UltraRunning.week(it.at, zone) == week && it.id !in currentIds })
+            return report(stage, emptyList(), listOf("Volume réellement couru cette semaine inconnu ou non vérifié : aucune marge supposée."), week)
+        val future = input.activities.filter { ActivityFacts.isIntent(it) && it.sport == "run" && UltraRunning.week(it.at, zone) == week }
+            .map { it to UltraRunning.plannedRunningSeconds(it) }
+        if (future.any { it.second == null })
+            return report(stage, emptyList(), listOf("Volume d’une course prévue inconnu : aucune marge hebdomadaire supposée."), week)
+        val previousLong = previous.filter { UltraRunning.longRunVolume(it.first, it.second) }.sumOf { it.second }
+        // D43 is Claude's prudence rule, not a physiological estimate or a caller-supplied allowance.
+        val totalCap = if (stage == UltraRunning.Stage.DELOAD) previous.sumOf { it.second } * 70 / 100
+            else referenceWeekSeconds * 110 / 100
+        val progressionLongCap = if (stage == UltraRunning.Stage.DELOAD) previousLong * 70 / 100
+            else previousLong + UltraRunning.WEEKLY_INCREMENT_SECONDS
+        val longCap = minOf(progressionLongCap, totalCap * 40 / 100)
+        val usedTotal = current.sumOf { it.second } + future.sumOf { it.second!! }
+        val usedLong = current.filter { UltraRunning.longRunVolume(it.first, it.second) }.sumOf { it.second } +
+            future.filter { UltraRunning.longRunVolume(it.first, it.second!!) }.sumOf { it.second!! }
+        var dose = minOf(longestSeconds, UltraRunning.MAX_SECONDS.toLong())
+        val recovery = CoachRecovery.review(pack, input, goal, now)
+        if (stage == UltraRunning.Stage.DELOAD) dose = dose * 70 / 100
+        else dose = minOf(dose + UltraRunning.WEEKLY_INCREMENT_SECONDS, UltraRunning.MAX_SECONDS.toLong())
+        if (recovery.volumePercent?.let { it < 100 } == true) dose = minOf(dose, longestSeconds * recovery.volumePercent!! / 100)
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val yesterday = facts.filter { java.time.Instant.ofEpochMilli(it.first.at).atZone(zone).toLocalDate() == today.minusDays(1) &&
+            it.second >= UltraRunning.BACK_TO_BACK_MIN_SECONDS && it.first.rpe?.let { r -> r in 1.0..6.0 } == true }
+            .maxByOrNull { it.second }
+        val priorPairs = facts.filter { (j2, j2Seconds) -> j2.targets.any { s -> s.id.startsWith("ultra-j2-") } ||
+            j2.rpe?.let { it in 1.0..6.0 } == true && facts.any { (j1, j1Seconds) ->
+                val j2Date = java.time.Instant.ofEpochMilli(j2.at).atZone(zone).toLocalDate()
+                val j1Date = java.time.Instant.ofEpochMilli(j1.at).atZone(zone).toLocalDate()
+                j1Date.plusDays(1) == j2Date && j1Seconds >= UltraRunning.BACK_TO_BACK_MIN_SECONDS &&
+                    j1.rpe?.let { it in 1.0..6.0 } == true && j2Seconds * 100 in j1Seconds * 50..j1Seconds * 60
+            }
+        }
+        val cadenceOpen = priorPairs.all { now - it.first.at >= UltraRunning.BACK_TO_BACK_INTERVAL_DAYS * DAY } &&
+            input.activities.none { ActivityFacts.isIntent(it) && it.targets.any { s -> s.id.startsWith("ultra-j2-") } &&
+                kotlin.math.abs(now - it.at) < UltraRunning.BACK_TO_BACK_INTERVAL_DAYS * DAY }
+        val pair = yesterday != null && stage == UltraRunning.Stage.PROGRESSION && cadenceOpen
+        if (pair) dose = yesterday!!.second * 55 / 100
+        // The candidate must fit 40% of the week actually known (done + planned + itself).
+        // x <= .4 * (used + x), hence x <= 2*used/3; future support runs are never invented.
+        val knownWeekLongCap = usedTotal * 2 / 3
+        dose = minOf(dose, longCap - usedLong, totalCap - usedTotal, knownWeekLongCap)
+        val retainedWarmupAndCooldown = easy.steps.filter { it.exercise == "run" && it.block != Block.MAIN }
+            .sumOf { (it.seconds ?: 0) * it.sets }
+        if (dose < 600 || dose <= retainedWarmupAndCooldown ||
+            pair && (dose * 100 < yesterday!!.second * 50 || dose * 100 > yesterday.second * 60))
+            return report(stage, emptyList(), listOf("Les plafonds cumulés ou le volume de soutien réellement connu de la semaine ne permettent pas cette sortie longue (40 % au plus) ; aucune dette ni séance ajoutée."), week, longCap, totalCap)
+        val plan = UltraRunning.resize(easy, dose.toInt(), if (pair) 2 else 1).let { p ->
+            p.copy(steps = p.steps.map { s -> if (s.block == Block.MAIN && s.exercise == "run") s.copy(id = "ultra-j${if (pair) 2 else 1}-${goal.id}") else s })
+        }
+        val errors = Validator(pack).errors(plan, input.equipment)
+        return report(stage, if (errors.isEmpty()) listOf(plan) else emptyList(), errors, week, longCap, totalCap, pair)
+    }
+
     fun build(pack: Pack, input: Input, tests: List<TestResult>, now: Long, goalId: String? = null): RunningProgramReport {
         val goals = input.goals
             .filter { it.status in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN) }
@@ -150,9 +242,9 @@ object RunningPrograms {
         val (sets,seconds,distance,rest,label)=when(p.guided!!.mode) {
             BenchmarkMode.RUN_DISTANCE -> Specific(8,60,null,90,"8 × 60 s")
             BenchmarkMode.SHUTTLE -> Specific(6,null,40.0,45,"6 × 40 m (aller-retour 20 m)")
-            BenchmarkMode.RUN_TIME -> when(p.guided!!.distanceM!!.toInt()) {
-                in 0..10000 -> Specific(6,120,null,90,"6 × 2 min")
-                in 10001..21000 -> Specific(5,180,null,120,"5 × 3 min")
+            BenchmarkMode.RUN_TIME -> when {
+                p.guided!!.distanceM!!.toInt() in 0..10000 -> Specific(6,120,null,90,"6 × 2 min")
+                p.guided!!.distanceM!!.toInt() in 10001..21000 || p.guided!!.distanceM == 21097.5 -> Specific(5,180,null,120,"5 × 3 min")
                 else -> Specific(4,300,null,150,"4 × 5 min")
             }
             else -> error("Épreuve de course requise")

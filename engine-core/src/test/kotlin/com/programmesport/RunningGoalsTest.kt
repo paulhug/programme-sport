@@ -18,10 +18,10 @@ class RunningGoalsTest {
             lowerIsBetter=p.guided!!.mode==BenchmarkMode.RUN_TIME,shuttle=shuttle)
     }
 
-    @Test fun EightProtocolsUseTheirExactMetricAndDistanceWithLegacyUnitAliases() {
+    @Test fun TenProtocolsUseTheirExactMetricAndDistanceWithLegacyUnitAliases() {
         val protocols=RunningGoals.protocols(pack)
-        assertEquals(8,protocols.size)
-        assertEquals(listOf(5000.0,10000.0,15000.0,21000.0,30000.0,42000.0),protocols.mapNotNull { it.guided!!.distanceM })
+        assertEquals(10,protocols.size)
+        assertEquals(listOf(5000.0,10000.0,15000.0,21000.0,30000.0,42000.0,21097.5,42195.0),protocols.mapNotNull { it.guided!!.distanceM })
         for (p in protocols) {
             assertEquals(p,RunningGoals.protocol(pack,goal(p)))
             assertEquals(p,RunningGoals.protocol(pack,goal(p).copy(unit=p.unit)))

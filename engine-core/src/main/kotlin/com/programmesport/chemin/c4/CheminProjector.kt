@@ -37,13 +37,17 @@ object CheminProjector {
         val project = PathComposer.compose(checked, requirements, normalized, capacities, offers)
         val violations = PathPrescriptionCritic.violations(project, normalized)
         val limitations = listOf(
-            "Les capacités de C2 sont conservées ; pour le grand écart, les axes de hanche sont déterminants, la mobilité thoracique et la stabilité articulaire utiles.",
+            "Les capacités de C2 sont conservées ; pour le grand écart, les deux axes de hanche sont déterminants, la mobilité thoracique et la stabilité articulaire restent utiles (D42).",
             "Les protocoles run_21k et run_42k mesurent 21 000 et 42 000 m : aucune équivalence avec semi-marathon ou marathon officiels.",
             "La cible d'une ambition composite n'est attribuée qu'à sa grandeur explicite ; aucun nombre de tractions ne devient une durée de suspension.")
+        val accompaniedSafety = if (checked.any { "apnea_supervised" in it.archetypes &&
+                it.qualification.disposition == Qualification.Disposition.ACCOMPANIED })
+            listOf("Apnée : préparation sèche et apprentissage encadré en club ; aucune apnée dans l’eau sans surveillance, aucune hyperventilation, aucun record ni durée d’apnée prescrit par ce chemin.")
+            else emptyList()
         return project.copy(sessions = if (violations.isEmpty()) project.sessions else emptyList(),
             reasonsFr = (project.reasonsFr + violations).distinct(),
             unknownsFr = (project.unknownsFr + checked.flatMap { it.ambiguitiesFr }).distinct(),
-            limitsFr = (project.limitsFr + limitations + if (bounded) emptyList() else listOf("Lecture des faits bornée : aucune prescription sur une projection incomplète.")).distinct())
+            limitsFr = (project.limitsFr + limitations + accompaniedSafety + if (bounded) emptyList() else listOf("Lecture des faits bornée : aucune prescription sur une projection incomplète.")).distinct())
     }
 
     fun requirements(ambitions: List<AmbitionSpec>, pack: Pack,
@@ -66,25 +70,60 @@ object CheminProjector {
             }
             val split = Regex("\\bgrands?\\s+ecarts?\\b").containsMatchIn(AmbitionText.fold(spec.phrase)) &&
                 setOf("mechanics.hip_mobility[axis=flexion]", "mechanics.hip_mobility[axis=abduction]").all { it in spec.capacities }
-            val importance = if (split && capacity in setOf("mechanics.thoracic_mobility", "mechanics.joint_stability"))
-                RequirementImportance.USEFUL else RequirementImportance.DETERMINING
+            val officialRoad = defaultSelection("energy.aerobic_base", mapOf("modality" to "run"), spec, pack)
+                .conditions["protocol"] in officialRoadProtocols
+            val importance = when {
+                split && capacity in setOf("mechanics.thoracic_mobility", "mechanics.joint_stability") -> RequirementImportance.USEFUL
+                officialRoad && capacity == "energy.cardiac_recovery" -> RequirementImportance.USEFUL
+                officialRoad && capacity in roadSupportingCapacities -> RequirementImportance.IMPORTANT
+                spec.qualification.supervisionScope == Qualification.SupervisionScope.COMPONENT &&
+                    capacity == "skill.unmapped:kitesurf" -> RequirementImportance.IMPORTANT
+                else -> RequirementImportance.DETERMINING
+            }
             PathRequirement(id, index, selection, targets.singleOrNull(), importance,
                 "Capacité comprise par C2 dans « ${spec.phrase} » ; périmètre confirmé ou inconnu, jamais déduit d'un proxy.")
         }
     }
 
+    private val officialRoadProtocols = setOf("run_5k", "run_10k", "run_half_marathon_21097p5", "run_marathon_42195")
+    private val roadSupportingCapacities = setOf("energy.threshold", "energy.max_aerobic_power", "mechanics.impact_tolerance",
+        "energy.anaerobic_capacity")
+
+    /** D43 authorizes these supporting requirements to use the SAME scoped running method, not a new measurement. */
+    internal fun coverageOffers(requirement: PathRequirement, offers: List<MethodOffer>, requirements: List<PathRequirement>): List<MethodOffer> =
+        offers.filter { offer -> requirement.id in offer.requirementIds ||
+            requirement.importance == RequirementImportance.IMPORTANT &&
+            requirement.selection.capacityId in setOf("energy.threshold", "energy.max_aerobic_power", "mechanics.impact_tolerance") &&
+            offer.method?.selection?.scopeId == PathMethods.RUN_SCOPE &&
+            offer.method?.selection?.conditions?.get("protocol") in officialRoadProtocols &&
+            requirements.any { it.id in offer.requirementIds && it.ambitionIndex == requirement.ambitionIndex &&
+                it.selection.capacityId == "energy.aerobic_base" && it.selection.facets == mapOf("modality" to "run") } }
+
+    internal fun componentSupervision(requirement: PathRequirement, ambitions: List<AmbitionSpec>): Boolean =
+        requirement.selection.capacityId == "skill.unmapped:kitesurf" &&
+            ambitions.getOrNull(requirement.ambitionIndex)?.qualification?.let {
+                it.disposition == Qualification.Disposition.ACCOMPANIED && it.supervisionScope == Qualification.SupervisionScope.COMPONENT
+            } == true
+
+    internal fun supervisionCeiling(seal: PathSeal, ambitions: List<AmbitionSpec>): PathSeal = when {
+        ambitions.any { it.qualification.disposition == Qualification.Disposition.ACCOMPANIED &&
+            it.qualification.supervisionScope == Qualification.SupervisionScope.AMBITION } -> PathSeal.ACCOMPANIED
+        seal == PathSeal.BUILT && ambitions.any { it.qualification.disposition == Qualification.Disposition.ACCOMPANIED &&
+            it.qualification.supervisionScope == Qualification.SupervisionScope.COMPONENT } -> PathSeal.ADAPTED
+        else -> seal
+    }
+
     private fun defaultSelection(capacity: String, facets: Map<String, String>, spec: AmbitionSpec, pack: Pack): CapacitySelection {
         if (capacity != "energy.aerobic_base" || facets["modality"] != "run") return CapacitySelection(capacity, facets)
-        val explicitDistances = spec.magnitudes.filter { it.kind == Magnitude.Kind.DISTANCE }.mapNotNull { d ->
+        // C2 alone resolves both named and numeric distances. An unresolved quantity must
+        // stay unresolved here, including a named event followed by an unsupported unit.
+        val resolvedDistances = spec.magnitudes.filter { it.kind == Magnitude.Kind.DISTANCE }.map { d ->
             d.value.toDoubleOrNull()?.let { if (d.unit == "km") it * 1000 else if (d.unit == "m") it else null }
-        }.distinct()
-        val road = spec.archetypes.any { it in setOf("road_5k", "road_10k", "road_half", "road_marathon") }
-        val distance = explicitDistances.singleOrNull() ?: when {
-            "road_5k" in spec.archetypes -> 5000.0
-            "road_10k" in spec.archetypes -> 10000.0
-            else -> null // An event's official distance is not rounded to the catalogue's 21/42 km tests.
+                ?.takeIf { it.isFinite() && it > 0 }
         }
-        val protocol = pack.tests.firstOrNull { it.id in setOf("run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k") && it.guided?.distanceM == distance }
+        val road = spec.archetypes.any { it in setOf("road_5k", "road_10k", "road_half", "road_marathon") }
+        val distance = if (resolvedDistances.any { it == null }) null else resolvedDistances.filterNotNull().distinct().singleOrNull()
+        val protocol = RunningGoals.protocols(pack).firstOrNull { it.guided?.mode == BenchmarkMode.RUN_TIME && it.guided?.distanceM == distance }
         return if (road && protocol != null) CapacitySelection(capacity, facets, PathMethods.RUN_SCOPE, protocol.metric,
             mapOf("protocol" to protocol.id, "protocol_version" to protocol.version, "terrain" to "road"))
         else CapacitySelection(capacity, facets)

@@ -3,10 +3,9 @@ package com.programmesport.chemin
 import com.programmesport.chemin.Magnitude.Kind
 
 /**
- * Lecture des grandeurs et de l'horizon d'une phrase. Règle d'or (plan directeur §4.7, C2 : « 0 chiffre absent de la
- * phrase ») : une grandeur n'existe que si son extrait figure tel quel dans la phrase. Les durées lexicales
- * d’apnée sont normalisées à partir des mots exprimés. Rien n'est déduit d'un format
- * d'événement ici (un marathon ne « fait » pas 42,195 km tant que la phrase ne le dit pas).
+ * Lecture des grandeurs et de l'horizon ; chaque raw conserve l'extrait exact de la phrase.
+ * D42/D43 autorisent les durées lexicales d'apnée et les distances routières nommées exactes.
+ * Les formulations arrondies d'un semi sont normalisées dans l'ambition seulement, jamais dans un résultat passé.
  */
 internal object AmbitionMagnitudes {
     private const val NUM = """\d+(?:[.,]\d+)?"""
@@ -34,8 +33,9 @@ internal object AmbitionMagnitudes {
         Rule(Regex("""\b(\d[\d\s  ]{0,6}\d|\d)${SP}(?:m${SP})?d\+""", I)) { m -> Magnitude(Kind.ELEVATION, n(m.groupValues[1]), "m", m.value) },
         // 42,195 km · 10 km · 1,5 km
         Rule(Regex("""\b($NUM)${SP}km\b""", I)) { m -> Magnitude(Kind.DISTANCE, n(m.groupValues[1]), "km", m.value) },
-        // 1500 m · 2000 m · 100 m (pas « m D+ », déjà lu)
-        Rule(Regex("""\b(\d[\d\s  ]{0,6}\d|\d)${SP}m\b(?!${SP}d\+)""", I)) { m -> Magnitude(Kind.DISTANCE, n(m.groupValues[1]), "m", m.value) },
+        Rule(Regex("""\b(5|10)k\b""", I)) { m -> Magnitude(Kind.DISTANCE, m.groupValues[1], "km", m.value) },
+        // Decimal metres preserve the exact official half-marathon, including 21 097,5 m.
+        Rule(Regex("""\b((?:\d[\d\s  ]{0,6}\d|\d)(?:[.,]\d+)?)${SP}m\b(?!${SP}d\+)""", I)) { m -> Magnitude(Kind.DISTANCE, n(m.groupValues[1]), "m", m.value) },
         // 22,5 kg · 100 kg
         Rule(Regex("""\b($NUM)${SP}kg\b""", I)) { m -> Magnitude(Kind.LOAD, n(m.groupValues[1]), "kg", m.value) },
         // 3x12 · 3×8 · 10×90 s (séries × répétitions)
@@ -73,6 +73,25 @@ internal object AmbitionMagnitudes {
                 if (taken.any { it.first <= m.range.last && m.range.first <= it.last }) continue
                 taken += m.range
                 out += m.range.first to Magnitude(Kind.DURATION, value.first, value.second, m.value)
+            }
+        }
+        // D43: the named half-marathon is 21 097.5 m; 21/21.1 km are rounded wording only.
+        // This reads the ambition, never a previously recorded result.
+        val named = Regex("""\b(semi(?:[- ]marathon)?|marathon)\b(?!-)""", I)
+        val halfNamed = named.findAll(phrase).any { it.value.startsWith("semi", ignoreCase = true) }
+        if (halfNamed) for (index in out.indices) {
+            val (position, magnitude) = out[index]
+            if (magnitude.kind == Kind.DISTANCE && magnitude.unit == "km" &&
+                magnitude.value.toDoubleOrNull() in setOf(21.0, 21.1))
+                out[index] = position to magnitude.copy(value = "21.0975")
+        }
+        if (out.none { it.second.kind == Kind.DISTANCE }) {
+            for (match in named.findAll(phrase)) {
+                val after = AmbitionText.fold(phrase.substring(match.range.last + 1))
+                if (Regex("""^\s+de\s+\d""").containsMatchIn(after)) continue
+                if (Regex("""^\s+(?:de\s+|d['’])(?:natation|nage|danse|films?|series|jeux)\b""").containsMatchIn(after)) continue
+                val km = if (match.value.startsWith("semi", ignoreCase = true)) "21.0975" else "42.195"
+                out += match.range.first to Magnitude(Kind.DISTANCE, km, "km", match.value)
             }
         }
         return out.sortedBy { it.first }.map { it.second }

@@ -13,10 +13,12 @@ object PathMethods {
     private const val AUTHORITY = "docs/le-chemin/DECISION-CLAUDE-M4-C1.md §§2.1,2.7 (D-12)"
     private const val TEST = "engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt"
     private val runProtocols = setOf("run_5k", "run_10k", "run_15k", "run_21k", "run_30k", "run_42k")
+    private val officialRoadProtocols = setOf("run_half_marathon_21097p5", "run_marathon_42195")
     private fun protocolVersion(id: String) = when (id) {
         "hang_max" -> "cdc-1.9.1-internal-1"
         "run_5k" -> "cdc-1.9.1-running-1"
         in runProtocols -> "ps-running-distances-1"
+        in officialRoadProtocols -> "ps-running-official-d43-1"
         else -> null
     }
     private const val WINDOW = 28L * 86_400_000L
@@ -45,14 +47,17 @@ object PathMethods {
         val keys = if (running) setOf("protocol", "protocol_version", "terrain") else setOf("protocol", "protocol_version", "grip", "load")
         if (s.conditions.keys != keys) return null
         val id = s.conditions["protocol"] ?: return null
-        if ((running && id !in runProtocols) || (hang && id != "hang_max")) return null
+        if ((running && id !in runProtocols && id !in officialRoadProtocols) || (hang && id != "hang_max")) return null
         if (s.conditions["protocol_version"] != protocolVersion(id) || s.metric != if (running) "${id}_seconds" else "hang_max") return null
         if (running && s.conditions["terrain"] !in setOf("road", "flat")) return null
         if (hang && (s.conditions["load"] != "bodyweight" || s.conditions["grip"].isNullOrBlank())) return null
-        return PathMethod(if (running) "running-flat" else "grip-dead-hang", VERSION,
+        val official = id in officialRoadProtocols
+        return PathMethod(if (running) "running-flat" else "grip-dead-hang", if (official) "d43-official-road-v1" else VERSION,
             if (running) "RunningPrograms" else "GripPrograms", s, setOf(id), MethodSupport.QUALIFIED_SCOPED,
-            listOf("$TEST#${if (running) "flatRunningAllSixProtocolsExactlyMatchDirectSolver" else "hangMaxExactlyMatchesDirectSolverWithDeclaredComparableGrip"}"),
-            AUTHORITY, if (running) listOf("Course plate seulement, distance et version identiques ; aucun transfert trail ou Cooper.")
+            listOf(if (official) "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt#officialRoadOffersExactlyReuseTheExistingSolverAndNeverAnotherDistanceReference"
+                else "$TEST#${if (running) "flatRunningAllSixProtocolsExactlyMatchDirectSolver" else "hangMaxExactlyMatchesDirectSolverWithDeclaredComparableGrip"}"),
+            if (official) "docs/le-chemin/DECISION-CLAUDE-D43-ARBITRAGES.md §§2,4" else AUTHORITY,
+            if (running) listOf("Course plate seulement, distance et version identiques ; aucun transfert trail ou Cooper.")
             else listOf("Endurance de suspension seulement, jamais force de préhension ni nombre de tractions.",
                 "Prise comparée au texte exact de conditions.description ; aucun type de prise n’est déduit."))
     }
@@ -77,9 +82,10 @@ object PathMethods {
         if (com.programmesport.chemin.c5.D35LegacyMethods.handles(s)) return com.programmesport.chemin.c5.D35LegacyMethods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35Downhill.handles(s)) return com.programmesport.chemin.c5.D35Downhill.evaluate(r, f)
         if (com.programmesport.chemin.c5.D35CanonicalDeclarations.handles(s)) return com.programmesport.chemin.c5.D35CanonicalDeclarations.evaluate(r, f)
-        fun absent(reason: String, measurement: String? = null, method: PathMethod? = null, goal: Goal? = null) =
+        fun absent(reason: String, measurement: String? = null, method: PathMethod? = null, goal: Goal? = null,
+            measurementProtocols: Set<String> = emptySet()) =
             MethodOffer(setOf(r.id), method, if (method == null) PathSeal.OUT_OF_SCOPE else PathSeal.BUILT,
-                emptyList(), goal, emptyList(), listOf(reason), listOfNotNull(measurement))
+                emptyList(), goal, emptyList(), listOf(reason), listOfNotNull(measurement), measurementProtocolIds = measurementProtocols)
         val method = descriptor(s) ?: return absent("Capacité, facette, protocole/version, métrique ou conditions hors du registre qualifié $VERSION. Aucun transfert implicite ; terrain, charge et prise ne sont pas déduits.")
         val running = method.solverId == "RunningPrograms"
         val hang = !running
@@ -108,8 +114,14 @@ object PathMethods {
                         t.deviations.isEmpty() && (t.attempt == null || t.attempt == t.id) &&
                         t.seconds?.let { it.isFinite() && it > 0 && it == t.value } == true && t.conditions?.description == grip
         }.distinctBy { it.id }
-        if (tests.isEmpty()) return absent("Aucune référence standardisée récente, comparable et de version identique ; aucune dose inventée.",
-            "Mesurer ${p.id} v${p.version}${if (hang) " avec la prise déclarée : $grip" else " sur la distance exacte, terrain plat mesuré"}.", method, goal)
+        if (tests.isEmpty()) {
+            // D43: start by measuring ten kilometres, never require a marathon merely to begin preparing one.
+            val firstProtocol = if (running && p.id in officialRoadProtocols) "run_10k" else p.id
+            val first = f.pack.tests.firstOrNull { it.id == firstProtocol }
+            return absent("Aucune référence standardisée récente, comparable et de version identique ; aucune dose inventée.",
+                first?.let { "Mesurer ${it.id} v${it.version}${if (hang) " avec la prise déclarée : $grip" else " sur sa distance exacte, terrain plat mesuré"}." },
+                method, goal, first?.let { setOf(it.id) }.orEmpty())
+        }
         val input = f.journal.input.copy(goals = listOf(goal))
         val reference = tests.maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id })!!
         if (tests.filter { it.at == reference.at }.map { it.value }.distinct().size > 1)

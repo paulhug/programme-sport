@@ -11,7 +11,9 @@ import com.programmesport.chemin.c4.PathProject
  */
 object PathRevisionEngine {
     data class Assessment(val proposal: PathRevisionProposal?, val kind: PathRevisionKind,
-        val reasonsFr: List<String>, val criticFindings: List<String>) {
+        val reasonsFr: List<String>, val criticFindings: List<String>,
+        /** D43 model boundary: cause types are available without reading any engine prose. */
+        val causeKinds: Set<RevisionChangeKind> = emptySet()) {
         val writes: Boolean get() = false
     }
 
@@ -29,6 +31,7 @@ object PathRevisionEngine {
             held.ambitions, afterAmbitions, held, selections)
         val admissible = proposal.decision in setOf(PathRevisionKind.REVIEW, PathRevisionKind.RECOMPOSE, PathRevisionKind.SAFETY_HOLD) &&
             proposal.recomposed != null && proposal.criticFindings.isEmpty() && proposal.id !in refusedProposalIds
-        return Assessment(proposal.takeIf { admissible }, proposal.decision, proposal.whyFr, proposal.criticFindings)
+        return Assessment(proposal.takeIf { admissible }, proposal.decision, proposal.whyFr, proposal.criticFindings,
+            proposal.causes.map { it.kind }.toSet())
     }
 }

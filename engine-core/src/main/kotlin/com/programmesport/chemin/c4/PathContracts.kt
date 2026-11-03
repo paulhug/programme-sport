@@ -8,8 +8,14 @@ import com.programmesport.chemin.Magnitude
 data class PathFacts(val pack: Pack, val journal: SelfJournal, val at: Long, val canonicalRevision: String,
     val understandingConfirmed: Boolean,
     /** Fresh caller context only; no Health read, implicit grant or durable payload. */
-    val practiceRuntime: com.programmesport.chemin.c5.D37PracticeRuntime? = null) {
+    val practiceRuntime: com.programmesport.chemin.c5.D37PracticeRuntime? = null,
+    /** Present only after the canonical Assistant authorization projection. Never a persisted grant. */
+    val assistantHealthAuthorized: Boolean? = null) {
     init { require(canonicalRevision.isNotBlank()) }
+    companion object {
+        fun authorized(pack: Pack, heads: List<Entry>, at: Long, healthAllowed: Boolean): PathFacts =
+            AssistantPathFacts.fromEntries(pack, heads, at, healthAllowed)
+    }
 }
 
 enum class RequirementImportance { DETERMINING, IMPORTANT, USEFUL }
@@ -31,7 +37,8 @@ data class PathMethod(val id: String, val version: String, val solverId: String,
 data class MethodOffer(val requirementIds: Set<String>, val method: PathMethod?, val seal: PathSeal,
     val plans: List<Plan>, val goal: Goal?, val sources: List<SourceRef>,
     val blockersFr: List<String>, val measurementsFr: List<String>,
-    val declarationCriteriaFr: List<String> = emptyList())
+    val declarationCriteriaFr: List<String> = emptyList(),
+    val measurementProtocolIds: Set<String> = emptySet())
 
 data class PathCoverage(val requirement: PathRequirement, val seal: PathSeal, val methodIds: List<String>,
     val reasonsFr: List<String>)
@@ -52,6 +59,7 @@ data class PathProject(val ambitions: List<AmbitionSpec>, val at: Long, val cano
     val requirements: List<PathRequirement>, val capacities: CandidateCapacityReport,
     val coverage: List<PathCoverage>, val seal: PathSeal, val chapters: List<PathChapter>,
     val milestones: List<PathMilestone>, val sessions: List<PathSessionCandidate>,
-    val reasonsFr: List<String>, val unknownsFr: List<String>, val limitsFr: List<String>) {
+    val reasonsFr: List<String>, val unknownsFr: List<String>, val limitsFr: List<String>,
+    val measurementProtocolIds: Set<String> = emptySet()) {
     val writes: Boolean get() = false
 }

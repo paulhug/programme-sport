@@ -1,6 +1,6 @@
 {
   "id": "base-fr",
-  "version": "1.7.3-d38-cw060-text-v1",
+  "version": "1.7.4-d43-official-road-v1",
   "schema": 1,
   "glossary": [
     {
@@ -15232,6 +15232,42 @@
       "version": "d38-personal-loaded-walk-v1",
       "audioRequired": false,
       "guided": null
+    },
+    {
+      "id": "run_half_marathon_21097p5",
+      "name": "Semi-marathon · 21,1 km",
+      "metric": "run_half_marathon_21097p5_seconds",
+      "unit": "secondes",
+      "instruction": "Parcours mesuré de 21 097,5 mètres, plat et identique lors des comparaisons. Ce protocole D42 est distinct des anciens profils de 21 km et 42 km : aucune mesure passée n’est convertie. Extérieur et tapis restent distincts. Chronomètre le temps continu, pauses comprises. Une course facile récente couvrant cette distance est nécessaire pour proposer une allure de départ ; cette condition logicielle ne constitue pas un plan de préparation. Saisis la distance réellement faite, même si tu t’arrêtes plus tôt. Après le relevé, marche 5 minutes et reviens progressivement au calme.",
+      "warmup": "15 à 20 minutes : footing progressif 10 min, mobilité cheville/hanche, gammes légères 2 × 20 m, 3 accélérations de 20 s et 60 s de marche après chacune. Toutes les allures sont calculées à partir du repère récent et de l’allure facile confirmée.",
+      "version": "ps-running-official-d43-1",
+      "guided": {
+        "exercise": "run",
+        "minimumDays": 42,
+        "windowDays": 70,
+        "family": "run",
+        "conditionsHint": "Décrire le même parcours, la surface, la mesure de distance et les conditions à reproduire.",
+        "mode": "RUN_TIME",
+        "distanceM": 21097.5
+      }
+    },
+    {
+      "id": "run_marathon_42195",
+      "name": "Marathon · 42,195 km",
+      "metric": "run_marathon_42195_seconds",
+      "unit": "secondes",
+      "instruction": "Parcours mesuré de 42195 mètres, plat et identique lors des comparaisons. Ce protocole D42 est distinct des anciens profils de 21 km et 42 km : aucune mesure passée n’est convertie. Extérieur et tapis restent distincts. Chronomètre le temps continu, pauses comprises. Une course facile récente couvrant cette distance est nécessaire pour proposer une allure de départ ; cette condition logicielle ne constitue pas un plan de préparation. Saisis la distance réellement faite, même si tu t’arrêtes plus tôt. Après le relevé, marche 5 minutes et reviens progressivement au calme.",
+      "warmup": "15 à 20 minutes : footing progressif 10 min, mobilité cheville/hanche, gammes légères 2 × 20 m, 3 accélérations de 20 s et 60 s de marche après chacune. Toutes les allures sont calculées à partir du repère récent et de l’allure facile confirmée.",
+      "version": "ps-running-official-d43-1",
+      "guided": {
+        "exercise": "run",
+        "minimumDays": 42,
+        "windowDays": 70,
+        "family": "run",
+        "conditionsHint": "Décrire le même parcours, la surface, la mesure de distance et les conditions à reproduire.",
+        "mode": "RUN_TIME",
+        "distanceM": 42195.0
+      }
     }
   ],
   "references": [

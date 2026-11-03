@@ -112,7 +112,7 @@ object AmbitionProtocols {
                 D35LegacyMethods.FIRST_SCOPE -> "Première traction · repères sous-maximaux"
                 else -> null
             }, measureLabelFr = when (probe.scopeId) {
-                D35Downhill.SCOPE -> "Mesurer le prérequis de course continue"
+                D35Downhill.SCOPE -> "Prérequis : courir 20 min sans t'arrêter. Ce n'est pas un test de descente."
                 D35LegacyMethods.FIRST_SCOPE -> null
                 else -> "Le mesurer plutôt"
             })

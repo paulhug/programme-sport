@@ -198,7 +198,7 @@ object AmbitionScenes {
         .replace("C5", "les méthodes connues").replace("ledger", "ton temps disponible")
         .replace("RunningPrograms", "la course").replace("GripPrograms", "la préhension")
 
-    private fun capacityName(id: String): String = names[id] ?: "Capacité à préciser"
+    fun capacityName(id: String): String = names[id] ?: "Capacité à préciser"
     private val names = mapOf(
         "energy.aerobic_base" to "Endurance aérobie", "energy.threshold" to "Seuil", "energy.max_aerobic_power" to "Puissance aérobie maximale",
         "energy.anaerobic_power" to "Puissance anaérobie", "energy.anaerobic_capacity" to "Capacité anaérobie", "energy.ultra_endurance" to "Endurance de très longue durée",

@@ -27,8 +27,9 @@ object PathStructureCritic {
         val offers = if ("RECORD_BOUND_EXCEEDED" in project.capacities.limits) emptyList()
             else PathMethods.evaluate(requirements, facts)
         val allowed = requirements.map { req ->
-            val matching = offers.filter { req.id in it.requirementIds && it.method?.let(PathMethods::admits) == true }
-            val expectedSeal = matching.minByOrNull { rank(it.seal) }?.seal ?: PathSeal.OUT_OF_SCOPE
+            val matching = CheminProjector.coverageOffers(req, offers.filter { it.method?.let(PathMethods::admits) == true }, requirements)
+            val expectedSeal = if (CheminProjector.componentSupervision(req, project.ambitions)) PathSeal.ACCOMPANIED else
+                matching.minByOrNull { rank(it.seal) }?.seal ?: PathSeal.OUT_OF_SCOPE
             val rows = project.coverage.filter { it.requirement.id == req.id }
             if (rows.isEmpty()) reject("COVERAGE_MISSING", "${req.id} : aucune couverture déclarée, même hors champ.")
             if (rows.size > 1) reject("COVERAGE_DUPLICATE", "${req.id} : plusieurs couvertures concurrentes.")
@@ -45,8 +46,7 @@ object PathStructureCritic {
             reject("COVERAGE_UNKNOWN", "Une couverture désigne une exigence absente du projet.")
         val determining = allowed.filter { it.first.importance == RequirementImportance.DETERMINING }.ifEmpty { allowed }
         var ceiling = determining.maxByOrNull { rank(it.second) }?.second ?: PathSeal.OUT_OF_SCOPE
-        if (project.ambitions.any { it.qualification.disposition == Disposition.ACCOMPANIED } && rank(ceiling) < rank(PathSeal.ACCOMPANIED))
-            ceiling = PathSeal.ACCOMPANIED
+        ceiling = CheminProjector.supervisionCeiling(ceiling, project.ambitions)
         if (project.ambitions.any { it.qualification.disposition == Disposition.REFUSE }) ceiling = PathSeal.REFUSED
         else if (project.ambitions.isEmpty() || project.ambitions.any { !it.qualification.proceeds } || !facts.understandingConfirmed)
             ceiling = PathSeal.OUT_OF_SCOPE

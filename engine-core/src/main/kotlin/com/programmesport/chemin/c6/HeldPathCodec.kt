@@ -22,12 +22,13 @@ import kotlinx.serialization.json.*
     val sessions: List<WPathSessionCandidate>,
     val reasonsFr: List<String>,
     val unknownsFr: List<String>,
-    val limitsFr: List<String>
+    val limitsFr: List<String>,
+    val measurementProtocolIds: Set<String> = emptySet()
 )
 
-private fun PathProject.wire() = WPathProject(ambitions.map { it.wire() }, at, canonicalRevision, requirements.map { it.wire() }, capacities.wire(), coverage.map { it.wire() }, seal.name, chapters.map { it.wire() }, milestones.map { it.wire() }, sessions.map { it.wire() }, reasonsFr, unknownsFr, limitsFr)
+private fun PathProject.wire() = WPathProject(ambitions.map { it.wire() }, at, canonicalRevision, requirements.map { it.wire() }, capacities.wire(), coverage.map { it.wire() }, seal.name, chapters.map { it.wire() }, milestones.map { it.wire() }, sessions.map { it.wire() }, reasonsFr, unknownsFr, limitsFr, measurementProtocolIds)
 
-private fun WPathProject.read() = PathProject(ambitions.map { it.read() }, at, canonicalRevision, requirements.map { it.read() }, capacities.read(), coverage.map { it.read() }, PathSeal.valueOf(seal), chapters.map { it.read() }, milestones.map { it.read() }, sessions.map { it.read() }, reasonsFr, unknownsFr, limitsFr)
+private fun WPathProject.read() = PathProject(ambitions.map { it.read() }, at, canonicalRevision, requirements.map { it.read() }, capacities.read(), coverage.map { it.read() }, PathSeal.valueOf(seal), chapters.map { it.read() }, milestones.map { it.read() }, sessions.map { it.read() }, reasonsFr, unknownsFr, limitsFr, measurementProtocolIds)
 
 @Serializable private data class WPathRequirement(
     val id: String,
@@ -417,14 +418,29 @@ object HeldPathCodec {
 
     /** Exact fact reconstruction from immutable events, with the original pack's equipment seed.
      * No current pack, sporting solver or admission policy participates in historical reading. */
-    fun readBefore(held: HeldAmbitionPath, entries: List<Entry>): SelfJournal {
-        readProject(held)
+    fun readBefore(held: HeldAmbitionPath, entries: List<Entry>): SelfJournal = readReference(held, entries, null)
+
+    /** Assistant-only historical projection. Validate the full immutable reference set before
+     * filtering. With Health denied, do not decode the historical project or observations.
+     * This projection is never returned as an adopted document or used for a P4 write.
+     */
+    fun readAuthorizedBefore(held: HeldAmbitionPath, entries: List<Entry>, healthAllowed: Boolean): SelfJournal =
+        com.programmesport.chemin.c4.AssistantPathFacts.journal(readReference(held, entries, healthAllowed), healthAllowed)
+
+    private fun readReference(held: HeldAmbitionPath, entries: List<Entry>, healthAllowed: Boolean?): SelfJournal {
+        if (healthAllowed != false) readProject(held) else {
+            require(held.validShape()) { "Version ou taille du chemin conservé non prise en charge." }
+            require(AssistantGateway.digest(held.project.toString().toByteArray(Charsets.UTF_8)) == held.snapshotId) {
+                "L’intégrité du chemin conservé n’est pas vérifiable." }
+        }
         checkReferenceShape(held)
         val indices = entries.indices.associateBy { entries[it].id }
         require(indices.keys == held.referenceEventIds.toSet() && entries.size == held.referenceEventIds.size) {
             "Les faits historiques du chemin sont incomplets." }
         val context = Codec.json.decodeFromJsonElement<WReferenceContext>(held.referenceContext)
-        val ordered = held.referenceEventIds.map { id -> strip(entries[requireNotNull(indices[id])]) }
+        val original = held.referenceEventIds.map { id -> strip(entries[requireNotNull(indices[id])]) }
+        val ordered = if (healthAllowed == null) original else
+            com.programmesport.chemin.c4.AssistantPathFacts.entries(original, healthAllowed)
         require(ordered.map { it.kind to it.entity }.distinct().size == ordered.size)
         val current = ordered.filterNot { it.deleted }
         fun <T> values(kind: String, decode: (String) -> T) = current.filter { it.kind == kind }.map { decode(it.payload) }
