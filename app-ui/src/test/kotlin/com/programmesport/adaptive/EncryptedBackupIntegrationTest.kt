@@ -39,15 +39,20 @@ class EncryptedBackupIntegrationTest {
     fun encryptedExportWrongPasswordAndExplicitRestore() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val resolver = shadowOf(compose.activity.application.contentResolver)
-        // Today commits daily/week references asynchronously. Finish that entry, then
-        // leave it before resetting the fixture: backup equality needs a stable journal,
-        // not a race between its two real automatic editorial writes and the export.
+        // Today commits real daily/week observations before this export journey.
+        // Preserve those exact facts: dataEpoch recreates Today after restore, and
+        // deleting its observations here would legitimately record them again.
         compose.awaitOrDump("la phrase et le titre Today engagés avant la fixture de sauvegarde") {
             compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
         }
         openSurface("settings")
-        compose.repositoryFixture { model.repo.reset() }
+        val startup = compose.repositoryFixture { model.repo.backup() }
+        assertEquals(2,startup.entries.size)
+        assertTrue(startup.entries.all {it.kind=="editorial_shown" && !it.deleted})
+        assertEquals(setOf(EditorialSlot.DAILY,EditorialSlot.WEEK_TITLE),startup.entries.map {
+            Codec.json.decodeFromString<EditorialShown>(it.payload).slot
+        }.toSet())
         compose.repositoryFixture {
             val activity =
                 Activity(
@@ -64,6 +69,11 @@ class EncryptedBackupIntegrationTest {
             model.repo.put("activity", activity.id, Codec.json.encodeToString(activity))
         }
         val before = compose.repositoryFixture { model.repo.backup() }
+        // No ignored kinds: export/restore must keep both original observations and
+        // this one activity, with every original event ID/payload/timestamp intact.
+        assertEquals(startup.entries + before.entries.single {
+            it.kind=="activity" && it.entity=="protected"
+        },before.entries)
         val uri = Uri.parse("content://backup-test/portable.psbackup")
         val output = ByteArrayOutputStream()
         resolver.registerOutputStream(uri, output)
