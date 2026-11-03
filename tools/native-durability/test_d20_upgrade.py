@@ -152,7 +152,7 @@ class C55UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.C55_SOURCE, old=True) + pair(SOURCE)
 
     def test_second_baseline_is_fixed_to_the_inspected_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 5)
+        self.assertEqual(len(d.KNOWN_BASELINES), 6)
         b = d.baseline_for_hashes(d.C55_APP_SHA256, d.C55_TEST_SHA256)
         self.assertEqual(b.source, "c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d")
         self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
@@ -215,7 +215,7 @@ class Source8UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.SOURCE8_SOURCE, old=True) + pair(SOURCE)
 
     def test_third_baseline_is_the_exact_inspected_source8_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 5)
+        self.assertEqual(len(d.KNOWN_BASELINES), 6)
         b = d.baseline_for_hashes(d.SOURCE8_APP_SHA256, d.SOURCE8_TEST_SHA256)
         self.assertEqual(b.source, "aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0")
         self.assertEqual(b.app_sha256, "0873bbe2033446bf06cc9feeb77017032a5a561a10fd5a273c00986fa5ed958c")
@@ -331,6 +331,51 @@ class Source12UpgradePolicyTest(UpgradePolicyTest):
     def test_source12_to_itself_is_not_an_upgrade(self):
         with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
             d.validate(*(pair(d.SOURCE12_SOURCE, old=True) + pair(d.SOURCE12_SOURCE)), d.SOURCE12_SOURCE)
+
+
+class Source16UpgradePolicyTest(UpgradePolicyTest):
+    """Only the inspected local pair is pinned; live installation remains a separate admission."""
+    def setUp(self):
+        self.artifacts = pair(d.SOURCE16_SOURCE, old=True) + pair(SOURCE)
+
+    def test_source16_is_the_exact_locally_inspected_pair(self):
+        baseline = d.baseline_for_hashes(d.SOURCE16_APP_SHA256, d.SOURCE16_TEST_SHA256)
+        self.assertEqual(baseline.source, "9df4092461a2496aa23cfeb12f6dea148ebe00b6")
+        self.assertEqual(baseline.app_sha256, "50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e")
+        self.assertEqual(baseline.test_sha256, "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090")
+        self.assertEqual(baseline.test_providers, (d.DOCUMENT_PROVIDER,))
+
+    def test_source12_can_still_be_selected_and_upgrade_to_source16(self):
+        d.validate(*(pair(d.SOURCE12_SOURCE, old=True) + pair(d.SOURCE16_SOURCE)), d.SOURCE16_SOURCE)
+        self.assertEqual(d.baseline_for_hashes(d.SOURCE12_APP_SHA256, d.SOURCE12_TEST_SHA256).source,
+                         d.SOURCE12_SOURCE)
+
+    def test_source16_cannot_borrow_another_compiled_identity_or_owner(self):
+        for index in (0, 1):
+            for expected, changes in (
+                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"source": d.SOURCE12_SOURCE}),
+                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"build_type": "debug"}),
+                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"isolated": False}),
+                ("PINNED_DEBUG_CERTIFICATE_DIFFERS", {"certificate": "d" * 64}),
+                ("SHARED_UID_FORBIDDEN", {"shared_uid": "android.uid.shared"}),
+                ("PRIVATE_MANIFEST_STAMP_DIFFERS", {"private_recipe": False}),
+            ):
+                with self.subTest(index=index, changes=changes):
+                    self.reject(index, expected, **changes)
+        self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_source=d.SOURCE12_SOURCE)
+
+    def test_source16_requires_its_existing_exact_document_provider(self):
+        provider = self.artifacts[1].providers[0]
+        for providers in ((), (replace(provider, name="OtherProvider"),),
+                          (replace(provider, authorities=("other.documents",)),),
+                          (replace(provider, exported=False),), (replace(provider, metadata=()),),
+                          (replace(provider, extras=("grantUriPermissions=true",)),), (provider, provider)):
+            with self.subTest(providers=providers):
+                self.reject(1, "PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED", providers=providers)
+
+    def test_source16_to_itself_is_not_an_upgrade(self):
+        with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
+            d.validate(*(pair(d.SOURCE16_SOURCE, old=True) + pair(d.SOURCE16_SOURCE)), d.SOURCE16_SOURCE)
 
 
 if __name__ == "__main__":

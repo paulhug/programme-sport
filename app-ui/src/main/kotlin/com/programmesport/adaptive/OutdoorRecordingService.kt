@@ -155,7 +155,8 @@ class OutdoorRecordingService : Service() {
     private fun subscribe() {
         unsubscribe();check(permitted(this));val lm=requireNotNull(manager)
         val ticket=generation
-        lastFixNanos=SystemClock.elapsedRealtimeNanos();acceptedFix=null;staleAnnounced=false
+        val acquisitionStartedNanos=SystemClock.elapsedRealtimeNanos()
+        lastFixNanos=acquisitionStartedNanos;acceptedFix=null;staleAnnounced=false
         precisePermission=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
         val sessionPrecise=precisePermission
         val callback=object:LocationListener {
@@ -166,7 +167,9 @@ class OutdoorRecordingService : Service() {
                     return
                 }
                 val now=SystemClock.elapsedRealtimeNanos();val age=now-location.elapsedRealtimeNanos
-                if(age !in 0..30_000_000_000L || location.time<=0) return
+                // A fresh callback can still carry a recent cached fix from before START
+                // or RESUME. It must not anchor the new acquisition in the paused interval.
+                if(location.elapsedRealtimeNanos<acquisitionStartedNanos || age !in 0..30_000_000_000L || location.time<=0) return
                 val accuracy=if(location.hasAccuracy()) location.accuracy.toDouble() else null
                 val incoming=OutdoorLocationFix(GeoPoint(location.latitude,location.longitude),accuracy,location.elapsedRealtimeNanos,location.provider)
                 val retained=OutdoorProgress.acceptedFix(acceptedFix,incoming,now)

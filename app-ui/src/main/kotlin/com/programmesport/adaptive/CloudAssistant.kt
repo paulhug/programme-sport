@@ -138,6 +138,38 @@ private fun unavailable(message: String, cause: Throwable, replayBlocked: Boolea
     LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, message,
         if (replayBlocked) CloudReplayBlocked(cause) else cause)
 
+/** Settlement failure or an underestimated receipt must never trigger another paid request or tool. */
+private fun settleCloudReceipt(ledger: CloudBudgetLedger, reservation: String, maximum: Long, confirmedCost: () -> Long) {
+    val cost = try {
+        confirmedCost().also { ledger.settleConfirmedReceipt(reservation, it) }
+    } catch (e: Exception) {
+        throw unavailable("Coût du fournisseur non vérifiable ou écriture non confirmée ; tour interrompu.", e, true)
+    }
+    if (cost > maximum) throw unavailable(
+        "Le coût confirmé dépasse la réservation ; il est enregistré et ce tour est interrompu.",
+        IOException("Confirmed charge exceeds reservation"), true)
+}
+
+/** Bound decoded HTTP bytes before BufferedReader can allocate an arbitrarily long SSE line. */
+private class CloudResponseInputStream(private val source: java.io.InputStream) : java.io.InputStream() {
+    private var remaining = 4 * 1024 * 1024
+    private fun account(count: Int): Int {
+        if (count > 0) {
+            remaining -= count
+            if (remaining < 0) throw IOException("Cloud response exceeds transport limit")
+        }
+        return count
+    }
+    override fun read(): Int {
+        val next = source.read()
+        if (next >= 0) account(1)
+        return next
+    }
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+        account(source.read(buffer, offset, minOf(length, remaining + 1)))
+    override fun close() = source.close()
+}
+
 private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: String, headers: Map<String, String>, body: String,
                                attempt: CloudAttempt, onConnection: (HttpURLConnection?) -> Unit,
                                ensureAllowed: () -> Unit, onLine: (String) -> Unit): Int {
@@ -161,7 +193,7 @@ private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: St
         currentCoroutineContext().ensureActive()
         val status = connection.responseCode.also { attempt.status = it }
         if (status != 200) return status
-        connection.inputStream.bufferedReader().useLines { lines ->
+        CloudResponseInputStream(connection.inputStream).bufferedReader().useLines { lines ->
             for (line in lines) { currentCoroutineContext().ensureActive(); onLine(line) }
         }
         return status
@@ -221,8 +253,11 @@ internal class MistralChatBackend(
                     IOException("HTTP $status"), !attempt.free || round > 0)
             }
             if (!acc.done) throw unavailable("Flux Mistral interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
-            val cost = if (acc.inputTokens != null && acc.outputTokens != null) MistralProtocol.costMicros(modelId, acc.inputTokens!!, acc.outputTokens!!).coerceAtMost(maximum) else maximum
-            ledger.settle(reservation, cost)
+            settleCloudReceipt(ledger, reservation, maximum) {
+                require((acc.inputTokens ?: 0) >= 0 && (acc.outputTokens ?: 0) >= 0)
+                if (acc.inputTokens != null && acc.outputTokens != null)
+                    MistralProtocol.costMicros(modelId, acc.inputTokens!!, acc.outputTokens!!) else maximum
+            }
             input += acc.inputTokens ?: 0; output += acc.outputTokens ?: 0; finish = acc.finishReason
             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val calls = acc.toolCalls
@@ -298,9 +333,11 @@ internal class AnthropicChatBackend(
             }
             acc.error?.let { throw unavailable("Claude : $it ; coût incertain.", IOException("SSE error"), true) }
             if (!acc.done) throw unavailable("Flux Claude interrompu ; coût incertain.", IOException("Incomplete SSE"), true)
-            val cost = acc.outputTokens?.let { (AnthropicProtocol.costMicros(modelId, acc.inputTokens, it, acc.cacheRead, acc.cacheWrite) +
-                acc.searches * AnthropicProtocol.SEARCH_MICROS).coerceAtMost(maximum) } ?: maximum
-            ledger.settle(reservation, cost)
+            settleCloudReceipt(ledger, reservation, maximum) {
+                require(acc.inputTokens >= 0 && acc.cacheRead >= 0 && acc.cacheWrite >= 0 && acc.searches >= 0 && (acc.outputTokens ?: 0) >= 0)
+                acc.outputTokens?.let { Math.addExact(AnthropicProtocol.costMicros(modelId, acc.inputTokens, it, acc.cacheRead, acc.cacheWrite),
+                    Math.multiplyExact(acc.searches.toLong(), AnthropicProtocol.SEARCH_MICROS)) } ?: maximum
+            }
             input += acc.inputTokens + acc.cacheRead + acc.cacheWrite; output += acc.outputTokens ?: 0; stop = acc.stopReason
             if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
             val uses = acc.toolUses
@@ -392,7 +429,7 @@ internal class CloudArbiter(
                 if (!attempt.free) throw IOException("HTTP $status")
                 return null
             }
-            val raw = c.inputStream.bufferedReader().readText()
+            val raw = CloudResponseInputStream(c.inputStream).bufferedReader().use { it.readText() }
             val o = kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject
             val text = if (isMistral) MistralProtocol.parseLine("data: $raw")?.text.orEmpty()
                 else (o["content"] as? kotlinx.serialization.json.JsonArray)?.joinToString("") { b ->

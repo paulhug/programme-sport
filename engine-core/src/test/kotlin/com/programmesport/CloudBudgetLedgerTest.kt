@@ -45,4 +45,49 @@ class CloudBudgetLedgerTest {
         }
         assertThrows(IllegalStateException::class.java) {CloudBudgetLedger(store,clock).reserve(1)}
     }
+
+    @Test fun `confirmed receipt preserves excess charge after restart and blocks even a zero reservation`() {
+        val store=Store();val first=CloudBudgetLedger(store,clock)
+        first.setCeiling(100);val id=first.reserve(80)
+        first.settleConfirmedReceipt(id,120)
+        val persisted=kotlinx.serialization.json.Json.encodeToString(CloudBudgetState.serializer(),store.state)
+        store.state=kotlinx.serialization.json.Json.decodeFromString(CloudBudgetState.serializer(),persisted)
+        val restarted=CloudBudgetLedger(store,clock)
+        assertEquals(120L,restarted.snapshot().spentMicros)
+        assertEquals(100L,restarted.snapshot().ceilingMicros)
+        assertTrue(restarted.snapshot().reservations.isEmpty())
+        assertThrows(IllegalArgumentException::class.java) {restarted.reserve(0)}
+        assertThrows(IllegalArgumentException::class.java) {restarted.settleConfirmedReceipt(id,120)}
+    }
+    @Test fun `late confirmed excess is charged in current month without releasing unresolved costs`() {
+        val store=Store();val first=CloudBudgetLedger(store,clock)
+        first.setCeiling(100);val late=first.reserve(60);val pending=first.reserve(30)
+        val later=CloudBudgetLedger(store,Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"),ZoneOffset.UTC))
+        later.settleConfirmedReceipt(late,90)
+        assertEquals(90L,later.snapshot().spentMicros)
+        assertEquals(30L,later.snapshot().reservations.getValue(pending).maximumMicros)
+        assertThrows(IllegalArgumentException::class.java) {later.reserve(1)}
+    }
+    @Test fun `strict permit settlement negative costs and overflow stay closed`() {
+        val store=Store();val ledger=CloudBudgetLedger(store,clock)
+        ledger.setCeiling(100);val id=ledger.reserve(80)
+        val original=store.state
+        assertThrows(IllegalArgumentException::class.java) {ledger.settle(id,81)}
+        assertThrows(IllegalArgumentException::class.java) {ledger.settleConfirmedReceipt(id,-1)}
+        assertEquals(original,store.state)
+        store.state=store.state.copy(spentMicros=Long.MAX_VALUE)
+        val beforeOverflow=store.state
+        assertThrows(ArithmeticException::class.java) {ledger.settleConfirmedReceipt(id,1)}
+        assertEquals(beforeOverflow,store.state)
+    }
+    @Test fun `failed confirmed settlement keeps reservation without reporting a successful charge`() {
+        val backing=Store();val first=CloudBudgetLedger(backing,clock)
+        first.setCeiling(100);val id=first.reserve(80);val original=backing.state
+        val rejecting=object:CloudBudgetStore {
+            override fun read()=backing.state
+            override fun compareAndSet(expectedRevision:String,next:CloudBudgetState)=false
+        }
+        assertThrows(IllegalStateException::class.java) {CloudBudgetLedger(rejecting,clock).settleConfirmedReceipt(id,120)}
+        assertEquals(original,backing.state)
+    }
 }

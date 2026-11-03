@@ -66,6 +66,7 @@ class OutdoorGuidanceRuntime(
     private var book: Roadbook? = null
     private var lastSavedMs = 0L
     private var sessionGeneration = 0L
+    private var snapshotRetirementFailed = false
     @Volatile var output: GuidanceOutput? = null
     @Volatile private var voiceAllowed = true
     @Volatile private var turnsAllowed = true
@@ -94,6 +95,10 @@ class OutdoorGuidanceRuntime(
      */
     @Synchronized fun open(route: RunningRoute, kind: OutdoorKind, roadbook: Roadbook? = null, announce: Boolean = true): Boolean {
         if (route.points.size < 2) { fail("Ce tracé n’a pas de géométrie suivable."); return false }
+        if (snapshotRetirementFailed) {
+            closeOutcome()
+            if (snapshotRetirementFailed) return false
+        }
         val routeKey = com.programmesport.OfflineCoverage.geometryKey(route)
         if (roadbook != null && (roadbook.routeKey != routeKey || roadbook.kind != kind)) {
             fail("Le roadbook ne correspond pas à ce tracé ou à cette pratique."); return false
@@ -188,14 +193,40 @@ class OutdoorGuidanceRuntime(
 
     /** Fin du guidage (arrivée, arrêt, fin de sortie) : l'instantané de reprise est effacé. */
     @Synchronized fun close(arrived: Boolean = false) {
-        // A recovered outing can finish before this runtime opens its saved guidance.
-        val f = follow ?: run { store.clear(); return }
-        if (!arrived) f.stopAnnouncements()
+        closeOutcome(arrived)
+    }
+
+    /** A fresh recording must not inherit an older outing's checkpoint, even after process recreation. */
+    @Synchronized internal fun prepareNewRecording() {
+        closeOutcome()
+        check(!snapshotRetirementFailed) { CLEANUP_FAILED }
+    }
+
+    internal val cleanupProblem: String? @Synchronized get() =
+        CLEANUP_FAILED.takeIf { snapshotRetirementFailed }
+
+    /** STOP may already be committed. Secondary failures remain visible without reopening the recording. */
+    @Synchronized internal fun closeOutcome(arrived: Boolean = false): String? {
+        val f = follow
+        if (!arrived) f?.stopAnnouncements()
         follow = null
-        store.clear()
-        output?.silence()
-        mutable.value = mutable.value.copy(active = false, announcing = false,
-            message = if (arrived) "Arrivée : guidage terminé." else "Guidage arrêté.")
+        // An audio failure must not skip file retirement, or conversely. VM errors are not swallowed.
+        val audioStopped = try { output?.silence(); true } catch (_: Exception) { false }
+        val cleared = try { store.clear(); true } catch (_: Exception) { false }
+        snapshotRetirementFailed = !cleared
+        val problem = when {
+            !cleared && !audioStopped -> "$CLEANUP_FAILED $AUDIO_STOP_UNCONFIRMED"
+            !cleared -> CLEANUP_FAILED
+            !audioStopped -> AUDIO_STOP_UNCONFIRMED
+            else -> null
+        }
+        if (f != null || problem != null || mutable.value.message?.let {
+                it.contains(CLEANUP_FAILED) || it.contains(AUDIO_STOP_UNCONFIRMED)
+            } == true) {
+            mutable.value = mutable.value.copy(active = false, announcing = false,
+                message = problem ?: if (arrived) "Arrivée : guidage terminé." else "Guidage arrêté.")
+        }
+        return problem
     }
 
     /** Explicit global erasure, including an unopened resume snapshot and the retained roadbook. */
@@ -204,6 +235,7 @@ class OutdoorGuidanceRuntime(
         mutable.value=OutdoorGuidanceView()
         output?.silence()
         store.clear()
+        snapshotRetirementFailed=false
         roadbooks?.let {
             it.deleteAll()
             check(it.count()==0) { "Outdoor roadbooks remain after erasure." }
@@ -263,6 +295,8 @@ class OutdoorGuidanceRuntime(
     companion object {
         const val ANNOUNCE_FAILED = "Annonce non rendue ; le texte reste affiché."
         const val GUIDANCE_FAILED = "Guidage en erreur ; l’enregistrement continue. Relance le guidage."
+        const val CLEANUP_FAILED = "Guidage arrêté. Le nettoyage de la reprise n'a pas abouti."
+        const val AUDIO_STOP_UNCONFIRMED = "Guidage arrêté. L'arrêt des annonces n'a pas pu être confirmé."
         /** Messages d'échec qui restent visibles jusqu'au prochain lancement ou arrêt du guidage. */
         private val STICKY = setOf(ANNOUNCE_FAILED, GUIDANCE_FAILED)
     }

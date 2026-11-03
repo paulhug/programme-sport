@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -240,8 +241,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                 if (!emptyJournal) BodyVoyageControls(periods, voyageUnit, voyage, motion,
                     chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = u?.let { BodyVoyage.periods(world, it).lastOrNull()?.key } },
                     select = { voyageKey = it.key })
-                if (voyage == null && !emptyJournal && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Switch(compare, { compare = it }, Modifier.testTag("body-compare"))
+                if (voyage == null && !emptyJournal && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(compare,
+                        role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { compare = it }).testTag("body-compare"),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Switch(compare, onCheckedChange = null)
                     Text("Comparer à la période d'avant", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .86f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {

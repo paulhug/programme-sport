@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.programmesport.experience.health.*
 import com.programmesport.ScreenFailures
@@ -83,7 +84,10 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
     var wholeHistory by rememberSaveable(key) { mutableStateOf(true) }
     var resolutionText by rememberSaveable(key) { mutableStateOf(all.resolution.name) }
     var source by rememberSaveable(key) { mutableStateOf(key.sourceKey) }
-    var focus by rememberSaveable(key) { mutableStateOf<Int?>(null) }
+    // Older imports can prepend columns or change the automatic scale. Keep the date,
+    // not an index which could silently select another year after that refresh.
+    var focusedDateText by rememberSaveable(key,
+        stateSaver=Saver<String?,Any>(save={it},restore={it as? String})) { mutableStateOf<String?>(null) }
     var retry by remember { mutableIntStateOf(0) }
     // A sync can extend the archive while this screen is open. Follow its bounds only when
     // the person is reading all history; a deliberately opened year/month remains selected.
@@ -136,17 +140,20 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
         if(key.metric in HealthIntervalTotals.metrics)navigable.copy(legendFr=navigable.legendFr+
             " dans l’archive reçue ; exhaustivité du fournisseur non attestée.") else navigable
     }
+    val focusedDate=focusedDateText?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val focus=focusedDate?.let { date -> scene.columns.indexOfFirst { date >= it.from && date <= it.through }.takeIf { it >= 0 } }
     fun navigate(c: Crumb) {
         wholeHistory=c.from==bounds.first && c.through==bounds.second
-        fromText=c.from.toString();throughText=c.through.toString();resolutionText=c.resolution.name;focus=null
+        fromText=c.from.toString();throughText=c.through.toString();resolutionText=c.resolution.name;focusedDateText=null
     }
     fun back() { scene.breadcrumb.dropLast(1).lastOrNull()?.let(::navigate) ?: onBack() }
     BackHandler(onBack = ::back)
     val assistantSelection = runCatching {
         healthHistoryAssistantSelection(key.copy(sourceKey = scene.sources.firstOrNull { it.selected }?.key ?: source), from, through, zone)
     }.getOrNull()
-    HealthHistory2027(scene, focus, { focus = it }, { resolutionText = it.name; focus = null }, ::navigate,
-        { source = it; focus = null }, ::navigate, { day ->
+    HealthHistory2027(scene, focus, { index -> focusedDateText=index?.let { scene.columns.getOrNull(it)?.from?.toString() } },
+        { resolutionText = it.name; focusedDateText = null }, ::navigate,
+        { source = it; focusedDateText = null }, ::navigate, { day ->
             scene.sources.firstOrNull { it.selected }?.let { chosen -> onDay(key.copy(sourceKey=chosen.key),day) }
         }, { retry++ }, ::back, onCatchUp, onExplain = onAssistant?.takeIf { assistantSelection != null }?.let { assistant -> {
             assistant("Qu’est-ce qui est observé sur cette période ?", assistantSelection)

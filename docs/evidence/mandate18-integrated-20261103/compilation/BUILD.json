@@ -1,0 +1,17 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "Gradle": "9.6.0",
+  "Result": "PASS",
+  "Duration": "15m24s",
+  "ActionableTasks": 119,
+  "ExecutedTasks": 119,
+  "RawLog": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\mandate18-recovery-gradle-samsung.log",
+  "RawLogBytes": 2412111,
+  "RawLogSha256": "002C0374007E5D43D97ED6BF4134916F6D75D458722669DFD521AEBCB493B260",
+  "Worktree": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-source18-20261103",
+  "InitialAttempt": "Failed before Kotlin: OneDrive cache metadata.bin was a reparse point; no source change",
+  "Recovery": "Plain temporary checkout and new cache outside OneDrive",
+  "ApksBuilt": false,
+  "DeviceExecutions": 0
+}

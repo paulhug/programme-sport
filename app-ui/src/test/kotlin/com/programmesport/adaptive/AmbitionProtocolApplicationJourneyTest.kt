@@ -16,8 +16,25 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.SQLiteMode
 
+/**
+ * This application journey checks the draft persistence boundary and a reopened real Room journal.
+ * The draft store is deliberately in memory: Windows cannot fsync Android-style directories.
+ * Encrypted draft durability, hardware keys and process death remain separate native qualifications.
+ */
+class AmbitionProtocolJourneyApplication : TestSportApplication() {
+    val databaseName = "p.db"
+    override fun createDatabase(): LocalDatabase = Room.databaseBuilder(this, LocalDatabase::class.java, databaseName).build()
+    private val draftStore = object : AmbitionDraftPersistence {
+        @Volatile private var saved: AmbitionDraft? = null
+        override fun load(): AmbitionDraft? = saved
+        override fun save(draft: AmbitionDraft) { saved = draft }
+        override fun clear() { saved = null }
+    }
+    internal override fun createAmbitionDraftPersistence(): AmbitionDraftPersistence = draftStore
+}
+
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = AmbitionPlacementJourneyApplication::class)
+@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = AmbitionProtocolJourneyApplication::class)
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class AmbitionProtocolApplicationJourneyTest {
@@ -56,8 +73,8 @@ class AmbitionProtocolApplicationJourneyTest {
         }
         assertEquals(beforeTest, compose.repositoryFixture { vm.repo.currentKinds(setOf("test", "activity", "benchmark", "session")) })
         assertNull(vm.ambitionAtelier.action.value)
-        val app = ApplicationProvider.getApplicationContext<AmbitionPlacementJourneyApplication>()
-        compose.awaitOrDump("typed creation draft saved", 20_000) {
+        val app = ApplicationProvider.getApplicationContext<AmbitionProtocolJourneyApplication>()
+        compose.awaitOrDump("typed creation draft handed to its persistence boundary", 20_000) {
             compose.repositoryFixture { app.createAmbitionDraftPersistence().load()?.configuration?.choices?.singleOrNull()?.protocolId == "hang_max" }
         }
         compose.onNodeWithText("Retour à Programmes").performScrollTo().performClick()
@@ -70,7 +87,16 @@ class AmbitionProtocolApplicationJourneyTest {
         compose.awaitOrDump("honest measured state after explicit comparison choice", 20_000) {
             !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.presentation.value.state.rows.any { it.nature == CapacityNature.MEASUREMENT && it.valueFr == "40 secondes" }
         }
-        assertTrue(vm.ambitionAtelier.clarifications.value.questions.isEmpty())
+        // A grip measurement answers its own requirement, never another capacity in this phrase.
+        val clarification = vm.ambitionAtelier.clarifications.value
+        assertTrue(clarification.questions.none { it.requirementId == requirement })
+        assertEquals(mapOf("grip" to "pronation", "load" to "bodyweight"),
+            clarification.selections.single { it.requirementId == requirement }.selected!!.conditions)
+        clarification.questions.forEach { question ->
+            val proof = vm.ambitionAtelier.presentation.value.state.rows.single { it.id == question.requirementId }
+            assertEquals(CapacityNature.UNKNOWN, proof.nature)
+            assertTrue("An unrelated capacity must not inherit the hang measurement", proof.sources.isEmpty())
+        }
         compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("configured adoption P4 prepared", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }

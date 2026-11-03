@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import com.programmesport.GeoPoint
 import com.programmesport.RunMode
 import com.programmesport.RunningRoute
+import com.programmesport.nav.CourseCues
 import com.programmesport.outing.*
 import java.io.File
 import java.io.IOException
@@ -27,11 +28,15 @@ class OutdoorGuidanceRecoveredFinishTest {
     // encryption belong to their existing Android qualification, not this host adapter.
     private class SyntheticJournal(private val root: File) : OutingPersistence {
         var rejectStop = false
+        var rejectStart = false
         private fun file(id: String) = File(root, "$id.jsonl")
         override fun append(id: String, line: String) {
             val mark = Json.parseToJsonElement(line).jsonObject["mark"] as? JsonObject
             if (rejectStop && mark?.get("kind")?.jsonPrimitive?.content == "STOP") {
                 throw IOException("SYNTHETIC_STOP_NOT_COMMITTED")
+            }
+            if (rejectStart && mark?.get("kind")?.jsonPrimitive?.content == "START") {
+                throw IOException("SYNTHETIC_START_NOT_COMMITTED")
             }
             root.mkdirs()
             file(id).appendText(line + "\n")
@@ -61,6 +66,29 @@ class OutdoorGuidanceRecoveredFinishTest {
             first.accept(45.0001, 6.0, time, 5.0, null)
             assertTrue(snapshot.isFile)
             return first.state.value.metadata!!.id
+        }
+        fun blockCleanup(): File = File(resume, "resume.json.tmp").also {
+            check(it.mkdir())
+            File(it, "SYNTHETIC-retained").writeText("keep")
+        }
+        suspend fun finishWithoutGuidanceOwner() {
+            // Inject the valid checkpoint left by an older process: STOP is canonical,
+            // while the separate guidance owner never received its retirement call.
+            val recovered = OutdoorRecordingRuntime(OutingStore(storage)) { time }
+            recovered.refresh()
+            time = time.plusSeconds(60)
+            recovered.finish()
+            assertTrue(snapshot.isFile)
+        }
+    }
+
+    private class Output(private val failSilence: Boolean = false) : GuidanceOutput {
+        var silences = 0
+        override fun speak(cue: CourseCues.Cue) {}
+        override fun haptic(pattern: CourseCues.Haptic) {}
+        override fun silence() {
+            silences++
+            if (failSilence) throw IllegalStateException("SYNTHETIC_AUDIO_STOP_UNCONFIRMED")
         }
     }
 
@@ -122,5 +150,119 @@ class OutdoorGuidanceRecoveredFinishTest {
         assertFalse(guidance.state.value.active)
         assertEquals(RecorderPhase.STOPPED, fixture.store.loadRecording(id)!!.phase)
         assertEquals(samples, fixture.store.readJournal(id))
+    }
+
+    @Test fun cleanupFailureStopsGuidanceAndKeepsTheCommittedFinishVisible() = runBlocking {
+        val fixture = Fixture()
+        val id = fixture.begin()
+        val samples = fixture.store.readJournal(id)
+        val guidance = fixture.guidance()
+        val recovered = fixture.recording(guidance)
+        recovered.refresh()
+        assertTrue(guidance.open(route, OutdoorKind.WALK))
+        val output = Output().also { guidance.output = it }
+        val blocked = fixture.blockCleanup()
+        time = time.plusSeconds(60)
+
+        val failure = runCatching { recovered.finish() }.exceptionOrNull()
+
+        assertNull("A cleanup refusal cannot turn an already committed STOP into an interruption", failure)
+        assertEquals(RecorderPhase.STOPPED, fixture.store.loadRecording(id)!!.phase)
+        assertEquals(OutdoorRecordingPhase.FINISHED, recovered.state.value.phase)
+        assertEquals(1, output.silences)
+        assertFalse(guidance.state.value.active)
+        assertFalse(guidance.state.value.announcing)
+        assertTrue(guidance.state.value.message.orEmpty().contains("nettoyage"))
+        assertEquals(guidance.state.value.message, recovered.state.value.message)
+        assertEquals("keep", File(blocked, "SYNTHETIC-retained").readText())
+        assertEquals(samples, fixture.store.readJournal(id))
+        assertFalse("A failed retirement cannot be reopened while cleanup is still refused",
+            guidance.open(route, OutdoorKind.WALK))
+    }
+
+    @Test fun aNewOutingRetiresAValidResidualCheckpointBeforeCreatingAnotherJournal() = runBlocking {
+        val fixture = Fixture()
+        val id = fixture.begin()
+        val samples = fixture.store.readJournal(id)
+        fixture.finishWithoutGuidanceOwner()
+        val guidance = fixture.guidance()
+        val next = fixture.recording(guidance)
+        next.refresh()
+        assertEquals(OutdoorRecordingPhase.FINISHED, next.state.value.phase)
+
+        next.start(OutdoorKind.WALK, "Next outing", route.distanceM, route.id, true, true)
+
+        assertFalse("The previous valid checkpoint must be retired before the new outing can guide", fixture.snapshot.exists())
+        assertNotEquals(id, next.state.value.metadata!!.id)
+        assertEquals(samples, fixture.store.readJournal(id))
+        assertTrue(guidance.open(route, OutdoorKind.WALK))
+        assertFalse(guidance.state.value.resumed)
+    }
+
+    @Test fun refusedCleanupCreatesNoNewOutingAndTheServiceKeepsCanonicalFinishedHistory() = runBlocking {
+        val fixture = Fixture()
+        val id = fixture.begin()
+        fixture.finishWithoutGuidanceOwner()
+        val blocked = fixture.blockCleanup()
+        val guidance = fixture.guidance()
+        val next = fixture.recording(guidance)
+        next.refresh()
+        val ticket = requireNotNull(next.commandTicket())
+        assertTrue(next.attachService("synthetic-owner", ticket))
+
+        val failure = runCatching { next.start(OutdoorKind.WALK, "Refused outing", null, route.id, true, true) }.exceptionOrNull()
+
+        assertNotNull("A fresh recording cannot inherit a checkpoint whose retirement failed", failure)
+        assertEquals(listOf(id), fixture.store.ids())
+        next.failClosedFromService("synthetic-owner", ticket, "Synthetic command failed")
+        assertEquals(OutdoorRecordingPhase.FINISHED, next.state.value.phase)
+        assertEquals(id, next.state.value.metadata!!.id)
+        assertTrue(next.state.value.message.orEmpty().contains("nettoyage"))
+        assertEquals(RecorderPhase.STOPPED, fixture.store.loadRecording(id)!!.phase)
+        assertTrue(File(blocked, "SYNTHETIC-retained").delete())
+        assertTrue(blocked.delete())
+        next.start(OutdoorKind.WALK, "Accepted next outing", null, route.id, true, true)
+        assertTrue(guidance.open(route, OutdoorKind.WALK))
+        assertFalse(guidance.state.value.resumed)
+    }
+
+    @Test fun anUnconfirmedAudioStopCannotKeepGuidanceActiveOrSkipSnapshotCleanup() = runBlocking {
+        val fixture = Fixture()
+        fixture.begin()
+        val guidance = fixture.guidance()
+        assertTrue(guidance.open(route, OutdoorKind.WALK))
+        val output = Output(failSilence = true).also { guidance.output = it }
+
+        val failure = runCatching { guidance.close() }.exceptionOrNull()
+
+        assertNull(failure)
+        assertEquals(1, output.silences)
+        assertFalse(guidance.state.value.active)
+        assertFalse(guidance.state.value.announcing)
+        assertFalse(fixture.snapshot.exists())
+        assertTrue(guidance.state.value.message.orEmpty().contains("annonces"))
+        assertTrue(guidance.state.value.message.orEmpty().contains("confirm"))
+    }
+
+    @Test fun failureAfterCreatingNewMetadataDoesNotReuseThePreviousFinishedViewAsProof() = runBlocking {
+        val fixture = Fixture()
+        val previousId = fixture.begin()
+        fixture.finishWithoutGuidanceOwner()
+        val next = fixture.recording(fixture.guidance())
+        next.refresh()
+        assertEquals(OutdoorRecordingPhase.FINISHED, next.state.value.phase)
+        val ticket = requireNotNull(next.commandTicket())
+        assertTrue(next.attachService("synthetic-owner", ticket))
+        fixture.storage.rejectStart = true
+
+        assertTrue(runCatching { next.start(OutdoorKind.WALK, "Incomplete creation", null, route.id, true, true) }.exceptionOrNull() is IOException)
+        next.failClosedFromService("synthetic-owner", ticket, "Synthetic new recording failed")
+
+        assertEquals(2, fixture.store.ids().size)
+        assertEquals(OutdoorRecordingPhase.INTERRUPTED, next.state.value.phase)
+        val incompleteId = fixture.store.ids().single { it != previousId }
+        assertEquals(fixture.store.metadata(incompleteId), next.state.value.metadata)
+        assertEquals(0, next.state.value.samples)
+        assertEquals(0.0, next.state.value.report!!.distanceM, 0.0)
     }
 }

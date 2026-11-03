@@ -1,0 +1,24 @@
+{
+  "source": "d9ae4a2bd4f3778a54118eccb80af5da4db0ff1e",
+  "baseClientBlob": "0e45e26fffab3c80741fb1fc9822d39679189d21",
+  "baseClientSameAsSource18": true,
+  "kind": "Isolated Robolectric SDK34 Messenger/IBinder boundary; pinned source16 app plus received IPC source overlay; Application and manifest NONE",
+  "red": "assistant-binder-send-red2-xml",
+  "redTests": 3,
+  "green": "assistant-binder-send-final-xml",
+  "greenTests": 6,
+  "failures": 0,
+  "scope": [
+    "DeadObjectException retires only captured generation and Messenger",
+    "Pending requests of retired binding fail promptly",
+    "Next request can bind without waiting for Android death callback",
+    "Late old send failure leaves newer binding untouched",
+    "TransactionTooLargeException does not retire other accepted requests",
+    "Raw failure does not claim actual process death without Android evidence"
+  ],
+  "noIntegrated18Qualification": true,
+  "noPhysicalNativeQualification": true,
+  "reference": "https://developer.android.com/reference/android/os/DeadObjectException",
+  "provenance": "assistant-binder-send-final-provenance.json",
+  "sourceHashes": "android-mandate16-evidence/overlays/assistant-binder-send-final-sources.json"
+}

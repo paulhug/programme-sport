@@ -1,0 +1,13 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "RuntimeFile": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\gradle-engine-core-test-runtime.json",
+  "RuntimeSha256": "89B86F2B645280E44E3AB69F7B1E4433841C8D2A3A0B5641E71FD5069E01615A",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.AssistantToolFailureTest",
+    "com.programmesport.AssistantToolboxTest"
+  ],
+  "Overlays": []
+}

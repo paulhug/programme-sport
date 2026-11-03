@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RemoteBinderSendFailureTest" tests="6" failures="0" skipped="0" time="6.107">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" name="oversizedTransactionDoesNotRetireOtherAcceptedRequests" time="4.080"></testcase>
+<testcase classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" name="failedStopSignalCannotLeaveTheChatWaitingForAnImpossibleReply" time="0.065"></testcase>
+<testcase classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" name="deadSendUnbindsAndNextConversationGetsANewMessengerWithoutWaitingForAndroidCallback" time="0.071"></testcase>
+<testcase classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" name="oldSendFailureCannotRetireANewerBindingOrItsPendingReply" time="0.030"></testcase>
+<testcase classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" name="rawSendFailureRetiresBindingWithoutInventingAProcessDeath" time="0.180"></testcase>
+<testcase classname="com.programmesport.adaptive.RemoteBinderSendFailureTest" name="failedSendAlsoTerminatesOtherRequestsOwnedByTheDeadProcess" time="0.026"></testcase>
+</testsuite>

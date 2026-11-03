@@ -1,0 +1,308 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "Profile": "Samsung debug true; D20 false",
+  "Runtime": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-source18-20261103",
+  "Snapshot": "mandate18-recovery-source-snapshot.json",
+  "IntegratedRaw": {
+    "Tests": 18,
+    "Passed": 17,
+    "Failed": 1,
+    "Ignored": 0,
+    "ProductOverlays": 0,
+    "ReplayedPassingTests": 0
+  },
+  "DraftDiagnosis": "Original failure is a timeout waiting for saved encrypted draft. Code review traces save through EncryptedOutingPersistence.importAbsent and directory FileChannel.force; independent probe passes regular-file force and refuses directory open with Windows AccessDeniedException. This is a host filesystem diagnosis, not an Android persistence qualification.",
+  "OracleDiagnosis": "A 40-second hang measurement resolves the grip requirement only. The phrase also creates pull_strength; that independent capacity must remain UNKNOWN with empty sources. Final test asserts this and retains all canonical creation/reopen/review/undo checks.",
+  "CommitProtocol": "86f5b560f28777d10579d57d9f3eff93107e098a",
+  "CommitBody": "61c4e61fcce86d361e9f9d222ae099304f6418c8",
+  "Limits": [
+    "No encrypted-draft durability, hardware-key, process-death or physical TalkBack claim from these host tests.",
+    "Raw source18 result remains 17 pass / 1 fail; bounded test fixture PASS is separately identified.",
+    "Final protocol and Android34 logs/XML completed, but process exits were not observed after session interruption.",
+    "Initial body red proves missing semantic name; later fixture correction adds matching synthetic Session.actual only, with product delta unchanged."
+  ],
+  "ProbeExitCode": 0,
+  "ProbeArtifacts": [
+    {
+      "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\DirectoryForceProbe.java",
+      "Sha256": "B8EF3ED38B363DE0B2AA2ED6320936DDC9808454F65E756393D96419024D0A39"
+    },
+    {
+      "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\chemin-mandate18-directory-force-probe.log",
+      "Sha256": "8FBD132E749810174BAD06B49C40DF6AA74E5C9EA8E69A5045AE3CB69D66D113"
+    }
+  ],
+  "Runs": [
+    {
+      "Label": "chemin-mandate18-engine",
+      "Sdk": null,
+      "Overlay": "none",
+      "ObservedProcessExitCode": 0,
+      "Meaning": "Integrated Progress engine, 7 tests, compiled module runtime",
+      "Suites": [
+        {
+          "Name": "com.programmesport.experience.progress.ProgressUniverseTest",
+          "Tests": 7,
+          "Failures": 0,
+          "Skipped": 0,
+          "Seconds": 1.142,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\chemin-mandate18-engine\\TEST-com.programmesport.experience.progress.ProgressUniverseTest.xml",
+          "Sha256": "2F8570F196E7DE4D051EF265C9FBDC74E09E5BDBCA1DB26D3EF5352EF2828019"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\chemin-mandate18-engine.log",
+          "Sha256": "011BA555F7C46753546E735346F63DC570F374F7AEAEE6A6419C9F26BA96BD33"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\chemin-mandate18-engine-runtime-provenance.json",
+          "Sha256": "4B9485B15CD8DAC1BDCDCEE1F3947D7D1A14F688D5C0D980A2FE2826131E2D08"
+        }
+      ]
+    },
+    {
+      "Label": "chemin-mandate18-android34",
+      "Sdk": 34,
+      "Overlay": "none",
+      "ObservedProcessExitCode": null,
+      "Meaning": "Integrated Atelier 4 + Progress UI 5 + canonical edit caller 1; complete XML and logs, process handle unavailable after runtime recovery",
+      "Suites": [
+        {
+          "Name": "com.programmesport.adaptive.AmbitionAtelierDraftNavigationTest",
+          "Tests": 4,
+          "Failures": 0,
+          "Skipped": 0,
+          "Seconds": 16.72,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\chemin-mandate18-android34\\TEST-com.programmesport.adaptive.AmbitionAtelierDraftNavigationTest.xml",
+          "Sha256": "BD5A90E667642BFEBCCA4B643E83A3D0606092B982D705BBE823F9B124D09E59"
+        },
+        {
+          "Name": "com.programmesport.adaptive.Progress2027JourneyTest",
+          "Tests": 5,
+          "Failures": 0,
+          "Skipped": 0,
+          "Seconds": 1.605,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\chemin-mandate18-android34\\TEST-com.programmesport.adaptive.Progress2027JourneyTest.xml",
+          "Sha256": "7816F07CC10B71A95A5D1A556C5FDD2151BC1F4F5EE8EC7A5C958F304AF92E1A"
+        },
+        {
+          "Name": "com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest#editingUsesTheExistingGoalFormAndReturnsToTheSameProgressDetail",
+          "Tests": 1,
+          "Failures": 0,
+          "Skipped": 0,
+          "Seconds": 12.708,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\chemin-mandate18-android34\\TEST-com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest_editingUsesTheExistingGoalFormAndReturnsToTheSameProgressDetail.xml",
+          "Sha256": "74BBF853A7F3E3B6C76EB7F4AF5F47CC9CDBAF3E450FD49ADAC8BC295812CD61"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\chemin-mandate18-android34.log",
+          "Sha256": "BBFD6A45938536CD7D00CA5CC39E825810F78C3786C96EC888587B54D7360046"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\chemin-mandate18-android34-runtime-provenance.json",
+          "Sha256": "48346004EB4AB66CB1AD863D5D1AEC9D35BC6EDDF09C432CDD64729FA1AE02F9"
+        }
+      ]
+    },
+    {
+      "Label": "chemin-mandate18-android36",
+      "Sdk": 36,
+      "Overlay": "none",
+      "ObservedProcessExitCode": 1,
+      "Meaning": "Original encrypted draft wait fails at line60; retained as failure, not replaced by bounded fixture result",
+      "Suites": [
+        {
+          "Name": "com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest#declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement",
+          "Tests": 1,
+          "Failures": 1,
+          "Skipped": 0,
+          "Seconds": 42.123,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\chemin-mandate18-android36\\TEST-com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest_declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement.xml",
+          "Sha256": "86E9E4956C8D5CD95A1A4B5A2A9578106EA91365AD1D26DA7977DC81DAB755F2"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\chemin-mandate18-android36.log",
+          "Sha256": "701D4245000F2F916C880BE525F8A6BCC71A44C101FCFC5490A140D2D6725A1C"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\chemin-mandate18-android36-runtime-provenance.json",
+          "Sha256": "AE9310DEAFED143D2485D42FC5445EF804A110DAC31F43CB4EB2C99AB857ECB1"
+        }
+      ]
+    },
+    {
+      "Label": "protocol-boundary-test-fixture18",
+      "Sdk": 36,
+      "Overlay": "test-only memory draft persistence",
+      "ObservedProcessExitCode": 1,
+      "Meaning": "Passes original persistence boundary blocker; overbroad empty-all-questions assertion fails",
+      "Suites": [
+        {
+          "Name": "com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest#declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement",
+          "Tests": 1,
+          "Failures": 1,
+          "Skipped": 0,
+          "Seconds": 16.13,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\protocol-boundary-test-fixture18\\TEST-com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest_declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement.xml",
+          "Sha256": "56C69628A60500A850CCC45973E247FB93DBB8FE35855BAD072D9AD50CEB9850"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\protocol-boundary-test-fixture18.log",
+          "Sha256": "7E20899A2A34E746F01B13138723EDD38A84626D71972C121E96663748C2F4EB"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\protocol-boundary-test-fixture18-runtime-provenance.json",
+          "Sha256": "F2DBFB35184BBB008D8C57F4550549DBE67DC2D9E46750DECD150362D65E57EF"
+        }
+      ]
+    },
+    {
+      "Label": "protocol-boundary-diagnostic18",
+      "Sdk": 36,
+      "Overlay": "test-only memory draft persistence and assertion diagnosis",
+      "ObservedProcessExitCode": 1,
+      "Meaning": "Remaining a0/muscle.pull_strength is independent unknown capacity; hang40s only supports grip",
+      "Suites": [
+        {
+          "Name": "com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest#declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement",
+          "Tests": 1,
+          "Failures": 1,
+          "Skipped": 0,
+          "Seconds": 31.095,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\protocol-boundary-diagnostic18\\TEST-com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest_declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement.xml",
+          "Sha256": "81BE709B5D14C7E7D5515F7C467C3286CB8E4B8583FFE556964AC5DCBF48BF19"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\protocol-boundary-diagnostic18.log",
+          "Sha256": "F60488D9ED61E43703B6351EA927F91F90CABD45790141C45D979CFAFEFE80CD"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\protocol-boundary-diagnostic18-runtime-provenance.json",
+          "Sha256": "C28D1B7FB75F976A6CE6D96164E5818EAFA0E8E413C45679AC517F346B81D9A9"
+        }
+      ]
+    },
+    {
+      "Label": "protocol-boundary-final18",
+      "Sdk": 36,
+      "Overlay": "test-only fixture and capacity-specific oracle",
+      "ObservedProcessExitCode": null,
+      "Meaning": "Complete PASS XML/log; canonical Room reopen, configured goal creation, reviewed update and undo; process exit not captured",
+      "Suites": [
+        {
+          "Name": "com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest#declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement",
+          "Tests": 1,
+          "Failures": 0,
+          "Skipped": 0,
+          "Seconds": 22.526,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\protocol-boundary-final18\\TEST-com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest_declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement.xml",
+          "Sha256": "7D3A79603C7B89F29F431B16C5F21CB15A479F2DDC51CCD19FE4E0ECAF7B88C7"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\protocol-boundary-final18.log",
+          "Sha256": "79AFE58412A40941E95D25AE2C4CD04921D8067D4B1F3E8F0E4129AE53E1A0B5"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\protocol-boundary-final18-runtime-provenance.json",
+          "Sha256": "CF9D8BB07C1D4EBB7E099429245BF32A9C4231C1214399C26D2E9A64BE5849EF"
+        }
+      ]
+    },
+    {
+      "Label": "body-comparison-a11y-red18",
+      "Sdk": 34,
+      "Overlay": "test-only new accessibility regression",
+      "ObservedProcessExitCode": 1,
+      "Meaning": "Expected failure at missing Text on actionable Role.Switch body-compare",
+      "Suites": [
+        {
+          "Name": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+          "Tests": 1,
+          "Failures": 1,
+          "Skipped": 0,
+          "Seconds": 13.261,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\body-comparison-a11y-red18\\TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml",
+          "Sha256": "99745A1B456361579819BF048EF6D1BE09B7C7A1F9A8D4D9444FCA488EDD2C43"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\body-comparison-a11y-red18.log",
+          "Sha256": "74F686DACD324ED68F3E2FE8D08FB73F8C79560E9198DA3160BF1344389A22F5"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\body-comparison-a11y-red18-runtime-provenance.json",
+          "Sha256": "711A7C9C7BE5F93B55CD87F064C5F4D33D7772A3A6D1B12DE3C19A52AC00D729"
+        }
+      ]
+    },
+    {
+      "Label": "body-comparison-a11y-green18",
+      "Sdk": 34,
+      "Overlay": "DigitalBody2027 and accessibility test",
+      "ObservedProcessExitCode": 1,
+      "Meaning": "Accessible name, role, action count, min48dp and 200percent text pass; incomplete fixture supplied Activity without Session.actual",
+      "Suites": [
+        {
+          "Name": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+          "Tests": 1,
+          "Failures": 1,
+          "Skipped": 0,
+          "Seconds": 33.033,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\body-comparison-a11y-green18\\TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml",
+          "Sha256": "85064C54BDB2BC1C043DF81159BEB221219AA3FB88EE535909033E16B62BA20C"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\body-comparison-a11y-green18.log",
+          "Sha256": "D03B54D051142C5657D9DE9DAA9161E2E28FA608E847BA1712FD0810BBA5DD9D"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\body-comparison-a11y-green18-runtime-provenance.json",
+          "Sha256": "5675DEE9358154C1691E4051F46DE8A1BEFDADFDDE00C911495B410AD9C9F063"
+        }
+      ]
+    },
+    {
+      "Label": "body-comparison-a11y-final18",
+      "Sdk": 34,
+      "Overlay": "DigitalBody2027 and final test with corresponding synthetic sessions",
+      "ObservedProcessExitCode": 0,
+      "Meaning": "Name, single action, role, target, 200percent no overflow, spoken comparison, restoration and off all pass",
+      "Suites": [
+        {
+          "Name": "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+          "Tests": 1,
+          "Failures": 0,
+          "Skipped": 0,
+          "Seconds": 13.841,
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\xml\\body-comparison-a11y-final18\\TEST-com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest.xml",
+          "Sha256": "A3D11B139677C6C69B65250D308469E9BE9E87740D651B97223A27C3B0F9B287"
+        }
+      ],
+      "Artifacts": [
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\body-comparison-a11y-final18.log",
+          "Sha256": "1032AA0C411B171489D8809F5662DDC66F2E1C780856C2C47D0ABFF51A67FB18"
+        },
+        {
+          "File": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\body-comparison-a11y-final18-runtime-provenance.json",
+          "Sha256": "864CF74A04B0C353F2D8C00CE09EB0173D9E4AB018B83978EDE40A9550FC82B5"
+        }
+      ]
+    }
+  ]
+}

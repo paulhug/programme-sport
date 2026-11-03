@@ -42,9 +42,20 @@ class CloudBudgetLedger(private val store: CloudBudgetStore, private val clock: 
     }
     /** A provider receipt must confirm the final cost; no timeout-based release. */
     @Synchronized fun settle(id: String, actualMicros: Long) {
+        settleReceipt(id, actualMicros, allowOverReservation = false)
+    }
+    /**
+     * Record an already incurred, confirmed provider charge without disguising an underestimated reservation.
+     * This does not authorize spending: reserve still enforces the unchanged ceiling, including after restart.
+     * The transport must stop the current turn when the receipt exceeds its reserved amount.
+     */
+    @Synchronized fun settleConfirmedReceipt(id: String, actualMicros: Long) {
+        settleReceipt(id, actualMicros, allowOverReservation = true)
+    }
+    private fun settleReceipt(id: String, actualMicros: Long, allowOverReservation: Boolean) {
         update {state ->
             val reservation=requireNotNull(state.reservations[id]) {"Réservation inconnue."}
-            require(actualMicros in 0..reservation.maximumMicros)
+            require(actualMicros >= 0 && (allowOverReservation || actualMicros <= reservation.maximumMicros))
             // Charge late responses to the current month conservatively. Never create extra headroom.
             state.copy(spentMicros=Math.addExact(state.spentMicros,actualMicros),reservations=state.reservations-id)
         }

@@ -1,0 +1,110 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.programmesport.experience.health.SeriesKey
+import com.programmesport.healtharchive.HealthMetricExplorer
+import java.time.Instant
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.SQLiteMode
+
+/** Four synthetic measures, real archive, period navigation, source dialog and restoration. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],application=TestSportApplication::class,qualifiers="fr-rFR-w411dp-h1000dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class HealthHistorySelectionRefreshJourneyTest {
+    @get:Rule val compose=createComposeRule()
+
+    private fun selectColumn(x:Float) {
+        compose.awaitOrDump("current period chart ready",30000) {
+            compose.onAllNodesWithTag("health-history-chart").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("health-history-chart").performScrollTo()
+            .performTouchInput {click(percentOffset(x,.5f))}
+        compose.mainClock.advanceTimeBy(400)
+    }
+    private fun detail(text:String)=compose.onNode(hasAnyAncestor(hasTestTag("health-history-detail")) and hasText(text,substring=true))
+
+    @Test fun anOlderImportKeepsTheSelectedYearThenItsDayOriginalAndReturn() {
+        HealthFactDatabase().use { db ->
+            fun weight(id:String,at:String,value:Int)=HealthFactFixture.record(id=id,
+                a=Instant.parse(at),b=null,type="WeightRecord",v=value)
+            val chosen=weight("SYNTHETIC-selected","2024-05-16T08:00:00Z",70)
+            HealthFactFixture.put(db.data,listOf(weight("SYNTHETIC-first","2022-01-01T08:00:00Z",72),
+                chosen,weight("SYNTHETIC-last","2026-12-30T08:00:00Z",71)))
+            val chosenAt=Instant.parse(chosen.time.start)
+            val original=db.data.current(chosenAt,chosenAt.plusSeconds(1)).records.single()
+            val key=SeriesKey("weight","kg",HealthMetricExplorer.sourceKey(chosen))
+            var now=Instant.parse("2026-12-31T12:00:00Z")
+            lateinit var lifecycle:LifecycleRegistry
+            val restoration=StateRestorationTester(compose)
+            restoration.setContent {
+                val owner=LocalLifecycleOwner.current
+                SideEffect {lifecycle=owner.lifecycle as LifecycleRegistry}
+                MaterialTheme {Health2027({}, {}, {_,_->},dataOverride=db.data,
+                    initialMetricKey=HealthReading2027.keyText(key),clock={now})}
+            }
+            compose.awaitOrDump("initial metric ready",30000) {compose.onAllNodesWithTag("health-find-min").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("health-metric-history").performScrollTo().performClick()
+            compose.awaitOrDump("five calendar years",30000) {
+                compose.onAllNodesWithText("Mesures sur 3 années des 5",substring=true).fetchSemanticsNodes().isNotEmpty()
+            }
+            selectColumn(.3f) // 2023 is absent, never a zero or an original record.
+            detail("2023 : aucune mesure de cette source").assertExists()
+            compose.onNodeWithTag("health-history-open").assertDoesNotExist()
+            selectColumn(.5f) // 2024, index 2 in the initial five columns.
+            detail("2024 :").assertExists()
+
+            compose.runOnIdle {lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)}
+            compose.repositoryFixture {HealthFactFixture.put(db.data,listOf(weight("SYNTHETIC-older","2019-01-01T08:00:00Z",73)))}
+            compose.runOnIdle {
+                now=now.plusSeconds(121)
+                lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+            }
+            compose.awaitOrDump("older import extends the actual archive",30000) {
+                compose.onAllNodesWithText("Mesures sur 4 années des 8",substring=true).fetchSemanticsNodes().isNotEmpty()
+            }
+            // Reusing the old index would now select empty 2021 instead of 2024.
+            detail("2024 :").assertExists()
+            restoration.emulateSavedInstanceStateRestore()
+            compose.awaitOrDump("selected year after restoration",30000) {
+                compose.onAllNodes(hasAnyAncestor(hasTestTag("health-history-detail")) and hasText("2024 :",substring=true)).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
+            compose.awaitOrDump("year opened by months",30000) {compose.onAllNodesWithTag("health-history-res-month").fetchSemanticsNodes().any {it.config[androidx.compose.ui.semantics.SemanticsProperties.Selected]}}
+            selectColumn(.375f) // May.
+            detail("Mai 2024 :").assertExists()
+            compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
+            compose.awaitOrDump("month opened by days",30000) {compose.onAllNodesWithTag("health-history-res-day").fetchSemanticsNodes().any {it.config[androidx.compose.ui.semantics.SemanticsProperties.Selected]}}
+            selectColumn(.5f) // May 16, among 31 days.
+            detail("16 mai 2024 :").assertExists()
+            compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
+            compose.awaitOrDump("selected day in actual metric screen",30000) {compose.onAllNodesWithTag("health-find-min").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("health-find-min").performScrollTo().performClick()
+            compose.onNodeWithTag("health-point-evidence").performScrollTo().performClick()
+            compose.awaitOrDump("original source",30000) {compose.onAllNodesWithText("Données techniques brutes").fetchSemanticsNodes().isNotEmpty()}
+            restoration.emulateSavedInstanceStateRestore()
+            compose.awaitOrDump("original source restored",30000) {compose.onAllNodesWithText("Données techniques brutes").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText("Fermer").performClick()
+            compose.onNodeWithTag("health-back").assertTextContains("Historique",substring=true).performScrollTo().performClick()
+            compose.awaitOrDump("original selected day in history",30000) {
+                compose.onAllNodes(hasAnyAncestor(hasTestTag("health-history-detail")) and hasText("16 mai 2024 :",substring=true)).fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(original,db.data.source(original.revision))
+            assertEquals(2,db.data.runs().size)
+        }
+    }
+}

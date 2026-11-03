@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudResponseSizeTest" tests="4" failures="0" skipped="0" time="0.182">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="anthropicBoundsTheWholeSseResponse" time="0.086"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="anthropicBoundsOneHugeSseLine" time="0.044"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="mistralBoundsTheWholeSseResponse" time="0.038"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudResponseSizeTest" name="mistralBoundsOneHugeSseLine" time="0.015"></testcase>
+</testsuite>

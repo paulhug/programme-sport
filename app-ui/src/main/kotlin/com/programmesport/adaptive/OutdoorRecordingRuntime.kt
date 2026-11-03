@@ -137,6 +137,9 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         requireCurrentTicket(ticket)
         check(consented && permission) { "Consentement et autorisation de localisation nécessaires." }
         check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Termine d’abord la sortie ouverte." }
+        // This is a new recording, not a resume. Retire an older guidance checkpoint
+        // before creating its identity, including after recreation from canonical STOP.
+        guidance?.prepareNewRecording()
         val at=now(); val meta=OutingMetadata(UUID.randomUUID().toString(),kind,title.take(300),at.toEpochMilli(),plannedM,routeId,java.time.ZoneId.systemDefault().id.takeIf {it in java.time.ZoneId.getAvailableZoneIds()})
         store.create(meta);metadata=meta;incomplete=false;marks=mutableListOf(OutingMark(OutingMarkKind.START,at.toEpochMilli(),0))
         departureZone=ZoneId.systemDefault();lastSampleUse=null
@@ -196,9 +199,10 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
             store.appendMark(meta.id,OutingMark(OutingMarkKind.INTERRUPT,at.toEpochMilli(),store.readJournal(meta.id).size))
         }
         val current=session ?: OutdoorUse.Session.restore(requireNotNull(store.loadRecording(meta.id)).copy(phase=RecorderPhase.PAUSED),store.readMarks(meta.id),meta.plannedM,store)
-        current.stop(at);marks=store.readMarks(meta.id).toMutableList();session=null;guidance?.close()
+        current.stop(at);marks=store.readMarks(meta.id).toMutableList();session=null
+        val guidanceProblem=guidance?.closeOutcome()
         departureZone=null;lastSampleUse=null;noticeMutable.value=null
-        mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.FINISHED)
+        mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.FINISHED).copy(message=guidanceProblem)
     }
     suspend fun publication(id: String): com.programmesport.OutdoorPublication = io {
         check(metadata?.id==id && mutable.value.phase==OutdoorRecordingPhase.FINISHED)
@@ -311,8 +315,24 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     }
     internal suspend fun failClosedFromService(owner:String,ticket:String,message:String)=io {
         if(serviceOwner!=owner || !currentTicket(ticket)) return@io
+        // A rejected new START must not turn a previous committed STOP into an
+        // interrupted outing. Read the current identity, never trust an older UI view.
+        val saved=try { metadata?.id?.let {store.loadRecording(it)} }
+            catch (_: Exception) { null }
+        if(saved?.phase==RecorderPhase.STOPPED) {
+            session=null;positionMutable.value=OutdoorLocationState();noticeMutable.value=null
+            marks=store.readMarks(saved.id).toMutableList()
+            mutable.value=view(saved,OutdoorRecordingPhase.FINISHED).copy(message=guidance?.cleanupProblem
+                ?: "La sortie terminée est conservée. La commande n'a pas abouti.")
+            return@io
+        }
         session=null;positionMutable.value=OutdoorLocationState();incomplete=true
-        mutable.value=mutable.value.copy(phase=if(metadata==null) OutdoorRecordingPhase.EMPTY else OutdoorRecordingPhase.INTERRUPTED,incomplete=true,message=message)
+        val current=if(mutable.value.metadata?.id==metadata?.id) mutable.value else try {
+            requireNotNull(saved)
+            marks=store.readMarks(saved.id).toMutableList()
+            view(saved,OutdoorRecordingPhase.INTERRUPTED)
+        } catch (_: Exception) { OutdoorRecordedView(metadata=metadata,incomplete=true) }
+        mutable.value=current.copy(phase=if(metadata==null) OutdoorRecordingPhase.EMPTY else OutdoorRecordingPhase.INTERRUPTED,incomplete=true,message=message)
     }
     private fun view(saved: RecordingSummary,phase: OutdoorRecordingPhase): OutdoorRecordedView {
         val good=saved.samples.count {it.use in setOf(SampleUse.ACCEPTED,SampleUse.STILL)}
