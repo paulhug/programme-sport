@@ -1,0 +1,8 @@
+{
+  "base": "eaacc6d47007cebdb1d2e5da24c3df41ecdc9b88",
+  "sha256": {
+    "tools/native-durability/build_d20_candidate.py": "a57e79c9fb606c5713994c7237c562f45c8194214b60829b06f51fb5e8295b68",
+    "tools/native-durability/unsigned-d20.init.gradle": "0610bc2930ca583340a520cf1c02a5a8fa61b619489a6887ec6dc6abd2cdd0eb",
+    "tools/native-durability/test_build_d20_candidate.py": "7110499e5510c34912d51a7667b0551629622fa917f52b3869a6f6700783f2a7"
+  }
+}
