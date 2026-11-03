@@ -23,7 +23,7 @@ val priorityChoices = linkedMapOf("1.5" to "HAUTE", "1.0" to "MOYENNE", "0.5" to
 @Composable
 fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan) -> Unit,
                 activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit,
-                initialRoadmapId: String? = null) {
+                initialRoadmapId: String? = null, clockMillis: () -> Long = System::currentTimeMillis) {
     var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
     var section by rememberSaveable { mutableStateOf("trajectory") }
     var planningOpen by rememberSaveable { mutableStateOf(false) }
@@ -52,9 +52,9 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     LaunchedEffect(initialRoadmapId) {
         if (initialRoadmapId != null) activeGoalRoadmapId = initialRoadmapId
     }
-    var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); refreshTick=System.currentTimeMillis() } }
-    val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
+    var refreshTick by remember { mutableLongStateOf(clockMillis()) }
+    LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); refreshTick=clockMillis() } }
+    val tick=remember(state.entries,refreshTick) {clockMillis()}
     val input=remember(state.entries) { state.input(vm.pack) }
     val calculation=computed(state.entries,withoutEquipment,tick/60000) {
         SportDirector.overview(vm.pack,input,state.tests,tick,withoutEquipment).trajectory.also { vm.noteProposal(it, input, state.tests, tick) }
@@ -77,7 +77,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     }
     val activeGoalRoadmap = state.goals.find { it.id == activeGoalRoadmapId }
     if (activeGoalRoadmap != null) {
-        val roadmap = computed(activeGoalRoadmap, state.entries) {
+        val roadmap = computed(activeGoalRoadmap, state.entries, tick / 60000) {
             AdaptiveRoadmapEngine.buildForGoal(
                 pack = vm.pack,
                 goal = activeGoalRoadmap,
@@ -85,7 +85,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 tests = state.tests,
                 observations = state.observations,
                 trajectory = null,
-                now = System.currentTimeMillis()
+                now = tick
             )
         }
         val closeRoadmap = { activeGoalRoadmapId = null; if (initialRoadmapId != null) back() }

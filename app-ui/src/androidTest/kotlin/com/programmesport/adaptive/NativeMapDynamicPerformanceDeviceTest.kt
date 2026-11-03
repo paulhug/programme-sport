@@ -113,7 +113,9 @@ class NativeMapDynamicPerformanceDeviceTest {
 
     private inner class DynamicScene(scenario: String) : AutoCloseable {
         private val scene = NativeMapScene(compose)
-        private val online = mutableStateOf(false)
+        // D46: the product opens online immediately. The rule still requires the
+        // independent real-network bench opt-in before creating this scene.
+        private val online = mutableStateOf(true)
         private val locationEnabled = mutableStateOf(false)
         private val location = mutableStateOf(OutdoorLocationState())
         private val controls = OutdoorMapControls()
@@ -159,10 +161,9 @@ class NativeMapDynamicPerformanceDeviceTest {
 
         fun open(extra: JSONObject = JSONObject(), alreadySeenZone: Boolean = false): JSONObject {
             evidence.begin("opening", existingStyle = false)
-            // The first sample can witness an authorized local cache before network consent.
-            // Its clock already started before this first MapView was created, not here.
+            // Observe the actual default-on opening, including an already available cache.
+            // The clock started before the first MapView, with no warmup or late consent click.
             evidence.pulse()
-            compose.onNodeWithTag("cw065-open").performClick()
             // Observe all ten real seconds, including after a complete SDK callback or a
             // missed deadline. The evidence is flushed before any assertion can terminate it.
             while (evidence.phaseElapsedMs() < NativeOpeningRasterPixels.WINDOW_MS) {

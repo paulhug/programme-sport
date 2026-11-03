@@ -275,7 +275,7 @@ class NativeFiveAmbitionsDeviceTest {
         note("canonical_fixture_control","Journal.inspect + linked attempts + existing C4 reference-age rule")
     }
 
-    private fun open(phrase:String,configure:Boolean=true) {
+    private fun open(phrase:String,configure:Boolean=true,runningProtocol:String="run_marathon_42195") {
         programs()
         click("ambition-new")
         compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement(phrase)
@@ -304,16 +304,16 @@ class NativeFiveAmbitionsDeviceTest {
             assertEquals(before,repository {vm.repo.currentKinds(sports)})
             note("explicit_unknown",unknown.requirementId)
         }
-        if(configure) configureKnownProtocols()
+        if(configure) configureKnownProtocols(runningProtocol)
         val scene=vm.ambitionAtelier.presentation.value
         assertTrue(scene.state.rows.filter {it.nature==CapacityNature.UNKNOWN}.all {it.valueFr==null})
         note("known",scene.state.rows)
         click("ambition-step-path")
         note("path",scene.path)
     }
-    private fun configureKnownProtocols() {
+    private fun configureKnownProtocols(runningProtocol:String) {
         // Named choices only. No inferred numeric conditions, no fabricated measurement.
-        val desired=listOf("run_marathon_42195","run_10k","split_longitudinal_gap","split_straddle_gap","hang_max","plank_120")
+        val desired=listOf(runningProtocol,"run_10k","split_longitudinal_gap","split_straddle_gap","hang_max","plank_120").distinct()
         for(protocol in desired) {
             val questions=vm.ambitionAtelier.clarifications.value.questions.filter {q->q.options.any {it.protocol.id==protocol}}
             for(question in questions) {
@@ -383,12 +383,14 @@ class NativeFiveAmbitionsDeviceTest {
         assertEquals(before,repository {vm.repo.current()})
         note("source_inspected",source)
     }
-    private fun placeIfAvailable(goal:Goal) {
+    private fun placeIfAvailable(goal:Goal,required:Boolean=false) {
         val scene=requireNotNull(vm.ambitionPage.value)
         val candidates=scene.path.sessions.mapNotNull {it.candidate}
         if(candidates.isEmpty()) {
             compose.onNodeWithTag("ambition-detail-no-sessions").assertExists()
-            note("placement_NOT_EXECUTABLE","no candidate; no prescription invented for ${goal.name}");return
+            note("placement_NOT_EXECUTABLE","no candidate; no prescription invented for ${goal.name}")
+            check(!required) { "D20_FIVE_PLACEMENT_REQUIRES_AN_ACTUAL_CANDIDATE" }
+            return
         }
         // Choose an actual offered future day once; never substitute a prescription after P4 review.
         val candidate=requireNotNull(candidates.firstOrNull {offered ->
@@ -480,9 +482,9 @@ class NativeFiveAmbitionsDeviceTest {
         click("ambition-goal-${goal.id}")
         ready("same canonical ambition after Assistant") {vm.ambitionPage.value?.goalId==goal.id && has("ambition-detail")}
     }
-    private fun rehearse(index:Int,expected:Set<CoverageSeal>) {
+    private fun rehearse(index:Int,expected:Set<CoverageSeal>,runningProtocol:String="run_marathon_42195",requirePlacement:Boolean=false) {
         val phrase=phrases[index]
-        open(phrase)
+        open(phrase,runningProtocol=runningProtocol)
         val shown=vm.ambitionAtelier.presentation.value
         val actualSeal=shown.path.seal
         val before=repository {vm.repo.currentKinds(sports)}
@@ -496,7 +498,7 @@ class NativeFiveAmbitionsDeviceTest {
         assertEquals(before,repository {vm.repo.currentKinds(sports)})
         note("adopt_then_undo_exact",phrase)
         backToAmbitions()
-        open(phrase)
+        open(phrase,runningProtocol=runningProtocol)
         val adopted=adopt(phrase)
         assertNotNull(adopted.heldPath)
         reopen(adopted)
@@ -506,12 +508,31 @@ class NativeFiveAmbitionsDeviceTest {
         if(source!=null) {inspectSource(source);click("space-tab-chemin")}
         else note("source_NOT_AVAILABLE","No measured source; the UI must keep unknowns honest")
         stableAssistantAfterOwnAdoption(adopted)
-        placeIfAvailable(adopted)
+        placeIfAvailable(adopted,required=requirePlacement)
         note("demo_expected_seal",expected)
         assertTrue("DEMO_PATH_RENDER_OVER_3_SECONDS: $pathMilliseconds",pathMilliseconds<3_000)
         assertTrue("DEMO_SEAL_MISMATCH phrase=$phrase expected=$expected actual=$actualSeal; limits=${shown.path.notPreparedFr}",actualSeal in expected)
     }
-    @Test fun marathonFreePhraseP4UndoReadoptionAndActualCandidate()=rehearse(0,setOf(CoverageSeal.BUILT))
+    @Test fun marathonFreePhraseP4UndoReadoptionAndActualCandidate() {
+        // This placement smoke needs a current reference matching the protocol selected below.
+        // Keep the shared historical fixture and the other acquired scenarios unchanged.
+        val at=System.currentTimeMillis()-2*day
+        repository {
+            canonicalBenchmark("SYNTHETIC-placement-current-10k","run_10k",3600.0,at,
+                BenchmarkConditions("route",warmupDose=1,course=BenchmarkCourse("road",true,true,300,390)))
+            val facts=vm.repo.ambitionFacts(vm.pack)
+            val project=CheminProjector.project(listOf(AmbitionUnderstanding.understand(
+                "Je veux courir 10 km sur route en moins de 50 minutes.")),facts)
+            val reference=project.capacities.states.single {it.selection.scopeId==PathMethods.RUN_SCOPE}
+            assertEquals(CapacityNature.MEASUREMENT,reference.nature)
+            assertEquals(CapacityComparison.EXACT,reference.comparison)
+            assertEquals(CapacityFreshness.CURRENT_BY_RULE,reference.freshness)
+            assertEquals(3600.0,requireNotNull(reference.value).value,0.0)
+            assertTrue(BenchmarkReducer.journalIssues(vm.repo.backup().entries).isEmpty())
+            note("placement_current_comparable_reference",reference)
+        }
+        rehearse(0,setOf(CoverageSeal.BUILT),runningProtocol="run_10k",requirePlacement=true)
+    }
     @Test fun splitFreePhraseKeepsBothAxesAndUnmeasuredLimitsHonestThroughP4()=rehearse(1,setOf(CoverageSeal.BUILT))
     @Test fun diagonaleFreePhraseNeverInventsUltraNightOrTechnicalDescentProgram()=rehearse(2,setOf(CoverageSeal.ACCOMPANIED))
     @Test fun apneaFreePhraseRemainsAccompaniedAndNeverManufacturesAnAquaticSession()=rehearse(3,setOf(CoverageSeal.ACCOMPANIED))

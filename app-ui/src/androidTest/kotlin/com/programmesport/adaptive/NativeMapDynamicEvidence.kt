@@ -294,7 +294,7 @@ internal class NativeMapDynamicEvidence(
             .put("transport_failed", s.tiles.failed).put("transport_bytes", s.tiles.bytes)
             // Configuration is reported only when the real SDK success callback applied it.
             // Private content-disk/session hits are neither SDK cache hits nor real HTTPs.
-            .put("sdk_ambient_cache_target_bytes", 200L * 1024 * 1024)
+            .put("sdk_ambient_cache_target_bytes", MapLibreRasterCaching.CACHE_BYTES)
             .put("sdk_ambient_cache_configured_bytes", cacheAfter.sdkConfiguredBytes)
             .put("sdk_ambient_cache_configuration_failed", cacheAfter.sdkConfigurationFailed)
             .put("content_disk_cache_hits", if (cacheAfter.contentDiskHits >= cacheBefore.contentDiskHits && cacheAfter.contentDiskHits != Long.MAX_VALUE)
@@ -325,7 +325,7 @@ internal class NativeMapDynamicEvidence(
             .put("renderer_background_channel_tolerance", NativeOpeningRasterPixels.BACKGROUND_TOLERANCE)
             .put("minimum_non_neutral_percent_per_quadrant", NativeOpeningRasterPixels.MIN_NON_NEUTRAL_PERCENT)
             .put("minimum_rgb_variance", NativeOpeningRasterPixels.MIN_RGB_VARIANCE)
-            .put("opening_viewport_requirement", "OSM latitude45 longitude6 zoom14 bearing0 tilt0; unchanged dimensions across PixelCopy")
+            .put("opening_viewport_requirement", "OSM latitude45 longitude6 zoom${NativeOpeningRasterPixels.OPENING_ZOOM} bearing0 tilt0; unchanged dimensions across PixelCopy")
             .put("opening_viewport_check", "actual_camera_and_layer_before_and_after_pixelcopy_no_wait_or_camera_mutation")
             .put("pixel_observation_window_target_ms", NativeOpeningRasterPixels.WINDOW_MS)
             .put("pixel_observation_window_complete", openingPixels.complete(observedMs))
