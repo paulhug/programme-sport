@@ -20,7 +20,6 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
-import kotlin.math.abs
 import org.json.JSONObject
 import org.json.JSONArray
 import org.maplibre.android.maps.MapLibreMap
@@ -97,14 +96,13 @@ internal class NativeMapDynamicEvidence(
         val camera = map.cameraPosition
         val target = camera.target
         val layer = openingLayer()
-        val matches = target != null && abs(target.latitude - 45.0) < 0.00001 &&
-            abs(target.longitude - 6.0) < 0.00001 && abs(camera.zoom - 14.0) < 0.01 &&
-            minOf(abs(camera.bearing), abs(camera.bearing - 360.0)) < 0.01 &&
-            abs(camera.tilt) < 0.01 && layer == MapLayer.OSM.title
+        val matches = NativeOpeningRasterPixels.matchesOpeningViewport(target?.latitude, target?.longitude,
+            camera.zoom, camera.bearing, camera.tilt, layer == MapLayer.OSM.title)
         return JSONObject().put("latitude", target?.latitude ?: JSONObject.NULL)
             .put("longitude", target?.longitude ?: JSONObject.NULL).put("zoom", camera.zoom)
             .put("bearing", camera.bearing).put("tilt", camera.tilt).put("layer", layer)
             .put("width_px", view.width).put("height_px", view.height)
+            .put("expected_zoom", NativeOpeningRasterPixels.OPENING_ZOOM)
             .put("matches_opening_fixture", matches)
     }
 

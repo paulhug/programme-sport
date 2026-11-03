@@ -88,25 +88,40 @@ internal class EncryptedCloudKeyStore(context: Context, provider: String = "mist
 }
 
 /** L'interrupteur « Assistant en ligne » : un seul choix, réversible, appareil seulement. */
-internal class CloudAssistantPreferences(context: Context) {
+internal class CloudAssistantPreferences @JvmOverloads constructor(context: Context, private val onAccessRevoked: () -> Unit = {}) {
     private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
     /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
     val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
     var enabled: Boolean
         get() = prefs.getBoolean("enabled", false)
-        set(value) { prefs.edit().putBoolean("enabled", value).apply(); changes.value++ }
+        set(value) {
+            val revoked = enabled && !value
+            prefs.edit().putBoolean("enabled", value).apply()
+            if (revoked) onAccessRevoked()
+            changes.value++
+        }
     val model: String get() = prefs.getString("model", MistralProtocol.DEFAULT_MODEL) ?: MistralProtocol.DEFAULT_MODEL
     /** Consentement séparé : sans lui, l'accès Santé de l'Assistant est coupé quand il répond en ligne. */
     var healthConsent: Boolean
         get() = prefs.getBoolean("health", false)
-        set(value) { prefs.edit().putBoolean("health", value).apply(); changes.value++ }
+        set(value) {
+            val revoked = healthConsent && !value
+            prefs.edit().putBoolean("health", value).apply()
+            if (revoked) onAccessRevoked()
+            changes.value++
+        }
     /** L'IA imposée par la personne (sélecteur de l'Assistant) : AUTO, MISTRAL, CLAUDE, PHONE ou ENGINE. */
     var forced: String
         get() = prefs.getString("forced", "AUTO") ?: "AUTO"
         set(value) { prefs.edit().putString("forced", value).apply(); changes.value++ }
     /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
     fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
-    fun setPaused(provider: String, value: Boolean) { prefs.edit().putBoolean("paused-$provider", value).apply(); changes.value++ }
+    fun setPaused(provider: String, value: Boolean) {
+        val revoked = !paused(provider) && value
+        prefs.edit().putBoolean("paused-$provider", value).apply()
+        if (revoked) onAccessRevoked()
+        changes.value++
+    }
 }
 
 /**
@@ -124,9 +139,11 @@ private fun unavailable(message: String, cause: Throwable, replayBlocked: Boolea
         if (replayBlocked) CloudReplayBlocked(cause) else cause)
 
 private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: String, headers: Map<String, String>, body: String,
-                               attempt: CloudAttempt, onConnection: (HttpURLConnection?) -> Unit, onLine: (String) -> Unit): Int {
+                               attempt: CloudAttempt, onConnection: (HttpURLConnection?) -> Unit,
+                               ensureAllowed: () -> Unit, onLine: (String) -> Unit): Int {
     val connection = connect(URL(endpoint)).apply {
         requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
+        instanceFollowRedirects = false
         setRequestProperty("Content-Type", "application/json")
         headers.forEach { (k, v) -> setRequestProperty(k, v) }
     }
@@ -134,6 +151,9 @@ private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: St
     try {
         currentCoroutineContext().ensureActive()
         connection.outputStream.use {
+            // Opening the stream may block while the person revokes access or stops this provider.
+            currentCoroutineContext().ensureActive()
+            ensureAllowed()
             // Set BEFORE write: even a partial write can reach the provider.
             attempt.transmissionPossible = true
             it.write(body.toByteArray(Charsets.UTF_8))
@@ -183,7 +203,8 @@ internal class MistralChatBackend(
             val acc = MistralProtocol.Accumulator()
             val attempt = CloudAttempt()
             val status = try {
-                streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt, { current = it }) { line ->
+                streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt,
+                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.") }) { line ->
                     val t = acc.feed(line)
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
                 }
@@ -250,7 +271,8 @@ internal class AnthropicChatBackend(
             val acc = AnthropicProtocol.Accumulator()
             val attempt = CloudAttempt()
             val status = try {
-                streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt, { current = it }) { line ->
+                streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt,
+                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.") }) { line ->
                     val t = acc.feed(line)
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
                 }
@@ -299,8 +321,8 @@ internal class CloudArbiter(
         kotlinx.coroutines.withTimeoutOrNull(timeoutMs) { withContext(Dispatchers.IO) {
             val user = com.programmesport.IntentArbiter.request(text, previousAnswer)
             try {
-                mistralKey()?.let { ask(it, mistralLedger, mistral(user), true) }
-                    ?: claudeKey()?.let { ask(it, claudeLedger, claude(user), false) }
+                mistralKey()?.let { ask(it, mistralLedger, mistral(user), true, mistralKey) }
+                    ?: claudeKey()?.let { ask(it, claudeLedger, claude(user), false, claudeKey) }
             } catch (e: CancellationException) { throw e }
               catch (_: CloudReplayBlocked) { null }
               catch (_: Exception) { null }
@@ -326,7 +348,8 @@ internal class CloudArbiter(
         put("thinking", kotlinx.serialization.json.buildJsonObject { put("type", kotlinx.serialization.json.JsonPrimitive("disabled")) })
     }.toString()
 
-    private suspend fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean): com.programmesport.IntentVerdict? {
+    private suspend fun ask(key: String, ledger: CloudBudgetLedger, body: String, isMistral: Boolean,
+                            currentKey: () -> String?): com.programmesport.IntentVerdict? {
         val reservation = ledger.reserve(ARBITER_MAX_MICROS)
         val attempt = CloudAttempt()
         var settled = false
@@ -335,12 +358,18 @@ internal class CloudArbiter(
             currentCoroutineContext().ensureActive()
             val c = connect(URL(if (isMistral) MistralProtocol.ENDPOINT else AnthropicProtocol.ENDPOINT)).apply {
                 requestMethod = "POST"; doOutput = true; connectTimeout = 4_000; readTimeout = 5_000
+                instanceFollowRedirects = false
                 setRequestProperty("Content-Type", "application/json")
                 if (isMistral) setRequestProperty("Authorization", "Bearer $key")
                 else { setRequestProperty("x-api-key", key); setRequestProperty("anthropic-version", "2023-06-01") }
             }
             connection = c
-            c.outputStream.use { attempt.transmissionPossible = true; it.write(body.toByteArray(Charsets.UTF_8)) }
+            c.outputStream.use {
+                currentCoroutineContext().ensureActive()
+                if (currentKey() != key) throw CancellationException("Accès à l'arbitre révoqué.")
+                attempt.transmissionPossible = true
+                it.write(body.toByteArray(Charsets.UTF_8))
+            }
             currentCoroutineContext().ensureActive()
             val status = c.responseCode.also { attempt.status = it }
             if (status != 200) {

@@ -17,6 +17,7 @@ import com.programmesport.ActivityState
 import com.programmesport.chemin.c4.PathSessionCandidate
 import com.programmesport.chemin.c6.PathPlacement
 import com.programmesport.experience.actions.ActionView
+import com.programmesport.experience.actions.ActionPhase
 import com.programmesport.experience.ambition.AmbitionScenes
 import java.time.Instant
 import java.time.LocalDate
@@ -46,7 +47,8 @@ internal fun AmbitionPlacement2027(
     errorFr: String? = null,
     onPreview: ((PathSessionCandidate) -> Unit)? = null,
 ) {
-    BackHandler(onBack = onClose)
+    val writing = action?.phase == ActionPhase.WRITING
+    BackHandler { if (!writing) onClose() }
     var timeText by rememberSaveable(candidate) { mutableStateOf("") }
     var dayConfirmed by rememberSaveable(candidate) { mutableStateOf(false) }
     var selectedOffset by rememberSaveable(candidate) { mutableStateOf<Int?>(null) }
@@ -97,10 +99,10 @@ internal fun AmbitionPlacement2027(
                 supportingText = { Text("Pour un autre jour, retourne au chemin et demande une nouvelle lecture.") })
             if (zone.rules != ZoneId.systemDefault().rules)
                 Text("Fuseau · ${zone.id}", Modifier.testTag("ambition-placement-zone"), style = MaterialTheme.typography.bodyMedium)
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(dayConfirmed, role = Role.Checkbox) {
-                dayConfirmed = it; edited(clearOffsets = false)
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(dayConfirmed, enabled = !writing, role = Role.Checkbox) {
+                if (!writing) { dayConfirmed = it; edited(clearOffsets = false) }
             }.semantics(mergeDescendants = true) { }.testTag("ambition-placement-confirm-date")) {
-                Checkbox(dayConfirmed, null)
+                Checkbox(dayConfirmed, null, enabled = !writing)
                 Text("Je choisis ce jour pour cette séance", Modifier.weight(1f).padding(vertical = 12.dp))
             }
             Text("Environ ${envelope.estimatedMinutes} min.")
@@ -108,10 +110,10 @@ internal fun AmbitionPlacement2027(
                 ?: "Ton temps disponible pour ce jour n'est pas indiqué.", Modifier.testTag("ambition-placement-budget"))
         }
         OutlinedTextField(timeText, {
-            timeText = it; edited(clearOffsets = true)
+            if (!writing) { timeText = it; edited(clearOffsets = true) }
         }, Modifier.fillMaxWidth().testTag("ambition-placement-time").semantics {
             if (timeText.isEmpty()) stateDescription = "Aucune heure choisie"
-        }, singleLine = true, label = { Text("Heure de début") }, placeholder = { Text("HH:mm") },
+        }, enabled = !writing, singleLine = true, label = { Text("Heure de début") }, placeholder = { Text("HH:mm") },
             supportingText = { if (timeText.isNotEmpty() && time == null) Text("Indique une heure exacte au format HH:mm.") })
         if (overlaps.isNotEmpty() && zone != null && time != null) {
             Text("Cette heure existe deux fois. Choisis celle que tu souhaites.", style = MaterialTheme.typography.titleMedium)
@@ -119,9 +121,9 @@ internal fun AmbitionPlacement2027(
                 val civil = Instant.ofEpochMilli(at).atZone(zone)
                 val offset = civil.offset.totalSeconds
                 val label = placementOverlapLabel(civil.toLocalTime(), at == overlaps.minOrNull())
-                OutlinedButton({ selectedOffset = offset; edited(clearOffsets = false) },
+                OutlinedButton({ if (!writing) { selectedOffset = offset; edited(clearOffsets = false) } },
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { selected = selectedOffset == offset }
-                        .testTag("ambition-placement-offset-$offset")) { Text(if (selectedOffset == offset) "Choisi · $label" else label) }
+                        .testTag("ambition-placement-offset-$offset"), enabled = !writing) { Text(if (selectedOffset == offset) "Choisi · $label" else label) }
             }
         }
         selectedOffset?.let { offset ->
@@ -138,13 +140,14 @@ internal fun AmbitionPlacement2027(
         }
         errorFr?.let { Text(it, Modifier.testTag("ambition-placement-error").semantics { liveRegion = LiveRegionMode.Polite }) }
         onPreview?.let { preview ->
-            TextButton({ preview(candidate) }, Modifier.heightIn(min = 48.dp).testTag("ambition-placement-preview")) { Text("Relire l'aperçu de séance") }
+            TextButton({ if (!writing) preview(candidate) }, Modifier.heightIn(min = 48.dp).testTag("ambition-placement-preview"),
+                enabled = !writing) { Text("Relire l'aperçu de séance") }
         }
         Button({
             val chosen = input
             if (chosen != null) { submitted = chosen; onPrepare(candidate.id, chosen.date, chosen.time, chosen.zoneId, chosen.offset) }
-        }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-placement-prepare"), enabled = input != null && !busy) {
-            Text(if (busy) "Lecture du créneau en cours…" else "Préparer le placement")
+        }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-placement-prepare"), enabled = input != null && !busy && !writing) {
+            Text(when { writing -> "Enregistrement du créneau…"; busy -> "Lecture du créneau en cours…"; else -> "Préparer le placement" })
         }
         if (action == null) Text("Rien n'est ajouté au planning avant ta validation.", Modifier.testTag("ambition-placement-guarantee"))
         if (ready != null && sameReview && action?.keptFr != "La séance reste exactement celle proposée.") Text("La séance reste exactement celle proposée.",
@@ -156,7 +159,8 @@ internal fun AmbitionPlacement2027(
                 modifier = Modifier.testTag("ambition-placement-action"), confirmEnabled = mayConfirm)
             Text("Rien n'est ajouté au planning avant ta validation.", Modifier.testTag("ambition-placement-guarantee"))
         }
-        TextButton(onClose, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-placement-close")) { Text("Retour sans placer la séance") }
+        TextButton({ if (!writing) onClose() }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-placement-close"),
+            enabled = !writing) { Text("Retour sans placer la séance") }
     }
 }
 

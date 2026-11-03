@@ -91,6 +91,11 @@ class AmbitionPlacementApplicationJourneyTest {
         println("PLACEMENT_JOURNEY selected_future day=${envelope.civilDay} zone=${envelope.zoneId} time=$chosenTime")
         val targets = Codec.json.encodeToString(selected.plan.steps)
         compose.onNodeWithTag("ambition-detail-session-${selected.id}").performScrollTo().performClick()
+        compose.onNodeWithTag("training-preview").assertExists()
+        assertNull(vm.ambitionPlacement.state.value.candidate)
+        assertTrue(vm.state.value.activities.none { it.state == ActivityState.PLANNED })
+        compose.onNodeWithTag("training-preview-close").performClick()
+        compose.onNodeWithTag("ambition-detail-place-${selected.id}").performScrollTo().performClick()
         compose.awaitOrDump("explicit placement sheet", 20_000) {
             vm.ambitionPlacement.state.value.candidate != null && compose.onAllNodesWithTag("ambition-placement").fetchSemanticsNodes().isNotEmpty()
         }

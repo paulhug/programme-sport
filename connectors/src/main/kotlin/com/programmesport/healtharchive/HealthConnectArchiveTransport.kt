@@ -45,8 +45,16 @@ class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClie
     override suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch {
         // The original grant date is not exposed here. For an older request require explicit
         // extended-history access instead of presenting a permission-filtered empty result as full.
-        if(from<now().minus(java.time.Duration.ofDays(30)))check(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions()) { "HEALTH_HISTORY_PERMISSION_REQUIRED" }
-        return HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now).page(cursor)
+        val requiresHistory=from<now().minus(java.time.Duration.ofDays(30))
+        suspend fun requireHistoryAccess() {
+            if(requiresHistory)check(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions()) { "HEALTH_HISTORY_PERMISSION_REQUIRED" }
+        }
+        requireHistoryAccess()
+        val page=HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now).page(cursor)
+        // Revoking extended history need not revoke the record-family permission. Recheck
+        // after IPC so a filtered/in-flight historical page cannot advance local coverage.
+        requireHistoryAccess()
+        return page
     }
     override suspend fun changes(type: String,token: String): HealthConnectSourceChanges {
         check(allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }

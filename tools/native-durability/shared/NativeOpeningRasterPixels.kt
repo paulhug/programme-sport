@@ -9,6 +9,17 @@ import kotlin.math.abs
  */
 object NativeOpeningRasterPixels {
     const val FIXTURE = "osm-public-45-6-background-coverage-rgb-variance-v2"
+    // NativeRouteMap fits the fixture's single public origin at zoom 15 once
+    // the view has dimensions. Its initial remembered zoom 14 is transient.
+    // This only describes the tested view; it never moves the real camera.
+    const val OPENING_ZOOM = 15.0
+
+    fun matchesOpeningViewport(latitude: Double?, longitude: Double?, zoom: Double,
+        bearing: Double, tilt: Double, isOsm: Boolean): Boolean =
+        latitude != null && longitude != null && abs(latitude - 45.0) < 0.00001 &&
+            abs(longitude - 6.0) < 0.00001 && abs(zoom - OPENING_ZOOM) < 0.01 &&
+            minOf(abs(bearing), abs(bearing - 360.0)) < 0.01 && abs(tilt) < 0.01 && isOsm
+
     const val WINDOW_MS = 10_000L
     const val VISIBLE_DEADLINE_MS = 1_000L
     const val SEEN_ZONE_DEADLINE_MS = 300L

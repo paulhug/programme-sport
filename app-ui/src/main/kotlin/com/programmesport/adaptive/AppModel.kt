@@ -269,7 +269,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val cloudBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app))
     /** D-25 / D-26 : l'Assistant en ligne (Mistral Large 4), clé personnelle chiffrée, plafond mensuel. */
     internal val cloudKeys = EncryptedCloudKeyStore(app)
-    internal val cloudPreferences = CloudAssistantPreferences(app)
+    internal val cloudPreferences = CloudAssistantPreferences(app, onAccessRevoked = ::invalidateAssistantPresentation)
     internal val assistantRoutingNote = MutableStateFlow<String?>(null)
     internal val assistantForced = MutableStateFlow(cloudPreferences.forced)
     internal fun forceResponder(choice: String) {

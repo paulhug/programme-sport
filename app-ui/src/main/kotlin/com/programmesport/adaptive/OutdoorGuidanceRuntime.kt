@@ -34,6 +34,8 @@ data class OutdoorGuidanceView(
     val pausedByUser: Boolean = false,
     val lengthM: Double? = null,
     val maneuvers: List<LiveGuidance.Maneuver> = emptyList(),
+    /** In-memory presentation lifetime; never written to a route, activity or resume file. */
+    val sessionGeneration: Long = 0L,
 )
 
 /** Sortie des annonces : synthèse vocale et retour haptique. L'implémentation Android est [AndroidGuidanceOutput]. */
@@ -63,6 +65,7 @@ class OutdoorGuidanceRuntime(
     private var route: RunningRoute? = null
     private var book: Roadbook? = null
     private var lastSavedMs = 0L
+    private var sessionGeneration = 0L
     @Volatile var output: GuidanceOutput? = null
     @Volatile private var voiceAllowed = true
     @Volatile private var turnsAllowed = true
@@ -101,7 +104,8 @@ class OutdoorGuidanceRuntime(
         if (resumed == null) { store.clear(); if (announce) f.startAnnouncements() }
         follow = f; this.route = route; book = b
         mutable.value = OutdoorGuidanceView(true, route.name, resumed?.cues?.snapshot()?.let { it.started && !it.stopped } ?: announce,
-            resumed != null, null, null, null, sheet, null, lengthM = f.guidance.lengthM, maneuvers = f.guidance.maneuvers)
+            resumed != null, null, null, null, sheet, null, lengthM = f.guidance.lengthM, maneuvers = f.guidance.maneuvers,
+            sessionGeneration = ++sessionGeneration)
         save(force = true)
         return true
     }

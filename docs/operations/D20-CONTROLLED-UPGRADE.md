@@ -19,13 +19,15 @@ applicables. Le pont automatique #349 n'est pas nécessaire et n'est pas activé
 | Certificat SHA-256 de tous les APK | `dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd` |
 | Marqueur privé | `no_backup/native-d20-isolated-fixture-v1` |
 
-Trois départs seulement sont reconnus, par leurs **deux empreintes complètes** :
+Cinq départs seulement sont reconnus, par leurs **deux empreintes complètes** :
 
 | Départ | Source app et test | SHA-256 app | SHA-256 test | Provider documentaire test |
 |---|---|---|---|---|
 | f17 | `f17f51a6dfbcd10558c6a387091f1cc541a9ea7c` | `eacee800fced7197712c27b4375a6997b5c8af4451ad02f1b48cc39f3455cbc8` | `e91244b4c995cd599e7485d1befd991162771bbbb49093b334c1c126f57c3f09` | Absent |
 | c55 | `c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d` | `dfef0a3f78715477cba258666c5903199458768c00bd6b5dc161bd193682f0c2` | `755040e467e47c4afed10029667663ca768987d7d5f4099f565cae4651a13d56` | Provider D20 exact décrit ci-dessous, déjà présent |
 | source8 | `aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0` | `0873bbe2033446bf06cc9feeb77017032a5a561a10fd5a273c00986fa5ed958c` | `395e6422e22918f6b96de817bde5ec8a12f84326b1041ff3f2ca47925a5b6509` | Provider D20 exact décrit ci-dessous, déjà présent |
+| source11 | `3f45889b255f51c0a8bb9a5b5be43a23b8641f45` | `204c1ba6336f1a0bb482a3f184cac07aac5e369994d14c7b813877a7c2774122` | `df19411c56818ce1d557e8b4eccc9e0b3fc398373f3d814820c33c0179d78090` | Provider D20 exact, déjà présent |
+| source12 | `7450307f2a78dc783652025de4e8be057cbc01ad` | `ac475427cd39dfa1a2a63b3b1c8e6176b2731e0666747affe6f0231f6b29f0b8` | `387543ea1e3786f0b74c2fc44b42624a3cf21ed1c0474077a5506dd47bf88270` | Provider D20 exact, déjà présent |
 
 Le marqueur doit contenir exactement `d20-fixture-v1:<source de la paire fixée>`,
 en UTF-8 sans BOM ni retour ligne. La paire de SHA fixe sa source attendue ; aucun
@@ -34,7 +36,7 @@ un marqueur d'une autre paire sont refusés, même si chaque APK est connu sépa
 Les C10 physiques f17 restent acquis. Les APK c55 et source8 conservés et leur relais ne prouvent
 pas que leur paire est installée : le départ réel reste à relire sur le banc local.
 
-Les trois couples d'empreintes et le certificat sont fixés dans le précontrôle,
+Les cinq couples d'empreintes et le certificat sont fixés dans le précontrôle,
 sans argument permettant de les remplacer. Une déclaration de SHA source ne
 remplace jamais la lecture des constantes DEX et du manifeste réels.
 
@@ -68,7 +70,7 @@ manifeste complet. Le seul nouveau provider permis est celui du runner D20 :
 | Métadonnée | `com.programmesport.d20.documents=isolated-documents-v1` |
 
 Le runner f17 n'avait aucun provider ; cette addition précise est attendue en
-partant de f17. Les runners c55 et source8 possèdent déjà exactement ce provider : il doit rester
+partant de f17. Les runners c55, source8, source11 et source12 possèdent déjà exactement ce provider : il doit rester
 identique, sans addition ni retrait. L'authority documentaire Debug historique est toujours interdite dans
 D20.test. Les trois authorities app restent exactement `D20.partage`,
 `D20.mlkitinitprovider`, `D20.androidx-startup`, avec `D20` remplacé par le package
@@ -103,7 +105,7 @@ explicitement sélectionné. Avant toute écriture :
    que le banc D20 attendu sur user0, sans seconde installation utilisateur.
 2. Lire les deux chemins de code installés et calculer les SHA-256 des APK
    réellement installés, au besoin après copie des seuls APK dans le répertoire
-   de reçus du banc. Exiger un seul des trois couples complets fixés ci-dessus, sans mélanger les paires.
+   de reçus du banc. Exiger un seul des cinq couples complets fixés ci-dessus, sans mélanger les paires.
    Refuser les splits ou chemins supplémentaires inattendus. Ne jamais lire une
    base, une préférence, une archive ou une clé pour cette preuve de code.
 3. Lire PackageManager : UIDs distincts app/test, cible effective de
@@ -116,7 +118,7 @@ explicitement sélectionné. Avant toute écriture :
 5. Résoudre les authorities avec PackageManager et l'inventaire des providers
    de tous les packages/utilisateurs. Les trois authorities app doivent être
    possédées par D20. Pour f17, l'authority documentaire doit être absente avant
-   cette mise à jour. Pour c55 ou source8, elle doit déjà appartenir au seul runner D20.test,
+   cette mise à jour. Pour c55, source8, source11 ou source12, elle doit déjà appartenir au seul runner D20.test,
    avec son UID relu, sa signature, sa classe et ses métadonnées exacts. Toute autre
    autorité, propriétaire ou déclaration bloque la procédure.
    Le provider documentaire Debug personnel peut rester installé : il n'est
@@ -189,7 +191,7 @@ Santé ne sont pas déclarées qualifiées par les quatre méthodes ci-dessus.
 python -m unittest discover -s tools/native-durability -p test_d20_upgrade.py
 ```
 
-La matrice Python conserve les refus f17 et les applique aussi aux départs c55 et source8 :
+La matrice Python conserve les refus f17 et les applique aussi aux départs c55, source8, source11 et source12 :
 paire mélangée, variante Debug, admission incomplète, autre source manifeste,
 partage d'UID, provider manquant/générique/extra exporté restent refusés. Elle ne
 simule pas une lecture PackageManager ou du marqueur privé sur l'appareil.

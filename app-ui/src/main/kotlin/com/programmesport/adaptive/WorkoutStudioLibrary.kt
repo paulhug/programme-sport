@@ -15,23 +15,27 @@ import com.programmesport.*
 
 /** Same revision-checked repository commands as the model list, available in its detail. */
 @Composable internal fun WorkoutTemplateRemoval(vm: AppModel,state: Snapshot,id: String?,busy: Boolean,deleted: (String)->Unit) {
-    var confirming by rememberSaveable { mutableStateOf(false) }
+    // Confirm the object and revision actually shown when deletion was requested.
+    // A refresh must not silently replace that choice with a newer model.
+    var removal by remember(id) { mutableStateOf<Pair<WorkoutTemplate,String>?>(null) }
     var undo by remember { mutableStateOf<Pair<WorkoutTemplate,String>?>(null) }
     LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(8_000); undo = null } }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember(id) { mutableStateOf<String?>(null) }
     val template=state.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).firstOrNull { it.id==id }
     val revision=state.entries.firstOrNull { it.kind==WorkoutStudio.TEMPLATE && it.entity==id }?.id
     if(template!=null && revision!=null) {
-        TextButton({confirming=true},enabled=!busy,modifier=Modifier.testTag("studio-detail-delete")) {Text("Supprimer ce modèle enregistré")}
-        if(confirming)Confirm("Supprimer ce modèle ?","Le modèle est retiré. Les séances réalisées et votre brouillon restent conservés.",
-            "Supprimer le modèle",{confirming=false}) {
-            vm.deleteWorkoutTemplate(template.id,revision,{error=it;confirming=false}) { receipt ->
-                undo=template to receipt;confirming=false;deleted(template.id)
+        TextButton({removal=template to revision;error=null},enabled=!busy,modifier=Modifier.testTag("studio-detail-delete")) {Text("Supprimer ce modèle enregistré")}
+    }
+    removal?.let { (chosen, expectedRevision) ->
+        Confirm("Supprimer ce modèle ?","${chosen.name}. Le modèle est retiré. Les séances réalisées et ton brouillon restent conservés.",
+            "Supprimer le modèle",{removal=null},busy=busy) {
+            vm.deleteWorkoutTemplate(chosen.id,expectedRevision,{error=it;removal=null}) { receipt ->
+                undo=chosen to receipt;removal=null;deleted(chosen.id)
             }
         }
     }
     undo?.let { (removed,receipt) ->
-        Text("Modèle supprimé ; votre brouillon reste une copie indépendante.")
+        Text("Modèle supprimé ; ton brouillon reste une copie indépendante.")
         TextButton({vm.restoreWorkoutTemplate(removed,receipt,{error=it}) {undo=null;error=null}},enabled=!busy) {Text("Annuler la suppression du modèle")}
     }
     error?.let {Text(it,color=MaterialTheme.colorScheme.error)}

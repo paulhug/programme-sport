@@ -16,12 +16,16 @@ import com.programmesport.outing.OutdoorKind
 @Composable
 private fun guidanceScene(runtime: OutdoorGuidanceRuntime, settings: Settings, recordingPaused: Boolean): GuidanceScene2027? {
     val view by runtime.state.collectAsStateWithLifecycle()
-    var session by remember(runtime, view.routeName) { mutableStateOf(GuidanceSession2027()) }
+    // A route name is not a guidance lifetime. Closing/reopening and the first
+    // new fix may arrive in one frame; the runtime's generation still discards
+    // every manoeuvre/notice/progress value from the previous guidance.
+    var session by remember(runtime, view.sessionGeneration) { mutableStateOf(GuidanceSession2027()) }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(runtime) { while (true) { clock = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
-    LaunchedEffect(view.lastFixTimeMs, view.cueAtMs, settings.guidanceVoice, settings.guidanceVibration, view.pausedByUser, recordingPaused) {
-        val prefs = AnnouncementPrefs2027(settings.guidanceVoice, settings.guidanceVibration, turns = settings.guidanceTurns, waypoints = settings.guidanceWaypoints)
-        session = session.copy(prefs = prefs, userPause = if (view.pausedByUser || recordingPaused) true else false)
+    val prefs = AnnouncementPrefs2027(settings.guidanceVoice, settings.guidanceVibration,
+        turns = settings.guidanceTurns, waypoints = settings.guidanceWaypoints)
+    LaunchedEffect(view, prefs, recordingPaused) {
+        session = session.copy(prefs = prefs, userPause = view.pausedByUser || recordingPaused)
         OutdoorGuidanceBinding.input(view)?.let { session = session.feed(it) }
     }
     return if (view.active || view.update?.state == com.programmesport.nav.LiveGuidance.State.FINISHED) session.scene(clock, true) else null

@@ -62,6 +62,9 @@ class AmbitionPlacement2027JourneyTest {
     private var chosen: PathPlacement.Choice? = null
     private var confirms = 0
     private var closes = 0
+    private var previews = 0
+    private var holdWriting = false
+    private var busy by mutableStateOf(false)
     private fun show(f: Fixture, reviewFromHost: (PathPlacement.Result.Ready) -> PathPlacement.Result.Ready = { it }) = compose.setContent {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
@@ -83,8 +86,11 @@ class AmbitionPlacement2027JourneyTest {
                                         ActionChange("Prescription", "Celle de l'aperçu", "Identique")), null,
                                     "SYNTHÉTIQUE · revue de ${activity.state}, aucune écriture.")
                             }
-                        }, onConfirm = { confirms++ }, onDismissReview = { preparation = null; action = null; current = false },
-                        onClose = { closes++ }, onUndo = {})
+                        }, onConfirm = {
+                            confirms++
+                            if (holdWriting) { action = action?.let(ActionPresentation::writing); busy = true }
+                        }, onDismissReview = { preparation = null; action = null; current = false },
+                        onClose = { closes++ }, onUndo = {}, busy = busy, onPreview = { previews++ })
                 }
             }
         }
@@ -133,6 +139,42 @@ class AmbitionPlacement2027JourneyTest {
         compose.onNodeWithTag("ambition-placement-time").performScrollTo().performTextReplacement("10:18")
         compose.onAllNodesWithTag("action-card-prepared").assertCountEquals(0)
         assertEquals(0, confirms)
+    }
+
+    @Test fun writingKeepsTheReviewedChoiceStableAndReturnsControlsAfterRefusal() {
+        val f = fixture()
+        holdWriting = true
+        show(f)
+        choose("10:17")
+        val reviewed = requireNotNull(chosen)
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        assertEquals(1, confirms)
+        assertEquals(ActionPhase.WRITING, requireNotNull(action).phase)
+        compose.onNodeWithTag("ambition-placement-action").assertExists()
+        compose.onNodeWithTag("ambition-placement-time").performScrollTo().assertIsNotEnabled().assertTextContains("10:17")
+        compose.onNodeWithTag("ambition-placement-confirm-date").performScrollTo().assertIsNotEnabled().assertIsOn()
+        compose.onNodeWithTag("ambition-placement-preview").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("ambition-placement-prepare").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("ambition-placement-close").performScrollTo().assertIsNotEnabled()
+        assertEquals(reviewed, chosen)
+        assertEquals(0, previews)
+        assertEquals(0, closes)
+
+        compose.runOnIdle {
+            action = action?.let { ActionPresentation.refused(it, "Le créneau a changé : relis-le.") }
+            busy = false
+            current = false
+        }
+        compose.onNodeWithTag("ambition-placement-time").performScrollTo().assertIsEnabled().performTextReplacement("10:23")
+        compose.onNodeWithTag("ambition-placement-confirm-date").performScrollTo().assertIsEnabled().assertIsOn()
+        compose.onNodeWithTag("ambition-placement-prepare").performScrollTo().performClick()
+        assertEquals(LocalTime.of(10, 23), requireNotNull(chosen).localTime)
+        assertEquals(reviewed.civilDate, requireNotNull(chosen).civilDate)
+        assertEquals(1, confirms) // Re-reading the new hour does not place it.
+        compose.onNodeWithTag("ambition-placement-preview").performScrollTo().assertIsEnabled().performClick()
+        assertEquals(1, previews)
+        compose.onNodeWithTag("ambition-placement-close").performScrollTo().assertIsEnabled().performClick()
+        assertEquals(1, closes)
     }
 
     @Test fun exactCarriedMassIsVisibleAndADifferentActivityMassCannotBeConfirmed() {

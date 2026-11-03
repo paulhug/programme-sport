@@ -1,5 +1,33 @@
 # D20 : manifeste des commandes des nouvelles campagnes
 
+## Reprise ciblée après source12 — ordre actif
+
+Le [reçu physique 6607546825](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6607546825)
+acquiert **AppModel 1/1 et Five 8/8** sur `7450307f2a78dc783652025de4e8be057cbc01ad`.
+Ils ne sont pas rejoués pour les corrections du garde de chemin et du zoom de fixture.
+Les sections Five8/Large ci-dessous restent des recettes de référence, pas la sélection de cette reprise.
+
+1. Exécuter la mise à jour contrôlée de la paire **source12 réellement installée** vers la nouvelle paire publiée,
+   en conservant données, UIDs, permissions, clés et signature. Les SHA de destination restent ceux du reçu réel,
+   jamais ceux d'un commit documentaire ou déduits d'un téléchargement non vérifié.
+2. Hors ligne, exécuter uniquement le couple writer/reader de
+   [continuité Five](D20-FIVE-PROCESS-CONTINUITY.md), avec un **run neuf**. Le helper existant vérifie
+   `READY`, authentification, UID, PID et naissance avant l'unique force-stop ; pas de reader lancé à la main.
+   Le writer source12 s'est arrêté avant vault/READY : son ancien run n'est jamais repris comme reader.
+3. Après son reçu terminal et sa restauration exacte, activer le seul contexte réseau OSM admis et exécuter
+   le groupe §4 : ouverture/suivi/pans/dézooms, baseline en nouveau processus, puis reader après vraie mort.
+   Conserver source et MapRun communs, export binaire borné et seuils stricts 1 s/300 ms.
+4. Exporter les reçus et restaurer les radios/réglages temporaires du banc. **Aucun `pm clear`** dans cette reprise,
+   aucune nouvelle admission AppModel, aucun Five8, Library29 ou Large2 de principe.
+
+Les anciens témoins synthétiques d'une autre source ne justifient pas d'effacer le paquet.
+Le writer continue d'exiger journal et catalogue de récupération vides, les cinq stockages Outdoor vides,
+namespace Atelier absent/vide, alias et journal chiffré déjà présents. Il ne les vide pas pour être admis.
+Les caches cartographiques SDK sont distincts de ces cinq stockages et sont conservés.
+Si une garde refuse l'état réel, conserver l'erreur et demander à Work le traitement de **ce propriétaire précis** ;
+aucune suppression de fichier inconnu, génération de clé, réparation de namespace ou réutilisation de l'ancien accord de clear.
+Le correctif de garde ne transforme pas le FAILED source12 en PASS ; seule une nouvelle lecture native qualifie la continuité.
+
 **Commandes préparées, non exécutées par Work.** Le banc Codex Test Local existant les reçoit après publication du SHA et des deux empreintes réelles. Aucun nouveau runner/service, clé, compte ou accès réseau payant. Ne pas utiliser les entrées CLI historiques `ui_platform.py` ou `run.py` pour remplacer ces cibles : elles sélectionnent d'autres packages. Seule la fonction `run.py::force_stop` déjà bornée pour la grande sauvegarde est réutilisée ci-dessous.
 
 ## 1. Fermer les artefacts et la paire installée
@@ -8,9 +36,9 @@ La [mise à jour contrôlée](D20-CONTROLLED-UPGRADE.md) reste le préalable com
 
 | Pin | Valeur |
 |---|---|
-| Ancienne source | `f17f51a6dfbcd10558c6a387091f1cc541a9ea7c` |
-| Ancien APK app SHA-256 | `eacee800fced7197712c27b4375a6997b5c8af4451ad02f1b48cc39f3455cbc8` |
-| Ancien APK test SHA-256 | `e91244b4c995cd599e7485d1befd991162771bbbb49093b334c1c126f57c3f09` |
+| Ancienne source | `7450307f2a78dc783652025de4e8be057cbc01ad` |
+| Ancien APK app SHA-256 | `ac475427cd39dfa1a2a63b3b1c8e6176b2731e0666747affe6f0231f6b29f0b8` |
+| Ancien APK test SHA-256 | `387543ea1e3786f0b74c2fc44b42624a3cf21ed1c0474077a5506dd47bf88270` |
 | Certificat unique SHA-256 des quatre APK | `dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd` |
 
 Les trois valeurs `<...>` suivantes sont obligatoirement remplacées par le reçu publié de la **nouvelle** paire. Elles ne sont pas calculées depuis un téléchargement non vérifié pour devenir ses propres pins. Aucun SHA final ni résultat appareil n'est inventé dans ce manifeste.
@@ -30,13 +58,13 @@ $Device = @('-P', '5037', '-s', $Serial) # reprendre le port effectif du banc ex
 $Python = 'C:\Users\emman\AppData\Local\Python\bin\python.exe'
 $Sdk = "$env:LOCALAPPDATA\Android\Sdk"
 $Java = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot\bin\java.exe'
-$OldAppApk = '<chemin-explicite-APK-app-f17-pinne>'
-$OldTestApk = '<chemin-explicite-APK-test-f17-pinne>'
+$OldAppApk = '<chemin-explicite-APK-app-source12-pinne>'
+$OldTestApk = '<chemin-explicite-APK-test-source12-pinne>'
 $NewAppApk = '<chemin-explicite-nouvel-APK-app-D20>'
 $NewTestApk = '<chemin-explicite-nouvel-APK-test-D20>'
 $Evidence = '<repertoire-prive-de-recus-du-banc-existant>'
 if ($Source -cnotmatch '^[0-9a-f]{40}$' -or $Source -eq ('0' * 40) -or
-    $Source -eq 'f17f51a6dfbcd10558c6a387091f1cc541a9ea7c' -or
+    $Source -eq '7450307f2a78dc783652025de4e8be057cbc01ad' -or
     $AppHash -cnotmatch '^[0-9a-f]{64}$' -or $TestHash -cnotmatch '^[0-9a-f]{64}$') { throw 'PINS_PUBLIES_REQUIS' }
 if ((Get-FileHash -LiteralPath $NewAppApk -Algorithm SHA256).Hash.ToLowerInvariant() -cne $AppHash -or
     (Get-FileHash -LiteralPath $NewTestApk -Algorithm SHA256).Hash.ToLowerInvariant() -cne $TestHash) { throw 'OCTETS_NOUVELLE_PAIRE_DIFFERENTS' }
@@ -155,7 +183,7 @@ native_run.force_stop(
 
 ## 4. Campagne en ligne : CW065 MapDynamic
 
-Ordre courant CW-UX27-069 : campagne carte corrigée d'abord (ouverture, baseline puis reader après mort réelle), puis admission AppModel, puis répétition 2 des cinq ambitions. Les Library29+reader et Large2 réussis sur source11 restent acquis. Le banc établit explicitement le réseau OSM de production pour cette seule campagne ; les préférences IA restent désactivées, aucune clé ou permission GPS/Santé n'est ajoutée. Identifiant inédit : `[a-z0-9][a-z0-9-]{7,39}`.
+Ordre après source12 : continuité Five ciblée hors ligne, puis ce groupe carte (ouverture, baseline et reader après mort réelle). AppModel1/Five8 source12 et Library29+reader/Large2 source11 restent acquis sur leurs sources ; aucune nouvelle admission ni clear ne suit cette carte. Le banc établit explicitement le réseau OSM de production pour cette seule campagne ; les préférences IA restent désactivées, aucune clé ou permission GPS/Santé n'est ajoutée. Identifiant inédit : `[a-z0-9][a-z0-9-]{7,39}`.
 
 ```powershell
 $MapRun = '<identifiant-neuf-cw065>'
@@ -186,7 +214,7 @@ Après résultat terminal archivé, débuter la comparaison dans un nouveau proc
 
 Le même SHA et le même identifiant relient baseline et reader. Le contrôle natif exige PID distinct et nouvelle naissance après la fin de baseline ; une recréation d'Activity ne suffit pas. « Cold process » signifie ici mémoire de processus neuve, sans suppression du cache disque.
 
-Le critère CW069 exige ≥60% de pixels non neutres dans chacun des quatre quarts et une variance RGB calibrée, avec caméra/couche effectivement conformes à l'ouverture publique. Les seuils restent strictement <1000ms pour l'ouverture et <300ms pour le reader ; dix secondes entières sont recueillies avant verdict. Exporter les preuves carte avant l'admission AppModel ultérieure. L'autorisation Claude d'effacer le seul D20 synthétique pour cette admission ne s'applique jamais entre baseline et reader carte ; aucun marqueur ni cache n'est recréé pour faire admettre une réouverture.
+Le critère CW069 exige ≥60% de pixels non neutres dans chacun des quatre quarts et une variance RGB calibrée, avec caméra/couche effectivement conformes à l'ouverture publique au zoom15 produit par le cadrage d'une origine seule. Les seuils restent strictement <1000ms pour l'ouverture et <300ms pour le reader ; dix secondes entières sont recueillies avant verdict. Exporter les preuves carte. Aucun clear, marqueur ou cache recréé pour faire admettre une réouverture ; l'unique effacement autorisé source12 est déjà effectué et n'est pas réutilisable.
 
 Seulement si le banc possède **réellement** une connexion cellulaire validée, sans Wi-Fi/VPN, et un profil externe borné vérifié, ajouter cette quatrième invocation :
 
@@ -202,4 +230,4 @@ Chaque invocation Map exige un résultat terminal neuf du bon cas et la collecte
 
 ## Relais bref à publier avec les pins réels
 
-> Nouvelle paire D20 #285 à qualifier, sans attendre #349. Avant lancement : mise à jour contrôlée complète, SHA app/test/marqueur et empreintes APK réellement installées concordants, certificat `dd4472…c7851bd`, provider Documents appartenant uniquement au runner D20.test. Selon CW069 : MapDynamic avec opt-in OSM distinct, ouverture puis réouverture après mort réelle, export des preuves ; ensuite admission synthétique AppModel consignée et répétition 2 des cinq ambitions. Library29+reader et Large2 source11 acquis ne sont pas rejoués. Cas cellulaire seulement si le profil externe existe réellement. Aucun paquet personnel, nouvelle permission, clé ou rejeu C10 statique. Joindre terminaux et reçus de chaque cas avec source/deux hashes ; refuser zéro test, ancien reçu, skip, timeout ou échec. Un build ou un précontrôle APK n'est pas une qualification Android.
+> Nouvelle paire D20 #285 à qualifier depuis source12 par mise à jour contrôlée préservant les données. SHA app/test/marqueur et empreintes réellement installées concordants, certificat `dd4472…c7851bd`, provider Documents au seul runner D20.test. Continuité Five writer/reader hors ligne, run neuf et checkpoint authentifié avant force-stop ; puis MapDynamic avec opt-in OSM distinct, ouverture et réouverture après mort réelle, export des preuves. Aucun clear ni rejeu AppModel1/Five8 source12, Library29+reader/Large2 source11 ou C10 statique pour cette correction. Cas cellulaire uniquement si le profil externe existe réellement. Aucun paquet personnel, permission ou clé ajoutée. Joindre terminaux/reçus avec source et deux hashes ; zéro test, ancien reçu, skip, timeout ou échec ne vaut pas PASS. Le banc transmet les refus d'état à Work sans réparer les données.

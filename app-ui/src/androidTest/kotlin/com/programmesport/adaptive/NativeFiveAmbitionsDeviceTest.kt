@@ -400,7 +400,7 @@ class NativeFiveAmbitionsDeviceTest {
         val expected=java.time.LocalDate.parse(envelope.civilDay).atTime(java.time.LocalTime.parse("10:17"))
             .atZone(java.time.ZoneId.of(envelope.zoneId)).toInstant().toEpochMilli()
         val exact=Codec.json.encodeToString(candidate.plan.steps)
-        click("ambition-detail-session-${candidate.id}","ambition-detail")
+        click("ambition-detail-place-${candidate.id}","ambition-detail")
         ready("placement sheet") {has("ambition-placement") && vm.ambitionPlacement.state.value.candidate!=null}
         click("ambition-placement-preview")
         compose.onNodeWithTag("training-preview").assertExists()

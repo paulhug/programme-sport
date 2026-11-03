@@ -204,7 +204,7 @@ private fun AssistantScreenWithSwitch(
     var showAlerts by rememberSaveable { mutableStateOf(false) }
     var whyTurn by remember { mutableStateOf<AssistantTurn?>(null) }
     var diagnosticTurn by remember { mutableStateOf<AssistantTurn?>(null) }
-    var review by remember { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
+    var review by remember(conversation) { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
     var completing by remember { mutableStateOf<Activity?>(null) }
     var weeklyBudgetReview by remember { mutableStateOf<com.programmesport.experience.planning.WeeklyBudget2027?>(null) }
     val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn)
@@ -224,16 +224,22 @@ private fun AssistantScreenWithSwitch(
     // Opening Assistant observes AICore only. Gemma is never prepared or generated automatically.
     LaunchedEffect(vm) { vm.nanoAssistant.refresh() }
 
-    // Confirmer l'objectif d'un plan mène à sa feuille de route : demande → confirmation →
-    // objectif → plan, d'un seul geste.
-    var awaitingRoadmapFor by remember { mutableStateOf<RunningGoalRequest?>(null) }
-    LaunchedEffect(awaitingRoadmapFor, state.goals) {
-        val pending = awaitingRoadmapFor ?: return@LaunchedEffect
-        val created = state.goals.lastOrNull { goal -> goal.unit == "s" && goal.target == pending.targetSeconds && Coach.active(goal) }
-        if (created != null) {
-            awaitingRoadmapFor = null
-            navigate(AssistantNavigation("goal", created.id))
+    // Navigate only after the write succeeds and the persisted receipt identifies
+    // its exact goal. A matching target time can belong to another distance or goal.
+    var awaitingGoalReceipt by remember(conversation) { mutableStateOf<String?>(null) }
+    LaunchedEffect(awaitingGoalReceipt, history, state.goals) {
+        val pending = awaitingGoalReceipt ?: return@LaunchedEffect
+        val saved = history.firstOrNull { it.id == pending && it.conversation == conversation && it.confirmed }
+            ?: return@LaunchedEffect
+        val goalId = saved.actions.singleOrNull { it.kind == AssistantActions.OPEN_GOAL }?.target
+        if (goalId.isNullOrBlank()) {
+            // Multiple saved objects keep their own explicit links in the receipt.
+            awaitingGoalReceipt = null
+            return@LaunchedEffect
         }
+        if (state.goals.none { it.id == goalId }) return@LaunchedEffect
+        awaitingGoalReceipt = null
+        navigate(AssistantNavigation("goal", goalId))
     }
 
     fun openReview(turn: AssistantTurn) {
@@ -464,11 +470,15 @@ private fun AssistantScreenWithSwitch(
     }
     review?.let { (turn, proposal) ->
         AssistantReviewDialog(proposal, state.goals, { review = null }) { reviewed ->
-            awaitingRoadmapFor = reviewed.intents.filterIsInstance<AssistantIntent.RunningGoal>()
-                .firstOrNull { it.planRequested && it.request.targetSeconds != null }?.request
+            val openRoadmap = reviewed.intents.filterIsInstance<AssistantIntent.RunningGoal>()
+                .any { it.planRequested && it.request.targetSeconds != null }
+            val owner = conversation
             vm.confirmAssistant(reviewed, turn.id) {
-                review = null
-                reload++
+                if (vm.assistantConversation.value == owner) {
+                    review = null
+                    reload++
+                    if (openRoadmap) awaitingGoalReceipt = turn.id
+                }
             }
         }
     }

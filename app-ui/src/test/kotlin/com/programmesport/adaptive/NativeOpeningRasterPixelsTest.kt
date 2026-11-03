@@ -6,6 +6,26 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NativeOpeningRasterPixelsTest {
+    @Test fun openingViewportMatchesTheRealSingleOriginFitAndRejectsOtherViews() {
+        fun matches(latitude: Double? = 45.0, longitude: Double? = 6.000000000000028,
+            zoom: Double = 15.0, bearing: Double = 0.0, tilt: Double = 0.0, osm: Boolean = true) =
+            NativeOpeningRasterPixels.matchesOpeningViewport(latitude, longitude, zoom, bearing, tilt, osm)
+        // Actual source12 camera before AND after PixelCopy; the old 14 oracle
+        // rejected every detailed raster even though NativeRouteMap.fit chose 15.
+        assertTrue(matches())
+        assertTrue(matches(bearing = 360.0))
+        assertFalse(matches(zoom = 14.0))
+        assertFalse(matches(zoom = 15.02))
+        assertFalse(matches(latitude = null))
+        assertFalse(matches(longitude = null))
+        assertFalse(matches(latitude = 45.00002))
+        assertFalse(matches(longitude = 6.00002))
+        assertFalse(matches(bearing = 0.02))
+        assertFalse(matches(tilt = 0.02))
+        assertFalse(matches(osm = false))
+        assertFalse(matches(zoom = Double.NaN))
+    }
+
     private fun solid(value: Int) = NativeOpeningRasterPixels.inspect(160, 335) { _, _ -> value }
     private fun textured() = NativeOpeningRasterPixels.inspect(160, 335) { x, y ->
         if ((x + y) % 2 == 0) 0xffd6dda3.toInt() else 0xff9ebf89.toInt()

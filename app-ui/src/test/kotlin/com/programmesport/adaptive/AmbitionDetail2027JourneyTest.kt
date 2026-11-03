@@ -44,6 +44,7 @@ class AmbitionDetail2027JourneyTest {
     private var dark by mutableStateOf(false)
     private var action by mutableStateOf<ActionView?>(null)
     private var previewed: PathSessionCandidate? = null
+    private var placementRequested: PathSessionCandidate? = null
     private var refreshing by mutableStateOf(false)
     private var refreshed = 0
     private var openedThread = 0
@@ -76,7 +77,8 @@ class AmbitionDetail2027JourneyTest {
                         onPreparePause = { pausePrepared++; action = prepared("Mettre en pause", "En pause") },
                         onPrepareAbandon = if (withAbandon) ({ abandonPrepared++; action = prepared("Abandonner cette ambition", "Abandonnée") }) else null,
                         action = action, onConfirmAction = { confirms++ }, onDismissAction = { action = null }, onUndoAction = {},
-                        onOpenThread = { openedThread++ }, refreshing = refreshing)
+                        onOpenThread = { openedThread++ }, refreshing = refreshing,
+                        onPlaceSession = { placementRequested = it })
                 }
             }
         }
@@ -116,7 +118,9 @@ class AmbitionDetail2027JourneyTest {
         compose.onNodeWithTag("ambition-detail-next-session").performScrollTo().assertExists()
         scene = AmbitionPageScenes.read(goal, "synthetic-detail-r2", now, projection)
         compose.onAllNodesWithTag("ambition-detail-next-session").assertCountEquals(0)
+        compose.onAllNodesWithTag("ambition-detail-next-place").assertCountEquals(0)
         compose.onAllNodesWithTag("ambition-detail-session-${first.id}").assertCountEquals(0)
+        compose.onAllNodesWithTag("ambition-detail-place-${first.id}").assertCountEquals(0)
         compose.onNodeWithTag("ambition-detail-stale").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("ambition-detail-refresh").performScrollTo().performClick()
         assertEquals(1, refreshed)
@@ -137,6 +141,32 @@ class AmbitionDetail2027JourneyTest {
         selectTab("revisions")
         compose.onNodeWithTag("ambition-detail-revision-notice").performScrollTo().assertTextEquals(scene.revisionsNoticeFr)
         compose.onAllNodesWithTag("ambition-detail-revision-${goal.modified}").assertCountEquals(0)
+    }
+
+    @Test fun previewAndPlacementAreDistinctGesturesForTheExactCurrentCandidate() {
+        val first = requireNotNull(scene.cap.nextSession).candidate
+        show()
+        compose.onNodeWithTag("ambition-detail-next-session").performScrollTo().assertIsDisplayed().performClick()
+        assertSame(first, previewed)
+        assertNull(placementRequested)
+        assertEquals(0, confirms)
+        compose.onNodeWithTag("ambition-detail-next-place").performScrollTo().assertHeightIsAtLeast(48.dp)
+            .assertIsDisplayed().performClick()
+        assertSame(first, placementRequested)
+        assertEquals(0, confirms)
+
+        previewed = null
+        placementRequested = null
+        selectTab("chemin")
+        compose.onNodeWithTag("ambition-detail-session-${first.id}").performScrollTo().assertIsDisplayed().performClick()
+        assertSame(first, previewed)
+        assertNull(placementRequested)
+        compose.onNodeWithTag("ambition-detail-place-${first.id}").performScrollTo().assertHeightIsAtLeast(48.dp)
+            .assertIsDisplayed().performClick()
+        assertSame(first, placementRequested)
+        assertEquals(0, confirms)
+        assertEquals(GoalStatus.ACTIVE, scene.goal.status)
+        assertEquals(project.sessions.first { it.id == first.id }.plan, requireNotNull(placementRequested).plan)
     }
 
     @Test fun pauseAndAbandonOnlyPrepareTheExistingP4CardUntilTheHostCommits() {

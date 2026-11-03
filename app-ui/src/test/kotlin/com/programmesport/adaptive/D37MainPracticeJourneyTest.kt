@@ -104,7 +104,7 @@ class D37MainPracticeJourneyTest {
         val time = LocalTime.of(20, 17)
         val requestedAt = day.atTime(time).atZone(zone).toInstant().toEpochMilli()
         assertTrue(requestedAt > System.currentTimeMillis())
-        tap("ambition-detail-session-${base.id}", "ambition-detail")
+        tap("ambition-detail-place-${base.id}", "ambition-detail")
         await("actual practice entry on the placement sheet") { has("ambition-practice-open") && vm.ambitionPlacement.state.value.candidate?.id == base.id }
         tap("ambition-practice-open")
         await("existing P4 clock reused for practice") { has("ambition-placement") && vm.ambitionPractice.state.value.candidate?.id == base.id }
@@ -153,7 +153,7 @@ class D37MainPracticeJourneyTest {
             D37PracticeMarkers.read(it.id)?.kind == D37PracticeMarkers.Kind.NIGHT_REHEARSAL
         } }.candidate
         assertEquals(day.toString(), fresh.envelope?.civilDay)
-        tap("ambition-detail-session-${fresh.id}", "ambition-detail")
+        tap("ambition-detail-place-${fresh.id}", "ambition-detail")
         await("fresh night placement sheet") { has("ambition-placement") && vm.ambitionPlacement.state.value.candidate == fresh }
         tap("ambition-placement-preview", "ambition-placement")
         await("practice preview stays documentary before placement") { has("ambition-revision-preview") }

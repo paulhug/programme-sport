@@ -295,7 +295,7 @@ class FiveAmbitionsApplicationJourneyTest {
         note("placement_selected_future",mapOf("civilDay" to envelope.civilDay,"zoneId" to envelope.zoneId,
             "time" to chosenTime.toString(),"method" to candidate.methodId))
         val exact=Codec.json.encodeToString(candidate.plan.steps)
-        click("ambition-detail-session-${candidate.id}")
+        click("ambition-detail-place-${candidate.id}")
         ready("placement sheet") {has("ambition-placement") && vm.ambitionPlacement.state.value.candidate!=null}
         assertEquals(candidate,vm.ambitionPlacement.state.value.candidate)
         click("ambition-placement-preview")

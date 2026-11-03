@@ -51,6 +51,7 @@ class NativeFiveProcessContinuityDeviceTest {
     private lateinit var run:String
     private lateinit var source:String
     private lateinit var root:File
+    private lateinit var namespace:NativeFiveContinuityNamespace
     private lateinit var receipt:File
     private lateinit var vault:NativeFiveContinuityVault
     private var original:Original?=null
@@ -90,9 +91,9 @@ class NativeFiveProcessContinuityDeviceTest {
                 if(selected==NativeFiveContinuityPolicy.Phase.WRITE)
                     initialDraftRootExisted=draftOwnership.observeInitiallyEmpty()
                 else draftOwnership.verifyOwnedEmpty()
-                root=File(app.noBackupFilesDir,"SYNTHETIC-five-continuity-$run")
+                namespace=NativeFiveContinuityNamespace(app.noBackupFilesDir,run)
+                root=namespace.verify()
                 receipt=File(app.filesDir,"native-five-continuity-$run-receipt.json")
-                check(root.canonicalFile==root.absoluteFile && checkNotNull(root.parentFile).canonicalFile==app.noBackupFilesDir.canonicalFile)
                 check(NativeFiveContinuityPolicy.acceptsRunState(selected,root.exists(),
                     File(root,"ready.json").isFile,receipt.exists())) { "FIVE_CONTINUITY_RUN_STATE_REFUSED" }
                 if(selected==NativeFiveContinuityPolicy.Phase.READ) admitReaderMetadata()
@@ -179,6 +180,7 @@ class NativeFiveProcessContinuityDeviceTest {
         check(Journal.inspect(Codec.json.encodeToString(backup)).entries==backup.entries)
     }
     private fun preserveOriginal() {
+        namespace.verify()
         check(selected==NativeFiveContinuityPolicy.Phase.WRITE && !root.exists())
         val preferences=CloudAssistantPreferences(app)
         val stored=app.getSharedPreferences("assistant-cloud",android.content.Context.MODE_PRIVATE)
@@ -188,7 +190,9 @@ class NativeFiveProcessContinuityDeviceTest {
         val saved=Original(source,run,Process.myUid(),backup,preferences.enabled,preferences.forced,preferences.healthConsent,
             stored.contains("enabled"),stored.contains("forced"),stored.contains("health"),initialDraftRootExisted)
         check(draftOwnership.observeInitiallyEmpty()==initialDraftRootExisted)
+        namespace.verify()
         check(root.mkdirs())
+        namespace.verify()
         vault.write(File(root,"original.enc"),NativeFiveContinuityVault.Purpose.ORIGINAL,Codec.json.encodeToString(saved))
         val authenticated=Codec.json.decodeFromString<Original>(vault.read(File(root,"original.enc"),NativeFiveContinuityVault.Purpose.ORIGINAL))
         check(authenticated==saved)
@@ -203,6 +207,7 @@ class NativeFiveProcessContinuityDeviceTest {
         repository {app.repo.reset()}
     }
     private fun admitReaderMetadata() {
+        namespace.verify()
         val metadata=JSONObject(readBounded(File(root,"ready.json"),8192))
         val writer=NativeFiveContinuityPolicy.ProcessIdentity(metadata.getInt("pid"),metadata.getLong("process_start_elapsed_ms"))
         val checkpoint=NativeFiveContinuityPolicy.Checkpoint(metadata.getString("source"),metadata.getString("run"),
@@ -219,6 +224,7 @@ class NativeFiveProcessContinuityDeviceTest {
         readyRecord=metadata
     }
     private fun authenticateReaderFiles() {
+        namespace.verify()
         val saved=Codec.json.decodeFromString<Original>(vault.read(File(root,"original.enc"),NativeFiveContinuityVault.Purpose.ORIGINAL))
         val state=Codec.json.decodeFromString<State>(vault.read(File(root,"state.enc"),NativeFiveContinuityVault.Purpose.STATE))
         check(saved.source==source && saved.run==run && saved.uid==Process.myUid())
@@ -286,6 +292,7 @@ class NativeFiveProcessContinuityDeviceTest {
                 Process.myPid(),Process.getStartElapsedRealtime(),SystemClock.elapsedRealtime())
         }
         check(state.goals.size==5 && state.goals.all {it.heldPath!=null})
+        namespace.verify()
         vault.write(File(root,"state.enc"),NativeFiveContinuityVault.Purpose.STATE,Codec.json.encodeToString(state))
         check(Codec.json.decodeFromString<State>(vault.read(File(root,"state.enc"),NativeFiveContinuityVault.Purpose.STATE))==state)
         check(Codec.json.decodeFromString<Original>(vault.read(File(root,"original.enc"),NativeFiveContinuityVault.Purpose.ORIGINAL))==original)
@@ -375,6 +382,7 @@ class NativeFiveProcessContinuityDeviceTest {
         awaitJobsStartedByAdoption(jobsBeforeAdoption)
     }
     private fun restoreOriginalAfterActivityClosed() {
+        namespace.verify()
         requireNativeD20Fixture()
         val saved=checkNotNull(original)
         check(draftOwned && ::activityJob.isInitialized) {"FIVE_DRAFT_JOB_QUIESCENCE_NOT_PROVEN"}
@@ -416,6 +424,7 @@ class NativeFiveProcessContinuityDeviceTest {
         val ready=readyRecord
         var filesRemoved=false
         if(restored && bodyPassed && selected==NativeFiveContinuityPolicy.Phase.READ) {
+            namespace.verify()
             val names=setOf("original.enc","state.enc","ready.json")
             val files=root.listFiles().orEmpty()
             check(files.all {it.name in names && it.isFile && it.canonicalFile.parentFile==root.canonicalFile})

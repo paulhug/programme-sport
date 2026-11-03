@@ -587,7 +587,14 @@ private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStor
         }
         check?.let { Text(it.messageFr, Modifier.testTag("assistant-cloud-check-$tag"), style = MaterialTheme.typography.bodySmall,
             color = if (it.verdict == CloudKeyCheck.Verdict.OK) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error) }
-        Secondary("Retirer la clé $name") { keys.clear(); hasKey = false; changed() }
+        Secondary("Retirer la clé $name") {
+            // A running tool round can still hold the key in memory: stop that provider first.
+            pause(true)
+            running = false
+            keys.clear()
+            hasKey = false
+            changed()
+        }
     }
     val state = budget
     if (state != null && hasKey) {

@@ -48,6 +48,7 @@ internal fun AmbitionDetail2027(
     onInspectSource: ((ProofSource) -> Unit)? = null,
     onReviewPath: (() -> Unit)? = null,
     onPrepareDeadline: ((com.programmesport.Goal, Long?) -> Unit)? = null,
+    onPlaceSession: ((PathSessionCandidate) -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
@@ -91,6 +92,10 @@ internal fun AmbitionDetail2027(
                         session.carriedFr?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
                         Text("Ouvrir l'aperçu", style = MaterialTheme.typography.labelMedium)
                     }
+                }
+                onPlaceSession?.let { place ->
+                    TextButton({ place(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .testTag("ambition-detail-next-place")) { Text("Choisir un créneau pour cette séance") }
                 }
                 Text("Ces séances sont des propositions, pas des rendez-vous.", Modifier.testTag("ambition-detail-guarantee"))
             }
@@ -153,6 +158,12 @@ internal fun AmbitionDetail2027(
                                     Text(session.timingFr, style = MaterialTheme.typography.bodyMedium)
                                     session.carriedFr?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
                                     Text("Ouvrir l'aperçu existant", style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+                            onPlaceSession?.let { place ->
+                                TextButton({ place(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .testTag("ambition-detail-place-${session.candidate.id}")) {
+                                    Text("Choisir un créneau pour cette séance")
                                 }
                             }
                             ProofSources(session.sources, onInspectSource)

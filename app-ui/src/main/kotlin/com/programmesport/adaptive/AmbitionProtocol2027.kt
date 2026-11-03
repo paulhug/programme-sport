@@ -4,15 +4,26 @@ package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.AmbitionProtocolChoice
 import com.programmesport.experience.ambition.*
+
+private val AmbitionConditionDraftSaver = mapSaver<Map<String, String?>>(
+    save = { it },
+    restore = { saved ->
+        if (saved.values.any { it != null && it !is String }) null
+        else saved.mapValues { (_, value) -> value as String? }
+    },
+)
 
 /** Inline declaration editor. Saving conditions never rewrites a measured test or creates a session. */
 @Composable
@@ -24,7 +35,11 @@ internal fun AmbitionProtocolQuestion2027(
 ) {
     var protocolId by rememberSaveable(question.requirementId, question.selected) { mutableStateOf(question.selected?.protocolId) }
     var protocolVersion by rememberSaveable(question.requirementId, question.selected) { mutableStateOf(question.selected?.protocolVersion) }
-    var fields by remember(question.requirementId, question.selected) { mutableStateOf(question.selected?.conditions.orEmpty()) }
+    // Keep the entered conditions with their saved protocol/scope across recreation.
+    // A changed canonical choice still replaces this draft; restoration never applies it.
+    var fields by rememberSaveable(question.requirementId, question.selected, stateSaver = AmbitionConditionDraftSaver) {
+        mutableStateOf(question.selected?.conditions.orEmpty())
+    }
     var details by rememberSaveable(question.requirementId) { mutableStateOf(false) }
     var configurationScope by rememberSaveable(question.requirementId, question.selected) {
         mutableStateOf(question.selected?.conditions?.get("scope_id")?.takeIf { selectedScope ->
@@ -32,12 +47,15 @@ internal fun AmbitionProtocolQuestion2027(
         })
     }
     val selectedOption = question.options.singleOrNull { it.protocol.id == protocolId && it.protocol.version == protocolVersion }
-    val declared = selectedOption?.let { option ->
-        AmbitionProtocolChoice(question.requirementId, option.protocol.id, option.protocol.version,
-            option.fields.associate { it.key to fields[it.key]?.takeIf(String::isNotBlank) })
+    val protocolInputs = selectedOption?.fields.orEmpty().associate { field ->
+        field.key to AmbitionConditionDraftInput.read(field, fields[field.key])
     }
-    val complete = selectedOption != null && selectedOption.fields.all { field ->
-        val value = fields[field.key]
+    val declared = selectedOption?.takeIf { protocolInputs.values.all { it.errorFr == null } }?.let { option ->
+        AmbitionProtocolChoice(question.requirementId, option.protocol.id, option.protocol.version,
+            protocolInputs.mapValues { it.value.value })
+    }
+    val complete = declared != null && selectedOption != null && selectedOption.fields.all { field ->
+        val value = protocolInputs[field.key]?.value
         !value.isNullOrBlank() && (field.options.isEmpty() || field.options.any { it.value == value })
     }
     Surface(modifier.fillMaxWidth().testTag("ambition-protocol-question-${question.requirementId}"),
@@ -62,6 +80,9 @@ internal fun AmbitionProtocolQuestion2027(
                     Text(form.labelFr)
                 }
                 if (configurationScope == form.scope) {
+                    val formInputs = form.fields.associate { field ->
+                        field.key to AmbitionConditionDraftInput.read(field, fields[field.key])
+                    }
                     val selectedBinding = form.bindingOptions.singleOrNull { binding ->
                         binding.conditions.all { (key, value) -> fields[key] == value }
                     }
@@ -80,10 +101,14 @@ internal fun AmbitionProtocolQuestion2027(
                     form.fields.forEach { field ->
                         Text(field.labelFr, style = MaterialTheme.typography.labelLarge)
                         if (field.options.isEmpty()) {
+                            val input = formInputs.getValue(field.key)
                             OutlinedTextField(fields[field.key].orEmpty(),
                                 { value -> fields = fields + (field.key to value) },
                                 Modifier.fillMaxWidth().testTag("ambition-configuration-field-${question.requirementId}-${field.key}"),
-                                label = { Text(field.labelFr) }, singleLine = true)
+                                label = { Text(field.labelFr) }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = if (field.key in AmbitionConditionDraftInput.decimalKeys) KeyboardType.Decimal else KeyboardType.Text),
+                                isError = input.errorFr != null,
+                                supportingText = input.errorFr?.let { { Text(it) } })
                             if (field.key in setOf("carried_kg", "duration_minutes")) TextButton({
                                 fields = fields + (field.key to null)
                             }, Modifier.heightIn(min = 48.dp).testTag("ambition-configuration-unknown-${question.requirementId}-${field.key}")) {
@@ -100,11 +125,12 @@ internal fun AmbitionProtocolQuestion2027(
                     }
                     Text(form.unknownsFr)
                     Text(question.consequenceFr, style = MaterialTheme.typography.bodySmall)
-                    val completeForm = form.requiredKeys.all { !fields[it].isNullOrBlank() } &&
+                    val completeForm = form.requiredKeys.all { !formInputs[it]?.value.isNullOrBlank() } &&
+                        formInputs.values.all { it.errorFr == null } &&
                         (!form.bindingRequired || selectedBinding != null)
                     Button({
                         onConfigurationChange(AmbitionProtocolChoice(question.requirementId,
-                            conditions = form.fields.associate { it.key to fields[it.key]?.takeIf(String::isNotBlank) } +
+                            conditions = formInputs.mapValues { it.value.value } +
                                 selectedBinding?.conditions.orEmpty() + ("scope_id" to form.scope)))
                     }, enabled = completeForm, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .testTag("ambition-configuration-save-${question.requirementId}")) { Text("Relire ces conditions déclarées") }
@@ -144,9 +170,13 @@ internal fun AmbitionProtocolQuestion2027(
                 option.fields.forEach { field ->
                     Text(field.labelFr, style = MaterialTheme.typography.labelLarge)
                     if (field.options.isEmpty()) {
+                        val input = protocolInputs.getValue(field.key)
                         OutlinedTextField(fields[field.key].orEmpty(), { value -> fields = fields + (field.key to value) },
                             Modifier.fillMaxWidth().testTag("ambition-protocol-field-${question.requirementId}-${field.key}"),
-                            label = { Text(field.labelFr) }, singleLine = true)
+                            label = { Text(field.labelFr) }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = if (field.key in AmbitionConditionDraftInput.decimalKeys) KeyboardType.Decimal else KeyboardType.Text),
+                            isError = input.errorFr != null,
+                            supportingText = input.errorFr?.let { { Text(it) } })
                     } else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         field.options.forEach { value ->
                             FilterChip(fields[field.key] == value.value, { fields = fields + (field.key to value.value) }, { Text(value.labelFr) },
@@ -156,7 +186,7 @@ internal fun AmbitionProtocolQuestion2027(
                 }
                 Text(option.consequenceFr, style = MaterialTheme.typography.bodySmall)
                 if (onOpenTest != null && option.measureLabelFr != null) OutlinedButton({ declared?.let(onConfigurationChange); onOpenTest(option.protocol.id) },
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-measure-${question.requirementId}")) {
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-protocol-measure-${question.requirementId}"), enabled = declared != null) {
                     Text(requireNotNull(option.measureLabelFr))
                 }
             }

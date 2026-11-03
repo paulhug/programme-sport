@@ -689,7 +689,7 @@ jobs:
           version_name="$expected_name"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-file-list.txt"
           if grep -Eqi '(^|/).*\.(jks|keystore)$|SPORT_PREVIEW_|password' "$RUNNER_TEMP/apk-file-list.txt"; then
-            echo 'Contenu sensible inattendu dans l’APK.' >&2
+            echo "Contenu sensible inattendu dans l'APK." >&2
             exit 1
           fi
           mkdir -p build/beta

@@ -11,6 +11,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.net.HttpURLConnection
 import java.net.URL
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 
 /**
  * D10 (Claude) : vérifier une clé d'IA en ligne SANS coût. Interroge la liste des modèles du fournisseur
@@ -23,6 +25,7 @@ internal object CloudKeyCheck {
 
     const val MISTRAL_MODELS = "https://api.mistral.ai/v1/models"
     const val ANTHROPIC_MODELS = "https://api.anthropic.com/v1/models?limit=1000"
+    internal const val MAX_MODEL_RESPONSE_BYTES = 1024 * 1024
 
     suspend fun mistral(key: String, model: String, connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }) =
         check("Mistral", MISTRAL_MODELS, mapOf("Authorization" to "Bearer $key"), listOf(model), connect)
@@ -36,11 +39,17 @@ internal object CloudKeyCheck {
         val (status, body) = try {
             val c = connect(URL(url)).apply {
                 requestMethod = "GET"; connectTimeout = 10_000; readTimeout = 15_000
+                // Credentials belong only to the configured provider endpoint.
+                // A redirect is a status to report, never a second authenticated request.
+                instanceFollowRedirects = false
                 headers.forEach { (k, v) -> setRequestProperty(k, v) }
             }
             try {
                 val s = c.responseCode
-                s to (if (s == 200) c.inputStream.bufferedReader().readText() else "")
+                val bytes = if (s == 200) c.inputStream.use(::readModelList) else byteArrayOf()
+                if (bytes.size > MAX_MODEL_RESPONSE_BYTES) return@withContext Result(
+                    Verdict.OTHER, "$name a répondu, mais la liste des modèles est trop volumineuse. Aucun coût.")
+                s to bytes.toString(Charsets.UTF_8)
             } finally { c.disconnect() }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) { throw e }
         catch (_: Exception) {
@@ -62,5 +71,18 @@ internal object CloudKeyCheck {
             429 -> Result(Verdict.OTHER, "$name limite les requêtes (429) : réessaie dans un moment. La clé semble valide.")
             else -> Result(Verdict.OTHER, "$name a répondu $status. Aucun coût.")
         }
+    }
+
+    // InputStream.readNBytes(int) is unavailable on older supported Android versions.
+    private fun readModelList(input: InputStream): ByteArray {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        while (output.size() <= MAX_MODEL_RESPONSE_BYTES) {
+            val count = input.read(buffer, 0, minOf(buffer.size, MAX_MODEL_RESPONSE_BYTES + 1 - output.size()))
+            if (count < 0) break
+            if (count == 0) throw java.io.IOException("Model list read made no progress")
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
     }
 }

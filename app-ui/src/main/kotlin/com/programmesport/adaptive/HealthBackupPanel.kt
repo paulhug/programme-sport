@@ -60,9 +60,11 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
     var operationFailed by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
     var externalChoice by remember { mutableStateOf(false) }
+    var awaitingAuthentication by remember { mutableStateOf(false) }
     var interruptedPreparation by rememberSaveable { mutableStateOf(false) }
-    val busy=job!=null || externalChoice
-    LaunchedEffect(busy) { onBusyChange(busy) }
+    val busy=job!=null || externalChoice || awaitingAuthentication
+    val reportBusy by rememberUpdatedState(onBusyChange)
+    LaunchedEffect(busy) { reportBusy(busy) }
     fun discard() {
         interruptedPreparation=false
         password?.fill('\u0000');password=null;review=null;passwordDialog=null
@@ -70,7 +72,7 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
         catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;operationFailed=true;status=healthBackupFailure(t) }
         staged=null
     }
-    val authentication=rememberProtectedAction { message->externalChoice=false;discard();operationFailed=true;status=message }
+    val authentication=rememberProtectedAction { message->awaitingAuthentication=false;externalChoice=false;discard();operationFailed=true;status=message }
     LaunchedEffect(Unit) {
         if(interruptedPreparation && password==null && staged==null && job==null && !externalChoice) {
             interruptedPreparation=false;status="La préparation précédente a été interrompue. Choisis à nouveau le fichier ou la phrase ; aucun secret n’a été restauré."
@@ -78,6 +80,7 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
     }
     DisposableEffect(Unit) { onDispose { job?.cancel();password?.fill('\u0000');password=null
         try { HealthBackupFiles.remove(staged) } catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t }
+        finally { reportBusy(false) }
     } }
     LaunchedEffect(open,data) { if(open) {
         try { receipt=withContext(Dispatchers.IO) { HealthPortableStore.lastRestore(data) } }
@@ -115,7 +118,16 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
         externalChoice=false
         if(uri==null)discard()
         else if(password==null) { discard();operationFailed=true;status="La phrase n’est plus en mémoire après la réouverture. Relance l’export ; le fichier choisi n’a pas été écrit." }
-        else authentication.request("Exporter l’archive santé chiffrée") { export(uri) }
+        else {
+            val expectedSecret=password
+            awaitingAuthentication=true
+            authentication.request("Exporter l'archive santé chiffrée") {
+                awaitingAuthentication=false
+                if(password!==expectedSecret) {
+                    operationFailed=true;status="Cette préparation n'est plus disponible. Relance l'export avec ta phrase de récupération."
+                } else export(uri)
+            }
+        }
     }
     val openFile=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
         externalChoice=false
@@ -183,16 +195,36 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
         Text("La perte de ta phrase rend le fichier inutilisable. Choisis une phrase que tu pourras retrouver ; elle n’est jamais enregistrée par l’application.",style=MaterialTheme.typography.bodyMedium)
         Text("Destination choisie par toi, fichier chiffré. Aucune sauvegarde cloud automatique. Une restauration ajoute les sources absentes et garde les versions déjà présentes. Quitter ce parcours annule la préparation ; le mot de passe n’est pas enregistré.",style=MaterialTheme.typography.bodySmall)
         status?.let { HealthSourceState("État de l’opération",it,failure=operationFailed,modifier=Modifier.testTag("health-backup-status")) }
-        if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());if(job!=null)TextButton(onClick={job?.cancel()}) { Text("Annuler l’opération en cours") } }
+        if(busy) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(awaitingAuthentication)Text("Confirmation Android en attente. Les autres actions seront disponibles après confirmation ou annulation.")
+            if(job!=null)TextButton(onClick={job?.cancel()}) { Text("Annuler l'opération en cours") }
+        }
         if(review==null) {
             SectionHeader("Créer un fichier de récupération")
             Button(enabled=enabled && !busy,onClick={discard();operationFailed=false;interruptedPreparation=true;passwordDialog=true},modifier=Modifier.fillMaxWidth()) { Text("Créer une sauvegarde santé chiffrée") }
             SectionHeader("Retrouver une archive existante")
             OutlinedButton(enabled=enabled && !busy,onClick={discard();operationFailed=false;externalChoice=true;openFile.launch(arrayOf("application/octet-stream","*/*"))},modifier=Modifier.fillMaxWidth()) { Text("Choisir une sauvegarde santé à vérifier") }
         }
-        review?.let { HealthBackupReview(it,busy || !enabled,
-            confirm={authentication.request("Ajouter les données santé de la sauvegarde") { restore() }},
-            cancel={discard();operationFailed=false;status="Restauration annulée ; données existantes conservées."}) }
+        review?.let { displayedReview->
+            val displayedFile=staged
+            val displayedSecret=password
+            HealthBackupReview(displayedReview,busy || !enabled,
+            confirm=confirm@ {
+                if(displayedFile==null || displayedSecret==null || staged!==displayedFile ||
+                    password!==displayedSecret || review!==displayedReview) {
+                    operationFailed=true;status="Cet aperçu n'est plus disponible. Vérifie à nouveau l'archive avant de confirmer sa restauration."
+                    return@confirm
+                }
+                awaitingAuthentication=true
+                authentication.request("Ajouter les données santé de la sauvegarde") {
+                    awaitingAuthentication=false
+                    if(staged!==displayedFile || password!==displayedSecret || review!==displayedReview) {
+                        operationFailed=true;status="Cet aperçu n'est plus disponible. Vérifie à nouveau l'archive avant de confirmer sa restauration."
+                    } else restore()
+                }
+            },
+            cancel={authentication.cancel();discard();operationFailed=false;status="Restauration annulée ; données existantes conservées."}) }
         receipt?.let { r->
             Text("Dernière restauration validée · ${TrustedHealthDisplay.localTime(r.restoredAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.titleSmall)
             Text("${r.report.addedRevisions} révisions et ${r.report.addedCorrections} décisions ajoutées ; ${r.report.retainedLocalHeads} versions locales conservées malgré une différence.",style=MaterialTheme.typography.bodySmall)

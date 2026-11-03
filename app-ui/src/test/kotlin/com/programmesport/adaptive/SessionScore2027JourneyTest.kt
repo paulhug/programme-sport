@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.Block
@@ -88,5 +89,30 @@ class SessionScore2027JourneyTest {
         compose.runOnIdle { actions.first { it.label == "Exercice suivant" }.action() }
         compose.waitForIdle()
         assertTrue(momentText(), momentText().contains("Développé couché : installation avant 4 séries"))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", fontScale = 2f)
+    fun largeTextKeepsBothScoreActionsReadableAndTouchable() {
+        show()
+        for (label in listOf("‹ Série précédente", "Série suivante ›")) {
+            val text = compose.onNodeWithText(label, useUnmergedTree = true)
+            text.performScrollTo().assertIsDisplayed()
+            val layouts = mutableListOf<TextLayoutResult>()
+            text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            val layout = layouts.single()
+            for (word in Regex("[\\p{L}\\p{M}]+").findAll(label)) {
+                assertEquals("A word of '$label' is broken at 360 dp / 200%: ${word.value}",
+                    layout.getLineForOffset(word.range.first), layout.getLineForOffset(word.range.last))
+            }
+        }
+        compose.onNodeWithTag("session-score-next").performScrollTo().assertIsDisplayed()
+            .performTouchInput { click() }
+        assertTrue(momentText(), momentText().contains("Rameur · 5 min"))
+        compose.onNodeWithTag("session-score-next").performScrollTo().performTouchInput { click() }
+        assertTrue(momentText(), momentText().contains("Développé couché · série 1 sur 4"))
+        compose.onNodeWithTag("session-score-previous").performScrollTo().assertIsDisplayed()
+            .performTouchInput { click() }
+        assertTrue(momentText(), momentText().contains("Rameur · 5 min"))
     }
 }

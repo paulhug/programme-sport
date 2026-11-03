@@ -1,5 +1,20 @@
 # D20 — continuité des cinq ambitions après arrêt du processus
 
+## Reprise après le refus source12
+
+Le writer source12 `7450307f2a78dc783652025de4e8be057cbc01ad` a refusé le chemin avant vault,
+sauvegarde initiale ou `READY` (PR285, reçu `6607546825`). **Aucun reader de ce run ne peut être lancé.**
+Après mise à jour contrôlée vers la paire contenant le correctif, choisir un run neuf et conserver
+les flags ci-dessous. Le parent canonique est acquis avant construction du namespace synthétique ;
+confinement, refus de symlinks et contrôle absolu/canonique de l'enfant restent stricts.
+Les témoins d'anciennes sources ne sont pas supprimés pour faire place au nouveau run.
+AppModel1 et Five8 déjà PASS sur source12 ne sont pas des prérequis à rejouer.
+Le writer vérifie lui-même l'état vide des propriétaires acquis ; tout refus conserve les données
+et appelle un diagnostic ciblé de Work, sans nouveau `pm clear` ni purge manuelle de fichier.
+L'accord d'effacement source12, déjà consommé, n'est pas une autorisation récurrente.
+
+## Parcours et commandes
+
 Ce scénario reprend les cinq phrases et les faits de la démonstration D42,
 sans ajouter de distance ultra, de fatigue ou de déclaration D41. Il adopte
 les cinq chemins par les gestes réels Main/P4, puis vérifie leur persistance

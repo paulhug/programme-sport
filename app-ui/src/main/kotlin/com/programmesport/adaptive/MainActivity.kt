@@ -665,7 +665,7 @@ fun SportApp(
     val leaveSearchIfClear = {
         val covered = modal != null || routeOpen || detailId != null || chosenPlanJson != null ||
             testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || assistantOpen ||
-            syncHubOpen || syncPage != null || settingsOpen || coachOpen ||
+            syncHubOpen || syncPage != null || settingsOpen || coachOpen || ambitionGoalId != null ||
             (liveOpen && state.live != null) || trainingRecapId != null
         if (!covered) restoreSearch()
     }
@@ -828,7 +828,7 @@ fun SportApp(
             "exercises" -> goToTab(2)
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
-            "programs", "ambitions" -> { programsHubOpen = true; ambitionCatalogue = false }
+            "programs" -> { programsHubOpen = true; ambitionCatalogue = false }
             "running-program" -> programsOpen = true
             "body" -> modal = "body"
             "equipment" -> { librarySection = "equipment"; tab = 2 }
@@ -846,6 +846,22 @@ fun SportApp(
             // Parcours » signalé à la recette. `tools/check_destinations.py` empêche la
             // divergence ; ceci la rend visible si elle survient quand même.
             else -> vm.message.value = "Destination inconnue : « $feature »."
+        }
+    }
+    // Every entry point resolves the current journal identity before choosing its canonical page.
+    val openGoal: (String, Boolean) -> Unit = openGoal@ { id, restoreOrigin ->
+        if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@openGoal
+        val goal = vm.state.value.goals.firstOrNull { it.id == id }
+        if (goal == null) {
+            vm.message.value = "Cet objectif a été supprimé ou n'est plus disponible."
+        } else if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal)) {
+            selectFeature("programs")
+            ambitionGoalId = goal.id
+        } else {
+            val origin = tab
+            selectFeature("coach")
+            coachRoadmapId = goal.id
+            if (restoreOrigin) coachReturnTab = origin
         }
     }
     val openAssistantWithPrompt: (String) -> Unit = { prompt ->
@@ -1120,7 +1136,7 @@ fun SportApp(
         askKeys = ""
         when (action) {
             is com.programmesport.experience.copilot.AskAction.Open -> when (val n = action.node) {
-                is com.programmesport.experience.copilot.SelfNode.Goal -> if (state.goals.any { it.id == n.id }) { val origin = tab; selectFeature("coach"); coachRoadmapId = n.id; coachReturnTab = origin } else vm.message.value = "Cet objectif n’existe plus."
+                is com.programmesport.experience.copilot.SelfNode.Goal -> openGoal(n.id, true)
                 is com.programmesport.experience.copilot.SelfNode.Session -> if(state.sessions.any { it.id == n.id }) trainingRecapId = n.id else vm.message.value = "Cette séance n’existe plus."
                 is com.programmesport.experience.copilot.SelfNode.SetRecord -> if(state.sessions.any { it.id == n.sessionId && it.actual.any { s -> s.id == n.setId } }) trainingRecapId = n.sessionId else vm.message.value = "Cette série n’existe plus."
                 is com.programmesport.experience.copilot.SelfNode.Activity -> state.activities.firstOrNull { it.id == n.id }?.let { activity = it; modal = "activity-details" } ?: run { vm.message.value = "Cette activité n’existe plus." }
@@ -1389,7 +1405,8 @@ fun SportApp(
                     onPrepareDeadline = { expected, deadline -> vm.prepareAmbitionDeadline(expected, deadline) },
                     onInspectSource = proofInspector::open,
                     onReviewPath = { ambitionRevisionGoalId = page.goalId },
-                    onSession = { candidate ->
+                    onSession = { candidate -> showPlan(candidate.plan) },
+                    onPlaceSession = { candidate ->
                         ambitionPlacementCandidateId = candidate.id
                         ambitionPlacementOpen = true
                     },
@@ -1429,9 +1446,7 @@ fun SportApp(
                             "program" -> if(navigationState.goalPrograms.any { it.id==destination.id }) {
                                 selectFeature("goal-projects");assistantProgramId=destination.id
                             } else vm.message.value="Ce programme a été supprimé ou n’est plus disponible."
-                            "goal" -> if(navigationState.goals.any { it.id==destination.id }) {
-                                selectFeature("coach");coachRoadmapId=destination.id
-                            } else vm.message.value="Cet objectif a été supprimé ou n’est plus disponible."
+                            "goal" -> openGoal(destination.id, false)
                             "exercise", "session", "route", "test" -> com.programmesport.experience.copilot.SelfNode.parse("${destination.kind}:${destination.id}")?.let {
                                 askAct(com.programmesport.experience.copilot.AskAction.Open(it))
                             }
@@ -1921,7 +1936,7 @@ fun SportApp(
                 is ObjectSearchTarget.EquipmentItem -> { equipment = target.value; modal = "equipment" }
                 is ObjectSearchTarget.Template -> showPlan(target.value)
                 is ObjectSearchTarget.Program -> { selectFeature("goal-projects"); assistantProgramId = target.value.id }
-                is ObjectSearchTarget.GoalItem -> { selectFeature("coach"); coachRoadmapId = target.value.id }
+                is ObjectSearchTarget.GoalItem -> openGoal(target.value.id, false)
                 is ObjectSearchTarget.SessionItem -> trainingRecapId = target.value.id
                 is ObjectSearchTarget.ActivityItem -> { activity = target.value; modal = "activity-details" }
                 is ObjectSearchTarget.Route -> { showRoutes(null); routeOpenSavedRequest++; routeOpenSavedId = target.value.id }
