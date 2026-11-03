@@ -1,0 +1,193 @@
+{
+  "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+  "sourceFingerprint": "7ffec3c62f6ab16cb36c5c14b628908240d454f2624795b32430221efaa5bd5d",
+  "exitCode": 1,
+  "gatePassed": false,
+  "checks": {
+    "actualExitZero": false,
+    "terminalSuccess": false,
+    "sourceInputsUnchanged": true,
+    "runtimeArgvMatchesPinned27Classes": true,
+    "all27ClassesPassing": false,
+    "nativeCompilationComplete": false
+  },
+  "selectionFromRuntimeExpandedArgv": {
+    "engine-core": [
+      "com.programmesport.regional.RegionalOfflineStyleTest",
+      "com.programmesport.regional.RegionalOpenMapTilesTest",
+      "com.programmesport.regional.RegionalVectorDownloadTest",
+      "com.programmesport.regional.RegionalVectorParentZoomPlanTest",
+      "com.programmesport.regional.RegionalVectorPublicationBoundaryTest",
+      "com.programmesport.map.VectorBasemapTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.MapLibreSdkTransportTest",
+      "com.programmesport.adaptive.MapLibreStyleTest",
+      "com.programmesport.adaptive.MapLibreTransportTest",
+      "com.programmesport.adaptive.MapLibreContentWriterTest",
+      "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+      "com.programmesport.adaptive.MapLibreVectorRendererTest",
+      "com.programmesport.adaptive.MapNavigationAdmissionTest",
+      "com.programmesport.adaptive.MapNavigationPrefetchTest",
+      "com.programmesport.adaptive.MapSdkTransferScopeTest",
+      "com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest",
+      "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+      "com.programmesport.adaptive.MapBackgroundPolicyTest",
+      "com.programmesport.adaptive.RegionalDownloadPanelTest",
+      "com.programmesport.adaptive.MapLibreRegionalProductStyleTest",
+      "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+      "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+      "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+      "com.programmesport.adaptive.MapLibreRasterPurgeTest",
+      "com.programmesport.adaptive.MapLayersTest",
+      "com.programmesport.adaptive.OutdoorMapLocationTest"
+    ]
+  },
+  "uniqueHostCases": {
+    "tests": 23,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.regional.RegionalOfflineStyleTest",
+        "com.programmesport.regional.RegionalOpenMapTilesTest",
+        "com.programmesport.regional.RegionalVectorDownloadTest",
+        "com.programmesport.regional.RegionalVectorParentZoomPlanTest",
+        "com.programmesport.regional.RegionalVectorPublicationBoundaryTest",
+        "com.programmesport.map.VectorBasemapTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.map.VectorBasemapTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.map.VectorBasemapTest.xml",
+          "sha256": "c52264dd56cb1451dbe37223154b8ecf37a970826686a824acf589672aa5199c",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalOfflineStyleTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalOfflineStyleTest.xml",
+          "sha256": "f2570ca5a5c80f0ddb979d5e79c7a91a54811349a3078d7d63d7227b420f066d",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalOpenMapTilesTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalOpenMapTilesTest.xml",
+          "sha256": "386d9f038471c526094524887434b9f29769faa526783cb2ca498924acca1bbb",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalVectorDownloadTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorDownloadTest.xml",
+          "sha256": "36326abdc6a281e1800bd2dc6028922ed031f43b0ba301e7b3f79df55446819d",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalVectorParentZoomPlanTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorParentZoomPlanTest.xml",
+          "sha256": "cf3224d413b21efef9461e3908b6b82ad8dbe86f610d5f29397ba65fbd700b86",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalVectorPublicationBoundaryTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorPublicationBoundaryTest.xml",
+          "sha256": "8442b7ba686c76850ba1a020e51f6e32d9837857b81bae62c2df5d787466700f",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "unexpectedFreshClasses": [],
+      "staleExcluded": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "NOT_OBSERVED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.MapLibreSdkTransportTest",
+        "com.programmesport.adaptive.MapLibreStyleTest",
+        "com.programmesport.adaptive.MapLibreTransportTest",
+        "com.programmesport.adaptive.MapLibreContentWriterTest",
+        "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+        "com.programmesport.adaptive.MapLibreVectorRendererTest",
+        "com.programmesport.adaptive.MapNavigationAdmissionTest",
+        "com.programmesport.adaptive.MapNavigationPrefetchTest",
+        "com.programmesport.adaptive.MapSdkTransferScopeTest",
+        "com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest",
+        "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+        "com.programmesport.adaptive.MapBackgroundPolicyTest",
+        "com.programmesport.adaptive.RegionalDownloadPanelTest",
+        "com.programmesport.adaptive.MapLibreRegionalProductStyleTest",
+        "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+        "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+        "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+        "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+        "com.programmesport.adaptive.MapLibreRasterPurgeTest",
+        "com.programmesport.adaptive.MapLayersTest",
+        "com.programmesport.adaptive.OutdoorMapLocationTest"
+      ],
+      "observed": [],
+      "missingClasses": [
+        "com.programmesport.adaptive.MapBackgroundPolicyTest",
+        "com.programmesport.adaptive.MapLayersTest",
+        "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+        "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+        "com.programmesport.adaptive.MapLibreContentWriterTest",
+        "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+        "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+        "com.programmesport.adaptive.MapLibreRasterPurgeTest",
+        "com.programmesport.adaptive.MapLibreRegionalProductStyleTest",
+        "com.programmesport.adaptive.MapLibreSdkTransportTest",
+        "com.programmesport.adaptive.MapLibreStyleTest",
+        "com.programmesport.adaptive.MapLibreTransportTest",
+        "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+        "com.programmesport.adaptive.MapLibreVectorRendererTest",
+        "com.programmesport.adaptive.MapNavigationAdmissionTest",
+        "com.programmesport.adaptive.MapNavigationPrefetchTest",
+        "com.programmesport.adaptive.MapSdkTransferScopeTest",
+        "com.programmesport.adaptive.OutdoorMapLocationTest",
+        "com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest",
+        "com.programmesport.adaptive.RegionalDownloadPanelTest",
+        "com.programmesport.adaptive.RegionalMapDownloadControllerTest"
+      ],
+      "unexpectedFreshClasses": [],
+      "staleExcluded": [],
+      "passing": false
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "verdict": "FAILED \u2014 actual OS exit1; app compilation failed before app test execution",
+  "limits": [
+    "Fresh completed engine XML is counted independently; missing app classes were not executed.",
+    "Native AndroidTest compilation is not complete; no physical execution or APK implied.",
+    "This red receipt preserves the original frozen invocation and does not qualify isolated fixes."
+  ],
+  "deviceTestsExecuted": 0,
+  "collectedAtUtc": "2026-11-03T23:25:54.045500+00:00"
+}

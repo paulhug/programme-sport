@@ -1,0 +1,19 @@
+{
+  "exit.json": "2c96419f355171d7722dc426d13a85fbea9cf95652934fa4f3cc58d55e4926a8",
+  "source-after.json": "9ea7dc78b8dca8a7821d12af922f8e485697af10bf93dc7cd04d21f584d93890",
+  "runner-inputs.json": "10440063d42564196673187d9ac9067b68f3059c2d33bc1a2671ab2948dbf9bd",
+  "received-manifest.json": "3674143b40717466e6e5eeea8a460297fe1d531c54788b42b2462dd0a1c1d796",
+  "source-before.json": "9ea7dc78b8dca8a7821d12af922f8e485697af10bf93dc7cd04d21f584d93890",
+  "command.json": "5aa18e298d7a7ef99ff469311959e31ba544bd7d6666312a85256c6df1e895c0",
+  "targeted-selection.json": "6ce685b30d6839a626603ae13addc99cdc4e275f024115aed07fdedd3bc17760",
+  "qualification.log": "1724b71ce6c861679531056818fd286b9906299966fa9402ced57e7b62030b91",
+  "actual-command.json": "de64d3938db89c63b6846435962bf899aae48c9af35b39e87a98fb84fd351504",
+  "invocation-started.json": "8765e0902f8b47e03cf9b8e5ae7f26ca4359018cb6617eb3b5573f1ce1892c87",
+  "SUMMARY.json": "10a4cf06b5f0ec0bbfa87b9e4d8cdc80058cb295ff365ec6e93bff04c2dba447",
+  "junit/engine-core/TEST-com.programmesport.map.VectorBasemapTest.xml": "c52264dd56cb1451dbe37223154b8ecf37a970826686a824acf589672aa5199c",
+  "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorPublicationBoundaryTest.xml": "8442b7ba686c76850ba1a020e51f6e32d9837857b81bae62c2df5d787466700f",
+  "junit/engine-core/TEST-com.programmesport.regional.RegionalOfflineStyleTest.xml": "f2570ca5a5c80f0ddb979d5e79c7a91a54811349a3078d7d63d7227b420f066d",
+  "junit/engine-core/TEST-com.programmesport.regional.RegionalOpenMapTilesTest.xml": "386d9f038471c526094524887434b9f29769faa526783cb2ca498924acca1bbb",
+  "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorParentZoomPlanTest.xml": "cf3224d413b21efef9461e3908b6b82ad8dbe86f610d5f29397ba65fbd700b86",
+  "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorDownloadTest.xml": "36326abdc6a281e1800bd2dc6028922ed031f43b0ba301e7b3f79df55446819d"
+}

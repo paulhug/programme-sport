@@ -1,0 +1,10 @@
+{
+  "exitCode": 1,
+  "source": "b03f30262c13c4f205d5cc1511f851f79987396a",
+  "sourceFingerprint": "7ffec3c62f6ab16cb36c5c14b628908240d454f2624795b32430221efaa5bd5d",
+  "startedEpoch": 1793748134.3306158,
+  "finishedEpoch": 1793748313.9287481,
+  "finishedAtUtc": "2026-11-03T23:25:13.928920+00:00",
+  "provenance": "subprocess.run operating-system wait status; no parsed log inference",
+  "inputsUnchanged": true
+}
