@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:30:46.239Z" hostname="9539f5c5dc39" time="13.404">
+  <properties/>
+  <testcase name="CourseSearchInBuilderNeverPresentsASquatAsTheResult[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="1.284"/>
+  <testcase name="WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="2.423"/>
+  <testcase name="AllTenRunningTestsAreReachableFromHomeWithoutAnExerciseSearch[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="1.841"/>
+  <testcase name="BodyShortcutSelectsTheBackWithoutInventingAPainRecord[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.874"/>
+  <testcase name="CourseSearchInBuilderNeverPresentsASquatAsTheResult" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="1.24"/>
+  <testcase name="WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="2.707"/>
+  <testcase name="AllTenRunningTestsAreReachableFromHomeWithoutAnExerciseSearch" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="2.433"/>
+  <testcase name="BodyShortcutSelectsTheBackWithoutInventingAPainRecord" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.584"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

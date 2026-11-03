@@ -1,0 +1,19 @@
+{
+  "phase2": {
+    "app-ui": [
+      "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "com.programmesport.adaptive.RunSessionSheetJourneyTest"
+    ]
+  },
+  "currentSource": "792d4d0fced927445af0071383cedd4016de0faa",
+  "limits": [
+    "Only the nine modified UI fixture classes are replayed; previously acquired classes are retained separately."
+  ]
+}
