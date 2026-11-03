@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LargeSportBackupRestoreTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:15:57.085Z" hostname="9539f5c5dc39" time="33.495">
+  <properties/>
+  <testcase name="cancellationAfterFirstInsertRollsBackAndDisposesLocalStage" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="1.174"/>
+  <testcase name="authenticated416EventArchiveOver50MiBReopensWithExactHistoryAndHeldPath" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="17.523"/>
+  <testcase name="restoresOver50MiBAndPreservesHistoryTombstoneAndIdempotence" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="13.891"/>
+  <testcase name="failureDuringCanonicalInsertRollsBackEverything" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="0.894"/>
+  <system-out><![CDATA[SYNTHETIC_LARGE_RESTORE phase=canonical-small-fixture elapsedMs=0
+SYNTHETIC_LARGE_RESTORE phase=stream-real-v1-archive elapsedMs=75
+SYNTHETIC_LARGE_RESTORE plainBytes=54112032 encryptedBytes=54112093 events=416 expectedHeads=4 plainSha256=40c85833a525c42cabe99558ece459c956bcd5a015cdbe0587731f6d8d2991cc encryptedSha256=a35306b03214a08673653bca7d2059e25e73ad2a69741e4a81409c5a43e70e64
+SYNTHETIC_LARGE_RESTORE phase=authenticate-and-stage elapsedMs=2289
+SYNTHETIC_LARGE_RESTORE phase=canonical-large-restore elapsedMs=4838
+SYNTHETIC_LARGE_RESTORE phase=close-and-second-room elapsedMs=8245
+SYNTHETIC_LARGE_RESTORE phase=idempotent-retry-after-reopen elapsedMs=8254
+SYNTHETIC_LARGE_RESTORE phase=exact-journal-and-projection elapsedMs=15359
+SYNTHETIC_LARGE_RESTORE journalSha256=f1301098325e03585959e0a6ca42127b169c4013ff9573e64f0d8cf7c589a129
+SYNTHETIC_LARGE_RESTORE phase=passed-and-staging-clean elapsedMs=17443
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

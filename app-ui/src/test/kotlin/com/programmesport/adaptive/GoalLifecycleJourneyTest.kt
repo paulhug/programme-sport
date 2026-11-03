@@ -97,10 +97,10 @@ class GoalLifecycleJourneyTest {
         capture("suppression")
         compose.onNodeWithText("Supprimer définitivement").assertIsDisplayed().performClick()
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==10 }
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
-            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
             restoreOwner.attach(database)
             val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
             assertEquals(0,receipt.automaticBackup.entryCount)

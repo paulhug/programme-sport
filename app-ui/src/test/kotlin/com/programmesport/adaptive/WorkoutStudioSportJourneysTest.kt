@@ -99,10 +99,10 @@ class WorkoutStudioSportJourneysTest {
         }
         assertEquals(1,vm().state.value.activities.size)
         val before=activity
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup=Journal.inspect(Codec.json.encodeToString(model.repo.backup()))
             model.repo.reset()
-            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
             restoreOwner.attach(database)
             val first=model.repo.restore(backup);val second=model.repo.restore(backup)
             assertEquals(0,first.automaticBackup.entryCount)

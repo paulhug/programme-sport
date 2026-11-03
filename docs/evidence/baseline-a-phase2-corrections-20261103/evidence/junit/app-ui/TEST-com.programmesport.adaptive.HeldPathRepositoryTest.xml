@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HeldPathRepositoryTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:15:39.132Z" hostname="9539f5c5dc39" time="11.234">
+  <properties/>
+  <testcase name="reconfirmationRejectsRawPlannedIntentAndChangedPackWithoutPublishingAnything" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.743"/>
+  <testcase name="initialAdoptionIsOneVisibleGoalTwoAtomicRevisionsExactPathBackupReopenAndUndo" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="1.754"/>
+  <testcase name="changedDeclaredConditionsReviseOnlyThePathAndPreserveTheNewCanonicalGoalOnUndo" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.326"/>
+  <testcase name="legacyGoalRequiresSeparateVoluntaryP4AndUndoRestoresExactBusinessPayload" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.14"/>
+  <testcase name="reviewsAreSingleUseCancelledAndGuardAllHeadsAndPackWithoutAnyWrite" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.529"/>
+  <testcase name="explicitReconfirmationPersistsOnlyFreshBaselineKeepsExactPathAndUndoRestoresIt" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="1.51"/>
+  <testcase name="missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.863"/>
+  <testcase name="keepDecisionPersistsSuppressesSameFactAndUndoRestoresProposalThenAdoption" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="1.054"/>
+  <testcase name="journalOverFiveThousandHeadsAndTwoMegabytesAdoptsExactlyWithoutCopyingItsFacts" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="4.109"/>
+  <testcase name="secondGoalRevisionFailureRollsBackCreationAndReviewCannotBeReused" classname="com.programmesport.adaptive.HeldPathRepositoryTest" time="0.176"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

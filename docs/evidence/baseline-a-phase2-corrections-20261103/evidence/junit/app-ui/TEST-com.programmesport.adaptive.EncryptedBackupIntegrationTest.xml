@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EncryptedBackupIntegrationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:11:12.729Z" hostname="9539f5c5dc39" time="41.996">
+  <properties/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="15.522"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="5.605"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.768"/>
+  <testcase name="truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="1.23"/>
+  <testcase name="truncatedCsvReadbackFailsHonestlyToo[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.377"/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="9.651"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="5.419"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.939"/>
+  <testcase name="truncatedProviderReadbackFailsHonestlyInsteadOfAnnouncingASuccessfulExport" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.805"/>
+  <testcase name="truncatedCsvReadbackFailsHonestlyToo" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.436"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

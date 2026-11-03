@@ -87,9 +87,9 @@ class RunningGoalsJourneyTest {
         val edited=vm.state.value.goals.single { it.id==goal.id }
         assertEquals(goal.created,edited.created);assertEquals(GoalStatus.ACTIVE,edited.status)
         val goals=vm.state.value.goals
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup=vm.repo.backup();vm.repo.reset()
-            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
             restoreOwner.attach(database)
             val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
             assertAuthenticatedRestore(vm.repo,receipt,backup.entries,emptyList())

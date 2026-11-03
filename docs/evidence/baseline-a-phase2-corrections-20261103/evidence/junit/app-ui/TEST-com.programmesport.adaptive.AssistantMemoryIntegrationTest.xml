@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantMemoryIntegrationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:12:27.805Z" hostname="9539f5c5dc39" time="5.619">
+  <properties/>
+  <testcase name="kilometre search uses canonical distance metadata and follows corrections[34]" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="0.596"/>
+  <testcase name="old facts remain retrievable while superseded values and SQL operators do not become authority[34]" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="0.05"/>
+  <testcase name="large canonical history returns bounded pages without losing the oldest matching event[34]" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="1.336"/>
+  <testcase name="conversation pages retain old turns and resume only the chosen thread[34]" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="0.777"/>
+  <testcase name="dashboard excludes dense routes and chat while route metadata is paginated[34]" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="0.108"/>
+  <testcase name="kilometre search uses canonical distance metadata and follows corrections" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="0.776"/>
+  <testcase name="old facts remain retrievable while superseded values and SQL operators do not become authority" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="0.059"/>
+  <testcase name="large canonical history returns bounded pages without losing the oldest matching event" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="1.199"/>
+  <testcase name="conversation pages retain old turns and resume only the chosen thread" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="0.646"/>
+  <testcase name="dashboard excludes dense routes and chat while route metadata is paginated" classname="com.programmesport.adaptive.AssistantMemoryIntegrationTest" time="0.065"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

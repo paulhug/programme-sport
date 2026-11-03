@@ -37,7 +37,8 @@ class RunSessionSheetJourneyTest {
         compose.waitUntil(10000) { compose.onAllNodesWithTag("session-change-blockers").fetchSemanticsNodes().size == 1 }
         compose.onNodeWithTag("session-change-blockers").assertTextEquals(
             "Aucun Léger valide dans les 28 derniers jours ni Cooper complet, plat et valide dans les 56 derniers jours : aucune allure spécifique ne peut être prescrite.\n\n" +
-                "Voie réellement disponible : passe un test Luc Léger complet ou un Cooper de 12 min mesuré sur terrain plat depuis Tests ; un 10 km chronométré fournit une référence plus directe.",
+                "Voie réellement disponible : passe un test Luc Léger complet ou un Cooper de 12 min mesuré sur terrain plat depuis Tests ; un 10 km chronométré fournit une référence plus directe.\n\n" +
+                "La course facile reste disponible : elle est toujours proposable prudemment, sans référence.",
         )
         compose.onNodeWithTag("session-change-start").assertDoesNotExist()
         assertEquals(0, starts)

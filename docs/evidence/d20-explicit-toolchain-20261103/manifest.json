@@ -1,0 +1,40 @@
+{
+  "base_source_sha": "b03f30262c13c4f205d5cc1511f851f79987396a",
+  "patch_sha256": "795054aa09cf6ef354e5476a318a8c44e35b7c77888a2f49706a0bacd6ebf6a4",
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "cause": "JAVA_HOME inherited /wrong/jdk instead of explicit CLI JDK"
+  },
+  "green": {
+    "tests": 12,
+    "failures": 0
+  },
+  "scanner": {
+    "path_blob_pairs": 2,
+    "findings": [],
+    "waivers_added": false
+  },
+  "limitations": [
+    "Synthetic intercepted subprocess only; no Gradle/build/signature/external command execution by fixture.",
+    "No key read, creation or transfer; no APK created; no ADB or device observation.",
+    "No full reachable-history scan; only the two changed blobs scanned.",
+    "No admission of an actual new signed pair, no final Claude visa."
+  ],
+  "files_sha256": {
+    "d20-explicit-toolchain.patch": "795054aa09cf6ef354e5476a318a8c44e35b7c77888a2f49706a0bacd6ebf6a4",
+    "check-repository-diff.json": "8822cad30817cb96e5c7a4cc3e4519787e86ae256df2697e9f9bc24139ff503e",
+    "red-test.log": "9dea473b1c3fa7ade8c104bf9d3231840aa43d50e285bf8d36d4dd7066f7bf42",
+    "after-test.log": "a7aafc4a518a61b2468377b07853f742bd40210568c5c9c34954d219cf11c28a",
+    "red/build_d20_candidate.py": "a57e79c9fb606c5713994c7237c562f45c8194214b60829b06f51fb5e8295b68",
+    "red/test_build_d20_candidate.py": "ce0add28104086ada292329106e5d601a833ceb9965ed5503a6a3bd3b8f4dd68",
+    "red/d20_upgrade.py": "06b5e081073db12a91698a6518f14856d1e142c22c131f0f931dedb2b7b4abd4",
+    "before/tools/native-durability/build_d20_candidate.py": "a57e79c9fb606c5713994c7237c562f45c8194214b60829b06f51fb5e8295b68",
+    "before/tools/native-durability/test_build_d20_candidate.py": "7110499e5510c34912d51a7667b0551629622fa917f52b3869a6f6700783f2a7",
+    "scan-repository/tools/native-durability/build_d20_candidate.py": "c3faa8679d4ed3e11d01b248e16a7b5f1fa600a8413b492f132cc9635795482d",
+    "scan-repository/tools/native-durability/test_build_d20_candidate.py": "ce0add28104086ada292329106e5d601a833ceb9965ed5503a6a3bd3b8f4dd68",
+    "after/tools/native-durability/build_d20_candidate.py": "c3faa8679d4ed3e11d01b248e16a7b5f1fa600a8413b492f132cc9635795482d",
+    "after/tools/native-durability/test_build_d20_candidate.py": "ce0add28104086ada292329106e5d601a833ceb9965ed5503a6a3bd3b8f4dd68",
+    "after/tools/native-durability/d20_upgrade.py": "06b5e081073db12a91698a6518f14856d1e142c22c131f0f931dedb2b7b4abd4"
+  }
+}

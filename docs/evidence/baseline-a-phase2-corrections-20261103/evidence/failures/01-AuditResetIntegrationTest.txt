@@ -1,0 +1,9 @@
+AuditResetIntegrationTest > erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Données locales effacées. Le nettoyage du fond de carte reste incomplet ; ferme la carte puis réessaie la réinitialisation.' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+        at com.programmesport.adaptive.AuditResetIntegrationTest.erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm(AuditResetIntegrationTest.kt:110)
+

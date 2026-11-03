@@ -82,18 +82,28 @@ class AuditResetIntegrationTest {
         val purgeCalls=ShadowResetHealthArchivePurge.calls
         val offlinePurgeCalls=ShadowResetOfflineMapPurge.calls
         val autoAdvance = compose.mainClock.autoAdvance
+        val terminalResetSentences = setOf(
+            "Données locales effacées",
+            "Données locales effacées. Le nettoyage du fond de carte se poursuit.",
+            "Données locales effacées. Le nettoyage du fond de carte reste incomplet ; ferme la carte puis réessaie la réinitialisation.",
+        )
+        var displayedResetSentence:String? = null
         compose.mainClock.autoAdvance = false
         try {
             compose.runOnIdle { model.reset() }
-            // Repository completion precedes collectAsState/LaunchedEffect rendering.
-            // Advance frames explicitly so the short confirmation cannot disappear
-            // while the fixture waits for IO or checks the discarded form.
+            // busy=false follows the final cache outcome, but its snackbar may still
+            // show the earlier in-progress sentence until collectAsState/LaunchedEffect
+            // gets a frame. Wait for the same terminal text in model and UI, then keep
+            // that observed sentence rather than rereading a later model value.
             compose.waitUntil(15000) {
                 pumpDueMainTask()
                 compose.mainClock.advanceTimeByFrame()
-                !model.busy.value && model.dataEpoch.value == 1L &&
-                    compose.onAllNodesWithText("Données locales effacées", substring = true)
-                    .fetchSemanticsNodes().size == 1
+                val candidate=model.message.value
+                val displayed=!model.busy.value && model.dataEpoch.value == 1L &&
+                    candidate in terminalResetSentences &&
+                    compose.onAllNodesWithText(requireNotNull(candidate)).fetchSemanticsNodes().size == 1
+                if(displayed)displayedResetSentence=candidate
+                displayed
             }
             assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
             assertEquals(offlinePurgeCalls+1,ShadowResetOfflineMapPurge.calls)
@@ -101,13 +111,9 @@ class AuditResetIntegrationTest {
             compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
             // This journey proves journal/form erasure. SDK cache acknowledgement has
             // its own result and must remain honestly visible when pending or incomplete.
-            val resetSentence = model.message.value
-            assertTrue("Unexpected reset result: $resetSentence", resetSentence in setOf(
-                "Données locales effacées",
-                "Données locales effacées. Le nettoyage du fond de carte se poursuit.",
-                "Données locales effacées. Le nettoyage du fond de carte reste incomplet ; ferme la carte puis réessaie la réinitialisation.",
-            ))
-            compose.onNodeWithText(requireNotNull(resetSentence)).assertExists()
+            val resetSentence = requireNotNull(displayedResetSentence)
+            assertTrue("Unexpected reset result: $resetSentence", resetSentence in terminalResetSentences)
+            compose.onNodeWithText(resetSentence).assertExists()
         } finally {
             compose.mainClock.autoAdvance = autoAdvance
         }

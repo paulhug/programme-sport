@@ -57,10 +57,11 @@ class DetailedBodyJourneyTest {
         val p=vm.state.value.pain.single()
         assertEquals("adducteurs",p.zone);assertEquals("gauche",p.side);assertEquals("front",p.bodyView)
         assertTrue("zone" in p.rules)
+        // ActivityScenario access must stay on the test thread, outside repository IO.
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
-            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
             restoreOwner.attach(database)
             val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
             assertEquals(0,receipt.automaticBackup.entryCount)

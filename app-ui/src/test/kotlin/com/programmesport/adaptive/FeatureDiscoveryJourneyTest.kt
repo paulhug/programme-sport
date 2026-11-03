@@ -157,10 +157,10 @@ class FeatureDiscoveryJourneyTest {
         assertTrue(saved.values.isEmpty())
         assertTrue(saved.allows(Load(LoadKind.PAIR, 22.5, pair.id)))
         assertFalse(saved.allows(Load(LoadKind.PAIR, 51.0, pair.id)))
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup = vm.repo.backup()
             vm.repo.reset()
-            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
             restoreOwner.attach(database)
             val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
             assertEquals(0,receipt.automaticBackup.entryCount)

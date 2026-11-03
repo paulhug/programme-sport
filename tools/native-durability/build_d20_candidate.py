@@ -72,6 +72,14 @@ def source_identity(source: str):
         require(os.environ.get('GITHUB_REF') == 'refs/heads/codex/convergence-experience-20261102', 'CENTRAL_BRANCH_REQUIRED')
 
 
+def explicit_sdk_checkout():
+    # AGP reads local sdk.dir before its SDK environment. Refuse the entire
+    # ignored file rather than misparse Java Properties or alter the checkout.
+    local = ROOT / 'local.properties'
+    require(not local.exists() and not local.is_symlink(),
+        'LOCAL_PROPERTIES_NOT_ALLOWED_FOR_EXPLICIT_SDK')
+
+
 def select_apk(directory: Path, started: int):
     files = list(directory.rglob('*.apk'))
     require(len(files) == 1 and files[0].is_file() and not files[0].is_symlink(), 'ONE_NEW_REGULAR_APK_REQUIRED')
@@ -82,6 +90,7 @@ def select_apk(directory: Path, started: int):
 def preflight(args):
     require(not any(os.environ.get(name) for name in KEY_VARS), 'RUN_PREFLIGHT_WITHOUT_SIGNING_VARIABLES')
     source_identity(args.source)
+    explicit_sdk_checkout()
     # All complete-history/scanner gates run before any keystore is accessed.
     output = args.output.resolve()
     require(not output.exists(), 'FRESH_OUTPUT_DIRECTORY_REQUIRED')
@@ -109,6 +118,7 @@ def preflight(args):
 
 def build(args):
     source_identity(args.source)
+    explicit_sdk_checkout()
     output = args.output.resolve(strict=True)
     require(output.is_relative_to(ROOT / 'build'), 'OUTPUT_MUST_BE_IGNORED_BUILD_DIRECTORY')
     receipt = json.loads((output / 'preflight.json').read_text())
@@ -137,7 +147,11 @@ def build(args):
         '-PsamsungSdkAar=' + str(aar), '--init-script', ROOT / 'tools/native-durability/unsigned-d20.init.gradle',
         '--dependency-verification=strict', '--no-daemon', '--no-build-cache']
     # The unsigned Gradle subprocess never receives signing paths/passwords.
-    run(command, env={k: v for k, v in os.environ.items() if k not in KEY_VARS})
+    build_env = {k: v for k, v in os.environ.items() if k not in KEY_VARS}
+    build_env.update(JAVA_HOME=str(args.java_home.resolve(strict=True)),
+        ANDROID_HOME=str(args.sdk.resolve(strict=True)),
+        ANDROID_SDK_ROOT=str(args.sdk.resolve(strict=True)))
+    run(command, env=build_env)
     artifacts = []
     for role, directory in (('app', 'app-ui/build/outputs/apk/d20'), ('test', 'app-ui/build/outputs/apk/androidTest/d20')):
         unsigned = select_apk(ROOT / directory, started)

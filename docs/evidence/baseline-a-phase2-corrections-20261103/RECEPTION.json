@@ -1,0 +1,649 @@
+{
+  "base": "b03f30262c13c4f205d5cc1511f851f79987396a",
+  "capturedUtc": "2026-11-03T23:21:22.917571+00:00",
+  "patchesQueuedNotAppliedToCentral": true,
+  "patchedTestsExecuted": false,
+  "gradleRunByPackager": false,
+  "noOverallCampaignVerdict": true,
+  "parentReportedAppBlockComplete": true,
+  "capturedJUnitTotals": {
+    "app-ui": {
+      "tests": 261,
+      "failures": 18,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exercise-visual-2027": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "logCapture": {
+    "source": "/workspace/qualification-baseline-final-network/phase2.log",
+    "prefixBytes": 434288,
+    "prefixSha256": "9dbe31438d9902cab27f4192f994bbbe698b61fdce23d7dfb9ea8788786f662f",
+    "notAFinalWholeRunReceipt": true,
+    "terminalMarkerInThisLog": true
+  },
+  "patches": [
+    {
+      "label": "audit-reset",
+      "source": "/tmp/audit-reset-visible-terminal.patch",
+      "file": "patches/audit-reset.patch",
+      "sha256": "103c080a31736a930f5e2e0a9587751b76083f0522c49ef66d4b63417717a57e",
+      "files": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt"
+      ]
+    },
+    {
+      "label": "detailed-body",
+      "source": "/tmp/detailed-body-owner-thread.patch",
+      "file": "patches/detailed-body.patch",
+      "sha256": "c8b497870bf2396b5d98ae768260d20937f3bb7ee1f98576181cd2917ff91449",
+      "files": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/DetailedBodyJourneyTest.kt"
+      ]
+    },
+    {
+      "label": "extended-running",
+      "source": "/tmp/extended-running-owner-thread.patch",
+      "file": "patches/extended-running.patch",
+      "sha256": "5f16b8d946c9d276bbc0f490ea9f44811edeaeb359fb2f97eb4b7a07237bbf23",
+      "files": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt"
+      ]
+    },
+    {
+      "label": "four-compose-owners",
+      "source": "/workspace/assistant-compose-io-fix/compose-owner-io-four.patch",
+      "file": "patches/four-compose-owners.patch",
+      "sha256": "7f305200e62e273d963ea0f471451f6a65792cbb268b94bf402ad53e42c757fc",
+      "files": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureDiscoveryJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalLifecycleJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningBenchmarkJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalsJourneyTest.kt"
+      ]
+    },
+    {
+      "label": "workout-owner",
+      "source": "/workspace/assistant-compose-io-fix/workout-owner-io.patch",
+      "file": "patches/workout-owner.patch",
+      "sha256": "b38bba67d2a4db2ef6fd296cb5404d7b45af2b1886455f370fa9c9ccd0783069",
+      "files": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioSportJourneysTest.kt"
+      ]
+    },
+    {
+      "label": "run-complete-blocker",
+      "source": "/tmp/run-complete-blocker-oracle.patch",
+      "file": "patches/run-complete-blocker.patch",
+      "sha256": "8aad1d21f4c9bfb986bf6e3acae73f7fc3619a6c23e8ce525178a208e337c46e",
+      "files": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionSheetJourneyTest.kt"
+      ]
+    }
+  ],
+  "sourceInvariants": [
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt",
+      "beforeSha256": "88a81c9899845bd9dc42db1c5260ba90cc419b2bf9c8603e555f93094f1f4fe4",
+      "afterSha256": "b651f065fceaf768fe8b4f4badbb30f25eb602103f724c07400de890a58cc6e9",
+      "waitUntilArgumentsUnchanged": true
+    },
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/DetailedBodyJourneyTest.kt",
+      "beforeSha256": "ee764b8946a4fc90c963983d5bfc58c5eb498460c4e431e4d6cd0d03fd638e39",
+      "afterSha256": "b71ea77c0ec63de79efdd368c78c606652679a1083fb9947e52341d4765e577a",
+      "waitUntilArgumentsUnchanged": true,
+      "allAssertionLinesUnchanged": true
+    },
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt",
+      "beforeSha256": "5139303a7db52866bbe2a0e8776e6c03df5cd54c51e0dc1ae3e79bdffc322526",
+      "afterSha256": "851826e630797c5f0b937da47878028ed153e7c570de03db253e674900cd4c35",
+      "waitUntilArgumentsUnchanged": true,
+      "allAssertionLinesUnchanged": true
+    },
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureDiscoveryJourneyTest.kt",
+      "beforeSha256": "fa06f06c1f367c8cbfe53671af47c667e62babbe78d8e4c6699615193a16b1ba",
+      "afterSha256": "f50fe0d2e52955a4219ed1f675ed482bced47c0aa0c854048273f68f5e7f5fd5",
+      "waitUntilArgumentsUnchanged": true,
+      "allAssertionLinesUnchanged": true
+    },
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalLifecycleJourneyTest.kt",
+      "beforeSha256": "8d5c2c548564aa71f2d88bf7206276518da1bbd804709e61c36f3511ffcee7f5",
+      "afterSha256": "9edcb1e17eabb86f6e356f072c1fb5c474b3d0a49d28f72414f8941019867091",
+      "waitUntilArgumentsUnchanged": true,
+      "allAssertionLinesUnchanged": true
+    },
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionSheetJourneyTest.kt",
+      "beforeSha256": "12b638f3f09011060560c687a21485e1e8cbc24ba2acffe65a08e46fc5f90dfa",
+      "afterSha256": "307f27d409fb889114d5270dd5e43995acaf9c7521d45fb839f74317f152f393",
+      "waitUntilArgumentsUnchanged": true
+    },
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningBenchmarkJourneyTest.kt",
+      "beforeSha256": "92d173811c4394b71003dec708d1a5b756d1c53d8ffa3fa6ab258dcbdb1f0b6e",
+      "afterSha256": "bb9446741cb5084434fe55ff78f9fa795ad2fe90164cc75631e7262e3a9a3456",
+      "waitUntilArgumentsUnchanged": true,
+      "allAssertionLinesUnchanged": true
+    },
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalsJourneyTest.kt",
+      "beforeSha256": "93387338da2819906c6a8000783738325a1a3086e8eb453c100b8c72da6405ff",
+      "afterSha256": "d0fee6a7ca892ae60f4effa57e6f98b1248c1c6122e8ab7d7b63353bcbe1e186",
+      "waitUntilArgumentsUnchanged": true,
+      "allAssertionLinesUnchanged": true
+    },
+    {
+      "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioSportJourneysTest.kt",
+      "beforeSha256": "b56e5592e2178605db20e747b2f390973bf0b9d74e6406c51f48edfddd1cafa5",
+      "afterSha256": "55c67127e6365a529618bef45a9e234c47d3cae8b014583817e3efe93b410d12",
+      "waitUntilArgumentsUnchanged": true,
+      "allAssertionLinesUnchanged": true
+    }
+  ],
+  "individualFailures": [
+    {
+      "class": "AuditResetIntegrationTest",
+      "case": "erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm",
+      "startLine": 1394,
+      "endLine": 1402,
+      "file": "evidence/failures/01-AuditResetIntegrationTest.txt",
+      "sha256": "82286f9a17a057e03eaeb5865b4f480d28cd58e407744a0dedfb0c0e05aba157",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "DetailedBodyJourneyTest",
+      "case": "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]",
+      "startLine": 1481,
+      "endLine": 1505,
+      "file": "evidence/failures/02-DetailedBodyJourneyTest.txt",
+      "sha256": "d59a09a1536aa97c42e9cb9d106b29dbb12935d27d180179765240f51f228258",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "DetailedBodyJourneyTest",
+      "case": "AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide",
+      "startLine": 1508,
+      "endLine": 1532,
+      "file": "evidence/failures/03-DetailedBodyJourneyTest.txt",
+      "sha256": "e485c562add2582a09188f137613df7145dda80e9ec55ae5919240b7589c1aea",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "ExtendedRunningJourneyTest",
+      "case": "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]",
+      "startLine": 1551,
+      "endLine": 1575,
+      "file": "evidence/failures/04-ExtendedRunningJourneyTest.txt",
+      "sha256": "b20642ace39725b3bea31d9b3b5857c736b1654c10419da4b0e25123192338aa",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "ExtendedRunningJourneyTest",
+      "case": "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]",
+      "startLine": 1578,
+      "endLine": 1602,
+      "file": "evidence/failures/05-ExtendedRunningJourneyTest.txt",
+      "sha256": "65abb8a61bfa31aef76b31bea5fa34a6ef79b6c05d608caaf8cace3de9874387",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "ExtendedRunningJourneyTest",
+      "case": "ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore",
+      "startLine": 1607,
+      "endLine": 1631,
+      "file": "evidence/failures/06-ExtendedRunningJourneyTest.txt",
+      "sha256": "1a7ccea1d5a8bdf1ed225936a4692af46d467eb8b53ba6c10e320efd756454e5",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "ExtendedRunningJourneyTest",
+      "case": "FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity",
+      "startLine": 1634,
+      "endLine": 1658,
+      "file": "evidence/failures/07-ExtendedRunningJourneyTest.txt",
+      "sha256": "ec8b825778b4e7e68cf2c2d62b25ca1592876b1ede4dc2b34c05321a54ffe0fd",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "FeatureDiscoveryJourneyTest",
+      "case": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]",
+      "startLine": 1665,
+      "endLine": 1689,
+      "file": "evidence/failures/08-FeatureDiscoveryJourneyTest.txt",
+      "sha256": "c6d75fd93f63ee1c7c964490ef042fde32ce051e69653565198b6e1e921e736a",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "FeatureDiscoveryJourneyTest",
+      "case": "WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore",
+      "startLine": 1698,
+      "endLine": 1722,
+      "file": "evidence/failures/09-FeatureDiscoveryJourneyTest.txt",
+      "sha256": "cbf54368d5bfcbdfe2f02dc3de65e30d89a00eaf790a0edd86757989b440680e",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "GoalLifecycleJourneyTest",
+      "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]",
+      "startLine": 1737,
+      "endLine": 1761,
+      "file": "evidence/failures/10-GoalLifecycleJourneyTest.txt",
+      "sha256": "3c1ebbbb5918671b201fa2b46cbdb50e67127ac0e5c7c78e0d4b20b4fa04fe01",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "GoalLifecycleJourneyTest",
+      "case": "DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore",
+      "startLine": 1764,
+      "endLine": 1788,
+      "file": "evidence/failures/11-GoalLifecycleJourneyTest.txt",
+      "sha256": "923f1794bffc765b87519210c8226265b815dbcff8f9d4557a1bc560f12049a2",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "RunSessionSheetJourneyTest",
+      "case": "changingRunTypeInvalidatesAnEasyProposalAndMissingReferenceRefusesIntervals",
+      "startLine": 1992,
+      "endLine": 2011,
+      "file": "evidence/failures/12-RunSessionSheetJourneyTest.txt",
+      "sha256": "8ea7de335f81c2751e5ce1508beee73d4767d6ce9a9b8be86a84fb62f1e62b41",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "RunningBenchmarkJourneyTest",
+      "case": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]",
+      "startLine": 2014,
+      "endLine": 2038,
+      "file": "evidence/failures/13-RunningBenchmarkJourneyTest.txt",
+      "sha256": "18adae4950c30ed3fe761b1a3df39d1f3d40236cdfbeaddef224d44c626171bd",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "RunningBenchmarkJourneyTest",
+      "case": "FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity",
+      "startLine": 2043,
+      "endLine": 2067,
+      "file": "evidence/failures/14-RunningBenchmarkJourneyTest.txt",
+      "sha256": "c1850c1606fe424a1424fb4c503251c28c6129dc7290ed5b77c91165cd9e4e73",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "RunningGoalsJourneyTest",
+      "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance[34]",
+      "startLine": 2072,
+      "endLine": 2096,
+      "file": "evidence/failures/15-RunningGoalsJourneyTest.txt",
+      "sha256": "d840a06d4b43eed02a2447c90d70d057f116793c457a0796bdc0f37dcba80240",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "RunningGoalsJourneyTest",
+      "case": "EightGoalsAreReachableAndLongTargetsSurviveRecreationEditAndBackupWithoutCreatingPerformance",
+      "startLine": 2099,
+      "endLine": 2123,
+      "file": "evidence/failures/16-RunningGoalsJourneyTest.txt",
+      "sha256": "065cbf3595bd47b63180d8eb4d53d16497dd5f79692be9fd3cd1f8735d49182e",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "WorkoutStudioSportJourneysTest",
+      "case": "personalCombatRoundsUseTheSameLiveScreenTimersAndJournal",
+      "startLine": 2198,
+      "endLine": 2222,
+      "file": "evidence/failures/17-WorkoutStudioSportJourneysTest.txt",
+      "sha256": "1bda47aa67e28b0d442809d22a27cc0489a69e02b4822acd5c926db0f12137c8",
+      "completeBeforeNextTestEvent": true
+    },
+    {
+      "class": "WorkoutStudioSportJourneysTest",
+      "case": "supervisedSchoolProducesOnlyTheThreePerformedTechnicalPassages",
+      "startLine": 2225,
+      "endLine": 2286,
+      "file": "evidence/failures/18-WorkoutStudioSportJourneysTest.txt",
+      "sha256": "41309a94b6ab55b24a36b50648820791f1e03007e46a1e97d4afa56a7679e6d7",
+      "completeBeforeNextTestEvent": false
+    }
+  ],
+  "junitFiles": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionConfigurationTest.xml",
+      "sha256": "e36cb8e78509dc42d3e3330d5d2dbb1d0abe5e32ef5246eb04ae0f8aca0c87d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest.xml",
+      "sha256": "fca24506cc3e6ef0df9c58450443213973ae25770fb9a4ef180ea761ba91da05"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPlacementApplicationJourneyTest.xml",
+      "sha256": "aaf9c7790eb67e7b4388dd65aa27b3f192b8999ab21cd809ef1d0495e3d0c350"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRecreationJourneyTest.xml",
+      "sha256": "8df1ea597c744cc064b57841e736c4a7fc10532d16db6470644fb8e732c8de54"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AquaticLearningPersistenceTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.AquaticLearningPersistenceTest.xml",
+      "sha256": "036b9bc6d62f70e89868bf2d9cf62e5a1af569f720a8c47a50ea7219be16ad15"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantMemoryIntegrationTest.xml",
+      "sha256": "e42355f7188d4ad6f710c09970ef9ca160421945cf725bfc549787602b2be3a8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantPurgeRaceTest.xml",
+      "sha256": "19d8b6479a49bfd92d5c43f3147f7a2098c794b06ad23756903371a0bb7ed818"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.AuditResetIntegrationTest.xml",
+      "sha256": "49284ef002d43085f35414bd5b786eed8b86bf3a5681e1728cd38b8aa4d4f3f6"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.BatteryCanonicalJourneyTest.xml",
+      "sha256": "2e485c5b8f32bcdc26a6ac4d7eec81149f4ec67022ade4115b44e254672fa62f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkIntegrationTest.xml",
+      "sha256": "baa1f3d60b29269263528300b00a3c3207a80777ff2d7f71bb3150529e916c7b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CalibrationIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.CalibrationIntegrationTest.xml",
+      "sha256": "7d3ce4379000fb78c0eb1246514db2ee3d4d5f88fe68c47d2a09e17a962bd580"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachCycleIntegrationTest.xml",
+      "sha256": "6e722ea2a1cef644e67db6e72fe69c6b791e6d10685e4e653ad953e694dc80ac"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.CoachJourneyTest.xml",
+      "sha256": "f05505bd70e9397dfcb9d9dc284588447eae67c5bd6c9ed37dfa244953c59f46"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.CorrectionIntegrationTest.xml",
+      "sha256": "e8828c0bf1e07c0adc31452112fbf82e9a4bb10b7ee2002dbbc67b2e0f310532"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.D37MainPracticeJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.D37MainPracticeJourneyTest.xml",
+      "sha256": "423bc30c520978e175e4bf993f29821f9e1b2b45e61a4bbf5625df22f98587da"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.DetailedBodyJourneyTest.xml",
+      "sha256": "47cbb479fc86437f838ec0aaee40dd1706d12069faeb26473da5e78b2d8bd54e"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.EditorialExportRelayTest.xml",
+      "sha256": "b1aef714a0a7d9ffd7c080fcbaa79f01f376663e51053ac05cc82313d8371cd5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.EditorialPersistenceTest.xml",
+      "sha256": "a2a992909341a65db52dc8f152476733353d56e1f5c8a27a963492560a0fc280"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.EquipmentRangeIntegrationTest.xml",
+      "sha256": "ba71d0b9fa6874fd0b1a0770e533744d8a28a94415ebaad8433293980c880e8e"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.ExtendedRunningJourneyTest.xml",
+      "sha256": "84c257ae9ff08f338464866c4013ec1005cca56a20af020cb7a5bd61456305e1"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.FeatureDiscoveryJourneyTest.xml",
+      "sha256": "e8e3838f0758f93f8ec90c016b49f9655e2ce453152c8996d33d8ba5ce0b5ae6"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.FunctionalConvergenceRepositoryTest.xml",
+      "sha256": "0cc8e9b952ac1d81994cd2beb6201db499cdad5d830dc533e80c2b915214edef"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.GoalLifecycleJourneyTest.xml",
+      "sha256": "a4db38f599d1549ffebcd381dae940080d38f29f9fb624adc79221cd2eea5519"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthIntegrationTest.xml",
+      "sha256": "3061b6a6cb858624c0a990a9b7b8d08f22996dd20af262495796502a3b7f23c0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.HealthSyncIntegrationTest.xml",
+      "sha256": "5d7bbbcb78c5a3799af0b4d1530460ffcc85f1955e88b3623abeeab5d24fa259"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathRepositoryTest.xml",
+      "sha256": "a6bf41b21e94e78e06898dd8e5da7d34c1835472db84b888f9fea1479c37650c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest.xml",
+      "sha256": "494264cf3b597d54f1db21ca49e91afe883e340c0fb89e9710d02be1d4e2f6a3"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.LargeSportBackupRestoreTest.xml",
+      "sha256": "31536c59a904ba7f23e2fbbfeb8845aa8c34f2ad3c2d729f03635dcee8580464"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.LiveEditIntegrationTest.xml",
+      "sha256": "5ecccb15656b2fce4ef312dbce6dddeb73879efbd530a3d7eaf82c8d3f869572"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.LocalIntegrationTest.xml",
+      "sha256": "64278a3cb56b17b13c0a18336735e8b069c9b39ca2d5178493b8e58762ce03f9"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorLocalDataResetTest.xml",
+      "sha256": "7b06f97fed7dd1048156942da1c8ec60465d4554741d1df33b2e24ec16d667e0"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.PainFollowupIntegrationTest.xml",
+      "sha256": "2a340b106163140ca481161ad1c731ae3b9a956858dcdad6a67d5dd3742e9e13"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlanningJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlanningJourneyTest.xml",
+      "sha256": "8fca57f876d5db60e8dd23acb090e7b2037b51754eefc2c97fd7ba6c7e9bd2d8"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.PlatformDurableRecoveryTest.xml",
+      "sha256": "27ba43845d355a1f9594a7ce99848574fb7e3939eb154472e4f0879f9d8ee893"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.PourquoiCheminToolContractTest.xml",
+      "sha256": "0e3ffb9949c2c9dd5ea77a6e271d7604ff9e0fabd97e3f604ab4dd34f163c74f"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RecoveryIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.RecoveryIntegrationTest.xml",
+      "sha256": "b85638caa2c1a1ba229d52c1235eaf033cf200977b80ca482ef9a8b9a5f0a51c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+      "sha256": "094ff2574deaeae01bb21c5a49371d737edf2a16eb121a89d8b19ffe81093067"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+      "sha256": "54a777df1152ccccdd846738c0c95cdf62576dea8a0965da55e071975d4d7dce"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunSessionSheetJourneyTest.xml",
+      "sha256": "a06d72d2995dccc8f3b26493a050be6fa20f90f02c7cc7e64a836a9cdff0c07c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningBenchmarkJourneyTest.xml",
+      "sha256": "d8f026187d6ea8c381a550e10dab49f453ab01f39dc923025d050b492d6916c5"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningGoalsJourneyTest.xml",
+      "sha256": "1a27513f5a248eacd7ec7a7caef909b1c1c91db0df1ec3f574b120d9f923a937"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.RunningOpponentJourneyTest.xml",
+      "sha256": "92aba9a3a19b60d25147e4362a291ffe9d971713602efcca160e3f7c1389765d"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityAudit027IntegrationTest.xml",
+      "sha256": "3e8c1020c26117c89d68d88c9d5478e1d32c9a331ec87927af250b8ade9943eb"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.SecurityIntegrationTest.xml",
+      "sha256": "341a34f7a3e344e42eb885a147164e77313675f3e726b033db02c1f79c1bf43b"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest.xml",
+      "sha256": "b0df316d8dac20a89661a01a7853846a456b7dbf10b3dea59a6c962332d99679"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.SportJournalJourneyTest.xml",
+      "sha256": "680f8505f3a4b5e903f4f1b891cb25ceabf5b086f5ad30f0567df1a2211c7d17"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.TrustJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.TrustJourneyTest.xml",
+      "sha256": "305901ec71c3ab1d94242e1dedaebfe09f10e5802f0e0058c1b988ac8a870985"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.WeeklyBudgetsPersistenceTest.xml",
+      "sha256": "6ac1e786a85f14d4be9fe87f6bdb55a04ccd8460d7845fa617be7f9b00a6752c"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest.xml",
+      "sha256": "3753b0be54120f783b43f0b9862b2008d7363b6193a849a367b119002f27fac7"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioPersistenceTest.xml",
+      "sha256": "af4596a9dedec4c210ccc7ac6fd54e36789e1bbf10a98e07af84a5b216d90a19"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.WorkoutStudioSportJourneysTest.xml",
+      "sha256": "39e7c17fac3bec7cf0d7b8512b00df693ff8bfd81d2714086c0b326b44c3d6fc"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "file": "evidence/junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+      "sha256": "bbb7df0328d9128d8c1a4278e5fb17b2c41f9cfad2d4858c6bdc27dce2c4e246"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.AuthoredRenderLock2027Test",
+      "file": "evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.AuthoredRenderLock2027Test.xml",
+      "sha256": "de1ea120148a7cffa1157eae5a0bfae2e04ffa895647527e01f80616cc82fd76"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.D35B6AdmissionTest",
+      "file": "evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.D35B6AdmissionTest.xml",
+      "sha256": "7ca110bcbe1c218bc4f26ab1b4499eee3b393821c14a1914164ea8b563703474"
+    },
+    {
+      "module": "exercise-visual-2027",
+      "class": "com.programmesport.visual.IllustrationCoverage2027Test",
+      "file": "evidence/junit/exercise-visual-2027/TEST-com.programmesport.visual.IllustrationCoverage2027Test.xml",
+      "sha256": "349cb7bbdd21ae8811d886060e9df8434e0904b408ed855de2d37f0211de92f1"
+    }
+  ],
+  "excluded": "D20 toolchain patches and receipts remain separate; no tooling/application qualification mixing."
+}

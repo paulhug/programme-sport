@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PourquoiCheminToolContractTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:16:50.518Z" hostname="9539f5c5dc39" time="0.632">
+  <properties/>
+  <testcase name="aRealHeldPathWithStaleConfigurationIsNotReportedAsNeverAdopted" classname="com.programmesport.adaptive.PourquoiCheminToolContractTest" time="0.158"/>
+  <testcase name="revisionAndKeepAreReadExactlyWithoutWritingOrReplacingTheHeldPath" classname="com.programmesport.adaptive.PourquoiCheminToolContractTest" time="0.218"/>
+  <testcase name="anAccompaniedDiagonaleWithUnknownPrescriptionIsStableAfterItsOwnP4WithoutInventingAnyCondition" classname="com.programmesport.adaptive.PourquoiCheminToolContractTest" time="0.159"/>
+  <testcase name="aFilteredBaselineNeverClaimsThatTheUnfilteredAdoptedPathIsStable" classname="com.programmesport.adaptive.PourquoiCheminToolContractTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

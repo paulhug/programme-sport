@@ -1,0 +1,39 @@
+commit b03f30262c13c4f205d5cc1511f851f79987396a
+Author:     Hossonhe  Paul <maeldavarse@proton.me>
+AuthorDate: Tue Nov 3 23:03:49 2026 +0000
+Commit:     Hossonhe  Paul <maeldavarse@proton.me>
+CommitDate: Tue Nov 3 23:03:49 2026 +0000
+
+    test: preserve genuine editorial observations during encrypted restore
+
+commit f03ce091985658963ff6b03d88db574d51bba164
+Author:     Hossonhe  Paul <maeldavarse@proton.me>
+AuthorDate: Tue Nov 3 22:44:41 2026 +0000
+Commit:     Hossonhe  Paul <maeldavarse@proton.me>
+CommitDate: Tue Nov 3 22:44:41 2026 +0000
+
+    test(backup): preserve original errno exceptions in fixture delegation
+
+commit 516ea150cf2699c5851338db460e3b54bd6b17ea
+Author:     Hossonhe  Paul <maeldavarse@proton.me>
+AuthorDate: Tue Nov 3 22:34:48 2026 +0000
+Commit:     Hossonhe  Paul <maeldavarse@proton.me>
+CommitDate: Tue Nov 3 22:34:48 2026 +0000
+
+    test(backup): use the current Robolectric shadow annotation API
+
+commit b1cab1f8ea9882c3e8a270e358f4034eb94feef5
+Author:     Hossonhe  Paul <maeldavarse@proton.me>
+AuthorDate: Tue Nov 3 22:27:01 2026 +0000
+Commit:     Hossonhe  Paul <maeldavarse@proton.me>
+CommitDate: Tue Nov 3 22:27:01 2026 +0000
+
+    test(backup): synchronize fixture directories with real host filesystem calls
+
+commit 090cd92f653837073caad75e14b6ec04e75a2c76
+Author:     Hossonhe  Paul <maeldavarse@proton.me>
+AuthorDate: Tue Nov 3 22:01:40 2026 +0000
+Commit:     Hossonhe  Paul <maeldavarse@proton.me>
+CommitDate: Tue Nov 3 22:03:56 2026 +0000
+
+    fix(android): preserve revoked health access and explain verified operation refusals

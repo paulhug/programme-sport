@@ -124,6 +124,8 @@ class ExtendedRunningJourneyTest {
     @Test
     fun FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity() {
         val vm = vm()
+        // ActivityScenario must be read on the test thread, before the IO repository worker.
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture { seed(vm, "run_42k", 15330) }
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
         field("Temps réellement réalisé · secondes", "4:15:30")
@@ -139,7 +141,6 @@ class ExtendedRunningJourneyTest {
         compose.repositoryFixture {
             val backup = Journal.inspect(Codec.json.encodeToString(vm.repo.backup()))
             vm.repo.reset()
-            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
             restoreOwner.attach(database)
             val receipt=vm.repo.restore(backup)
             assertEquals(0,receipt.automaticBackup.entryCount)
@@ -156,6 +157,8 @@ class ExtendedRunningJourneyTest {
     @Test
     fun ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore() {
         val vm = vm()
+        // ActivityScenario must be read on the test thread, before the IO repository worker.
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         val review = compose.repositoryFixture { seed(vm, "leger_20m", 180) }
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
         assertEquals(
@@ -199,7 +202,6 @@ class ExtendedRunningJourneyTest {
             vm.repo.recordBenchmarkAudio(fault)
             assertEquals(once.entries, vm.repo.backup().entries)
             vm.repo.reset()
-            val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
             restoreOwner.attach(database)
             val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(once)))
             assertEquals(0,receipt.automaticBackup.entryCount)

@@ -1,0 +1,8 @@
+{
+  "scope": "index",
+  "complete": true,
+  "path_blob_pairs": 2,
+  "findings": [],
+  "historical_exceptions": [],
+  "scope_note": "Only the two changed complete blobs in an isolated index; no waivers and no repository-history claim."
+}

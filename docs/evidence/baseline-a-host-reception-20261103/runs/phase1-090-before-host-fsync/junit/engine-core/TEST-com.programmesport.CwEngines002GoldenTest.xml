@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CwEngines002GoldenTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T22:08:21.454Z" hostname="9539f5c5dc39" time="2.697">
+  <properties/>
+  <testcase name="historical outputs are unchanged on the whole scenario matrix" classname="com.programmesport.CwEngines002GoldenTest" time="2.69"/>
+  <testcase name="theHistoricalRendererStillDistinguishesDoseLoadPaceAndRecovery" classname="com.programmesport.CwEngines002GoldenTest" time="0.0"/>
+  <testcase name="theHistoricalRendererRejectsPresentationInsteadOfSilentlyIgnoringIt" classname="com.programmesport.CwEngines002GoldenTest" time="0.002"/>
+  <testcase name="d44MigrationDoesNotAcceptNearbyWordingOrAnotherEngine" classname="com.programmesport.CwEngines002GoldenTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
