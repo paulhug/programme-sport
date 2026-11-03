@@ -5,7 +5,7 @@ Ce document répond à #285 `6610887018` (D-28, DIRECTION-IA §8 et §10.2.6). L
 ## 1. Dialogue (Mistral et Claude, sans recherche web) : bornable, autorisé
 
 - **Sortie** : `max_tokens` est une limite **imposée par le fournisseur**. C'est donc une vraie borne, y compris la marge de raisonnement transmise (Mistral Large 4 : 700 + 1 000).
-- **Entrée** : l'estimation « caractères ÷ 3 + 1 » surestime le nombre de jetons pour du français (environ 3,5 à 4 caractères par jeton). On la garde **avec un facteur de sécurité ×1,25**, et on y ajoute explicitement le texte des outils et de leurs résultats déjà connus au moment de l'envoi.
+- **Entrée (corrigé le 03/11, #285 `6612305060`)** : on n'utilise plus une estimation statistique. La borne est **le nombre d'octets UTF-8 du corps de requête complet** (texte, JSON des outils, historique), plus 64 jetons d'enveloppe par message. Les tokenizers des deux fournisseurs ne produisent jamais plus d'un jeton par octet d'entrée. C'est donc une **borne supérieure valable pour toute langue, pour le code et pour le JSON**, sans hypothèse sur le français. Elle est large, mais sûre.
 - **Cache Claude** : on compte l'écriture du cache au tarif d'écriture (le plus cher). C'est donc une borne supérieure.
 - **Enchaînement d'outils** : chaque appel au fournisseur est une requête bornée séparément, réservée avant son envoi. Si la réserve suivante ne tient pas, le tour s'arrête et la réponse partielle est montrée.
 
