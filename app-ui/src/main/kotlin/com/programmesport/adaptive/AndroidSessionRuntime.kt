@@ -196,6 +196,9 @@ class ActiveSessionService : Service() {
                 stop(); platform.background(SessionBackgroundState.BLOCKED); return START_NOT_STICKY
             }
             foreground = true
+            // A start can reach the same instance after pausedStop(), before onDestroy().
+            // The placeholder replaced the paused notification, so even an unchanged session must render again.
+            lastSession = null
         }
         if (runtime.state.value.session?.id?.let { it != id } == true) {
             runtime.diagnostics.count("stale_service_intent")
@@ -216,17 +219,22 @@ class ActiveSessionService : Service() {
         val commandId = intent.getStringExtra("command_id")
         val validCommand = kind != null && revision?.matches(Regex("[0-9a-f]{64}")) == true && commandId == "notification:$revision:${kind.name}"
         if (intent.action == COMMAND && validCommand) pendingCommands++
-        if (observer?.isActive != true) observer = scope.launch {
-            runtime.state.collectLatest { value ->
-                when (value.status) {
-                    ActiveSessionStatus.RESTORING -> Unit
-                    ActiveSessionStatus.ACTIVE -> {
-                        val s = requireNotNull(value.session)
-                        if (s.id != expectedSession) stop() else if (s != lastSession) render(s)
+        if (observer?.isActive != true) {
+            // Main.immediate may render PAUSED synchronously. Own this Job before pausedStop can cancel it.
+            val nextObserver = scope.launch(start = CoroutineStart.LAZY) {
+                runtime.state.collectLatest { value ->
+                    when (value.status) {
+                        ActiveSessionStatus.RESTORING -> Unit
+                        ActiveSessionStatus.ACTIVE -> {
+                            val s = requireNotNull(value.session)
+                            if (s.id != expectedSession) stop() else if (s != lastSession) render(s)
+                        }
+                        else -> stop()
                     }
-                    else -> stop()
                 }
             }
+            observer = nextObserver
+            nextObserver.start()
         }
         if (intent.action == COMMAND) {
             if (validCommand) {
