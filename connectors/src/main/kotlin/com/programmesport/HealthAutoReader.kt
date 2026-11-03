@@ -100,6 +100,8 @@ class HealthAutoReader(
                         return@withTimeout HealthAutoResult.DONE
                     }
                     val elapsed = initial.lastAttempt?.let { now - it }
+                    // A denied permission or missing provider is not a completed read.
+                    // Once check() succeeds again, lifecycle recovery must run immediately.
                     if (
                         !force &&
                             initial.status !in
@@ -107,6 +109,8 @@ class HealthAutoReader(
                                     HealthAutoStatus.READING,
                                     HealthAutoStatus.INTERRUPTED,
                                     HealthAutoStatus.RETRY,
+                                    HealthAutoStatus.PERMISSION_REQUIRED,
+                                    HealthAutoStatus.UNAVAILABLE,
                                 ) &&
                             elapsed != null &&
                             elapsed in 0 until 15 * 60_000

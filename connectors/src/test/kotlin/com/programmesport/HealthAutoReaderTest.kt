@@ -262,6 +262,35 @@ class HealthAutoReaderTest {
     }
 
     @Test
+    fun restoredPermissionResumesWithoutWaitingForTheSuccessThrottle() = runBlocking {
+        restoredAccessResumes(HealthAccess(HealthAvailability.AVAILABLE), HealthAutoResult.BLOCKED)
+    }
+
+    @Test
+    fun restoredProviderResumesWithoutWaitingForTheSuccessThrottle() = runBlocking {
+        restoredAccessResumes(HealthAccess(HealthAvailability.UNAVAILABLE), HealthAutoResult.RETRY)
+    }
+
+    private suspend fun restoredAccessResumes(blockedAccess: HealthAccess, expected: HealthAutoResult) {
+        val g = Gateway().also { it.access = blockedAccess }
+        val a = AutoStore(config())
+        val p = Pending()
+        val r = reader(g, a, p)
+        assertEquals(expected, r.run("enabled-1", false, now, "UTC"))
+        assertEquals(0, g.reads)
+        assertNull(a.value.lastSuccess)
+        assertTrue(p.value.state.records.isEmpty())
+
+        g.access = HealthAccess(HealthAvailability.AVAILABLE, setOf(category), true, true)
+        // The lifecycle return uses force=false. A rejected attempt must not hide
+        // recovery for fifteen minutes after the actual permission/provider returns.
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now + 1000, "UTC"))
+        assertEquals(1, g.reads)
+        assertEquals(listOf(record), p.value.state.records)
+        assertEquals(now + 1000, a.value.lastSuccess)
+    }
+
+    @Test
     fun rapidLifecycleTriggersAreThrottledButExplicitRetryWorks() = runBlocking {
         val g = Gateway()
         val a =

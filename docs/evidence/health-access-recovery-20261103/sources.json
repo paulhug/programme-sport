@@ -1,0 +1,8 @@
+{
+  "base": "35f51ba3d20ee76656c45b367fef1780690ebcdb",
+  "files": {
+    "connectors/src/main/kotlin/com/programmesport/HealthAutoReader.kt": "59704d522ed659d87bc585012e2a853935bdc10e27ae41aa08334d046709e728",
+    "connectors/src/test/kotlin/com/programmesport/HealthAutoReaderTest.kt": "54e25b242a4375693f250aebfc4267ae6ca054a8dd74a1b8fe73eb7233afd50c"
+  },
+  "beforeProductionSha256": "1a6a5c53e02f25a9570f500825ffb1bcef48bea69ddae627483d033e61a549bf"
+}
