@@ -25,6 +25,7 @@ class RestoreBackupOwnerRule:ExternalResource() {
     private lateinit var root:File
     private val owners=java.util.IdentityHashMap<LocalDatabase,Context>()
     private var installed:FixtureProvider?=null
+    private var directorySync:RestoreFixtureDirectorySync.Registration?=null
 
     class FixtureProvider:Provider(PROVIDER,1.0,"Ephemeral software Keystore fixture, never hardware evidence") {
         val wrappingKey:SecretKey=KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
@@ -54,6 +55,7 @@ class RestoreBackupOwnerRule:ExternalResource() {
         check(Security.getProvider(PROVIDER)==null) {"Another fixture owns this provider"}
         root=Files.createTempDirectory("SYNTHETIC-restore-owner-").toFile()
         try {
+            directorySync=RestoreFixtureDirectorySync.register(root)
             val provider=FixtureProvider()
             check(Security.insertProviderAt(provider,1)==1)
             installed=provider
@@ -95,11 +97,15 @@ class RestoreBackupOwnerRule:ExternalResource() {
         val archive=File(namespace,"journal-restore-backups-v1/${backup.id}.psbackup")
         check(archive.isFile && !Files.isSymbolicLink(archive.toPath()) && archive.length()>0)
         check(archive.canonicalFile.parentFile.parentFile==namespace)
+        check(requireNotNull(directorySync).forcedDirectories.get()>0) {"No real host directory force recorded"}
     }
 
     override fun after() {
         try {
-            if(::root.isInitialized)check(root.deleteRecursively()) {"Fixture namespace cleanup failed"}
+            try {directorySync?.close()} finally {
+                directorySync=null
+                if(::root.isInitialized)check(root.deleteRecursively()) {"Fixture namespace cleanup failed"}
+            }
         } finally {
             owners.clear()
             val provider=installed

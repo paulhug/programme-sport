@@ -1,0 +1,240 @@
+{
+  "source": "090cd92f653837073caad75e14b6ec04e75a2c76",
+  "phase": "phase1",
+  "exitCode": 1,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "FAILED",
+  "gatePassed": false,
+  "checks": {
+    "actualExitZero": false,
+    "terminalSuccess": false,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": false,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 51,
+    "failures": 9,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.SessionActionSafetyRefusalTest",
+        "com.programmesport.WeeklyCapabilityTest",
+        "com.programmesport.CwEngines002GoldenTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.CwEngines002GoldenTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.CwEngines002GoldenTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.SessionActionSafetyRefusalTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.SessionActionSafetyRefusalTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.WeeklyCapabilityTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.WeeklyCapabilityTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "FAILED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.ActivityCourseBindingTest",
+        "com.programmesport.adaptive.AmbitionAdoptionTest",
+        "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+        "com.programmesport.adaptive.RestoreHealthConsentSafetyTest",
+        "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+        "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+        "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+        "com.programmesport.adaptive.AmbitionRevisionControllerTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 7,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRevisionControllerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.AppModelJournalRecoveryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 3,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RestoreHealthConsentSafetyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": false
+    }
+  ],
+  "failures": [
+    {
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "case": "explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9."
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "case": "explicitGoalOnlyAdoptionPersistsExactPhraseAndBackupWithoutInventedPlanning",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9."
+    },
+    {
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "olderSnapshotRestoresExactlyAndItsAutomaticArchiveKeepsTheNewerCorrection",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9."
+    },
+    {
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "unrelatedArchiveReplacesExactlyAndKeepsTheLocalJournalInItsPrivateReturnArchive",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9."
+    },
+    {
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "case": "olderBackupCannotUndoTheDeviceHealthRevocation",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9."
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer. expected:<1> but was:<0>"
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "case": "encryptedExportWrongPasswordAndExplicitRestore",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: L'op\u00e9ration n'a pas pu \u00eatre termin\u00e9e. Relis l'\u00e9tat actuel avant de r\u00e9essayer. expected:<1> but was:<0>"
+    },
+    {
+      "class": "com.programmesport.adaptive.RestoreHealthConsentSafetyTest",
+      "case": "explicitRefusalRejectsArchiveBeforeWritingAnyAutomaticBackup",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9."
+    },
+    {
+      "class": "com.programmesport.adaptive.RestoreHealthConsentSafetyTest",
+      "case": "explicitDeviceAgreementAllowsExactSnapshotWithoutMergingLocalFacts",
+      "type": "java.lang.IllegalStateException",
+      "message": "java.lang.IllegalStateException: La sauvegarde automatique prot\u00e9g\u00e9e n\u2019a pas pu \u00eatre cr\u00e9\u00e9e. Le journal n\u2019a pas \u00e9t\u00e9 remplac\u00e9."
+    }
+  ],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 97
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "sourceInputCount": 3128,
+  "collectedAtUtc": "2026-11-03T22:19:56.884701+00:00"
+}
