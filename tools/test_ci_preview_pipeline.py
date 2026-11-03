@@ -31,6 +31,10 @@ class PreviewPipelineTests(unittest.TestCase):
         self.reject(SIGN_IF, '${{ always() }}')
         self.reject('needs: [preflight, lint, tests]', 'needs: tests')
 
+    def test_final_visa_is_required_before_signing(self):
+        self.reject('tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF"', 'echo no-visa')
+        self.reject('if: inputs.validation_only == false', 'if: false')
+
     def test_tests_and_lint_remain_independent(self):
         self.reject('needs: preflight', 'needs: [preflight, lint]')
         self.reject(':app-ui:lintPreview ', ':app-ui:lintDebug ')
@@ -61,9 +65,10 @@ class PreviewPipelineTests(unittest.TestCase):
     def test_dispatch_guard_rejects_wrong_branch_and_release(self):
         from check_ci_supply_chain import run_scripts
         script = next(s for s in run_scripts(self.text) if 'Release interdite' in s)
-        baseline = dict(os.environ, GITHUB_REF='refs/heads/codex/studio-coach-20261020',
+        baseline = dict(os.environ, GITHUB_REF='refs/heads/codex/convergence-experience-20261102',
                         SOURCE_REF='a'*40, PUBLISH_RELEASE='false',DIAGNOSTIC='none',VALIDATION_ONLY='true')
         for changes, expected in (({},0), ({'PUBLISH_RELEASE':'true'},1),
+                                  ({'GITHUB_REF':'refs/heads/codex/studio-coach-20261020'},1),
                                   ({'GITHUB_REF':'refs/heads/chatgpt/samsung-health-integration-043'},1),
                                   ({'GITHUB_REF':'refs/heads/chatgpt/samsung-health-android-043'},1), ({'SOURCE_REF':''},1)):
             result = subprocess.run(['bash','-c',script], env={**baseline,**changes}, capture_output=True)
