@@ -93,7 +93,7 @@ internal object RestoreFixtureDirectorySync {
         synchronized(gate) {requireNotNull(handles[fd]).channel}
 }
 
-@Implements(value=Os::class,callThroughByDefault=true)
+@Implements(Os::class)
 class ShadowRestoreFixtureOs {
     companion object {
         @JvmStatic @Implementation
