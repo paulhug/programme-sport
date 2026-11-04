@@ -820,7 +820,7 @@ fun BenchmarkScoreForm(
                 rpe,
                 {
                     rpe = it
-                        draftVersion++
+                    draftVersion++
                     error = null
                 },
                 help =
@@ -832,7 +832,7 @@ fun BenchmarkScoreForm(
                 note,
                 {
                     note = it
-                        draftVersion++
+                    draftVersion++
                     error = null
                 },
                 help =
