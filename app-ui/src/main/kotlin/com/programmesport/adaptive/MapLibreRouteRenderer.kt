@@ -182,6 +182,10 @@ internal class GuardedTileRequest(
     private var completion: HttpResponder? = null
     private var permit:GuardedMapResources.Permit?=null
     private var contentCache:MapLibreRasterContentCache?=null
+    private var networkAvailable:()->Boolean={true}
+    internal fun usingNetworkAvailability(check:()->Boolean):GuardedTileRequest=apply {
+        synchronized(gate) {kotlin.check(job==null && completion==null);networkAvailable=check}
+    }
     private var bundledGlyphs:BundledMapGlyphs?=null
     internal fun usingBundledGlyphs(glyphs:BundledMapGlyphs):GuardedTileRequest=apply {
         synchronized(gate) {check(job==null && completion==null);bundledGlyphs=glyphs}
@@ -242,6 +246,11 @@ internal class GuardedTileRequest(
                     if(visibleLoad)MapLoadCenter.expect(attempt)
                     queued = System.nanoTime()
                     suspend fun network(): MapTileResponse {
+                        // A live SDK backend can still serve local content while Android is offline.
+                        // Do not mistake SDK connectivity override for actual network availability.
+                        require(networkAvailable()) {"Réseau cartographique indisponible"}
+                        currentCoroutineContext().ensureActive()
+                        require(GuardedMapResources.permitted(admitted)) {"Fond distant désactivé"}
                         queueMs = (System.nanoTime() - queued) / 1_000_000
                         if(visibleLoad)MapLoadCenter.noteRequest(attempt)
                         started = System.nanoTime()
