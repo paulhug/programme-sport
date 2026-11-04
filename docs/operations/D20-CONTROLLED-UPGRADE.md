@@ -34,6 +34,7 @@ Huit départs seulement sont reconnus, par leurs **deux empreintes complètes** 
 | source834 | `83415aad58f67e2031fcca7975827b9fa2c6917f` | `8f4fda68fc184ec8ee94ab6982e085d75d941ad750e06a081e86a3e67037555c` | `7dbc68caa19eb92ad98d17e591580c45c3f71916d11efba8b30b9e515c5524ed` | Même provider D20 exact selon reçu physique CW080 |
 | source980 | `980fd149f591acd345a5bdc1fe7d1f59c6942fea` | `1d77a12059440e2436f022ee9e1ee08b9d845ee83f6d0af13e622c84ce4873f7` | `e917a11bf7e88cbc7c5cf9f7fbf539e617524c33b371154f63af634a8487e29a` | Même provider D20 exact selon reçu6638580731 |
 | source02a | `02a9f791cd0153d42258afa4032842a6c8d0e43a` | `f9e207dae6dd49cc1f29b959377554aac644705755d96f3842fcde41281fed1a` | `ac5f33746023f1bb22dce2fe2cc30260c37b85ca81770500abdb5f380f71efd0` | Même provider D20 exact selon reçu6640275158 |
+| sourcef220 | `f220864f5f3cea81e64e2f42c48843a61ff28fa2` | `85979957557dc97a8352bb9ce05b3bd1ec589990ed8562fd28299ca1e3852558` | `3256039c33f04bfe0782bbfa298cef50ec8ce2868caa3e9163ec3d0a51b3b628` | Même provider D20 exact selon reçu6643049378 |
 
 Le marqueur doit contenir exactement `d20-fixture-v1:<source de la paire fixée>`,
 en UTF-8 sans BOM ni retour ligne. La paire de SHA fixe sa source attendue ; aucun
@@ -42,7 +43,7 @@ un marqueur d'une autre paire sont refusés, même si chaque APK est connu sépa
 Les C10 physiques f17 restent acquis. Les APK c55 et source8 conservés et leur relais ne prouvent
 pas que leur paire est installée : le départ réel reste à relire sur le banc local.
 
-Les onze couples d'empreintes et le certificat sont fixés dans le précontrôle,
+Les douze couples d'empreintes et le certificat sont fixés dans le précontrôle,
 sans argument permettant de les remplacer. Une déclaration de SHA source ne
 remplace jamais la lecture des constantes DEX et du manifeste réels.
 
@@ -246,3 +247,11 @@ Froid PASS847ms, référence10s complète et caméra authentifiée exacte. Reade
 Acquis physiques rapportés : froid915ms, réouverture en ligne868ms, chaud89ms PASS. Hors ligne FAIL :0géographie/44témoins/10008ms,0hitcache et0tentativeSDK valide, aucun réseau actif. Pas de FPS déduit ; aucun rejeu des cas acquis demandé.
 
 Prochaine procédure minimale après nouveau SHA/arbre qualifiés et GO root : mise à niveau admise depuis cette paire exacte ; une nouvelle référence indispensable sur ce même SHA/run, puis mort réelle du processus et seulement `reopenAfterActualProcessDeathOfflineWithPixels` en mode avion. Conserver caméra authentifiée, vraie géographie du cache<1s, fenêtre10s, zéro tentative HTTP et règles de fraîcheur. Aucun ancien fichier baseline substitué, aucun nettoyage de données/caches. Les pins de la nouvelle source restent en attente ; cette admission ne vaut ni GO ni succès hors ligne.
+
+### Paire sourcef220 installée — préparation bloquée, cache non qualifié
+
+[Reçu6643049378](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6643049378), [demande6643071957](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6643071957) : source `f220864f5f3cea81e64e2f42c48843a61ff28fa2`, arbre `269be7a83cb3309a49aa027e701030f321323c1b`, app197417782octets et test4580321octets. Certificat historique commun `dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd`. Le banc rapporte checkout Windows complet, préflight02a→f220, Room18, DEX D50, glyphes/polices et installation sans effacement conformes ; UID, permissions, autorités et marqueur vérifiés. Work n’a pas inspecté les APK localement. Les onze anciennes paires restent admises, mélanges interdits, gardes données/caches/provider/source/signature inchangées.
+
+Préparation :1JUnit FAIL après66,774s, `CW065_TIMEOUT: native map creation` ; setContent+27ms, MapView trouvée+313ms, `map_async_ready=0`, aucun PixelCopy. Reader avion NON EXÉCUTÉ faute de référence admissible ; aucun verdict cache, PNG, métrique de fenêtre ou sidecar post-writer. Aucun succès physique déduit des tests hôte.
+
+Après nouveau SHA/arbre qualifiés et GO root seulement : admettre la future paire depuis f220 exacte, puis uniquement la référence indispensable et, si elle est admissible, mort du seul paquet D20/mode avion/reader hors ligne du même SHA/run. Conserver caméra authentifiée, géographie réelle<1s, fenêtre10s et zéro tentativeHTTP SDK ; aucun clear, purge, changement de signature ou rejeu des acquis02a en ligne/chaud. Cette admission n’est ni un GO ni la correction du blocage natif.

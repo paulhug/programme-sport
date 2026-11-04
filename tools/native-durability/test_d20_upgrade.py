@@ -152,7 +152,7 @@ class C55UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.C55_SOURCE, old=True) + pair(SOURCE)
 
     def test_second_baseline_is_fixed_to_the_inspected_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 11)
+        self.assertEqual(len(d.KNOWN_BASELINES), 12)
         b = d.baseline_for_hashes(d.C55_APP_SHA256, d.C55_TEST_SHA256)
         self.assertEqual(b.source, "c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d")
         self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
@@ -215,7 +215,7 @@ class Source8UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.SOURCE8_SOURCE, old=True) + pair(SOURCE)
 
     def test_third_baseline_is_the_exact_inspected_source8_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 11)
+        self.assertEqual(len(d.KNOWN_BASELINES), 12)
         b = d.baseline_for_hashes(d.SOURCE8_APP_SHA256, d.SOURCE8_TEST_SHA256)
         self.assertEqual(b.source, "aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0")
         self.assertEqual(b.app_sha256, "0873bbe2033446bf06cc9feeb77017032a5a561a10fd5a273c00986fa5ed958c")
@@ -611,6 +611,53 @@ class Source02aUpgradePolicyTest(UpgradePolicyTest):
     def test_source02a_to_itself_is_not_an_upgrade(self):
         with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
             d.validate(*(pair(d.SOURCE02A_SOURCE, old=True) + pair(d.SOURCE02A_SOURCE)), d.SOURCE02A_SOURCE)
+
+
+class SourceF220UpgradePolicyTest(UpgradePolicyTest):
+    """Synthetic policy shapes based on Test Local's received pair; no APK inspection here."""
+    def setUp(self):
+        self.artifacts = pair(d.SOURCEF220_SOURCE, old=True) + pair(SOURCE)
+
+    def test_sourcef220_is_exactly_the_pair_received_in_6643049378(self):
+        baseline = d.baseline_for_hashes(d.SOURCEF220_APP_SHA256, d.SOURCEF220_TEST_SHA256)
+        self.assertEqual(baseline.source, "f220864f5f3cea81e64e2f42c48843a61ff28fa2")
+        self.assertEqual(baseline.app_sha256, "85979957557dc97a8352bb9ce05b3bd1ec589990ed8562fd28299ca1e3852558")
+        self.assertEqual(baseline.test_sha256, "3256039c33f04bfe0782bbfa298cef50ec8ce2868caa3e9163ec3d0a51b3b628")
+        self.assertEqual(baseline.test_providers, (d.DOCUMENT_PROVIDER,))
+
+    def test_sourcef220_cannot_mix_with_any_other_baseline_in_either_direction(self):
+        for baseline in d.KNOWN_BASELINES:
+            if baseline.source == d.SOURCEF220_SOURCE:
+                continue
+            for hashes in ((d.SOURCEF220_APP_SHA256, baseline.test_sha256),
+                           (baseline.app_sha256, d.SOURCEF220_TEST_SHA256)):
+                with self.subTest(source=baseline.source, hashes=hashes), self.assertRaisesRegex(ValueError, "PINNED_OLD_APK_BYTES_DIFFER"):
+                    d.baseline_for_hashes(*hashes)
+
+    def test_sourcef220_still_requires_compiled_source_signer_manifest_and_isolation(self):
+        for index in (0, 1):
+            for expected, changes in (
+                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"source": d.SOURCE16_SOURCE}),
+                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"build_type": "debug"}),
+                ("INDEPENDENT_COMPILED_IDENTITIES_DIFFER", {"isolated": False}),
+                ("PINNED_DEBUG_CERTIFICATE_DIFFERS", {"certificate": "d" * 64}),
+                ("SHARED_UID_FORBIDDEN", {"shared_uid": "android.uid.shared"}),
+                ("PRIVATE_MANIFEST_STAMP_DIFFERS", {"private_recipe": False}),
+            ):
+                with self.subTest(index=index, changes=changes):
+                    self.reject(index, expected, **changes)
+        self.reject(0, "PRIVATE_MANIFEST_STAMP_DIFFERS", installed_source=d.SOURCE16_SOURCE)
+
+    def test_sourcef220_keeps_exact_document_provider_and_room_compatibility(self):
+        self.reject(1, "PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED", providers=())
+        self.reject(1, "PINNED_OLD_RUNNER_PROVIDER_UNEXPECTED",
+                    providers=(replace(d.DOCUMENT_PROVIDER, authorities=("other.documents",)),))
+        self.reject(2, "PINNED_ROOM18_IMPLEMENTATION_DIFFERS",
+                    room_implementation=(("Lcom/programmesport/LocalDatabase_Impl;", "d" * 64),))
+
+    def test_sourcef220_to_itself_is_not_an_upgrade(self):
+        with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
+            d.validate(*(pair(d.SOURCEF220_SOURCE, old=True) + pair(d.SOURCEF220_SOURCE)), d.SOURCEF220_SOURCE)
 
 
 if __name__ == "__main__":

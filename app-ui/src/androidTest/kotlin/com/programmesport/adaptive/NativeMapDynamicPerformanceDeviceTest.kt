@@ -34,6 +34,7 @@ import com.programmesport.experience.outdoor.OutdoorUniverseStore
 import java.io.File
 import java.security.KeyStore
 import javax.crypto.SecretKey
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.cos
@@ -163,7 +164,11 @@ class NativeMapDynamicPerformanceDeviceTest {
         private val offlineMode=scenario=="reopen-after-process-death-offline"
         private val afterProcessDeath=scenario=="reopen-after-process-death" || offlineMode
         private val reopenMode=scenario=="reopen-baseline" || afterProcessDeath || scenario=="hot-return"
+        private val environmentBeforeHost=NativeMapCreationFailureDiagnostics.environment(InstrumentationRegistry.getInstrumentation().targetContext)
         private val viewsBeforeHost=NativeMapDiagnostics.created.get()
+        private val destroyedBeforeHost=NativeMapDiagnostics.destroyed.get()
+        private val openingHost=AtomicReference<MainActivity>()
+        private val firstViewIdentity=AtomicInteger()
         private val scene = NativeMapScene(compose)
         private val cameraContext="d20-cw080:${args.getString("nativeSourceSha")}:${args.getString("nativeMapDynamicRun")}" +
             if(scenario=="hot-return")":hot-return" else ""
@@ -200,7 +205,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                 // Acquire the existing host before the opening request. ActivityScenario's
                 // onActivity waits for Android idleness; never put that barrier between
                 // exposure/key lookup/MapView creation and the first real pixel witness.
-                val host = AtomicReference<MainActivity>()
+                val host = openingHost
                 scene.onActivity { host.set(it) }
                 if(reopenMode) {
                     // No default application map may warm the renderer before this request.
@@ -271,7 +276,8 @@ class NativeMapDynamicPerformanceDeviceTest {
                         val activity = requireNotNull(host.get())
                         check(!activity.isDestroyed && !activity.isFinishing) { "CW080_OPENING_HOST_RETIRED_DURING_DISCOVERY" }
                         findMap(activity.window.decorView)?.let { view ->
-                        firstMapViewFoundAt.compareAndSet(0,SystemClock.elapsedRealtime())
+                        if(firstMapViewFoundAt.compareAndSet(0,SystemClock.elapsedRealtime()))
+                            firstViewIdentity.set(System.identityHashCode(view))
                         nativeWindow.set(activity.window); nativeView.set(view); view.getMapAsync {
                             mapAsyncReadyAt.compareAndSet(0,SystemClock.elapsedRealtime())
                             nativeMap.set(it)
@@ -309,6 +315,19 @@ class NativeMapDynamicPerformanceDeviceTest {
                     .put("run",args.getString("nativeMapDynamicRun")).put("scenario",scenario)
                     .put("opening_setup_elapsed_realtime_ms",openingSetupTiming())
                     .put("first_capture_elapsed_realtime_ms",if(evidenceReadyAt>0)evidence.firstCaptureTiming() else JSONObject.NULL)
+                if(stage=="init" && mapAsyncReadyAt.get()==0L && failure is IllegalStateException &&
+                    failure.message=="CW065_TIMEOUT: native map creation") {
+                    val app=InstrumentationRegistry.getInstrumentation().targetContext
+                    terminal.put("java_creation_failure_diagnostic",try {
+                        val diagnostic=NativeMapCreationFailureDiagnostics.capture(app,openingHost.get(),nativeWindow.get(),nativeView.get(),
+                            firstViewIdentity.get().takeIf {firstMapViewFoundAt.get()>0},viewsBeforeHost,destroyedBeforeHost,
+                            NativeMapDiagnostics.created.get(),NativeMapDiagnostics.destroyed.get(),environmentBeforeHost) {
+                                openingHost.get()?.lifecycle?.currentState?.name
+                            }
+                        NativeMapCreationFailureDiagnostics.save(app,args.getString("nativeSourceSha").orEmpty(),
+                            args.getString("nativeMapDynamicRun").orEmpty(),scenario,diagnostic)
+                    } catch(_:Exception) {JSONObject().put("status","DIAGNOSTIC_UNAVAILABLE")})
+                }
                 InstrumentationRegistry.getInstrumentation().sendStatus(0,Bundle().apply {putString("cw065",terminal.toString())})
             }
         }
