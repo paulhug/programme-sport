@@ -32,10 +32,11 @@ class AmbitionAtelierControllerTest {
         val errors = CopyOnWriteArrayList<String>()
         val receipts = CopyOnWriteArrayList<ActionReceipt>()
         val scopes = mutableListOf<CoroutineScope>()
-        fun controller(): AmbitionAtelierController {
+        fun controller(onReceipt: (ActionReceipt) -> Unit = { receipts += it },
+            onError: (String) -> Unit = { errors += it }): AmbitionAtelierController {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scopes += it }
             return AmbitionAtelierController(scope, repo, ContentPack.load(), drafts,
-                { receipts += it }, { errors += it })
+                onReceipt, onError)
         }
         suspend fun close() { scopes.forEach { it.cancel() }; scopes.forEach { it.coroutineContext[Job]?.join() }; db.close() }
     }
@@ -98,6 +99,55 @@ class AmbitionAtelierControllerTest {
         repo.undoJournalChange(receipt.undo)
         assertTrue(Snapshot(Repository(db).current(), true).goals.isEmpty())
         assertTrue(errors.toString(), errors.isEmpty())
+    }
+
+    @Test fun committedAdoptionRemainsDoneWhenTheReceiptDisplayFailsAndCannotBeReplayed() = fixture {
+        val controller = controller(onReceipt = {
+            receipts += it
+            throw IllegalStateException("SYNTHETIC receipt display failure")
+        })
+        controller.edit(phrase)
+        controller.confirmUnderstanding()
+        await("path composed") { !controller.busy.value }
+        controller.prepareAdoption()
+        await("explicit review prepared") { !controller.busy.value }
+        assertEquals(ActionPhase.PREPARED, controller.action.value?.phase)
+        controller.confirmAdoption()
+        await("post-commit presentation problem reported") { errors.isNotEmpty() }
+        val goal = Snapshot(repo.current(), true).goals.single()
+        assertEquals(receipts.single().entity, goal.id)
+        assertEquals(goal.id, controller.adoptedGoalId.value)
+        assertEquals(ActionPhase.DONE, controller.action.value?.phase)
+        assertEquals(listOf("Ambition enregistrée ; son reçu n’a pas pu être affiché."), errors)
+        await("draft cleanup still completes after receipt failure") { drafts.saved == null }
+        val committed = repo.backup().entries
+        controller.confirmAdoption()
+        assertEquals(committed, repo.backup().entries)
+        assertEquals(1, receipts.size)
+        assertEquals(goal, Snapshot(Repository(db).current(), true).goals.single())
+        repo.undoJournalChange(receipts.single().undo)
+        assertTrue(Snapshot(repo.current(), true).goals.isEmpty())
+    }
+
+    @Test fun aFailingErrorPresenterCannotReclassifyAnAlreadyCommittedAdoption() = fixture {
+        val controller = controller(onReceipt = {
+            receipts += it
+            throw IllegalStateException("SYNTHETIC receipt display failure")
+        }, onError = {
+            errors += it
+            throw IllegalStateException("SYNTHETIC error display failure")
+        })
+        controller.edit(phrase)
+        controller.confirmUnderstanding()
+        await("path composed") { !controller.busy.value }
+        controller.prepareAdoption()
+        await("explicit review prepared") { !controller.busy.value }
+        controller.confirmAdoption()
+        await("post-commit presentation problem attempted") { errors.isNotEmpty() }
+        assertEquals(ActionPhase.DONE, controller.action.value?.phase)
+        assertEquals(receipts.single().entity, Snapshot(repo.current(), true).goals.single().id)
+        await("cleanup is not skipped by the error presenter") { drafts.saved == null }
+        assertEquals(listOf("Ambition enregistrée ; son reçu n’a pas pu être affiché."), errors)
     }
 
     @Test fun editingThePhraseInvalidatesAnAlreadyPreparedActionAndRequiresAnotherUnderstandingConfirmation() = fixture {
