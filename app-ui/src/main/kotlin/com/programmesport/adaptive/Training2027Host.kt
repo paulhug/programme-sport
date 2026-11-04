@@ -218,7 +218,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
             // du contenu, l'écart expliqué et le contenu complet. Calculée hors du fil principal ;
             // un refus de calcul n'empêche jamais le bilan de s'afficher.
             val sport = runCatching {
-                val input = state.input(vm.pack)
+                val input = state.input(vm.pack).copy(declined = DayChoice.declined(state.decisions, state.activities, now))
                 NextSportSessionBinding.of(
                     vm.pack, input, now, s, input.settings.coachMaxMinutes ?: 45, state.tests, zone,
                 )
@@ -243,7 +243,10 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 onDelete = { vm.deleteWorkout(s.id, close) },
                 next = next,
                 openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
-                openSportProposal = previewPlan,
+                openSportProposal = previewPlan?.let { open -> { plan, minutes ->
+                    vm.prepareNextSportSessionPreview(s, minutes, plan, actionVisibleHeads(state.entries).toSet())
+                    open(plan)
+                } },
                 assessment = if (s.plan.id != "first-markers-pullup") null else ({
                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
                     SignatureSurface(SignatureTone.CALM) {

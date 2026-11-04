@@ -1477,8 +1477,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         onSaved()
     }
 
+    // Preview provenance is volatile and belongs to this ViewModel, never a saved plan authority.
+    private val nextSportPreview = java.util.concurrent.atomic.AtomicReference<com.programmesport.experience.training.NextSportSessionStart.Request?>()
+    internal fun prepareNextSportSessionPreview(source: Session, minutes: Int, shown: Plan, renderedHeads: Set<String>) {
+        nextSportPreview.set(com.programmesport.experience.training.NextSportSessionStart.Request(source, minutes, shown, renderedHeads.toSet()))
+    }
+
     fun start(plan: Plan, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) =
         run(onError) {
+            val nextSportRequest = nextSportPreview.get()?.takeIf { it.shown.id == plan.id }
+            if (com.programmesport.experience.training.NextSportSessionStart.requiresPreviewContext(plan) && nextSportRequest == null)
+                throw PublicOperationRefusal(
+                    "Rouvre le bilan pour relire cette proposition avant de commencer.",
+                    IllegalArgumentException("NEXT_SPORT_PREVIEW_CONTEXT_MISSING"))
             val snapshot = Snapshot(repo.current(), true)
             val input = snapshot.input(pack)
             val compatible =
@@ -1486,14 +1497,26 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     it.id == plan.id
                 }
             val coachCandidates = Coach.build(pack,input,snapshot.tests,System.currentTimeMillis()).candidates
-            val planningSnapshot = repo.sportSnapshot(pack)
-            val planningNow = System.currentTimeMillis()
-            val zone = ZoneId.of(planningSnapshot.input.settings.timeZoneId ?: "UTC")
-            val today = java.time.Instant.ofEpochMilli(planningNow).atZone(zone).toLocalDate()
-            val planned = if (plan.id.startsWith("on-demand-")) SportPlanningBinding.input(pack, planningSnapshot, planningNow, zone.id).second.proposals.filter {
+            val nextSportClock = nextSportRequest?.let { activeSession.runtime.clock.now() }
+            val nextSportApproved = nextSportRequest?.let { request ->
+                val at = requireNotNull(nextSportClock).wall
+                com.programmesport.experience.training.NextSportSessionStart.approve(pack,
+                    input.copy(declined = DayChoice.declined(snapshot.decisions, snapshot.activities, at)), snapshot.tests,
+                    snapshot.sessions.singleOrNull { it.id == request.source.id }, actionVisibleHeads(snapshot.entries).toSet(), plan, request, at)
+                    ?: throw PublicOperationRefusal(
+                        "La prescription a changé depuis l’aperçu. Reviens au bilan pour vérifier la nouvelle séance avant de commencer.",
+                        IllegalArgumentException("NEXT_SPORT_PREVIEW_CHANGED"))
+            }
+            val planned = if (nextSportApproved == null && plan.id.startsWith("on-demand-")) {
+                val planningSnapshot = repo.sportSnapshot(pack)
+                val planningNow = System.currentTimeMillis()
+                val zone = ZoneId.of(planningSnapshot.input.settings.timeZoneId ?: "UTC")
+                val today = java.time.Instant.ofEpochMilli(planningNow).atZone(zone).toLocalDate()
+                SportPlanningBinding.input(pack, planningSnapshot, planningNow, zone.id).second.proposals.filter {
                     java.time.Instant.ofEpochMilli(it.slot.dayAt).atZone(zone).toLocalDate() == today
-                }.mapNotNull { it.proposal.plan?.plan }.firstOrNull { it.steps == plan.steps && it.calibration == plan.calibration }?.copy(id = plan.id) else null
-            val approved = planned ?:
+                }.mapNotNull { it.proposal.plan?.plan }.firstOrNull { it.steps == plan.steps && it.calibration == plan.calibration }?.copy(id = plan.id)
+            } else null
+            val approved = nextSportApproved ?: planned ?:
                 coachCandidates.firstOrNull { it.id==plan.id && it.steps==plan.steps && it.calibration==plan.calibration }
                     ?: compatible
                     ?: if (plan.id.startsWith("custom-studio-")) {
@@ -1527,7 +1550,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             if (approved.steps != plan.steps || approved.calibration != plan.calibration) throw PublicOperationRefusal(
                 "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer.",
                 IllegalArgumentException("PRESCRIPTION_PREVIEW_CHANGED"))
-            val sessionClock = activeSession.runtime.clock.now()
+            val sessionClock = nextSportClock ?: activeSession.runtime.clock.now()
             val now = sessionClock.wall
             val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
             val rec =
@@ -1566,6 +1589,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     applied = true,
                 )
             repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+            if (nextSportRequest != null) nextSportPreview.compareAndSet(nextSportRequest, null)
             if (plan.id.startsWith("custom-studio-")) studioPreparation = null
             if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
             onSaved()

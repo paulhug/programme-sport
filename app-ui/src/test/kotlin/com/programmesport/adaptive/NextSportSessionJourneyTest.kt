@@ -171,6 +171,91 @@ class NextSportSessionJourneyTest {
     }
 
     @Test
+    fun chosenBudgetStartsItsExactNextPlanAfterExplicitConfirmationWithoutAPlanningSlot() {
+        seedDoneSession()
+        val model = vm()
+        compose.openProductDestination("training")
+        tap("training-home-recent-s1")
+        await("next-sport-session", 60_000)
+        val rendered = model.state.value
+        assertNull(rendered.settings.weeklyMinutes)
+        val input = rendered.input(model.pack)
+        val source = rendered.sessions.single { it.id == "s1" }
+        tap("next-sport-session-choice-60")
+        compose.onNodeWithTag("next-sport-session-choice-60").assertIsSelected()
+        tap("next-sport-session-preview")
+        await("training-preview")
+        assertNull(model.state.value.live)
+        assertEquals(1, model.state.value.sessions.size)
+        tap("training-start")
+        compose.awaitOrDump("la proposition choisie a réellement commencé", 30_000) {
+            model.state.value.live != null && has("training-live")
+        }
+        val started = requireNotNull(model.state.value.live)
+        val prefix = "next-sport-strength-60-"
+        assertTrue(started.plan.id.startsWith(prefix))
+        val previewAt = started.plan.id.removePrefix(prefix).toLong()
+        val expectedRaw = requireNotNull(NextSportSession.propose(model.pack, input, previewAt, 60,
+            NextSportSession.kindOf(source), rendered.tests, NextSportSession.observedMinutes(source)).plan)
+        val expected = com.programmesport.experience.training.NextSportSessionStart.identify(expectedRaw,
+            NextSportSession.kindOf(source),60,previewAt)
+        assertEquals(expected, started.plan)
+        assertEquals(2, model.state.value.sessions.size)
+        assertEquals(source, model.state.value.sessions.single { it.id == source.id })
+        assertEquals(1, model.state.value.activities.size)
+        assertTrue(model.state.value.decisions.any { it.applied && it.chosen == started.plan.id })
+    }
+
+    @Test
+    fun aNewRestDecisionAfterPreviewRefusesTheOldNextProposalWithoutAnyStart() {
+        seedDoneSession()
+        val model = vm()
+        compose.openProductDestination("training")
+        tap("training-home-recent-s1")
+        await("next-sport-session", 60_000)
+        tap("next-sport-session-preview")
+        await("training-preview")
+        compose.runOnIdle { model.declineToday(true) }
+        compose.awaitOrDump("repos canonique après l’aperçu", 20_000) {
+            !model.busy.value && DayChoice.declined(model.state.value.decisions, model.state.value.activities, System.currentTimeMillis())
+        }
+        tap("training-start")
+        await("plan-start-error")
+        compose.onNodeWithTag("plan-start-error").assertTextContains("prescription a changé",substring=true)
+        assertNull(model.state.value.live)
+        assertEquals(1, model.state.value.sessions.size)
+        assertEquals(1, model.state.value.activities.size)
+        assertFalse(model.state.value.decisions.any { it.applied })
+    }
+
+    @Test
+    fun restChosenBeforeOpeningTheRecapIsAlreadyExplainedWithoutAStartAction() {
+        seedDoneSession()
+        val model = vm()
+        compose.runOnIdle { model.declineToday(true) }
+        compose.awaitOrDump("repos canonique avant le bilan", 20_000) {
+            !model.busy.value && DayChoice.declined(model.state.value.decisions,
+                model.state.value.activities, System.currentTimeMillis())
+        }
+        val before = compose.repositoryFixture { model.repo.backup().entries.filter {
+            it.kind in setOf("session", "activity", "decision", "pain", "settings") } }
+        compose.openProductDestination("training")
+        tap("training-home-recent-s1")
+        await("next-sport-session-refused", 60_000)
+        val refusal = compose.onNodeWithTag("next-sport-session-refused")
+        refusal.performScrollTo().assertIsDisplayed()
+        refusal.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion,
+            androidx.compose.ui.semantics.LiveRegionMode.Polite))
+        assertTrue(text("next-sport-session-refused").isNotBlank())
+        compose.onNodeWithTag("next-sport-session-preview").assertDoesNotExist()
+        assertNull(model.state.value.live)
+        assertEquals(1, model.state.value.sessions.size)
+        assertFalse(model.state.value.decisions.any { it.applied })
+        assertEquals(before, compose.repositoryFixture { model.repo.backup().entries.filter {
+            it.kind in setOf("session", "activity", "decision", "pain", "settings") } })
+    }
+
+    @Test
     fun uneSeanceSansSerieNInventeAucunRealise() {
         seedDoneSession(withSets = false)
         compose.openProductDestination("training")

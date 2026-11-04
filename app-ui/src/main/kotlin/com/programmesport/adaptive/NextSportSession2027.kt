@@ -9,6 +9,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +40,7 @@ import com.programmesport.experience.training.PlanPreviewScene
 internal fun NextSportSession2027(
     scene: NextSportSessionBinding.Scene,
     modifier: Modifier = Modifier,
-    onPreview: ((com.programmesport.Plan) -> Unit)? = null,
+    onPreview: ((com.programmesport.Plan, Int) -> Unit)? = null,
     busy: Boolean = false,
 ) {
     var selected by rememberSaveable(scene.requestedMinutes) { mutableStateOf(scene.requestedMinutes) }
@@ -60,7 +62,7 @@ internal fun NextSportSession2027(
                 val reason = c.reasonFr
                 if (!c.available && reason != null) {
                     Text(reason, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag("next-sport-session-refused"))
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("next-sport-session-refused"))
                 }
             }
             val proposal = variant?.proposal
@@ -87,7 +89,7 @@ internal fun NextSportSession2027(
             // written or started by this panel. Refused/stale requests expose no action.
             val selectedPlan = proposal?.takeIf { it.accepted && variant?.available == true }?.plan
             if (selectedPlan != null && onPreview != null) {
-                Button(onClick = { onPreview(selectedPlan) }, enabled = !busy,
+                Button(onClick = { onPreview(selectedPlan, requireNotNull(variant).minutes) }, enabled = !busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("next-sport-session-preview")) {
                     Text("Voir cette séance")
                 }

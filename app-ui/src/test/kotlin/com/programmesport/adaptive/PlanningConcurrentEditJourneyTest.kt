@@ -98,7 +98,10 @@ class PlanningConcurrentEditJourneyTest {
         settled(vm,"stale source read");compose.expandPlanningSheet(compose)
         val before=entries(vm)
         compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithText("Relis le cours actuel avant d’enregistrer une modification.").performScrollTo().assertIsDisplayed()
+        // The page also reports this error behind the modal. Require the visible copy
+        // in the active sheet rather than selecting either window's identical text.
+        compose.onNode(hasText("Relis le cours actuel avant d’enregistrer une modification.") and
+            hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("planning-form-close").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("underlying course sheet",10_000) {
             compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()

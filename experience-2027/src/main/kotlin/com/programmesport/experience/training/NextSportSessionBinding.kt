@@ -132,7 +132,8 @@ object NextSportSessionBinding {
         else NextSportSession.STANDARD_MINUTES.minByOrNull { kotlin.math.abs(it - requestedMinutes) } ?: 45
 
         val proposals = NextSportSession.STANDARD_MINUTES.associateWith { m ->
-            NextSportSession.propose(pack, input, now, m, kind, tests, observed)
+            val proposal=NextSportSession.propose(pack, input, now, m, kind, tests, observed)
+            proposal.copy(plan=proposal.plan?.let { NextSportSessionStart.identify(it,kind,m,now) })
         }
 
         // Les trois durées sont calculées ENSEMBLE, à partir des mêmes faits : changer de durée

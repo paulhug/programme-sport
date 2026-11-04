@@ -221,7 +221,7 @@ internal fun TrainingRecap2027(
     next: com.programmesport.experience.training.NextAfterSessionScene? = null,
     openNext: ((String) -> Unit)? = null,
     /** Exact selected post-session proposal; opening a preview never starts or places it. */
-    openSportProposal: ((Plan) -> Unit)? = null,
+    openSportProposal: ((Plan, Int) -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }

@@ -140,6 +140,21 @@ class MeasureLifecycleJourneyTest {
         assertEquals(83.2, saved?.value ?: 0.0, 0.001)
     }
 
+    @Test fun `changing only context preserves the exact measured value and instant`() {
+        val exact = imported.copy(value = 84.12345, at = imported.at + 56_789L)
+        var saved: Observation? = null
+        compose.setContent { MaterialTheme { ObservationForm(exact, emptyList(), {}, { saved = it }) } }
+        compose.onNodeWithText("Appareil ou contexte · facultatif")
+            .performScrollTo().performTextReplacement("Balance corrigée")
+        compose.onNodeWithText("Enregistrer la mesure").performScrollTo().performClick()
+        compose.awaitOrDump("le contexte corrigé sans altérer la mesure") { saved != null }
+        assertEquals(exact.id, saved?.id)
+        assertEquals(exact.value, saved!!.value, 0.0)
+        assertEquals(exact.at, saved!!.at)
+        assertEquals(exact.unit, saved!!.unit)
+        assertEquals("Balance corrigée", saved!!.context)
+    }
+
     @Test fun `a corrected imported measure stops claiming it was imported`() {
         // Une mesure corrigée à la main n'est plus la lecture de l'appareil. Le dire autrement
         // ferait passer une saisie pour une mesure, ce que la règle de provenance interdit.

@@ -239,4 +239,17 @@ class NextSportSessionBindingTest {
         val scene = NextSportSessionBinding.of(pack, input(), now, run, 30, zone = zone)
         assertEquals(com.programmesport.SessionKind.RUN, scene.proposal!!.kind)
     }
+    @Test fun typedPreviewIdsKeepEveryEngineFieldAndAllThreeBudgetsDistinct() {
+        val facts=input()
+        val scene=NextSportSessionBinding.of(pack,facts,now,null,45,zone=zone)
+        assertEquals(3,scene.variants.map {it.proposal!!.plan!!.id}.toSet().size)
+        scene.variants.forEach {variant ->
+            val raw=NextSportSession.propose(pack,facts,now,variant.minutes).plan!!
+            val shown=variant.proposal!!.plan!!
+            assertEquals("next-sport-strength-${variant.minutes}-$now",shown.id)
+            assertEquals(raw.copy(id=shown.id),shown)
+            assertEquals(com.programmesport.PlanDurationPresentation.minutes(raw),variant.estimatedMinutes)
+        }
+    }
+
 }

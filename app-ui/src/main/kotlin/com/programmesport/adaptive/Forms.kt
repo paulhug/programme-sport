@@ -453,8 +453,9 @@ fun ObservationForm(
     save: (Observation) -> Unit,
 ) {
     var metric by rememberSaveable { mutableStateOf(old?.metric ?: "weight") }
-    var value by rememberSaveable { mutableStateOf(old?.let { number(it.value) } ?: "") }
-    var at by rememberSaveable { mutableStateOf(old?.let { inputDate(it.at) } ?: inputDate()) }
+    var value by rememberSaveable { mutableStateOf(old?.let { ObservationFormValues.editableValue(it.value) } ?: "") }
+    val originalDate = rememberSaveable { old?.let { inputDate(it.at) } ?: inputDate() }
+    var at by rememberSaveable { mutableStateOf(originalDate) }
     var context by rememberSaveable { mutableStateOf(old?.context.orEmpty()) }
     var error by remember { mutableStateOf(false) }
     FormDialog(if (old == null) "Ajouter une mesure" else "Corriger la mesure", dismiss) {
@@ -498,7 +499,7 @@ fun ObservationForm(
                 if (metric == "weight") require(v > 0)
                 if (metrics.getValue(metric).second == "%") require(v in 0.0..100.0)
                 if (metric == "sleep") require(v <= 24)
-                val time = parseDate(at)
+                val time = ObservationFormValues.measuredAt(old?.at, originalDate, at, ::parseDate)
                 require(time <= System.currentTimeMillis() + 60000)
                 val unit = metrics.getValue(metric).second
                 val origin = when {
