@@ -27,3 +27,13 @@ class NativeReadyCiTest(unittest.TestCase):
         self.assertEqual('BASELINE_NOT_REPRODUCED_STOP',module.decision(['RED']*2,['RED']*2))
         self.assertEqual('UNSTABLE_ORACLE_STOP',module.decision(['PASS']*2,['RED','PASS']))
         self.assertEqual('INFRASTRUCTURE_STOP',module.decision(['INFRA'],['PASS']*2))
+
+    def test_logcat_receipt_requires_matching_pid_and_real_instrumentation_verdict(self):
+        logcat = '11-04 22:00:00.000 77 88 I System.out: ' + self.receipt()
+        self.assertEqual('PASS', module.classify('OK (1 test)', logcat)[0])
+        self.assertEqual('INFRA', module.classify('', logcat + 'OK (1 test)')[0])
+        self.assertEqual('INFRA', module.classify('OK (1 test)', logcat.replace('77 88', '1 88'))[0])
+        self.assertEqual('INFRA', module.classify('OK (1 test)', logcat*2)[0])
+        red = '11-04 22:00:00.000 77 88 I System.out: ' + self.receipt(completedWithinWait=False, callbackElapsedNs=None, stageAtDeadline='GET_MAP_ASYNC_REGISTERED')
+        self.assertEqual('RED', module.classify('FAILURES!!!', red)[0])
+        self.assertEqual('INFRA', module.classify('', red+'FAILURES!!!')[0])

@@ -17,9 +17,17 @@ TEST = APP + '.test/androidx.test.runner.AndroidJUnitRunner'
 CLASS = 'com.programmesport.adaptive.NativeMapReadySmokeTest'
 
 
-def classify(text):
+def classify(text, logcat=""):
     """Missing/malformed instrumentation evidence is INFRA, never a product red."""
     lines = re.findall(r'MAP_READY_SMOKE (\{[^\r\n]*\})', text)
+    receipt_pid = None
+    if not lines:
+        matches = re.findall(r'^\S+\s+\S+\s+(\d+)\s+\d+\s+[VDIWEF]\s+System\.out\s*:\s*MAP_READY_SMOKE (\{[^\r\n]*\})$', logcat, re.MULTILINE)
+        if len(matches) != 1:
+            return 'INFRA', None
+        receipt_pid, payload = matches[0]
+        receipt_pid = int(receipt_pid)
+        lines = [payload]
     if len(lines) != 1:
         return 'INFRA', None
     try:
@@ -27,7 +35,8 @@ def classify(text):
         elapsed = data.get('callbackElapsedNs')
         valid = (data['targetHostPackageMatches'] is True and
                  type(data['testPid']) is int and data['testPid'] > 0 and
-                 data['mainPid'] == data['testPid'])
+                 type(data['mainPid']) is int and data['mainPid'] == data['testPid'] and
+                 (receipt_pid is None or receipt_pid == data['testPid']))
         if not valid:
             return 'INFRA', data
         passed = (data['completedWithinWait'] is True and type(elapsed) is int and
@@ -77,6 +86,9 @@ def main():
     adb = str(android / 'platform-tools/adb')
     emulator = str(android / 'emulator/emulator')
     serial = 'emulator-5580'
+    avd_home = Path(os.environ['RUNNER_TEMP']) / 'native-ready-avds'
+    avd_home.mkdir(exist_ok=False)
+    os.environ['ANDROID_AVD_HOME'] = str(avd_home)
     rows = []
     cache = {}
     summary = {'status': 'INCOMPLETE', 'source': os.environ['GITHUB_SHA'], 'smokePatchSha256': PATCH_HASH, 'rows': rows, 'physicalDeviceClaim': False}
@@ -112,7 +124,7 @@ def main():
                 if created.returncode:
                     raise RuntimeError('AVD_CREATION_FAILED')
                 emulator_log = (directory / 'emulator.log').open('wb')
-                process = subprocess.Popen([emulator, '-avd', avd, '-port', '5580', '-no-window', '-no-audio', '-no-snapshot', '-wipe-data', '-gpu', 'swiftshader_indirect', '-accel', 'on'], stdout=emulator_log, stderr=subprocess.STDOUT)
+                process = subprocess.Popen([emulator, '-avd', avd, '-port', '5580', '-no-window', '-no-audio', '-no-snapshot', '-wipe-data', '-gpu', 'swiftshader_indirect', '-feature', 'Vulkan', '-accel', 'on'], stdout=emulator_log, stderr=subprocess.STDOUT)
                 try:
                     deadline = time.monotonic() + 180
                     while time.monotonic() < deadline:
@@ -128,6 +140,10 @@ def main():
                         actual = subprocess.check_output([adb, '-s', serial, 'shell', 'getprop', key], timeout=10).decode().strip()
                         if actual != expected:
                             raise RuntimeError('DISPOSABLE_EMULATOR_PROPERTY_MISMATCH')
+                    features = subprocess.check_output([adb, '-s', serial, 'shell', 'pm', 'list', 'features'], timeout=10).decode(errors='replace')
+                    (directory / 'emulator-features.txt').write_text(features)
+                    if 'android.hardware.vulkan.version=' not in features:
+                        raise RuntimeError('EMULATOR_VULKAN_NOT_ADVERTISED')
                     for apk in apks:
                         run([adb, '-s', serial, 'install', '-t', str(apk)], work, log)
                     run([adb, '-s', serial, 'shell', 'run-as', APP, 'mkdir', '-p', 'no_backup'], work, log)
@@ -139,9 +155,10 @@ def main():
                     text = capture.stdout.decode(errors='replace') + capture.stderr.decode(errors='replace')
                     (directory / 'instrumentation.txt').write_text(text)
                     row['instrumentationExit'] = capture.returncode
-                    row['verdict'], row['receipt'] = classify(text) if capture.returncode == 0 else ('INFRA', None)
                     with (directory / 'logcat.txt').open('wb') as handle:
                         subprocess.run([adb, '-s', serial, 'logcat', '-d', '-t', '1000', '-v', 'threadtime'], stdout=handle, stderr=subprocess.STDOUT, timeout=15)
+                    logcat = (directory / 'logcat.txt').read_text(errors='replace')
+                    row['verdict'], row['receipt'] = classify(text, logcat) if capture.returncode == 0 else ('INFRA', None)
                 finally:
                     if process.poll() is None:
                         process.terminate()
