@@ -248,6 +248,8 @@ private suspend fun streamPost(connect: (URL) -> HttpURLConnection, endpoint: St
             // Opening the stream may block while the person revokes access or stops this provider.
             currentCoroutineContext().ensureActive()
             ensureAllowed()
+            // The access/budget store read may itself block while the job is cancelled.
+            currentCoroutineContext().ensureActive()
             // Set BEFORE write: even a partial write can reach the provider.
             attempt.transmissionPossible = true
             it.write(body.toByteArray(Charsets.UTF_8))
@@ -310,7 +312,12 @@ internal class MistralChatBackend(
             val attempt = CloudAttempt()
             val status = try {
                 streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt,
-                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.") },
+                    { current = it }, {
+                        if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.")
+                        ledger.ensureCanTransmit(reservation, maximum)
+                        if (stopped || accessRevision?.let { it() !== revision } == true)
+                            throw CancellationException("Accès Mistral révoqué.")
+                    },
                     { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
                         throw CancellationException("Accès Mistral révoqué.") }) { line ->
                     val t = acc.feed(line)
@@ -427,7 +434,12 @@ internal class AnthropicChatBackend(
             val attempt = CloudAttempt()
             val status = try {
                 streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt,
-                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.") },
+                    { current = it }, {
+                        if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.")
+                        ledger.ensureCanTransmit(reserved, maximum)
+                        if (stopped || accessRevision?.let { it() !== revision } == true)
+                            throw CancellationException("Accès Claude révoqué.")
+                    },
                     { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
                         throw CancellationException("Accès Claude révoqué.") }) { line ->
                     val t = acc.feed(line)
@@ -543,6 +555,8 @@ internal class CloudArbiter(
             c.outputStream.use {
                 currentCoroutineContext().ensureActive()
                 if (currentKey() != key) throw CancellationException("Accès à l'arbitre révoqué.")
+                ledger.ensureCanTransmit(reservation, maximum)
+                currentCoroutineContext().ensureActive()
                 attempt.transmissionPossible = true
                 it.write(body.toByteArray(Charsets.UTF_8))
             }

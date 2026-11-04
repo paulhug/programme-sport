@@ -44,6 +44,17 @@ class CloudBudgetLedger(private val store: CloudBudgetStore, private val clock: 
         }
         return id
     }
+    /** Recheck this exact reservation at the last local boundary before body transmission.
+     * This does not lock network I/O or make the later provider write atomic with budget edits.
+     * The snapshot includes every unresolved reservation, including this one.
+     */
+    @Synchronized fun ensureCanTransmit(id: String, maximumMicros: Long) {
+        require(maximumMicros >= 0)
+        val state = snapshot()
+        val reservation = requireNotNull(state.reservations[id]) { "Réservation cloud absente avant envoi." }
+        require(reservation.maximumMicros == maximumMicros) { "Réservation cloud modifiée avant envoi." }
+        require(remaining(state) >= 0L) { "Plafond cloud modifié ou dépassé avant envoi." }
+    }
     /** A provider receipt must confirm the final cost; no timeout-based release. */
     @Synchronized fun settle(id: String, actualMicros: Long) {
         settleReceipt(id, actualMicros, allowOverReservation = false)

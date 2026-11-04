@@ -90,4 +90,40 @@ class CloudBudgetLedgerTest {
         assertThrows(IllegalStateException::class.java) {CloudBudgetLedger(rejecting,clock).settleConfirmedReceipt(id,120)}
         assertEquals(original,backing.state)
     }
+    @Test fun `transmission guard reads one current snapshot and keeps all pending costs counted`() {
+        val store=Store();val ledger=CloudBudgetLedger(store,clock)
+        ledger.setCeiling(100);val own=ledger.reserve(60);ledger.reserve(30)
+        val before=store.state
+        ledger.ensureCanTransmit(own,60)
+        assertEquals("Authorization is a read, not a second reservation",before,store.state)
+        val other=CloudBudgetLedger(store,clock)
+        other.setCeiling(80)
+        val lowered=store.state
+        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
+        assertEquals(lowered,store.state)
+        assertEquals(2,ledger.snapshot().reservations.size)
+    }
+    @Test fun `transmission guard rejects missing or changed reservation even with positive balance`() {
+        val store=Store();val ledger=CloudBudgetLedger(store,clock)
+        ledger.setCeiling(100);val own=ledger.reserve(60)
+        store.state=store.state.copy(reservations=mapOf(own to CloudReservation("2026-09",59)))
+        assertTrue(ledger.remainingMicros()>0)
+        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
+        CloudBudgetLedger(store,clock).settle(own,0)
+        assertEquals(100L,ledger.remainingMicros())
+        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
+    }
+    @Test fun `transmission guard keeps old reservations and late charges after rollover and clock rollback`() {
+        val store=Store();val september=CloudBudgetLedger(store,clock)
+        september.setCeiling(100);val own=september.reserve(60);val earlier=september.reserve(30)
+        val october=CloudBudgetLedger(store,Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"),ZoneOffset.UTC))
+        october.ensureCanTransmit(own,60)
+        october.settleConfirmedReceipt(earlier,50)
+        assertEquals("2026-10",october.snapshot().period)
+        assertEquals(50L,october.snapshot().spentMicros)
+        assertThrows(IllegalArgumentException::class.java) {october.ensureCanTransmit(own,60)}
+        assertThrows(IllegalArgumentException::class.java) {september.ensureCanTransmit(own,60)}
+        assertEquals(CloudReservation("2026-09",60),store.state.reservations.getValue(own))
+    }
+
 }
