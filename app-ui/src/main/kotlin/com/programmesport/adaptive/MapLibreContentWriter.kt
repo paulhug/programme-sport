@@ -5,7 +5,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.TreeSet
-import java.util.WeakHashMap
+import java.lang.ref.WeakReference
 
 /** Disposable MapLibre content only. One bounded index per private directory avoids listing and
  * sorting the entire cache at every tile. No URL, viewport or owner is retained in this index.
@@ -26,7 +26,8 @@ internal class MapLibreContentWriter(private val directory: File, private val ma
     }
     private val directoryKey = directory.absoluteFile.normalize().path
     private val index: Index = synchronized(indices) {
-        indices.getOrPut(directoryKey) { Index() }
+        indices.entries.removeAll {it.value.get()==null}
+        indices[directoryKey]?.get() ?: Index().also {indices[directoryKey]=WeakReference(it)}
     }
     init { require(maxBytes > 0 && maxEntries in 1..MAX_INDEX_ENTRIES) }
 
@@ -58,12 +59,22 @@ internal class MapLibreContentWriter(private val directory: File, private val ma
         return true
     }
 
-    fun write(file: File, bytes: ByteArray): Boolean = synchronized(index) {
+    private fun matches(file:File,fingerprint:ByteArray?):Boolean {
+        if(fingerprint==null)return true
+        if(fingerprint.size!=32 || !safe(file) || !file.isFile || file.length()<32L)return false
+        return try {java.io.RandomAccessFile(file,"r").use {input->
+            input.seek(input.length()-32L)
+            val current=ByteArray(32).also(input::readFully)
+            java.security.MessageDigest.isEqual(current,fingerprint)
+        }} catch(_:IOException) {false} catch(_:SecurityException) {false}
+    }
+    fun write(file:File,bytes:ByteArray):Boolean=writeIfCurrent(file,bytes,null)
+    internal fun writeIfCurrent(file: File, bytes: ByteArray, fingerprint:ByteArray?): Boolean = synchronized(index) {
         if (bytes.size > maxBytes || file.parentFile != directory || !FILE_NAME.matches(file.name)) return false
         var temporary: File? = null
         try {
             if (!directory.isDirectory && !directory.mkdirs()) return false
-            if (!safe(file) || !load()) return false
+            if (!safe(file) || !matches(file,fingerprint) || !load()) return false
             val previous = index.entries[file.name]
             val replaced = previous?.bytes ?: 0L
             fun fits() = index.size - replaced + bytes.size <= maxBytes &&
@@ -94,8 +105,9 @@ internal class MapLibreContentWriter(private val directory: File, private val ma
         finally { temporary?.delete() }
     }
 
-    fun delete(file: File): Boolean = synchronized(index) {
-        if (!safe(file)) return false
+    fun delete(file:File):Boolean=deleteIfCurrent(file,null)
+    internal fun deleteIfCurrent(file: File,fingerprint:ByteArray?): Boolean = synchronized(index) {
+        if (!safe(file) || !matches(file,fingerprint)) return false
         val removed = file.delete() || !file.exists()
         if (removed) index.entries[file.name]?.let(index::remove)
         removed
@@ -114,7 +126,8 @@ internal class MapLibreContentWriter(private val directory: File, private val ma
         const val MAX_EVICTIONS_PER_WRITE = 256
         private const val MAX_INDEX_ENTRIES = 65_536
         private val FILE_NAME = Regex("[0-9a-f]{64}\\.tile")
-        // Values do not retain their string keys; unused directories can leave the registry.
-        private val indices = WeakHashMap<String, Index>()
+        // A live writer retains its Index, so equal directory strings always share the same lock.
+        // Weak values allow unused indices to disappear without depending on one writer's key identity.
+        private val indices = mutableMapOf<String, WeakReference<Index>>()
     }
 }

@@ -52,7 +52,16 @@ internal class MapLibreRasterContentCache(
     }
     private fun safeRoot()=!Files.isSymbolicLink(directory.toPath()) && (!directory.exists() || directory.isDirectory)
 
-    fun read(url:String):MapTileResponse? {
+    internal class Representation internal constructor(
+        val response:MapTileResponse, val fresh:Boolean,
+        internal val storedAt:Long, internal val originalAge:Long, internal val expiresAt:Long,
+        internal val storedKey:ByteArray, internal val fingerprint:ByteArray, internal val generation:Any,
+    )
+    fun read(url:String):MapTileResponse?=lookup(url,false)?.response
+
+    /** Expired content is retained within the same quota only for conditional validation.
+     * A caller must never deliver an expired record as a local cache hit. */
+    internal fun lookup(url:String,includeExpired:Boolean):Representation? {
         cacheLock.lock()
         try {
         val limit=MapResourcePayload.limit(url) ?: return null
@@ -72,7 +81,9 @@ internal class MapLibreRasterContentCache(
                 val at=input.readLong();val originalAge=input.readLong();val expiresAt=input.readLong()
                 val now=nowMillis()
                 // A backwards wall-clock or the sub-second remainder cannot grant a fresh interval.
-                require(at>=0 && now>=at && expiresAt>now && (expiresAt-now)/1000L>=1L)
+                require(at>=0 && now>=at && expiresAt>at)
+                val fresh=expiresAt>now && (expiresAt-now)/1000L>=1L
+                if(!fresh && !includeExpired)return null
                 require(originalAge>=0)
                 fun header()=input.readUTF().also {require(it.length<=1024 && '\r' !in it && '\n' !in it)}
                 val etag=header();val modified=header();val policy=header()
@@ -84,8 +95,12 @@ internal class MapLibreRasterContentCache(
                 val elapsed=now-at
                 val seconds=elapsed/1000L + if(elapsed%1000L==0L)0L else 1L
                 require(originalAge<=Long.MAX_VALUE-seconds)
-                MapTileResponse(200,body,etag,modified,policy,expires,retry,rate,
-                    downloadedBytes=0,ageSeconds=originalAge+seconds).also {require(it.freshTileSeconds()!=null)}
+                val response=MapTileResponse(200,body,etag,modified,policy,expires,retry,rate,
+                    downloadedBytes=0,ageSeconds=originalAge+seconds)
+                val originalRemaining=requireNotNull(response.copy(ageSeconds=originalAge).freshTileSeconds())
+                require(at<=Long.MAX_VALUE-originalRemaining*1000L && expiresAt==at+originalRemaining*1000L)
+                if(fresh)require(response.freshTileSeconds()!=null)
+                Representation(response,fresh,at,originalAge,expiresAt,storedKey,bytes.copyOfRange(bytes.size-32,bytes.size),generation.get())
             }
         } catch(_:Exception) {try {writer.delete(file)} catch(_:Exception) { };null}
 
@@ -111,21 +126,50 @@ internal class MapLibreRasterContentCache(
         }
         val now=nowMillis()
         if(now<0 || now>Long.MAX_VALUE-remaining*1000L) {writer.delete(file);return false}
-        return try {
-            val payload=ByteArrayOutputStream()
-            DataOutputStream(payload).use {out->
-                out.writeInt(MAGIC);out.write(key);out.writeLong(now);out.writeLong(response.ageSeconds ?: 0L)
-                out.writeLong(now+remaining*1000L)
-                headers.forEach(out::writeUTF)
-                out.writeInt(response.body.size);out.write(response.body)
-            }
-            val bytes=payload.toByteArray()
-            if(expected!==generation.get() || !isCurrent())return false
-            writer.write(file,bytes+digest(bytes))
-        } catch(_:java.io.IOException) {false} catch(_:SecurityException) {false}
+        return writeLocked(expected,url,response,now,response.ageSeconds ?: 0L,now+remaining*1000L,isCurrent)
 
         } finally {cacheLock.unlock()}
     }
+
+    internal fun current(record:Representation):Boolean=record.generation===generation.get()
+
+    /** A matching HTTP304 authorizes this response, not arbitrary replay or a new lifetime.
+     * With no new freshness metadata, retain the previous deadline while updating validators. */
+    internal fun keepRevalidatedFrom(expected:Any,url:String,record:Representation,response:MapTileResponse,
+        freshMetadata:Boolean,isCurrent:()->Boolean):Boolean {
+        cacheLock.lock()
+        try {
+            if(expected!==generation.get() || !current(record) || record.fresh || !isCurrent() ||
+                !MessageDigest.isEqual(record.storedKey,key(url)) || response.status!=200 || response.httpStatus!=304 ||
+                !response.body.contentEquals(record.response.body) || !nativeTileRequestAllowed(url) || !safeRoot())return false
+            val headers=listOf(response.etag,response.lastModified,response.cacheControl,response.expires,response.retryAfter,response.rateLimitReset)
+            if(headers.any {it.length>1024 || '\r' in it || '\n' in it} || !MapResourcePayload.cacheable(url,response.body))return false
+            if(!freshMetadata) {
+                if(response.cacheControl!=record.response.cacheControl)return false
+                return writeLocked(expected,url,response,record.storedAt,record.originalAge,record.expiresAt,isCurrent,record.fingerprint)
+            }
+            val remaining=response.freshTileSeconds()
+            if(remaining==null) {writer.deleteIfCurrent(file(key(url)),record.fingerprint);return false}
+            val now=nowMillis()
+            if(now<0 || now>Long.MAX_VALUE-remaining*1000L)return false
+            return writeLocked(expected,url,response,now,response.ageSeconds ?: 0L,now+remaining*1000L,isCurrent,record.fingerprint)
+        } finally {cacheLock.unlock()}
+    }
+
+    private fun writeLocked(expected:Any,url:String,response:MapTileResponse,at:Long,age:Long,expiresAt:Long,
+        isCurrent:()->Boolean, fingerprint:ByteArray?=null):Boolean = try {
+        val key=key(url);val file=file(key)
+        if(Files.isSymbolicLink(file.toPath()))false else {
+            val payload=ByteArrayOutputStream()
+            DataOutputStream(payload).use {out->
+                out.writeInt(MAGIC);out.write(key);out.writeLong(at);out.writeLong(age);out.writeLong(expiresAt)
+                listOf(response.etag,response.lastModified,response.cacheControl,response.expires,response.retryAfter,response.rateLimitReset).forEach(out::writeUTF)
+                out.writeInt(response.body.size);out.write(response.body)
+            }
+            val bytes=payload.toByteArray()
+            if(expected!==generation.get() || !isCurrent())false else writer.writeIfCurrent(file,bytes+digest(bytes),fingerprint)
+        }
+    } catch(_:java.io.IOException) {false} catch(_:SecurityException) {false}
 
     /** Retire pre-purge responses before waiting for the same lock used by reads/writes.
      * A timeout is a refusal, never a successful wipe running concurrently with a writer. */

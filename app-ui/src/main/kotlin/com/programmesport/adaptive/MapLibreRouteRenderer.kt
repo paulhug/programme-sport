@@ -272,6 +272,9 @@ internal class GuardedTileRequest(
                     currentCoroutineContext().ensureActive()
                     if(visibleLoad)MapLoadCenter.expect(attempt)
                     queued = System.nanoTime()
+                    var revalidation:MapLibreRasterContentCache.Representation?=null
+                    var validated:MapLibreRasterContentCache.Representation?=null
+                    var renewedFreshness=false
                     suspend fun network(): MapTileResponse {
                         // A live SDK backend can still serve local content while Android is offline.
                         // Do not mistake SDK connectivity override for actual network availability.
@@ -281,10 +284,27 @@ internal class GuardedTileRequest(
                         queueMs = (System.nanoTime() - queued) / 1_000_000
                         if(visibleLoad)MapLoadCenter.noteRequest(attempt)
                         started = System.nanoTime()
-                        val result = if (load != null) MapTileResponse(200, requireNotNull(load.invoke(url))) else fetch(url, etag, modified)
+                        val previous=revalidation
+                        val requestEtag=previous?.response?.etag ?: etag
+                        val requestModified=previous?.response?.lastModified ?: modified
+                        val received = if (load != null) MapTileResponse(200, requireNotNull(load.invoke(url))) else fetch(url, requestEtag, requestModified)
                         // A transport can finish after cancellation. No stale body, failure or
                         // diagnostic is allowed to mutate the replacement attempt or session cache.
                         currentCoroutineContext().ensureActive()
+                        val result=if(received.status==304 && previous!=null) {
+                            if(contentCache?.current(previous)!=true || cacheTicket!==previous.generation)
+                                throw CancellationException("Map cached representation retired")
+                            validated=previous
+                            // Empty 304 freshness never restarts the original deadline. The HTTP
+                            // adapter normalizes explicit Expires/Cache-Control into remaining max-age.
+                            renewedFreshness=received.cacheControl.isNotEmpty()
+                            received.copy(status=200,body=previous.response.body,
+                                etag=received.etag.ifEmpty {previous.response.etag},
+                                lastModified=received.lastModified.ifEmpty {previous.response.lastModified},
+                                cacheControl=received.cacheControl.ifEmpty {previous.response.cacheControl},
+                                expires=received.expires.ifEmpty {previous.response.expires},
+                                ageSeconds=if(renewedFreshness)received.ageSeconds ?: 0L else previous.response.ageSeconds)
+                        } else received
                         observation = TileObservation(provider, result.httpStatus, result.status, result.downloadedBytes,
                             (System.nanoTime() - started) / 1_000_000, queueMs)
                         return result
@@ -297,7 +317,14 @@ internal class GuardedTileRequest(
                         // Validators do not expire a fresh private representation. A cache miss
                         // (including expiry) still reaches the SDK with its original validators.
                         SeenTiles.read(url)?.let {return it}
-                        return try {contentCache?.read(url)?.also {diskReuse=true}} catch(_:Exception) {null}
+                        return try {
+                            val stored=contentCache?.lookup(url,GuardedMapResources.permitted(admitted))
+                            if(stored?.fresh==true)stored.response.also {diskReuse=true}
+                            else {
+                                revalidation=stored?.takeIf {it.response.etag.isNotEmpty() || it.response.lastModified.isNotEmpty()}
+                                null
+                            }
+                        } catch(_:Exception) {null}
                     }
                     val remembered=remembered()
                     currentCoroutineContext().ensureActive()
@@ -333,7 +360,11 @@ internal class GuardedTileRequest(
                         if(!GuardedMapResources.remember(admitted,url,response))throw CancellationException("Map request retired")
                         // A failed disposable cache write cannot hide a valid admitted response.
                         val ongoing=currentCoroutineContext()
-                        try {cacheTicket?.let {contentCache?.keepFrom(it,url,response) {ongoing.isActive && GuardedMapResources.permitted(admitted)}}} catch(_:Exception) { }
+                        try {cacheTicket?.let {ticket->
+                            val record=validated
+                            if(record==null)contentCache?.keepFrom(ticket,url,response) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
+                            else contentCache?.keepRevalidatedFrom(ticket,url,record,response,renewedFreshness) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
+                        }} catch(_:Exception) { }
                     }
                     if (response.status == 304 && etag.isEmpty() && modified.isEmpty()) throw IllegalArgumentException("Tuile en cache absente")
                     if(visibleLoad)MapLoadCenter.noteStatus(response.status, attempt)
@@ -345,6 +376,7 @@ internal class GuardedTileRequest(
                     currentCoroutineContext().ensureActive()
                     synchronized(gate) {
                         if (isActive && GuardedMapResources.readable(admitted) &&
+                            (validated?.let {contentCache?.current(it)==true} ?: true) &&
                             (reused || GuardedMapResources.permitted(admitted)) && completion === responder) {
                             completion = null
                             responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControlForDelivery(),

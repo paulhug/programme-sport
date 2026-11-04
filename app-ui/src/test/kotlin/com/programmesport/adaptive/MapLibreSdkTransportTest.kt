@@ -40,7 +40,7 @@ class MapLibreSdkTransportTest {
             responder.onResponse(304, null, null, "max-age=60", null, "120", null, ByteArray(0))
             responder.handleFailure(1, "SYNTHETIC late failure")
         }
-        val response = MapLibreSdkTileTransport { request }.response(url, "before", "yesterday")
+        val response = MapLibreSdkTileTransport(nowNanos = { 0L }) { request }.response(url, "before", "yesterday")
         assertEquals(304, response.status); assertEquals("", response.etag)
         assertEquals("max-age=60", response.cacheControl); assertEquals("120", response.retryAfter)
         assertEquals(0, request.cancelled)
@@ -68,13 +68,55 @@ class MapLibreSdkTransportTest {
         assertTrue(failure is IOException); assertFalse(failure!!.message.orEmpty().contains("https://"))
     }
 
+    @Test fun slowNativeBodyDeliveryConsumesRemainingFreshnessBeforeTheCallerCanCacheIt() = runBlocking {
+        var elapsed = 0L
+        val request = NativeRequest { responder, _, _, _ ->
+            elapsed = 2_000_000_001L
+            responder.onResponse(304, "current", null, "max-age=60, must-revalidate", null, null, null, ByteArray(0))
+        }
+        val response = MapLibreSdkTileTransport(nowNanos = { elapsed }) { request }.response(url, "before", "")
+        assertEquals(304, response.status)
+        assertEquals("current", response.etag)
+        assertEquals("max-age=57, must-revalidate", response.cacheControl)
+    }
+
+    @Test fun oversizedNativePolicyCannotDropItsTrailingStorageProhibition() = runBlocking {
+        val oversized = "max-age=60, extension=\"" + "a".repeat(1100) + "\", no-store"
+        val request = NativeRequest { responder, _, _, _ ->
+            responder.onResponse(304, "current", null, oversized, null, null, null, ByteArray(0))
+        }
+        val response = MapLibreSdkTileTransport(nowNanos = { 0L }) { request }.response(url, "before", "")
+        assertEquals("no-store", response.cacheControl)
+        assertEquals(304, response.status)
+        assertEquals("current", response.etag)
+    }
+
+    @Test fun unsafeNativeValidatorsAreClearedAndPreventStorageInsteadOfInventingPrefixes() = runBlocking {
+        for (unsafe in listOf("\"" + "a".repeat(8190) + "\"", "tag\r\nother")) {
+            for (badEtag in listOf(true, false)) {
+                val request = NativeRequest { responder, _, _, _ ->
+                    responder.onResponse(304, if (badEtag) unsafe else "\"current\"",
+                        if (badEtag) "Tue, 14 Nov 2023 22:13:20 GMT" else unsafe,
+                        "max-age=60", null, null, null, ByteArray(0))
+                }
+                val response = MapLibreSdkTileTransport(nowNanos = { 0L }) { request }.response(url, "before", "")
+                assertEquals(304, response.status)
+                assertEquals("no-store", response.cacheControl)
+                assertEquals(if (badEtag) "" else "\"current\"", response.etag)
+                assertEquals(if (badEtag) "Tue, 14 Nov 2023 22:13:20 GMT" else "", response.lastModified)
+            }
+        }
+    }
+
+    private val receivedAt = 1_700_000_000_000L
     private fun client(code: Int = 200, body: () -> ResponseBody,
         observe: (Request) -> Unit = {}, age: String? = null): OkHttpClient = OkHttpClient.Builder()
         .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
-        .addInterceptor(MapLibreTilePolicyInterceptor())
+        .addInterceptor(MapLibreTilePolicyInterceptor { receivedAt })
         .addInterceptor { chain ->
             observe(chain.request())
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_2).code(code).message("SYNTHETIC")
+                .sentRequestAtMillis(receivedAt).receivedResponseAtMillis(receivedAt)
                 .header("Cache-Control", "max-age=60").apply { if (age != null) header("Age", age) }
                 .body(body()).build()
         }.build()
