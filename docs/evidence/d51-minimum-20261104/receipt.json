@@ -1,0 +1,34 @@
+{
+  "originalSource": "2d16446090bcc20fc78ca72dd7a224220fba4c26",
+  "originalTree": "5b6aea6e092ac477fe1524b41c95d26a9057c102",
+  "tests": {
+    "PASS": 55,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "originalGatePassed": false,
+  "originalLint": {
+    "Warning": 98,
+    "Error": 2,
+    "Hint": 8
+  },
+  "fixedIn": "2c96ba73af31b3941ed3b3ffa0ba97180d1a8bb6",
+  "parityTo": "04fb94d7d260b02c734ce3ddedf6dc5b725907cd",
+  "productionChangedPaths": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt"
+  ],
+  "leadingIndentationOnly": true,
+  "lineNumbers": [
+    823,
+    835
+  ],
+  "noTestReplayClaim": true,
+  "archive": {
+    "name": "d51-55-pass-lint2-original.tar.gz",
+    "bytes": 280667,
+    "sha256": "311eb86e851590209dee4b593892a08d69b18d2264eaec28edb5f20977fe7a8f"
+  },
+  "nativeExecution": "NONE",
+  "followupQualification": "/workspace/qualification-native-ready-diagnostics-20261104 running"
+}

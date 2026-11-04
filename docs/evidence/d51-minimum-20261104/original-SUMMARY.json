@@ -1,0 +1,46 @@
+{
+  "source": "2d16446090bcc20fc78ca72dd7a224220fba4c26",
+  "tree": "5b6aea6e092ac477fe1524b41c95d26a9057c102",
+  "counts": {
+    "PASS": 55,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exact10Classes": true,
+    "closedFreshObserver": false,
+    "exitZero": false,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": false,
+    "lintReportFresh": true,
+    "lintZeroError": false,
+    "engineTaskExecuted": true
+  },
+  "gatePassed": false,
+  "lint": {
+    "Warning": 98,
+    "Error": 2,
+    "Hint": 8
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with targeted2module selection; not nine-module qualification",
+  "expectedClassCount": 10,
+  "actualClassCount": 10,
+  "limits": [
+    "Targeted D51 measurement/legacy/benchmark engine and application qualification; earlier full6692 belongs to E07 parent.",
+    "AndroidTest compilation does not execute native MapLibre GL or physical tests."
+  ]
+}
