@@ -1,0 +1,12 @@
+gradle.projectsEvaluated {
+    def destination = '/workspace/qualification-whole-app-recovery-targeted-20261104/results'
+    def selected = [':connectors:testDebugUnitTest', ':experience-2027:test', ':engine-core:test', ':app-ui:testDebugUnitTest']
+    gradle.rootProject.allprojects { tasks.withType(org.gradle.api.tasks.testing.Test).configureEach { t ->
+        if (selected.contains(t.path)) {
+            outputs.upToDateWhen { false }
+            reports.junitXml.outputLocation.set(new File(destination, "junit/${project.name}"))
+            reports.html.outputLocation.set(new File(destination, "html/${project.name}"))
+            binaryResultsDirectory.set(new File(destination, "binary/${project.name}"))
+        }
+    } }
+}

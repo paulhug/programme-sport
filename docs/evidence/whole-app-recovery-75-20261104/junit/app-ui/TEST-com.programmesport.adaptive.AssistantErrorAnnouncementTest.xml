@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantErrorAnnouncementTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T18:47:11.647Z" hostname="9539f5c5dc39" time="11.408">
+  <properties/>
+  <testcase name="lateFailureAnnouncesOnlyGenericStatusAndKeepsComposerFocusAndRetry[34]" classname="com.programmesport.adaptive.AssistantErrorAnnouncementTest" time="5.013"/>
+  <testcase name="lateFailureAnnouncesOnlyGenericStatusAndKeepsComposerFocusAndRetry" classname="com.programmesport.adaptive.AssistantErrorAnnouncementTest" time="5.262"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
