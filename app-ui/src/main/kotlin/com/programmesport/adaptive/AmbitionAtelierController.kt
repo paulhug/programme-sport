@@ -238,20 +238,30 @@ internal class AmbitionAtelierController(
                     if (checked != null) repo.confirmAmbition(checked, gateway, permit, pack)
                     else repo.confirmAmbitionConfiguration(requireNotNull(checkedConfiguration), gateway, permit, pack)
                 }
+                // Retire only the adopted creation's persistence lease. Queue cleanup before
+                // publishing DONE/navigation, so a newly editable draft is saved AFTER it.
+                val cleanup = if (checked != null) {
+                    val previous = persistence
+                    scope.launch(start = CoroutineStart.LAZY) {
+                        try {
+                            previous?.join()
+                            withContext(Dispatchers.IO) { drafts.clear() }
+                        } catch (e: Exception) {
+                            if (e is CancellationException) throw e
+                            committedNotice("Ambition enregistrée ; le brouillon n'a pas pu être effacé.")
+                        }
+                    }.also { persistence = it; it.start() }
+                } else null
                 adoptedGoalId.value = receipt.entity
                 // Undo is owned by Repository and the existing application snackbar, not another UI timer.
                 action.value = action.value?.let { ActionPresentation.done(it, receipt.message, 0) }
-                onReceipt(receipt)
-                // A post-commit draft cleanup failure must never be reported as a failed adoption.
-                try {
-                    if (checked != null) {
-                        persistence?.join()
-                        withContext(Dispatchers.IO) { drafts.clear() }
-                    }
-                } catch (e: Exception) {
-                    if (e is CancellationException) throw e
-                    onError("Ambition enregistrée ; le brouillon n'a pas pu être effacé.")
+                try { onReceipt(receipt) }
+                catch (callbackError: Exception) {
+                    if (callbackError is CancellationException) throw callbackError
+                    // A committed adoption stays DONE even when its UI receipt cannot be shown.
+                    committedNotice("Ambition enregistrée ; son reçu n’a pas pu être affiché.")
                 }
+                cleanup?.join()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 action.value = action.value?.let { ActionPresentation.refused(it, e.message ?: "Adoption refusée.") }
@@ -329,6 +339,11 @@ internal class AmbitionAtelierController(
             try { withContext(Dispatchers.IO) { drafts.save(saved) } }
             catch (e: Exception) { failure(e, "Le brouillon n'a pas pu être conservé.") }
         }
+    }
+    /** Presentation failure cannot turn a committed journal transaction into a refused adoption. */
+    private fun committedNotice(message: String) {
+        try { onError(message) }
+        catch (presentationError: Exception) { if (presentationError is CancellationException) throw presentationError }
     }
     private fun failure(error: Exception, fallback: String) {
         if (error is CancellationException) throw error
