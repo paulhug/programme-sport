@@ -35,8 +35,9 @@ class MapBackgroundPolicyTest {
         val directory = File(context.cacheDir, "synthetic-region-${java.util.UUID.randomUUID()}")
         val source = File.createTempFile("synthetic-region-", ".pmtiles", context.cacheDir)
         val inside = GeoPoint(45.96, 6.88)
-        val outside = GeoPoint(45.961, 6.881)
-        val card = RegionalAtlas.Card("synthetic-region", "SYNTHETIC local coverage", 6.8797, 45.9597, 6.8803, 45.9603,
+        val partial = GeoPoint(45.96, 7.8799)
+        val outside = GeoPoint(45.961, 7.881)
+        val card = RegionalAtlas.Card("synthetic-region", "SYNTHETIC local coverage", 5.88, 44.96, 7.88, 46.96,
             "ODbL-1.0", "SYNTHETIC fixture", "2026-11-03", "Synthetic geometry, no real-world coverage claim")
         source.writeBytes(RegionalAtlas.build(card, listOf(RegionalAtlas.Line("roads", "path", "SYNTHETIC",
             listOf(inside, GeoPoint(45.9601, 6.8801)))), emptyList(), 12..12))
@@ -53,10 +54,10 @@ class MapBackgroundPolicyTest {
         }.toByteArray()
         val cached = mutableListOf<File>()
         // Cover the tiny movement with fresh synthetic raster cache entries, so this UI regression makes no HTTP call.
-        for (z in 14..16) {
+        for (cachedPoint in listOf(inside, outside)) for (z in 14..16) {
             val count = 1 shl z
-            val x = floor((outside.lon + 180) / 360 * count).toInt()
-            val radians = Math.toRadians(outside.lat)
+            val x = floor((cachedPoint.lon + 180) / 360 * count).toInt()
+            val radians = Math.toRadians(cachedPoint.lat)
             val y = floor((1 - ln(tan(radians) + 1 / cos(radians)) / PI) / 2 * count).toInt()
             for (dx in -8..8) for (dy in -8..8) {
                 File(cache, "IGN-$z-${x + dx}-${y + dy}.png").also { it.writeBytes(png); cached += it }
@@ -65,24 +66,54 @@ class MapBackgroundPolicyTest {
         var point by mutableStateOf(inside)
         var network by mutableStateOf(true)
         var online by mutableStateOf(false)
+        var downloads = 0
+        var preparedBounds: com.programmesport.MapBounds? = null
         val controls = OutdoorMapControls()
         MapLoadCenter.resetForTest()
         compose.setContent { MaterialTheme {
+            // This fixture seeds IGN raster cache entries; choose that optional provider explicitly.
+            // The product default remains OpenFreeMap and a selected provider is not proof of loaded pixels.
             NativeRouteMap(point, null, null, online, regionalMaps = regional, bare = true, controls = controls,
-                onAllowLiveTiles = { online = true }, networkAvailable = network)
+                initialLayer = MapLayer.IGN,
+                onAllowLiveTiles = { online = true }, networkAvailable = network,
+                onDownloadRegion = { bounds -> downloads++; preparedBounds = bounds })
         } }
         try {
             compose.awaitOrDump("verified READY region selected") { regional.state.value.opened != null && controls.layer == "Région hors ligne" }
             assertEquals(RegionalMapStore.Presence.READY, regional.state.value.regions.single().presence)
             compose.onNodeWithText("Carte hors ligne").assertExists()
-            compose.onNodeWithText("Une partie de la vue est hors de la carte téléchargée.").assertExists()
+            compose.onNodeWithText("Une partie de la vue est hors de la carte téléchargée.").assertDoesNotExist()
+            compose.onNodeWithTag("map-background-enable").assertDoesNotExist()
+            compose.onNodeWithText("Détails du zoom 12 agrandis : aucun détail supplémentaire.").assertExists()
+            compose.runOnIdle { repeat(4) { controls.zoomOut() } }
+            compose.awaitOrDump("legacy archive truthfully reports its minimum usable zoom") {
+                compose.onAllNodesWithTag("map-background-zoom-local").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Carte hors ligne").assertDoesNotExist()
+            compose.onNodeWithText("Cette carte hors ligne est disponible à partir du zoom 12.").assertExists()
+            compose.onNodeWithTag("map-background-zoom-local").performClick()
+            compose.awaitOrDump("explicit zoom action makes the local map usable") {
+                compose.onAllNodesWithText("Carte hors ligne").fetchSemanticsNodes().isNotEmpty()
+            }
             compose.runOnIdle { online = true }
-            compose.awaitOrDump("local region retained while its centre is covered") { controls.layer == "Région hors ligne" }
+            compose.awaitOrDump("full local coverage remains the effective source with the background enabled") { controls.layer == "Région hors ligne" }
+            compose.runOnIdle { online = false; point = partial }
+            compose.awaitOrDump("partial local coverage stays visible without HTTP") {
+                controls.layer == "Région hors ligne" && compose.onAllNodesWithText("Une partie de la vue est hors de la carte téléchargée.").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("map-background-download").performClick()
+            assertEquals(1, downloads)
+            assertTrue(requireNotNull(preparedBounds).valid())
+            assertTrue(requireNotNull(preparedBounds).contains(partial))
+            assertFalse("Preparing a region must not authorize live tiles", online)
+            // The callback only prepares this viewport; transfer still needs the separate review confirmation.
+            compose.onNodeWithTag("map-background-enable").performClick()
+            compose.awaitOrDump("partial local coverage gives way to the explicitly selected IGN provider") { controls.layer == "Plan IGN" }
             compose.runOnIdle { point = outside }
-            compose.awaitOrDump("same enabled background resumes outside the local region") { controls.layer == "Plan IGN" }
+            compose.awaitOrDump("the selected IGN provider resumes outside the local region") { controls.layer == "Plan IGN" }
             assertTrue(online)
             compose.runOnIdle { network = false }
-            compose.awaitOrDump("network loss outside an archive retains the cache-capable background") { controls.layer == "Plan IGN" }
+            compose.awaitOrDump("network loss outside an archive retains the selected cache-capable IGN provider") { controls.layer == "Plan IGN" }
             compose.onNodeWithText("Pas de réseau : fond de carte indisponible ici").assertDoesNotExist()
             assertTrue(regional.state.value.enabled)
             assertTrue("Fresh synthetic cache must avoid HTTP", MapLoadCenter.state.value.observations.isEmpty())
@@ -124,7 +155,7 @@ class MapBackgroundPolicyTest {
         compose.runOnIdle { point = GeoPoint(0.0, 0.0) }
         compose.onNodeWithTag("regional-map-download-source").assertDoesNotExist()
         compose.onNodeWithTag("regional-map-download-size").assertDoesNotExist()
-        compose.onNodeWithText("Aucun paquet régional n’est publié pour cette zone. Tu peux importer une archive régionale compatible.").assertExists()
+        compose.onNodeWithText("Aucune archive prépubliée pour cette zone. Tu peux importer un fichier compatible.").assertExists()
     }
 
     @Test fun coveredOfflineMapIsQuietButAnUncoveredViewOffersExplicitRecovery() {

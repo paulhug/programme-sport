@@ -16,6 +16,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
+import com.programmesport.map.VectorBasemapSource
+import kotlinx.serialization.json.*
 import java.io.File
 import java.net.URI
 import java.net.URLDecoder
@@ -57,7 +59,21 @@ class MapLayersTest {
         assertTrue(sharp.contains("\"tileSize\":256"))
         assertTrue(sharp.contains("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"))
         assertTrue(sharp.contains("ORTHOIMAGERY.ORTHOPHOTOS"))
-        assertTrue(sharp.contains("tile.openstreetmap.org"))
+        // D-47 §1: the base selector now draws the canonical vector source; IGN/photo remain optional raster overlays.
+        val document = Codec.json.parseToJsonElement(sharp).jsonObject
+        val sources = document.getValue("sources").jsonObject
+        val vector = sources.getValue(VectorBasemapSource.SOURCE_ID).jsonObject
+        assertEquals("vector", vector.getValue("type").jsonPrimitive.content)
+        assertEquals(VectorBasemapSource.TILES, vector.getValue("tiles").jsonArray.single().jsonPrimitive.content)
+        assertEquals(VectorBasemapSource.MAX_ZOOM, vector.getValue("maxzoom").jsonPrimitive.int)
+        assertEquals(VectorBasemapSource.GLYPHS, document.getValue("glyphs").jsonPrimitive.content)
+        assertFalse(sources.containsKey("tiles-OSM"))
+        assertFalse(sharp.contains("tile.openstreetmap.org"))
+        for (id in listOf("tiles-IGN", "tiles-PHOTO")) {
+            val overlay = sources.getValue(id).jsonObject
+            assertEquals("raster", overlay.getValue("type").jsonPrimitive.content)
+            assertEquals(256, overlay.getValue("tileSize").jsonPrimitive.int)
+        }
         assertEquals(17, MapLayer.SLOPES.nativeZoom(18.0))
         assertEquals(16, MapLayer.WINTER.nativeZoom(18.0))
         assertEquals(15, MapLayer.RELIEF.nativeZoom(18.0))

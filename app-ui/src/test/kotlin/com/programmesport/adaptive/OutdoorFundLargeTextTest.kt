@@ -36,6 +36,8 @@ class OutdoorFundLargeTextTest {
         }
         for (theme in listOf(false,true)) {
             compose.runOnIdle {dark=theme}
+            compose.onNodeWithText("Les demandes sont ordonnancées par MapLibre. Transport peut inclure son attente et le réseau. Préparation est mesurée avant cet appel ; la file de MapLibre n’est pas isolée.")
+                .performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Une réponse 304 confirme une revalidation ; elle ne contient pas d'image et ne prouve pas son affichage.")
                 .performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Aucune tuile géographique reçue. Le fond neutre n’est pas une carte chargée.")

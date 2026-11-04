@@ -35,26 +35,40 @@ object VectorTile {
         return out.toByteArray()
     }
 
-    fun decode(tile: ByteArray, z: Int, x: Int, y: Int): List<Decoded> {
+    fun decode(tile: ByteArray, z: Int, x: Int, y: Int,
+        profile: RegionalStyleProfile.Schema = RegionalStyleProfile.Schema.REGIONAL_LINES_V1,
+        namedOnly: Boolean = false, limit: Int = 50_000, labelLayers: Set<String>? = null): List<Decoded> {
+        require(tile.size <= PmTiles.MAX_INFLATE_TILE && limit in 1..50_000)
+        require(z in 0..26 && x in 0 until (1 shl z) && y in 0 until (1 shl z))
         val result = mutableListOf<Decoded>()
         for (field in message(tile)) {
             if (field.number != 3 || field.bytes == null) continue
             val layerBytes = field.bytes
-            var name = ""
+            val layerFields = message(layerBytes)
+            var name = layerFields.firstOrNull { it.number == 1 }?.bytes?.decodeToString().orEmpty()
+            if (labelLayers != null && name !in labelLayers) continue
+            var version = 1
             val keys = mutableListOf<String>()
             val values = mutableListOf<String?>()
             var extent = EXTENT
             val features = mutableListOf<ByteArray>()
-            for (part in message(layerBytes)) {
+            for (part in layerFields) {
                 when (part.number) {
                     1 -> name = part.bytes?.decodeToString() ?: name
                     2 -> part.bytes?.let { features += it }
                     3 -> keys += part.bytes?.decodeToString().orEmpty()
                     4 -> values += stringValue(part.bytes)
                     5 -> extent = part.varint?.toInt() ?: extent
+                    15 -> version = part.varint?.toInt() ?: version
                 }
             }
+            require(version == 2 || version == 1 && profile == RegionalStyleProfile.Schema.REGIONAL_LINES_V1)
+            require(extent in 1..65_536 && features.size <= 50_000)
             features.forEach { feature ->
+                if (result.size >= limit) {
+                    require(namedOnly) { "Tuile vectorielle trop dense pour une lecture entière." }
+                    return result
+                }
                 var geomType = 0
                 var tags = IntArray(0)
                 var geometry = IntArray(0)
@@ -73,7 +87,11 @@ object VectorTile {
                     if (key != null && value != null) props[key] = value
                     i += 2
                 }
-                result += Decoded(name, props["kind"].orEmpty(), props["name"], props["drinking"], lonLat(z, x, y, extent, geomType, geometry))
+                val openMapTiles = profile == RegionalStyleProfile.Schema.OPENMAPTILES
+                val label = if (openMapTiles) props["name:fr"]?.takeIf { it.isNotBlank() } ?: props["name"] else props["name"]
+                if (!namedOnly || !label.isNullOrBlank()) result += Decoded(name,
+                    (if (openMapTiles) props["class"] else props["kind"]).orEmpty(), label,
+                    if (openMapTiles) null else props["drinking"], lonLat(z, x, y, extent, geomType, geometry))
             }
         }
         return result
@@ -379,6 +397,7 @@ object VectorTile {
             val key = readVarint(bytes, i)
             i = key.second
             val number = (key.first ushr 3).toInt()
+            require(number in 1..536_870_911 && fields.size < 200_000)
             when ((key.first and 7).toInt()) {
                 0 -> {
                     val value = readVarint(bytes, i)
@@ -388,11 +407,15 @@ object VectorTile {
                 2 -> {
                     val length = readVarint(bytes, i)
                     i = length.second
+                    require(length.first in 0..(bytes.size - i).toLong())
                     val size = length.first.toInt()
-                    require(size >= 0 && i + size <= bytes.size)
                     fields += Field(number, null, bytes.copyOfRange(i, i + size))
                     i += size
                 }
+                // Standard MVT float/double values do not carry text, but their
+                // slots remain in the value table so subsequent tag indexes stay exact.
+                1 -> { require(bytes.size - i >= 8); i += 8 }
+                5 -> { require(bytes.size - i >= 4); i += 4 }
                 else -> error("champ protobuf non utilisé")
             }
         }

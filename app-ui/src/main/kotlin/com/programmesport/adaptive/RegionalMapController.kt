@@ -5,6 +5,8 @@ import android.net.Uri
 import com.programmesport.OfflineMapLimits
 import com.programmesport.ScreenFailures
 import com.programmesport.regional.RegionalMapStore
+import com.programmesport.regional.RegionalVectorDownloadPlan
+import com.programmesport.regional.RegionalVectorDownloader
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.*
@@ -88,7 +90,8 @@ private object RegionalMapPublicFailure {
 
 internal data class RegionalMapState(val enabled:Boolean=false,val selected:String?=null,
     val regions:List<RegionalMapStore.Summary> = emptyList(),val opened:RegionalMapStore.Open?=null,
-    val busy:Boolean=false,val publishing:Boolean=false,val message:String?=null,val error:String?=null,val revision:Int=0)
+    val busy:Boolean=false,val publishing:Boolean=false,val message:String?=null,val error:String?=null,val revision:Int=0,
+    val plan:RegionalVectorDownloadPlan?=null,val completedTiles:Int=0)
 
 /** AppModel owns document I/O across Activity recreation. Only completed publication is ready. */
 internal class RegionalMapController(context:Context,private val scope:CoroutineScope,
@@ -122,7 +125,10 @@ internal class RegionalMapController(context:Context,private val scope:Coroutine
           catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;mutable.value=mutable.value.copy(error="Les archives n’ont pas pu être vérifiées. Réessayez ; aucune région n’est déclarée prête.",message=null,opened=null)}
     }
     fun cancel() {if(!mutable.value.publishing)task?.cancel()}
-    suspend fun stopAndJoin() {task?.cancelAndJoin()}
+    suspend fun stopAndJoin() {
+        task?.cancelAndJoin()
+        mutable.value=mutable.value.copy(plan=null,completedTiles=0)
+    }
     fun importDocument(uri:Uri) {
         if(mutable.value.busy)return
         task?.cancel()
@@ -168,6 +174,75 @@ internal class RegionalMapController(context:Context,private val scope:Coroutine
             }
         }
     }
+    fun prepareDownload(west:Double,south:Double,east:Double,north:Double) {
+        if(mutable.value.busy)return
+        try {
+            val plan=RegionalVectorDownloadPlan.create(west,south,east,north)
+            mutable.value=mutable.value.copy(plan=plan,completedTiles=0,error=null,message=null)
+        } catch(_:IllegalArgumentException) {
+            mutable.value=mutable.value.copy(plan=null,completedTiles=0,message=null,
+                error="Cette zone est trop grande ou ses limites sont illisibles. Choisis une zone plus petite.")
+        }
+    }
+
+    fun downloadRegion(reviewedPlan:RegionalVectorDownloadPlan,titleFr:String,
+        fetch:suspend (RegionalVectorDownloadPlan.Tile,Int)->RegionalVectorDownloader.FetchedTile) {
+        if(mutable.value.busy)return
+        val plan=mutable.value.plan ?: return
+        if(plan !== reviewedPlan) {
+            mutable.value=mutable.value.copy(error="La zone a changé. Relis la proposition avant de télécharger.")
+            return
+        }
+        if(titleFr.isBlank() || titleFr.length>120) {
+            mutable.value=mutable.value.copy(error="Donne un nom à cette zone (120 caractères maximum).")
+            return
+        }
+        task?.cancel()
+        mutable.value=mutable.value.copy(busy=true,publishing=false,completedTiles=0,error=null,
+            message="Téléchargement de la zone…")
+        task=scope.launch {
+            var installed:RegionalMapStore.Open?=null
+            var presented=false
+            suspend fun present(opened:RegionalMapStore.Open) {
+                preference(true,opened.card.slug)
+                mutable.value=mutable.value.copy(enabled=true,selected=opened.card.slug,opened=opened,plan=null)
+                load()
+                if(mutable.value.error==null && mutable.value.opened?.card?.sha256==opened.card.sha256)
+                    mutable.value=mutable.value.copy(message="${opened.card.titleFr} prête et conservée sur cet appareil.")
+                presented=true
+            }
+            try {
+                val owner=currentCoroutineContext()
+                val slug="ofm-"+java.util.UUID.randomUUID().toString()
+                withContext(Dispatchers.IO) {
+                    RegionalVectorDownloader(store,File(context.cacheDir,"regional-download-staging")).download(
+                        plan,slug,titleFr,java.time.Instant.now(),true,{owner.ensureActive()},
+                        fetch={ tile,maximum ->
+                            val result=fetch(tile,maximum)
+                            owner.ensureActive()
+                            mutable.value=mutable.value.copy(completedTiles=mutable.value.completedTiles+1)
+                            result
+                        },
+                        onPublishing={mutable.value=mutable.value.copy(publishing=true,message="Vérification et installation de la région…")}
+                    ).also {installed=it}
+                }
+                withContext(NonCancellable) {present(requireNotNull(installed))}
+            } catch(c:CancellationException) {
+                // Once the atomic publication has returned, cancellation cannot turn
+                // a complete READY archive into a claimed cancelled partial download.
+                val ready=installed
+                if(ready!=null && !presented)withContext(NonCancellable) {present(ready)}
+                else if(ready==null)mutable.value=mutable.value.copy(message="Téléchargement annulé ; les archives précédentes sont conservées.")
+                throw c
+            } catch(t:Throwable) {
+                if(ScreenFailures.fatal(t))throw t
+                mutable.value=mutable.value.copy(error="Le téléchargement n’a pas abouti. Aucune carte partielle n’est publiée ; les archives précédentes sont conservées.",message=null)
+            } finally {
+                mutable.value=mutable.value.copy(busy=false,publishing=false)
+            }
+        }
+    }
+
     fun delete(slug:String) {
         if(mutable.value.busy)return
         task?.cancel()

@@ -2,7 +2,6 @@ package com.programmesport.adaptive
 
 import android.content.Context
 import com.programmesport.InputLimits
-import com.programmesport.MapDiskCache
 import com.programmesport.MapTileResponse
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -31,10 +30,10 @@ import org.maplibre.android.offline.OfflineManager
 internal class MapLibreRasterContentCache(
     private val directory:File,
     maxBytes:Long=MapLibreRasterCaching.CACHE_BYTES,
-    maxEntries:Int=2048,
+    maxEntries:Int=MapLibreContentWriter.DEFAULT_ENTRIES,
     private val nowMillis:()->Long=System::currentTimeMillis,
 ) {
-    private val writer=MapDiskCache(directory,maxBytes,maxEntries)
+    private val writer=MapLibreContentWriter(directory,maxBytes,maxEntries)
     private val cacheLock=ReentrantLock()
     private val generation=AtomicReference<Any>(Any())
     internal fun ticket():Any=generation.get()
@@ -46,12 +45,13 @@ internal class MapLibreRasterContentCache(
     fun read(url:String):MapTileResponse? {
         cacheLock.lock()
         try {
-        if(!nativeTileRequestAllowed(url) || !safeRoot())return null
+        val limit=MapResourcePayload.limit(url) ?: return null
+        if(!safeRoot())return null
         val key=key(url);val file=file(key)
         if(Files.isSymbolicLink(file.toPath()) || !file.isFile)return null
         return try {
-            require(file.length() in 64..MAX_RECORD.toLong())
-            val bytes=file.inputStream().use {InputLimits.read(it,MAX_RECORD)}
+            require(file.length() in 64..(limit+32*1024).toLong())
+            val bytes=file.inputStream().use {InputLimits.read(it,limit+32*1024)}
             require(bytes.size>=64)
             val payload=bytes.copyOfRange(0,bytes.size-32)
             require(MessageDigest.isEqual(digest(payload),bytes.copyOfRange(bytes.size-32,bytes.size)))
@@ -67,8 +67,9 @@ internal class MapLibreRasterContentCache(
                 fun header()=input.readUTF().also {require(it.length<=1024 && '\r' !in it && '\n' !in it)}
                 val etag=header();val modified=header();val policy=header()
                 val expires=header();val retry=header();val rate=header()
-                val size=input.readInt();require(size in 1..SafeTileImages.MAX_BYTES)
+                val size=input.readInt();require(size in 0..limit)
                 val body=ByteArray(size).also(input::readFully)
+                require(MapResourcePayload.cacheable(url,body))
                 require(input.available()==0)
                 val elapsed=now-at
                 val seconds=elapsed/1000L + if(elapsed%1000L==0L)0L else 1L
@@ -76,7 +77,7 @@ internal class MapLibreRasterContentCache(
                 MapTileResponse(200,body,etag,modified,policy,expires,retry,rate,
                     downloadedBytes=0,ageSeconds=originalAge+seconds).also {require(it.freshTileSeconds()!=null)}
             }
-        } catch(_:Exception) {try {file.delete()} catch(_:Exception) { };null}
+        } catch(_:Exception) {try {writer.delete(file)} catch(_:Exception) { };null}
 
         } finally {cacheLock.unlock()}
     }
@@ -94,14 +95,12 @@ internal class MapLibreRasterContentCache(
         if(response.status==200 && response.downloadedBytes==0)return false
         val remaining=response.freshTileSeconds()
         val headers=listOf(response.etag,response.lastModified,response.cacheControl,response.expires,response.retryAfter,response.rateLimitReset)
-        if(response.status!=200 || remaining==null || !SafeTileImages.acceptable(response.body) ||
+        if(response.status!=200 || remaining==null || !MapResourcePayload.cacheable(url,response.body) ||
             headers.any {it.length>1024 || '\r' in it || '\n' in it}) {
-            file.delete();return false
+            writer.delete(file);return false
         }
         val now=nowMillis()
-        if(now<0 || now>Long.MAX_VALUE-remaining*1000L) {file.delete();return false}
-        // Never follow unexpected links while the existing bounded writer enumerates this directory.
-        if(directory.listFiles().orEmpty().any {Files.isSymbolicLink(it.toPath())})return false
+        if(now<0 || now>Long.MAX_VALUE-remaining*1000L) {writer.delete(file);return false}
         return try {
             val payload=ByteArrayOutputStream()
             DataOutputStream(payload).use {out->
@@ -131,7 +130,7 @@ internal class MapLibreRasterContentCache(
                 val files=directory.listFiles() ?: return@withContext false
                 if(files.any {Files.isSymbolicLink(it.toPath()) || !it.isFile ||
                     it.canonicalFile.parentFile!=directory.canonicalFile})return@withContext false
-                files.all {it.delete() || !it.exists()}
+                files.all {it.delete() || !it.exists()}.also {if(it)writer.invalidate()}
             } catch(_:java.io.IOException) {false} catch(_:SecurityException) {false}
             finally {cacheLock.unlock()}
         }
@@ -139,14 +138,13 @@ internal class MapLibreRasterContentCache(
 
     companion object {
         private const val MAGIC=0x50534D31
-        private const val MAX_RECORD=SafeTileImages.MAX_BYTES+32*1024
     }
 }
 
 /** Metadata only: these counters distinguish SDK callbacks/content reuse from actual HTTP.
  * Successful SDK configuration is evidence of the requested limit, never proof of raster pixels. */
 internal object MapLibreRasterCaching {
-    const val CACHE_BYTES=200L*1024*1024
+    const val CACHE_BYTES=500L*1024*1024
     private val ownedGate=Any()
     private var owned:MapLibreRasterContentCache?=null
     internal fun contentCache(context:Context):MapLibreRasterContentCache=synchronized(ownedGate) {

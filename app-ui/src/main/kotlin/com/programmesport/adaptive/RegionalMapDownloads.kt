@@ -29,8 +29,8 @@ internal object RegionalMapDownloads {
     val uri = LocalUriHandler.current
     val region = RegionalMapDownloads.covering(point)
     Column(Modifier.fillMaxWidth().testTag("regional-map-preparation"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Télécharger la carte de cette zone pour l'utiliser sans réseau")
-        if (region == null) Text("Aucun paquet régional n’est publié pour cette zone. Tu peux importer une archive régionale compatible.")
+        Text("Archives régionales déjà préparées")
+        if (region == null) Text("Aucune archive prépubliée pour cette zone. Tu peux importer un fichier compatible.")
         else {
             Text("${region.name} · ${region.bytes} octets", Modifier.testTag("regional-map-download-size"))
             Text("Archive du dépôt privé : le téléchargement s’ouvre dans ton navigateur connecté à GitHub. Importe ensuite le fichier ; sa couverture et sa taille seront vérifiées avant publication.")

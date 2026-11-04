@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreStyleTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:57:33.938Z" hostname="9539f5c5dc39" time="0.191">
+  <properties/>
+  <testcase name="disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.001"/>
+  <testcase name="corridorStyleDrawsEverySectionRatherThanTheEnvelope" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.01"/>
+  <testcase name="nativePolygonRenderingPreservesHolesAndDisconnectedAreas" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.004"/>
+  <testcase name="denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.169"/>
+  <testcase name="onlyExactPublishedTilesCanCrossTheNativeTransport" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.002"/>
+  <testcase name="regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.002"/>
+  <testcase name="localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.001"/>
+  <testcase name="incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement" classname="com.programmesport.adaptive.MapLibreStyleTest" time="0.001"/>
+  <system-out><![CDATA[OUTDOOR_CASE style-json points=20000 poi=2500 labels=32 bytes=755687 elapsed_ms=153.33979
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -219,6 +219,7 @@ internal fun RoutePlannerScreen(
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
     var online by rememberMapBackgroundPreference()
     val mapNetworkAvailable by rememberMapNetworkAvailability()
+    var regionalDownloadOpen by rememberSaveable { mutableStateOf(false) }
     var backgroundCovered by remember { mutableStateOf(false) }
     var backgroundWarned by rememberSaveable { mutableStateOf(false) }
     var backgroundWarning by rememberSaveable { mutableStateOf(false) }
@@ -507,7 +508,10 @@ internal fun RoutePlannerScreen(
                     // controller cannot supply acquisition timings for another provider session.
                     acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
                     onAllowLiveTiles={ online = true },
-                    onDownloadRegion={ mapControls.options = true },
+                    onDownloadRegion={ bounds ->
+                        vm.regionalDownload.prepare(bounds.west, bounds.south, bounds.east, bounds.north)
+                        regionalDownloadOpen = true; mapControls.options = true
+                    },
                     onLocalCoverageChanged={ backgroundCovered = it },
                     networkAvailable=mapNetworkAvailable,
                     contentPadding = cameraPadding,
@@ -533,6 +537,10 @@ internal fun RoutePlannerScreen(
                             }, Modifier.testTag("map-background-switch"))
                         }
                         if (backgroundWarning) Text("Aucune carte téléchargée ici : tu verras un fond vide sans réseau.", Modifier.testTag("map-background-warning"))
+                        if (regionalDownloadOpen) RegionalDownloadPanel(regionalState.plan, regionalState.busy,
+                            regionalState.publishing, mapNetworkAvailable, vm.regionalDownload::startExplicit,
+                            vm.regionalDownload::cancel, { regionalDownloadOpen = false })
+                        if (regionalDownloadOpen) RegionalDownloadNotice(regionalState.message, regionalState.error)
                     },
                 )
     }
@@ -899,6 +907,11 @@ internal fun RoutePlannerScreen(
             // Planifier : sous la carte et le parcours choisi. Les recherches d’étape ou de départ ramènent ici.
             Box(Modifier.fillMaxWidth().onGloballyPositioned { planY = it.positionInParent().y.toInt() }) {
                 Text("Préparer un parcours", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            }
+            if (!backgroundCovered) {
+                Text("Télécharger la carte de cette zone pour l’utiliser sans réseau")
+                OutlinedButton({ mapControls.prepareDownload() }, enabled = mapControls.downloadAvailable && mapNetworkAvailable && !regionalState.busy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("regional-download-prepare-route")) { Text("Préparer la carte de la zone affichée") }
             }
             RegionalMapPreparation(state.selected?.origin ?: origin,
                 regionalState.regions.any { it.presence == com.programmesport.regional.RegionalMapStore.Presence.READY &&

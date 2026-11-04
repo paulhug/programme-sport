@@ -730,6 +730,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val activeSession = (app as SportApplication).activeSession
     private val sessionOwner = activeSession.runtime.attach()
     internal val regionalMaps by lazy {RegionalMapController(app,viewModelScope)}
+    internal val regionalDownload by lazy {
+        val transport=RegionVectorSdkDownloadTransport(app)
+        RegionalMapDownloadController(regionalMaps,transport::fetch)
+    }
     internal val offlineMaps by lazy {
         val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
         val altitude=RouteService { url -> http.text(url, ttlSeconds=86400, cacheResponse=true) }
@@ -2274,7 +2278,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "$erasedMessage. Nettoyage du fond de carte en cours."
         try {
             val legacyCleared = withContext(Dispatchers.IO) {
-                listOf("map-responses", "map-tiles").map {
+                listOf("map-responses", "map-tiles", "regional-download-staging").map {
                     java.io.File(getApplication<Application>().cacheDir, it).deleteRecursively()
                 }.all { it }
             }

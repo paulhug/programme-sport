@@ -14,6 +14,15 @@ class MapLibreStyleTest {
     private val route=RunningRoute("SYNTHETIC-separated","SYNTHETIC",a,listOf(a,b,c,d),2800.0,null,null,
         mode=RunMode.TRAIL,computedAt=1,closed=false,segments=listOf(listOf(a,b),listOf(c,d)))
 
+    @Test fun incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement() {
+        val style=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.IGN,MapLayer.RELIEF),null,
+            emptyList(),null,null,emptyList(),null,false)).jsonObject
+        val raster=style.getValue("layers").jsonArray.map {it.jsonObject}
+            .filter {it["type"]?.jsonPrimitive?.content=="raster"}
+        assertEquals(2,raster.size)
+        raster.forEach {assertEquals(150,it.getValue("paint").jsonObject.getValue("raster-fade-duration").jsonPrimitive.int)}
+    }
+
     @Test fun corridorStyleDrawsEverySectionRatherThanTheEnvelope() {
         val boxes=listOf(MapBounds(6.0,44.0,6.1,44.1),MapBounds(7.0,45.0,7.1,45.1))
         val style=Codec.json.parseToJsonElement(routeMapStyle(emptyList(),null,emptyList(),null,null,emptyList(),OfflineMapGeometry.envelope(boxes),true,coverageAreas=boxes)).jsonObject
@@ -67,6 +76,9 @@ class MapLibreStyleTest {
         val path = "/data/user/0/com.programmesport.adaptive/files/regional-maps/it-courmayeur/published.pmtiles"
         val style = routeMapStyle(listOf(MapLayer.OSM), route, emptyList(), a, null, emptyList(), null, false,
             regionalPath = path, regionalAttribution = "© contributeurs OpenStreetMap",
+            regionalMetadataJson = com.programmesport.regional.RegionalAtlas.metadata(
+                com.programmesport.regional.RegionalAtlas.Card("style-fixture", "Fixture", 6.6, 44.5, 7.0, 44.9,
+                    "ODbL-1.0", "© contributeurs OpenStreetMap", "inconnue", "Fixture")),
             regionalLabelPoints = listOf(GeoPoint(45.80, 6.97) to "Courmayeur"))
         assertTrue(style.contains("pmtiles://file://$path"))
         assertTrue(style.contains("\"source-layer\":\"roads\"") || style.contains("\"source-layer\": \"roads\""))

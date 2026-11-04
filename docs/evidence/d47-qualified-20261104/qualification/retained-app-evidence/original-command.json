@@ -1,0 +1,7 @@
+[
+  "bash",
+  "/workspace/qualification-d47-792-lintfix/qualify-d47-regional-targets.sh",
+  "/workspace/qualification-d47-792-lintfix/source-before.json",
+  "/workspace/d47-overlay-792-lintfix",
+  "/workspace/qualification-d47-792-lintfix/received-manifest.json"
+]

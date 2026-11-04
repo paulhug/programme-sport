@@ -3,12 +3,29 @@ package com.programmesport.adaptive
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.*
 import org.junit.Test
 import org.maplibre.android.http.HttpResponder
 
 /** Denial paths use real injected transport and finish before any socket can be opened. */
 class MapLibreTransportTest {
+    @Test fun theSdkCanAdmitMoreThanTwoVisibleOsmRequestsWithoutAnApplicationSemaphore() {
+        val owner=GuardedMapResources.openView().also {it.setOnline(true)}
+        val entered=CountDownLatch(3)
+        val requests=List(3) {GuardedTileRequest(fetch={_,_,_->entered.countDown();awaitCancellation()})}
+        val responder=object:HttpResponder {
+            override fun onResponse(code:Int,e:String,m:String,c:String,x:String,r:String,rate:String,body:ByteArray) {}
+            override fun handleFailure(type:Int,message:String) {}
+        }
+        try {
+            requests.forEachIndexed {index,request->
+                request.executeRequest(responder,0,owner.tileUrl(MapLayer.OSM.url(8505+index,5831,14)),"","previous","",false)
+            }
+            assertTrue("The old two-request house ceiling must be absent",entered.await(5,TimeUnit.SECONDS))
+        } finally {requests.forEach {it.cancelRequest()};owner.close()}
+    }
+
     @Test fun missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls() {
         fun denied(consent:Boolean,offline:Boolean) {
             val owner=GuardedMapResources.openView()

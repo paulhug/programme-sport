@@ -10,8 +10,7 @@ object VectorBasemapStyle {
     data class Fragments(val sources: JsonObject, val layers: JsonArray, val glyphs: String)
 
     fun fragments(dark: Boolean, resource: (String) -> String = { it }): Fragments {
-        val p = if (dark) Palette("#14292C", "#1C3C37", "#153F52", "#668B99", "#294342", "#566865", "#A8B5AB", "#8BD47F", "#E5F1E9", "#14292C")
-            else Palette("#F0EEE5", "#CDDCC8", "#8DBDCF", "#5794AE", "#D7D2C6", "#C3B6A1", "#FFFDF7", "#2E7A28", "#253B37", "#F0EEE5")
+        val p = palette(dark)
         val sources = buildJsonObject { put(VectorBasemapSource.SOURCE_ID, buildJsonObject {
             put("type", "vector"); put("tiles", array(resource(VectorBasemapSource.TILES)))
             put("minzoom", 0); put("maxzoom", VectorBasemapSource.MAX_ZOOM)
@@ -53,7 +52,10 @@ object VectorBasemapStyle {
         }.toString()
     }
 
-    private data class Palette(val ground: String, val vegetation: String, val water: String,
+    internal fun palette(dark: Boolean): Palette = if (dark) Palette("#14292C", "#1C3C37", "#153F52", "#668B99", "#294342", "#566865", "#A8B5AB", "#8BD47F", "#E5F1E9", "#14292C")
+        else Palette("#F0EEE5", "#CDDCC8", "#8DBDCF", "#5794AE", "#D7D2C6", "#C3B6A1", "#FFFDF7", "#2E7A28", "#253B37", "#F0EEE5")
+
+    internal data class Palette(val ground: String, val vegetation: String, val water: String,
         val stream: String, val building: String, val casing: String, val road: String,
         val path: String, val text: String, val halo: String)
     private fun array(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
