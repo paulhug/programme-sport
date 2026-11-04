@@ -1,0 +1,17 @@
+{
+  "source": "83008ef4ea53ebf9e4ef4701b22b47ca0d2d25ae",
+  "previousCaptureSource": "8955a6b48947c96a704cdb9d249d941b9d85dfd3",
+  "changedInputs": {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/EmptyStatesTourCaptureTest.kt": {
+      "before": "d4e2dc4c85134f8989b083ea85eb7c55eafc65b130800cd348b695bd1ec9ad39",
+      "after": "f57505ba388d6e51efe9c536adf67da6793c87ab8e8a1237f8ce7879b43fe05b"
+    }
+  },
+  "ciToolingSha256": {
+    ".github/workflows/build-preview.yml": "675d05a8e4491ce0d334995a00d21c9e08c4aa83b530b10831b0c56658e93909",
+    "tools/check_preview_pipeline.py": "5cc6dc49c79db66589ed5e5ad9825f43da18617721455631779d27ae99d53f6d",
+    "tools/test_ci_preview_pipeline.py": "1d92a097a26772e1c6b543e96dc0b7417de54caaec3ad8340ccedb9e9527c24b"
+  },
+  "helpersAndEveryUniverseByteIdentical": true,
+  "allRuntimeProductionAndGradleBuildInputsIdenticalTo7a": true
+}

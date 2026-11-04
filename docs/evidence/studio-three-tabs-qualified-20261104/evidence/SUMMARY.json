@@ -1,0 +1,124 @@
+{
+  "source": "83008ef4ea53ebf9e4ef4701b22b47ca0d2d25ae",
+  "exitCode": 0,
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "exactStudioCasePassing": true,
+    "sourceAndSdkUnchanged": true,
+    "screensAndTreesExist": true,
+    "exportsNonempty": true
+  },
+  "reportProvenance": {
+    "app-ui": "/workspace/reception-guard/app-ui/build/test-results/testDebugUnitTest"
+  },
+  "reportLocationNote": "Default central app XML used deliberately; original paths recorded before copying into receipt.",
+  "hostCases": {
+    "passed": 1
+  },
+  "suites": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml",
+      "sha256": "be31522f4bed2914b575e44992d1ac5d2923e7865a9f88c5ba4fa32f5676b57f",
+      "observedOriginalXml": "/workspace/reception-guard/app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    }
+  ],
+  "cases": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "case": "tourOfTheSessionStudio",
+      "status": "passed",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    }
+  ],
+  "exportCounts": {
+    "semantic-tree": 6,
+    "PNG": 6
+  },
+  "exports": [
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-20-studio-seance.txt",
+      "bytes": 74649,
+      "sha256": "43d7be31244306e91dfd1926814955d472e19e3b90198726a6ff0f1c4a969f9c"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-20-studio-seance-r1.png",
+      "bytes": 64235,
+      "sha256": "2c5c30a2c125770bf13bb55d70180bfb3181d8124966e18376bca50824bb3499"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-20-studio-seance.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-20-studio-seance-r1.txt",
+      "bytes": 10718,
+      "sha256": "5730dca0f8b5dd211d2a9888cd1afd12322eab8cad994bff617d46ee6609c2c0"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-21-studio-ajouter-r1.txt",
+      "bytes": 33172,
+      "sha256": "d3daa0cd133d26a02871222ea31ee283da022481b65dc0a42715d5892b0d448f"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-21-studio-ajouter.txt",
+      "bytes": 74649,
+      "sha256": "43d7be31244306e91dfd1926814955d472e19e3b90198726a6ff0f1c4a969f9c"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-21-studio-ajouter-r1.png",
+      "bytes": 59770,
+      "sha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-21-studio-ajouter.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-22-studio-modeles-r1.png",
+      "bytes": 56891,
+      "sha256": "5e63823a6a2a76d99f139d2609f08282883124fcdcf9fad48782f63ced8c5d0b"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-22-studio-modeles-r1.txt",
+      "bytes": 10545,
+      "sha256": "d781a1bacfc6e29389abe58f2a2bae2fcc09f3eb495df7afd5cdd17f15c076d5"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-22-studio-modeles.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-22-studio-modeles.txt",
+      "bytes": 74649,
+      "sha256": "43d7be31244306e91dfd1926814955d472e19e3b90198726a6ff0f1c4a969f9c"
+    }
+  ],
+  "sourceInputCount": 3170,
+  "deviceCasesExecuted": 0,
+  "limits": [
+    "One existing Studio host export test only; no aesthetic approval, new illustration admission or physical result.",
+    "Candidate3D was not rerun; its existing one-case pass and SVG exports remain separately archived.",
+    "Studio one only; EveryUniverse895, Grid987 and Candidate7a retained separately without replay."
+  ],
+  "collectedAtUtc": "2026-11-04T04:24:52.224659+00:00"
+}
