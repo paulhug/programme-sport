@@ -1,0 +1,121 @@
+{
+  "source": "98729d2db0696f158d15f4f5f7ac3abb0aea1f26",
+  "qualificationExit": {
+    "exitCode": 0,
+    "source": "98729d2db0696f158d15f4f5f7ac3abb0aea1f26",
+    "finishedUtc": "2026-11-04T03:43:25.445230+00:00",
+    "capturedBy": "parent subprocess.wait, persisted independently of tool session"
+  },
+  "method": "Direct view_image of all7 new original PNGs, compared to associated TXT. Byte hashes/dimensions recorded without image edits.",
+  "files": [
+    {
+      "name": "grid/grand-07-studio",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/grid/grand-07-studio.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/grid/grand-07-studio.txt",
+      "widthPx": 360,
+      "heightPx": 800,
+      "pngSha256": "89a34c0b364a85581bb334da563a9363210071de4e8b8da5f9185d0c38ad438d",
+      "treeSha256": "329d286ac088da49b57fa47d8b6585148589ed7cbce31f67b54aaac7b0049db9",
+      "dialogSemantics": true,
+      "studioTag": true,
+      "verticalScrollRanges": [
+        "ScrollAxisRange(value=0.0, maxValue=3991.0, reverseScrolling=false)'"
+      ]
+    },
+    {
+      "name": "grid/clair-07-studio",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/grid/clair-07-studio.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/grid/clair-07-studio.txt",
+      "widthPx": 360,
+      "heightPx": 800,
+      "pngSha256": "5f172418df6afe7f685a221a506536d21b44e3a55e7c644721afe6d43e542905",
+      "treeSha256": "958b715a865e934fd282c8628c3b0f32b9b1545aa6f23d384bf005bca6bd0073",
+      "dialogSemantics": true,
+      "studioTag": true,
+      "verticalScrollRanges": [
+        "ScrollAxisRange(value=0.0, maxValue=1907.0, reverseScrolling=false)'"
+      ]
+    },
+    {
+      "name": "grid/sombre-07-studio",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/grid/sombre-07-studio.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/grid/sombre-07-studio.txt",
+      "widthPx": 360,
+      "heightPx": 800,
+      "pngSha256": "0439b3919b0f49843720fc490a5e476adb66cf50b9ff918d982b89939f2700fe",
+      "treeSha256": "640c0862d7c820cdbdf079fe078451a14b1bac2497972679afa4ec50acefdb99",
+      "dialogSemantics": true,
+      "studioTag": true,
+      "verticalScrollRanges": [
+        "ScrollAxisRange(value=0.0, maxValue=1907.0, reverseScrolling=false)'"
+      ]
+    },
+    {
+      "name": "grid/grand-01-corps",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/grid/grand-01-corps.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/grid/grand-01-corps.txt",
+      "widthPx": 360,
+      "heightPx": 800,
+      "pngSha256": "996422d0dca8c69ef6e1ec8b5d5441d098197899fc2bdce41e7a4e830ceb0e75",
+      "treeSha256": "847bcda69f9f7144870ce7186e6ea0de5fffc7cbfb2bd9a78ce57068204c21d1",
+      "dialogSemantics": false,
+      "studioTag": false,
+      "verticalScrollRanges": [
+        "ScrollAxisRange(value=0.0, maxValue=1556.0, reverseScrolling=false)'"
+      ]
+    },
+    {
+      "name": "grid/grand-01b-corps-bas",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/grid/grand-01b-corps-bas.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/grid/grand-01b-corps-bas.txt",
+      "widthPx": 360,
+      "heightPx": 800,
+      "pngSha256": "b641db73aa6157e4ef592e4d81611601dad3f74660b98ea0568dca8121e69643",
+      "treeSha256": "51325ade48fd3bdc3ba0e2ceea2132cb81da4d3df78696d6a582bf64fe660a4a",
+      "dialogSemantics": false,
+      "studioTag": false,
+      "verticalScrollRanges": [
+        "ScrollAxisRange(value=835.0, maxValue=1556.0, reverseScrolling=false)'"
+      ]
+    },
+    {
+      "name": "empty-20-studio-seance",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+      "treeSha256": "bc5bb9e646cbb9e4fd4ec1daa5bd66759809226573604d3ff946fb94d4cdf712",
+      "dialogSemantics": false,
+      "studioTag": false,
+      "verticalScrollRanges": [
+        "ScrollAxisRange(value=0.0, maxValue=4063.0, reverseScrolling=false)'"
+      ]
+    },
+    {
+      "name": "empty-20-studio-seance-r1",
+      "png": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.png",
+      "tree": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.txt",
+      "widthPx": 411,
+      "heightPx": 891,
+      "pngSha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+      "treeSha256": "82ea4ac640078008f960e10600c48549e8a5232761b31db9b74b3b7ed76b9431",
+      "dialogSemantics": true,
+      "studioTag": true,
+      "verticalScrollRanges": [
+        "ScrollAxisRange(value=0.0, maxValue=1646.0, reverseScrolling=false)'"
+      ]
+    }
+  ],
+  "gridStudio": "CONFIRMED real Studio in all3 themes/font200%; semantics Dialog and Studio, matching window content. This is host decor rendering, no physical display evidence.",
+  "gridBody": "CONFIRMED visual change from upper figure to lower honesty/summary/region row; vertical scroll0→835, max1556.",
+  "bodyPngDifferent": true,
+  "emptyStudio": "REFUTED image/tree association for-r1: PNG shows catalogue/Activity behind; TXT is Dialog Studio. Unsuffixedroot0 PNG/TXT both catalogue. Execution PASS is not a visa for this image.",
+  "emptyPngsIdentical": true,
+  "outstanding": "EmptyStatesTourCaptureTest still uses indexed merged captureToImage then separate unmerged root TXT; a true Dialog export remains unqualified here.",
+  "noPhysicalVisa": true,
+  "noAestheticVisa": true,
+  "productModified": false,
+  "GradleExecuted": false,
+  "imagesEdited": false
+}

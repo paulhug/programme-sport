@@ -1,0 +1,27 @@
+{
+  "source": "98729d2db0696f158d15f4f5f7ac3abb0aea1f26",
+  "patch": "/tmp/empty-dialog-export-fix.patch",
+  "sha256": "ec8607f6b9378741a104c6eee4652cae74797d5d7204bf469e7497871c2d814b",
+  "beforeSha256": "e0f47681a3b8c186a7df9671f33df38659c44031d6fe1e3dee0ef39497bd6d56",
+  "afterSha256": "7a996b686432b9c22db7570ad6f19bb0f086a160097c8421e8193a9e20114096",
+  "scope": "Only capture helper of EmptyStatesTourCaptureTest plus import. No product/asset/image/security flag changes.",
+  "basis": {
+    "existingReview": "/workspace/grid-replay5-export-review-20261104.json",
+    "existingReviewSha256": "ed1be7639cba83f133b3bef642115a21653d988b093dab046eb1f23e66660b1a",
+    "observed": "Empty Studio root0/r1 PNGs byte-identical catalogue, while-r1 TXT described Studio Dialog. Grid equivalent corrected and qualified in replay5."
+  },
+  "preserves": [
+    "Both Activity and Dialog roots, original order and suffix scheme",
+    "Same unmerged roots for PNG/TXT",
+    "Pinned root id+Studio subtree+window bounds before and after capture",
+    "Actual Dialog attached/laid-out and same identity; host decor.draw on Main",
+    "Open stream use{} and bitmap recycle even on capture failure",
+    "No semantics fetching inside runOnIdle"
+  ],
+  "replay": [
+    "EmptyStatesTourCaptureTest.tourOfEveryUniverseWithAnEmptyJournal",
+    "EmptyStatesTourCaptureTest.tourOfTheSessionStudio"
+  ],
+  "validation": "git apply --check PASS. No Gradle/runtime run here; source inspection and cached API javap only.",
+  "limits": "Host view drawing is not physical window/display proof or S21 performance/style visa. Existing62exports and prior review unchanged."
+}
