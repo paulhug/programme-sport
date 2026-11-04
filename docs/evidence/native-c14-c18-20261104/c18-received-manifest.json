@@ -1,0 +1,10 @@
+{
+  "patch_sha256": "6cc0527b316287f3a66b9e7eea3caa0ececb91449c0c26863e46528b468be12c",
+  "base_source_sha": "d3defdcf29b347bed92b2243aee7c6474d0901da",
+  "r1_r2_r3_preserved": true,
+  "only_change_from_r3": "Freeze metrics after listener removal, handler drainage, quitSafely and successful thread join. Existing finally cleanup retained.",
+  "docs_unchanged_from_r3": true,
+  "scanner_findings": [],
+  "compiled": false,
+  "native_executed": false
+}

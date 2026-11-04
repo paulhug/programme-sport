@@ -38,3 +38,5 @@ Conserver la sortie instrumentation complète, le XML produit par le banc Test L
 - Les écouteurs sont retirés, le HandlerThread arrêté/joint et l'ActivityScenario fermé, y compris en échec. `collection_complete=true` n'est émis qu'après ce nettoyage ; `performance_qualified=false` reste toujours explicite. Un JUnit réussi qualifie seulement le protocole de collecte, jamais C-18 complet.
 
 Aucune exécution native, compilation, mesure appareil ou qualification performance n'est acquise par l'ajout de ces fichiers. Une éventuelle mesure Room des faits reste séparée : ce collecteur ne la remplace pas.
+
+Réception de compilation Debug officielle et Lint : source `8fc99ce0`, [preuves](../evidence/native-c14-c18-20261104). Aucun JUnit/appareil exécuté ; la variante D20, son admission et ses mesures restent à recevoir.
