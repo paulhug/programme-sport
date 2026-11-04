@@ -258,9 +258,8 @@ internal class GuardedTileRequest(
                         // Only after exact resource admission and a live owner. Bundled Latin names
                         // remain available offline; they grant no remote request or sibling consent.
                         bundledGlyphs?.read(url)?.let {return it}
-                        // Online validators still require server revalidation. Offline, a fresh local
-                        // copy can satisfy the request without extending its original lifetime.
-                        if((etag.isNotEmpty() || modified.isNotEmpty()) && GuardedMapResources.permitted(admitted))return null
+                        // Validators do not expire a fresh private representation. A cache miss
+                        // (including expiry) still reaches the SDK with its original validators.
                         SeenTiles.read(url)?.let {return it}
                         return try {contentCache?.read(url)?.also {diskReuse=true}} catch(_:Exception) {null}
                     }

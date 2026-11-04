@@ -144,7 +144,7 @@ object PathMethods {
                     tenKilometres.map { source("test", it.id, it.at) }
                 if (sources.isNotEmpty()) {
                     val zone = runCatching { java.time.ZoneId.of(f.journal.input.settings.timeZoneId ?: "UTC") }.getOrNull()
-                        ?: return absent("Fuseau déclaré invalide : aucune séance ni date de provenance supposée.", method = method, goal = goal)
+                        ?: return absent("Fuseau horaire non reconnu : vérifie tes réglages avant de préparer des séances.", method = method, goal = goal)
                     val result = RunningPrograms.build(f.pack, f.journal.input.copy(goals = listOf(goal)),
                         emptyList(), f.at, goal.id)
                     // Explicit allowlist: never admit specific work through this reference-free branch.

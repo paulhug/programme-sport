@@ -28,31 +28,35 @@ class MapLibreOfflineConditionalCacheTest {
         } finally {request.cancelRequest()}
     }
 
-    @Test fun freshDiskContentSurvivesNewOfflineOwnersWithEitherOrBothValidators() {
-        for((etag,modified) in listOf("SYNTHETIC-etag" to "","" to "SYNTHETIC-modified","SYNTHETIC-etag" to "SYNTHETIC-modified")) {
-            val root=Files.createTempDirectory("SYNTHETIC-conditional-").toFile();val calls=AtomicInteger()
+    @Test fun freshDiskContentSurvivesNewOwnersOnlineAndOfflineWithEitherOrBothValidators() {
+        for(online in listOf(false,true)) for((etag,modified) in listOf("SYNTHETIC-etag" to "","" to "SYNTHETIC-modified","SYNTHETIC-etag" to "SYNTHETIC-modified")) {
+            val root=Files.createTempDirectory("SYNTHETIC-conditional-").toFile();val calls=AtomicInteger();var previous=""
             GuardedMapResources.revokeAll();SeenTiles.clear()
             try {
-                GuardedMapResources.openView().use {first->first.setOnline(true)
-                    assertEquals(200,request(first.tileUrl(url),MapLibreRasterContentCache(root,nowMillis={1000L}),"","") {_,_,_->calls.incrementAndGet();MapTileResponse(200,body,cacheControl="max-age=60, must-revalidate")}.first)
+                GuardedMapResources.openView().use {first->first.setOnline(true);previous=first.tileUrl(url)
+                    assertEquals(200,request(previous,MapLibreRasterContentCache(root,nowMillis={1000L}),"","") {_,_,_->calls.incrementAndGet();MapTileResponse(200,body,cacheControl="max-age=60, must-revalidate")}.first)
                 }
+                assertEquals("A genuine downloaded body survives owner disposal",1,root.listFiles()!!.size)
                 SeenTiles.clear()
-                GuardedMapResources.openView().use {second->second.setOnline(false)
-                    val result=request(second.tileUrl(url),MapLibreRasterContentCache(root,nowMillis={1000L}),etag,modified) {_,_,_->calls.incrementAndGet();error("No offline HTTP")}
+                val diskBefore=MapLibreRasterCaching.snapshot().contentDiskHits
+                GuardedMapResources.openView().use {second->second.setOnline(online)
+                    assertNotEquals(previous,second.tileUrl(url))
+                    val result=request(second.tileUrl(url),MapLibreRasterContentCache(root,nowMillis={1000L}),etag,modified) {_,_,_->calls.incrementAndGet();error("No HTTP for fresh private content")}
                     assertEquals(200,result.first);assertArrayEquals(body,result.second)
                 }
                 assertEquals(1,calls.get())
+                assertEquals(diskBefore+1,MapLibreRasterCaching.snapshot().contentDiskHits)
             } finally {GuardedMapResources.revokeAll();SeenTiles.clear();root.deleteRecursively()}
         }
     }
 
-    @Test fun onlineValidatorsStillReachTheTransportAndPreserveNotModified() {
+    @Test fun expiredOnlineValidatorsStillReachTheTransportAndPreserveNotModified() {
         val root=Files.createTempDirectory("SYNTHETIC-revalidate-").toFile();val calls=AtomicInteger()
         GuardedMapResources.revokeAll();SeenTiles.clear()
         try {
             val cache=MapLibreRasterContentCache(root,nowMillis={1000L});assertTrue(cache.keep(url,MapTileResponse(200,body,cacheControl="max-age=60")))
             GuardedMapResources.openView().use {view->view.setOnline(true)
-                val result=request(view.tileUrl(url),cache,"SYNTHETIC-etag","SYNTHETIC-modified") {u,e,m->
+                val result=request(view.tileUrl(url),MapLibreRasterContentCache(root,nowMillis={61_001L}),"SYNTHETIC-etag","SYNTHETIC-modified") {u,e,m->
                     calls.incrementAndGet();assertEquals(url,u);assertEquals("SYNTHETIC-etag",e);assertEquals("SYNTHETIC-modified",m);MapTileResponse(304,ByteArray(0))
                 }
                 assertEquals(304,result.first);assertEquals(1,calls.get())

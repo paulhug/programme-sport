@@ -32,6 +32,8 @@ Huit départs seulement sont reconnus, par leurs **deux empreintes complètes** 
 | source7a | `7a434f8f5808093b8e28a5d55e3da5f7b967a6f4` | `6707ebd41bb172bdfd56f595e7753bb3c17483765f10f98fc0388058c8aa373b` | `8b6c9d96f9b965b2f71c019b556a8ab108e5f4c1e39508f64933015e35f2f2e3` | Provider D20 exact, déjà présent selon reçu physique Test Local |
 | source360 | `360724beba80846e8218faf033e9fc95668f2eac` | `efb3b7670116e4fc1d2ed76afecbb92a138f03d8ad30ffbd58aa9178a1ca4274` | `9d2a6697ba8f890991640f7f8528d1a87d8aeee4ab25ef6a13170a8c3bc66983` | Provider D20 exact, déjà présent selon reçu physique session5 |
 | source834 | `83415aad58f67e2031fcca7975827b9fa2c6917f` | `8f4fda68fc184ec8ee94ab6982e085d75d941ad750e06a081e86a3e67037555c` | `7dbc68caa19eb92ad98d17e591580c45c3f71916d11efba8b30b9e515c5524ed` | Même provider D20 exact selon reçu physique CW080 |
+| source980 | `980fd149f591acd345a5bdc1fe7d1f59c6942fea` | `1d77a12059440e2436f022ee9e1ee08b9d845ee83f6d0af13e622c84ce4873f7` | `e917a11bf7e88cbc7c5cf9f7fbf539e617524c33b371154f63af634a8487e29a` | Même provider D20 exact selon reçu6638580731 |
+| source02a | `02a9f791cd0153d42258afa4032842a6c8d0e43a` | `f9e207dae6dd49cc1f29b959377554aac644705755d96f3842fcde41281fed1a` | `ac5f33746023f1bb22dce2fe2cc30260c37b85ca81770500abdb5f380f71efd0` | Même provider D20 exact selon reçu6640275158 |
 
 Le marqueur doit contenir exactement `d20-fixture-v1:<source de la paire fixée>`,
 en UTF-8 sans BOM ni retour ligne. La paire de SHA fixe sa source attendue ; aucun
@@ -40,7 +42,7 @@ un marqueur d'une autre paire sont refusés, même si chaque APK est connu sépa
 Les C10 physiques f17 restent acquis. Les APK c55 et source8 conservés et leur relais ne prouvent
 pas que leur paire est installée : le départ réel reste à relire sur le banc local.
 
-Les neuf couples d'empreintes et le certificat sont fixés dans le précontrôle,
+Les onze couples d'empreintes et le certificat sont fixés dans le précontrôle,
 sans argument permettant de les remplacer. Une déclaration de SHA source ne
 remplace jamais la lecture des constantes DEX et du manifeste réels.
 
@@ -236,3 +238,11 @@ La baseline carte reste refusée : première demande PixelCopy1088ms contre1000m
 Reçu [6638580731](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6638580731) : app197319478octets SHA256 `1d77a12059440e2436f022ee9e1ee08b9d845ee83f6d0af13e622c84ce4873f7`, test4552289octets SHA256 `e917a11bf7e88cbc7c5cf9f7fbf539e617524c33b371154f63af634a8487e29a`. Signature historique, provider documentaire, Room18, UID, permissions, autorités et marqueur admis par le banc Windows ; mise à niveau834→980 sans effacement. Work n’a pas inspecté ces APK. Les neuf anciennes paires restent admises, mélanges interdits.
 
 Froid PASS847ms, référence10s complète et caméra authentifiée exacte. Reader réellement dans un nouveau processus : pose exacte, lecture31ms, MapView327ms, première PixelCopy490ms et fond998ms ; FAIL strict300ms.34HTTP200/0HTTP304 ne prouvent ni succès ni absence de cache à eux seuls. Les critères et seuils restent inchangés ; la prochaine paire doit subir tous les contrôles réels avant téléphone. C18 acquis n’est pas rejoué.
+
+### Paire source02a installée — relecture hors ligne seule à reprendre
+
+[Reçu6640275158](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6640275158) et [demande6640301166](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6640301166) : source `02a9f791cd0153d42258afa4032842a6c8d0e43a`, arbre `1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec`, app197335858octets et test4568169octets. Certificat commun historique `dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd`. Le banc rapporte le préflight980→02a, supplément DEX D50, Room18 et installation sans effacement conformes. Les dix anciennes paires restent admises, aucun mélange permis ; signature/source/UID/permissions/provider/autorités/marqueur/données/caches restent contrôlés. Work n’a pas inspecté les APK ici.
+
+Acquis physiques rapportés : froid915ms, réouverture en ligne868ms, chaud89ms PASS. Hors ligne FAIL :0géographie/44témoins/10008ms,0hitcache et0tentativeSDK valide, aucun réseau actif. Pas de FPS déduit ; aucun rejeu des cas acquis demandé.
+
+Prochaine procédure minimale après nouveau SHA/arbre qualifiés et GO root : mise à niveau admise depuis cette paire exacte ; une nouvelle référence indispensable sur ce même SHA/run, puis mort réelle du processus et seulement `reopenAfterActualProcessDeathOfflineWithPixels` en mode avion. Conserver caméra authentifiée, vraie géographie du cache<1s, fenêtre10s, zéro tentative HTTP et règles de fraîcheur. Aucun ancien fichier baseline substitué, aucun nettoyage de données/caches. Les pins de la nouvelle source restent en attente ; cette admission ne vaut ni GO ni succès hors ligne.

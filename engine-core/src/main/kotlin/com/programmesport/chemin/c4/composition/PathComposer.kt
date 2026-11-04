@@ -26,7 +26,7 @@ object PathComposer {
             "Les séances suivantes répètent seulement une prescription reçue ; toute progression exige une recomposition après le réalisé.")
         val input = facts.journal.input
         val zone = runCatching { ZoneId.of(input.settings.timeZoneId ?: "UTC") }.getOrNull()
-        if (zone == null) reasons += "Fuseau déclaré invalide : aucune enveloppe civile ni séance supposée."
+        if (zone == null) reasons += "Fuseau horaire non reconnu : vérifie tes réglages avant de préparer des séances."
         val revisionValid = capacities.canonicalRevision == facts.canonicalRevision && capacities.at == facts.at
         val idsValid = requirements.map { it.id }.distinct().size == requirements.size && requirements.all { it.ambitionIndex in ambitions.indices }
         val guardBlocked = zone == null || ambitions.isEmpty() || ambitions.any { !it.qualification.proceeds } || !facts.understandingConfirmed || !revisionValid || !idsValid
