@@ -24,7 +24,7 @@ internal object D49MarathonAdmission {
         val dose=seconds(plan) ?: return listOf("Volume de course proposé inconnu : aucune marge hebdomadaire supposée.")
         if (dose==0L) return emptyList() // Existing support/mobility does not invent running volume.
         val input=facts.journal.input
-        val zone=runCatching {ZoneId.of(requireNotNull(input.settings.timeZoneId))}.getOrNull()
+        val zone=runCatching {ZoneId.of(input.settings.timeZoneId ?: "UTC")}.getOrNull()
             ?: return listOf("Fuseau déclaré invalide : aucun volume hebdomadaire supposé.")
         val at=CivilInstant.startOfDay(day,zone)
         val week=UltraRunning.week(at,zone)

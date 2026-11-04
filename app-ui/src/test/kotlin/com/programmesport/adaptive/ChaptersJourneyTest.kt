@@ -272,6 +272,8 @@ class ChaptersJourneyTest {
         assertTrue(customActions(month).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(month)
         click(month)
+        // The prepared book can be visible before its session details finish on Default.
+        await("chapter-page")
         scrollTo("chapter-page", hasTestTag("chapter-moments"))
         val moment = firstTag("chapter-moment-")
         assertTrue(customActions(moment).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))

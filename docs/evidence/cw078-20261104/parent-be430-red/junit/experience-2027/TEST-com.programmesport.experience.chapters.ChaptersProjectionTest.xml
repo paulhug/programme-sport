@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.chapters.ChaptersProjectionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T10:28:33.526Z" hostname="9539f5c5dc39" time="0.569">
+  <properties/>
+  <testcase name="projectionDoesNotLeakBetweenOwnersOrAnatomyAvailability" classname="com.programmesport.experience.chapters.ChaptersProjectionTest" time="0.003"/>
+  <testcase name="historicalCorrectionDeletionAndClockZoneChangesRemainExactlyFresh" classname="com.programmesport.experience.chapters.ChaptersProjectionTest" time="0.003"/>
+  <testcase name="unchangedHistoricalAggregatesAreReusedButNewFactsAreNotInvented" classname="com.programmesport.experience.chapters.ChaptersProjectionTest" time="0.001"/>
+  <testcase name="currentYearAndNewestFirstAreRetainedIncludingAnEmptyCurrentMonth" classname="com.programmesport.experience.chapters.ChaptersProjectionTest" time="0.001"/>
+  <testcase name="tenThousandFactsKeepExactBooksAcrossLiveUpdatesAndReportHostOnlyTimings" classname="com.programmesport.experience.chapters.ChaptersProjectionTest" time="0.559"/>
+  <system-out><![CDATA[CW078 HOST_ONLY facts=10000 initial_projection_ns=80360159 raw_repeat_ns=[34108515, 40596186, 31980971] projection_repeat_ns=[16531785, 15644602, 15417318]; not S21, no250ms acceptance claimed
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,26 @@
+{
+  "base_app": "be4301df4da82c552d9736ac4679451c8a176f18",
+  "remote_docs_head": "c648ca34dce2bebb94ea41c263c27842c03ce918",
+  "claude": "aad3d0bc02bfb4dfba11c7e86c63216bd9cae39e",
+  "patch_sha256": "5524f2305d82d32c02cf7c8d274da89048609898f1774b6b7e9cf4119e44cc5b",
+  "scope": "one-line nullable timeZone fallback UTC matching C4 composer; explicit invalid ID remains refused",
+  "red": {
+    "compile_exit": 0,
+    "test_exit": 1,
+    "cases": 2,
+    "failures": 1
+  },
+  "green": {
+    "compile_exit": 0,
+    "test_exit": 0,
+    "cases": 2,
+    "failures": 0
+  },
+  "qualification": "JVM CLI only, no Gradle/ADB/central edit/native run",
+  "sources": {
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49NullTimezoneTest.kt": "9d84d1c857fb4998eee426c35c4dfac228a25b69b567c14942f4fd23cc0c3d15",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/D49MarathonAdmission.kt": "b78e69404d8591ee78dcca3ce34ea8cd1c652ef1dbed24a3bd6a85092d15366a"
+  },
+  "scanner_findings": [],
+  "dependencies": "Reused immutable /tmp/d49-guards/green-classes and /tmp/d49-marathon/dependencies; exact commands in cli-receipt.json; no build output read during ongoing Gradle."
+}

@@ -38,3 +38,10 @@ Qualification root à venir sur une source combinée propre et gelée après cor
 ## D49 — garde finale reçue
 
 `d49-final-guards/` conserve le complément reçu après contre-revue : admission des doses existantes avec plafonds +10 %, sortie longue40 %, progression15min/4h ; cumul du ledger, PLANNED canoniques et semaines achevées vérifiés. Contre-épreuve rouge15cas/5échecs puis30tests CLI réussis. Les états « correction en cours » précédents documentent la réception initiale ; cette étape est terminée. Qualification Gradle combinée et essais physiques restent à recevoir.
+
+
+## Qualification parent be430 — rouge conservé
+
+Le parent `be4301df4da82c552d9736ac4679451c8a176f18` a exécuté66cas :65PASS,1FAIL,0SKIP, sortieOS1. Core30 et expérience23 réussis ; app13 :12réussis, seul `chapterObjectsExposeOpenAndAskTalkBackActions` échoue car il défile avant disponibilité des détails. Compilation principale/AndroidTest terminée et Lint sans erreur. Sources/SDK inchangés ; aucun GO sur ce parent. Reçus complets `parent-be430-red/`.
+
+Deux compléments reçus ensuite : `null-timezone/` corrige le repli UTC déjà utilisé par le composeur (rouge2cas/1échec puis2CLI réussis), `chapter-page-await/` ajoute uniquement l'attente de la page au test échoué. Qualification ciblée de l'enfant encore attendue :17tests core et ce seul test UI. Les neuf autres tests UI, les trois tests caméra, les23chapitres et les15autres core restent attribués au parent, sans prétendre une nouvelle campagne complète.

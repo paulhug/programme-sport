@@ -15,5 +15,15 @@
     "cli": "30 PASS; red15 cases/5 failures on previous Composer/Critic preserved",
     "rootGradle": "pending",
     "physical": "not executed"
+  },
+  "parentQualification": {
+    "source": "be4301df4da82c552d9736ac4679451c8a176f18",
+    "exitCode": 1,
+    "tests": 66,
+    "failures": 1,
+    "skipped": 0,
+    "nativeCompile": "PASS",
+    "lint": "0 errors",
+    "child": "pending17core+1UI targeted"
   }
 }
