@@ -565,6 +565,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
     regionalTypedLabels: List<RegionalLabels.Label> = emptyList(),
     initialCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
+    creationProbe: NativeMapCreationProbe? = null,
     onCameraSnapshot: ((com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit)? = null,
 ) {
     // SDK ambient clearing owns the renderer admission until its real callback.
@@ -623,12 +624,16 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         }
     }
     val view = remember(context,owner) {
+        creationProbe?.record(NativeMapCreationEvent.VIEW_CONSTRUCTOR_ENTER, alive=lifetime.alive)
         MapView(context, MapLibreMapOptions()
             .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(initialCamera?.bearing ?: 0.0).tilt(initialCamera?.tilt ?: 0.0).build())
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
+            creationProbe?.record(NativeMapCreationEvent.VIEW_CONSTRUCTOR_RETURN,System.identityHashCode(this),lifetime.alive)
+            creationProbe?.record(NativeMapCreationEvent.APP_ON_CREATE_ENTER,System.identityHashCode(this),lifetime.alive)
             onCreate(Bundle())
+            creationProbe?.record(NativeMapCreationEvent.APP_ON_CREATE_RETURN,System.identityHashCode(this),lifetime.alive)
             positionProbe?.renderer?.attach()
             addOnDidFinishRenderingFrameListener(renderWitness)
             addOnTileActionListener(tileWitness)
@@ -637,10 +642,27 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 if(lifetime.alive) { positionProbe?.renderer?.failure(); GuardedMapResources.failures.update { it+1 }; loadingCallback.value(false) }
             }
             NativeMapDiagnostics.created.incrementAndGet()
-            lifetime.bind(::onStart,::onResume,::onPause,::onStop,
+            if(creationProbe==null) lifetime.bind(::onStart,::onResume,::onPause,::onStop,
                 { onDestroy(); NativeMapDiagnostics.destroyed.incrementAndGet() },::onLowMemory)
+            else lifetime.bind(
+                {creationProbe.record(NativeMapCreationEvent.APP_START_ENTER,System.identityHashCode(this),lifetime.alive)
+                    onStart();creationProbe.record(NativeMapCreationEvent.APP_START_RETURN,System.identityHashCode(this),lifetime.alive)},
+                {creationProbe.record(NativeMapCreationEvent.APP_RESUME_ENTER,System.identityHashCode(this),lifetime.alive)
+                    onResume();creationProbe.record(NativeMapCreationEvent.APP_RESUME_RETURN,System.identityHashCode(this),lifetime.alive)},
+                {creationProbe.record(NativeMapCreationEvent.APP_PAUSE_ENTER,System.identityHashCode(this),lifetime.alive)
+                    onPause();creationProbe.record(NativeMapCreationEvent.APP_PAUSE_RETURN,System.identityHashCode(this),lifetime.alive)},
+                {creationProbe.record(NativeMapCreationEvent.APP_STOP_ENTER,System.identityHashCode(this),lifetime.alive)
+                    onStop();creationProbe.record(NativeMapCreationEvent.APP_STOP_RETURN,System.identityHashCode(this),lifetime.alive)},
+                {creationProbe.record(NativeMapCreationEvent.APP_DESTROY_ENTER,System.identityHashCode(this),lifetime.alive)
+                    onDestroy();NativeMapDiagnostics.destroyed.incrementAndGet()
+                    creationProbe.record(NativeMapCreationEvent.APP_DESTROY_RETURN,System.identityHashCode(this),lifetime.alive)},::onLowMemory)
+            creationProbe?.record(NativeMapCreationEvent.APP_GET_MAP_ASYNC_ENTER,System.identityHashCode(this),lifetime.alive)
             getMapAsync { ready ->
-                if(!lifetime.alive)return@getMapAsync
+                creationProbe?.record(NativeMapCreationEvent.APP_MAP_READY_CALLBACK_ENTER,System.identityHashCode(this),lifetime.alive)
+                if(!lifetime.alive) {
+                    creationProbe?.record(NativeMapCreationEvent.APP_MAP_READY_REJECTED_RETIRED,System.identityHashCode(this),lifetime.alive)
+                    return@getMapAsync
+                }
                 map = ready
                 ready.setMinZoomPreference(3.0)
                 ready.setMaxZoomPreference(18.0)
@@ -702,7 +724,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                         true
                     }
                 }
+                creationProbe?.record(NativeMapCreationEvent.APP_MAP_READY_CALLBACK_RETURN,System.identityHashCode(this),lifetime.alive)
             }
+            creationProbe?.record(NativeMapCreationEvent.APP_GET_MAP_ASYNC_RETURN,System.identityHashCode(this),lifetime.alive)
         }
     }
     SideEffect {
@@ -759,6 +783,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // LifecycleRegistry replays the current lifecycle to a newly added observer.
         owner.lifecycle.addObserver(observer)
         onDispose {
+            creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_ENTER,System.identityHashCode(view),lifetime.alive)
             gestureHost.cancelSelection()
             gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
             lifetime.disposeOwnedResources(resources::close) {
@@ -769,6 +794,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 view.removeOnDidFinishRenderingFrameListener(renderWitness)
                 view.removeOnTileActionListener(tileWitness)
             }
+            creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_RETURN,System.identityHashCode(view),lifetime.alive)
         }
     }
     // SDK already prefetches its parent zoom. This bounded working set anticipates only

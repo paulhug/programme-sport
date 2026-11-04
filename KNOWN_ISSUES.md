@@ -1,10 +1,15 @@
-# Réserves V1 actuelles — 4 novembre 2026
+# Réserves V1 actuelles — blocage MapView avant mesure hors ligne
 
-Les177 cas carte/Santé de f220 et14 cas Chemin/formulaires de c26 passent frais avec AndroidTest/Lint exécutés0 erreur/98 avertissements, sources/SDK inchangés. Le défaut CLOCK initial est corrigé, les3contre-exemples Chemin passent après correction ; rouges et reçus conservés dans leurs preuves, sans total global fabriqué. Full6692 reçu sur E07 séparément.
+**f220 installé, writer rouge** : +313 ms première MapView, `map_async_ready=0`, aucun PixelCopy ; échec après 66,774 s. Reader avion NON EXÉCUTÉ, donc aucun verdict sur le correctif cache. [Reçu physique 6643049378](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6643049378). Les acquis 02a froid 915 ms / en ligne 868 ms / chaud 89 ms ne qualifient pas f220. Smoke `de88` : COMPILÉ, NON EXÉCUTÉ ; Compose `83d91` : compilation EN ATTENTE, absent de la source `04fb94d7`. Ces ajouts de test ne constituent pas une preuve RED/GREEN native. **Aucun banc physique le 5 novembre** ; ne pas attendre APK / retour S21 / visa / CI pour développer. [Directive 6644397394](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6644397394).
 
-Restent : vrai reçu D50horsligne de f220 (ne pas déduire géographie/caméra des seuls compteurs), réception visuelle CW0818 + 2 puis visaClaude, réserve C14scène/région correctement décrite par son oracle, minimumD51 HC à qualifier et latence propriétaire mesurée une fois. SourceD51 reçue mais pas encore déclarée Android verte. Aucun nouveau Wear/SDKdirect V1 ; WIP V2 conservés hors intégration.
+**D51 : 55 cas frais PASS sur 2d164460, mais 2 erreurs Lint et gate FALSE conservés.** Deux indentations seulement corrigées par 2c96 ; qualification séparée 04fb EN COURS au présent relevé, sans résultat déclaré par anticipation. [Originaux et limites](docs/evidence/d51-minimum-20261104/README.md). HC minimum V1 uniquement, mesures de distance et de fréquence cardiaque proposées puis à confirmer ; Wear / SDK direct V2 sans exploration supplémentaire.
 
-Aucun CI publié f220 :0 run/check, pas queue à attendre. Vrai visa final privé toujours distinct et non reçu. Une APK D20 de test ne clôt pas la livraison V1. Les états suivants sont historiques et ne rouvrent pas des campagnes acquises.
+**Chemin/formulaires : 14 cas frais PASS sur c26**, AndroidTest / Lint 0 / 98, trois vrais rouges antérieurs et archives conservés. [Réception](docs/evidence/chemin-form-c26-20261104/README.md). PR329 apporte déjà ses dix fichiers adaptés et qualifiésE07 : pas de fonctionnalité manquante établie ni ancien HEAD à importer. [Pins/contrôle](docs/evidence/minimax329-selective-reception-20261104/README.md). Le full 6692 E07 reste une preuve séparée, sans somme composite fabriquée.
+
+Intégration examinée 4d54 : aucune création MapLibre ou réutilisation hors ligne qualifiée matériellement, aucun nouveau GO ou visa final déduit. Les réserves ci-dessous sont l’historique de leurs sources et ne remplacent pas cet état.
+
+
+Réserves toujours actives : création native et reader D50, réception CW081 (huit cartes et deux attributions), visa Claude final, C14 scène/région selon un oracle de première lecture utile et latence réelle D51. Aucun de ces points n’est clos par les tests hôtes. Le nettoyage après exception possède une contre-épreuve CLI rouge→verte ; son exécution Android intégrée, la sonde APP/HARNESS et les trois tests directs du gateway HC sont en préparation.
 
 ---
 

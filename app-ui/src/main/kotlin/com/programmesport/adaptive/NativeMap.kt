@@ -231,6 +231,7 @@ internal fun NativeRouteMap(
     initialLayer: MapLayer = MapLayer.OSM,
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
     restoredCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
+    creationProbe: NativeMapCreationProbe? = null,
     onCameraSettled: (com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -863,7 +864,7 @@ internal fun NativeRouteMap(
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
                 regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it},
-                initialCamera=restoredCamera,
+                initialCamera=restoredCamera, creationProbe=creationProbe,
                 onCameraSnapshot=snapshot@{pose ->
                     val initial=restoredCamera
                     if(cameraTarget.request>0L)restoreAwaitingAck=false // a newer explicit recenter owns the view

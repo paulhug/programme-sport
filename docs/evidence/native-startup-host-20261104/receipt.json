@@ -1,0 +1,39 @@
+{
+  "source": "04fb94d7d260b02c734ce3ddedf6dc5b725907cd",
+  "tree": "5cc87e0b41801bf341c910063b6142961fbdd423",
+  "tests": {
+    "PASS": 3,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": true,
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "actualScope": {
+    "appUnitClasses": [
+      "com.programmesport.adaptive.NativeMapFailureStacksTest"
+    ],
+    "engineTestsSelected": false,
+    "androidTestCompilation": "EXECUTED",
+    "nativeExecution": false
+  },
+  "originalCollectorLabelCorrections": {
+    "exact10Classes": "Boolean actually checks expected selection equality and actualClassCount==1; this is one class, three tests.",
+    "observerModeIsNotSuiteScope": "full watcher with one selected app unit class, AndroidTest compilation and Lint, no engine test selection.",
+    "limits[0]": "D51 text inherited in collector is a label error; no D51 test replay in this run. Original55 scoped source2d is retained separately."
+  },
+  "archive": {
+    "name": "native-startup-host-originals.tar.gz",
+    "bytes": 394431,
+    "sha256": "e27daae95601b798b19aa1dbf9f2ce13e83060f8086cf17abff7bfd77fe907c4"
+  },
+  "lifecycleSource": "d1cd5d0631e64a58fb4d263cacdc93d18057708d",
+  "lifecycleCliDistinctGreen": 4,
+  "lifecycleNativeExecuted": false,
+  "probeSource": "ea20f1fcb764150ccc436a5f6082eafcb4938602",
+  "probeCliGreen": 4,
+  "probeNativeExecuted": false
+}

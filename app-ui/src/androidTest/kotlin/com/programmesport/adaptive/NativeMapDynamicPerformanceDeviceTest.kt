@@ -165,6 +165,8 @@ class NativeMapDynamicPerformanceDeviceTest {
         private val afterProcessDeath=scenario=="reopen-after-process-death" || offlineMode
         private val reopenMode=scenario=="reopen-baseline" || afterProcessDeath || scenario=="hot-return"
         private val environmentBeforeHost=NativeMapCreationFailureDiagnostics.environment(InstrumentationRegistry.getInstrumentation().targetContext)
+        // @Before has already admitted the unchanged D20 source/signature/fixture before this allocation.
+        private val creationProbe=NativeMapCreationProbe.forDebugFixture(args.getString("nativeMapCreationTrace")=="true")
         private val viewsBeforeHost=NativeMapDiagnostics.created.get()
         private val destroyedBeforeHost=NativeMapDiagnostics.destroyed.get()
         private val openingHost=AtomicReference<MainActivity>()
@@ -261,7 +263,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                             NativeRouteMap(publicStart, null, null, online.value,
                                 location = location.value, locationEnabled = locationEnabled.value,
                                 modifier = Modifier.fillMaxSize(), bare = true, controls = controls,
-                                initialLayer = MapLayer.OSM, restoredCamera = restoredPose)
+                                initialLayer = MapLayer.OSM, restoredCamera = restoredPose, creationProbe = creationProbe)
                             // The real bare map delegates attribution to its host. Keep it
                             // visible in this host and in the composed-window pixel witness.
                             Text(controls.attribution, style = MaterialTheme.typography.labelSmall,
@@ -278,10 +280,14 @@ class NativeMapDynamicPerformanceDeviceTest {
                         findMap(activity.window.decorView)?.let { view ->
                         if(firstMapViewFoundAt.compareAndSet(0,SystemClock.elapsedRealtime()))
                             firstViewIdentity.set(System.identityHashCode(view))
-                        nativeWindow.set(activity.window); nativeView.set(view); view.getMapAsync {
+                        nativeWindow.set(activity.window); nativeView.set(view)
+                        creationProbe?.record(NativeMapCreationEvent.HARNESS_GET_MAP_ASYNC_ENTER,System.identityHashCode(view))
+                        view.getMapAsync {
+                            creationProbe?.record(NativeMapCreationEvent.HARNESS_MAP_READY_CALLBACK,System.identityHashCode(view))
                             mapAsyncReadyAt.compareAndSet(0,SystemClock.elapsedRealtime())
                             nativeMap.set(it)
                         }
+                        creationProbe?.record(NativeMapCreationEvent.HARNESS_GET_MAP_ASYNC_RETURN,System.identityHashCode(view))
                     } }
                     nativeMap.get() != null && nativeView.get()?.isShown == true
                 }
@@ -321,7 +327,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                     terminal.put("java_creation_failure_diagnostic",try {
                         val diagnostic=NativeMapCreationFailureDiagnostics.capture(app,openingHost.get(),nativeWindow.get(),nativeView.get(),
                             firstViewIdentity.get().takeIf {firstMapViewFoundAt.get()>0},viewsBeforeHost,destroyedBeforeHost,
-                            NativeMapDiagnostics.created.get(),NativeMapDiagnostics.destroyed.get(),environmentBeforeHost) {
+                            NativeMapDiagnostics.created.get(),NativeMapDiagnostics.destroyed.get(),environmentBeforeHost,creationProbe) {
                                 openingHost.get()?.lifecycle?.currentState?.name
                             }
                         NativeMapCreationFailureDiagnostics.save(app,args.getString("nativeSourceSha").orEmpty(),

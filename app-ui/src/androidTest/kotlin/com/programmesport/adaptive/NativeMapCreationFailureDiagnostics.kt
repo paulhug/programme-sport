@@ -35,7 +35,7 @@ internal object NativeMapCreationFailureDiagnostics {
 
     fun capture(context: Context, activity: Activity?, window: Window?, observed: MapView?, firstIdentity: Int?,
         createdAtStart: Int, destroyedAtStart: Int, createdNow: Int, destroyedNow: Int,
-        beforeHost: Environment, lifecycle: () -> String?): JSONObject {
+        beforeHost: Environment, creationProbe: NativeMapCreationProbe? = null, lifecycle: () -> String?): JSONObject {
         check(Looper.myLooper() != Looper.getMainLooper()) { "TERMINAL_DIAGNOSTIC_MUST_NOT_WAIT_ON_MAIN" }
         val started = SystemClock.elapsedRealtimeNanos()
         val result = JSONObject().put("schema", "cw065-map-creation-failure-v1")
@@ -59,6 +59,19 @@ internal object NativeMapCreationFailureDiagnostics {
                         } }))
                 } })
         } catch (_: Exception) { JSONObject().put("status", "UNAVAILABLE") })
+        result.put("creation_probe", creationProbe?.let { trace ->
+            val snapshot=trace.snapshot()
+            JSONObject().put("status","CAPTURED").put("opt_in_d20_debug_only",true)
+                .put("surface_callbacks_not_interposed",true).put("dropped",snapshot.dropped)
+                .put("timestamps_out_of_publication_order",snapshot.timestampsOutOfPublicationOrder)
+                .put("buckets",JSONArray().also { rows -> snapshot.buckets.forEach { bucket ->
+                    rows.put(JSONObject().put("event",bucket.event.name).put("view_identity",bucket.viewIdentity ?: JSONObject.NULL)
+                        .put("count",bucket.count).put("first_sequence",bucket.firstSequence).put("last_sequence",bucket.lastSequence)
+                        .put("first_elapsed_realtime_ns",bucket.firstNanos).put("last_elapsed_realtime_ns",bucket.lastNanos)
+                        .put("first_on_main",bucket.firstMain).put("last_on_main",bucket.lastMain)
+                        .put("first_lifetime_alive",bucket.firstAlive ?: JSONObject.NULL).put("last_lifetime_alive",bucket.lastAlive ?: JSONObject.NULL))
+                } })
+        } ?: JSONObject().put("status","DISABLED"))
         result.put("main_view_snapshot", mainSnapshot(activity, window, observed, lifecycle))
         return result.put("diagnostic_elapsed_ms", (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000)
             .put("main_wait_limit_ms", 500).put("diagnostic_cost_outside_opening_window", true)
