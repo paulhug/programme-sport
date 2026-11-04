@@ -71,6 +71,11 @@ class HealthAutoReader(
                 if (current.generation != generation || !current.config.enabled)
                     throw CancellationException("Consent changed")
                 val access = gateway.access()
+                // Access inspection can suspend while consent/configuration changes.
+                // Revalidate its generation before this result may authorize a checkpoint write.
+                val afterAccess = store.load()
+                if (afterAccess.generation != generation || !afterAccess.config.enabled)
+                    throw CancellationException("Consent changed")
                 if (access.availability != HealthAvailability.AVAILABLE)
                     throw HealthServiceUnavailable()
                 if (

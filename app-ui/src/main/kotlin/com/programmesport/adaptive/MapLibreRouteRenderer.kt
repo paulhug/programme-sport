@@ -120,8 +120,10 @@ internal object GuardedMapResources {
         if(purgeState.value || key==null || views[key]!=true)null else Permit(key).also {requests[request]=it}
     }
     internal fun hasViews():Boolean=synchronized(gate) {views.isNotEmpty()}
-    internal fun remember(permit:Permit?,url:String,response:MapTileResponse):Boolean=synchronized(gate) {
-        if(!permitted(permit))false else {SeenTiles.keep(url,response);true}
+    internal fun remember(permit:Permit?,url:String,response:MapTileResponse):Boolean =
+        rememberAt(permit,url,response,System.nanoTime())
+    internal fun rememberAt(permit:Permit?,url:String,response:MapTileResponse,receivedAtNanos:Long):Boolean=synchronized(gate) {
+        if(!permitted(permit))false else {SeenTiles.keepAt(url,response,receivedAtNanos);true}
     }
     internal fun beginCachePurge():AutoCloseable = try {
         val retired=synchronized(gate) {
@@ -171,6 +173,7 @@ internal object GuardedMapResources {
                 val factory=object : ModuleProvider by standard {
                     override fun createHttpRequest(): HttpRequest = GuardedTileRequest().usingContentCache(contentCache).usingBundledGlyphs(bundledGlyphs)
                         .usingNetworkAvailability {nativeMapOsNetworkAvailable(osNetwork)}
+                        .usingOfflineAvailability {nativeMapOsConnectivity(osNetwork)==NativeMapOsConnectivity.DISCONNECTED}
                 }
                 MapLibre.setModuleProvider(factory)
                 // SDK resource errors may contain tile URLs (and therefore map coordinates).
@@ -196,6 +199,7 @@ internal object SeenTiles {
     private val bodies = MapTileMemory()
     fun read(url: String): MapTileResponse? = bodies.read(url)
     fun keep(url: String, response: MapTileResponse) = bodies.keep(url, response)
+    fun keepAt(url:String,response:MapTileResponse,receivedAtNanos:Long) = bodies.keepAt(url,response,receivedAtNanos)
     fun clear() = bodies.clear()
 }
 
@@ -212,6 +216,10 @@ internal class GuardedTileRequest(
     private var networkAvailable:()->Boolean={true}
     internal fun usingNetworkAvailability(check:()->Boolean):GuardedTileRequest=apply {
         synchronized(gate) {kotlin.check(job==null && completion==null);networkAvailable=check}
+    }
+    private var offlineAvailable:()->Boolean={false}
+    internal fun usingOfflineAvailability(checkDisconnected:()->Boolean):GuardedTileRequest=apply {
+        synchronized(gate) {kotlin.check(job==null && completion==null);offlineAvailable=checkDisconnected}
     }
     private var bundledGlyphs:BundledMapGlyphs?=null
     internal fun usingBundledGlyphs(glyphs:BundledMapGlyphs):GuardedTileRequest=apply {
@@ -322,6 +330,21 @@ internal class GuardedTileRequest(
                         return result
                     }
                     var diskReuse=false
+                    var stale:MapLibreRasterContentCache.Representation?=null
+                    val deliveryContext=currentCoroutineContext()
+                    fun stalePermitted(record:MapLibreRasterContentCache.Representation):Boolean {
+                        // An unavailable network can mean UNKNOWN. Only this separate, positive
+                        // OS-disconnection observation can admit stale private content.
+                        if(!GuardedMapResources.readable(admitted))return false
+                        val disconnected=offlineAvailable()
+                        deliveryContext.ensureActive()
+                        val expiredBy=contentCache?.expiredBySeconds(record) ?: return false
+                        deliveryContext.ensureActive()
+                        // Revocation marks this registered permit inactive before waiting for
+                        // the responder gate. Recheck that flag after the OS/clock probes.
+                        return MapOfflineReusePolicy.allowStale(record.response.cacheControl,expiredBy,
+                            admitted?.active?.get()==true && contentCache?.current(record)==true,disconnected)
+                    }
                     var bundledReuse=false
                     var diskUnavailable=false
                     fun remembered():MapTileResponse? {
@@ -335,13 +358,16 @@ internal class GuardedTileRequest(
                         SeenTiles.read(url)?.let {MapCacheDiagnostics.event(MapCacheEvent.MEMORY_HIT);return it}
                         return try {
                             if(contentCache==null) {diskUnavailable=true;MapCacheDiagnostics.event(MapCacheEvent.DISK_CACHE_UNAVAILABLE)}
-                            val stored=contentCache?.lookup(url,GuardedMapResources.permitted(admitted))
+                            val stored=contentCache?.lookup(url,true)
                             if(stored?.fresh==true)stored.response.also {diskReuse=true;MapCacheDiagnostics.event(MapCacheEvent.DISK_HIT)}
-                            else {
+                            else if(stored!=null && stalePermitted(stored)) {
+                                stale=stored;diskReuse=true;MapCacheDiagnostics.event(MapCacheEvent.DISK_HIT)
+                                stored.response
+                            } else {
                                 revalidation=stored?.takeIf {it.response.etag.isNotEmpty() || it.response.lastModified.isNotEmpty()}
                                 null
                             }
-                        } catch(_:Exception) {null}
+                        } catch(e:CancellationException) {throw e} catch(_:Exception) {null}
                     }
                     val remembered=remembered()
                     if(remembered!=null)observedAtNanos=System.nanoTime()
@@ -376,8 +402,8 @@ internal class GuardedTileRequest(
                     if(!reused) {
                         currentCoroutineContext().ensureActive()
                         if(!GuardedMapResources.permitted(admitted))throw CancellationException("Map request retired")
-                        val admittedResponse=if(response.status==200 || response.status==304)agedResponse(response) else response
-                        if(!GuardedMapResources.remember(admitted,url,admittedResponse))throw CancellationException("Map request retired")
+                        val receivedAt=checkNotNull(observedAtNanos)
+                        if(!GuardedMapResources.rememberAt(admitted,url,response,receivedAt))throw CancellationException("Map request retired")
                         // A failed disposable cache write cannot hide a valid admitted response.
                         val ongoing=currentCoroutineContext()
                         try {
@@ -386,8 +412,8 @@ internal class GuardedTileRequest(
                             else {
                                 MapCacheDiagnostics.event(MapCacheEvent.DISK_KEEP_REQUESTED)
                                 val record=validated
-                                val kept=if(record==null)cache.keepFrom(cacheTicket,url,admittedResponse) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
-                                    else cache.keepRevalidatedFrom(cacheTicket,url,record,admittedResponse,renewedFreshness) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
+                                val kept=if(record==null)cache.keepAfterWaitFrom(cacheTicket,url,{agedResponse(response)}) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
+                                    else cache.keepRevalidatedAfterWaitFrom(cacheTicket,url,record,renewedFreshness,{agedResponse(response)}) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
                                 MapCacheDiagnostics.event(if(kept)MapCacheEvent.DISK_KEEP_ACCEPTED else MapCacheEvent.DISK_KEEP_REFUSED)
                             }
                         } catch(_:Exception) {MapCacheDiagnostics.event(MapCacheEvent.DISK_KEEP_EXCEPTION)}
@@ -404,12 +430,21 @@ internal class GuardedTileRequest(
                         if (isActive && GuardedMapResources.readable(admitted) &&
                             (validated?.let {contentCache?.current(it)==true} ?: true) &&
                             (reused || GuardedMapResources.permitted(admitted)) && completion === responder) {
+                            // Re-evaluate AFTER acquiring the responder gate: waiting here must
+                            // not outlive stale-if-error or an observed OS disconnection.
+                            val current=stale?.let {stalePermitted(it)} ?: (
+                                GuardedMapResources.readable(admitted) &&
+                                (validated?.let {contentCache?.current(it)==true} ?: true))
+                            deliveryContext.ensureActive()
                             completion = null
-                            val delivered=if(response.status==200 || response.status==304)agedResponse(response) else response
-                            if(response.status==200 || response.status==304)
-                                MapCacheDiagnostics.observeDeliveryPolicy(delivered.cacheControlForDelivery())
-                            responder.onResponse(response.status,response.etag,response.lastModified,delivered.cacheControlForDelivery(),
-                                response.expires,response.retryAfter,response.rateLimitReset,response.body)
+                            if(!current)responder.handleFailure(1,"Fond cartographique indisponible")
+                            else {
+                                val delivered=if(response.status==200 || response.status==304)agedResponse(response) else response
+                                if(response.status==200 || response.status==304)
+                                    MapCacheDiagnostics.observeDeliveryPolicy(delivered.cacheControlForDelivery())
+                                responder.onResponse(response.status,response.etag,response.lastModified,delivered.cacheControlForDelivery(),
+                                    response.expires,response.retryAfter,response.rateLimitReset,response.body)
+                            }
                         }
                     }
                 } catch (e: CancellationException) {
@@ -482,11 +517,23 @@ internal fun nativeTileRequestAllowed(value:String):Boolean =
     }
 }.getOrDefault(false)
 
-internal fun nativeMapOsNetworkAvailable(manager:ConnectivityManager?):Boolean = try {
-    manager?.activeNetwork?.let {network ->
-        manager.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)==true
-    }==true
-} catch(_:SecurityException) {false}
+/** UNKNOWN is not disconnection: it must authorize neither wire access nor stale reuse. */
+internal enum class NativeMapOsConnectivity {ONLINE,DISCONNECTED,UNKNOWN}
+internal fun nativeMapOsConnectivity(manager:ConnectivityManager?):NativeMapOsConnectivity = try {
+    if(manager==null)NativeMapOsConnectivity.UNKNOWN else {
+        val network=manager.activeNetwork
+        if(network==null)NativeMapOsConnectivity.DISCONNECTED else {
+            val capabilities=manager.getNetworkCapabilities(network)
+            when {
+                capabilities==null -> NativeMapOsConnectivity.UNKNOWN
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) -> NativeMapOsConnectivity.ONLINE
+                else -> NativeMapOsConnectivity.DISCONNECTED
+            }
+        }
+    }
+} catch(_:SecurityException) {NativeMapOsConnectivity.UNKNOWN}
+internal fun nativeMapOsNetworkAvailable(manager:ConnectivityManager?):Boolean =
+    nativeMapOsConnectivity(manager)==NativeMapOsConnectivity.ONLINE
 
 internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources.initialize(context)
 
@@ -714,14 +761,14 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         onDispose {
             gestureHost.cancelSelection()
             gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
-            resources.close()
-            owner.lifecycle.removeObserver(observer)
-            context.applicationContext.unregisterComponentCallbacks(memory)
-            positionProbe?.capture=null
-            positionProbe?.renderer?.detach()
-            view.removeOnDidFinishRenderingFrameListener(renderWitness)
-            view.removeOnTileActionListener(tileWitness)
-            lifetime.destroy()
+            lifetime.disposeOwnedResources(resources::close) {
+                owner.lifecycle.removeObserver(observer)
+                context.applicationContext.unregisterComponentCallbacks(memory)
+                positionProbe?.capture=null
+                positionProbe?.renderer?.detach()
+                view.removeOnDidFinishRenderingFrameListener(renderWitness)
+                view.removeOnTileActionListener(tileWitness)
+            }
         }
     }
     // SDK already prefetches its parent zoom. This bounded working set anticipates only

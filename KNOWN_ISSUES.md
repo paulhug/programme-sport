@@ -1,3 +1,15 @@
+# Réserves actuelles — full E07 reçu, cache hors ligne et CLOCK encore ouverts
+
+Le full **source `e07da8e4f65636fec6c68123c439e226a371013f`** est reçu vert :6692cas frais/6692PASS/0FAIL/0ERROR/0SKIP, compilation AndroidTest et Lint EXECUTED,0erreur/98avertissements. [Preuves et SUMMARY gatePassed](docs/evidence/final-e07-full-20261104/README.md). Archive SHA256 `c062bba5c8929ac1e6be7ed62fac066e211a6382db7c1638b48e79c363ab1de2`. Il ne qualifie pas les modifications cache de l’intégration `7a0ae6767d083db0eb3bd19fe81cd813fcc3bdc0` ni son WIP réseau à trois états. Les anciens échecs restent conservés sur leurs sources respectives.
+
+**CLOCK : rouge historique conservé, supplément CLOCK2 reçu sur hôte.** Sonde indépendante `/workspace/clock-independent-review/three-second-policy/MemoryQueueProbe.kt`, attente3,115s, politique3s : `max-age=0` livré au SDK mais mémoire et disque encore considérés frais, sortie1. L’horloge d’admission/rétention après attente ne doit pas renouveler la durée calculée avant attente. Le témoin2s échoue également pour la mémoire. Le supplémentCLOCK2 `ab8ea3ca…` corrige cette fenêtre : replay indépendant des mêmes sondes2s/3s reçu vert, SDKmax-age0 et caches mémoire/disque expirés. Les anciens rouges restent conservés. La qualification Gradle du lot composé et le contrôle final de réutilisation vieillie avant callback restent à exécuter ; aucun succès physique ou fraîcheur prolongée n’est déduit de ces sondes.
+
+**Réouverture carte hors ligne : non acquise sur source02a9 installée.** Reçu [6640275158](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6640275158) :3PASS (froid915ms/en ligne868ms/chaud89ms) et1FAIL hors ligne (0géographie pendant10008ms,44témoins,0hitcache/0tentativeSDK valide). La caméra retrouvée ne prouve pas le fond. [Demande de correction6640301166](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6640301166). Prochaine sélection après qualification et GO exacts : référence indispensable puis seul reader après mort en mode avion, sans rejouer les acquis. Seuils1s/10s, vraie géographie/caméra et zéro tentativeHTTP conservés.
+
+Aucun nouveau GO, APK de l’intégration, succès physique hors ligne, FPS, visa esthétique/final ou livraison finale n’est déduit du full hôte. Les sections suivantes restent historiques et ne décrivent pas l’état courant.
+
+---
+
 # Réserves courantes après corrections — 4 novembre2026
 
 Les deux rouges du full29 sont corrigés dans7ea et les8cas concernés passent, avec nativecompile/Lint0/106. Le défaut service est un effacement de la carte terminale par nettoyageforeground concurrent ;DETACH avantworker le corrige. La fixtureLifecycle attend les commits éditoriaux avantprojection ;garde canonique inchangée. Originauxfull29 conservés, pas de full frais global7ea. [Réception](docs/evidence/cw082-final-reception-20261104/README.md).

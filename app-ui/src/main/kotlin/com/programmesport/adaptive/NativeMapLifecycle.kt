@@ -26,6 +26,12 @@ internal class NativeMapLifecycle {
         }
     }
     fun lowMemory() {if(alive)calls?.memory?.invoke()}
+    /** SDK resource retirement may throw after publishing; the native view must still be destroyed. */
+    fun disposeOwnedResources(retire:()->Unit,detachOwner:()->Unit) {
+        try {retire()} finally {
+            try {detachOwner()} finally {destroy()}
+        }
+    }
     fun destroy() {
         if(!alive)return
         stop();alive=false

@@ -133,7 +133,31 @@ internal class MapLibreRasterContentCache(
         } finally {cacheLock.unlock()}
     }
 
+    /** Resolve residual age only after waiting for every cache admission monitor. */
+    internal fun keepAfterWaitFrom(expected:Any,url:String,response:()->MapTileResponse,isCurrent:()->Boolean):Boolean {
+        cacheLock.lock()
+        try {
+            if(expected!==generation.get() || !isCurrent())return false
+            return keepFrom(expected,url,response(),isCurrent)
+        } finally {cacheLock.unlock()}
+    }
+    internal fun keepRevalidatedAfterWaitFrom(expected:Any,url:String,record:Representation,
+        freshMetadata:Boolean,response:()->MapTileResponse,isCurrent:()->Boolean):Boolean {
+        cacheLock.lock()
+        try {
+            if(expected!==generation.get() || !current(record) || !isCurrent())return false
+            return keepRevalidatedFrom(expected,url,record,response(),freshMetadata,isCurrent)
+        } finally {cacheLock.unlock()}
+    }
+
     internal fun current(record:Representation):Boolean=record.generation===generation.get()
+    internal fun expiredBySeconds(record:Representation):Long? {
+        if(!current(record))return null
+        val now=nowMillis()
+        if(now<record.storedAt || !current(record))return null
+        val elapsed=(now-record.expiresAt).coerceAtLeast(0L)
+        return elapsed/1000L + if(elapsed%1000L==0L)0L else 1L
+    }
 
     /** A matching HTTP304 authorizes this response, not arbitrary replay or a new lifetime.
      * With no new freshness metadata, retain the previous deadline while updating validators. */

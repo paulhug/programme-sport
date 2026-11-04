@@ -14,14 +14,17 @@ internal class MapTileMemory(private val nowNanos: () -> Long = System::nanoTime
         if (age < 0 || age >= entry.lifetimeNanos) { bodies.remove(url); return null }
         return entry.response.copy(downloadedBytes = 0, ageSeconds = (entry.response.ageSeconds ?: 0L) + age / 1_000_000_000L)
     }
-    @Synchronized fun keep(url: String, response: MapTileResponse) {
+    fun keep(url:String,response:MapTileResponse) = keepAt(url,response,nowNanos())
+    @Synchronized internal fun keepAt(url: String, response: MapTileResponse, receivedAtNanos:Long) {
         // Re-delivery is not a new download: resetting retainedAt on every hit could
         // extend a one-second representation forever under repeated style reloads.
         if (response.status == 200 && response.downloadedBytes == 0) return
         bodies.remove(url)
         if (response.status != 200 || response.body.size !in 1..400_000) return
-        val remaining = response.freshTileSeconds() ?: return
-        bodies[url] = Entry(response, nowNanos(), remaining * 1_000_000_000L)
+        val now=nowNanos()
+        val aged=MapTileDeliveryFreshness.afterWait(response,now-receivedAtNanos)
+        val remaining = aged.freshTileSeconds() ?: return
+        bodies[url] = Entry(aged, now, remaining * 1_000_000_000L)
     }
     @Synchronized fun clear() = bodies.clear()
 }

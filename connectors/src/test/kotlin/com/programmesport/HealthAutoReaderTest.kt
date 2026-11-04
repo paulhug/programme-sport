@@ -59,6 +59,41 @@ class HealthAutoReaderTest {
         assertEquals(completed.pendingCount, a.value.pendingCount)
     }
 
+    @Test
+    fun consentChangedDuringTheFinalAccessInspectionCannotCommitTheOldPage() = runBlocking {
+        val gateway = Gateway()
+        val settings = AutoStore(config())
+        val pending = Pending()
+        val gate = Mutex()
+        val accessEntered = CompletableDeferred<Unit>()
+        val releaseAccess = CompletableDeferred<Unit>()
+        gateway.onAccess = {
+            if (gateway.reads > 0 && !accessEntered.isCompleted) {
+                accessEntered.complete(Unit)
+                releaseAccess.await()
+            }
+        }
+        var cancelled = false
+        val job = launch {
+            try { reader(gateway, settings, pending, gate).run("enabled-1", true, now, "UTC") }
+            catch (_: CancellationException) { cancelled = true }
+        }
+        try {
+            withTimeout(5_000) { accessEntered.await() }
+            val beforeRevocation = pending.value
+            settings.value = HealthAutoState(generation = "disabled-2")
+            releaseAccess.complete(Unit)
+            withTimeout(5_000) { job.join() }
+            assertTrue("The retired read must propagate cancellation", cancelled)
+            assertEquals("No page or cursor may commit after consent changed during access inspection", beforeRevocation, pending.value)
+            assertFalse(settings.value.config.enabled)
+            assertEquals("disabled-2", settings.value.generation)
+            assertNull(settings.value.lastSuccess)
+            assertFalse("The checkpoint gate must be released", gate.isLocked)
+            assertEquals(1, gateway.reads)
+        } finally { releaseAccess.complete(Unit); job.cancelAndJoin() }
+    }
+
     private val now = Instant.parse("2026-09-16T12:00:00Z").toEpochMilli()
     private val category = HealthCategory.WEIGHT
     private val record =

@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import android.app.Application
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkInfo
 import androidx.test.core.app.ApplicationProvider
@@ -15,6 +16,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowConnectivityManager
 import org.robolectric.shadows.ShadowNetworkInfo
 
 @RunWith(RobolectricTestRunner::class)
@@ -50,17 +54,47 @@ class OfflineMapSourceWiringTest {
     @Test fun networkAvailabilityUsesAndroidCapabilitiesAndNeverTheSdkResourceOverride() {
         val cm=ApplicationProvider.getApplicationContext<Application>().getSystemService(ConnectivityManager::class.java)
         assertFalse(nativeMapOsNetworkAvailable(null))
+        assertEquals(NativeMapOsConnectivity.UNKNOWN,nativeMapOsConnectivity(null))
         shadowOf(cm).setActiveNetworkInfo(null)
+        assertEquals(NativeMapOsConnectivity.DISCONNECTED,nativeMapOsConnectivity(cm))
         assertFalse(nativeMapOsNetworkAvailable(cm))
         shadowOf(cm).setActiveNetworkInfo(ShadowNetworkInfo.newInstance(NetworkInfo.DetailedState.CONNECTED,
             ConnectivityManager.TYPE_WIFI,0,true,true))
         val caps=NetworkCapabilities()
         shadowOf(cm).setNetworkCapabilities(cm.activeNetwork,caps)
+        assertEquals(NativeMapOsConnectivity.DISCONNECTED,nativeMapOsConnectivity(cm))
         assertFalse(nativeMapOsNetworkAvailable(cm))
         shadowOf(caps).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
         shadowOf(cm).setNetworkCapabilities(cm.activeNetwork,caps)
         assertTrue(nativeMapOsNetworkAvailable(cm))
+        assertEquals(NativeMapOsConnectivity.ONLINE,nativeMapOsConnectivity(cm))
         shadowOf(cm).setActiveNetworkInfo(null)
         assertFalse(nativeMapOsNetworkAvailable(cm))
     }
+    @Suppress("DEPRECATION")
+    @Test fun missingCapabilitiesAreUnknownAndDoNotAuthorizeStaleReuse() {
+        val cm=ApplicationProvider.getApplicationContext<Application>().getSystemService(ConnectivityManager::class.java)
+        shadowOf(cm).setActiveNetworkInfo(ShadowNetworkInfo.newInstance(NetworkInfo.DetailedState.CONNECTED,
+            ConnectivityManager.TYPE_WIFI,0,true,true))
+        shadowOf(cm).setNetworkCapabilities(cm.activeNetwork,null)
+        assertEquals(NativeMapOsConnectivity.UNKNOWN,nativeMapOsConnectivity(cm))
+        assertFalse(nativeMapOsNetworkAvailable(cm))
+        assertFalse(nativeMapOsConnectivity(cm)==NativeMapOsConnectivity.DISCONNECTED)
+    }
+    @Test
+    @Config(shadows=[UnreadableMapNetworkShadow::class])
+    fun securityExceptionIsUnknownRatherThanProvenDisconnection() {
+        val cm=ApplicationProvider.getApplicationContext<Application>().getSystemService(ConnectivityManager::class.java)
+        assertEquals(NativeMapOsConnectivity.UNKNOWN,nativeMapOsConnectivity(cm))
+        assertFalse(nativeMapOsNetworkAvailable(cm))
+        assertFalse(nativeMapOsConnectivity(cm)==NativeMapOsConnectivity.DISCONNECTED)
+    }
+
+}
+
+
+@Implements(ConnectivityManager::class)
+class UnreadableMapNetworkShadow : ShadowConnectivityManager() {
+    @Implementation
+    public override fun getActiveNetwork():Network? = throw SecurityException("Network observation denied")
 }
