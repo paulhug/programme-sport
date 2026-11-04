@@ -1,0 +1,54 @@
+{
+  "base_source_sha": "b677db9d8c6e5db99ce1e4395f95fe137326eef5",
+  "observed_work_remote": "325775ea41c6a64ef94cdbcdc4b0906f6eb6d7cf",
+  "observed_claude_remote": "152aa39f254ea866ea594d259fef86a67036d983",
+  "font_repository_commit": "ffebf8c1ee449e544955a7e813c54f9b73848eac",
+  "font_version": "2.008",
+  "font_total_bytes": 1697724,
+  "patch_sha256": "ae5110e5161c2c8af3fddb81936422b1b2358d0abbcfe0b2880ef19931f13add",
+  "files": [
+    "app-ui/src/main/assets/third-party/Noto-Sans-Local-TTF-NOTICES.md",
+    "app-ui/src/main/assets/third-party/Noto-Sans-Local-TTF-OFL.txt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NotoMapTypefaces.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapDrawing.kt",
+    "app-ui/src/main/res/font/map_noto_sans_bold.ttf",
+    "app-ui/src/main/res/font/map_noto_sans_italic.ttf",
+    "app-ui/src/main/res/font/map_noto_sans_regular.ttf",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NotoMapTypefacesTest.kt",
+    "docs/licenses/fonts/OFL-noto-sans-local-ttf.txt",
+    "docs/third-party/Noto-Sans-Local-TTF-NOTICES.md",
+    "docs/third-party/Noto-Sans-Local-TTF.json"
+  ],
+  "font_metadata_validation": {
+    "tool": "fontTools",
+    "version": "4.61.1",
+    "files_validated": 3,
+    "checks": [
+      "family/subfamily/version",
+      "SHA256",
+      "real italic/bold bits and post angle",
+      "French sample cmap coverage"
+    ],
+    "passed": true
+  },
+  "app_tests_prepared": [
+    "NotoMapTypefacesTest.theThreePackagedFacesHaveThePinnedOfficialBytes",
+    "NotoMapTypefacesTest.rolesUseRealNotoFacesIncludingItalicWithoutCreatingASyntheticStyle"
+  ],
+  "app_tests_executed": false,
+  "gradle_executed": false,
+  "scanner_index": {
+    "scope": "index",
+    "complete": true,
+    "path_blob_pairs": 13,
+    "findings": [],
+    "historical_exceptions": []
+  },
+  "limits": [
+    "Local TTF Noto Sans2.008, not claimed as exact PBF source version/metrics.",
+    "No local-label GPU/physical visual visa acquired.",
+    "Fonts ready asynchronously off Main; Canvas geometry remains visible while labels wait."
+  ]
+}

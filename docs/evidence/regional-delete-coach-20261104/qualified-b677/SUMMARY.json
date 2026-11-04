@@ -1,0 +1,178 @@
+{
+  "source": "b677db9d8c6e5db99ce1e4395f95fe137326eef5",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "engine-core": [
+      "com.programmesport.regional.RegionalMapTest",
+      "com.programmesport.regional.RegionalMapDeletionIoTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+      "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+      "com.programmesport.adaptive.SessionChangeRedFlagContextTest",
+      "com.programmesport.adaptive.SessionChangeGuardSheetTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.regional.RegionalMapTest",
+        "com.programmesport.regional.RegionalMapDeletionIoTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.regional.RegionalMapDeletionIoTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalMapDeletionIoTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalMapTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalMapTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+        "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+        "com.programmesport.adaptive.SessionChangeRedFlagContextTest",
+        "com.programmesport.adaptive.SessionChangeGuardSheetTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RegionalMapDeletionControllerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RegionalMapDownloadControllerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.SessionChangeGuardSheetTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.SessionChangeGuardSheetTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.SessionChangeRedFlagContextTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.SessionChangeRedFlagContextTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 102
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "sourceInputCount": 3173,
+  "collectedAtUtc": "2026-11-04T07:23:45.735209+00:00",
+  "moduleCaseCounts": {
+    "engine-core": 11,
+    "app-ui": 18
+  },
+  "sourceDeclaredMethodContractsMatchAllActualCases": true,
+  "changedProductionInputs": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt": {
+      "before": "0a3e5ae1d2a2f1f85050283aa4b7ad2b42eeffaafb3006b522c7c07d8f306b7c",
+      "after": "146f8c011ca70387f33207d0ba50f04a027360eff4ce2de3f10f3cf8c1885ac5"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt": {
+      "before": "754dbc18c0c6408140f6459415f903ec962109ff131c0cef43178167c56b1e6d",
+      "after": "b1b03a9876bde015186fd1dbda3b466aca3df3608bffcc3b6a29191d46df0212"
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt": {
+      "before": "b42d84afcc2da706d78fd0862003b7adead1ad787f1d412928b7b9eeebaa97f4",
+      "after": "19aa1fb081a23001184feaf6832bcdc5ca26ba8ab54b38fd89351005205a358f"
+    },
+    "engine-core/src/main/kotlin/com/programmesport/regional/RegionalMapStore.kt": {
+      "before": "b15c3fc64cf549dc444eb59c5fd0bf5dc12dbf17bdf2799a7d231eb4f9bd0c33",
+      "after": "c47982f86b9589e6d7e69b686036b8a3145bc39cc3411fbacca39b2434a83361"
+    }
+  },
+  "newTestSourceFiles": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RegionalMapDeletionControllerTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeRedFlagContextTest.kt",
+    "engine-core/src/test/kotlin/com/programmesport/regional/RegionalMapDeletionIoTest.kt"
+  ],
+  "scopePolicy": "Targeted29 only; no new global composite or full-current-source qualification asserted.",
+  "limits": [
+    "Core11 and app18 fresh targeted cases only; native Kotlin typecheck and Lint completed on this source.",
+    "Four production files changed: store/controller deletion, Coach context and Assistant settings text. Other historical test totals are not replayed or re-attested here.",
+    "Historical6534 composite remains historical; final full CI on stabilized production is still required.",
+    "Red3case run remains exit1 with2failures; CLI proofs and those overlapping cases are not counted again.",
+    "No device, APK, SVG/PNG export or aesthetic approval implied."
+  ]
+}

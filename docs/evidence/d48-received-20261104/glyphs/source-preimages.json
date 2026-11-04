@@ -1,0 +1,8 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "afdd2a08cce13e14be847d4b82cb6eedf7238ad8555f2769dd7789a8493fc387",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/BundledMapGlyphs.kt": null,
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/BundledMapGlyphsTest.kt": null,
+  "docs/licenses/fonts/OFL-noto-sans.txt": null,
+  "docs/third-party/Noto-Sans-OpenFreeMap-NOTICES.md": null,
+  "app-ui/src/main/assets/third-party/Noto-Sans-OpenFreeMap-NOTICES.md": null
+}

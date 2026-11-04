@@ -364,6 +364,10 @@ internal fun NativeRouteMap(
     // L'état régional est observé une seule fois ; le choix hors ligne en dépend (lint StateFlowValueCalledInComposition).
     val atlas=regionalMaps?.state?.collectAsState()?.value ?: RegionalMapState()
     val local=offlineSelected && offlineManifest!=null && !atlas.enabled
+    // Canvas fallback labels use the same bundled Noto faces, loaded off Main.
+    val canvasLabelFonts = computed(context.applicationContext, local, native) {
+        if (local && !native) NotoMapTypefaces.load(context) else null
+    }.value
     val regionalSummary = atlas.regions.firstOrNull { it.slug == atlas.selected && it.presence == RegionalMapStore.Presence.READY }
     val regionalMinimumZoom = regionalSummary?.minZoom
     val regionalMaximumZoom = regionalSummary?.maxZoom
@@ -922,7 +926,7 @@ internal fun NativeRouteMap(
                         )
                     }
                     if(local) {
-                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom)
+                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom,canvasLabelFonts)
                         offlineManifest?.let(OfflineMapGeometry::coverage)?.forEach { b->
                             val path=Path().apply {
                                 listOf(GeoPoint(b.south,b.west),GeoPoint(b.north,b.west),GeoPoint(b.north,b.east),GeoPoint(b.south,b.east)).forEachIndexed { i,p->

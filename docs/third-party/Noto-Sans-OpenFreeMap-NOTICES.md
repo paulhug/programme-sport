@@ -1,0 +1,11 @@
+# Noto Sans — glyphes cartographiques embarqués
+
+Noto Sans Regular, Bold et Italic sont distribuées sous **SIL Open Font License 1.1**. Le texte intégral reçu est conservé dans `docs/licenses/fonts/OFL-noto-sans.txt`, et dans l'application à côté des glyphes de chaque style : `assets/map-glyphs/openfreemap-v1/Noto Sans {Regular,Bold,Italic}/LICENSE.md`.
+
+Ces fichiers PBF sont les glyphes prétraités officiels de **MapLibre demotiles**, source utilisée par **OpenFreeMap** : le dépôt `hyperknot/openfreemap-styles`, `fonts/README.md` et `fonts/collect.sh`, indique explicitement la copie de `maplibre/demotiles/font/Noto*` vers les ressources OFM. Les polices, SDF, noms de fontstack et octets PBF n'ont pas été régénérés, retouchés ou renommés.
+
+Source des PBF et licences : `https://github.com/maplibre/demotiles/tree/601ae60796ceceda2cbd2ed3d2ea92d17a84be4b/font`, avec licence OFL identique pour les trois dossiers. La provenance OFM est déjà conservée dans `docs/evidence/cw076-qualified-20261104/core-cli/ofm-font-source-proof.json` (collecteur officiel épinglé `006ea5796803ba2df4330888836cb0a8f17473b4`).
+
+Les 30 blocs (10 par style) couvrent des **glyphes présents** dans les plages 0–1023, 7680–7935, 8192–8703, 11264–11519, 42752–43007 et 43776–44031 : Latin de base/suppléments/étendu, signes combinatoires, ponctuation et symboles voisins. Certains codes de ces plages n'existent pas dans les fontes upstream. Il ne s'agit pas d'une couverture de tous les points Unicode, ni d'une couverture mondiale. Le manifeste et la validation comptent **1477 codes présents par style**, 1 897 204 octets PBF au total. Les caractères français, ligatures œ/Œ, apostrophe typographique et espace fine insécable U+202F du témoin sont réellement présents dans les trois styles.
+
+La lecture embarquée est locale, même quand le fond distant est désactivé, mais reste soumise à la garde de ressource et au propriétaire vivant de la vue. Elle ne donne aucune autorisation réseau ; les autres blocs restent sur la voie distante existante et son consentement. L'attribution cartographique OpenFreeMap/OpenMapTiles/OpenStreetMap demeure inchangée. La police Noto est le compromis explicitement adopté par Claude D-48 ; SpaceGrotesk/Barlow ne sont pas utilisées pour ces glyphes.

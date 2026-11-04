@@ -129,10 +129,15 @@ class MapLibreStyleTest {
                 emptyList(),null,false,dark=dark,motion=motion)).jsonObject
             fun paint(id:String)=style.getValue("layers").jsonArray.map {it.jsonObject}
                 .single {it.getValue("id").jsonPrimitive.content==id}.getValue("paint").jsonObject
-            assertEquals("#0E7C66",paint("route-line").getValue("line-color").jsonPrimitive.content)
+            val expected = com.programmesport.map.RouteOverlayStyle.palette(dark)
+            assertEquals(expected.route,paint("route-line").getValue("line-color").jsonPrimitive.content)
             assertEquals(4.0,paint("route-line").getValue("line-width").jsonPrimitive.double,0.0)
-            assertEquals("#FFFFFF",paint("route-halo").getValue("line-color").jsonPrimitive.content)
-            assertEquals("#7051CA",paint("measured-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals(expected.contour,paint("route-halo").getValue("line-color").jsonPrimitive.content)
+            assertEquals(7.0,paint("route-halo").getValue("line-width").jsonPrimitive.double,0.0)
+            assertEquals(expected.measured,paint("measured-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals(4.5,paint("measured-line").getValue("line-width").jsonPrimitive.double,0.0)
+            assertEquals(expected.contour,paint("measured-halo").getValue("line-color").jsonPrimitive.content)
+            assertEquals(7.5,paint("measured-halo").getValue("line-width").jsonPrimitive.double,0.0)
             assertEquals("#7051CA",paint("measured-anchor").getValue("circle-color").jsonPrimitive.content)
             assertEquals("#267BC4",paint("live-position-dot").getValue("circle-color").jsonPrimitive.content)
             assertEquals(if(motion)150 else 0,paint("tiles-IGN").getValue("raster-fade-duration").jsonPrimitive.int)

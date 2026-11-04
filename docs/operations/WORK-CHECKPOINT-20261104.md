@@ -6,9 +6,9 @@ Source applicative publiée pour la prochaine paire D20 de test : `7a434f8f58080
 
 Claude a publié D48/CW077 sur `152aa39f254ea866ea594d259fef86a67036d983` ; ses trois documents sont fusionnés. Le conflit du registre conserve la nouvelle ligne077 et les anciens blocs déjà replacés dans leurs lignes canoniques, sans les dupliquer en fin de fichier.
 
-Trois défauts concrets sont reçus : suppression régionale sans propriétaire occupé ; erreurs de suppression ignorées ; signe d’alerte absent de l’empreinte de séance. La contre-épreuve Gradle741c022 est rouge (2 échecs,1 succès) et les témoins CLI IO/Coach sont rouges avant, verts après leurs corrections. Le code réuni et les nouveaux parcours UI attendent la qualification ciblée. Preuves : `docs/evidence/regional-delete-coach-20261104`.
+Trois défauts concrets sont reçus : suppression régionale sans propriétaire occupé ; erreurs de suppression ignorées ; signe d’alerte absent de l’empreinte de séance. La contre-épreuve Gradle741c022 est rouge (2 échecs,1 succès) et les témoins CLI IO/Coach sont rouges avant, verts après leurs corrections. Le code réuni b677 est qualifié :29 tests frais réussis, compilation native réussie, Lint0 erreur/102 avertissements ; sortieOS0 réelle à07:22:34UTC. Les3173 entrées et le SDK sont conformes. Preuves : `docs/evidence/regional-delete-coach-20261104`.
 
-La source D20 de test7a reste distincte de cette convergence qui avance. Aucun nouvel APK reçu. Les tâches D48 contraste/glyphes continuent sur copies isolées pendant cette qualification. Leurs résultats ne sont pas anticipés.
+La source D20 de test7a reste distincte de cette convergence qui avance. Aucun nouvel APK reçu. Le lot D48 suivant reçoit les contrastes, les vrais glyphes PBF et trois TTF Noto pour les bitmaps/Canvas ; ses nouveaux tests restent à exécuter sur sa propre source figée. Preuves de réception : `docs/evidence/d48-received-20261104`.
 
 ## Qualification antérieure conservée
 
@@ -47,7 +47,7 @@ La paire signée D20 nécessite le signataire existant : aucune variable de sign
 
 Codex Test Local porte les essais S21+, les 32 captures CW076 et les collectes C14/C18. Candidate16 et acquis physiques conservés ; pas de rejeu des acquis ni de `pm clear`. Les nouvelles preuves restent à recevoir.
 
-Claude doit arbitrer les contraintes incompatibles de contraste et la police des glyphes : commentaire PR285 6619267871. Le prototype local de glyphes demeure une preuve documentaire, sans intégration production ni promesse de couverture mondiale. Le plafond cloud avant envoi reste protégé en attendant son arbitrage.
+D48 répond aux arbitrages de contraste et de police demandés au commentaire PR285 6619267871. Le prototype local de glyphes demeure une preuve documentaire, sans intégration production ni promesse de couverture mondiale. D48 maintient le plafond de l’application et réserve au propriétaire la limite dans les consoles fournisseurs ; aucune garantie de facturation fournisseur n’est revendiquée.
 
 Aucun visa de style, de performance physique ou de livraison privée finale n’est acquis. Les worktrees, résultats rouges et sources antérieures restent préservés. Reprendre par rafraîchissement des références/messages et réception des deltas utiles, sans rejouer les campagnes déjà acquises.
 

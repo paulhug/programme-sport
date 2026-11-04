@@ -1,0 +1,112 @@
+{
+  "frozen": true,
+  "source": "b677db9d8c6e5db99ce1e4395f95fe137326eef5",
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.regional.RegionalMapTest",
+      "com.programmesport.regional.RegionalMapDeletionIoTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+      "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+      "com.programmesport.adaptive.SessionChangeRedFlagContextTest",
+      "com.programmesport.adaptive.SessionChangeGuardSheetTest"
+    ]
+  },
+  "reason": "Exact six received source classes verified: all29@Test methods; no multi-SDK expansion in these classes. Actual JUnit remains count authority.",
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "expectedCountsInformational": {
+    "engineCore": 11,
+    "appUi": 18,
+    "total": 29
+  },
+  "countAuthority": "Actual fresh JUnit XML, not predicted count",
+  "sourceMethodContracts": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.regional.RegionalMapTest",
+      "declaredTestMethods": [
+        "tileIdsMatchThePublishedVectors",
+        "aShortRoadRoundTripsAtTwoZoomsWithoutAStraightJoin",
+        "courmayeurAndAorakiReopenFromDiskAndDoNotFillTheGap",
+        "partialCorruptAndInterruptedReplacementDoNotBecomeReady",
+        "processDeathKeepsTheLastValidatedPair",
+        "symlinkHostileArchiveAndWideHashStayHonest",
+        "restoredMtimeDoesNotReuseAStaleHash",
+        "frozenContentIdentityDoesNotHideAMiddleByteChange",
+        "coarseClockOverwriteDoesNotStayReady",
+        "offlineStyleHasNoRemoteTileUrlAndKeepsAGapInTheTrace"
+      ],
+      "count": 10,
+      "configLines": []
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.regional.RegionalMapDeletionIoTest",
+      "declaredTestMethods": [
+        "aNonemptyUnexpectedDirectoryCannotBeReportedAsACompletedDeletion"
+      ],
+      "count": 1,
+      "configLines": []
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+      "declaredTestMethods": [
+        "deletingAnArchiveOwnsTheSlotBeforeDiskDispatchAndRejectsCompetingStarts",
+        "stoppingDuringDeletionWaitsForRemovalAndSelectionPublication",
+        "aCancelledOwnerCannotDeleteOrLeaveBusyStuck",
+        "aFailedPartialRemovalRevalidatesFilesBeforeKeepingAReadySelection",
+        "failedRevalidationCannotKeepADeletedArchiveInTheReadyList"
+      ],
+      "count": 5,
+      "configLines": [
+        "@Config(sdk=[34],application=TestSportApplication::class)"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+      "declaredTestMethods": [
+        "preparationNeverFetchesAndExplicitDownloadSelectsOnlyCompleteArchive",
+        "cancellationStopsSuspendedTransportAndNeverPublishesPartialArchive",
+        "busyOwnerRejectsSecondStartAndPrivateTransportFailureStaysPrivate",
+        "aStaleReviewedPlanCannotStartItsReplacementBeforeTheFirstFetch"
+      ],
+      "count": 4,
+      "configLines": [
+        "@Config(sdk=[34],application=TestSportApplication::class)"
+      ]
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SessionChangeRedFlagContextTest",
+      "declaredTestMethods": [
+        "anExistingPainBecomingAnAlertInvalidatesTheDisplayedSessionContext"
+      ],
+      "count": 1,
+      "configLines": []
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.SessionChangeGuardSheetTest",
+      "declaredTestMethods": [
+        "theSheetShowsTheBodyweightSessionBeforeStart",
+        "aRunSheetShowsThePaceBand",
+        "changingDurationDropsThePendingResultAndALateAnswerCannotReplaceIt",
+        "closingTheSheetCancelsTheConsultationAndWritesNothing",
+        "aCalculationErrorLeavesTheSheetUsableAndARetryCanSucceed",
+        "aSecondTapDoesNotStartTwiceAndAContextChangeClearsTheProposal",
+        "keepingThePlannedSessionStillWritesNothing",
+        "anExistingPainBecomingAnAlertRemovesTheDisplayedSessionBeforeAnotherGesture"
+      ],
+      "count": 8,
+      "configLines": [
+        "@Config(sdk = [36], qualifiers = \"fr-rFR-w400dp-h2400dp\", application = TestSportApplication::class)"
+      ]
+    }
+  ]
+}

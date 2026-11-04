@@ -6,8 +6,6 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Typeface
-import androidx.core.content.res.ResourcesCompat
 import com.programmesport.regional.RegionalLabels
 import org.maplibre.android.style.layers.TransitionOptions
 import android.os.Build
@@ -146,8 +144,9 @@ internal object GuardedMapResources {
             if (!installed) {
                 val standard = ModuleProviderImpl()
                 val contentCache=MapLibreRasterCaching.contentCache(context.applicationContext)
+                val bundledGlyphs=BundledMapGlyphs(context.applicationContext.assets::open)
                 MapLibre.setModuleProvider(object : ModuleProvider by standard {
-                    override fun createHttpRequest(): HttpRequest = GuardedTileRequest().usingContentCache(contentCache)
+                    override fun createHttpRequest(): HttpRequest = GuardedTileRequest().usingContentCache(contentCache).usingBundledGlyphs(bundledGlyphs)
                 })
                 // SDK resource errors may contain tile URLs (and therefore map coordinates).
                 // The product's generic status remains available without a native URL log.
@@ -183,6 +182,10 @@ internal class GuardedTileRequest(
     private var completion: HttpResponder? = null
     private var permit:GuardedMapResources.Permit?=null
     private var contentCache:MapLibreRasterContentCache?=null
+    private var bundledGlyphs:BundledMapGlyphs?=null
+    internal fun usingBundledGlyphs(glyphs:BundledMapGlyphs):GuardedTileRequest=apply {
+        synchronized(gate) {check(job==null && completion==null);bundledGlyphs=glyphs}
+    }
     internal fun usingContentCache(cache:MapLibreRasterContentCache):GuardedTileRequest=apply {
         synchronized(gate) {check(job==null && completion==null);contentCache=cache}
     }
@@ -199,6 +202,11 @@ internal class GuardedTileRequest(
             permit=admitted
             val cacheTicket=contentCache?.ticket()
             job = CoroutineScope(Dispatchers.IO).launch {
+                // Font delivery is not a geographic tile success/refusal. In particular a
+                // bundled glyph must never clear a failed basemap request's diagnostic.
+                val visibleLoad = this@GuardedTileRequest.visibleLoad &&
+                    (com.programmesport.map.VectorBasemapSource.resource(resource?.second.orEmpty())?.kind !=
+                        com.programmesport.map.VectorBasemapSource.Kind.GLYPH)
                 val attempt = MapLoadCenter.retries.value
                 var queued = 0L
                 var observation: TileObservation? = null
@@ -247,6 +255,9 @@ internal class GuardedTileRequest(
                     }
                     var diskReuse=false
                     fun remembered():MapTileResponse? {
+                        // Only after exact resource admission and a live owner. Bundled Latin names
+                        // remain available offline; they grant no remote request or sibling consent.
+                        bundledGlyphs?.read(url)?.let {return it}
                         if(etag.isNotEmpty() || modified.isNotEmpty())return null
                         SeenTiles.read(url)?.let {return it}
                         return try {contentCache?.read(url)?.also {diskReuse=true}} catch(_:Exception) {null}
@@ -674,13 +685,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 val base=mapLabels(route,features) + if(regionalMode) regionalLabels else emptyList()
                 val typed=if(regionalMode)regionalTypedLabels else emptyList()
                 val labels=base + typed.map {it.point to it.text}
-                // Bundled application fonts, read off Main alongside bitmap shaping; no glyph request.
-                val regular=ResourcesCompat.getFont(context,R.font.space_grotesk_500) ?: Typeface.DEFAULT
-                val demiBold=ResourcesCompat.getFont(context,R.font.space_grotesk_700) ?: Typeface.DEFAULT_BOLD
+                // D48: actual bundled Noto faces, including a real italic; no glyph/network request.
+                val fonts=NotoMapTypefaces.load(context)
                 labels.forEachIndexed { index,label ->
                     ensureActive()
                     val role=if(index<base.size)RegionalLabels.Role.SETTLEMENT else typed[index-base.size].role
-                    images.add(localLabelBitmap(label.second,density,darkBasemap,role,regular,demiBold))
+                    images.add(localLabelBitmap(label.second,density,darkBasemap,role,fonts))
                 }
                 (if(local)offlineFeatureJson(features).toString() else null) to mapLabelJson(labels).toString()
             }
@@ -824,11 +834,11 @@ internal fun localMapLabelStyle(role:RegionalLabels.Role,dark:Boolean):LocalMapL
 }
 
 private fun localLabelBitmap(label:String,density:Float,dark:Boolean,role:RegionalLabels.Role,
-    regular:Typeface,demiBold:Typeface):Bitmap {
+    fonts:NotoMapTypefaces.Faces):Bitmap {
     val style=localMapLabelStyle(role,dark)
     val text=Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize=12*density;color=android.graphics.Color.parseColor(style.color)
-        typeface=Typeface.create(if(style.demiBold)demiBold else regular,if(style.italic)Typeface.ITALIC else Typeface.NORMAL)
+        typeface=fonts.select(italic=style.italic,bold=style.demiBold)
     }
     val padding=4*density
     val metrics=text.fontMetrics
@@ -973,10 +983,13 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         rendered.addAll(regional.layers)
     }
     data("alternatives",mapRouteJson(alternatives.filter {it.id!=route?.id}));line("alternative-halo","alternatives","#FFFDF7",5f,.85f);line("alternative-lines","alternatives","#8C8198",2.5f,.72f)
-    data("route",mapRouteJson(listOfNotNull(route)));line("route-halo","route","#FFFFFF",8f);line("route-line","route","#0E7C66",4f)
+    val tracePalette = com.programmesport.map.RouteOverlayStyle.palette(dark)
+    data("route",mapRouteJson(listOfNotNull(route)))
+    line("route-halo","route",tracePalette.contour,com.programmesport.map.RouteOverlayStyle.haloWidth(4f))
+    line("route-line","route",tracePalette.route,4f)
     data(com.programmesport.outing.MeasuredTrace.MAP_SOURCE, com.programmesport.outing.MeasuredTrace.geoJson(measured))
-    line("measured-halo", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "#FFFDF7", 7f)
-    line("measured-line", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "#7051CA", 4.5f)
+    line("measured-halo", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, tracePalette.contour, com.programmesport.map.RouteOverlayStyle.haloWidth(4.5f))
+    line("measured-line", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, tracePalette.measured, 4.5f)
     data(com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE, com.programmesport.outing.MeasuredTrace.anchorJson(measuredAnchors))
     layer("measured-anchor","circle",com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE,paint("circle-radius" to JsonPrimitive(6),"circle-color" to literal("#7051CA"),
         "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))

@@ -1,0 +1,18 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt": {
+    "before": "0a3e5ae1d2a2f1f85050283aa4b7ad2b42eeffaafb3006b522c7c07d8f306b7c",
+    "after": "146f8c011ca70387f33207d0ba50f04a027360eff4ce2de3f10f3cf8c1885ac5"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt": {
+    "before": "754dbc18c0c6408140f6459415f903ec962109ff131c0cef43178167c56b1e6d",
+    "after": "b1b03a9876bde015186fd1dbda3b466aca3df3608bffcc3b6a29191d46df0212"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt": {
+    "before": "b42d84afcc2da706d78fd0862003b7adead1ad787f1d412928b7b9eeebaa97f4",
+    "after": "19aa1fb081a23001184feaf6832bcdc5ca26ba8ab54b38fd89351005205a358f"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/regional/RegionalMapStore.kt": {
+    "before": "b15c3fc64cf549dc444eb59c5fd0bf5dc12dbf17bdf2799a7d231eb4f9bd0c33",
+    "after": "c47982f86b9589e6d7e69b686036b8a3145bc39cc3411fbacca39b2434a83361"
+  }
+}
