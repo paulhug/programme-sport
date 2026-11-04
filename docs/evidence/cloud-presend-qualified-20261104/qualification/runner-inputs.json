@@ -1,0 +1,7 @@
+{
+  "run.py": "c2377afc6430cb371a5b72f61d35a49c96b06a00d8a117a51766e7814c0dccbc",
+  "collect.py": "cf4efae0c3fd238d088e7729c4df9e1bc479e5b3a527cefeafb403d7408d548b",
+  "targeted-selection.json": "ccb56531ead8e228e1aa6abf2f3093ce87af4cf5af2744cb251749ea95bd5aef",
+  "author-combined.patch": "7f49098974bd64d52a0ea358a6b06adc9358fdf981b049befffb45417955996f",
+  "author-source-manifest.json": "db4181a14899b42a83417964b74fb370be50d505555200af0f6b8505495a9fa5"
+}

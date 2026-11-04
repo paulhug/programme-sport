@@ -2,6 +2,10 @@
 
 Source applicative publiée et figée pour la prochaine paire D20 : `0d563e4055e755179016c2ff5bf0a2ca6112f095`, arbre `9682859450f8b10da4a52e5a64aa7287bca75b35`. Branche centrale `codex/convergence-experience-20261102`, PR privée #285. Claude CW076 `64fca74c01349f1e51b87e3361a739004bec9c77` intégré. Les commits ultérieurs d’outillage ou de documentation ne remplacent pas cette épingle applicative.
 
+## Correctif reçu après la candidate de carte
+
+`b1fa0672c99be042fd5c91d5a2fa8053d60589cf` ajoute la revalidation locale de la réservation cloud après ouverture HTTP et avant écriture. Qualification :39/39 cas et Lint0erreur, preuves `docs/evidence/cloud-presend-qualified-20261104`. Aucun plafond facturé fournisseur garanti. La candidate de carte0d563 reste séparée. Consolidation complète9modules préparée après réception de ces preuves ; lire son état réel dans le checkpoint workspace, ne pas supposer qu’elle tourne après interruption.
+
 ## Résultats reçus
 
 - CW076 : 126 tests ciblés réussis, compilation AndroidTest et Lint réussis ; 3169 entrées source/build inchangées pendant qualification. Preuves : `docs/evidence/cw076-qualified-20261104`.

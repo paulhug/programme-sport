@@ -1,0 +1,28 @@
+{
+  "base": "0d563e4055e755179016c2ff5bf0a2ca6112f095",
+  "patches": {
+    "red-tests.patch": "dc7a05d5551986f50c555189d32c61c8a3ab4a8cfac02c1726cf42f4d021dab6",
+    "fix-and-core-tests.patch": "26b65db944ed727c80b95a27b3aa8c10e62066fdb87abb8f7d82ee33d2b076d1",
+    "combined.patch": "7f49098974bd64d52a0ea358a6b06adc9358fdf981b049befffb45417955996f"
+  },
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt",
+      "sha256": "300a7090a4ce39e7636b3af6d3ad045b39d58ca54509a29a28beadfe832c4e98"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudBudgetPreSendBoundaryTest.kt",
+      "sha256": "699751bc937e98410223d1e0def8f15051d95e99f1effb6827c11dcb89336e47"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt",
+      "sha256": "ad4655aafea71e16e063837a89a77967d9243e6f1ed8ee1a1b8c579c59350422"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/CloudBudgetLedgerTest.kt",
+      "sha256": "7948f7bdc4caf4fa32d83e2d4d48e55a74a95a7d7f1a5a7321386eb057543de9"
+    }
+  ],
+  "gradleRun": false,
+  "externalCalls": 0
+}

@@ -1,0 +1,21 @@
+{
+  "patchSha256": "7f49098974bd64d52a0ea358a6b06adc9358fdf981b049befffb45417955996f",
+  "reviewers": [
+    "root",
+    "journeys"
+  ],
+  "decision": "receive and run targeted qualification",
+  "publicRevocation": "pause/key removal cancels owning assistant job; ensureActive after budget read protects arbiter; production chat additionally checks accessRevision",
+  "limits": [
+    "local snapshot check is not atomic with network write",
+    "not a provider billing ceiling guarantee",
+    "no external provider call executed"
+  ],
+  "scope": [
+    "CloudBudgetLedgerTest",
+    "CloudBudgetPreSendBoundaryTest",
+    "CloudD45SpendingTest",
+    "CloudTransportRevocationBoundaryTest",
+    "lintDebug"
+  ]
+}
