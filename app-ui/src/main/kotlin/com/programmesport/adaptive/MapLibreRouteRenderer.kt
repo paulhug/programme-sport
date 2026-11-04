@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import android.content.Context
 import android.content.ComponentCallbacks2
 import android.content.res.Configuration
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -77,21 +79,31 @@ internal object GuardedMapResources {
         fun tileUrl(url:String)=url+(if('?' in url) "&" else "?")+OWNER+key
         override fun close()=update(key,false,true)
     }
-    fun openView():View = synchronized(gate) {
-        val key=java.util.UUID.randomUUID().toString().replace("-","")
-        views[key]=false;View(key)
+    fun openView():View {
+        val view=synchronized(gate) {
+            val key=java.util.UUID.randomUUID().toString().replace("-","")
+            views[key]=false;View(key)
+        }
+        try {syncSdkResourceAccess()} catch(failure:Throwable) {
+            // No caller owns this token yet, so a failed SDK publication must retire it here.
+            try {view.close()} catch(cleanup:Throwable) {if(cleanup!==failure)failure.addSuppressed(cleanup)}
+            throw failure
+        }
+        return view
     }
     private fun update(key:String,enabled:Boolean,remove:Boolean) {
         val retired=synchronized(gate) {
-            if(key !in views)return
-            if(remove)views.remove(key) else views[key]=enabled
-            online.set(views.values.any {it})
-            if(!enabled)requests.filterValues {it.view==key && (remove || !it.cacheOnly)}.map { (request,permit)->
-                permit.active.set(false);request to permit
-            } else emptyList()
+            if(key !in views)emptyList() else {
+                if(remove)views.remove(key) else views[key]=enabled
+                online.set(views.values.any {it})
+                if(!enabled)requests.filterValues {it.view==key && (remove || !it.cacheOnly)}.map { (request,permit)->
+                    permit.active.set(false);request to permit
+                } else emptyList()
+            }
         }
         // Never enter a responder/JNI lock while holding the resource registry lock.
-        retired.forEach {(request,permit)->request.revokeConsent(permit)}
+        try {retired.forEach {(request,permit)->request.revokeConsent(permit)}}
+        finally {syncSdkResourceAccess()}
     }
     fun permitted(permit:Permit?):Boolean=synchronized(gate) {
         !purgeState.value && permit!=null && !permit.cacheOnly && permit.active.get() && views[permit.view]==true
@@ -111,7 +123,7 @@ internal object GuardedMapResources {
     internal fun remember(permit:Permit?,url:String,response:MapTileResponse):Boolean=synchronized(gate) {
         if(!permitted(permit))false else {SeenTiles.keep(url,response);true}
     }
-    internal fun beginCachePurge():AutoCloseable {
+    internal fun beginCachePurge():AutoCloseable = try {
         val retired=synchronized(gate) {
             check(!purgeState.value)
             purgeState.value=true
@@ -121,8 +133,11 @@ internal object GuardedMapResources {
         }
         retired.forEach {(request,permit)->request.revokeConsent(permit)}
         val open=AtomicBoolean(true)
-        return AutoCloseable {if(open.compareAndSet(true,false))synchronized(gate) {purgeState.value=false}}
-    }
+        AutoCloseable {if(open.compareAndSet(true,false)) {
+            synchronized(gate) {purgeState.value=false}
+            syncSdkResourceAccess()
+        }}
+    } finally {syncSdkResourceAccess()}
     fun unregister(request:GuardedTileRequest) {
         synchronized(gate) {requests.remove(request)?.active?.set(false)}
     }
@@ -135,9 +150,16 @@ internal object GuardedMapResources {
     /** Isolated fixture cleanup only; normal disposal retires exactly its own view. */
     internal fun revokeAll() {
         val retired=synchronized(gate) {views.keys.toList()}
-        retired.forEach {update(it,false,true)}
+        try {retired.forEach {update(it,false,true)}} finally {syncSdkResourceAccess()}
     }
     private var installed = false
+    private var installedFactory:ModuleProvider?=null
+    private val localResourceAccess=NativeMapLocalResourceAccess {MapLibre.setConnected(it)}
+    @Synchronized private fun syncSdkResourceAccess() {
+        val state=synchronized(gate) {views.isNotEmpty() to purgeState.value}
+        val factoryOwned=installed && installedFactory!=null && MapLibre.getModuleProvider()===installedFactory
+        localResourceAccess.update(factoryOwned,state.first,state.second)
+    }
     @Synchronized fun initialize(context: Context): Boolean {
         if (Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) return false
         return runCatching {
@@ -145,9 +167,12 @@ internal object GuardedMapResources {
                 val standard = ModuleProviderImpl()
                 val contentCache=MapLibreRasterCaching.contentCache(context.applicationContext)
                 val bundledGlyphs=BundledMapGlyphs(context.applicationContext.assets::open)
-                MapLibre.setModuleProvider(object : ModuleProvider by standard {
+                val osNetwork=context.applicationContext.getSystemService(ConnectivityManager::class.java)
+                val factory=object : ModuleProvider by standard {
                     override fun createHttpRequest(): HttpRequest = GuardedTileRequest().usingContentCache(contentCache).usingBundledGlyphs(bundledGlyphs)
-                })
+                        .usingNetworkAvailability {nativeMapOsNetworkAvailable(osNetwork)}
+                }
+                MapLibre.setModuleProvider(factory)
                 // SDK resource errors may contain tile URLs (and therefore map coordinates).
                 // The product's generic status remains available without a native URL log.
                 Logger.setVerbosity(Logger.NONE)
@@ -155,7 +180,9 @@ internal object GuardedMapResources {
                 MapLibreSdkTileTransport.install()
                 // SDK13.6.1 requires this before a MapView loads its first style.
                 MapLibreRasterCaching.configureSdk(context.applicationContext)
+                installedFactory=factory
                 installed = true
+                syncSdkResourceAccess()
             }
             true
         }.getOrDefault(false)
@@ -393,6 +420,12 @@ internal fun nativeTileRequestAllowed(value:String):Boolean =
             layer.covers(x,y,z) && value==layer.url(x,y,z)
     }
 }.getOrDefault(false)
+
+internal fun nativeMapOsNetworkAvailable(manager:ConnectivityManager?):Boolean = try {
+    manager?.activeNetwork?.let {network ->
+        manager.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)==true
+    }==true
+} catch(_:SecurityException) {false}
 
 internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources.initialize(context)
 
