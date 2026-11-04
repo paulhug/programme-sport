@@ -1,3 +1,11 @@
+# Qualification980 et prochaine paire de banc — 4 novembre2026
+
+Source980fd149f591acd345a5bdc1fe7d1f59c6942fea, arbre5aded5e2ca933aa86712d4aad986157de521a51c :28cas fraisPASS, AndroidTest compile/Lint exécutés0erreur106warnings,3314entrées/SDK inchangés. [Preuves et relais prêt](docs/evidence/cw082-980-qualified-20261104/README.md). Départ834 installé ; carte writer/reader puis8cartes+2bandeauxCW081, C18 acquis exclu. Aucun nouvel APK ou résultat physique980 encore reçu.
+
+Le full6ba conserve son rouge Phantom ; sa correction passe dans les28cas980, sans transformer cette provenance en full frais global. L’anticipation caméra CW082read-only après déverrouillage est revue isolément et reste à intégrer/qualifier ; elle ne fait pas partie de980.
+
+---
+
 # État courant — 4 novembre 2026
 
 Le banc a installé83415aad sans effacement : C18 acquis (163,4ms pour10k,430FrameMetrics/0perte/cleanup), carte baseline refusée premièrePixelCopy1088ms, reader non exécuté. [Reçu](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6633950724). Aucun FPS mesuré.

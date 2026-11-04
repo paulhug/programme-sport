@@ -1,0 +1,9 @@
+{
+  "supplement": "/workspace/cw081-footway-order-evidence/supplement.patch",
+  "supplementSha256": "78bb45c34f2ece1091ebeb9a6501fd00b9a8192e8eec1b3c937ea566be04c133",
+  "source": "engine-core/src/test/kotlin/com/programmesport/map/FootwayLayerOrderTest.kt",
+  "testSourceSha256": "ab4f25bbe9c72c804c584a2891b3d9103be6e0972c182c3cebc1722f7f66ab41",
+  "declaredTestMethods": [
+    "footwaysStayBelowAllStreetsAndCasingsWhileTrailsStayAboveThemInBothThemes"
+  ]
+}

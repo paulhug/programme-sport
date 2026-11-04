@@ -1,0 +1,167 @@
+{
+  "source": "980fd149f591acd345a5bdc1fe7d1f59c6942fea",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "engine-core": [
+      "com.programmesport.map.Cw081MapStyleTest",
+      "com.programmesport.map.VectorBasemapTest",
+      "com.programmesport.regional.RegionalOfflineStyleTest",
+      "com.programmesport.map.RouteOverlayContrastTest",
+      "com.programmesport.map.FootwayLayerOrderTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.MapLibreStyleTest",
+      "com.programmesport.adaptive.PhantomSessionJourneyTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodContractsMatchActualJUnit": true,
+    "exactly28FreshHostCases": true,
+    "exactModuleCaseTotals": true
+  },
+  "uniqueHostCases": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.map.Cw081MapStyleTest",
+        "com.programmesport.map.VectorBasemapTest",
+        "com.programmesport.regional.RegionalOfflineStyleTest",
+        "com.programmesport.map.RouteOverlayContrastTest",
+        "com.programmesport.map.FootwayLayerOrderTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.map.Cw081MapStyleTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.map.Cw081MapStyleTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.map.FootwayLayerOrderTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.map.FootwayLayerOrderTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.map.RouteOverlayContrastTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.map.RouteOverlayContrastTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.map.VectorBasemapTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.map.VectorBasemapTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalOfflineStyleTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalOfflineStyleTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.MapLibreStyleTest",
+        "com.programmesport.adaptive.PhantomSessionJourneyTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.MapLibreStyleTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreStyleTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.PhantomSessionJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.PhantomSessionJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 106
+    },
+    "retainedReports": false,
+    "taskOutcomes": {
+      ":app-ui:lintDebug": "EXECUTED",
+      ":app-ui:lintReportDebug": "EXECUTED",
+      ":app-ui:lintAnalyzeDebug": "EXECUTED"
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "globalP4AdmissionGranted": false,
+  "caseContractProblems": [],
+  "nativeCollectorExecuted": false,
+  "scope": "CW081 footway-order28 fresh host cases; unchanged attribution/image6 excluded; native typecheck and Lint actual outcomes only",
+  "sourceInputCount": 3314,
+  "collectedAtUtc": "2026-11-04T16:02:34.035857+00:00"
+}

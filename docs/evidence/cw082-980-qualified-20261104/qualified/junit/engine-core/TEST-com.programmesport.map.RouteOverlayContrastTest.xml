@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.map.RouteOverlayContrastTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T15:50:57.326Z" hostname="9539f5c5dc39" time="0.027">
+  <properties/>
+  <testcase name="contourAddsOnePointFivePixelsOnEachSideWithoutChangingLineWidth" classname="com.programmesport.map.RouteOverlayContrastTest" time="0.001"/>
+  <testcase name="aSingleHexCannotMeetThreeAgainstBothLightAndDarkWater" classname="com.programmesport.map.RouteOverlayContrastTest" time="0.0"/>
+  <testcase name="eightModePairedLineColoursExceedThreeWithoutCountingTheContour" classname="com.programmesport.map.RouteOverlayContrastTest" time="0.026"/>
+  <system-out><![CDATA[D48 mode=light role=route colour=#0A5A4B background=forest/#CDDCC8 contrast=5.691615930139047 contour_counted=false
+D48 mode=light role=route colour=#0A5A4B background=water/#8DBDCF contrast=4.001821699572101 contour_counted=false
+D48 mode=light role=measured colour=#55389F background=forest/#CDDCC8 contrast=5.980314265247997 contour_counted=false
+D48 mode=light role=measured colour=#55389F background=water/#8DBDCF contrast=4.204807859609978 contour_counted=false
+D48 mode=dark role=route colour=#4FD1B3 background=forest/#25332A contrast=7.002638974465194 contour_counted=false
+D48 mode=dark role=route colour=#4FD1B3 background=water/#28485A contrast=5.129130341277333 contour_counted=false
+D48 mode=dark role=measured colour=#B79CF0 background=forest/#25332A contrast=5.6930772143495245 contour_counted=false
+D48 mode=dark role=measured colour=#B79CF0 background=water/#28485A contrast=4.169932961249781 contour_counted=false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
