@@ -27,6 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -119,13 +123,22 @@ class NativeCw076StyleCaptureDeviceTest {
         }
     }
 
-    private fun collect(directory: File, name: String, site: Site, zoom: Double, dark: Boolean, row: JSONObject) {
+    /** Same physical pipeline, bounded separate CW081 profile; never invokes the 32-cell test. */
+    internal fun collectCw081Target(directory:File,name:String,siteId:String,zoom:Int,dark:Boolean,row:JSONObject) {
+        check(args.getString("nativeCw081Capture")=="cw081-v1")
+        require(siteId in setOf("lyon","chamonix") && zoom in setOf(15,17))
+        collect(directory,name,sites.single {it.id==siteId},zoom.toDouble(),dark,row,cw081=true)
+    }
+
+    private fun collect(directory: File, name: String, site: Site, zoom: Double, dark: Boolean, row: JSONObject,
+        cw081:Boolean=false) {
         val overlay = mutableStateOf(false)
         val probe = OutdoorPositionProbe()
         probe.renderer.begin(NativeTileDiagnostics.snapshot())
         val nativeView = AtomicReference<MapView>()
         val nativeMap = AtomicReference<MapLibreMap>()
         val nativeWindow = AtomicReference<Window>()
+        val attributionBounds=AtomicReference<RectF>()
         // Public synthetic geometry sized to remain visible at each requested zoom; never written as an outing.
         val delta = 360.0 / 2.0.pow(zoom) * .25
         val points = listOf(GeoPoint(site.point.lat - delta * .4, site.point.lon - delta), site.point,
@@ -155,7 +168,11 @@ class NativeCw076StyleCaptureDeviceTest {
                             { _, _ -> }, {}, null, {}, Modifier.fillMaxSize(), liveFix = fix,
                             locationEnabled = show, positionProbe = probe, externalChrome = true,
                             measured = if (show) listOf(trace) else emptyList())
-                        if (show) Text(com.programmesport.map.VectorBasemapSource.ATTRIBUTION,
+                        if (show && cw081) Box(Modifier.align(Alignment.BottomEnd).onGloballyPositioned { coordinates ->
+                            val r=coordinates.boundsInWindow()
+                            attributionBounds.set(RectF(r.left,r.top,r.right,r.bottom))
+                        }) { OutdoorAttribution2027(com.programmesport.map.VectorBasemapSource.ATTRIBUTION) }
+                        else if (show) Text(com.programmesport.map.VectorBasemapSource.ATTRIBUTION,
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.align(Alignment.BottomEnd).background(MaterialTheme.colorScheme.surface).padding(4.dp))
                         }
@@ -230,6 +247,33 @@ class NativeCw076StyleCaptureDeviceTest {
                         .put("frame_before", image.before).put("frame_after", image.after)
                         .put("stage", "captured_requires_claude_review")
                 } finally { image.bitmap.recycle() }
+                if(cw081 && site.id=="lyon" && zoom==17.0) {
+                    val nativeFrames=settle()
+                    val beforeBounds=RectF(requireNotNull(attributionBounds.get()))
+                    val semantics=compose.onNodeWithTag("outdoor-attribution",useUnmergedTree=true).fetchSemanticsNode()
+                    val actualText=semantics.config[SemanticsProperties.Text].joinToString("") {it.text}
+                    assertEquals(com.programmesport.map.VectorBasemapSource.ATTRIBUTION,actualText)
+                    val frame=capture(scene,nativeWindow.get(),nativeView.get(),nativeMap.get(),site,zoom)
+                    try {
+                        val afterBounds=RectF(requireNotNull(attributionBounds.get()))
+                        assertEquals(beforeBounds,afterBounds)
+                        val left=frame.before.getInt("capture_window_left_px");val top=frame.before.getInt("capture_window_top_px")
+                        val bounds=JSONObject().put("left",beforeBounds.left.toDouble()-left)
+                            .put("top",beforeBounds.top.toDouble()-top).put("right",beforeBounds.right.toDouble()-left)
+                            .put("bottom",beforeBounds.bottom.toDouble()-top)
+                        check(bounds.getDouble("left")>=0 && bounds.getDouble("top")>=0 &&
+                            bounds.getDouble("right")<=frame.bitmap.width && bounds.getDouble("bottom")<=frame.bitmap.height &&
+                            beforeBounds.width()>0 && beforeBounds.height()>0) {"CW081_ATTRIBUTION_INSIDE_REAL_PIXELCOPY_REQUIRED"}
+                        row.put("cw081_attribution_capture",JSONObject().put("site",site.id).put("zoom",17)
+                            .put("theme",if(dark)"dark" else "light").put("source",args.getString("nativeSourceSha"))
+                            .put("parent_capture",name)
+                            .put("component","OutdoorAttribution2027").put("semantics_tag","outdoor-attribution")
+                            .put("text",actualText).put("pixel_source","android_window_pixelcopy_full_map_no_crop_no_redraw")
+                            .put("image",save(directory,"attribution-lyon-z17-${if(dark)"dark" else "light"}.png",frame.bitmap))
+                            .put("bounds_in_image_px",bounds).put("bounds_stable",true)
+                            .put("native_frame_witness",nativeFrames).put("frame_before",frame.before).put("frame_after",frame.after))
+                    } finally {frame.bitmap.recycle()}
+                }
             }
             row.put("activity_closed", true)
         } finally { probe.renderer.end() }
@@ -254,15 +298,22 @@ class NativeCw076StyleCaptureDeviceTest {
             PixelCopy.request(window, bounds, bitmap, { result -> status.set(result); done.countDown() }, Handler(Looper.getMainLooper()))
             check(done.await(5, TimeUnit.SECONDS) && status.get() == PixelCopy.SUCCESS) { "CW076_PIXELCOPY_FAILED_NO_SNAPSHOT_SUBSTITUTE" }
             lateinit var after: JSONObject
+            val afterBounds=Rect()
             scene.onActivity {
                 check(view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
                     (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0)
+                check(view.getLocalVisibleRect(afterBounds))
+                val origin=IntArray(2).also(view::getLocationInWindow);afterBounds.offset(origin[0],origin[1])
+                assertEquals(bounds,afterBounds)
                 assertTrue(cameraMatches(map, site, zoom)); after = geographic(map, view)
             }
             assertEquals(before.getString("style_sha256"), after.getString("style_sha256"))
             assertTrue(before.getInt("rendered_features") > 0 && after.getInt("rendered_features") > 0)
             assertEquals(before.getInt("width_px"), after.getInt("width_px"))
             assertEquals(before.getInt("height_px"), after.getInt("height_px"))
+            for(metadata in listOf(before,after)) metadata.put("capture_window_left_px",bounds.left)
+                .put("capture_window_top_px",bounds.top).put("capture_window_right_px",bounds.right)
+                .put("capture_window_bottom_px",bounds.bottom)
             before.put("pixelcopy_requested_monotonic_ns", requested)
             after.put("pixelcopy_finished_monotonic_ns", SystemClock.elapsedRealtimeNanos())
             return Image(bitmap, before, after)

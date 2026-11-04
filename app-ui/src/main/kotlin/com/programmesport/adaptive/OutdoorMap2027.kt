@@ -405,7 +405,7 @@ internal fun OutdoorAttribution2027(textFr: String) {
 
 @Composable
 private fun AttributionText(textFr: String) {
-    Text(textFr, Modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = .82f))
+    Text(textFr, Modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surface)
         .padding(horizontal = 6.dp, vertical = 2.dp).testTag("outdoor-attribution"),
         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
 }

@@ -685,6 +685,21 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             setTransition={ style,details -> style.setTransition(details) },
             onReady={loaded = true;positionProbe?.renderer?.ready(epoch)})
     }
+    // Transparent pixels still carry an icon collision box; opacity zero could skip placement.
+    // This image belongs to the admitted style and is never painted over the position marker.
+    LaunchedEffect(map, loaded) {
+        val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
+        withMapLabelImages { images ->
+            val image = withContext(Dispatchers.Default) {
+                mapLabelClearanceImage().also { images.add(it) }
+            }
+            withContext(Dispatchers.Main.immediate) {
+                ensureActive()
+                if (lifetime.alive && map?.style === style)
+                    style.addImage(com.programmesport.map.MapLabelClearance.ICON_ID, image)
+            }
+        }
+    }
     // A new local viewport updates data in place. Reloading the entire style at every pan
     // would flash the map and rebuild route/label layers needlessly.
     LaunchedEffect(map,loaded,local,offlineView,route,density,regionalLabels,regionalTypedLabels,regionalMode,darkBasemap) {
@@ -1024,6 +1039,9 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         "circle-color" to literal("#267BC4"),"circle-opacity" to JsonPrimitive(.18f)))
     layer("live-position-dot","circle","live-position",paint("circle-radius" to JsonPrimitive(6),
         "circle-color" to literal("#267BC4"),"circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFFFF")))
+    // SDK places symbol layers from last to first: reserve these real geometries before labels.
+    rendered.addAll(com.programmesport.map.MapLabelClearance.layers("route",
+        com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "live-position"))
     (coverageAreas.ifEmpty { listOfNotNull(bounds) }).takeIf { it.isNotEmpty() }?.let { areas ->
         val rings=areas.map { area->listOf(GeoPoint(area.south,area.west),GeoPoint(area.north,area.west),GeoPoint(area.north,area.east),GeoPoint(area.south,area.east),GeoPoint(area.south,area.west)) }
         sources["coverage"]=JsonObject(mapOf("type" to literal("geojson"),"data" to JsonObject(mapOf("type" to literal("Feature"),"properties" to JsonObject(emptyMap()),

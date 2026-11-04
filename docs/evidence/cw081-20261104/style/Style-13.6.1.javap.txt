@@ -1,0 +1,1188 @@
+Compiled from "Style.java"
+public class org.maplibre.android.maps.Style {
+  protected static final java.lang.String TAG;
+
+  static final java.lang.String EMPTY_JSON;
+
+  private final org.maplibre.android.maps.NativeMap nativeMap;
+
+  private final java.util.HashMap<java.lang.String, org.maplibre.android.style.sources.Source> sources;
+
+  private final java.util.HashMap<java.lang.String, org.maplibre.android.style.layers.Layer> layers;
+
+  private final java.util.HashMap<java.lang.String, android.graphics.Bitmap> images;
+
+  private final org.maplibre.android.maps.Style$Builder builder;
+
+  private boolean fullyLoaded;
+
+  private org.maplibre.android.maps.Style(org.maplibre.android.maps.Style$Builder, org.maplibre.android.maps.NativeMap);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: new           #7                  // class java/util/HashMap
+       8: dup
+       9: invokespecial #9                  // Method java/util/HashMap."<init>":()V
+      12: putfield      #10                 // Field sources:Ljava/util/HashMap;
+      15: aload_0
+      16: new           #7                  // class java/util/HashMap
+      19: dup
+      20: invokespecial #9                  // Method java/util/HashMap."<init>":()V
+      23: putfield      #16                 // Field layers:Ljava/util/HashMap;
+      26: aload_0
+      27: new           #7                  // class java/util/HashMap
+      30: dup
+      31: invokespecial #9                  // Method java/util/HashMap."<init>":()V
+      34: putfield      #19                 // Field images:Ljava/util/HashMap;
+      37: aload_0
+      38: aload_1
+      39: putfield      #22                 // Field builder:Lorg/maplibre/android/maps/Style$Builder;
+      42: aload_0
+      43: aload_2
+      44: putfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      47: return
+
+  public java.lang.String getUrl();
+    Code:
+       0: aload_0
+       1: ldc           #30                 // String getUrl
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: invokeinterface #36,  1           // InterfaceMethod org/maplibre/android/maps/NativeMap.getStyleUri:()Ljava/lang/String;
+      15: areturn
+
+  public java.lang.String getUri();
+    Code:
+       0: aload_0
+       1: ldc           #42                 // String getUri
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: invokeinterface #36,  1           // InterfaceMethod org/maplibre/android/maps/NativeMap.getStyleUri:()Ljava/lang/String;
+      15: areturn
+
+  public java.lang.String getJson();
+    Code:
+       0: aload_0
+       1: ldc           #44                 // String getJson
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: invokeinterface #46,  1           // InterfaceMethod org/maplibre/android/maps/NativeMap.getStyleJson:()Ljava/lang/String;
+      15: areturn
+
+  public java.util.List<org.maplibre.android.style.sources.Source> getSources();
+    Code:
+       0: aload_0
+       1: ldc           #49                 // String getSources
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: invokeinterface #51,  1           // InterfaceMethod org/maplibre/android/maps/NativeMap.getSources:()Ljava/util/List;
+      15: areturn
+
+  public void addSource(org.maplibre.android.style.sources.Source);
+    Code:
+       0: aload_0
+       1: ldc           #54                 // String addSource
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: invokeinterface #56,  2           // InterfaceMethod org/maplibre/android/maps/NativeMap.addSource:(Lorg/maplibre/android/style/sources/Source;)V
+      16: aload_0
+      17: getfield      #10                 // Field sources:Ljava/util/HashMap;
+      20: aload_1
+      21: invokevirtual #59                 // Method org/maplibre/android/style/sources/Source.getId:()Ljava/lang/String;
+      24: aload_1
+      25: invokevirtual #64                 // Method java/util/HashMap.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      28: pop
+      29: return
+
+  public org.maplibre.android.style.sources.Source getSource(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #68                 // String getSource
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #10                 // Field sources:Ljava/util/HashMap;
+      10: aload_1
+      11: invokevirtual #70                 // Method java/util/HashMap.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      14: checkcast     #60                 // class org/maplibre/android/style/sources/Source
+      17: astore_2
+      18: aload_2
+      19: ifnonnull     33
+      22: aload_0
+      23: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      26: aload_1
+      27: invokeinterface #74,  2           // InterfaceMethod org/maplibre/android/maps/NativeMap.getSource:(Ljava/lang/String;)Lorg/maplibre/android/style/sources/Source;
+      32: astore_2
+      33: aload_2
+      34: areturn
+
+  public <T extends org.maplibre.android.style.sources.Source> T getSourceAs(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #77                 // String getSourceAs
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #10                 // Field sources:Ljava/util/HashMap;
+      10: aload_1
+      11: invokevirtual #79                 // Method java/util/HashMap.containsKey:(Ljava/lang/Object;)Z
+      14: ifeq          29
+      17: aload_0
+      18: getfield      #10                 // Field sources:Ljava/util/HashMap;
+      21: aload_1
+      22: invokevirtual #70                 // Method java/util/HashMap.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      25: checkcast     #60                 // class org/maplibre/android/style/sources/Source
+      28: areturn
+      29: aload_0
+      30: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      33: aload_1
+      34: invokeinterface #74,  2           // InterfaceMethod org/maplibre/android/maps/NativeMap.getSource:(Ljava/lang/String;)Lorg/maplibre/android/style/sources/Source;
+      39: areturn
+
+  public boolean removeSource(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #83                 // String removeSource
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: invokeinterface #85,  2           // InterfaceMethod org/maplibre/android/maps/NativeMap.removeSource:(Ljava/lang/String;)Z
+      16: istore_2
+      17: iload_2
+      18: ifeq          30
+      21: aload_0
+      22: getfield      #10                 // Field sources:Ljava/util/HashMap;
+      25: aload_1
+      26: invokevirtual #88                 // Method java/util/HashMap.remove:(Ljava/lang/Object;)Ljava/lang/Object;
+      29: pop
+      30: iload_2
+      31: ireturn
+
+  public boolean removeSource(org.maplibre.android.style.sources.Source);
+    Code:
+       0: aload_0
+       1: ldc           #83                 // String removeSource
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: invokeinterface #91,  2           // InterfaceMethod org/maplibre/android/maps/NativeMap.removeSource:(Lorg/maplibre/android/style/sources/Source;)Z
+      16: istore_2
+      17: iload_2
+      18: ifeq          33
+      21: aload_0
+      22: getfield      #10                 // Field sources:Ljava/util/HashMap;
+      25: aload_1
+      26: invokevirtual #59                 // Method org/maplibre/android/style/sources/Source.getId:()Ljava/lang/String;
+      29: invokevirtual #88                 // Method java/util/HashMap.remove:(Ljava/lang/Object;)Ljava/lang/Object;
+      32: pop
+      33: iload_2
+      34: ireturn
+
+  public void addLayer(org.maplibre.android.style.layers.Layer);
+    Code:
+       0: aload_0
+       1: ldc           #94                 // String addLayer
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: invokeinterface #96,  2           // InterfaceMethod org/maplibre/android/maps/NativeMap.addLayer:(Lorg/maplibre/android/style/layers/Layer;)V
+      16: aload_0
+      17: getfield      #16                 // Field layers:Ljava/util/HashMap;
+      20: aload_1
+      21: invokevirtual #99                 // Method org/maplibre/android/style/layers/Layer.getId:()Ljava/lang/String;
+      24: aload_1
+      25: invokevirtual #64                 // Method java/util/HashMap.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      28: pop
+      29: return
+
+  public void addLayerBelow(org.maplibre.android.style.layers.Layer, java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #102                // String addLayerBelow
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: aload_2
+      12: invokeinterface #104,  3          // InterfaceMethod org/maplibre/android/maps/NativeMap.addLayerBelow:(Lorg/maplibre/android/style/layers/Layer;Ljava/lang/String;)V
+      17: aload_0
+      18: getfield      #16                 // Field layers:Ljava/util/HashMap;
+      21: aload_1
+      22: invokevirtual #99                 // Method org/maplibre/android/style/layers/Layer.getId:()Ljava/lang/String;
+      25: aload_1
+      26: invokevirtual #64                 // Method java/util/HashMap.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      29: pop
+      30: return
+
+  public void addLayerAbove(org.maplibre.android.style.layers.Layer, java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #107                // String addLayerAbove
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: aload_2
+      12: invokeinterface #109,  3          // InterfaceMethod org/maplibre/android/maps/NativeMap.addLayerAbove:(Lorg/maplibre/android/style/layers/Layer;Ljava/lang/String;)V
+      17: aload_0
+      18: getfield      #16                 // Field layers:Ljava/util/HashMap;
+      21: aload_1
+      22: invokevirtual #99                 // Method org/maplibre/android/style/layers/Layer.getId:()Ljava/lang/String;
+      25: aload_1
+      26: invokevirtual #64                 // Method java/util/HashMap.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      29: pop
+      30: return
+
+  public void addLayerAt(org.maplibre.android.style.layers.Layer, int);
+    Code:
+       0: aload_0
+       1: ldc           #107                // String addLayerAbove
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: iload_2
+      12: invokeinterface #111,  3          // InterfaceMethod org/maplibre/android/maps/NativeMap.addLayerAt:(Lorg/maplibre/android/style/layers/Layer;I)V
+      17: aload_0
+      18: getfield      #16                 // Field layers:Ljava/util/HashMap;
+      21: aload_1
+      22: invokevirtual #99                 // Method org/maplibre/android/style/layers/Layer.getId:()Ljava/lang/String;
+      25: aload_1
+      26: invokevirtual #64                 // Method java/util/HashMap.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      29: pop
+      30: return
+
+  public org.maplibre.android.style.layers.Layer getLayer(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #115                // String getLayer
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #16                 // Field layers:Ljava/util/HashMap;
+      10: aload_1
+      11: invokevirtual #70                 // Method java/util/HashMap.get:(Ljava/lang/Object;)Ljava/lang/Object;
+      14: checkcast     #100                // class org/maplibre/android/style/layers/Layer
+      17: astore_2
+      18: aload_2
+      19: ifnonnull     33
+      22: aload_0
+      23: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      26: aload_1
+      27: invokeinterface #117,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.getLayer:(Ljava/lang/String;)Lorg/maplibre/android/style/layers/Layer;
+      32: astore_2
+      33: aload_2
+      34: areturn
+
+  public <T extends org.maplibre.android.style.layers.Layer> T getLayerAs(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #120                // String getLayerAs
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: invokeinterface #117,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.getLayer:(Ljava/lang/String;)Lorg/maplibre/android/style/layers/Layer;
+      16: areturn
+
+  public java.util.List<org.maplibre.android.style.layers.Layer> getLayers();
+    Code:
+       0: aload_0
+       1: ldc           #122                // String getLayers
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: invokeinterface #124,  1          // InterfaceMethod org/maplibre/android/maps/NativeMap.getLayers:()Ljava/util/List;
+      15: areturn
+
+  public boolean removeLayer(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #126                // String removeLayer
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #16                 // Field layers:Ljava/util/HashMap;
+      10: aload_1
+      11: invokevirtual #88                 // Method java/util/HashMap.remove:(Ljava/lang/Object;)Ljava/lang/Object;
+      14: pop
+      15: aload_0
+      16: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      19: aload_1
+      20: invokeinterface #128,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.removeLayer:(Ljava/lang/String;)Z
+      25: ireturn
+
+  public boolean removeLayer(org.maplibre.android.style.layers.Layer);
+    Code:
+       0: aload_0
+       1: ldc           #126                // String removeLayer
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #16                 // Field layers:Ljava/util/HashMap;
+      10: aload_1
+      11: invokevirtual #99                 // Method org/maplibre/android/style/layers/Layer.getId:()Ljava/lang/String;
+      14: invokevirtual #88                 // Method java/util/HashMap.remove:(Ljava/lang/Object;)Ljava/lang/Object;
+      17: pop
+      18: aload_0
+      19: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      22: aload_1
+      23: invokeinterface #130,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.removeLayer:(Lorg/maplibre/android/style/layers/Layer;)Z
+      28: ireturn
+
+  public boolean removeLayerAt(int);
+    Code:
+       0: aload_0
+       1: ldc           #133                // String removeLayerAt
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: iload_1
+      11: invokeinterface #135,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.removeLayerAt:(I)Z
+      16: ireturn
+
+  public void addImage(java.lang.String, android.graphics.Bitmap);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iconst_0
+       4: invokevirtual #138                // Method addImage:(Ljava/lang/String;Landroid/graphics/Bitmap;Z)V
+       7: return
+
+  public void addImage(java.lang.String, android.graphics.Bitmap, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iconst_0
+       4: aload_3
+       5: aload         4
+       7: aload         5
+       9: invokevirtual #142                // Method addImage:(Ljava/lang/String;Landroid/graphics/Bitmap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)V
+      12: return
+
+  public void addImage(java.lang.String, android.graphics.drawable.Drawable);
+    Code:
+       0: aload_2
+       1: invokestatic  #145                // Method org/maplibre/android/utils/BitmapUtils.getBitmapFromDrawable:(Landroid/graphics/drawable/Drawable;)Landroid/graphics/Bitmap;
+       4: astore_3
+       5: aload_3
+       6: ifnonnull     19
+       9: new           #151                // class java/lang/IllegalArgumentException
+      12: dup
+      13: ldc           #153                // String Provided drawable couldn\'t be converted to a Bitmap.
+      15: invokespecial #155                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      18: athrow
+      19: aload_0
+      20: aload_1
+      21: aload_3
+      22: iconst_0
+      23: invokevirtual #138                // Method addImage:(Ljava/lang/String;Landroid/graphics/Bitmap;Z)V
+      26: return
+
+  public void addImage(java.lang.String, android.graphics.drawable.Drawable, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_2
+       1: invokestatic  #145                // Method org/maplibre/android/utils/BitmapUtils.getBitmapFromDrawable:(Landroid/graphics/drawable/Drawable;)Landroid/graphics/Bitmap;
+       4: astore        6
+       6: aload         6
+       8: ifnonnull     21
+      11: new           #151                // class java/lang/IllegalArgumentException
+      14: dup
+      15: ldc           #153                // String Provided drawable couldn\'t be converted to a Bitmap.
+      17: invokespecial #155                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      20: athrow
+      21: aload_0
+      22: aload_1
+      23: aload         6
+      25: iconst_0
+      26: aload_3
+      27: aload         4
+      29: aload         5
+      31: invokevirtual #142                // Method addImage:(Ljava/lang/String;Landroid/graphics/Bitmap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)V
+      34: return
+
+  public void addImage(java.lang.String, android.graphics.Bitmap, boolean);
+    Code:
+       0: aload_0
+       1: ldc           #157                // String addImage
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: iconst_1
+      11: anewarray     #158                // class org/maplibre/android/maps/Image
+      14: dup
+      15: iconst_0
+      16: new           #160                // class org/maplibre/android/maps/Style$Builder$ImageWrapper
+      19: dup
+      20: aload_1
+      21: aload_2
+      22: iload_3
+      23: invokespecial #162                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper."<init>":(Ljava/lang/String;Landroid/graphics/Bitmap;Z)V
+      26: invokestatic  #164                // Method toImage:(Lorg/maplibre/android/maps/Style$Builder$ImageWrapper;)Lorg/maplibre/android/maps/Image;
+      29: aastore
+      30: invokeinterface #168,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.addImages:([Lorg/maplibre/android/maps/Image;)V
+      35: return
+
+  public void addImage(java.lang.String, android.graphics.Bitmap, boolean, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_0
+       1: ldc           #157                // String addImage
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: iconst_1
+      11: anewarray     #158                // class org/maplibre/android/maps/Image
+      14: dup
+      15: iconst_0
+      16: new           #160                // class org/maplibre/android/maps/Style$Builder$ImageWrapper
+      19: dup
+      20: aload_1
+      21: aload_2
+      22: iload_3
+      23: aload         4
+      25: aload         5
+      27: aload         6
+      29: invokespecial #172                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper."<init>":(Ljava/lang/String;Landroid/graphics/Bitmap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)V
+      32: invokestatic  #164                // Method toImage:(Lorg/maplibre/android/maps/Style$Builder$ImageWrapper;)Lorg/maplibre/android/maps/Image;
+      35: aastore
+      36: invokeinterface #168,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.addImages:([Lorg/maplibre/android/maps/Image;)V
+      41: return
+
+  public void addImageAsync(java.lang.String, android.graphics.Bitmap);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iconst_0
+       4: invokevirtual #174                // Method addImageAsync:(Ljava/lang/String;Landroid/graphics/Bitmap;Z)V
+       7: return
+
+  public void addImageAsync(java.lang.String, android.graphics.Bitmap, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iconst_0
+       4: aload_3
+       5: aload         4
+       7: aload         5
+       9: invokevirtual #177                // Method addImageAsync:(Ljava/lang/String;Landroid/graphics/Bitmap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)V
+      12: return
+
+  public void addImageAsync(java.lang.String, android.graphics.drawable.Drawable);
+    Code:
+       0: aload_2
+       1: invokestatic  #145                // Method org/maplibre/android/utils/BitmapUtils.getBitmapFromDrawable:(Landroid/graphics/drawable/Drawable;)Landroid/graphics/Bitmap;
+       4: astore_3
+       5: aload_3
+       6: ifnonnull     19
+       9: new           #151                // class java/lang/IllegalArgumentException
+      12: dup
+      13: ldc           #153                // String Provided drawable couldn\'t be converted to a Bitmap.
+      15: invokespecial #155                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      18: athrow
+      19: aload_0
+      20: aload_1
+      21: aload_3
+      22: iconst_0
+      23: invokevirtual #174                // Method addImageAsync:(Ljava/lang/String;Landroid/graphics/Bitmap;Z)V
+      26: return
+
+  public void addImageAsync(java.lang.String, android.graphics.drawable.Drawable, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_2
+       1: invokestatic  #145                // Method org/maplibre/android/utils/BitmapUtils.getBitmapFromDrawable:(Landroid/graphics/drawable/Drawable;)Landroid/graphics/Bitmap;
+       4: astore        6
+       6: aload         6
+       8: ifnonnull     21
+      11: new           #151                // class java/lang/IllegalArgumentException
+      14: dup
+      15: ldc           #153                // String Provided drawable couldn\'t be converted to a Bitmap.
+      17: invokespecial #155                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      20: athrow
+      21: aload_0
+      22: aload_1
+      23: aload         6
+      25: iconst_0
+      26: aload_3
+      27: aload         4
+      29: aload         5
+      31: invokevirtual #177                // Method addImageAsync:(Ljava/lang/String;Landroid/graphics/Bitmap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)V
+      34: return
+
+  public void addImageAsync(java.lang.String, android.graphics.Bitmap, boolean);
+    Code:
+       0: aload_0
+       1: ldc           #157                // String addImage
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: new           #179                // class org/maplibre/android/maps/Style$BitmapImageConversionTask
+       9: dup
+      10: aload_0
+      11: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      14: invokespecial #181                // Method org/maplibre/android/maps/Style$BitmapImageConversionTask."<init>":(Lorg/maplibre/android/maps/NativeMap;)V
+      17: iconst_1
+      18: anewarray     #160                // class org/maplibre/android/maps/Style$Builder$ImageWrapper
+      21: dup
+      22: iconst_0
+      23: new           #160                // class org/maplibre/android/maps/Style$Builder$ImageWrapper
+      26: dup
+      27: aload_1
+      28: aload_2
+      29: iload_3
+      30: invokespecial #162                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper."<init>":(Ljava/lang/String;Landroid/graphics/Bitmap;Z)V
+      33: aastore
+      34: invokevirtual #184                // Method org/maplibre/android/maps/Style$BitmapImageConversionTask.execute:([Ljava/lang/Object;)Landroid/os/AsyncTask;
+      37: pop
+      38: return
+
+  public void addImageAsync(java.lang.String, android.graphics.Bitmap, boolean, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_0
+       1: ldc           #157                // String addImage
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: new           #179                // class org/maplibre/android/maps/Style$BitmapImageConversionTask
+       9: dup
+      10: aload_0
+      11: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      14: invokespecial #181                // Method org/maplibre/android/maps/Style$BitmapImageConversionTask."<init>":(Lorg/maplibre/android/maps/NativeMap;)V
+      17: iconst_1
+      18: anewarray     #160                // class org/maplibre/android/maps/Style$Builder$ImageWrapper
+      21: dup
+      22: iconst_0
+      23: new           #160                // class org/maplibre/android/maps/Style$Builder$ImageWrapper
+      26: dup
+      27: aload_1
+      28: aload_2
+      29: iload_3
+      30: aload         4
+      32: aload         5
+      34: aload         6
+      36: invokespecial #172                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper."<init>":(Ljava/lang/String;Landroid/graphics/Bitmap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)V
+      39: aastore
+      40: invokevirtual #184                // Method org/maplibre/android/maps/Style$BitmapImageConversionTask.execute:([Ljava/lang/Object;)Landroid/os/AsyncTask;
+      43: pop
+      44: return
+
+  public void addImages(java.util.HashMap<java.lang.String, android.graphics.Bitmap>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_0
+       3: invokevirtual #188                // Method addImages:(Ljava/util/HashMap;Z)V
+       6: return
+
+  public void addImages(java.util.HashMap<java.lang.String, android.graphics.Bitmap>, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_0
+       3: aload_2
+       4: aload_3
+       5: aload         4
+       7: invokevirtual #191                // Method addImages:(Ljava/util/HashMap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)V
+      10: return
+
+  public void addImages(java.util.HashMap<java.lang.String, android.graphics.Bitmap>, boolean);
+    Code:
+       0: aload_0
+       1: ldc           #157                // String addImage
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_1
+       7: invokevirtual #194                // Method java/util/HashMap.size:()I
+      10: anewarray     #158                // class org/maplibre/android/maps/Image
+      13: astore_3
+      14: iconst_0
+      15: istore        4
+      17: aload_1
+      18: iload_2
+      19: invokestatic  #198                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.convertToImageArray:(Ljava/util/HashMap;Z)[Lorg/maplibre/android/maps/Style$Builder$ImageWrapper;
+      22: astore        5
+      24: aload         5
+      26: arraylength
+      27: istore        6
+      29: iconst_0
+      30: istore        7
+      32: iload         7
+      34: iload         6
+      36: if_icmpge     64
+      39: aload         5
+      41: iload         7
+      43: aaload
+      44: astore        8
+      46: aload_3
+      47: iload         4
+      49: aload         8
+      51: invokestatic  #164                // Method toImage:(Lorg/maplibre/android/maps/Style$Builder$ImageWrapper;)Lorg/maplibre/android/maps/Image;
+      54: aastore
+      55: iinc          4, 1
+      58: iinc          7, 1
+      61: goto          32
+      64: aload_0
+      65: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      68: aload_3
+      69: invokeinterface #168,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.addImages:([Lorg/maplibre/android/maps/Image;)V
+      74: return
+
+  public void addImages(java.util.HashMap<java.lang.String, android.graphics.Bitmap>, boolean, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_0
+       1: ldc           #157                // String addImage
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_1
+       7: invokevirtual #194                // Method java/util/HashMap.size:()I
+      10: anewarray     #158                // class org/maplibre/android/maps/Image
+      13: astore        6
+      15: iconst_0
+      16: istore        7
+      18: aload_1
+      19: iload_2
+      20: aload_3
+      21: aload         4
+      23: aload         5
+      25: invokestatic  #202                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.convertToImageArray:(Ljava/util/HashMap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)[Lorg/maplibre/android/maps/Style$Builder$ImageWrapper;
+      28: astore        8
+      30: aload         8
+      32: arraylength
+      33: istore        9
+      35: iconst_0
+      36: istore        10
+      38: iload         10
+      40: iload         9
+      42: if_icmpge     71
+      45: aload         8
+      47: iload         10
+      49: aaload
+      50: astore        11
+      52: aload         6
+      54: iload         7
+      56: aload         11
+      58: invokestatic  #164                // Method toImage:(Lorg/maplibre/android/maps/Style$Builder$ImageWrapper;)Lorg/maplibre/android/maps/Image;
+      61: aastore
+      62: iinc          7, 1
+      65: iinc          10, 1
+      68: goto          38
+      71: aload_0
+      72: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      75: aload         6
+      77: invokeinterface #168,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.addImages:([Lorg/maplibre/android/maps/Image;)V
+      82: return
+
+  public void addImagesAsync(java.util.HashMap<java.lang.String, android.graphics.Bitmap>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_0
+       3: invokevirtual #205                // Method addImagesAsync:(Ljava/util/HashMap;Z)V
+       6: return
+
+  public void addImagesAsync(java.util.HashMap<java.lang.String, android.graphics.Bitmap>, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: iconst_0
+       3: aload_2
+       4: aload_3
+       5: aload         4
+       7: invokevirtual #208                // Method addImagesAsync:(Ljava/util/HashMap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)V
+      10: return
+
+  public void addImagesAsync(java.util.HashMap<java.lang.String, android.graphics.Bitmap>, boolean);
+    Code:
+       0: aload_0
+       1: ldc           #210                // String addImages
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: new           #179                // class org/maplibre/android/maps/Style$BitmapImageConversionTask
+       9: dup
+      10: aload_0
+      11: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      14: invokespecial #181                // Method org/maplibre/android/maps/Style$BitmapImageConversionTask."<init>":(Lorg/maplibre/android/maps/NativeMap;)V
+      17: aload_1
+      18: iload_2
+      19: invokestatic  #198                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.convertToImageArray:(Ljava/util/HashMap;Z)[Lorg/maplibre/android/maps/Style$Builder$ImageWrapper;
+      22: invokevirtual #184                // Method org/maplibre/android/maps/Style$BitmapImageConversionTask.execute:([Ljava/lang/Object;)Landroid/os/AsyncTask;
+      25: pop
+      26: return
+
+  public void addImagesAsync(java.util.HashMap<java.lang.String, android.graphics.Bitmap>, boolean, java.util.List<org.maplibre.android.maps.ImageStretches>, java.util.List<org.maplibre.android.maps.ImageStretches>, org.maplibre.android.maps.ImageContent);
+    Code:
+       0: aload_0
+       1: ldc           #210                // String addImages
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: new           #179                // class org/maplibre/android/maps/Style$BitmapImageConversionTask
+       9: dup
+      10: aload_0
+      11: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      14: invokespecial #181                // Method org/maplibre/android/maps/Style$BitmapImageConversionTask."<init>":(Lorg/maplibre/android/maps/NativeMap;)V
+      17: aload_1
+      18: iload_2
+      19: aload_3
+      20: aload         4
+      22: aload         5
+      24: invokestatic  #202                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.convertToImageArray:(Ljava/util/HashMap;ZLjava/util/List;Ljava/util/List;Lorg/maplibre/android/maps/ImageContent;)[Lorg/maplibre/android/maps/Style$Builder$ImageWrapper;
+      27: invokevirtual #184                // Method org/maplibre/android/maps/Style$BitmapImageConversionTask.execute:([Ljava/lang/Object;)Landroid/os/AsyncTask;
+      30: pop
+      31: return
+
+  public void removeImage(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #211                // String removeImage
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: invokeinterface #213,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.removeImage:(Ljava/lang/String;)V
+      16: return
+
+  public android.graphics.Bitmap getImage(java.lang.String);
+    Code:
+       0: aload_0
+       1: ldc           #215                // String getImage
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: invokeinterface #217,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.getImage:(Ljava/lang/String;)Landroid/graphics/Bitmap;
+      16: areturn
+
+  public void setTransition(org.maplibre.android.style.layers.TransitionOptions);
+    Code:
+       0: aload_0
+       1: ldc           #220                // String setTransition
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: aload_1
+      11: invokeinterface #222,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.setTransitionOptions:(Lorg/maplibre/android/style/layers/TransitionOptions;)V
+      16: return
+
+  public org.maplibre.android.style.layers.TransitionOptions getTransition();
+    Code:
+       0: aload_0
+       1: ldc           #226                // String getTransition
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: invokeinterface #228,  1          // InterfaceMethod org/maplibre/android/maps/NativeMap.getTransitionOptions:()Lorg/maplibre/android/style/layers/TransitionOptions;
+      15: areturn
+
+  public org.maplibre.android.style.light.Light getLight();
+    Code:
+       0: aload_0
+       1: ldc           #232                // String getLight
+       3: invokevirtual #32                 // Method validateState:(Ljava/lang/String;)V
+       6: aload_0
+       7: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+      10: invokeinterface #234,  1          // InterfaceMethod org/maplibre/android/maps/NativeMap.getLight:()Lorg/maplibre/android/style/light/Light;
+      15: areturn
+
+  void clear();
+    Code:
+       0: aload_0
+       1: iconst_0
+       2: putfield      #237                // Field fullyLoaded:Z
+       5: aload_0
+       6: getfield      #16                 // Field layers:Ljava/util/HashMap;
+       9: invokevirtual #241                // Method java/util/HashMap.values:()Ljava/util/Collection;
+      12: invokeinterface #245,  1          // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+      17: astore_1
+      18: aload_1
+      19: invokeinterface #251,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      24: ifeq          48
+      27: aload_1
+      28: invokeinterface #257,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      33: checkcast     #100                // class org/maplibre/android/style/layers/Layer
+      36: astore_2
+      37: aload_2
+      38: ifnull        45
+      41: aload_2
+      42: invokevirtual #261                // Method org/maplibre/android/style/layers/Layer.setDetached:()V
+      45: goto          18
+      48: aload_0
+      49: getfield      #10                 // Field sources:Ljava/util/HashMap;
+      52: invokevirtual #241                // Method java/util/HashMap.values:()Ljava/util/Collection;
+      55: invokeinterface #245,  1          // InterfaceMethod java/util/Collection.iterator:()Ljava/util/Iterator;
+      60: astore_1
+      61: aload_1
+      62: invokeinterface #251,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      67: ifeq          91
+      70: aload_1
+      71: invokeinterface #257,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      76: checkcast     #60                 // class org/maplibre/android/style/sources/Source
+      79: astore_2
+      80: aload_2
+      81: ifnull        88
+      84: aload_2
+      85: invokevirtual #264                // Method org/maplibre/android/style/sources/Source.setDetached:()V
+      88: goto          61
+      91: aload_0
+      92: getfield      #19                 // Field images:Ljava/util/HashMap;
+      95: invokevirtual #265                // Method java/util/HashMap.entrySet:()Ljava/util/Set;
+      98: invokeinterface #269,  1          // InterfaceMethod java/util/Set.iterator:()Ljava/util/Iterator;
+     103: astore_1
+     104: aload_1
+     105: invokeinterface #251,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     110: ifeq          156
+     113: aload_1
+     114: invokeinterface #257,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     119: checkcast     #272                // class java/util/Map$Entry
+     122: astore_2
+     123: aload_0
+     124: getfield      #26                 // Field nativeMap:Lorg/maplibre/android/maps/NativeMap;
+     127: aload_2
+     128: invokeinterface #274,  1          // InterfaceMethod java/util/Map$Entry.getKey:()Ljava/lang/Object;
+     133: checkcast     #277                // class java/lang/String
+     136: invokeinterface #213,  2          // InterfaceMethod org/maplibre/android/maps/NativeMap.removeImage:(Ljava/lang/String;)V
+     141: aload_2
+     142: invokeinterface #279,  1          // InterfaceMethod java/util/Map$Entry.getValue:()Ljava/lang/Object;
+     147: checkcast     #282                // class android/graphics/Bitmap
+     150: invokevirtual #284                // Method android/graphics/Bitmap.recycle:()V
+     153: goto          104
+     156: aload_0
+     157: getfield      #10                 // Field sources:Ljava/util/HashMap;
+     160: invokevirtual #287                // Method java/util/HashMap.clear:()V
+     163: aload_0
+     164: getfield      #16                 // Field layers:Ljava/util/HashMap;
+     167: invokevirtual #287                // Method java/util/HashMap.clear:()V
+     170: aload_0
+     171: getfield      #19                 // Field images:Ljava/util/HashMap;
+     174: invokevirtual #287                // Method java/util/HashMap.clear:()V
+     177: return
+
+  void onDidFinishLoadingStyle();
+    Code:
+       0: aload_0
+       1: getfield      #237                // Field fullyLoaded:Z
+       4: ifne          273
+       7: aload_0
+       8: iconst_1
+       9: putfield      #237                // Field fullyLoaded:Z
+      12: aload_0
+      13: getfield      #22                 // Field builder:Lorg/maplibre/android/maps/Style$Builder;
+      16: getfield      #290                // Field org/maplibre/android/maps/Style$Builder.sources:Ljava/util/List;
+      19: invokeinterface #295,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      24: astore_1
+      25: aload_1
+      26: invokeinterface #251,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      31: ifeq          66
+      34: aload_1
+      35: invokeinterface #257,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      40: checkcast     #60                 // class org/maplibre/android/style/sources/Source
+      43: astore_2
+      44: aload_0
+      45: aload_2
+      46: invokevirtual #298                // Method addSource:(Lorg/maplibre/android/style/sources/Source;)V
+      49: goto          63
+      52: astore_3
+      53: ldc_w         #301                // String Style
+      56: ldc_w         #303                // String Failed to add source
+      59: aload_3
+      60: invokestatic  #305                // Method org/maplibre/android/log/Logger.e:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+      63: goto          25
+      66: aload_0
+      67: getfield      #22                 // Field builder:Lorg/maplibre/android/maps/Style$Builder;
+      70: getfield      #311                // Field org/maplibre/android/maps/Style$Builder.layers:Ljava/util/List;
+      73: invokeinterface #295,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      78: astore_1
+      79: aload_1
+      80: invokeinterface #251,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      85: ifeq          187
+      88: aload_1
+      89: invokeinterface #257,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      94: checkcast     #313                // class org/maplibre/android/maps/Style$Builder$LayerWrapper
+      97: astore_2
+      98: aload_2
+      99: instanceof    #315                // class org/maplibre/android/maps/Style$Builder$LayerAtWrapper
+     102: ifeq          123
+     105: aload_0
+     106: aload_2
+     107: getfield      #317                // Field org/maplibre/android/maps/Style$Builder$LayerWrapper.layer:Lorg/maplibre/android/style/layers/Layer;
+     110: aload_2
+     111: checkcast     #315                // class org/maplibre/android/maps/Style$Builder$LayerAtWrapper
+     114: getfield      #321                // Field org/maplibre/android/maps/Style$Builder$LayerAtWrapper.index:I
+     117: invokevirtual #325                // Method addLayerAt:(Lorg/maplibre/android/style/layers/Layer;I)V
+     120: goto          184
+     123: aload_2
+     124: instanceof    #326                // class org/maplibre/android/maps/Style$Builder$LayerAboveWrapper
+     127: ifeq          148
+     130: aload_0
+     131: aload_2
+     132: getfield      #317                // Field org/maplibre/android/maps/Style$Builder$LayerWrapper.layer:Lorg/maplibre/android/style/layers/Layer;
+     135: aload_2
+     136: checkcast     #326                // class org/maplibre/android/maps/Style$Builder$LayerAboveWrapper
+     139: getfield      #328                // Field org/maplibre/android/maps/Style$Builder$LayerAboveWrapper.aboveLayer:Ljava/lang/String;
+     142: invokevirtual #332                // Method addLayerAbove:(Lorg/maplibre/android/style/layers/Layer;Ljava/lang/String;)V
+     145: goto          184
+     148: aload_2
+     149: instanceof    #333                // class org/maplibre/android/maps/Style$Builder$LayerBelowWrapper
+     152: ifeq          173
+     155: aload_0
+     156: aload_2
+     157: getfield      #317                // Field org/maplibre/android/maps/Style$Builder$LayerWrapper.layer:Lorg/maplibre/android/style/layers/Layer;
+     160: aload_2
+     161: checkcast     #333                // class org/maplibre/android/maps/Style$Builder$LayerBelowWrapper
+     164: getfield      #335                // Field org/maplibre/android/maps/Style$Builder$LayerBelowWrapper.belowLayer:Ljava/lang/String;
+     167: invokevirtual #338                // Method addLayerBelow:(Lorg/maplibre/android/style/layers/Layer;Ljava/lang/String;)V
+     170: goto          184
+     173: aload_0
+     174: aload_2
+     175: getfield      #317                // Field org/maplibre/android/maps/Style$Builder$LayerWrapper.layer:Lorg/maplibre/android/style/layers/Layer;
+     178: ldc_w         #341                // String org.maplibre.annotations.points
+     181: invokevirtual #338                // Method addLayerBelow:(Lorg/maplibre/android/style/layers/Layer;Ljava/lang/String;)V
+     184: goto          79
+     187: goto          201
+     190: astore_1
+     191: ldc_w         #301                // String Style
+     194: ldc_w         #345                // String Failed to add layer
+     197: aload_1
+     198: invokestatic  #305                // Method org/maplibre/android/log/Logger.e:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+     201: aload_0
+     202: getfield      #22                 // Field builder:Lorg/maplibre/android/maps/Style$Builder;
+     205: getfield      #347                // Field org/maplibre/android/maps/Style$Builder.images:Ljava/util/List;
+     208: invokeinterface #295,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     213: astore_1
+     214: aload_1
+     215: invokeinterface #251,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     220: ifeq          252
+     223: aload_1
+     224: invokeinterface #257,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     229: checkcast     #160                // class org/maplibre/android/maps/Style$Builder$ImageWrapper
+     232: astore_2
+     233: aload_0
+     234: aload_2
+     235: getfield      #349                // Field org/maplibre/android/maps/Style$Builder$ImageWrapper.id:Ljava/lang/String;
+     238: aload_2
+     239: getfield      #352                // Field org/maplibre/android/maps/Style$Builder$ImageWrapper.bitmap:Landroid/graphics/Bitmap;
+     242: aload_2
+     243: getfield      #356                // Field org/maplibre/android/maps/Style$Builder$ImageWrapper.sdf:Z
+     246: invokevirtual #138                // Method addImage:(Ljava/lang/String;Landroid/graphics/Bitmap;Z)V
+     249: goto          214
+     252: aload_0
+     253: getfield      #22                 // Field builder:Lorg/maplibre/android/maps/Style$Builder;
+     256: getfield      #359                // Field org/maplibre/android/maps/Style$Builder.transitionOptions:Lorg/maplibre/android/style/layers/TransitionOptions;
+     259: ifnull        273
+     262: aload_0
+     263: aload_0
+     264: getfield      #22                 // Field builder:Lorg/maplibre/android/maps/Style$Builder;
+     267: getfield      #359                // Field org/maplibre/android/maps/Style$Builder.transitionOptions:Lorg/maplibre/android/style/layers/TransitionOptions;
+     270: invokevirtual #363                // Method setTransition:(Lorg/maplibre/android/style/layers/TransitionOptions;)V
+     273: return
+    Exception table:
+       from    to  target type
+          44    49    52   Class org/maplibre/android/style/sources/CannotAddSourceException
+          66   187   190   Class org/maplibre/android/style/layers/CannotAddLayerException
+
+  public boolean isFullyLoaded();
+    Code:
+       0: aload_0
+       1: getfield      #237                // Field fullyLoaded:Z
+       4: ireturn
+
+  private void validateState(java.lang.String);
+    Code:
+       0: aload_0
+       1: getfield      #237                // Field fullyLoaded:Z
+       4: ifne          29
+       7: new           #365                // class java/lang/IllegalStateException
+      10: dup
+      11: ldc_w         #367                // String Calling %s when a newer style is loading/has loaded.
+      14: iconst_1
+      15: anewarray     #2                  // class java/lang/Object
+      18: dup
+      19: iconst_0
+      20: aload_1
+      21: aastore
+      22: invokestatic  #369                // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+      25: invokespecial #373                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      28: athrow
+      29: return
+
+  public static org.maplibre.android.maps.Image toImage(org.maplibre.android.maps.Style$Builder$ImageWrapper);
+    Code:
+       0: aload_0
+       1: getfield      #352                // Field org/maplibre/android/maps/Style$Builder$ImageWrapper.bitmap:Landroid/graphics/Bitmap;
+       4: astore_1
+       5: aload_1
+       6: invokevirtual #374                // Method android/graphics/Bitmap.getConfig:()Landroid/graphics/Bitmap$Config;
+       9: getstatic     #378                // Field android/graphics/Bitmap$Config.ARGB_8888:Landroid/graphics/Bitmap$Config;
+      12: if_acmpeq     24
+      15: aload_1
+      16: getstatic     #378                // Field android/graphics/Bitmap$Config.ARGB_8888:Landroid/graphics/Bitmap$Config;
+      19: iconst_0
+      20: invokevirtual #384                // Method android/graphics/Bitmap.copy:(Landroid/graphics/Bitmap$Config;Z)Landroid/graphics/Bitmap;
+      23: astore_1
+      24: aload_1
+      25: invokevirtual #388                // Method android/graphics/Bitmap.getByteCount:()I
+      28: invokestatic  #391                // Method java/nio/ByteBuffer.allocate:(I)Ljava/nio/ByteBuffer;
+      31: astore_2
+      32: aload_1
+      33: aload_2
+      34: invokevirtual #397                // Method android/graphics/Bitmap.copyPixelsToBuffer:(Ljava/nio/Buffer;)V
+      37: aload_1
+      38: invokevirtual #401                // Method android/graphics/Bitmap.getDensity:()I
+      41: i2f
+      42: ldc_w         #406                // float 160.0f
+      45: fdiv
+      46: fstore_3
+      47: aload_0
+      48: invokevirtual #407                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchX:()Ljava/util/List;
+      51: ifnull        288
+      54: aload_0
+      55: invokevirtual #410                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchY:()Ljava/util/List;
+      58: ifnull        288
+      61: aload_0
+      62: invokevirtual #407                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchX:()Ljava/util/List;
+      65: invokeinterface #413,  1          // InterfaceMethod java/util/List.size:()I
+      70: iconst_2
+      71: imul
+      72: newarray       float
+      74: astore        4
+      76: iconst_0
+      77: istore        5
+      79: iload         5
+      81: aload_0
+      82: invokevirtual #407                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchX:()Ljava/util/List;
+      85: invokeinterface #413,  1          // InterfaceMethod java/util/List.size:()I
+      90: if_icmpge     149
+      93: aload         4
+      95: iload         5
+      97: iconst_2
+      98: imul
+      99: aload_0
+     100: invokevirtual #407                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchX:()Ljava/util/List;
+     103: iload         5
+     105: invokeinterface #414,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     110: checkcast     #417                // class org/maplibre/android/maps/ImageStretches
+     113: invokevirtual #419                // Method org/maplibre/android/maps/ImageStretches.getFirst:()F
+     116: fastore
+     117: aload         4
+     119: iload         5
+     121: iconst_2
+     122: imul
+     123: iconst_1
+     124: iadd
+     125: aload_0
+     126: invokevirtual #407                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchX:()Ljava/util/List;
+     129: iload         5
+     131: invokeinterface #414,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     136: checkcast     #417                // class org/maplibre/android/maps/ImageStretches
+     139: invokevirtual #423                // Method org/maplibre/android/maps/ImageStretches.getSecond:()F
+     142: fastore
+     143: iinc          5, 1
+     146: goto          79
+     149: aload_0
+     150: invokevirtual #410                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchY:()Ljava/util/List;
+     153: invokeinterface #413,  1          // InterfaceMethod java/util/List.size:()I
+     158: iconst_2
+     159: imul
+     160: newarray       float
+     162: astore        5
+     164: iconst_0
+     165: istore        6
+     167: iload         6
+     169: aload_0
+     170: invokevirtual #410                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchY:()Ljava/util/List;
+     173: invokeinterface #413,  1          // InterfaceMethod java/util/List.size:()I
+     178: if_icmpge     237
+     181: aload         5
+     183: iload         6
+     185: iconst_2
+     186: imul
+     187: aload_0
+     188: invokevirtual #410                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchY:()Ljava/util/List;
+     191: iload         6
+     193: invokeinterface #414,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     198: checkcast     #417                // class org/maplibre/android/maps/ImageStretches
+     201: invokevirtual #419                // Method org/maplibre/android/maps/ImageStretches.getFirst:()F
+     204: fastore
+     205: aload         5
+     207: iload         6
+     209: iconst_2
+     210: imul
+     211: iconst_1
+     212: iadd
+     213: aload_0
+     214: invokevirtual #410                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getStretchY:()Ljava/util/List;
+     217: iload         6
+     219: invokeinterface #414,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     224: checkcast     #417                // class org/maplibre/android/maps/ImageStretches
+     227: invokevirtual #423                // Method org/maplibre/android/maps/ImageStretches.getSecond:()F
+     230: fastore
+     231: iinc          6, 1
+     234: goto          167
+     237: new           #158                // class org/maplibre/android/maps/Image
+     240: dup
+     241: aload_2
+     242: invokevirtual #426                // Method java/nio/ByteBuffer.array:()[B
+     245: fload_3
+     246: aload_0
+     247: getfield      #349                // Field org/maplibre/android/maps/Style$Builder$ImageWrapper.id:Ljava/lang/String;
+     250: aload_1
+     251: invokevirtual #430                // Method android/graphics/Bitmap.getWidth:()I
+     254: aload_1
+     255: invokevirtual #433                // Method android/graphics/Bitmap.getHeight:()I
+     258: aload_0
+     259: getfield      #356                // Field org/maplibre/android/maps/Style$Builder$ImageWrapper.sdf:Z
+     262: aload         4
+     264: aload         5
+     266: aload_0
+     267: invokevirtual #436                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getContent:()Lorg/maplibre/android/maps/ImageContent;
+     270: ifnonnull     277
+     273: aconst_null
+     274: goto          284
+     277: aload_0
+     278: invokevirtual #436                // Method org/maplibre/android/maps/Style$Builder$ImageWrapper.getContent:()Lorg/maplibre/android/maps/ImageContent;
+     281: invokevirtual #440                // Method org/maplibre/android/maps/ImageContent.getContentArray:()[F
+     284: invokespecial #446                // Method org/maplibre/android/maps/Image."<init>":([BFLjava/lang/String;IIZ[F[F[F)V
+     287: areturn
+     288: new           #158                // class org/maplibre/android/maps/Image
+     291: dup
+     292: aload_2
+     293: invokevirtual #426                // Method java/nio/ByteBuffer.array:()[B
+     296: fload_3
+     297: aload_0
+     298: getfield      #349                // Field org/maplibre/android/maps/Style$Builder$ImageWrapper.id:Ljava/lang/String;
+     301: aload_1
+     302: invokevirtual #430                // Method android/graphics/Bitmap.getWidth:()I
+     305: aload_1
+     306: invokevirtual #433                // Method android/graphics/Bitmap.getHeight:()I
+     309: aload_0
+     310: getfield      #356                // Field org/maplibre/android/maps/Style$Builder$ImageWrapper.sdf:Z
+     313: invokespecial #449                // Method org/maplibre/android/maps/Image."<init>":([BFLjava/lang/String;IIZ)V
+     316: areturn
+
+  public static org.maplibre.android.util.DefaultStyle[] getPredefinedStyles();
+    Code:
+       0: invokestatic  #452                // Method org/maplibre/android/MapLibre.getPredefinedStyles:()[Lorg/maplibre/android/util/DefaultStyle;
+       3: areturn
+
+  public static java.lang.String getPredefinedStyle(java.lang.String);
+    Code:
+       0: aload_0
+       1: invokestatic  #458                // Method org/maplibre/android/MapLibre.getPredefinedStyle:(Ljava/lang/String;)Lorg/maplibre/android/util/DefaultStyle;
+       4: astore_1
+       5: aload_1
+       6: ifnull        14
+       9: aload_1
+      10: invokevirtual #462                // Method org/maplibre/android/util/DefaultStyle.getUrl:()Ljava/lang/String;
+      13: areturn
+      14: new           #151                // class java/lang/IllegalArgumentException
+      17: dup
+      18: new           #466                // class java/lang/StringBuilder
+      21: dup
+      22: invokespecial #468                // Method java/lang/StringBuilder."<init>":()V
+      25: ldc_w         #469                // String Could not find layer
+      28: invokevirtual #471                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      31: aload_0
+      32: invokevirtual #471                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      35: invokevirtual #475                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      38: invokespecial #155                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      41: athrow
+}

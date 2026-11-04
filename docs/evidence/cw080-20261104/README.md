@@ -20,3 +20,8 @@ CW081reste un lot indépendant : attribution4.5:1, footwaysdésaturés/collision
 Correctif31f51231 reçu et revu : même résumé/absence canonique avantlafigure, tags uniques ; awaitOrDump garde10s/calls==2/exposure et synchronise les racines. Aucun défaut de cache établi, aucun délai augmenté. Qualification enfant12testsCorps +native/Lint encoreàexécuter. Les31autres cas passent au parent, sans prétendre nouveaux résultats frais surl'enfant.
 
 Outillage :127doublonsd'exports clos supprimés après comparaisonSHA/bytes/Gitblob avec leur copie canonique trackée ; aucununiqueperdu. CacheGradletransforms déplacé intact sur/tmp sousverrou, chaqueoctet vérifié, cheminoriginal conservéparsymlink ; dépendancescanoniques/SDK/toolchainsinchangés. Reçus et procédure de reconstruction conservés, aucune donnée d'application effacée.
+
+
+## Enfant83415 qualifié
+
+12Body frais réussis, sortieOS0 réelle ; compilationAndroidTest etLint exécutés,0erreur/105warnings,3307entrées/SDK inchangés. Les31autrescas du parent0e5 restent attribués à cette source, leurs entrées pertinentes inchangées. Aucune campagne globale nouvelle revendiquée. [GO de test](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6631753292) ; troisJUnit seulement (baseline/reader/C18), source `83415aad58f67e2031fcca7975827b9fa2c6917f`, arbre `858d53f3eeaa1a760fe49f8e209efafb61326e15`. Code déjà publié, helperPS optionnel nonexécutédansWork.

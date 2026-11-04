@@ -1105,7 +1105,7 @@ internal fun NativeRouteMap(
             }
             Surface(
                 Modifier.align(Alignment.BottomStart),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = .95f),
+                color = MaterialTheme.colorScheme.surface,
             ) {
                 TextButton({
                     uri.openUri(
@@ -1122,6 +1122,7 @@ internal fun NativeRouteMap(
                                 (if (winter) " · Petzl" else "")
                         else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else ""),
                         fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }

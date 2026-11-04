@@ -1,10 +1,10 @@
 # État courant — 4 novembre 2026
 
-CW080 : correctifs réunis, qualification ciblée43cas+compilationAndroidTest/Lint à lancer sur le prochain commit propre. [Réception et preuves](docs/evidence/cw080-20261104/README.md). DécisionsClaude67f3925(CW080) et c67d0cfe(CW081) reçues documentairement.
+CandidateCW080 qualifiée `83415aad58f67e2031fcca7975827b9fa2c6917f`, arbre `858d53f3eeaa1a760fe49f8e209efafb61326e15`. [GO et troisJUnit ciblés](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6631753292), [relais exécutable](docs/evidence/cw080-20261104/bank-relay-83415/RELAY.md). Miseàniveau depuis la paire360 exacte ; seulement baselinecarte→readerpostdeath→C18. Suivi970ms/P4/coucheC14/32images/KeyInfo acquis, pasderejeu. Aucun nouveau binaire ou début de build83415 attesté ici.
 
-Paired20installée360724 : suivi970ms/P4/coucheC14/collecte32acquis. Reste caméraexacte/réouverture<300ms, C18listener/lecture250ms, scène/régionC14. Les images68objets sont publiées en52374b0 ; le visa de styleCW081 est accepté avec3corrections, développement séparé en cours. Aucun nouveau SHA de bancCW080 encore donné.
+12BodyfraisPASS/nativecompile/Lint0 sur83415,31autrescasverts retenus du parent0e5 avecprovenance. Les deux rouges initiaux conservés. CW081progressera àpart : attribution, footwaysfins/collisions,8cartes+2bandeaux ; arbitragesur sous-tagsOMT en6630680443. VisaClaudeC67acceptéavec3corrections, pasvisa finalapp.
 
-Fullhôte2a clos PARTIEL :8modulesfrais3791cas/3789PASS/2FAIL/0SKIP, appnonexécutée ; rouges conservés et attentesD49corrigées. Les28cas caches/native/Lint réussis gardent leurprovenance2a. Prochainesactions : qualifierCW080, publier sonSHA/arbre et upgrade360, puis poursuivreCW081.
+Full2apartiel3791cas/3789PASS/2FAIL/0SKIP(appnonexécutée), attentesD49corrigées. Lespreuves etWIP sontconservés. CacheGradlegénéréintactsur/tmp, anciencheminconservéparsymlink et reçureconstruction ; workspace≈900MiBlibres.
 
 ---
 

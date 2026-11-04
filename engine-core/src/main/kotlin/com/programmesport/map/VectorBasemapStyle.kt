@@ -33,8 +33,12 @@ object VectorBasemapStyle {
         val motorway = classes("motorway")
         val cycle = eitherField("cycleway")
         val tracks = expression("all", eitherField("track"), expression("!", cycle))
-        val paths = expression("all", eitherField("path", "footway", "pedestrian", "steps", "bridleway"), expression("!", cycle))
-        val allPaths = expression("any", tracks, paths, cycle)
+        // OMT exports highway=footway as class=path/subclass=footway. It does NOT export
+        // the OSM footway=sidewalk/crossing tag, so never pretend those can be distinguished.
+        val footways = expression("all", eitherField("footway"), expression("!", cycle))
+        val paths = expression("all", eitherField("path", "pedestrian", "steps", "bridleway"),
+            expression("!", cycle), expression("!", footways))
+        val allPaths = expression("any", tracks, paths, footways, cycle)
         val outdoors = eitherField("alpine_hut", "wilderness_hut", "shelter", "drinking_water", "water_point", "spring")
         val layers = buildJsonArray {
             add(layer("ground", "background", paint = obj("background-color" to value(p.ground))))
@@ -62,6 +66,7 @@ object VectorBasemapStyle {
             // Trails are drawn after every road: they cannot disappear under a secondary road.
             add(line("tracks", "transportation", p.path, 1.6, tracks, 12, expression(4, 2)))
             add(line("paths", "transportation", p.path, 1.6, paths, 12, expression(4, 2)))
+            add(line("footways", "transportation", p.rail, .8, footways, 12))
             add(line("cycleways", "transportation", p.cycle, 1.6, cycle, 12, expression(4, 2)))
             add(label("place-labels", "place", p.text, p, VectorBasemapSource.FONT_BOLD,
                 classes("city", "town", "village", "hamlet", "suburb", "neighbourhood"), 4))

@@ -14,6 +14,25 @@ class MapLibreStyleTest {
     private val route=RunningRoute("SYNTHETIC-separated","SYNTHETIC",a,listOf(a,b,c,d),2800.0,null,null,
         mode=RunMode.TRAIL,computedAt=1,closed=false,segments=listOf(listOf(a,b),listOf(c,d)))
 
+    @Test fun labelsYieldToTheActualPositionRouteAndMeasuredSourcesWithoutChangingTheirPaint() {
+        for(dark in listOf(false,true)) {
+            val doc=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.OSM),route,emptyList(),a,null,
+                emptyList(),null,false,dark=dark)).jsonObject
+            val layers=doc.getValue("layers").jsonArray.map {it.jsonObject}
+            val symbols=layers.filter {it.getValue("type").jsonPrimitive.content=="symbol"}
+            assertEquals(listOf("route-label-clearance","measured-label-clearance","position-label-clearance"),
+                symbols.takeLast(3).map {it.getValue("id").jsonPrimitive.content})
+            assertEquals(listOf("route",com.programmesport.outing.MeasuredTrace.MAP_SOURCE,"live-position"),
+                symbols.takeLast(3).map {it.getValue("source").jsonPrimitive.content})
+            for(l in symbols.takeLast(3)) assertTrue(doc.getValue("sources").jsonObject.containsKey(l.getValue("source").jsonPrimitive.content))
+            fun paint(id:String)=layers.single {it.getValue("id").jsonPrimitive.content==id}.getValue("paint").jsonObject
+            val colours=com.programmesport.map.RouteOverlayStyle.palette(dark)
+            assertEquals(colours.route,paint("route-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals(colours.measured,paint("measured-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals("#267BC4",paint("live-position-dot").getValue("circle-color").jsonPrimitive.content)
+        }
+    }
+
     @Test fun incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement() {
         val style=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.IGN,MapLayer.RELIEF),null,
             emptyList(),null,null,emptyList(),null,false)).jsonObject

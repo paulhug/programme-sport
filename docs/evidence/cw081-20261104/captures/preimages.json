@@ -1,0 +1,7 @@
+{
+  "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt": "4e9c61c9e251197f7e88611ca28f7e0aa734cf81555a0b97d0a731a5e01c2421",
+  "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw081TargetedCaptureDeviceTest.kt": null,
+  "tools/native-durability/cw081_capture_receipt.py": null,
+  "tools/native-durability/test_cw081_capture_receipt.py": null,
+  "docs/operations/D20-CW081-TARGETED-CAPTURES.md": null
+}
