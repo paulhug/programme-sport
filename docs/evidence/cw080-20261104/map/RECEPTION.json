@@ -1,0 +1,54 @@
+{
+  "sourceAtStart": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "claude": "67f3925c6 CW080; PR285#6629401093",
+  "patches": {
+    "cw080-fit-idle-owner.patch": "89ab84259c6f49960ed03fd1c54e8c453dd310197ba8aa6aac3ebf10b8389f96",
+    "cw080-reopen-camera-fixture.patch": "62e6b353f123dabf428e9ae54dc0a3b0b1a33528863d7423bcfa5bd8b9e72771"
+  },
+  "integrationOrder": [
+    "fit-idle-owner89ab8425 already received by root",
+    "journeys private camera combined9f6aa72f provides real OutdoorCameraPose/Access/Snapshot and store open/save/forget APIs plus normal NativeRouteMap restoredCamera wiring",
+    "reopen-camera-fixture62e6b353 applies independently to androidTest/shared/doc files; do not replay acquired following selector"
+  ],
+  "diagnosis": {
+    "sdk": "Existing source360 physical manifests have8rendered zoom17 rows; source maxzoom14 cannot be the camera clamp. sdk-overzoom-physical-proof.json contains only received evidence, no rerun.",
+    "application": "NativeRouteMap initializes an origin at14, fit of one point computes15; old OutdoorCameraTarget accepts a late idle14 at same centre afterfit15. This is reproduced with real Compose runtime in baseline-real-compose-proof. No exclusive chronology for the old phone is invented.",
+    "fixture": "Old reader constructed a fresh map instead of loading the last camera; a fixed15 oracle alone could not prove restoration. New baseline records nondefault actual camera, not blind acceptance of old14."
+  },
+  "hostCases": {
+    "guard": 4,
+    "viewport": 5,
+    "distinct": 9,
+    "caseIds": {
+      "OutdoorCameraTargetTest.after.kt": [
+        "oldNativeIdleCannotUndoNewGpsTargetButManualExplorationAndZoomStillWork",
+        "aLateInitialIdleAtTheSameCentreCannotReplaceTheRequestedFitZoom",
+        "thePersonCanStillFreeTheCameraAndChooseTheOldZoomDeliberately",
+        "recenterAcknowledgementOwnsBothTheRequestedCentreAndZoom"
+      ],
+      "NativeMapOpeningCameraTest.kt": [
+        "anExplicitNondefaultLastCameraRequiresEveryRecordedPoseComponent",
+        "theHistoricalDefaultOracleIsNotLoweredFromFifteenToFourteen",
+        "nonfiniteOrUnavailableNativeCameraCannotBecomeAReopenWitness",
+        "nativeRoundoffAndEquivalentNorthDoNotInventADifferentCamera",
+        "encryptedSnapshotEqualityCannotHideAChangedValueBehindNativeCameraEpsilon"
+      ]
+    },
+    "guardLog": "guard-tests.log",
+    "viewportLog": "viewport-final-tests.log",
+    "firstViewportPrototypeExcluded": "viewport-tests.log is superseded; final5source-frozen cases replace its overlapping4cases, not added.",
+    "gradle": false,
+    "nativeSdkExecution": false
+  },
+  "fixtureContract": {
+    "initialPublicPose": "45.0007/6.0014 zoom14.25 bearing37 tilt0; actual confirmed pixel camera is the persisted value",
+    "privateStorage": "same product OutdoorUniverseStore+EncryptedOutingPersistence, only noBackup/cw080-camera-v1/source/run; existingOutdoor alias read-only provider, never key generation",
+    "timing": "opening clock starts before encrypted key lookup/read and marker verification, before firstMapView; camera_restore_read_ms visible in metrics. Host Activity already exists, but a counter rejects a host-created warming MapView.",
+    "sourceOwnership": "source/run/process-death and encrypted snapshot vs baseline exact numeric equality before any MapView; no missing/corrupt-camera fallback",
+    "pixels": "same co-located pixels/geography/native style/camera/bounds before-after proof preserved; confirmed framepose derives marker;1s/300msstrict deadlines unchanged",
+    "cleanup": "forgetCamera only own fixture lease after successful reader, preserving baseline/PNGs/metrics and every product/cache store; red reader keeps encrypted fixture data"
+  },
+  "validation": "git apply --check passed for separate patches; no central modification, Gradle or ADB by child. Parent must perform actual androidTest compile and TestLocal owns hardware trials.",
+  "limits": "Source360 baselineFAIL remainsFAIL. Following970ms/P4/KeyInfo/CW076acquired proofs not rerun. No300ms/pass/native-source admission or new physical camera proof claimed.",
+  "createdUtc": "2026-11-04T12:18:28.975967+00:00"
+}

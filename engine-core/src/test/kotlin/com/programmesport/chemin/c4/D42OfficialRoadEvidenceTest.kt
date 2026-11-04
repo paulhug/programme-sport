@@ -42,7 +42,15 @@ class D42OfficialRoadEvidenceTest {
             val p = project(phrase, reference(id))
             assertEquals(CapacityNature.UNKNOWN, state(p).nature)
             assertNull(state(p).value)
-            assertTrue(p.sessions.isEmpty())
+            if (id == "run_10k") {
+                // D49 permits base/sustainment only; the 10km source is never an official-event measure.
+                assertTrue(p.sessions.any { it.plan.id.startsWith("custom-running-easy-") })
+                assertTrue(p.sessions.all { it.plan.id.startsWith("custom-running-easy-") ||
+                    it.plan.id.startsWith("custom-running-support-") })
+                assertTrue(p.sessions.none { it.plan.id.startsWith("custom-running-specific-") })
+                val ref = reference(id)
+                assertTrue(p.sessions.all { SourceRef("test", ref.id, "revision-${ref.id}", ref.at) in it.sources })
+            } else assertTrue(p.sessions.isEmpty())
         }
     }
 

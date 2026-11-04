@@ -68,7 +68,14 @@ class CheminProjectorJourneyTest {
         val spec = AmbitionUnderstanding.understand("Je veux préparer un marathon en moins de 3 h 30 et réussir 15 tractions strictes.")
         val project = CheminProjector.project(spec, facts())
         record("marathon-tractions", project)
-        assertTrue(project.sessions.isEmpty())
+        // D49 opens only the existing marathon base, never pullups or specific marathon work.
+        assertTrue(project.sessions.any { it.plan.id.startsWith("custom-running-easy-") })
+        assertTrue(project.sessions.all { it.methodId == "running-flat" &&
+            (it.plan.id.startsWith("custom-running-easy-") || it.plan.id.startsWith("custom-running-support-")) })
+        assertTrue(project.sessions.none { it.plan.id.startsWith("custom-running-specific-") })
+        val marathonState = project.capacities.states.single { it.selection.capacityId == "energy.aerobic_base" }
+        assertEquals(CapacityNature.UNKNOWN, marathonState.nature)
+        assertNull(marathonState.value)
         assertEquals(PathSeal.OUT_OF_SCOPE, project.seal)
         assertTrue(project.requirements.any { it.target?.kind == Magnitude.Kind.REPS && it.target?.value == "15" })
         assertTrue(project.limitsFr.any { it.contains("42 000") })

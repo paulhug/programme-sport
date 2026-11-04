@@ -413,6 +413,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     editableWaypoints: List<RouteWaypoint> = emptyList(),
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
     regionalTypedLabels: List<RegionalLabels.Label> = emptyList(),
+    initialCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
+    onCameraSnapshot: ((com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit)? = null,
 ) {
     // SDK ambient clearing owns the renderer admission until its real callback.
     val cachePurging by GuardedMapResources.cachePurge.collectAsState()
@@ -434,6 +436,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val inspect = rememberUpdatedState(onInspect)
     val loadingCallback = rememberUpdatedState(onLoading)
     val camera = rememberUpdatedState(onCamera)
+    val snapshotCamera = rememberUpdatedState(onCameraSnapshot)
     val bearingCallback = rememberUpdatedState(onBearing)
     val viewport = rememberUpdatedState(onViewport)
     val isLocal = rememberUpdatedState(local)
@@ -470,7 +473,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
-            .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(0.0).tilt(0.0).build())
+            .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(initialCamera?.bearing ?: 0.0).tilt(initialCamera?.tilt ?: 0.0).build())
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
@@ -505,7 +508,13 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     if(!lifetime.alive)return@addOnCameraIdleListener
                     navigationReadiness=navigationReadiness.idle()
                     val at = ready.cameraPosition
-                    at.target?.let { camera.value(GeoPoint(it.latitude, it.longitude), at.zoom) }
+                    bearingCallback.value(at.bearing.toFloat())
+                    at.target?.let {
+                        val point=GeoPoint(it.latitude,it.longitude)
+                        val listener=snapshotCamera.value
+                        if(listener==null)camera.value(point,at.zoom)
+                        else listener(com.programmesport.experience.outdoor.OutdoorCameraPose(point,at.zoom,at.bearing,at.tilt))
+                    }
                     if (isLocal.value) {
                         val bounds = ready.projection.visibleRegion.latLngBounds
                         val area = MapBounds(bounds.longitudeWest, bounds.latitudeSouth,

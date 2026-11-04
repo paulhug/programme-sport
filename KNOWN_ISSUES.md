@@ -1,10 +1,10 @@
-# Réserves actives CW078/CW079 — 4 novembre 2026
+# Réserves actives CW080/CW081 — 4 novembre 2026
 
-Le [reçu physique7a](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6624898653) remplace les anciens blocages de signature/installation pour cette paire : upgrade sans effacement et KeyInfo v2 acquis. Cinq échecs restent ouverts : P4 sans candidat, carte visible à1 315ms avec oracle raster inadapté, C14 sans racine Compose, C18 galerie divergente/lecture622ms, CW076 sans initialisation MapLibre. Les correctifs sont qualifiés sur360724 pour le banc ; aucun succès physique corrigé revendiqué.
+Reçu physique360724 : suivi carte970ms/P4D49 et collecte32acquis ; baselinezoom14contre15 et double retraitFrameMetricsC18 corrigés localement, àcompiler/rejouer. C14couche223ms acquise, scène733ms/région759ms horscibles ; nouvellelectureutilenécessitequalification. LectureC18633ms physiqueencorehors250 ; améliorationsbrutes2a qualifiéeshôte, àmesurersurappareil.
 
-Les plafonds D43 du nouveau parcours marathon sont désormais couverts par le complément reçu, la contre-revue favorable et30tests CLI ; qualification Gradle ciblée18PASS/native/Lint0 reçue sur360724. Les logs C14 et PNG carte originaux existants restent demandés au banc. Les seuils sportifs et de performance restent inchangés. Le prochain rejeu Test Local porte uniquement sur ces cinq échecs, sur un nouveau SHA qualifié, avec les acquis préservés.
+Style acceptéparClaudeCW081avec3corrections : attribution≥4.5:1, cheminsurbains, collisionsdesnoms. Huitcapturesciblées+2attributions requises, pas32complet. Sous-types sidewalk/crossing absentsdesschémasofficiels, arbitrage6630680443 ouvert ; aucunfauxfiltre ni nouvelle source implicite.
 
-Les sections suivantes sont historiques pour les points remplacés.
+Full2apartiel :2ancienscontratsD49corrigés, appnonexécutée ; aucune campagne globale verte revendiquée. CIvalidationseule àdéclenchersur futureépingle, api.github.com actuellementbloquéparpolitique réseauWork. Worktrees/WIP/exports nonarchivés conservés.
 
 ---
 

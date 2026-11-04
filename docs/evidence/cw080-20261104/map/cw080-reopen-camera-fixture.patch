@@ -1,0 +1,444 @@
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicEvidence.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicEvidence.kt
+@@ -45,9 +45,34 @@
+     private val window: Window,
+     scenario: String,
+     private val exposure: NativeMapExposureOrigin,
++    private val expectedCamera: NativeMapOpeningCamera? = null,
+     private val openingLayer: () -> String,
+ ) : AutoCloseable {
+     companion object {
++        /** Read BEFORE the reader's first MapView, within its opening clock. */
++        fun readActualProcessReopen(source:String,run:String):JSONObject {
++            requireNativeD20Fixture(realNetwork=true)
++            val args=InstrumentationRegistry.getArguments()
++            check(source.matches(Regex("[0-9a-f]{40}")) && source==args.getString("nativeSourceSha") &&
++                run==args.getString("nativeMapDynamicRun")) {"CW080_BASELINE_REQUEST_IDENTITY_REQUIRED"}
++            check(run.matches(Regex("[a-z0-9][a-z0-9-]{7,39}"))) {"CW065_RUN_ID_REQUIRED"}
++            val app=InstrumentationRegistry.getInstrumentation().targetContext
++            val marker=File(app.noBackupFilesDir,"cw065-v1/$source/$run/reopen-baseline.json")
++            check(marker.isFile && marker.length() in 1..16_384) {"CW065_REOPEN_BASELINE_REQUIRED"}
++            val value=JSONObject(marker.readText())
++            check(value.getString("source_sha")==source && value.getString("run")==run &&
++                value.getInt("pid")!=Process.myPid() &&
++                Process.getStartElapsedRealtime()>value.getLong("process_start_elapsed_ms") &&
++                Process.getStartElapsedRealtime()>=value.getLong("finished_elapsed_ms")) {
++                "CW065_ACTUAL_PROCESS_DEATH_REQUIRED_NOT_ACTIVITY_RECREATION"
++            }
++            return value
++        }
++        fun cameraJson(camera:NativeMapOpeningCamera)=JSONObject().put("latitude",camera.latitude)
++            .put("longitude",camera.longitude).put("zoom",camera.zoom).put("bearing",camera.bearing).put("tilt",camera.tilt)
++        fun cameraFromJson(value:JSONObject)=NativeMapOpeningCamera(value.getDouble("latitude"),value.getDouble("longitude"),
++            value.getDouble("zoom"),value.getDouble("bearing"),value.getDouble("tilt")).also {check(it.valid()) {"CW080_INVALID_BASELINE_CAMERA"}}
++
+         /** Called immediately before the FIRST MapView composition, never after a cache read. */
+         fun beforeFirstView(): NativeMapExposureOrigin {
+             requireNativeD20Fixture(realNetwork = true)
+@@ -76,6 +101,7 @@
+     private val pendingPixels = mutableListOf<PendingPixel>()
+     private var pendingBytes = 0L
+     private var openingPixels = NativeRasterOpeningWindow()
++    private var confirmedOpeningCamera: NativeMapOpeningCamera? = null
+     private var load: NativeMapLoadWitness.Session? = null
+     private val sdk = NativeRenderWitness()
+     @Volatile private var epoch = 0L
+@@ -123,13 +149,15 @@
+         val camera = map.cameraPosition
+         val target = camera.target
+         val layer = openingLayer()
+-        val matches = NativeOpeningRasterPixels.matchesOpeningViewport(target?.latitude, target?.longitude,
+-            camera.zoom, camera.bearing, camera.tilt, layer == MapLayer.OSM.title)
++        val matches = expectedCamera?.matches(target?.latitude,target?.longitude,camera.zoom,camera.bearing,camera.tilt,layer==MapLayer.OSM.title)
++            ?: NativeOpeningRasterPixels.matchesOpeningViewport(target?.latitude, target?.longitude,
++                camera.zoom, camera.bearing, camera.tilt, layer == MapLayer.OSM.title)
+         return JSONObject().put("latitude", target?.latitude ?: JSONObject.NULL)
+             .put("longitude", target?.longitude ?: JSONObject.NULL).put("zoom", camera.zoom)
+             .put("bearing", camera.bearing).put("tilt", camera.tilt).put("layer", layer)
+             .put("width_px", view.width).put("height_px", view.height)
+-            .put("expected_zoom", NativeOpeningRasterPixels.OPENING_ZOOM)
++            .put("expected_zoom", expectedCamera?.zoom ?: NativeOpeningRasterPixels.OPENING_ZOOM)
++            .put("expected_camera",expectedCamera?.let(::cameraJson) ?: JSONObject.NULL)
+             .put("matches_opening_fixture", matches).put("vector_geography",vectorGeography(roi))
+             .put("capture_left",visibleBounds.left).put("capture_top",visibleBounds.top)
+             .put("capture_right",visibleBounds.right).put("capture_bottom",visibleBounds.bottom)
+@@ -171,6 +199,7 @@
+         lastCaptureAt = null
+         maxCaptureGapMs = 0
+         openingPixels = NativeRasterOpeningWindow()
++        confirmedOpeningCamera = null
+         reported = false
+         firstCompleteCaptured = false
+         opening = if (fromExposure) exposure.processLoad else MapLoadCenter.state.value
+@@ -263,8 +292,10 @@
+                     .all {beforeViewport.getInt(it)==afterViewport.getInt(it)} &&
+                 listOf("latitude","longitude","zoom","bearing","tilt").all {beforeViewport.getDouble(it)==afterViewport.getDouble(it)} && geographicMatch
+                 else false
+-            if(sample!=null)openingPixels.observeVector(requestedAt-phaseAt,callbackAt.get()-phaseAt,sample,fixtureMatches)
+-            else if(phase=="opening")openingPixels.observeVector(requestedAt-phaseAt,callbackAt.get()-phaseAt,
++            if(sample!=null) {
++                openingPixels.observeVector(requestedAt-phaseAt,callbackAt.get()-phaseAt,sample,fixtureMatches)
++                if(sample.visible && fixtureMatches && afterViewport!=null)confirmedOpeningCamera=cameraFromJson(afterViewport)
++            } else if(phase=="opening")openingPixels.observeVector(requestedAt-phaseAt,callbackAt.get()-phaseAt,
+                 NativeOpeningVectorPixels.Sample(0,0,0,false),false)
+             lastCaptureAt?.let { maxCaptureGapMs = maxOf(maxCaptureGapMs, requestedAt - it) }
+             lastCaptureAt = requestedAt
+@@ -276,7 +307,7 @@
+                 .put("witness_width_px", width).put("witness_height_px", height)
+                 .put("sdk_complete_callbacks", snapshot().fullFrames)
+                 .put("active_transport_requests", GuardedMapResources.activeRequests)
+-                .put("pixel_classifier", if (phase=="opening") NativeOpeningVectorPixels.FIXTURE else "visual_review_only")
++                .put("pixel_classifier", if (phase=="opening") if(expectedCamera!=null)NativeMapOpeningCamera.PIXEL_FIXTURE else NativeOpeningVectorPixels.FIXTURE else "visual_review_only")
+             if(phase=="opening")row.put("calibrated_basemap_visible",sample?.visible==true && fixtureMatches)
+                 .put("calibrated_raster_visible",sample?.visible==true && fixtureMatches) // Legacy receipt key, vector profile declared above.
+                 .put("pixel_criterion_satisfied",sample?.visible==true)
+@@ -337,7 +368,7 @@
+             .put("duration_ms", observedMs).put("deferred_png_flush_ms", flushMs)
+             .put("duration_kind", if (phase == "opening") "fixed_observation_window_not_load_time" else "gestures_and_settle_not_isolated_load_time")
+             .put("sdk_complete_callbacks", s.fullFrames).put("sdk_callbacks", s.frames)
+-            .put("pixel_timing_origin", if (phase == "opening") "immediately_before_first_map_view_composition_no_warmup" else "phase_begin")
++            .put("pixel_timing_origin", if (phase == "opening") if(expectedCamera!=null) "before_existing_key_lookup_encrypted_camera_read_and_first_map_view_no_warmup" else "immediately_before_first_map_view_composition_no_warmup" else "phase_begin")
+             .put("sdk_witness_begin_after_pixel_origin_ms", witnessBeginDelayMs)
+             .put("sdk_listener_attached_after_pixel_origin_ms", (listenerAttachedAt - phaseAt).coerceAtLeast(0))
+             .put("sdk_events_before_listener_attachment", "not_observed")
+@@ -376,12 +407,15 @@
+             .put("largest_actual_capture_gap_ms", maxCaptureGapMs).put("pixel_review", "closed_opening_fixture_only_other_phases_require_visual_review")
+             .put("display_gpu_fps", "not_measured").put("position_source", "fixed_public_synthetic_no_android_location_provider")
+         if (phase == "opening") result
+-            .put("pixel_classifier", NativeOpeningVectorPixels.FIXTURE)
++            .put("pixel_classifier",if(expectedCamera!=null)NativeMapOpeningCamera.PIXEL_FIXTURE else NativeOpeningVectorPixels.FIXTURE)
+             .put("renderer_background_source", "actual_native_style_before_and_after_pixelcopy")
+             .put("vector_pixel_rule", "opaque_roi_differs_from_effective_background_and_is_nonuniform")
+             .put("vector_geography_rule", "rendered_experience_vector_features_inside_exact_pixel_roi_before_and_after_unchanged_style")
+             .put("legacy_raster_field_names_preserved", true)
+-            .put("opening_viewport_requirement", "OSM latitude45 longitude6 zoom${NativeOpeningRasterPixels.OPENING_ZOOM} bearing0 tilt0; unchanged dimensions across PixelCopy")
++            .put("opening_viewport_requirement",if(expectedCamera==null) "OSM latitude45 longitude6 zoom${NativeOpeningRasterPixels.OPENING_ZOOM} bearing0 tilt0; unchanged dimensions across PixelCopy"
++                else "exact_recorded_last_camera_center_zoom_bearing_tilt_with_unchanged_pixel_roi_and_dimensions")
++            .put("expected_opening_camera",expectedCamera?.let(::cameraJson) ?: JSONObject.NULL)
++            .put("last_confirmed_opening_camera",confirmedOpeningCamera?.let(::cameraJson) ?: JSONObject.NULL)
+             .put("opening_viewport_check", "actual_camera_and_layer_before_and_after_pixelcopy_no_wait_or_camera_mutation")
+             .put("pixel_observation_window_target_ms", NativeOpeningRasterPixels.WINDOW_MS)
+             .put("pixel_observation_window_complete", openingPixels.complete(observedMs))
+@@ -413,7 +447,11 @@
+         return result
+     }
+ 
+-    fun saveBaseline(observation: JSONObject) {
++    fun confirmedCamera():NativeMapOpeningCamera=requireNotNull(confirmedOpeningCamera) {"CW080_CONFIRMED_CAMERA_REQUIRED"}
++
++    fun saveBaseline(observation: JSONObject,cameraContext:String,camera:NativeMapOpeningCamera) {
++        check(cameraContext=="d20-cw080:$source:$run") {"CW080_CAMERA_CONTEXT_MISMATCH"}
++        check(camera.exactNumbers(confirmedCamera())) {"CW080_BASELINE_MUST_USE_CONFIRMED_CAMERA"}
+         // A cold opening may miss 1s yet still establish a genuinely seen zone.
+         // A completed all-neutral window cannot establish a cache-reopen baseline.
+         check(observation.getBoolean("pixel_observation_window_complete") &&
+@@ -423,20 +461,14 @@
+         val value = JSONObject().put("source_sha", source).put("run", run)
+             .put("pid", Process.myPid()).put("process_start_elapsed_ms", Process.getStartElapsedRealtime())
+             .put("finished_elapsed_ms", SystemClock.elapsedRealtime()).put("observation", observation)
++            .put("camera_contract",NativeMapOpeningCamera.CONTRACT).put("camera_context",cameraContext)
++            .put("last_camera",cameraJson(camera))
+         check(root.isDirectory)
+         marker.writeText(value.toString())
+     }
+ 
+     fun requireActualProcessReopen(): JSONObject {
+-        val marker = File(root, "reopen-baseline.json")
+-        check(marker.isFile && marker.length() in 1..16_384) { "CW065_REOPEN_BASELINE_REQUIRED" }
+-        val value = JSONObject(marker.readText())
+-        check(value.getString("source_sha") == source && value.getString("run") == run &&
+-            value.getInt("pid") != Process.myPid() &&
+-            Process.getStartElapsedRealtime() > value.getLong("process_start_elapsed_ms") &&
+-            Process.getStartElapsedRealtime() >= value.getLong("finished_elapsed_ms")) {
+-            "CW065_ACTUAL_PROCESS_DEATH_REQUIRED_NOT_ACTIVITY_RECREATION"
+-        }
++        val value=readActualProcessReopen(source,run)
+         return value.getJSONObject("observation")
+     }
+ 
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt
+@@ -3,6 +3,7 @@
+ import android.net.ConnectivityManager
+ import android.net.NetworkCapabilities
+ import android.os.SystemClock
++import android.os.Looper
+ import android.view.View
+ import android.view.ViewGroup
+ import android.view.Window
+@@ -22,6 +23,13 @@
+ import androidx.test.ext.junit.runners.AndroidJUnit4
+ import androidx.test.platform.app.InstrumentationRegistry
+ import com.programmesport.*
++import com.programmesport.experience.outdoor.OutdoorCameraPose
++import com.programmesport.experience.outdoor.OutdoorCameraSnapshot
++import com.programmesport.experience.outdoor.OutdoorCameraAccess
++import com.programmesport.experience.outdoor.OutdoorUniverseStore
++import java.io.File
++import java.security.KeyStore
++import javax.crypto.SecretKey
+ import java.util.concurrent.atomic.AtomicReference
+ import kotlin.math.cos
+ import kotlin.math.abs
+@@ -94,7 +102,7 @@
+     @Test fun coldProcessReopenBaselineWithPixels() {
+         DynamicScene("reopen-baseline").use { scene ->
+             val opening = scene.open()
+-            scene.evidence.saveBaseline(opening)
++            scene.persistVisibleCameraBaseline(opening)
+             // Preserve the real baseline even when the cold target is missed. Its
+             // FAILED verdict remains; a separate post-death reader is still meaningful.
+             scene.assertOpeningTargets(opening)
+@@ -104,7 +112,7 @@
+     /** A new app process is mandatory. ActivityScenario.recreate cannot satisfy the witness. */
+     @Test fun reopenAfterActualProcessDeathWithPixels() {
+         DynamicScene("reopen-after-process-death").use { scene ->
+-            val before = scene.evidence.requireActualProcessReopen()
++            val before = scene.baselineObservation()
+             val after = scene.open(JSONObject().put("comparison", "same_public_viewport_new_process_no_cache_reset")
+                 .put("baseline_http_200", before.getLong("http_200"))
+                 .put("baseline_http_304", before.getLong("http_304"))
+@@ -114,11 +122,22 @@
+             assertEquals("CW069: reopening changed the calibrated map width", before.getInt("map_width_px"), after.getInt("map_width_px"))
+             assertEquals("CW069: reopening changed the calibrated map height", before.getInt("map_height_px"), after.getInt("map_height_px"))
+             scene.assertOpeningTargets(after, alreadySeenZone = true)
++            scene.forgetAcceptedFixtureCamera()
+         }
+     }
+ 
+     private inner class DynamicScene(scenario: String) : AutoCloseable {
++        private val reopenMode=scenario=="reopen-baseline" || scenario=="reopen-after-process-death"
++        private val afterProcessDeath=scenario=="reopen-after-process-death"
++        private val viewsBeforeHost=NativeMapDiagnostics.created.get()
+         private val scene = NativeMapScene(compose)
++        private val cameraContext="d20-cw080:${args.getString("nativeSourceSha")}:${args.getString("nativeMapDynamicRun")}"
++        private var cameraStore:OutdoorUniverseStore?=null
++        private var cameraAccess:OutdoorCameraAccess?=null
++        private var restoredPose:OutdoorCameraPose?=null
++        private var openingCamera:NativeMapOpeningCamera?=null
++        private var previousProcessBaseline:JSONObject?=null
++        private var cameraReadMs=0L
+         // D46: the product opens online immediately. The rule still requires the
+         // independent real-network bench opt-in before creating this scene.
+         private val online = mutableStateOf(true)
+@@ -133,8 +152,46 @@
+ 
+         init {
+             try {
++                if(reopenMode) {
++                    // No default application map may warm the renderer before this request.
++                    check(NativeMapDiagnostics.created.get()==viewsBeforeHost) {"CW080_PREEXISTING_HOST_MAP_VIEW_REFUSED"}
++                    exposure.set(NativeMapDynamicEvidence.beforeFirstView())
++                    val began=SystemClock.elapsedRealtime()
++                    check(Looper.myLooper()!=Looper.getMainLooper()) {"CW080_CAMERA_READ_MUST_BE_OFF_MAIN"}
++                    val app=InstrumentationRegistry.getInstrumentation().targetContext
++                    val source=args.getString("nativeSourceSha").orEmpty()
++                    val run=args.getString("nativeMapDynamicRun").orEmpty()
++                    val verifiedBaseline=if(afterProcessDeath)NativeMapDynamicEvidence.readActualProcessReopen(source,run) else null
++                    // Same authenticated product persistence and existing key, isolated public
++                    // fixture documents only. This provider can never create a missing alias.
++                    val persistence=EncryptedOutingPersistence(File(app.noBackupFilesDir,"cw080-camera-v1/$source/$run")) {
++                        val keys=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}
++                        keys.getKey("programme-sport-outdoor-journal-v1",null) as? SecretKey
++                            ?: error("CW080_EXISTING_OUTDOOR_KEY_REQUIRED_NO_KEY_CREATION")
++                    }
++                    val store=OutdoorUniverseStore(persistence)
++                    val access=store.openCamera(cameraContext)
++                    cameraStore=store;cameraAccess=access
++                    if(afterProcessDeath) {
++                        val baseline=requireNotNull(verifiedBaseline)
++                        check(baseline.getString("camera_contract")==NativeMapOpeningCamera.CONTRACT &&
++                            baseline.getString("camera_context")==cameraContext) {"CW080_LAST_CAMERA_BASELINE_REQUIRED"}
++                        val expected=NativeMapDynamicEvidence.cameraFromJson(baseline.getJSONObject("last_camera"))
++                        val stored=requireNotNull(access.snapshot) {"CW080_ENCRYPTED_LAST_CAMERA_REQUIRED"}
++                        val storedCamera=NativeMapOpeningCamera(stored.pose.center.lat,stored.pose.center.lon,
++                            stored.pose.zoom,stored.pose.bearing,stored.pose.tilt)
++                        check(!stored.privateViewport && expected.exactNumbers(storedCamera)) {"CW080_ENCRYPTED_CAMERA_AND_BASELINE_DIFFER"}
++                        openingCamera=expected;restoredPose=stored.pose;previousProcessBaseline=baseline
++                    } else {
++                        check(access.snapshot==null) {"CW080_FRESH_CAMERA_CONTEXT_REQUIRED_NO_OVERWRITE"}
++                        val expected=NativeMapOpeningCamera.PUBLIC_LAST_CAMERA
++                        openingCamera=expected
++                        restoredPose=OutdoorCameraPose(GeoPoint(expected.latitude,expected.longitude),expected.zoom,expected.bearing,expected.tilt)
++                    }
++                    cameraReadMs=SystemClock.elapsedRealtime()-began
++                }
+                 scene.onActivity { activity ->
+-                    exposure.set(NativeMapDynamicEvidence.beforeFirstView())
++                    if(!reopenMode)exposure.set(NativeMapDynamicEvidence.beforeFirstView())
+                     activity.setContent { MaterialTheme {
+                     Column(Modifier.fillMaxSize()) {
+                         Row {
+@@ -145,7 +202,7 @@
+                             NativeRouteMap(publicStart, null, null, online.value,
+                                 location = location.value, locationEnabled = locationEnabled.value,
+                                 modifier = Modifier.fillMaxSize(), bare = true, controls = controls,
+-                                initialLayer = MapLayer.OSM)
++                                initialLayer = MapLayer.OSM, restoredCamera = restoredPose)
+                             // The real bare map delegates attribution to its host. Keep it
+                             // visible in this host and in the composed-window pixel witness.
+                             Text(controls.attribution, style = MaterialTheme.typography.labelSmall,
+@@ -160,7 +217,7 @@
+                     } }
+                     nativeMap.get() != null && nativeView.get()?.isShown == true
+                 }
+-                evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario, exposure.get()) { controls.layer }
++                evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario, exposure.get(),openingCamera) { controls.layer }
+                 waitFor("OSM preselected without an IGN request or a second view") { controls.layer == MapLayer.OSM.title }
+             } catch (failure: Throwable) { exposure.get()?.load?.close(); scene.close(); throw failure }
+         }
+@@ -176,10 +233,47 @@
+                 evidence.pulse(); Thread.sleep(16)
+             }
+             val observation = evidence.report(extra.put("following", false)
+-                .put("network", "production_guarded_osm").put("already_seen_zone", alreadySeenZone))
++                .put("network", "production_guarded_osm").put("already_seen_zone", alreadySeenZone)
++                .put("camera_restore_read_in_opening_clock",reopenMode).put("camera_restore_read_ms",cameraReadMs))
+             assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
+             assertEquals("Native loading failed during opening", 0L, evidence.snapshot().failures)
+             return observation
++        }
++
++        fun baselineObservation():JSONObject=requireNotNull(previousProcessBaseline) {"CW080_PREVIOUS_PROCESS_BASELINE_REQUIRED"}
++            .getJSONObject("observation")
++
++        fun persistVisibleCameraBaseline(observation:JSONObject) {
++            check(reopenMode && !afterProcessDeath)
++            check(Looper.myLooper()!=Looper.getMainLooper()) {"CW080_CAMERA_WRITE_MUST_BE_OFF_MAIN"}
++            val confirmed=evidence.confirmedCamera()
++            val expected=requireNotNull(openingCamera)
++            check(expected.matches(confirmed.latitude,confirmed.longitude,confirmed.zoom,confirmed.bearing,confirmed.tilt,true))
++            var terminalMatches=false
++            scene.onActivity {
++                val current=nativeMap.get().cameraPosition
++                terminalMatches=confirmed.matches(current.target?.latitude,current.target?.longitude,
++                    current.zoom,current.bearing,current.tilt,true)
++            }
++            check(terminalMatches) {"CW080_CAMERA_CHANGED_AFTER_LAST_CONFIRMED_PIXEL"}
++            val store=requireNotNull(cameraStore)
++            val actual=OutdoorCameraPose(GeoPoint(confirmed.latitude,confirmed.longitude),confirmed.zoom,confirmed.bearing,confirmed.tilt)
++            check(store.saveCamera(requireNotNull(cameraAccess),OutdoorCameraSnapshot(actual,privateViewport=false))) {
++                "CW080_CAMERA_PUBLICATION_NOT_ACKNOWLEDGED"
++            }
++            val roundTrip=requireNotNull(store.openCamera(cameraContext).snapshot)
++            check(!roundTrip.privateViewport && roundTrip.pose==actual) {"CW080_CAMERA_ROUNDTRIP_NOT_EXACT"}
++            evidence.saveBaseline(observation.put("encrypted_camera_snapshot_saved",true),cameraContext,confirmed)
++        }
++
++        fun forgetAcceptedFixtureCamera() {
++            check(afterProcessDeath)
++            check(Looper.myLooper()!=Looper.getMainLooper()) {"CW080_CAMERA_CLEANUP_MUST_BE_OFF_MAIN"}
++            check(requireNotNull(cameraStore).forgetCamera(requireNotNull(cameraAccess))) {"CW080_SCOPED_CAMERA_CLEANUP_REFUSED"}
++            // Only this lease's public synthetic document. Preserve baseline/metrics/PNGs,
++            // the product's Outdoor documents and every SDK/content cache unchanged.
++            File(evidence.folder,"camera-cleanup.json").writeText(JSONObject().put("camera_context",cameraContext)
++                .put("removed_only_owned_fixture_camera",true).put("cleanup_modified_cache",false).toString())
+         }
+ 
+         fun assertOpeningTargets(observation: JSONObject, alreadySeenZone: Boolean = false) {
+--- /dev/null
++++ b/tools/native-durability/shared/NativeMapOpeningCamera.kt
+@@ -0,0 +1,30 @@
++package com.programmesport.adaptive
++
++import kotlin.math.abs
++
++/** A closed, explicit public fixture camera. It never moves a native map or reads GPS. */
++internal data class NativeMapOpeningCamera(val latitude:Double,val longitude:Double,
++    val zoom:Double,val bearing:Double,val tilt:Double=0.0) {
++    fun valid()=latitude.isFinite() && latitude in -85.05112878..85.05112878 &&
++        longitude.isFinite() && longitude in -180.0..180.0 && zoom.isFinite() && zoom in 3.0..18.0 &&
++        bearing.isFinite() && bearing in -360.0..360.0 && tilt.isFinite() && tilt in 0.0..60.0
++    /** Authenticated stored data must retain every numeric value, without camera epsilon. */
++    fun exactNumbers(other:NativeMapOpeningCamera)=valid() && other.valid() && latitude==other.latitude &&
++        longitude==other.longitude && zoom==other.zoom && bearing==other.bearing && tilt==other.tilt
++    fun matches(actualLatitude:Double?,actualLongitude:Double?,actualZoom:Double,actualBearing:Double,
++        actualTilt:Double,isOsm:Boolean):Boolean {
++        if(!valid() || !isOsm || actualLatitude==null || actualLongitude==null ||
++            !actualLatitude.isFinite() || !actualLongitude.isFinite() || !actualZoom.isFinite() ||
++            !actualBearing.isFinite() || !actualTilt.isFinite())return false
++        val angle=((actualBearing-bearing)%360+540)%360-180
++        return abs(actualLatitude-latitude)<1e-7 && abs(actualLongitude-longitude)<1e-7 &&
++            abs(actualZoom-zoom)<1e-4 && abs(angle)<1e-4 && abs(actualTilt-tilt)<1e-4
++    }
++    companion object {
++        const val CONTRACT="cw080-exact-last-camera-v1"
++        const val PIXEL_FIXTURE="omt-cw080-public-restored-camera-background-geography-v1"
++        // Deliberately differs from the default (45,6,z15,north): falling back to
++        // defaults after process death cannot pass a true last-camera replay.
++        val PUBLIC_LAST_CAMERA=NativeMapOpeningCamera(45.0007,6.0014,14.25,37.0)
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapOpeningCameraTest.kt
+@@ -0,0 +1,48 @@
++package com.programmesport.adaptive
++
++import org.junit.Assert.*
++import org.junit.Test
++
++class NativeMapOpeningCameraTest {
++    @Test fun anExplicitNondefaultLastCameraRequiresEveryRecordedPoseComponent() {
++        val pose=NativeMapOpeningCamera.PUBLIC_LAST_CAMERA
++        assertTrue(pose.valid())
++        assertTrue(pose.matches(45.0007,6.0014,14.25,37.0,0.0,true))
++        assertFalse(pose.matches(45.0,6.0014,14.25,37.0,0.0,true))
++        assertFalse(pose.matches(45.0007,6.0,14.25,37.0,0.0,true))
++        assertFalse(pose.matches(45.0007,6.0014,14.0,37.0,0.0,true))
++        assertFalse(pose.matches(45.0007,6.0014,14.25,0.0,0.0,true))
++        assertFalse(pose.matches(45.0007,6.0014,14.25,37.0,1.0,true))
++        assertFalse(pose.matches(45.0007,6.0014,14.25,37.0,0.0,false))
++    }
++
++    @Test fun theHistoricalDefaultOracleIsNotLoweredFromFifteenToFourteen() {
++        assertTrue(NativeOpeningRasterPixels.matchesOpeningViewport(45.0,6.0,15.0,0.0,0.0,true))
++        assertFalse(NativeOpeningRasterPixels.matchesOpeningViewport(45.0,6.0,14.0,0.0,0.0,true))
++        assertFalse(NativeMapOpeningCamera.PUBLIC_LAST_CAMERA.matches(45.0,6.0,14.0,0.0,0.0,true))
++    }
++
++    @Test fun nonfiniteOrUnavailableNativeCameraCannotBecomeAReopenWitness() {
++        val pose=NativeMapOpeningCamera.PUBLIC_LAST_CAMERA
++        assertFalse(pose.copy(zoom=Double.NaN).valid())
++        assertFalse(pose.copy(latitude=90.0).valid())
++        assertFalse(pose.matches(null,6.0014,14.25,37.0,0.0,true))
++        assertFalse(pose.matches(45.0007,6.0014,Double.NaN,37.0,0.0,true))
++        assertFalse(pose.matches(45.0007,6.0014,14.25,Double.POSITIVE_INFINITY,0.0,true))
++    }
++
++    @Test fun nativeRoundoffAndEquivalentNorthDoNotInventADifferentCamera() {
++        val north=NativeMapOpeningCamera(45.0,6.0,15.0,360.0)
++        assertTrue(north.matches(44.99999999999999,6.000000000000028,15.0,-0.0,0.0,true))
++        assertFalse(north.matches(45.0,6.0,15.0,0.001,0.0,true))
++        assertFalse(north.matches(45.000001,6.0,15.0,0.0,0.0,true))
++    }
++    @Test fun encryptedSnapshotEqualityCannotHideAChangedValueBehindNativeCameraEpsilon() {
++        val pose=NativeMapOpeningCamera.PUBLIC_LAST_CAMERA
++        assertTrue(pose.exactNumbers(pose.copy()))
++        val changed=pose.copy(latitude=pose.latitude+0.00000001)
++        assertTrue(pose.matches(changed.latitude,changed.longitude,changed.zoom,changed.bearing,changed.tilt,true))
++        assertFalse(pose.exactNumbers(changed))
++    }
++
++}
+--- a/docs/carte/CW065-BANC-DYNAMIQUE.md
++++ b/docs/carte/CW065-BANC-DYNAMIQUE.md
+@@ -1,4 +1,19 @@
+ # CW065 — campagne dynamique MapLibre D20
++
++## CW080 — dernière caméra et lecture après vraie mort
++
++La session S21+ source360 a acquis le suivi à 970/973 ms : **ne pas rejouer ce groupe acquis**. La baseline a échoué avec un fond réellement visible mais au zoom14, différent du15 attendu. Le maxzoom14 de la source vectorielle ne borne pas la caméra : les captures source360 au zoom17 montrent des features valides avant/après. L’application démarrait à14 puis cadrait une origine seule à15 ; un idle natif tardif au même centre pouvait réécrire14 après ce fit. Le contrôleur protège maintenant aussi le zoom demandé jusqu’à acquittement ou geste volontaire. Cette séquence est reproduite sur le contrôleur Compose réel en JVM ; elle n’est pas présentée comme une trace chronologique complète du téléphone.
++
++L’ancienne fixture fraîche après mort ne pouvait pas démontrer la restauration d’une caméra utilisateur : elle recréait simplement les valeurs initiales. Le nouveau couple baseline/reader emploie l’API de restauration **de production** et le même store chiffré Outdoor, dans un dossier noBackup propre à la seule fixture D20/source/run. Il réutilise exclusivement la clé Outdoor déjà existante ; son fournisseur refuse son absence et ne génère aucune clé. Aucun document propriétaire, réglage de consentement ou cache n’est effacé.
++
++Pour que des valeurs par défaut ne puissent pas simuler une restauration, la baseline publique commence volontairement sur `(45.0007,6.0014)`, zoom14.25, orientation37°, inclinaison0°. Ce n’est pas une acceptation rétroactive du14 historique. La caméra finalement observée et confirmée par PixelCopy avant/après est écrite chiffrée puis relue exactement avant la publication du marker. Le reader vérifie une vraie mort du processus, la source, le run, le contexte et les cinq nombres authentifiés avant de monter son premier MapView ; toute absence, corruption ou divergence est un refus, sans fallback sur des valeurs initiales.
++
++Le chronomètre commence **avant** l’accès à la clé et la lecture/décryption de la pose. Ces opérations sont hors Main et leur durée est incluse dans les pixels/300 ms, pas retirée après coup. Le host Activity est déjà créé ; une garde refuse qu’il ait créé une MapView de préchauffage. La fixture ne déplace jamais ensuite la caméra SDK pour satisfaire l’oracle. Elle vérifie la caméra effectivement restaurée, la géographie et les pixels co-localisés dans le même ROI, les bornes source/dimensions, le style, le processus et les horodatages réels.
++
++Nouveaux identifiants : `camera_contract=cw080-exact-last-camera-v1` et profil `omt-cw080-public-restored-camera-background-geography-v1`. Le profil et l’oracle historiques du suivi `(45,6,z15,nord)` restent distincts. Les cibles restent **strictement avant 1 000 ms** pour l’ouverture et **strictement avant 300 ms** pour la réouverture. Une baseline froide tardive mais réellement visible conserve son FAILED et son témoin pour la mesure indépendante après mort.
++
++Rejouer seulement les sélecteurs `coldProcessReopenBaselineWithPixels` puis `reopenAfterActualProcessDeathWithPixels` de `NativeMapDynamicPerformanceDeviceTest`, avec un même SHA admis et un même run neuf. Entre les deux, Codex Test Local effectue la vraie mort du seul processus D20 selon sa recette existante, sans effacement/réinstallation ni purge des caches. Les valeurs source/run/processus du marker sont obligatoires. Après un reader réussi seulement, `forgetCamera(access)` retire ce seul document synthétique ; marker, métriques et PNG restent exportables, et `camera-cleanup.json` atteste le périmètre. Un reader rouge conserve ses données de diagnostic. Aucun KeyInfo, P4 ou suivi déjà acquis n’est redemandé.
++
+ 
+ ## CW078 — collecte vectorielle et mesures indépendantes
+ 

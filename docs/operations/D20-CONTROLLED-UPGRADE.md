@@ -19,7 +19,7 @@ applicables. Le pont automatique #349 n'est pas nécessaire et n'est pas activé
 | Certificat SHA-256 de tous les APK | `dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd` |
 | Marqueur privé | `no_backup/native-d20-isolated-fixture-v1` |
 
-Sept départs seulement sont reconnus, par leurs **deux empreintes complètes** :
+Huit départs seulement sont reconnus, par leurs **deux empreintes complètes** :
 
 | Départ | Source app et test | SHA-256 app | SHA-256 test | Provider documentaire test |
 |---|---|---|---|---|
@@ -30,6 +30,7 @@ Sept départs seulement sont reconnus, par leurs **deux empreintes complètes** 
 | source12 | `7450307f2a78dc783652025de4e8be057cbc01ad` | `ac475427cd39dfa1a2a63b3b1c8e6176b2731e0666747affe6f0231f6b29f0b8` | `387543ea1e3786f0b74c2fc44b42624a3cf21ed1c0474077a5506dd47bf88270` | Provider D20 exact, déjà présent |
 | source16 | `9df4092461a2496aa23cfeb12f6dea148ebe00b6` | `50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e` | `047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090` | Provider D20 exact, paire historique conservée |
 | source7a | `7a434f8f5808093b8e28a5d55e3da5f7b967a6f4` | `6707ebd41bb172bdfd56f595e7753bb3c17483765f10f98fc0388058c8aa373b` | `8b6c9d96f9b965b2f71c019b556a8ab108e5f4c1e39508f64933015e35f2f2e3` | Provider D20 exact, déjà présent selon reçu physique Test Local |
+| source360 | `360724beba80846e8218faf033e9fc95668f2eac` | `efb3b7670116e4fc1d2ed76afecbb92a138f03d8ad30ffbd58aa9178a1ca4274` | `9d2a6697ba8f890991640f7f8528d1a87d8aeee4ab25ef6a13170a8c3bc66983` | Provider D20 exact, déjà présent selon reçu physique session5 |
 
 Le marqueur doit contenir exactement `d20-fixture-v1:<source de la paire fixée>`,
 en UTF-8 sans BOM ni retour ligne. La paire de SHA fixe sa source attendue ; aucun
@@ -38,7 +39,7 @@ un marqueur d'une autre paire sont refusés, même si chaque APK est connu sépa
 Les C10 physiques f17 restent acquis. Les APK c55 et source8 conservés et leur relais ne prouvent
 pas que leur paire est installée : le départ réel reste à relire sur le banc local.
 
-Les sept couples d'empreintes et le certificat sont fixés dans le précontrôle,
+Les huit couples d'empreintes et le certificat sont fixés dans le précontrôle,
 sans argument permettant de les remplacer. Une déclaration de SHA source ne
 remplace jamais la lecture des constantes DEX et du manifeste réels.
 
@@ -49,6 +50,14 @@ remplace jamais la lecture des constantes DEX et du manifeste réels.
 Ces faits sont **rapportés par le banc**, pas une inspection d'APK ni une opération physique exécutée par Work ici. L'ajout fixe uniquement cette paire complète comme départ connu ; il ne dispense d'aucune lecture réelle des fichiers/installations/UID/marqueur lors de la prochaine mise à niveau. Aucun autre couple connu mélangé, certificat Preview ou override de hash/source n'est accepté.
 
 KeyInfo v2 est acquis sur7a et ne doit pas être rejoué inutilement. Les cinq échecs P4/carte/C14/C18/CW076 restent des échecs à corriger puis rejouer sur la nouvelle source exacte communiquée par Work ; la présence dans KNOWN_BASELINES ne les transforme jamais en PASS. Le banc Windows réassemble uniquement après réception de ces corrections. Aucun clear, reset du téléphone ou nouveau certificat n'est demandé. Les gardes de signature, marqueur, provider documentaire, permissions, manifestes et compatibilité Room restent intégralement inchangées.
+
+### Paire source360 reçue — deux scénarios encore à reprendre
+
+[Reçu physique session5 PR285/6629307563](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6629307563), puis [demande de nouvelle paire6629358846](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6629358846) : source `360724beba80846e8218faf033e9fc95668f2eac`, arbre `710b8cd994373dd5c3996354c7ce32c16bb13d74`, app197237554octets, AndroidTest4510161octets. Le banc rapporte l'assemblage Windows, le préflight/DEX/30PBF/3TTF, le certificat historique commun, Room18 et la mise à niveau7a→360 sans effacement, empreintes installées/UID/permissions/autorités/marqueur conformes. Work n'a pas inspecté ces APK ici.
+
+La paire complète360 est le nouveau départ connu avec le **même** propriétaire documentaire D20. Les sept départs antérieurs restent admis, aucun mélange de leurs empreintes n'est permis. Les contrôles de signature, source compilée, manifeste, Room18, permissions, autorités et marqueur sont inchangés ; le prochain préflight doit toujours lire les vrais fichiers et le banc l'état réellement installé.
+
+La session5 rapporte6JUnit :4PASS,2FAIL,0ignoré. Suivi carte acquis à973ms ; P4 acquis ; collecte C14 et32captures CW076 acquises, sans visa de latence/esthétique automatique. La baseline carte et C18 restent rouges. Le prochain rejeu demandé porte uniquement sur baseline/reader après **vraie mort** et C18 corrigés ; pas de reprise des acquis, notamment KeyInfo v2 source7a. Aucun clear, purge cache, nouvelle clé ou changement de certificat n'est autorisé par cet ajout de baseline.
 
 ## 1. Préparer et contrôler les fichiers, sans appareil
 

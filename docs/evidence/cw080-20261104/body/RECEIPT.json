@@ -1,0 +1,38 @@
+{
+  "base": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "patchSha256": "54b793a2cf7a9b49c1a240167994c84e3cc4905f13c2e77cadd09f36bc6284dc",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyFirstUsefulStateTest.kt"
+  ],
+  "causalSource": [
+    "Before: DigitalBody.story(world,id) executes synchronously during composition, both normal and DEMANDS layer.",
+    "Before: one worker operation waits for DigitalBody.scene and FULL two-view compileHolo before publishing any exact readings. Region selection reruns this entire operation."
+  ],
+  "changes": [
+    "Publish exact scene before independent figure preparation; figure work still on computed Default, publication Main.immediate.",
+    "Scene ownership reset by remember(world,layer,window,compare), avoids retained previous-world values; region does not recompute journal scene.",
+    "Open region with canonical anatomical name while exact history is computed off Main; cache at most12 successful stories scoped to immutable world/reader/composition.",
+    "No old-region story is substituted; resolved-null and failure are explicit.",
+    "Detail alpha fade150ms, zero duration when reduced motion; no animated fabricated indicators."
+  ],
+  "testsPrepared": [
+    "exactJournalAbsenceIsReadableWhileNativeFigurePreparationIsStillBlockedOffMain",
+    "regionOpensWithCanonicalNameAndCachesExactHistoryOnlyForItsSnapshot"
+  ],
+  "testsExecuted": false,
+  "androidCompilationExecuted": false,
+  "verification": "git apply --check succeeded; independent final static review by Assistant favorable, no blocking finding, no Android compilation or executed tests",
+  "limits": [
+    "This corrects observed synchronous work and monolithic publication, not a claim to reproduce exact733/759ms decomposition.",
+    "No frame/photon/GPU performance measured; native C14 collector unchanged, semantic readiness is not displayed useful image.",
+    "NativeDrawOps.draw still executes in Canvas drawing; histories still compose exact existing rows when ready.",
+    "No Gradle/ADB/central modification or journal/schema/consent change."
+  ],
+  "sourceHashes": {
+    "DigitalBodyFirstUsefulStateTest.kt": "aa1cb4c461aa7c269364502b340b60ab8cd56ffe089b9f8ef11c2b39860a4b20",
+    "body-first-useful-details.patch": "54b793a2cf7a9b49c1a240167994c84e3cc4905f13c2e77cadd09f36bc6284dc",
+    "DigitalBody2027.kt": "5fe126eca8912b730040b541c03c4b5c09408272539479028fac55380f872c8e",
+    "BeforeDigitalBody2027.kt": "73dea73c51bdabf3c444cf7f503e0138a061e6a532899d62abd65358e3d71881"
+  }
+}

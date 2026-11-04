@@ -1249,6 +1249,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return player
     }
 
+    internal val outdoorCamera by lazy {
+        OutdoorCameraOwner({ getApplication<SportApplication>().outdoorUniverse }, viewModelScope)
+    }
+
     override fun onCleared() {
         if (ambitionDeclarationOwner.isInitialized()) ambitionDeclarationOwner.value.dispose()
         ambitionPathFeedJob?.cancel()

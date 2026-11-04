@@ -1,0 +1,111 @@
+{
+  "base_app": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "current_root_head": "8ebb1ad2b93e986c3c50b95fe79526b0cba7b841",
+  "claude": "c67d0cfe7e395f5c37ac7f37a94179406452ba7d",
+  "authority": "CW0806629401093 documentation67f3925c6",
+  "patch_sha256": "9f6aa72f78f6397801f92242d0b81fdbd99c1a83d775e9bc73d081a7260b6b9b",
+  "dependency": "OutdoorCameraTarget guard89ab8425 already applied by root (rendererIdleBoolean,expectViewport). NativeMap before/after rebased by conflict-free three-way merge to preserve its fit/recenter hunks. No camera pose API shim.",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+      "before_sha256": "f13f7823e2dc2240a4834cc7952030f2c106757052b3f7bc5fe50c44f8cac1ba",
+      "after_sha256": "8c409d0b2b69e4db84b18cc4d37e64890979410855b3c123b2c8e465bc347661"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "before_sha256": "21195cc8fe108f2c0aa103acebd07d16331df7ddda5c1d9851cc65edb0368fbb",
+      "after_sha256": "1cd91099381a9661418bcc4a2fde3010fe5ed1d4f84372a452cca56b4c2e79c2"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+      "before_sha256": "2c23f986db167a030c54e6cd060d04e515b2755bc309da3aee085fdf457cd65b",
+      "after_sha256": "93a547df1a0436a79f009bbdc5523cdd7832ec17d4ddad8f6490995a46a39c66"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraOwner.kt",
+      "before_sha256": null,
+      "after_sha256": "b9ade872130e3315efbdb5c6cef38d3f88cd553b518e66dae5ba58bf0ede499b"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+      "before_sha256": "06179be28f22875354f9f2497182542b1257a44ae8c00967875973c93c2056cf",
+      "after_sha256": "2be6e0dacf5cf5852ce7f75af85d5151ee0343f0976e5f89e662dc55209448da"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraEncryptedStoreTest.kt",
+      "before_sha256": null,
+      "after_sha256": "1e12c17e641355dbc74cf990af1084e597f83b35accc314612ff156077d4dc65"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt",
+      "before_sha256": null,
+      "after_sha256": "b74364d812b46ab57ab11c718184e2fa6890772cf9d332fb8fde81ee4785d883"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraRestorationJourneyTest.kt",
+      "before_sha256": null,
+      "after_sha256": "627989b0f62166031bfb9ec90360dc87d2666f83d1432285af9edc121b5c695f"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorDocuments.kt",
+      "before_sha256": "21b8dedaf3efc92fac1d83c216bb6f0fd7e1e8fe13db55127534a208fcd80806",
+      "after_sha256": "ed558ba0dca57da747652f07e53dbc94654a67efdadea535a86805d9f382a58a"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorCameraPose.kt",
+      "before_sha256": null,
+      "after_sha256": "1f3c8583c38ae9059e186bf31a9f18a8f5017d11d38b06f032a8e3511fddc625"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt",
+      "before_sha256": "a3cbfbc365b6dec8556fcf40ab651500f39e245bdae51d200a32e29a3ea2284e",
+      "after_sha256": "9f596314e83929b0a2866fc076e644ee558928207c3138e9f03258f28a4b5855"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraStoreTest.kt",
+      "before_sha256": null,
+      "after_sha256": "00b9feb6264413481c3b005aa0a025691b9ae26acc41f7b2c2f8b4476471d8b3"
+    }
+  ],
+  "qualified_cli": {
+    "store_and_atomic_cases": 10,
+    "store_and_atomic_exit": 0,
+    "cipher_cases": 1,
+    "cipher_exit": 0,
+    "owner_cases": 1,
+    "owner_exit": 0,
+    "total": 12,
+    "scope": "JVM actual stores/JCE encrypted persistence, test-only injected cipher key; not native keystore/device/UI"
+  },
+  "not_executed": [
+    "OutdoorCameraRestorationJourneyTest (1 Compose case)",
+    "AppModel/RoutePlanner/NativeMap/MapLibre renderer full compilation",
+    "Native physical baseline/reader"
+  ],
+  "store_contract": {
+    "root": "SportApplication.outdoorUniverse existing noBackupFilesDir/outdoor-universe",
+    "existing_alias": "programme-sport-outdoor-journal-v1",
+    "new_alias": false,
+    "new_room_schema": false,
+    "portable_backup_camera": false,
+    "file_id": "oc-camera-sha256(context)",
+    "fields": [
+      "latitude",
+      "longitude",
+      "zoom",
+      "bearing",
+      "tilt",
+      "privateViewport"
+    ],
+    "purge": "existing OutdoorUniverseStore.purgeLocalData retires leases before deleting all docs",
+    "context_cleanup": "forgetCamera(access) only exact owner context+stage"
+  },
+  "scanner_findings": [],
+  "limitations": [
+    "Exact bearing/tilt restoration belongs to native MapLibre. Existing Canvas fallback remains north-up and records its actually rendered0/0, not a fictional angle.",
+    "Persistence acknowledged only after existing authenticated IO completes; no claim of surviving a process killed before its write completes.",
+    "Source/UI integration and timing300ms require root qualification and real S21 execution.",
+    "No main-thread file IO, prefs or SavedState coordinates introduced. No Gradle/ADB/central edit by agent."
+  ],
+  "scanner_resolution": "A generated test-only passphrase replaces a literal test passphrase flagged credential-literal; no waiver or scanner change. Final10cases recompiled and passed."
+}

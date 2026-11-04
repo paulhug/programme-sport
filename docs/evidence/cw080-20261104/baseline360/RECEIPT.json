@@ -1,0 +1,15 @@
+{
+  "base": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "sourcePatchSha256": "8739447c9ca6b9692c8f977f0feb26deb914a2e8c70602fbb819d2e577486ba9",
+  "pythonTests": 267,
+  "pythonFailures": 0,
+  "cliHelpExit": 0,
+  "realApkInspectedByWork": false,
+  "gradleExecuted": false,
+  "adbExecuted": false,
+  "archiveImagesDownloaded": 0,
+  "archiveMetadataEntries": 68,
+  "declaredMatrixImagePins": 64,
+  "captureManifestSha256": "6eb7ea4b76730e4631a05f5c36bad68adc010ea519ca6f5597c5fad0718f7332",
+  "captureManifestGitBlobSha1": "1be3f0ccf6cdf6f0f624e01aefd9153037c6170f"
+}

@@ -25,6 +25,50 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
 
     data class RestoreReport(val added: Int, val unchanged: Int, val conflicts: List<String>)
 
+    @Serializable private data class CameraDocument(val context:String,val latitude:Double,val longitude:Double,
+        val zoom:Double,val bearing:Double,val tilt:Double,val privateViewport:Boolean)
+    private val cameraOwners=HashMap<String,OutdoorCameraAccess>()
+    private fun cameraId(context:String):String {
+        require(context.isNotBlank() && context.length<=200 && context.none {it.isISOControl()}) { "Contexte caméra Outdoor invalide." }
+        return "oc-camera-"+com.programmesport.AssistantGateway.digest(context.toByteArray(Charsets.UTF_8))
+    }
+    /** Call off Main. Coordinates stay in the existing authenticated Outdoor store, excluded from portable copies. */
+    @Synchronized fun openCamera(context:String):OutdoorCameraAccess {
+        val id=cameraId(context)
+        cameraOwners.remove(id) // A failed new read must also retire callbacks from its previous owner.
+        AtomicOutdoorDocuments.recover(persistence)
+        val snapshot=if(id !in persistence.ids()) null else {
+            val document=read(id,"camera")?.let {runCatching {json.decodeFromString(CameraDocument.serializer(),it)}.getOrNull()}
+                ?: error("La dernière vue Outdoor ne peut pas être relue.")
+            check(document.context==context) { "Le contexte caméra Outdoor ne correspond pas." }
+            val pose=OutdoorCameraPose(com.programmesport.GeoPoint(document.latitude,document.longitude),document.zoom,document.bearing,document.tilt)
+            check(pose.valid()) { "La dernière vue Outdoor est invalide." }
+            OutdoorCameraSnapshot(pose,document.privateViewport)
+        }
+        return OutdoorCameraAccess(this,id,context,snapshot).also {cameraOwners[id]=it}
+    }
+    /** Reserve on the callback's owner thread before dispatching IO so late writes cannot rewind the camera. */
+    @Synchronized fun saveCamera(access:OutdoorCameraAccess,snapshot:OutdoorCameraSnapshot,
+        sequence:Long=access.reserveWrite()):Boolean {
+        if(access.store!==this || cameraOwners[access.documentId]!==access || !access.current(sequence)) return false
+        require(snapshot.pose.valid()) { "Caméra Outdoor invalide." }
+        val p=snapshot.pose
+        val document=CameraDocument(access.context,p.center.lat,p.center.lon,p.zoom,p.bearing,p.tilt,snapshot.privateViewport)
+        val payload=json.encodeToString(CameraDocument.serializer(),document)
+        AtomicOutdoorDocuments.publish(persistence,access.documentId,listOf("1|camera|1",payload),keepPreviousAsUndo=false)
+        return true
+    }
+
+    /** Remove only this context, including an interrupted publication, and retire queued callbacks. */
+    @Synchronized fun forgetCamera(access:OutdoorCameraAccess):Boolean {
+        if(access.store!==this || cameraOwners[access.documentId]!==access) return false
+        cameraOwners.remove(access.documentId)
+        val ids=setOf(access.documentId,AtomicOutdoorDocuments.stageId(access.documentId))
+        ids.forEach {id -> if(id in persistence.ids())check(persistence.delete(id)) { "Effacement caméra Outdoor non confirmé." }}
+        check(persistence.ids().none {it in ids}) { "La caméra Outdoor n’a pas été effacée." }
+        return true
+    }
+
     @Synchronized fun index(): Index {
         AtomicOutdoorDocuments.recover(persistence)
         var unreadable = 0
@@ -67,6 +111,7 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
 
     /** Global erasure also removes undo documents and interrupted publications: neither may revive a carnet. */
     @Synchronized fun purgeLocalData() {
+        cameraOwners.clear() // Invalidate callbacks before erasure, including when erasure is refused part way.
         persistence.ids().forEach { id -> check(persistence.delete(id)) { "Outdoor universe erasure not acknowledged." } }
         check(persistence.ids().isEmpty()) { "Outdoor universe documents remain after erasure." }
     }

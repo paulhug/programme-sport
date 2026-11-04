@@ -1,8 +1,10 @@
 # État courant — 4 novembre 2026
 
-Candidate de test CW078/D49 qualifiée : `360724beba80846e8218faf033e9fc95668f2eac`, arbre `710b8cd994373dd5c3996354c7ce32c16bb13d74`. [GO Windows et sélecteurs](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6628926651) ; [preuves et relais exécutable](docs/evidence/cw078-20261104/README.md). Enfant18tests ciblés réussis, compilation AndroidTest exécutée et Lint0erreur/105warnings ; parent66cas/1échec original conservé. Les observations antérieures gardent leurs SHA, sans fullCI frais revendiqué.
+CW080 : correctifs réunis, qualification ciblée43cas+compilationAndroidTest/Lint à lancer sur le prochain commit propre. [Réception et preuves](docs/evidence/cw080-20261104/README.md). DécisionsClaude67f3925(CW080) et c67d0cfe(CW081) reçues documentairement.
 
-La paire7a installée et KeyInfo v2 sont acquis. Le banc doit assembler/admettre cette nouvelle paire puis reprendre seulement les cinq échecs, sans effacement ni rejeu des acquis. Aucun nouveau binaire, début de build ou résultat physique360724 attesté dans Work. Les agents poursuivent séparément les coûts de lecture C18. Les sections ci-dessous sont historiques pour les points remplacés.
+Paired20installée360724 : suivi970ms/P4/coucheC14/collecte32acquis. Reste caméraexacte/réouverture<300ms, C18listener/lecture250ms, scène/régionC14. Les images68objets sont publiées en52374b0 ; le visa de styleCW081 est accepté avec3corrections, développement séparé en cours. Aucun nouveau SHA de bancCW080 encore donné.
+
+Fullhôte2a clos PARTIEL :8modulesfrais3791cas/3789PASS/2FAIL/0SKIP, appnonexécutée ; rouges conservés et attentesD49corrigées. Les28cas caches/native/Lint réussis gardent leurprovenance2a. Prochainesactions : qualifierCW080, publier sonSHA/arbre et upgrade360, puis poursuivreCW081.
 
 ---
 

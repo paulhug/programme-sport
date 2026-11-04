@@ -41,6 +41,10 @@ SOURCE16_TEST_SHA256 = "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f4
 SOURCE7A_SOURCE = "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4"
 SOURCE7A_APP_SHA256 = "6707ebd41bb172bdfd56f595e7753bb3c17483765f10f98fc0388058c8aa373b"
 SOURCE7A_TEST_SHA256 = "8b6c9d96f9b965b2f71c019b556a8ab108e5f4c1e39508f64933015e35f2f2e3"
+# Physically received session5: PR285/6629307563 and replay request6629358846.
+SOURCE360_SOURCE = "360724beba80846e8218faf033e9fc95668f2eac"
+SOURCE360_APP_SHA256 = "efb3b7670116e4fc1d2ed76afecbb92a138f03d8ad30ffbd58aa9178a1ca4274"
+SOURCE360_TEST_SHA256 = "9d2a6697ba8f890991640f7f8528d1a87d8aeee4ab25ef6a13170a8c3bc66983"
 CERT_SHA256 = "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 APP_AUTHORITIES = frozenset(APP + x for x in (".partage", ".mlkitinitprovider", ".androidx-startup"))
@@ -104,6 +108,8 @@ KNOWN_BASELINES = (
     KnownBaseline(SOURCE16_SOURCE, SOURCE16_APP_SHA256, SOURCE16_TEST_SHA256, (DOCUMENT_PROVIDER,)),
     # Received physical admission is not a PASS for the five red device scenarios.
     KnownBaseline(SOURCE7A_SOURCE, SOURCE7A_APP_SHA256, SOURCE7A_TEST_SHA256, (DOCUMENT_PROVIDER,)),
+    # Installed pair admission does not qualify the remaining map-reopen/C18 scenarios.
+    KnownBaseline(SOURCE360_SOURCE, SOURCE360_APP_SHA256, SOURCE360_TEST_SHA256, (DOCUMENT_PROVIDER,)),
 )
 
 

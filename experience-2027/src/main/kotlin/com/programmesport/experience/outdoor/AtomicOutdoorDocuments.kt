@@ -12,7 +12,7 @@ object AtomicOutdoorDocuments {
         id.startsWith("xu-e-") -> "xu-s-e-" + id.removePrefix("xu-e-")
         id.startsWith("xu-a-") -> "xu-s-a-" + id.removePrefix("xu-a-")
         id.startsWith("xu-p-") -> "xu-s-p-" + id.removePrefix("xu-p-")
-        id.startsWith("alti-") -> "xu-s-$id"
+        id.startsWith("alti-") || id.startsWith("oc-camera-") -> "xu-s-$id"
         else -> error("Document Outdoor non publiable.")
     }
 
@@ -20,7 +20,7 @@ object AtomicOutdoorDocuments {
         stage.startsWith("xu-s-e-") -> "xu-e-" + stage.removePrefix("xu-s-e-")
         stage.startsWith("xu-s-a-") -> "xu-a-" + stage.removePrefix("xu-s-a-")
         stage.startsWith("xu-s-p-") -> "xu-p-" + stage.removePrefix("xu-s-p-")
-        stage.startsWith("xu-s-alti-") -> stage.removePrefix("xu-s-")
+        stage.startsWith("xu-s-alti-") || stage.startsWith("xu-s-oc-camera-") -> stage.removePrefix("xu-s-")
         else -> null
     }
 

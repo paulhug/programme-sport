@@ -1,0 +1,416 @@
+{
+  "sourceCopies": [
+    {
+      "source": "/workspace/cw080-private-camera-evidence/README.md",
+      "archived": "camera/README.md",
+      "sha256": "4a746f7dad8123bc78f93263b0677da34b4edfff51dd91778e5da004d8697587"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/baseline-compile-command.json",
+      "archived": "camera/baseline-compile-command.json",
+      "sha256": "e7a3ae739a905f48f45195ce9205fe1774021c4f80519b54e549d46581e85466"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/baseline-compile.log",
+      "archived": "camera/baseline-compile.log",
+      "sha256": "2edffe93660be79e7ee6cee85561d2826f466c55c6efc84e6e634d5196abee4d"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/baseline-original-compile-command.json",
+      "archived": "camera/baseline-original-compile-command.json",
+      "sha256": "bb232df21e7baf1ce78a2f727cbb2f867bec7d2f237925f9c096b7189cd0b647"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/baseline-original-compile.log",
+      "archived": "camera/baseline-original-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/baseline-original-exit.json",
+      "archived": "camera/baseline-original-exit.json",
+      "sha256": "272c8871b1494cd0501c39d2b2ae42dffc0e18471f320816a3b947566c5c7d8b"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/baseline-original-run-command.json",
+      "archived": "camera/baseline-original-run-command.json",
+      "sha256": "0fea1942b97a7b31940508c36982460b859f9cacf5fc7c160f80e01d8bffedea"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/baseline-original.log",
+      "archived": "camera/baseline-original.log",
+      "sha256": "c034fad81a7edfb7844e47b2b0360e4377312d825a29148519732adfa88f6ff5"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/cipher-cli-receipt.json",
+      "archived": "camera/cipher-cli-receipt.json",
+      "sha256": "458cb9a12435bd5d3e876367784aa9ba549e8f00efb44c6145337f5a9d13044f"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/cipher-compile.log",
+      "archived": "camera/cipher-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/cipher-final-cli-receipt.json",
+      "archived": "camera/cipher-final-cli-receipt.json",
+      "sha256": "458cb9a12435bd5d3e876367784aa9ba549e8f00efb44c6145337f5a9d13044f"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/cipher-final-test.log",
+      "archived": "camera/cipher-final-test.log",
+      "sha256": "e76c10a1fa84e1429c5161d253d9932ee19679125a8c53875bed2a049171d4ae"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/cipher-test.log",
+      "archived": "camera/cipher-test.log",
+      "sha256": "4be8fde6d47783ac47aa67c75dd560984bada3332682247b0dd024dd7871dbff"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/combined.patch",
+      "archived": "camera/combined.patch",
+      "sha256": "9f6aa72f78f6397801f92242d0b81fdbd99c1a83d775e9bc73d081a7260b6b9b"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/manifest.json",
+      "archived": "camera/manifest.json",
+      "sha256": "ea6533954d384ef8112effb7f1517d832366272e5d85bb64ada9ee617f99b7f8"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/owner-cli-receipt.json",
+      "archived": "camera/owner-cli-receipt.json",
+      "sha256": "8d14ae07db5657e1ea1188d56b6a07b22cbf582baf0fdaa435f92ffddb2c2faa"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/owner-compile.log",
+      "archived": "camera/owner-compile.log",
+      "sha256": "327577190bd3eecf50544616f74ca3e04b021790e7a2ad1095b22736ac337619"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/owner-final-cli-receipt.json",
+      "archived": "camera/owner-final-cli-receipt.json",
+      "sha256": "8d14ae07db5657e1ea1188d56b6a07b22cbf582baf0fdaa435f92ffddb2c2faa"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/owner-final-compile.log",
+      "archived": "camera/owner-final-compile.log",
+      "sha256": "327577190bd3eecf50544616f74ca3e04b021790e7a2ad1095b22736ac337619"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/owner-final-test.log",
+      "archived": "camera/owner-final-test.log",
+      "sha256": "945e5bdf7a1c948d61a38ba833e8b06290f14300b35e14789cead90591c5a631"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/owner-test.log",
+      "archived": "camera/owner-test.log",
+      "sha256": "b4860d68959cc4365a75a395cce1f9657941923179f2bf83790d0528d78dc9a3"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/run-store.py",
+      "archived": "camera/run-store.py",
+      "sha256": "3c1f03408f72d31b61aa46a83e84b0bd586aa07f3c285f5845ffcac44245502e"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/store-cli-receipt.json",
+      "archived": "camera/store-cli-receipt.json",
+      "sha256": "f7ff5df2bd5f4975a6c3eab8ca5333f9b6042b851dd0c6cccd20ebb7a20e8911"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/store-compile.log",
+      "archived": "camera/store-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/workspace/cw080-private-camera-evidence/store-test.log",
+      "archived": "camera/store-test.log",
+      "sha256": "95fb4438a3bd0cca5f336d8e4fb92002a4849dacebc4e98515bd7bcc08493e3d"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/CW065-BANC-DYNAMIQUE.after-cw080.md",
+      "archived": "map/CW065-BANC-DYNAMIQUE.after-cw080.md",
+      "sha256": "f7a74816e0232ef1bafc38f1b22c76fee21d4f469a1fea19f757f05b9b6e52c9"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/CW065-BANC-DYNAMIQUE.before-cw080.md",
+      "archived": "map/CW065-BANC-DYNAMIQUE.before-cw080.md",
+      "sha256": "963f409e57bfb1f41e1c03afaf79824ad16bdf4a6fe9cfc44d17e16a838603bd"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/FILES-SHA256.json",
+      "archived": "map/FILES-SHA256.json",
+      "sha256": "69a20d31cda057479849a25ed04973278039f298412c5a93f8c5dc47820be157"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/RECEPTION.json",
+      "archived": "map/RECEPTION.json",
+      "sha256": "6263381421a026c1fdde8d03f7c3f91c0f9b059f930b7ef89ffa5c9a89c9f72b"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/cw080-fit-idle-owner.patch",
+      "archived": "map/cw080-fit-idle-owner.patch",
+      "sha256": "89ab84259c6f49960ed03fd1c54e8c453dd310197ba8aa6aac3ebf10b8389f96"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/cw080-reopen-camera-fixture.patch",
+      "archived": "map/cw080-reopen-camera-fixture.patch",
+      "sha256": "62e6b353f123dabf428e9ae54dc0a3b0b1a33528863d7423bcfa5bd8b9e72771"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/guard-compile-command.json",
+      "archived": "map/guard-compile-command.json",
+      "sha256": "cbbfdf6c3908b4f036639f31eae5baa1f2220bc3b9052b91e03b9d67acd8ff99"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/guard-compile.log",
+      "archived": "map/guard-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/guard-exit.json",
+      "archived": "map/guard-exit.json",
+      "sha256": "996a735fa1a77eea92065a417ee1bb5f2fdcfbf64d9d97ea89a478119d9beb61"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/guard-run-command.json",
+      "archived": "map/guard-run-command.json",
+      "sha256": "1f20fc1a11fdaff53ae8fa928c2edc7c9854f7b6ecb43dbb540a8051d37d3211"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/guard-tests.log",
+      "archived": "map/guard-tests.log",
+      "sha256": "4dc875d9c4833730a79840a225db6ed75d112f5b993210ba518db77b8e23e85a"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/qualified-unit-source-pins.json",
+      "archived": "map/qualified-unit-source-pins.json",
+      "sha256": "295e7ffcd0ee97c04af025ae36bff1306ac86f7e7ff0efcffacfa01f2cdabb89"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/sdk-overzoom-physical-proof.json",
+      "archived": "map/sdk-overzoom-physical-proof.json",
+      "sha256": "c0f3f8314b450ecd9e7f98c428f5c5da1aaacd8960f954005d643186999cd56f"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-compile-command.json",
+      "archived": "map/viewport-compile-command.json",
+      "sha256": "bc36bc51f6d799cd8bf264278071f115e633867d2715084bb6f879915acb77ea"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-compile.log",
+      "archived": "map/viewport-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-exit.json",
+      "archived": "map/viewport-exit.json",
+      "sha256": "4b777a676b8bf9b80274663fbc5f8bfaf4f380b472936ddf2256664db18d69ed"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-final-compile-command.json",
+      "archived": "map/viewport-final-compile-command.json",
+      "sha256": "c4294a601352fa5aa2cf96ba423577e37da64840058b0223cc621a857aba1eb0"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-final-compile.log",
+      "archived": "map/viewport-final-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-final-exit.json",
+      "archived": "map/viewport-final-exit.json",
+      "sha256": "4b2d570b61e4066e5d5ae369d688bc6b6322bc6c9a07338d6c495936ce55581e"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-final-run-command.json",
+      "archived": "map/viewport-final-run-command.json",
+      "sha256": "253e0c9af0bd83a939b5c2cfe55e38dba8f36a07ef3547620bd446f265d5c8c9"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-final-source-after.json",
+      "archived": "map/viewport-final-source-after.json",
+      "sha256": "5e3b093bd542bb0476d590501bebe8bd853d97f7104c769787513f97063dd251"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-final-source-before.json",
+      "archived": "map/viewport-final-source-before.json",
+      "sha256": "5e3b093bd542bb0476d590501bebe8bd853d97f7104c769787513f97063dd251"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-final-tests.log",
+      "archived": "map/viewport-final-tests.log",
+      "sha256": "d3f4787fa4a0ee13578a8d95428c387732c58cf980662e2242c73fadbf5055c9"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-run-command.json",
+      "archived": "map/viewport-run-command.json",
+      "sha256": "3d00fafaeeb26456466acdc492a2fcb589510ae25c7f0a44307e9b7459a6c76c"
+    },
+    {
+      "source": "/tmp/cw080-map-bench/viewport-tests.log",
+      "archived": "map/viewport-tests.log",
+      "sha256": "e98eaaee2110d8608efc4fef3b4f8bd192a410ca10047e0336bdda403212a5c0"
+    },
+    {
+      "source": "/workspace/cw080-body-ui-evidence/RECEIPT.json",
+      "archived": "body/RECEIPT.json",
+      "sha256": "b6c8e4cf4441be706b3a0e93cd43816b7bbf8925f1f5e4f0cac55287e91ad16a"
+    },
+    {
+      "source": "/workspace/cw080-body-ui-evidence/body-first-useful-details.patch",
+      "archived": "body/body-first-useful-details.patch",
+      "sha256": "54b793a2cf7a9b49c1a240167994c84e3cc4905f13c2e77cadd09f36bc6284dc"
+    },
+    {
+      "source": "/workspace/cw080-c18-listener-evidence/api35-proof.json",
+      "archived": "listener/api35-proof.json",
+      "sha256": "6422e6939b8e3f70311f200724a22cf3041903c6410bfb66f308e9e6cc45796c"
+    },
+    {
+      "source": "/workspace/cw080-c18-listener-evidence/listener.patch",
+      "archived": "listener/listener.patch",
+      "sha256": "cacdd706f7126a47a9e543ac4b3850183fb8372085e8d5a429e751936d949bdd"
+    },
+    {
+      "source": "/workspace/cw080-c18-listener-evidence/receipt.json",
+      "archived": "listener/receipt.json",
+      "sha256": "bb5f75e271ef7772da9f9785a00dd8992be0572e59a9aa97f7836fc321dd3393"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/ARCHIVE-METADATA.md",
+      "archived": "baseline360/ARCHIVE-METADATA.md",
+      "sha256": "b75eb1daa30422d7be90c54f94e86c22f2481b7b5156cf47464620aea9ba2267"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/RECEIPT.json",
+      "archived": "baseline360/RECEIPT.json",
+      "sha256": "4989e76ec9e5d407cc70bce30e7a8b986ef9be76818d75850d5b418899b34069"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/preimages.json",
+      "archived": "baseline360/preimages.json",
+      "sha256": "93cb734920a2f0a9242c6b82d34e3287176603b19b6c4094f69896bc24023836"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/received-comment-6629307563.json",
+      "archived": "baseline360/received-comment-6629307563.json",
+      "sha256": "7000e45e20c5ac7159af3cde5acaa92ae7b6c7a82d9dc38611ef6485d0372bd5"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/received-comment-6629358846.json",
+      "archived": "baseline360/received-comment-6629358846.json",
+      "sha256": "b4b2830b6d4326b867ee75da42d982c06a9ef0def5e5eaf61543acd7b91476b8"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/source360-capture-manifest.json",
+      "archived": "baseline360/source360-capture-manifest.json",
+      "sha256": "6eb7ea4b76730e4631a05f5c36bad68adc010ea519ca6f5597c5fad0718f7332"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/source360-capture-pins.json",
+      "archived": "baseline360/source360-capture-pins.json",
+      "sha256": "d66115015f1cb9c00d066ad533a2c409eb15a8a471193a21028f26f1a607e4c6"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/source360-known-baseline.patch",
+      "archived": "baseline360/source360-known-baseline.patch",
+      "sha256": "8739447c9ca6b9692c8f977f0feb26deb914a2e8c70602fbb819d2e577486ba9"
+    },
+    {
+      "source": "/tmp/d20-source360-baseline/tests.log",
+      "archived": "baseline360/tests.log",
+      "sha256": "1135c91644884f0e3b8eb0612b953338248d9d24f09247878b57fd92fbac64fc"
+    },
+    {
+      "source": "/workspace/d49-full-expectations-evidence/cli-receipt.json",
+      "archived": "d49-tests/cli-receipt.json",
+      "sha256": "e36368b1d9571cf021b66e668fb859de949c4f1184282adcae10a8cee9161b84"
+    },
+    {
+      "source": "/workspace/d49-full-expectations-evidence/compile.log",
+      "archived": "d49-tests/compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/workspace/d49-full-expectations-evidence/fix.patch",
+      "archived": "d49-tests/fix.patch",
+      "sha256": "0709297b5576e8c12b4a7a72c5bdf0f2468158514785b59f4aebc0b84e91c435"
+    },
+    {
+      "source": "/workspace/d49-full-expectations-evidence/manifest.json",
+      "archived": "d49-tests/manifest.json",
+      "sha256": "1f8b28e4fde819ec5570de6b1119b771b43bdc6f50c7961b583aad969e4d4a05"
+    },
+    {
+      "source": "/workspace/d49-full-expectations-evidence/run.py",
+      "archived": "d49-tests/run.py",
+      "sha256": "9ea82265afffba7e5871fda494028caea79ba053e7709d0d345b1dc6a3c583bd"
+    },
+    {
+      "source": "/workspace/d49-full-expectations-evidence/test.log",
+      "archived": "d49-tests/test.log",
+      "sha256": "7cda752857e039cac795cacf217c2f271e2e6e533161c65b52956aa9fd6db24a"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/README.md",
+      "archived": "combined-raw-cost/README.md",
+      "sha256": "dd26121d5dd8d3e7ff4923f12b3b0c9cc7517b3c2d0a5fb3d7ace0cc77d0ef64"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/SUMMARY.json",
+      "archived": "combined-raw-cost/SUMMARY.json",
+      "sha256": "2992d47b2e1004da7983d47d6ec35e2a4826a447cb7a11396a87d0ce9d11c367"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/compile-command.json",
+      "archived": "combined-raw-cost/compile-command.json",
+      "sha256": "6561d6ddb2892e167c0bd26911ae3f67df5a9eb7b762863e560c98e743f2a416"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/compile-exit.json",
+      "archived": "combined-raw-cost/compile-exit.json",
+      "sha256": "c365161d39236fe0f1d32937fbc549796b8487d8faf65ed3879b96897c78ea5d"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/compile.log",
+      "archived": "combined-raw-cost/compile.log",
+      "sha256": "1f38234b73e389c873b9dd338edb64da58367572e42b470ce6feae284177c111"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/inputs-after.json",
+      "archived": "combined-raw-cost/inputs-after.json",
+      "sha256": "df5bb5f68c3b708cc7fff3bde3ede2160aec7bdb7473e64e93ef053c84604d83"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/inputs-before.json",
+      "archived": "combined-raw-cost/inputs-before.json",
+      "sha256": "df5bb5f68c3b708cc7fff3bde3ede2160aec7bdb7473e64e93ef053c84604d83"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/pinned-jars.json",
+      "archived": "combined-raw-cost/pinned-jars.json",
+      "sha256": "eccbf14c1c939ef23e4685a367b35049b48369a20d9794d496257c2fee6caa2e"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/run-command.json",
+      "archived": "combined-raw-cost/run-command.json",
+      "sha256": "7358fc8c8ba231e04d094f86c80081912b6be555715a91d1f33a938a634b9006"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/run-exit.json",
+      "archived": "combined-raw-cost/run-exit.json",
+      "sha256": "c365161d39236fe0f1d32937fbc549796b8487d8faf65ed3879b96897c78ea5d"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/run.log",
+      "archived": "combined-raw-cost/run.log",
+      "sha256": "d418df5632aa44aef8ef954df1870b55b08682fef6635be5a48e349da6e83f9e"
+    },
+    {
+      "source": "/workspace/cw078-c18-combined-evidence/run.py",
+      "archived": "combined-raw-cost/run.py",
+      "sha256": "374982aef71264cab504e5de3e525065ef8faa785d944b9cb6efd8ad5bc36126"
+    }
+  ],
+  "fullLocalEvidencePreserved": true,
+  "sourceSnapshots": "Production and tests are versioned in this commit and its parents. Author manifests may also name full local snapshots retained outside the compact published subset."
+}

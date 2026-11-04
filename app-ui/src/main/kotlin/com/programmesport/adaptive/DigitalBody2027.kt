@@ -2,6 +2,8 @@
 
 package com.programmesport.adaptive
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -43,6 +45,7 @@ import com.programmesport.experience.copilot.SelfWorld
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -55,6 +58,8 @@ import kotlinx.coroutines.launch
  * Toucher une région ouvre son histoire ; ce qui s'y ouvre (exercice, séance, objectif, séance à venir) ramène à la région.
  */
 internal val LocalOpenDigitalBody = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+private data class BodyFigureResult(val figure: NativeDrawOps?)
 
 private val Ink = Color(0xFF0C0810)
 private val Ember = Color(0xFFFF5A3F)
@@ -89,11 +94,17 @@ internal sealed interface BodySceneState {
 @Composable
 internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (String?) -> Unit, act: (AskAction) -> Unit,
     ambitions: BodyAmbitionState = BodyAmbitionState.Unavailable, navigation: BodyAmbitionNavigation? = null,
-    openAmbition: (String) -> Unit = { act(AskAction.Open(SelfNode.Goal(it))) }, openPlan: (String) -> Unit) {
+    openAmbition: (String) -> Unit = { act(AskAction.Open(SelfNode.Goal(it))) },
+    readRegion: (SelfWorld, String) -> RegionStory? = DigitalBody::story,
+    prepareFigure: (List<Highlight>) -> NativeDrawOps? = { compileHolo(it) }, openPlan: (String) -> Unit) {
     if (world == null) {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
         return
     }
+    // Results belong to this exact immutable world and this composition only. No global journal cache.
+    val regionStories = remember(world, readRegion) { java.util.Collections.synchronizedMap(object : LinkedHashMap<String, RegionStory>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, RegionStory>?) = size > 12
+    }) }
     val bodyNavigation = navigation ?: rememberBodyAmbitionNavigation()
     var layerName by bodyNavigation::layerName
     var spanName by rememberSaveable { mutableStateOf(BodySpan.WEEK.name) }
@@ -111,9 +122,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             if (taxonomy != null) BodyAmbition2027(ambitions, bodyNavigation, taxonomy, openRegion, openAmbition)
             else Text("La carte du corps n'est pas encore prête.")
         }
-        region?.let { id -> DigitalBody.story(world, id)?.let { story ->
-            RegionSheet(story, { openRegion(null) }, act, openPlan, ambitions, bodyNavigation.goalId, openAmbition)
-        } }
+        region?.let { id -> RegionStoryHost(world, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
+            ambitions, bodyNavigation.goalId, openAmbition) }
         return
     }
     val first = remember(world) { DigitalBody.firstDay(world) }
@@ -131,27 +141,33 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             untilDay?.let { u -> span.days?.let { d -> val until = LocalDate.parse(u); BodyWindow(span, until, until.minusDays(d)) } } ?: base
         }
     }
-    val readingState by produceState<BodySceneState>(BodySceneState.Reading, world, layer, window, compare, region) {
-        // Own UI publication explicitly; reading and rendering remain on Default.
+    var readingState by remember(world, layer, window, compare) { mutableStateOf<BodySceneState>(BodySceneState.Reading) }
+    LaunchedEffect(world, layer, window, compare) {
         withContext(Dispatchers.Main.immediate) {
-            value = withContext(Dispatchers.Default) {
-                runCatching {
-                    val s = DigitalBody.scene(world, layer, window, compare && layer != BodyLayer.PAIN)
-                    val role = when (layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
-                    val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
-                        region?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
-                            .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
-                    BodySceneState.Read(s, runCatching { compileHolo(highs) }.getOrNull())
-                }.getOrElse {
-                    BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")
-                }
-            }
+            readingState = try {
+                // Publish exact journal readings before preparing the expensive two-view anatomy.
+                BodySceneState.Read(withContext(Dispatchers.Default) {
+                    DigitalBody.scene(world, layer, window, compare && layer != BodyLayer.PAIN)
+                }, null)
+            } catch (cancelled: CancellationException) { throw cancelled }
+              catch (_: Exception) { BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.") }
         }
     }
     val reading: BodySceneState = readingState
     val scene = (reading as? BodySceneState.Read)?.scene
-    val figure = (reading as? BodySceneState.Read)?.figure
+    val figureState = computed(world, scene, region, prepareFigure) {
+        scene?.let { s ->
+            val role = when (s.layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
+            val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (s.layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
+                region?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
+                    .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
+            BodyFigureResult(prepareFigure(highs))
+        }
+    }
+    val figure = figureState.value?.figure
     val motion = rememberSportMotion()
+    val figureAlpha by animateFloatAsState(if (figure == null) 0f else 1f,
+        animationSpec = tween(if (motion) 150 else 0), label = "body-detail-fade")
     var sharing by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
@@ -189,7 +205,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                     val stale = scene?.let { it.layer != layer || it.window != window } ?: false
                     if (stale) Text("Lecture…", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f),
                         modifier = Modifier.align(Alignment.TopEnd).testTag("digital-body-reading"))
-                    if (ops != null) Canvas(Modifier.fillMaxSize().then(if (stale) Modifier.graphicsLayer { alpha = .35f } else Modifier)) {
+                    if (ops != null) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = figureAlpha * if (stale) .35f else 1f }) {
                         drawIntoCanvas { ops.draw(it.nativeCanvas, size.width, size.height) }
                         // Une estimation est hachurée : elle ne se lit pas comme une mesure pleine.
                         if (layer == BodyLayer.LOAD || layer == BodyLayer.MOBILITY) {
@@ -198,7 +214,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         }
                     } else when (val state = reading) {
                         // Les données restent vraies même sans figure : la figure absente est dite, elle ne tourne pas.
-                        is BodySceneState.Read -> Text("Figure indisponible — les lectures ci-dessous restent exactes.",
+                        is BodySceneState.Read -> Text(if (figureState.error != null || figureState.value != null) "Figure indisponible — les lectures ci-dessous restent exactes." else "Préparation de la figure — les lectures ci-dessous restent exactes.",
                             style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .82f),
                             modifier = Modifier.testTag("digital-body-no-figure"))
                         is BodySceneState.Failed -> Text(state.reason, style = MaterialTheme.typography.bodyMedium,
@@ -270,8 +286,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         }
     }
     region?.let { id ->
-        val story = remember(world, id) { DigitalBody.story(world, id) }
-        if (story != null) RegionSheet(story, { openRegion(null) }, act, openPlan, ambitions, bodyNavigation.goalId, openAmbition)
+        RegionStoryHost(world, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
+            ambitions, bodyNavigation.goalId, openAmbition)
     }
 }
 
@@ -417,18 +433,42 @@ private fun RegionRow(r: RegionReading, layer: BodyLayer, selected: Boolean, ope
 
 private val DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
 
+private data class RegionStoryResult(val story: RegionStory?)
+
+/** Open with the canonical known name; history is prepared off Main and cached only in this world. */
+@Composable
+private fun RegionStoryHost(world: SelfWorld, id: String, cache: MutableMap<String, RegionStory>,
+    readRegion: (SelfWorld, String) -> RegionStory?, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit,
+    ambitions: BodyAmbitionState, ambitionId: String?, openAmbition: (String) -> Unit) {
+    val knownName = world.anatomy?.taxonomy?.find(StructureId(id))?.let { it.commonFr ?: it.labelFr } ?: id
+    val cached = cache[id]
+    val detail = computed(world, id, readRegion) {
+        RegionStoryResult(cached ?: readRegion(world, id)?.also { cache[id] = it })
+    }
+    RegionSheet(detail.value?.story ?: cached, knownName,
+        detail.error ?: if (detail.value != null && detail.value?.story == null) "Histoire de cette région indisponible." else null,
+        dismiss, act, openPlan,
+        ambitions, ambitionId, openAmbition)
+}
+
 /** L'histoire d'une région, de ses muscles à la vie sportive. Chaque ligne s'ouvre ; le retour ramène ici. */
 @Composable
-private fun RegionSheet(story: RegionStory, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit,
+private fun RegionSheet(story: RegionStory?, knownName: String, error: String?, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit,
     ambitions: BodyAmbitionState, ambitionId: String?, openAmbition: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val motion = rememberSportMotion()
+    val detailAlpha by animateFloatAsState(if (story == null) 0f else 1f,
+        animationSpec = tween(if (motion) 150 else 0), label = "body-region-detail-fade")
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("region-sheet")) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
                 Text("RÉGION", style = SportType.overline, color = colors.onSurfaceVariant)
-                Text(story.nameFr, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("region-title"))
-                Text(story.exposureFr, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("region-exposure"))
+                Text(story?.nameFr ?: knownName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("region-title"))
+                if (story != null) Text(story.exposureFr, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("region-exposure"))
             }
+            if (story == null) Text(error ?: "Lecture de l’histoire de cette région…",
+                modifier = Modifier.testTag("region-reading"))
+            else Column(Modifier.graphicsLayer { alpha = detailAlpha }, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             BodyAmbitionRegion(ambitions, story.id, ambitionId, openAmbition)
             LocalAsk.current?.let { ask ->
                 story.exercises.firstOrNull()?.let { e -> TextButton({ ask(SelfNode.Exercise(e.id)) }) { Text("✦ Demander à propos de ${e.nameFr}") } }
@@ -464,6 +504,7 @@ private fun RegionSheet(story: RegionStory, dismiss: () -> Unit, act: (AskAction
             }
             Section("CE QUI N'EST PAS MESURÉ", false, "") {
                 story.unknown.forEach { Text("○ $it", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
+            }
             }
         }
     }

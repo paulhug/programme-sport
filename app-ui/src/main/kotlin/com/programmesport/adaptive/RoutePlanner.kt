@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
@@ -135,6 +136,24 @@ internal fun RoutePlannerScreen(
     var liveTilesConsent by remember { mutableStateOf(false) }
     // Stopping GPS doesn't make the retained camera centre public again.
     var privateViewport by remember { mutableStateOf(false) }
+    var cameraReadRequest by remember { mutableIntStateOf(0) }
+    val cameraRead by key(vm,cameraReadRequest) {
+        produceState<Computed<com.programmesport.experience.outdoor.OutdoorCameraAccess>>(Computed()) {
+        withContext(Dispatchers.Main.immediate) {
+            value=Computed()
+            try { value=Computed(vm.outdoorCamera.open("route-planner")) }
+            catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+            catch(failure:Throwable) {
+                if(com.programmesport.ScreenFailures.fatal(failure))throw failure
+                value=Computed(error="La dernière vue Outdoor ne peut pas être relue. Réessaie ; tes traces sont intactes.")
+            }
+        }
+        }
+    }
+    val retainedPrivateViewport=privateViewport || cameraRead.value?.snapshot?.privateViewport==true ||
+        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
+    val cameraProblem by vm.outdoorCamera.problem.collectAsStateWithLifecycle()
+
     LaunchedEffect(recordingState.phase) {
         if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {privateViewport=true;liveTilesConsent=false}
     }
@@ -470,7 +489,16 @@ internal fun RoutePlannerScreen(
     val terrain=atlasTerrain?.takeIf {it.first==atlasKey}?.second
 
     val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
-                NativeRouteMap(
+        val cameraAccess=cameraRead.value
+        when {
+            cameraRead.error!=null -> Column(mapModifier.padding(16.dp)) {
+                Text(requireNotNull(cameraRead.error))
+                TextButton({cameraReadRequest++}) {Text("Réessayer")}
+            }
+            cameraAccess==null -> Box(mapModifier,contentAlignment=Alignment.Center) {
+                Text("Lecture de la dernière vue…",Modifier.testTag("outdoor-camera-loading"))
+            }
+            else -> key(cameraAccess) { NativeRouteMap(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
                     state.selected,
                     if (special) venue else null,
@@ -503,7 +531,7 @@ internal fun RoutePlannerScreen(
                     onOfflineViewport = offlineController::viewport,
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
-                    location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
+                    location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=retainedPrivateViewport,modifier=mapModifier,compact=compact,
                     // The foreground recording owns this fix; the stopped consultation
                     // controller cannot supply acquisition timings for another provider session.
                     acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
@@ -541,8 +569,13 @@ internal fun RoutePlannerScreen(
                             regionalState.publishing, mapNetworkAvailable, vm.regionalDownload::startExplicit,
                             vm.regionalDownload::cancel, { regionalDownloadOpen = false })
                         if (regionalDownloadOpen) RegionalDownloadNotice(regionalState.message, regionalState.error)
+                        cameraProblem?.let {Text(it)}
                     },
-                )
+                    restoredCamera = cameraAccess.snapshot?.pose,
+                    onCameraSettled = {pose -> vm.outdoorCamera.save(cameraAccess,
+                        com.programmesport.experience.outdoor.OutdoorCameraSnapshot(pose,retainedPrivateViewport))},
+                ) }
+        }
     }
     if (outingVisible) {
         val line=com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())

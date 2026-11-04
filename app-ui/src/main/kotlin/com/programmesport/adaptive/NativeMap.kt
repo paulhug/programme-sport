@@ -230,6 +230,8 @@ internal fun NativeRouteMap(
     editableWaypoints: List<RouteWaypoint> = emptyList(),
     initialLayer: MapLayer = MapLayer.OSM,
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
+    restoredCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
+    onCameraSettled: (com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit = {},
 ) {
     val context = LocalContext.current
     // The Canvas/raster fallback still uses light paper: match D48's light trace variants.
@@ -268,11 +270,23 @@ internal fun NativeRouteMap(
     var tilesLoading by remember { mutableStateOf(true) }
     val inspectCallback = rememberUpdatedState(onInspectPoint)
     // Camera coordinates can contain a live fix; never put them in saved instance state.
-    val cameraTarget = remember { OutdoorCameraTarget(origin ?: GeoPoint(46.6,2.5)) }
+    require(restoredCamera==null || restoredCamera.valid()) { "Caméra Outdoor restaurée invalide." }
+    val cameraTarget = remember { OutdoorCameraTarget(restoredCamera?.center ?: origin ?: GeoPoint(46.6,2.5)).also { target ->
+        restoredCamera?.let {target.expectViewport(it.zoom)}
+    } }
+    var restoreAwaitingAck by remember {mutableStateOf(restoredCamera!=null)}
+    val settledCamera = rememberUpdatedState(onCameraSettled)
     var lat by cameraTarget::latitude
     var lon by cameraTarget::longitude
-    var zoom by rememberSaveable { mutableDoubleStateOf(if (origin == null) 5.0 else 14.0) }
+    var zoom by remember { mutableDoubleStateOf(restoredCamera?.zoom ?: if (origin == null) 5.0 else 14.0) }
     var pixels by remember { mutableStateOf(IntSize(1, 1)) }
+    LaunchedEffect(native,lat,lon,zoom,pixels) {
+        if(!native && pixels.width>1 && pixels.height>1) {
+            delay(180)
+            val pose=com.programmesport.experience.outdoor.OutdoorCameraPose(GeoPoint(lat,lon),zoom,0.0,0.0)
+            if(pose.valid())settledCamera.value(pose)
+        }
+    }
     var columnInRoot by remember { mutableStateOf(Offset.Zero) }
     var columnSize by remember { mutableStateOf(IntSize.Zero) }
     var canvasInRoot by remember { mutableStateOf(Offset.Zero) }
@@ -293,11 +307,12 @@ internal fun NativeRouteMap(
     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
         location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
     fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-    fun freeCamera() { following=false;followChoice=false;firstCenter=false;cameraTarget.freeCamera() }
+    fun freeCamera() { following=false;followChoice=false;firstCenter=false;restoreAwaitingAck=false;cameraTarget.freeCamera() }
     fun recenter() {
         liveFix?.let { fix ->
-            cameraTarget.recenter(fix.point)
-            zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
+            val requestedZoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
+            cameraTarget.recenter(fix.point,requestedZoom)
+            zoom=requestedZoom
             firstCenter=false
             feedback()
         }
@@ -313,6 +328,7 @@ internal fun NativeRouteMap(
     }
     LaunchedEffect(liveFix,following) {
         if(following && liveFix!=null) {
+            restoreAwaitingAck=false
             lat=liveFix.point.lat;lon=liveFix.point.lon
             if(firstCenter) {
                 zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
@@ -489,6 +505,7 @@ internal fun NativeRouteMap(
         val frameH = inset.usableHeight(pixels.height)
         if (frameW < 2 || frameH < 2) return
         if (points.isNotEmpty()) {
+            restoreAwaitingAck=false
             val minLat = points.minOf { it.lat }
             val maxLat = points.maxOf { it.lat }
             val minLon = points.minOf { it.lon }
@@ -505,6 +522,7 @@ internal fun NativeRouteMap(
                     frameH / ((if(native)512 else 256) * density * spanY.coerceAtLeast(1e-10)),
                 )
             zoom = if (max(spanX, spanY) > 0) log2(.78 * fitScale).coerceIn(3.0, 17.0) else 15.0
+            cameraTarget.expectViewport(zoom)
         }
     }
     fun framingPoints(all: Boolean): List<GeoPoint> {
@@ -513,10 +531,15 @@ internal fun NativeRouteMap(
         val base = if (planned.isNotEmpty()) planned else listOfNotNull(origin, venue)
         return if (recorded.isNotEmpty()) base + recorded else base
     }
-    var pendingFit by remember { mutableStateOf(true) }
+    var pendingFit by remember { mutableStateOf(restoredCamera==null) }
+    var initialFraming by remember { mutableStateOf(true) }
     var seenOrigin by remember { mutableStateOf(origin?.lat to origin?.lon) }
     var frameDeparture by remember { mutableStateOf(false) }
     LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue) {
+        if(initialFraming) {
+            initialFraming=false
+            if(restoredCamera!=null) {pendingFit=false;return@LaunchedEffect}
+        }
         val key = origin?.lat to origin?.lon
         if (origin != null && key != seenOrigin) {
             // A newly retained departure must stay on screen. Follow would keep the
@@ -802,7 +825,7 @@ internal fun NativeRouteMap(
             c.zoomIn = { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) }
             c.zoomOut = { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) }
             c.locate = { toggleFollowing() }
-            c.resetNorth = { northReset++ }
+            c.resetNorth = { restoreAwaitingAck=false; northReset++ }
         }
     }
     DisposableEffect(controls) {
@@ -839,7 +862,23 @@ internal fun NativeRouteMap(
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
-                regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it})
+                regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it},
+                initialCamera=restoredCamera,
+                onCameraSnapshot=snapshot@{pose ->
+                    val initial=restoredCamera
+                    if(cameraTarget.request>0L)restoreAwaitingAck=false // a newer explicit recenter owns the view
+                    if(restoreAwaitingAck && initial!=null) {
+                        if(abs(pose.center.lat-initial.center.lat)>1e-7 || abs(pose.center.lon-initial.center.lon)>1e-7 ||
+                            abs(pose.zoom-initial.zoom)>1e-7 || abs(pose.bearing-initial.bearing)>1e-7 || abs(pose.tilt-initial.tilt)>1e-7)
+                            return@snapshot
+                        restoreAwaitingAck=false
+                    }
+                    val gpsOwnsTarget=following && liveFix!=null
+                    val accepted=cameraTarget.rendererIdle(pose.center,pose.zoom,gpsOwnsTarget) {zoom=it}
+                    val followsCurrentTarget=gpsOwnsTarget && abs(pose.center.lat-lat)<=1e-7 &&
+                        abs(pose.center.lon-lon)<=1e-7 && abs(pose.zoom-zoom)<=1e-7
+                    if(pose.valid() && (accepted || followsCurrentTarget))settledCamera.value(pose)
+                })
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()

@@ -1,0 +1,144 @@
+{
+  "source": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "experience-2027": [
+      "com.programmesport.experience.chapters.LaneBookEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+      "com.programmesport.experience.chapters.ChaptersLongJournalTest",
+      "com.programmesport.experience.chapters.ChaptersProjectionTest",
+      "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+      "com.programmesport.experience.body.DigitalBodyTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodContractsMatchActualJUnit": true
+  },
+  "uniqueHostCases": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "experience-2027",
+      "task": ":experience-2027:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.experience.chapters.LaneBookEquivalenceTest",
+        "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+        "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+        "com.programmesport.experience.chapters.ChaptersLongJournalTest",
+        "com.programmesport.experience.chapters.ChaptersProjectionTest",
+        "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+        "com.programmesport.experience.body.DigitalBodyTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.experience.body.DigitalBodyTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.body.DigitalBodyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersBenchmarkTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersBenchmarkTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersEquivalenceTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersEquivalenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersIntegrationEquivalenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersLongJournalTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersLongJournalTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.ChaptersProjectionTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.ChaptersProjectionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.experience.chapters.LaneBookEquivalenceTest",
+          "xml": "junit/experience-2027/TEST-com.programmesport.experience.chapters.LaneBookEquivalenceTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 105
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "globalP4AdmissionGranted": false,
+  "caseContractProblems": [],
+  "nativeCollectorExecuted": false,
+  "scope": "CW078 functional host projection/UI and AndroidTest compilation only",
+  "sourceInputCount": 3298,
+  "collectedAtUtc": "2026-11-04T11:14:54.940261+00:00"
+}

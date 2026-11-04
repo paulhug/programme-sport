@@ -1,0 +1,18 @@
+{
+  "/workspace/cw078-c18-combined-evidence/DigitalBody.kt": "3487e99798a52d02f2be704c3ccb447481049f6fd6d69af9f634852366603d7e",
+  "/workspace/cw078-c18-combined-evidence/CompareCombined.kt": "e5b7cbe41baf05c00cd2ed46109a18ae77d5fc541d37019b89f92c3e7fb25254",
+  "/workspace/cw078-c18-combined-evidence/ReferenceDigitalBody.kt": "1f96d448e2d86dbb60ee7e8182b6984da7ddd4ce2e5faf1ec09cb0d11aeb26e5",
+  "/workspace/cw078-c18-combined-evidence/BaselineChapters.kt": "c6a9978e4e9a45dcc29189ab7694c63463455b53cf016abf8325a8fe1a618684",
+  "/workspace/cw078-c18-combined-evidence/CombinedChapters.kt": "6c8736dcbc8f539428ce394744d78ce77b4185ad687190bca75c105bc9c2f0fb",
+  "/tmp/cw078-c18-raw/jars/anatomy-v2.jar": "0e2507446cd536aee0fecca1805b39ce28f1ad9dd56522121514d53bb9d9277b",
+  "/tmp/cw078-c18-raw/jars/experience-2027.jar": "5b3ce3f64560158d48e2e6144fa7d639a22671612aa6f2d6fa65fa533093df32",
+  "/tmp/cw078-c18-raw/jars/kotlinx-coroutines-core-jvm-1.11.0.jar": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
+  "/tmp/cw078-c18-raw/jars/content.jar": "81bebab3503613099e308a5d0555fec0be0777b5d5c5cd277dda6734e7367c55",
+  "/tmp/cw078-c18-raw/jars/domain-model.jar": "57d33b61be94006f250c8da35021a262273670027920a8b6b5ab86002f2ca35b",
+  "/tmp/cw078-c18-raw/jars/engine-core.jar": "3999ea06c8fddf9f368aea5221793362505595d5f59251d9b5cde9ca322b6663",
+  "/tmp/cw078-c18-raw/jars/hamcrest-core-1.3.jar": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",
+  "/tmp/cw078-c18-raw/jars/junit-4.13.2.jar": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3",
+  "/tmp/cw078-c18-raw/jars/kotlinx-serialization-json-jvm-1.9.0.jar": "d94cc34cae39246a1af74fda63f9c4812ce12216ef641d5fa3bbbb539a6922d8",
+  "/tmp/cw078-c18-raw/jars/kotlinx-serialization-core-jvm-1.9.0.jar": "1f0afa172110e45a7231ef1b44ae8fd84c1ebaff96f3fc3ad68ef8c48120b59c",
+  "/tmp/cw078-c18-raw/jars/kotlin-stdlib-2.4.20.jar": "2226de463d309d4a5500a481320b3dea515a6981dcae1def531fbc158884e25f"
+}

@@ -1,0 +1,136 @@
+{
+  "source": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+  "gatePassed": false,
+  "checks": {
+    "exitZero": false,
+    "sourceUnchanged": true,
+    "sdkUnchanged": true,
+    "allNineFreshExecuted": false,
+    "zeroFailureErrorSkip": false,
+    "uniqueIdentities": true,
+    "allThreeOptInOutputGroupsPresent": false
+  },
+  "actualExit": {
+    "exitCode": 1,
+    "source": "2a12625c38ee47d4a8b5d99f898229cbd49ad4a5",
+    "finishedUtc": "2026-11-04T11:43:19.051538+00:00",
+    "sdkUnchanged": true,
+    "capturedBy": "parent subprocess.wait, persisted independently of tool session"
+  },
+  "counts": {
+    "tests": 3792,
+    "failures": 2
+  },
+  "modules": [
+    {
+      "module": "domain-model",
+      "task": ":domain-model:test",
+      "taskOutcome": "EXECUTED",
+      "fresh": true,
+      "xmlSuites": 15,
+      "counts": {
+        "tests": 121
+      }
+    },
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "FAILED",
+      "fresh": true,
+      "xmlSuites": 359,
+      "counts": {
+        "tests": 2591,
+        "failures": 2
+      }
+    },
+    {
+      "module": "content",
+      "task": ":content:test",
+      "taskOutcome": "EXECUTED",
+      "fresh": true,
+      "xmlSuites": 4,
+      "counts": {
+        "tests": 6
+      }
+    },
+    {
+      "module": "experience-2027",
+      "task": ":experience-2027:test",
+      "taskOutcome": "EXECUTED",
+      "fresh": true,
+      "xmlSuites": 107,
+      "counts": {
+        "tests": 606
+      }
+    },
+    {
+      "module": "exercise-visual-2027",
+      "task": ":exercise-visual-2027:test",
+      "taskOutcome": "EXECUTED",
+      "fresh": true,
+      "xmlSuites": 45,
+      "counts": {
+        "tests": 178
+      }
+    },
+    {
+      "module": "editorial-2027",
+      "task": ":editorial-2027:test",
+      "taskOutcome": "EXECUTED",
+      "fresh": true,
+      "xmlSuites": 3,
+      "counts": {
+        "tests": 40
+      }
+    },
+    {
+      "module": "connectors",
+      "task": ":connectors:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "fresh": true,
+      "xmlSuites": 30,
+      "counts": {
+        "tests": 203
+      }
+    },
+    {
+      "module": "data-local",
+      "task": ":data-local:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "fresh": true,
+      "xmlSuites": 5,
+      "counts": {
+        "tests": 46
+      }
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": null,
+      "fresh": false,
+      "xmlSuites": 1,
+      "counts": {
+        "tests": 1
+      }
+    }
+  ],
+  "failures": [
+    [
+      "engine-core",
+      "com.programmesport.chemin.c4.CheminProjectorJourneyTest",
+      "marathonAndFifteenPullupsDoNotBecomeFortyTwoKilometresAndDeadHang"
+    ],
+    [
+      "engine-core",
+      "com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest",
+      "historicalTwentyOneFortyTwoAndTenKilometresNeverBecomeOfficialEventMeasurements"
+    ]
+  ],
+  "skips": [],
+  "duplicates": [],
+  "JUnitOnly": true,
+  "nativeExecuted": false,
+  "deviceExecuted": false,
+  "apkAssembled": false,
+  "ciPublisherCalled": false
+}
