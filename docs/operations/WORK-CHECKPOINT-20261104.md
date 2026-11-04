@@ -35,3 +35,5 @@ Le runtime est connecté mais ne déclare ni identité/secret de signature ni ex
 Les worktrees et WIP sont préservés ; l’inventaire local et les reçus fixent les états réels. Ne présumer aucun processus ou sous-agent actif après une interruption. Reprendre par les artefacts réels reçus, leur admission, les retours physiques et les corrections utiles ; ne pas relancer les campagnes acquises sans motif lié au code.
 
 Relais exécutables actualisés : [PR285 — GO source0e731](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6625798024) et [issue3 — capacité Windows manquante](https://github.com/paulhug/programme-sport/issues/3#issuecomment-6625810426). Ils remplacent les anciennes demandes pour une construction non commencée.
+
+État des agents de ce lot : Assistant, réception, Santé, parcours et qualification terminés. L’ancien Outdoor reste signalé `pending_init` après demande d’interruption ; aucun résultat d’exécution reçu et aucun travail en arrière-plan revendiqué pour lui. Tous les Gradle sont fermés.

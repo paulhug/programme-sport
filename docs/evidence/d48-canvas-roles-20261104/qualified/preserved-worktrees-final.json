@@ -1422,6 +1422,6 @@
   "rootPendingDocumentationCommit": true,
   "codeSource": "0e731ff18f685dfbb6be24d5127c6f443afddb1d",
   "gradle": "all closed; last exit0 07:57:18 UTC",
-  "agents": "child agents completed; obsolete outdoor pending_init interrupted before work",
-  "limits": "Root documentation publication processes still finish before final status; no background work promised."
+  "agents": "assistant, delivery_intake, health, journeys, qualification completed; legacy outdoor still reported pending_init after interrupt request, no execution received or claimed",
+  "limits": "All Gradle closed. Legacy outdoor pending_init is an observed unresolved orchestration status, not a claim of background work. Root documentation publication finishes before final status."
 }
