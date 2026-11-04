@@ -162,6 +162,7 @@ def inspect_identity(module, inspector, path, role, source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--require-d50', action='store_true', help='Require the four D50 opening selectors in the actual runner DEX')
     parser.add_argument('--manifest', type=Path, required=True)
     parser.add_argument('--source', required=True)
     parser.add_argument('--output', type=Path, required=True, help='New evidence directory, outside the preserved pair')
@@ -220,11 +221,25 @@ def main():
         codes = {name: inspector._analyze(paths['test'], 'dex', 'code', '--class', name) for name in ALL_REQUIRED}
         verify_keyinfo_code(counts, codes, module.constants)
         selectors = verify_native_collectors(counts, codes)
+        if args.require_d50:
+            name = PREFIX + 'NativeMapDynamicPerformanceDeviceTest'
+            methods = ('coldProcessReopenBaselineWithPixels', 'reopenAfterActualProcessDeathWithPixels',
+                       'reopenAfterActualProcessDeathOfflineWithPixels', 'returnToSeenZoneInLiveAppWithPixelsBeforeThreeHundredMs')
+            require(counts.get(descriptor(name), 0) == 1, 'D50_CLASS_DEFINITION_ABSENT_OR_DUPLICATED')
+            code = inspector._analyze(paths['test'], 'dex', 'code', '--class', name)
+            defined_once(code, name)
+            for method in methods:
+                body = method_body(code, method, '()V')
+                require(re.search(r'^\.method public(?![^\n]*\b(?:static|native|abstract)\b)[^\n]*\s' + re.escape(method + '()V') + r'\s*$', code, re.M), 'D50_METHOD_NOT_CALLABLE')
+                require(re.search(r'^\s*\.annotation runtime Lorg/junit/Test;\s*$', body, re.M), 'D50_JUNIT_ANNOTATION_MISSING')
+            codes[name] = code
+            result.update(d50_packaged=True, d50_selectors=[name + '#' + method for method in methods])
         for name, code in codes.items():
             (output / (name.rsplit('.', 1)[-1] + '.smali')).write_text(code, encoding='utf-8')
         result.update(keyinfo_v2_packaged=True, native_collectors_packaged=True,
                       native_collector_selectors=selectors, contract=CONTRACT, selector=SUITE + '#' + METHOD,
                       next='All four device selectors remain unexecuted; full D20 admission is still required.')
+        if args.require_d50: result['next'] = 'All eight selectors remain unexecuted; full D20 admission is still required.'
     except Exception as failure:
         error = str(failure) if isinstance(failure, ValueError) else type(failure).__name__
     finally:

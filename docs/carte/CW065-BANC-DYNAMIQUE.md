@@ -1,5 +1,19 @@
 # CW065 — campagne dynamique MapLibre D20
 
+## D50 — admission et sélecteurs Windows (prime sur les anciens seuils ci-dessous)
+
+L'admission complète reste obligatoire ; ajouter `--require-d50` au supplément `verify-d20-keystore-v2-artifact.py` et exiger `d50_packaged=true` sur la paire réelle. Après les prérequis Windows de [D20-CAMPAIGN-COMMANDS](../operations/D20-CAMPAIGN-COMMANDS.md) (`$Adb`, `@Device`, `$App`, `$Test`, `$D20`, `$Source` déjà vérifiés), employer un même run neuf pour baseline/reader/offline, sans clear, réinstallation ni purge. D50 : décès du processus <1s ; retour à chaud <300ms ; chaque fenêtre conserve10s et les mêmes témoins caméra/géographie/pixels.
+```powershell
+$MapRun='d50-'+[datetime]::UtcNow.ToString('yyyyMMdd-HHmmss'); $MapSuite='com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest'
+$MapArgs=$D20+@('-e','nativeMapDynamicScenario','cw065-v1','-e','nativeMapPixelCapture','true','-e','nativeMapRealOsmNetwork','true','-e','nativeMapDynamicRun',$MapRun)
+function Invoke-D50($Method,$Offline='false') { & $Adb @Device shell am instrument -w -r @MapArgs -e nativeMapOfflineProcessReopen $Offline -e class "$MapSuite#$Method" "$Test/androidx.test.runner.AndroidJUnitRunner" }
+foreach($Method in @('coldProcessReopenBaselineWithPixels','reopenAfterActualProcessDeathWithPixels')) { & $Adb @Device shell am force-stop $App; Invoke-D50 $Method }
+& $Adb @Device shell cmd connectivity airplane-mode enable
+& $Adb @Device shell svc wifi disable; & $Adb @Device shell svc data disable
+& $Adb @Device shell am force-stop $App; Invoke-D50 'reopenAfterActualProcessDeathOfflineWithPixels' 'true'
+```
+Le banc archive les terminaux JUnit (exit0 seul n'est pas PASS), reçus et compteurs, puis restaure son état radio initial avant `Invoke-D50 'returnToSeenZoneInLiveAppWithPixelsBeforeThreeHundredMs'`. Le reader en ligne conserve la caméra publique ; seul le reader hors ligne accepté nettoie son document synthétique. Aucun acquis C18/suivi/KeyInfo n'est rejoué.
+
 ## CW080 — dernière caméra et lecture après vraie mort
 
 La session S21+ source360 a acquis le suivi à 970/973 ms : **ne pas rejouer ce groupe acquis**. La baseline a échoué avec un fond réellement visible mais au zoom14, différent du15 attendu. Le maxzoom14 de la source vectorielle ne borne pas la caméra : les captures source360 au zoom17 montrent des features valides avant/après. L’application démarrait à14 puis cadrait une origine seule à15 ; un idle natif tardif au même centre pouvait réécrire14 après ce fit. Le contrôleur protège maintenant aussi le zoom demandé jusqu’à acquittement ou geste volontaire. Cette séquence est reproduite sur le contrôleur Compose réel en JVM ; elle n’est pas présentée comme une trace chronologique complète du téléphone.
