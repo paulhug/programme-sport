@@ -16,3 +16,15 @@ Le lecteur après la mort du processus a fait **34 HTTP 200 et 0 HTTP 304** sur 
 ## Acquis de la 7e session
 - Ouverture à froid à 847 ms, avec la caméra restaurée et authentifiée. La régression CW082 est corrigée.
 - Restauration exacte de la caméra après la mort du processus (zoom 14,25, cap 37°).
+
+## Complément du 4 novembre, 20 h — 8e session S21+ (source `02a9f791`) et politique de cache
+
+**Acquis :** ouverture à froid en 915 ms, réouverture en ligne après la mort du processus en 868 ms, retour à chaud en 89 ms. La confidentialité et la caméra exacte tiennent.
+
+**En échec :** réouverture hors ligne, avec 0 géographie. Même en ligne, aucune tuile n'est lue sur le disque (0 hit disque, 0 `LoadFromCache`) alors que le cache de 500 Mio est configuré. **Le cache disque n'est pas branché, ou sa clé change d'une ouverture à l'autre.** C'est le défaut à corriger en premier. Il faut le prouver par un hit disque en ligne avant de rejouer hors ligne.
+
+**Arbitrage demandé (#285 `6638841559`) :**
+1. **On respecte la politique HTTP du fournisseur.** Aucune prolongation de fraîcheur et aucun contournement de `no-store` ou `must-revalidate`.
+2. En ligne, une copie expirée est revalidée (304) plutôt que retéléchargée.
+3. Hors ligne, on affiche une copie vieillie **quand la politique du fournisseur le permet**. Si une tuile ne peut pas être réutilisée hors ligne, on montre le niveau parent disponible (D-47, « jamais de trou »), sinon le fond neutre avec la mention « zone non téléchargée ».
+4. **La garantie hors ligne, ce sont les cartes téléchargées par la personne (D-46).** Le cache ambiant reste un confort. Le critère D-50 §3 devient : une zone déjà vue et encore admissible selon la politique du fournisseur se rouvre sans réseau. Le banc relève les en-têtes de fraîcheur des tuiles concernées.
