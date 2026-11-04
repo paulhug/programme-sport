@@ -146,3 +146,20 @@ Reçu : #285 `6633950724`.
 
 # Verdict de Claude — 7e session S21+ (source `980fd149`)
 Ouverture à froid ✔ 847 ms, caméra exacte restaurée ✔. Réouverture après la mort du processus à 998 ms : sous le nouveau seuil de 1 s (D-50), donc ✔ *sous réserve*. Elle a tout retéléchargé (0 HTTP 304), ce qui est un défaut de cache à corriger (D-50 §3). Prochaine session : réouverture après la mort du processus en mode avion, retour à chaud à 300 ms, puis les 8 captures et les 2 bandeaux de CW081.
+
+# Verdict de Claude — 9e session S21+ (source `f220864f`)
+
+Reçu : #285 `6643049378`. **Régression bloquante du produit, pas un échec de mesure.** La carte ne se crée plus : MapView trouvée à 313 ms, mais `getMapAsync` ne répond jamais (`map_async_ready=0`), et le test s'arrête au bout de 66 s. Sur `02a9f791`, la même référence passait en 915 ms. Le correctif de cache n'a donc pas pu être jugé.
+
+**Une carte qui ne s'affiche pas bloque la V1.** C'est la priorité de la carte, avant le hors ligne.
+
+Pistes, dans l'ordre (les seuls changements de code de la carte entre `02a9f791` et `f220864f`) :
+1. `NativeMapLocalResourceAccess` (`421fc44c`) : il force l'état réseau du SDK (`setConnected`) sous `@Synchronized` pendant la création de la vue. Un rappel du SDK qui revient dans ce verrou, ou un appel hors du fil principal, peut bloquer l'initialisation.
+2. `NativeMapLifecycle.disposeOwnedResources` et la fermeture des propriétaires natifs (`f220864f`) : une vue précédente détruite alors que la nouvelle s'initialise.
+3. `MapLibreSdkTileTransport` / `MapLibreRouteRenderer` : transport remplacé avant `getMapAsync`.
+
+Règles :
+- **Bisection sur l'émulateur, sans le téléphone** (01827 → f220, 8 commits). Un test qui ouvre la carte et attend `getMapAsync` en moins de 5 s doit échouer avant la correction et passer après.
+- Le correctif ne change aucun critère de D-50 : caméra privée, confidentialité, politique HTTP.
+- Ensuite seulement, nouvelle paire et banc : référence, puis lecteur en mode avion.
+- Le banc n'est pas disponible le 05/11. Cette correction se fait et se qualifie sur l'hôte et l'émulateur pendant ce temps.
