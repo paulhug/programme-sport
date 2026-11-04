@@ -91,6 +91,22 @@ class MapLibreExpiredRevalidationTest {
         }
         assertEquals(200,reply.code.get());assertArrayEquals(newer,cache.read(url)!!.body)
     }
+    @Test fun aLate304DoesNotReplaceTheNewerOwnersSessionMemory() {
+        for(policy in listOf("max-age=60","no-store"))fixture {root,cache->
+            val reply=request(cache) {_,_,_->
+                val latest=request(MapLibreRasterContentCache(root,nowMillis={3000L})) {_,_,_->
+                    MapTileResponse(200,newer,etag="SYNTHETIC-newer",cacheControl="max-age=120")
+                }
+                assertEquals(200,latest.code.get())
+                MapTileResponse(304,ByteArray(0),cacheControl=policy)
+            }
+            assertEquals(200,reply.code.get())
+            val hits=MapLibreRasterCaching.snapshot().sessionMemoryHits
+            val offline=request(cache,false) {_,_,_->error("No offline transport")}
+            assertEquals(200,offline.code.get());assertArrayEquals(newer,offline.body.get())
+            assertEquals(hits+1,MapLibreRasterCaching.snapshot().sessionMemoryHits)
+        }
+    }
     @Test fun aPurgedGenerationCannotBeRestoredByAValidatedResponse()=fixture {root,cache->runBlocking {
         val ticket=cache.ticket();val record=requireNotNull(cache.lookup(url,true))
         assertTrue(cache.purge())

@@ -111,6 +111,8 @@ internal class MapLibreRasterContentCache(
         keepFrom(ticket(),url,response,isCurrent)
 
     internal fun keepFrom(expected:Any,url:String,response:MapTileResponse,isCurrent:()->Boolean={true}):Boolean {
+        // The response's residual lifetime starts at admission, never after a lock/IO queue.
+        val admittedAt=nowMillis()
         cacheLock.lock()
         try {
         if(expected!==generation.get() || !isCurrent())return false
@@ -124,7 +126,7 @@ internal class MapLibreRasterContentCache(
             headers.any {it.length>1024 || '\r' in it || '\n' in it}) {
             writer.delete(file);return false
         }
-        val now=nowMillis()
+        val now=admittedAt
         if(now<0 || now>Long.MAX_VALUE-remaining*1000L) {writer.delete(file);return false}
         return writeLocked(expected,url,response,now,response.ageSeconds ?: 0L,now+remaining*1000L,isCurrent)
 
@@ -137,6 +139,7 @@ internal class MapLibreRasterContentCache(
      * With no new freshness metadata, retain the previous deadline while updating validators. */
     internal fun keepRevalidatedFrom(expected:Any,url:String,record:Representation,response:MapTileResponse,
         freshMetadata:Boolean,isCurrent:()->Boolean):Boolean {
+        val admittedAt=if(freshMetadata)nowMillis() else 0L
         cacheLock.lock()
         try {
             if(expected!==generation.get() || !current(record) || record.fresh || !isCurrent() ||
@@ -150,7 +153,7 @@ internal class MapLibreRasterContentCache(
             }
             val remaining=response.freshTileSeconds()
             if(remaining==null) {writer.deleteIfCurrent(file(key(url)),record.fingerprint);return false}
-            val now=nowMillis()
+            val now=admittedAt
             if(now<0 || now>Long.MAX_VALUE-remaining*1000L)return false
             return writeLocked(expected,url,response,now,response.ageSeconds ?: 0L,now+remaining*1000L,isCurrent,record.fingerprint)
         } finally {cacheLock.unlock()}

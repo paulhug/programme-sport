@@ -222,6 +222,7 @@ internal class GuardedTileRequest(
     }
     override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
         dataRange: String, etag: String, modified: String, offlineUsage: Boolean) {
+        MapCacheDiagnostics.event(MapCacheEvent.SDK_BRIDGE_EXECUTE)
         GuardedMapResources.httpAttempt?.invoke()
         synchronized(gate) {
             job?.cancel()
@@ -247,8 +248,14 @@ internal class GuardedTileRequest(
                 try {
                     // Bulk native offline packs remain closed. A cache hit is a local read,
                     // but it must still belong to this live view and pass the exact allowlist.
-                    if (!GuardedMapResources.ownsView(owner) || offlineUsage)
+                    if (!GuardedMapResources.ownsView(owner)) {
+                        MapCacheDiagnostics.event(MapCacheEvent.OWNER_DENIED)
                         throw IllegalStateException("Fond distant désactivé")
+                    }
+                    if(offlineUsage) {
+                        MapCacheDiagnostics.event(MapCacheEvent.BULK_USAGE_REFUSED)
+                        throw IllegalStateException("Fond distant désactivé")
+                    }
                     // Reject style/fonts/sprites, redirects and unapproved hosts before I/O.
                     val url=requireNotNull(resource).second
                     require(nativeTileRequestAllowed(url)) { "Ressource cartographique non autorisée" }
@@ -272,6 +279,10 @@ internal class GuardedTileRequest(
                     currentCoroutineContext().ensureActive()
                     if(visibleLoad)MapLoadCenter.expect(attempt)
                     queued = System.nanoTime()
+                    var observedAtNanos:Long?=null
+                    fun agedResponse(value:MapTileResponse):MapTileResponse =
+                        if(value.status==304 && value.cacheControl.isEmpty())value
+                        else observedAtNanos?.let {MapTileDeliveryFreshness.afterWait(value,System.nanoTime()-it)} ?: value
                     var revalidation:MapLibreRasterContentCache.Representation?=null
                     var validated:MapLibreRasterContentCache.Representation?=null
                     var renewedFreshness=false
@@ -288,6 +299,7 @@ internal class GuardedTileRequest(
                         val requestEtag=previous?.response?.etag ?: etag
                         val requestModified=previous?.response?.lastModified ?: modified
                         val received = if (load != null) MapTileResponse(200, requireNotNull(load.invoke(url))) else fetch(url, requestEtag, requestModified)
+                        observedAtNanos=System.nanoTime()
                         // A transport can finish after cancellation. No stale body, failure or
                         // diagnostic is allowed to mutate the replacement attempt or session cache.
                         currentCoroutineContext().ensureActive()
@@ -310,16 +322,21 @@ internal class GuardedTileRequest(
                         return result
                     }
                     var diskReuse=false
+                    var bundledReuse=false
+                    var diskUnavailable=false
                     fun remembered():MapTileResponse? {
                         // Only after exact resource admission and a live owner. Bundled Latin names
                         // remain available offline; they grant no remote request or sibling consent.
-                        bundledGlyphs?.read(url)?.let {return it}
+                        bundledGlyphs?.read(url)?.let {
+                            bundledReuse=true;MapCacheDiagnostics.event(MapCacheEvent.BUNDLED_HIT);return it
+                        }
                         // Validators do not expire a fresh private representation. A cache miss
                         // (including expiry) still reaches the SDK with its original validators.
-                        SeenTiles.read(url)?.let {return it}
+                        SeenTiles.read(url)?.let {MapCacheDiagnostics.event(MapCacheEvent.MEMORY_HIT);return it}
                         return try {
+                            if(contentCache==null) {diskUnavailable=true;MapCacheDiagnostics.event(MapCacheEvent.DISK_CACHE_UNAVAILABLE)}
                             val stored=contentCache?.lookup(url,GuardedMapResources.permitted(admitted))
-                            if(stored?.fresh==true)stored.response.also {diskReuse=true}
+                            if(stored?.fresh==true)stored.response.also {diskReuse=true;MapCacheDiagnostics.event(MapCacheEvent.DISK_HIT)}
                             else {
                                 revalidation=stored?.takeIf {it.response.etag.isNotEmpty() || it.response.lastModified.isNotEmpty()}
                                 null
@@ -327,6 +344,8 @@ internal class GuardedTileRequest(
                         } catch(_:Exception) {null}
                     }
                     val remembered=remembered()
+                    if(remembered!=null)observedAtNanos=System.nanoTime()
+                    if(remembered==null)MapCacheDiagnostics.event(MapCacheEvent.CACHE_MISS)
                     currentCoroutineContext().ensureActive()
                     // Another view's network permission is never a fallback for a cache miss.
                     if(remembered==null && !GuardedMapResources.permitted(admitted)) {
@@ -340,7 +359,7 @@ internal class GuardedTileRequest(
                     }
                     val reused=observation==null
                     if(reused) {
-                        if(diskReuse)MapLibreRasterCaching.diskHit() else MapLibreRasterCaching.memoryHit()
+                        if(diskReuse)MapLibreRasterCaching.diskHit() else if(!bundledReuse)MapLibreRasterCaching.memoryHit()
                         observation=TileObservation(provider,null,response.status,response.body.size,0,
                             (System.nanoTime()-queued)/1_000_000,memory=!diskReuse)
                     }
@@ -357,14 +376,21 @@ internal class GuardedTileRequest(
                     if(!reused) {
                         currentCoroutineContext().ensureActive()
                         if(!GuardedMapResources.permitted(admitted))throw CancellationException("Map request retired")
-                        if(!GuardedMapResources.remember(admitted,url,response))throw CancellationException("Map request retired")
+                        val admittedResponse=if(response.status==200 || response.status==304)agedResponse(response) else response
+                        if(!GuardedMapResources.remember(admitted,url,admittedResponse))throw CancellationException("Map request retired")
                         // A failed disposable cache write cannot hide a valid admitted response.
                         val ongoing=currentCoroutineContext()
-                        try {cacheTicket?.let {ticket->
-                            val record=validated
-                            if(record==null)contentCache?.keepFrom(ticket,url,response) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
-                            else contentCache?.keepRevalidatedFrom(ticket,url,record,response,renewedFreshness) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
-                        }} catch(_:Exception) { }
+                        try {
+                            val cache=contentCache
+                            if(cacheTicket==null || cache==null) {if(!diskUnavailable)MapCacheDiagnostics.event(MapCacheEvent.DISK_CACHE_UNAVAILABLE)}
+                            else {
+                                MapCacheDiagnostics.event(MapCacheEvent.DISK_KEEP_REQUESTED)
+                                val record=validated
+                                val kept=if(record==null)cache.keepFrom(cacheTicket,url,admittedResponse) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
+                                    else cache.keepRevalidatedFrom(cacheTicket,url,record,admittedResponse,renewedFreshness) {ongoing.isActive && GuardedMapResources.permitted(admitted)}
+                                MapCacheDiagnostics.event(if(kept)MapCacheEvent.DISK_KEEP_ACCEPTED else MapCacheEvent.DISK_KEEP_REFUSED)
+                            }
+                        } catch(_:Exception) {MapCacheDiagnostics.event(MapCacheEvent.DISK_KEEP_EXCEPTION)}
                     }
                     if (response.status == 304 && etag.isEmpty() && modified.isEmpty()) throw IllegalArgumentException("Tuile en cache absente")
                     if(visibleLoad)MapLoadCenter.noteStatus(response.status, attempt)
@@ -379,7 +405,10 @@ internal class GuardedTileRequest(
                             (validated?.let {contentCache?.current(it)==true} ?: true) &&
                             (reused || GuardedMapResources.permitted(admitted)) && completion === responder) {
                             completion = null
-                            responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControlForDelivery(),
+                            val delivered=if(response.status==200 || response.status==304)agedResponse(response) else response
+                            if(response.status==200 || response.status==304)
+                                MapCacheDiagnostics.observeDeliveryPolicy(delivered.cacheControlForDelivery())
+                            responder.onResponse(response.status,response.etag,response.lastModified,delivered.cacheControlForDelivery(),
                                 response.expires,response.retryAfter,response.rateLimitReset,response.body)
                         }
                     }
