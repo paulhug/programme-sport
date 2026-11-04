@@ -207,26 +207,27 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
     // D-14 — « Et maintenant » : planning réel recalculé après l'écriture du journal (rememberSelfHost, hors du fil principal),
     // débrief P8 de cette séance ; aucune ancienne proposition n'est servie pendant le recalcul.
     val host = rememberSelfHost(vm, state)
-    val next by produceState<NextAfterSessionScene?>(null, host, s.id, s.finished) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            runCatching {
-                val now = System.currentTimeMillis()
-                val debrief = if (s.finished == null) null else runCatching { SelfKnowledgeBinding.debrief(state, vm.pack, now, zone, s.id) }.getOrNull()
-                // #300 — la suite SPORTIVE : les trois durées demandables (30, 45, 60), la durée RÉELLE
-                // du contenu, l'écart expliqué et le contenu complet. Calculée hors du fil principal ;
-                // un refus de calcul n'empêche jamais le bilan de s'afficher.
-                val sport = runCatching {
-                    val input = state.input(vm.pack)
-                    NextSportSessionBinding.of(
-                        vm.pack, input, now, s, input.settings.coachMaxMinutes ?: 45, state.tests, zone,
-                    )
-                }.getOrNull()
-                // D-14 — source unique : la carte « Faite » de Jour appelle ce même raccord, donc la
-                // phrase est identique pour la même séance et le même état des données.
-                NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief, sport)
+    // Own the exact journal/session snapshot. A refreshed world immediately retires
+    // the previous proposal, including while its replacement is still being calculated.
+    val next = computed(state, host.world, host.plans, s) {
+        if (!state.loaded || host.world == null) return@computed null
+        runCatching {
+            val now = System.currentTimeMillis()
+            val debrief = if (s.finished == null) null else runCatching { SelfKnowledgeBinding.debrief(state, vm.pack, now, zone, s.id) }.getOrNull()
+            // #300 — la suite SPORTIVE : les trois durées demandables (30, 45, 60), la durée RÉELLE
+            // du contenu, l'écart expliqué et le contenu complet. Calculée hors du fil principal ;
+            // un refus de calcul n'empêche jamais le bilan de s'afficher.
+            val sport = runCatching {
+                val input = state.input(vm.pack)
+                NextSportSessionBinding.of(
+                    vm.pack, input, now, s, input.settings.coachMaxMinutes ?: 45, state.tests, zone,
+                )
             }.getOrNull()
-        }
-    }
+            // D-14 — source unique : la carte « Faite » de Jour appelle ce même raccord, donc la
+            // phrase est identique pour la même séance et le même état des données.
+            NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief, sport)
+        }.getOrNull()
+    }.value
     // Durées actives et pauses mesurées par SessionTime ; une origine incertaine reste inconnue.
     val report = remember(s) {
         val time = SessionTime.reading(s, vm.activeSession.runtime.clock.now())
@@ -242,6 +243,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 onDelete = { vm.deleteWorkout(s.id, close) },
                 next = next,
                 openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
+                openSportProposal = previewPlan,
                 assessment = if (s.plan.id != "first-markers-pullup") null else ({
                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
                     SignatureSurface(SignatureTone.CALM) {

@@ -38,6 +38,8 @@ import com.programmesport.experience.training.PlanPreviewScene
 internal fun NextSportSession2027(
     scene: NextSportSessionBinding.Scene,
     modifier: Modifier = Modifier,
+    onPreview: ((com.programmesport.Plan) -> Unit)? = null,
+    busy: Boolean = false,
 ) {
     var selected by rememberSaveable(scene.requestedMinutes) { mutableStateOf(scene.requestedMinutes) }
     val variant = scene.variants.firstOrNull { it.minutes == selected } ?: scene.variants.firstOrNull()
@@ -80,6 +82,15 @@ internal fun NextSportSession2027(
             }
             variant?.gapFr?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("next-sport-session-gap"))
+            }
+            // Continue through the existing preview: the selected engine plan is never
+            // written or started by this panel. Refused/stale requests expose no action.
+            val selectedPlan = proposal?.takeIf { it.accepted && variant?.available == true }?.plan
+            if (selectedPlan != null && onPreview != null) {
+                Button(onClick = { onPreview(selectedPlan) }, enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("next-sport-session-preview")) {
+                    Text("Voir cette séance")
+                }
             }
             val changes = variant?.changes.orEmpty()
             if (changes.isNotEmpty()) {

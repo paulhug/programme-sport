@@ -145,6 +145,32 @@ class NextSportSessionJourneyTest {
     fun choisirSoixanteMinutesResteVisibleEtTouchableA360DpAvecTexte200PourCent() = nextSessionJourney()
 
     @Test
+    fun selectedNextSessionOpensTheExistingPreviewWithoutStartingOrWritingIt() {
+        seedDoneSession()
+        val model = vm()
+        compose.openProductDestination("training")
+        tap("training-home-recent-s1")
+        await("next-sport-session", 60_000)
+        val before = compose.repositoryFixture { model.repo.backup().entries.filter {
+            it.kind in setOf("session", "activity", "raw_activity", "goal", "test", "observation", "pain", "engagement") } }
+        tap("next-sport-session-choice-60")
+        compose.onNodeWithTag("next-sport-session-choice-60").assertIsSelected()
+        assertTrue(text("next-sport-session-requested").contains("60 min demandées"))
+        tap("next-sport-session-preview")
+        await("training-preview")
+        compose.onNodeWithTag("training-preview").assertIsDisplayed()
+        compose.awaitOrDump("le bilan a cédé sa place à l’aperçu") { !has("next-sport-session") }
+        // This is the existing preview, not an implicit start or a P4 placement.
+        assertFalse(has("training-live"))
+        assertEquals(before, compose.repositoryFixture { model.repo.backup().entries.filter {
+            it.kind in setOf("session", "activity", "raw_activity", "goal", "test", "observation", "pain", "engagement") } })
+        tap("training-preview-close")
+        compose.awaitOrDump("l’aperçu est refermé") { !has("training-preview") }
+        assertEquals(before, compose.repositoryFixture { model.repo.backup().entries.filter {
+            it.kind in setOf("session", "activity", "raw_activity", "goal", "test", "observation", "pain", "engagement") } })
+    }
+
+    @Test
     fun uneSeanceSansSerieNInventeAucunRealise() {
         seedDoneSession(withSets = false)
         compose.openProductDestination("training")

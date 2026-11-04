@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
+import com.programmesport.Plan
 import com.programmesport.Equipment
 import com.programmesport.experience.training.*
 
@@ -219,6 +220,8 @@ internal fun TrainingRecap2027(
     /** D-14 : « Et maintenant », calculé par l'hôte ; null tant qu'il n'est pas lu (rien n'est inventé en attendant). */
     next: com.programmesport.experience.training.NextAfterSessionScene? = null,
     openNext: ((String) -> Unit)? = null,
+    /** Exact selected post-session proposal; opening a preview never starts or places it. */
+    openSportProposal: ((Plan) -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
@@ -231,7 +234,7 @@ internal fun TrainingRecap2027(
         // D-14 garde sa phrase mot pour mot ; ce bloc, lui, porte la proposition (durée réelle,
         // écart expliqué, contenu). Rien n'est inscrit : c'est une proposition, pas un planning.
         next?.sport?.let { sport ->
-            Box(Modifier.padding(top = 12.dp)) { NextSportSession2027(sport) }
+            Box(Modifier.padding(top = 12.dp)) { NextSportSession2027(sport, onPreview = openSportProposal, busy = busy) }
         }
         if (report.closed) SessionSignature2027(report)
         assessment?.invoke()
