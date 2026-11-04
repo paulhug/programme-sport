@@ -1,0 +1,13 @@
+test_canonical_generator_facts_are_exact_not_merely_bounded (test_c14_c18_receipt.SyntheticReceiptsTest.test_canonical_generator_facts_are_exact_not_merely_bounded) ... ok
+test_canonical_profiles_and_budget_bool (test_c14_c18_receipt.SyntheticReceiptsTest.test_canonical_profiles_and_budget_bool) ... ok
+test_cli_rejects_huge_numeric_context_and_nested_json_without_traceback (test_c14_c18_receipt.SyntheticReceiptsTest.test_cli_rejects_huge_numeric_context_and_nested_json_without_traceback) ... ok
+test_clock_type_utc_and_semantics_stages (test_c14_c18_receipt.SyntheticReceiptsTest.test_clock_type_utc_and_semantics_stages) ... ok
+test_complete_synthetic_collections_never_gain_visa_even_when_budgets_fail (test_c14_c18_receipt.SyntheticReceiptsTest.test_complete_synthetic_collections_never_gain_visa_even_when_budgets_fail) ... ok
+test_gallery_requires_frames_scroll_and_zero_drops (test_c14_c18_receipt.SyntheticReceiptsTest.test_gallery_requires_frames_scroll_and_zero_drops) ... ok
+test_source_run_and_cleanup_must_match (test_c14_c18_receipt.SyntheticReceiptsTest.test_source_run_and_cleanup_must_match) ... ok
+test_utc_requires_real_instant_not_date_only (test_c14_c18_receipt.SyntheticReceiptsTest.test_utc_requires_real_instant_not_date_only) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.039s
+
+OK
