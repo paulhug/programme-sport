@@ -87,13 +87,19 @@ class HealthAutoReaderTest {
     private class Pending : HealthSyncStore {
         var value = HealthSyncCheckpoint("0", HealthSyncState())
         var writes = 0
+        var onLoad: suspend () -> Unit = {}
+        var onSave: suspend () -> Unit = {}
 
-        override suspend fun load() = value
+        override suspend fun load(): HealthSyncCheckpoint {
+            onLoad()
+            return value
+        }
 
         override suspend fun save(
             expectedRevision: String,
             state: HealthSyncState,
         ): HealthSyncCheckpoint {
+            onSave()
             require(value.revision == expectedRevision)
             value = HealthSyncCheckpoint((++writes).toString(), state)
             return value
@@ -364,6 +370,55 @@ class HealthAutoReaderTest {
         assertEquals(0, p.writes)
         assertEquals(0, g.reads)
         assertEquals(1L, r.completed.value)
+    }
+
+    @Test
+    fun failedRevokedCategoryCheckpointCleanupRemainsRetryableWithoutLosingItsPage() = runBlocking {
+        for (failureAt in listOf("load", "save")) {
+            val g = Gateway()
+            val a = AutoStore(config())
+            val p = Pending()
+            val r = reader(g, a, p)
+            assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+            val checkpoint = p.value
+            val success = a.value.lastSuccess
+            g.access = HealthAccess(HealthAvailability.AVAILABLE)
+            if (failureAt == "load") p.onLoad = { throw java.io.IOException("checkpoint load") }
+            else p.onSave = { throw java.io.IOException("checkpoint save") }
+            assertEquals(failureAt, HealthAutoResult.RETRY, r.run("enabled-1", false, now + 1000, "UTC"))
+            assertEquals(checkpoint, p.value)
+            assertEquals(success, a.value.lastSuccess)
+            assertEquals(HealthAutoStatus.PERMISSION_REQUIRED, a.value.status)
+            assertEquals(1, g.reads)
+            p.onLoad = {}; p.onSave = {}
+            assertEquals(HealthAutoResult.BLOCKED, r.run("enabled-1", false, now + 2000, "UTC"))
+            assertTrue(p.value.state.records.isEmpty())
+            assertEquals(1, g.reads)
+        }
+    }
+
+    @Test
+    fun cancellationDuringRevokedCategoryCheckpointSavePropagatesWithoutMutatingThePage() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        val gate = Mutex()
+        val r = reader(g, a, p, gate)
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+        val checkpoint = p.value
+        g.access = HealthAccess(HealthAvailability.AVAILABLE)
+        p.onSave = { throw CancellationException("cancelled checkpoint save") }
+        try {
+            r.run("enabled-1", false, now + 1000, "UTC")
+            fail("Checkpoint cancellation must propagate")
+        } catch (_: CancellationException) {}
+        assertEquals(checkpoint, p.value)
+        assertFalse(gate.isLocked)
+        assertEquals(2L, r.completed.value)
+        assertEquals(1, g.reads)
+        p.onSave = {}
+        assertEquals(HealthAutoResult.BLOCKED, r.run("enabled-1", false, now + 2000, "UTC"))
+        assertTrue(p.value.state.records.isEmpty())
     }
 
     @Test

@@ -325,7 +325,10 @@ object AssistantOrchestrator {
         val normalized=java.text.Normalizer.normalize(text.lowercase(java.util.Locale.ROOT),java.text.Normalizer.Form.NFD)
             .replace(Regex("\\p{M}+"),"")
         val verbs="(?:mets|mettez|mettre|place|placer|passe|passer|suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)"
-        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b$verbs\\b[^.!?]{0,60}\\b(?:pas|jamais)\\b").containsMatchIn(normalized)) return false
+        // Explicit refusal can precede the action: « je ne veux pas mettre… en pause ».
+        // It remains a refusal even when the backend supplies a valid canonical ID.
+        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b(?:pas|jamais|plus)\\b[^.!?]{0,60}\\b$verbs\\b").containsMatchIn(normalized)) return false
+        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b$verbs\\b[^.!?]{0,60}\\b(?:pas|jamais|plus)\\b").containsMatchIn(normalized)) return false
         return Regex("\\b(?:mets|mettez|mettre|place|placer|passe|passer)\\b[^.!?]{0,4000}\\b(?:pause|suspens)\\b|\\b(?:suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)\\b").containsMatchIn(normalized)
     }
 
