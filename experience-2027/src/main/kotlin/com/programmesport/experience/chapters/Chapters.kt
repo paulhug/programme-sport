@@ -133,6 +133,8 @@ object Chapters {
      */
     private class Prepared(w: SelfWorld, val facts: List<Activity>) {
         /** Jours locaux parallèles aux faits ; triés par instant, ils sont non décroissants. */
+        private val lanes = HashMap<String, Lane>()
+        fun lane(sport: String): Lane = lanes.getOrPut(sport) { Lane.of(sport) }
         val days: List<LocalDate> = facts.map { w.day(it.at) }
         val daysIncreasing: Boolean = days.zipWithNext().all { (a, b) -> !a.isAfter(b) }
         /** Première activité de chaque jour dans l'ordre des faits (la plus précoce quand ils sont triés). */
@@ -265,7 +267,7 @@ object Chapters {
             // Séances closes du chapitre : déjà triées par début dans la préparation (tri stable, même ordre qu'avant).
             val figures = ChapterFigures(inside.size, insideDays.distinct().size, secs.takeIf { it.isNotEmpty() }?.sum(),
                 inside.size - secs.size, dist.takeIf { it.isNotEmpty() }?.sum(),
-                inside.groupingBy { Lane.of(it.sport) }.eachCount().map { LaneCount(it.key, it.value) }.sortedByDescending { it.count }, closed.size)
+                inside.groupingBy { p.lane(it.sport) }.eachCount().map { LaneCount(it.key, it.value) }.sortedByDescending { it.count }, closed.size)
             // Les moments sont déjà triés par jour : le filtre conserve leur ordre.
             // Le corps reste calculé par DigitalBody sur la fenêtre exacte, depuis un monde réduit aux seules séances qui ont
             // au moins une série dans la période : mêmes séries, itérées dans le même ordre, donc la même scène à l'identique
@@ -353,7 +355,7 @@ object Chapters {
                 "${SportNames.fr(a.sport)}, le ${DAY.format(period.until)}.", "Journal", node(p.closedIds, a))
         }
         out += loadRecords(w)
-        out += distanceRecords(w, p.closedIds, p.facts)
+        out += distanceRecords(w, p.closedIds, p.facts, p::lane)
         out += testRecords(w)
         w.goals.filter { it.status == GoalStatus.COMPLETE }.forEach { g ->
             out += Moment("goal-${g.id}", MomentKind.GOAL, w.day(g.modified), g.name, "Marqué atteint le ${DAY_YEAR.format(w.day(g.modified))}.",
@@ -392,9 +394,9 @@ object Chapters {
     }
 
     /** Distances : par famille (course, marche, vélo, nage), la plus longue sortie si elle dépasse toutes les précédentes. */
-    private fun distanceRecords(w: SelfWorld, closedIds: Set<String>, facts: List<Activity>): List<Moment> {
+    private fun distanceRecords(w: SelfWorld, closedIds: Set<String>, facts: List<Activity>, lane: (String) -> Lane): List<Moment> {
         val out = mutableListOf<Moment>()
-        facts.filter { (it.distanceM ?: 0.0) > 0 }.groupBy { Lane.of(it.sport) }.forEach { (lane, list) ->
+        facts.filter { (it.distanceM ?: 0.0) > 0 }.groupBy { lane(it.sport) }.forEach { (lane, list) ->
             var best: Double? = null
             list.forEach { a ->
                 val d = a.distanceM!!

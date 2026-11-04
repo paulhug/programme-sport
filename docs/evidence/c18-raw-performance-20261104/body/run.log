@@ -1,0 +1,2 @@
+EXACT_SCENE_EQUIVALENCE cases=8040
+HOST_RAW_LOAD_ALL baseline_median_ns=4060696 candidate_median_ns=1774296 ratio=0.43694381455789844

@@ -1,0 +1,61 @@
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt
+@@ -133,6 +133,8 @@
+      */
+     private class Prepared(w: SelfWorld, val facts: List<Activity>) {
+         /** Jours locaux parallèles aux faits ; triés par instant, ils sont non décroissants. */
++        private val lanes = HashMap<String, Lane>()
++        fun lane(sport: String): Lane = lanes.getOrPut(sport) { Lane.of(sport) }
+         val days: List<LocalDate> = facts.map { w.day(it.at) }
+         val daysIncreasing: Boolean = days.zipWithNext().all { (a, b) -> !a.isAfter(b) }
+         /** Première activité de chaque jour dans l'ordre des faits (la plus précoce quand ils sont triés). */
+@@ -265,7 +267,7 @@
+             // Séances closes du chapitre : déjà triées par début dans la préparation (tri stable, même ordre qu'avant).
+             val figures = ChapterFigures(inside.size, insideDays.distinct().size, secs.takeIf { it.isNotEmpty() }?.sum(),
+                 inside.size - secs.size, dist.takeIf { it.isNotEmpty() }?.sum(),
+-                inside.groupingBy { Lane.of(it.sport) }.eachCount().map { LaneCount(it.key, it.value) }.sortedByDescending { it.count }, closed.size)
++                inside.groupingBy { p.lane(it.sport) }.eachCount().map { LaneCount(it.key, it.value) }.sortedByDescending { it.count }, closed.size)
+             // Les moments sont déjà triés par jour : le filtre conserve leur ordre.
+             // Le corps reste calculé par DigitalBody sur la fenêtre exacte, depuis un monde réduit aux seules séances qui ont
+             // au moins une série dans la période : mêmes séries, itérées dans le même ordre, donc la même scène à l'identique
+@@ -353,7 +355,7 @@
+                 "${SportNames.fr(a.sport)}, le ${DAY.format(period.until)}.", "Journal", node(p.closedIds, a))
+         }
+         out += loadRecords(w)
+-        out += distanceRecords(w, p.closedIds, p.facts)
++        out += distanceRecords(w, p.closedIds, p.facts, p::lane)
+         out += testRecords(w)
+         w.goals.filter { it.status == GoalStatus.COMPLETE }.forEach { g ->
+             out += Moment("goal-${g.id}", MomentKind.GOAL, w.day(g.modified), g.name, "Marqué atteint le ${DAY_YEAR.format(w.day(g.modified))}.",
+@@ -392,9 +394,9 @@
+     }
+ 
+     /** Distances : par famille (course, marche, vélo, nage), la plus longue sortie si elle dépasse toutes les précédentes. */
+-    private fun distanceRecords(w: SelfWorld, closedIds: Set<String>, facts: List<Activity>): List<Moment> {
++    private fun distanceRecords(w: SelfWorld, closedIds: Set<String>, facts: List<Activity>, lane: (String) -> Lane): List<Moment> {
+         val out = mutableListOf<Moment>()
+-        facts.filter { (it.distanceM ?: 0.0) > 0 }.groupBy { Lane.of(it.sport) }.forEach { (lane, list) ->
++        facts.filter { (it.distanceM ?: 0.0) > 0 }.groupBy { lane(it.sport) }.forEach { (lane, list) ->
+             var best: Double? = null
+             list.forEach { a ->
+                 val d = a.distanceM!!
+--- /dev/null
++++ b/experience-2027/src/test/kotlin/com/programmesport/experience/chapters/LaneBookEquivalenceTest.kt
+@@ -0,0 +1,17 @@
++package com.programmesport.experience.chapters
++import com.programmesport.*
++import com.programmesport.experience.copilot.SelfWorld
++import java.time.*
++import org.junit.Assert.*
++import org.junit.Test
++class LaneBookEquivalenceTest {
++ @Test fun repeatedRawAndTrimmedUnknownSportsKeepEveryFigureMomentAndUnknownExactly() {
++  val sports=listOf("run"," RUN ","trail","course","walk","randonnee","randonnée","hike","ruck","bike","vélo","cycling","mtb","swim","row","natation","strength","hyrox","crossfit","climb","bloc","mobility","yoga","karaté","mma","boxe","future-sport","", " UNKNOWN ")
++  val zone=ZoneId.of("Europe/Paris");val now=LocalDate.of(2026,11,4).atTime(12,0).atZone(zone).toInstant().toEpochMilli()
++  val activities=(0 until 700).map {i->val at=now-i*86400000L
++   Activity("a-$i",sports[i%sports.size],at,zone.id,if(i%3==0)null else (i+1).toLong(),if(i%4==0)null else i.toDouble(),sources=listOf(Source(Origin.MANUAL,"synthetic",at=at))) }
++  val w=SelfWorld(activities,now=now,zone=zone)
++  assertEquals(ReferenceChapters.book(w),Chapters.book(w))
++  assertTrue(Chapters.book(w).years.sumOf {it.chapter.figures.unknownDuration}>0)
++ }
++}

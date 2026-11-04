@@ -13,7 +13,7 @@
     "guardPatchSha256": "2825ac2eb016d7b100df3b3eb28afa76fca37fb025d1d7ca00ac29242cc4200c",
     "independentReview": "favorable after cumulative long, planned duplicate, completed-week fixes",
     "cli": "30 PASS; red15 cases/5 failures on previous Composer/Critic preserved",
-    "rootGradle": "pending",
+    "rootGradle": "qualified targeted candidate360724",
     "physical": "not executed"
   },
   "parentQualification": {
@@ -24,6 +24,13 @@
     "skipped": 0,
     "nativeCompile": "PASS",
     "lint": "0 errors",
-    "child": "pending17core+1UI targeted"
+    "child": "qualified360724:17core+1UI freshPASS"
+  },
+  "currentQualifiedCandidate": {
+    "source": "360724beba80846e8218faf033e9fc95668f2eac",
+    "tree": "710b8cd994373dd5c3996354c7ce32c16bb13d74",
+    "rootGradle": "18PASS exit0 native/Lint complete,105warnings0errors",
+    "goComment": 6628926651,
+    "physical": "not executed by Work, new APK not yet received"
   }
 }

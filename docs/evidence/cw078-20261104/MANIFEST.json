@@ -3,7 +3,7 @@
   "files": {
     "INDEX.json": "dbec7a3fa8d8853190c2b24b5c2faa5e5e77bd52c9d1b62091b5c76b343b4ba4",
     "README.md": "fd7656e2a1b83bb1db6f077c6dcb7e5646007c30c8b096c3f56ac9e84bba06cb",
-    "STATUS.json": "2eccdfb04f8398194214953657830e3791b7d12bf77c1d7674bc8a8d30a6fdb4",
+    "STATUS.json": "81e17fd193ec69ce9db9d41c8b87524729e534f5fda35adfbe42a55e033812c6",
     "bank-relay-360724/MANIFEST.json": "aedea7056ba62e0a8a5117941af9f0e8cd6b8f9fe185046a8eb67cc1ce32d85c",
     "bank-relay-360724/RELAY.md": "cdf62a0cf58360036966a49025417ae81e7dbb526d0fad561e6d5c1c67226897",
     "bank-relay-360724/c18-current-gallery-oracle-doc.patch": "ca72debf55a8c30c283ab8e0fd1b44db065bcc7dcd0be38678c9de75846a3ced",
@@ -161,5 +161,5 @@
     "roi/tests.log": "206d2efedd61d7da9f1f6d19c2f6c2846cec60ad4a391c5b3eb98ae645525241"
   },
   "fileCount": 158,
-  "bytes": 5567460
+  "bytes": 5567817
 }
