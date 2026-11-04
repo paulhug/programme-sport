@@ -17,3 +17,7 @@
 
 ### Recette
 Rejouer les 8 captures de Lyon et de Chamonix au zoom 15 et 17 après les corrections 2 et 3, plus deux captures du bandeau d'attribution (clair et sombre). Aucune session complète n'est nécessaire.
+
+## Amendement du 4 novembre, 13 h 30 — correction 2 (réponse à #285 `6630680443`)
+
+Les tuiles OpenMapTiles n'exportent pas le sous-type `footway=sidewalk/crossing`. **Le traitement générique est accepté** : tous les `footway` passent en trait fin et désaturé, sous les rues, et `path`, `track` et les sentiers de randonnée gardent leur tiret orange. On ne fait aucun enrichissement de données et on n'ajoute aucune source : la suppression sélective est abandonnée (gel D-22). La recette des 8 captures est inchangée : en ville, les tracés et les rues doivent dominer les chemins piétons.
