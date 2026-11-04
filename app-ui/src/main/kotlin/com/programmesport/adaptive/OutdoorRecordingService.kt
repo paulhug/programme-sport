@@ -305,6 +305,10 @@ class OutdoorRecordingService : Service() {
     override fun onBind(intent:Intent?)=null
     override fun onDestroy() {
         unsubscribe();commands.close();scope.cancel()
+        // The application-owned IO worker may publish the stopped card before
+        // super.onDestroy. Detach first so foreground cleanup cannot cancel that
+        // replacement; do not REMOVE an already published permission/stop notice.
+        stopForeground(STOP_FOREGROUND_DETACH)
         admittedTicket?.let {ticket -> (application as SportApplication).outdoorRecordingScope.launch {
                 try {if(runtime.releaseService(serviceOwner,ticket,cleanStop,OutingNotification.TEXT_SERVICE) && !cleanStop)
                     publishStopped(OutingNotification.Stop.SERVICE)}
