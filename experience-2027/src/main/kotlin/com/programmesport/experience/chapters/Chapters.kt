@@ -413,7 +413,11 @@ object Chapters {
     /** Tests : un résultat au protocole respecté, meilleur que tous les précédents du même protocole. */
     private fun testRecords(w: SelfWorld): List<Moment> {
         val out = mutableListOf<Moment>()
-        w.tests.filter { it.respected }.sortedBy { it.at }.groupBy { it.protocol }.forEach { (p, list) ->
+        // A version or direction change starts a distinct measurement series; the first
+        // result in that series is evidence, never a record against an incompatible test.
+        w.tests.filter { it.respected }.sortedBy { it.at }
+            .groupBy { Triple(it.protocol, it.version, it.lowerIsBetter) }.forEach { (key, list) ->
+            val p = key.first
             var best: Double? = null
             list.forEach { t ->
                 val before = best

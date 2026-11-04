@@ -47,6 +47,8 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     var rowKey by remember { mutableStateOf<String?>(null) }
     var form by remember { mutableStateOf(initialDraft != null) }
     var editing by remember { mutableStateOf<Engagement2027?>(null) }
+    // The form owns the state actually reviewed, not a newer state emitted while it stays open.
+    var editingExpected by remember { mutableStateOf<List<SportEngagement>?>(null) }
     var draft by remember { mutableStateOf(initialDraft ?: EngagementDraft()) }
     var attempted by remember { mutableStateOf(false) }
     var move by remember { mutableStateOf<PlannedRow?>(null) }
@@ -116,14 +118,19 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     val scene = remember(input) { PlanningAgenda.scene(input) }
     val rows = scene.days.flatMap { it.rows }
     val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
-    fun write(intent: PlanningIntent) {
+    fun edit(engagement: Engagement2027) {
+        editing = engagement
+        editingExpected = current.engagements.toList()
+        draft = PlanningForm.draftOf(engagement, today)
+        attempted = false; temporalError = null; form = true
+    }
+    fun write(intent: PlanningIntent, expected: List<SportEngagement> = current.engagements) {
         if (busy || budgetSaving) return
-        val expected = current.engagements
         val updated = PlanningWrites.apply(input.engagements, intent).map(SportPlanningBinding::domain)
         // Une déclaration civile ne vaut pas choix d'un instant ambigu. Pas d'écriture de remplacement.
         temporalError = SportPlanningBinding.unresolvedChange(vm.pack, current, updated, intent, now, zone)
         if (temporalError != null) return
-        vm.run {
+        vm.run(onError = { if (intent is PlanningIntent.EditEngagement) temporalError = it }) {
             vm.repo.replaceSportEngagements(expected, updated, zone)
             val fresh = vm.repo.sportSnapshot(vm.pack)
             val after = SportPlanningBinding.input(vm.pack, fresh, nowMillis(), zone).first
@@ -153,8 +160,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                         val d = issue.localDate
                         moveDraft = MoveDraft("%02d/%02d/%d".format(d.dayOfMonth, d.monthValue, d.year), PlanningWords.hm(issue.localStartMinute))
                     } else {
-                        editing = input.engagements.first { it.id == issue.engagementId }
-                        draft = PlanningForm.draftOf(editing!!, today); form = true
+                        edit(input.engagements.first { it.id == issue.engagementId })
                     }
                 }, enabled = !busy, modifier = Modifier.testTag("planning-correct-unresolved")) { Text("Corriger l'horaire") }
             }
@@ -229,6 +235,14 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     // D-824-01 : le formulaire dépasse la hauteur de la feuille développée (« Fermer » hors écran en 411×891 dp ;
     // « Enregistrer » inatteignable en 360×640 dp, texte 130 %). L'hôte le rend défilant ; le composant Claude est inchangé.
     if (form) ModalBottomSheet(onDismissRequest = { form = false }) { Column(Modifier.verticalScroll(rememberScrollState())) {
+        val staleEdit = editing != null && editingExpected?.associateBy { it.id } != current.engagements.associateBy { it.id }
+        if (staleEdit) {
+            Text("Le planning a changé pendant la modification. Aucun changement du formulaire n’a été enregistré. Relire le cours remplace les champs par sa version actuelle.",
+                Modifier.testTag("planning-form-stale").semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
+            val latest = input.engagements.firstOrNull { it.id == editing?.id }
+            TextButton({ latest?.let(::edit) }, enabled = !busy && latest != null,
+                modifier = Modifier.testTag("planning-form-reread")) { Text("Relire le cours actuel") }
+        }
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         EngagementForm2027(if (editing == null) PlanningForm.TITLE_ADD else PlanningForm.TITLE_EDIT,
             draft, { draft = it }, if (attempted) PlanningForm.check(draft, today, editing != null) else null,
@@ -237,7 +251,11 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                 val original = editing
                 val intent = if (original == null) PlanningForm.toAdd(draft, zone, today) { UUID.randomUUID().toString() }
                     else PlanningForm.toEdit(draft, original, today)
-                if (intent != null) write(intent)
+                if (intent != null) {
+                    if (original == null) write(intent)
+                    else if (staleEdit) temporalError = "Relis le cours actuel avant d’enregistrer une modification."
+                    else editingExpected?.let { write(intent, it) }
+                }
             }, onClose = { form = false }, editing = editing != null)
     } }
     budgetEdit?.let { expected ->
@@ -254,8 +272,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             when (action) {
                 CourseAction.MOVE_DAY -> { move = selected; moveDraft = PlanningForm.moveDraftOf(selected, zone); attempted = false }
                 CourseAction.EDIT -> {
-                    editing = input.engagements.first { it.id == selected.engagementId }
-                    draft = PlanningForm.draftOf(editing!!, today); attempted = false; form = true
+                    edit(input.engagements.first { it.id == selected.engagementId })
                 }
                 else -> PlanningAgenda.intentFor(selected, action) { UUID.randomUUID().toString() }?.let {
                     if (action == CourseAction.END) ending = it else write(it)

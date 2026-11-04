@@ -172,9 +172,19 @@ class HealthAutoReader(
             } catch (_: SecurityException) {
                 update(HealthAutoStatus.PERMISSION_REQUIRED)
                 // A revoked category's unconfirmed data is removed; confirmed history stays local.
-                val access = gateway.access()
-                if (access.availability == HealthAvailability.AVAILABLE)
+                try {
+                    val access = gateway.access()
+                    if (access.availability != HealthAvailability.AVAILABLE) {
+                        update(HealthAutoStatus.UNAVAILABLE)
+                        return HealthAutoResult.RETRY
+                    }
                     HealthSynchronizer(gateway, pending).pending(access.granted)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    // A failed permission recheck or checkpoint cleanup is not a
+                    // completed block. Preserve pending data and retry recovery.
+                    return HealthAutoResult.RETRY
+                }
                 return HealthAutoResult.BLOCKED
             } catch (_: HealthServiceUnavailable) {
                 update(HealthAutoStatus.UNAVAILABLE)

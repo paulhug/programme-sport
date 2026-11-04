@@ -1,0 +1,109 @@
+package com.programmesport.adaptive
+
+import android.app.Application
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.lifecycle.ViewModelStore
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import kotlinx.serialization.encodeToString
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Actual form -> canonical transaction -> receipt -> reread. No MainActivity or fake writer. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+class PlanningConcurrentEditJourneyTest {
+    @get:Rule val compose = createComposeRule()
+    private val models=ViewModelStore()
+    @After fun clear() {compose.runOnIdle {models.clear()}}
+    private val zone=ZoneId.of("Europe/Paris")
+    private val now=LocalDate.of(2026,11,2).atTime(8,0).atZone(zone).toInstant().toEpochMilli()
+    private val wednesday=LocalDate.of(2026,11,4).atStartOfDay(zone).toInstant().toEpochMilli()
+    private val original=SportEngagement("synthetic-reviewed-course", "SYNTHETIC club", "swim", SportEngagement.Recurrence.RECURRENT,
+        dayIso=3,startMinute=18*60+30,minutes=60,zoneId=zone.id)
+
+    private fun model():AppModel {
+        val vm=AppModel(ApplicationProvider.getApplicationContext<Application>());models.put("planning",vm)
+        compose.repositoryFixture {
+            vm.repo.reset()
+            vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(timeZoneId=zone.id)),now)
+            vm.repo.saveSportEngagement(original)
+        }
+        compose.setContent {MaterialTheme {SportPlanningScreen(vm,{},{},nowMillis={now})}}
+        settled(vm,"initial course")
+        return vm
+    }
+    private fun settled(vm:AppModel,label:String) {
+        compose.awaitOrDump(label,20_000) {
+            if(vm.busy.value)return@awaitOrDump false
+            val revision=compose.repositoryFixture {vm.repo.sportSnapshot(vm.pack).revision}
+            vm.sportState.value?.revision==revision && compose.onAllNodesWithTag("sport-planning-live").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+    }
+    private fun openEdit() {
+        compose.onNodeWithTag("planning-row-course-${original.id}-$wednesday").performScrollTo().performClick()
+        compose.awaitOrDump("course sheet",10_000) {compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()}
+        compose.expandPlanningSheet(compose)
+        compose.onNodeWithTag("planning-action-edit").assertIsDisplayed().performClick()
+        compose.expandPlanningSheet(compose)
+    }
+    private fun entries(vm:AppModel)=compose.repositoryFixture {vm.repo.backup().entries}
+    private fun course(vm:AppModel)=compose.repositoryFixture {vm.repo.sportSnapshot(vm.pack).engagements.single()}
+
+    @Test fun aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved() {
+        val vm=model();openEdit()
+        compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("19:00")
+        val external=original.copy(label="SYNTHETIC autre modification",startMinute=20*60,minutes=90)
+        compose.repositoryFixture {vm.repo.saveSportEngagement(external)}
+        settled(vm,"concurrent source is rendered")
+        compose.expandPlanningSheet(compose)
+        val beforeRefusal=entries(vm)
+        // Try the real submit even though the form still contains the old review.
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed().performClick()
+        settled(vm,"stale form refused")
+        assertEquals(external,course(vm))
+        assertEquals(beforeRefusal,entries(vm))
+        compose.onNodeWithTag("planning-form-stale").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("planning-form-time").performScrollTo().assertTextContains("19:00")
+        compose.onNodeWithTag("planning-form-reread").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("planning-form-name").performScrollTo().assertTextContains(external.label)
+        compose.onNodeWithTag("planning-form-time").performScrollTo().assertTextContains("20:00").performTextReplacement("20:30")
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed().performClick()
+        settled(vm,"reviewed replacement committed")
+        val expected=external.copy(startMinute=20*60+30)
+        assertEquals(expected,course(vm))
+        val afterSave=entries(vm)
+        assertEquals(beforeRefusal.size+1,afterSave.size)
+        assertEquals(beforeRefusal.map {it.id},afterSave.take(beforeRefusal.size).map {it.id})
+        assertEquals(beforeRefusal.filter {it.kind!="sport_engagement"},afterSave.filter {it.kind!="sport_engagement"})
+        compose.onNodeWithTag("planning-receipt").performScrollTo().assertIsDisplayed()
+        openEdit()
+        compose.onNodeWithTag("planning-form-name").performScrollTo().assertTextContains(expected.label)
+        compose.onNodeWithTag("planning-form-time").performScrollTo().assertTextContains("20:30")
+    }
+
+    @Test fun unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo() {
+        val vm=model();openEdit();val before=entries(vm)
+        compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("19:00")
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed().performClick()
+        settled(vm,"unchanged review committed")
+        assertEquals(original.copy(startMinute=19*60),course(vm))
+        val after=entries(vm);assertEquals(before.size+1,after.size)
+        assertEquals(before.map {it.id},after.take(before.size).map {it.id})
+        compose.onNodeWithTag("planning-receipt").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Annuler la modification").performScrollTo().assertIsDisplayed().performClick()
+        settled(vm,"undo remains canonical")
+        assertEquals(original,course(vm));assertEquals(before.size+2,entries(vm).size)
+        assertEquals(before.filter {it.kind!="sport_engagement"},entries(vm).filter {it.kind!="sport_engagement"})
+    }
+}
