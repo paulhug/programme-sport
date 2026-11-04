@@ -3,6 +3,9 @@ package com.programmesport.adaptive
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.os.Process
+import android.provider.Settings
+import androidx.lifecycle.Lifecycle
 import android.os.SystemClock
 import android.os.Looper
 import android.view.View
@@ -123,17 +126,47 @@ class NativeMapDynamicPerformanceDeviceTest {
                 .put("cache_conclusion", "review_actual_pixel_presence_not_zero_http"), alreadySeenZone = true)
             assertEquals("CW069: reopening changed the calibrated map width", before.getInt("map_width_px"), after.getInt("map_width_px"))
             assertEquals("CW069: reopening changed the calibrated map height", before.getInt("map_height_px"), after.getInt("map_height_px"))
-            scene.assertOpeningTargets(after, alreadySeenZone = true)
+            scene.assertOpeningTargets(after) // D-50: process death is a cold opening (<1s).
+            // Preserve this public fixture camera for the independent offline post-death witness.
+        }
+    }
+
+    /** D-50: the bench enables airplane mode externally; this test changes no OS setting. */
+    @Test fun reopenAfterActualProcessDeathOfflineWithPixels() {
+        DynamicScene("reopen-after-process-death-offline").use { scene ->
+            val before=scene.baselineObservation()
+            val after=scene.open(JSONObject().put("comparison","same_seen_camera_new_process_airplane_mode")
+                .put("offline_process_reopen",true).put("baseline_http_200",before.getLong("http_200"))
+                .put("baseline_http_304",before.getLong("http_304")),alreadySeenZone=true)
+            assertEquals(before.getInt("map_width_px"),after.getInt("map_width_px"))
+            assertEquals(before.getInt("map_height_px"),after.getInt("map_height_px"))
+            scene.assertOfflineNetwork(after)
+            scene.assertOpeningTargets(after)
             scene.forgetAcceptedFixtureCamera()
         }
     }
 
+    /** D-50: same live process, Activity and MapView after a genuine background/foreground transition. */
+    @Test fun returnToSeenZoneInLiveAppWithPixelsBeforeThreeHundredMs() {
+        DynamicScene("hot-return").use { scene ->
+            val initial=scene.open()
+            val returned=scene.hotReturn()
+            assertEquals(initial.getInt("map_width_px"),returned.getInt("map_width_px"))
+            assertEquals(initial.getInt("map_height_px"),returned.getInt("map_height_px"))
+            // Publish both independent observations before either strict target may fail.
+            scene.assertOpeningTargets(initial)
+            scene.assertOpeningTargets(returned,NativeMapOpeningTarget.HOT_RETURN)
+        }
+    }
+
     private inner class DynamicScene(private val scenario: String) : AutoCloseable {
-        private val reopenMode=scenario=="reopen-baseline" || scenario=="reopen-after-process-death"
-        private val afterProcessDeath=scenario=="reopen-after-process-death"
+        private val offlineMode=scenario=="reopen-after-process-death-offline"
+        private val afterProcessDeath=scenario=="reopen-after-process-death" || offlineMode
+        private val reopenMode=scenario=="reopen-baseline" || afterProcessDeath || scenario=="hot-return"
         private val viewsBeforeHost=NativeMapDiagnostics.created.get()
         private val scene = NativeMapScene(compose)
-        private val cameraContext="d20-cw080:${args.getString("nativeSourceSha")}:${args.getString("nativeMapDynamicRun")}"
+        private val cameraContext="d20-cw080:${args.getString("nativeSourceSha")}:${args.getString("nativeMapDynamicRun")}" +
+            if(scenario=="hot-return")":hot-return" else ""
         private var cameraStore:OutdoorUniverseStore?=null
         private var cameraAccess:OutdoorCameraAccess?=null
         private var restoredPose:OutdoorCameraPose?=null
@@ -150,7 +183,7 @@ class NativeMapDynamicPerformanceDeviceTest {
         private var firstPulseAt=0L
         // D46: the product opens online immediately. The rule still requires the
         // independent real-network bench opt-in before creating this scene.
-        private val online = mutableStateOf(true)
+        private val online = mutableStateOf(!offlineMode)
         private val locationEnabled = mutableStateOf(false)
         private val location = mutableStateOf(OutdoorLocationState())
         private val controls = OutdoorMapControls()
@@ -162,6 +195,8 @@ class NativeMapDynamicPerformanceDeviceTest {
 
         init {
             try {
+                val preparedOpening=NativeMapDynamicEvidence.prepareOpening(scenario)
+                if(offlineMode)requireAirplaneOffline()
                 // Acquire the existing host before the opening request. ActivityScenario's
                 // onActivity waits for Android idleness; never put that barrier between
                 // exposure/key lookup/MapView creation and the first real pixel witness.
@@ -170,7 +205,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                 if(reopenMode) {
                     // No default application map may warm the renderer before this request.
                     check(NativeMapDiagnostics.created.get()==viewsBeforeHost) {"CW080_PREEXISTING_HOST_MAP_VIEW_REFUSED"}
-                    exposure.set(NativeMapDynamicEvidence.beforeFirstView())
+                    exposure.set(NativeMapDynamicEvidence.beforeFirstView(preparedOpening))
                     val began=SystemClock.elapsedRealtime()
                     check(Looper.myLooper()!=Looper.getMainLooper()) {"CW080_CAMERA_READ_MUST_BE_OFF_MAIN"}
                     val app=InstrumentationRegistry.getInstrumentation().targetContext
@@ -210,7 +245,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                     setContentMainAt=SystemClock.elapsedRealtime()
                     val activity = requireNotNull(host.get())
                     check(!activity.isDestroyed && !activity.isFinishing) { "CW080_OPENING_HOST_RETIRED_BEFORE_COMPOSITION" }
-                    if(!reopenMode)exposure.set(NativeMapDynamicEvidence.beforeFirstView())
+                    if(!reopenMode)exposure.set(NativeMapDynamicEvidence.beforeFirstView(preparedOpening))
                     activity.setContent { MaterialTheme {
                     Column(Modifier.fillMaxSize()) {
                         Row {
@@ -273,6 +308,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                     .put("source_sha",args.getString("nativeSourceSha"))
                     .put("run",args.getString("nativeMapDynamicRun")).put("scenario",scenario)
                     .put("opening_setup_elapsed_realtime_ms",openingSetupTiming())
+                    .put("first_capture_elapsed_realtime_ms",if(evidenceReadyAt>0)evidence.firstCaptureTiming() else JSONObject.NULL)
                 InstrumentationRegistry.getInstrumentation().sendStatus(0,Bundle().apply {putString("cw065",terminal.toString())})
             }
         }
@@ -283,14 +319,14 @@ class NativeMapDynamicPerformanceDeviceTest {
             // Observe the actual default-on opening, including an already available cache.
             // The clock started before the first MapView, with no warmup or late consent click.
             firstPulseAt=SystemClock.elapsedRealtime()
-            evidence.pulse()
+            evidence.pulse(advanceComposeFrame=false)
             // Observe all ten real seconds, including after a complete SDK callback or a
             // missed deadline. The evidence is flushed before any assertion can terminate it.
             while (evidence.phaseElapsedMs() < NativeOpeningRasterPixels.WINDOW_MS) {
                 evidence.pulse(); Thread.sleep(16)
             }
             val observation = evidence.report(extra.put("following", false)
-                .put("network", "production_guarded_osm").put("already_seen_zone", alreadySeenZone)
+                .put("network",if(offlineMode)"airplane_mode_cached_geography_only" else "production_guarded_osm").put("already_seen_zone", alreadySeenZone)
                 .put("camera_restore_read_in_opening_clock",reopenMode).put("camera_restore_read_ms",cameraReadMs)
                 .put("opening_setup_elapsed_realtime_ms",openingSetupTiming()))
             assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
@@ -338,13 +374,81 @@ class NativeMapDynamicPerformanceDeviceTest {
                 .put("removed_only_owned_fixture_camera",true).put("cleanup_modified_cache",false).toString())
         }
 
-        fun assertOpeningTargets(observation: JSONObject, alreadySeenZone: Boolean = false) {
+        private fun requireAirplaneOffline() {
+            check(args.getString("nativeMapOfflineProcessReopen")=="true") {"D50_OFFLINE_PROCESS_REOPEN_OPT_IN_REQUIRED"}
+            val app=InstrumentationRegistry.getInstrumentation().targetContext
+            check(Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==1) {"D50_EXTERNAL_AIRPLANE_MODE_REQUIRED"}
+            check(app.getSystemService(ConnectivityManager::class.java).activeNetwork==null) {"D50_NO_ACTIVE_NETWORK_REQUIRED"}
+        }
+
+        fun assertOfflineNetwork(observation:JSONObject) {
+            requireAirplaneOffline()
+            assertTrue("D50: SDK execute-attempt counter unavailable",observation.getBoolean("sdk_http_request_counter_valid"))
+            assertEquals("D50: offline cached geography enqueued an SDK HTTP request",0L,observation.getLong("sdk_http_requests_started"))
+        }
+
+        fun hotReturn():JSONObject {
+            val view=nativeView.get()
+            val map=nativeMap.get()
+            val pid=Process.myPid()
+            val created=NativeMapDiagnostics.created.get()
+            scene.moveToState(Lifecycle.State.CREATED)
+            evidence.begin("hot-return",existingStyle=true)
+            var first=true
+            fun observeVisible() {
+                if(evidence.phaseElapsedMs()>=NativeOpeningRasterPixels.WINDOW_MS)return
+                var visible=false
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    visible=view.isShown && view.hasWindowFocus() && view.windowToken==nativeWindow.get().decorView.windowToken
+                }
+                if(visible) {
+                    evidence.pulse(advanceComposeFrame=!first)
+                    first=false
+                } else compose.mainClock.advanceTimeByFrame()
+            }
+            try {
+                // Keep observing while ActivityScenario awaits idleness, rather than
+                // attaching the collector only after the foreground transition ends.
+                scene.moveToState(Lifecycle.State.RESUMED) {
+                    check(evidence.phaseElapsedMs()<NativeOpeningRasterPixels.WINDOW_MS) {
+                        "D50_HOT_RETURN_RESUME_EXCEEDED_OBSERVATION_WINDOW"
+                    }
+                    observeVisible()
+                }
+                check(evidence.phaseElapsedMs()<NativeOpeningRasterPixels.WINDOW_MS) {
+                    "D50_HOT_RETURN_RESUME_EXCEEDED_OBSERVATION_WINDOW"
+                }
+                while(evidence.phaseElapsedMs()<NativeOpeningRasterPixels.WINDOW_MS) {
+                    observeVisible();Thread.sleep(16)
+                }
+                val result=evidence.report(JSONObject().put("comparison","same_live_activity_map_view_after_background")
+                    .put("opening_target","D50_hot_return_strict_300ms").put("same_process",Process.myPid()==pid)
+                    .put("map_views_created_during_hot_return",NativeMapDiagnostics.created.get()-created))
+                assertTrue("D50: hot-return observation window incomplete",result.getBoolean("pixel_observation_window_complete"))
+                assertEquals(pid,Process.myPid())
+                assertEquals("D50: hot return recreated a native view",created,NativeMapDiagnostics.created.get())
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    check(nativeView.get()===view && nativeMap.get()===map && findMap(nativeWindow.get().decorView)===view) {
+                        "D50_HOT_RETURN_MUST_KEEP_THE_SAME_MAP_VIEW"
+                    }
+                }
+                return result
+            } catch(failure:Throwable) {
+                publishOpeningSetupFailure("hot-return",failure)
+                throw failure
+            }
+        }
+
+        fun assertOpeningTargets(observation: JSONObject,target:NativeMapOpeningTarget=NativeMapOpeningTarget.COLD) {
             // Observation and independent gestures/cache baselines have already been
             // persisted. A missed strict target remains a JUnit failure, never a PASS.
             assertTrue("CW078: no non-uniform basemap in the calibrated opening viewport was observed before one second",
                 observation.getBoolean("basemap_visible_before_1000ms"))
-            if (alreadySeenZone) assertTrue("CW068: already-seen zone was not observed in window pixels before 300ms",
+            if(target==NativeMapOpeningTarget.HOT_RETURN) assertTrue("D50: the live-app seen zone was not visible before 300ms",
                 observation.getBoolean("seen_zone_visible_before_300ms"))
+            val first=if(observation.isNull("first_visible_basemap_pixel_callback_ms"))null
+                else observation.getLong("first_visible_basemap_pixel_callback_ms")
+            assertTrue("D50: opening missed the strict ${target.deadlineMs}ms target",target.accepts(first))
         }
 
         fun enableLocation(enabled: Boolean) {

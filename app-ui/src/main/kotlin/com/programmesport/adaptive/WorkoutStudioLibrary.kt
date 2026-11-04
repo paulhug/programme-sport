@@ -93,10 +93,14 @@ internal fun WorkoutStudioLibrary(vm: AppModel, state: Snapshot, busy: Boolean, 
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (current) Text("Ouvert dans l’atelier", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                 ActionPair(start = {
-                    if (!current) TextButton({
+                    // The same model may have a newer revision than the independent open draft.
+                    // Reuse the existing replacement confirmation instead of hiding its reread path.
+                    TextButton({
                         if (!busy) open(WorkoutDraft(templateId = t.id, templateRevision = revision,
                             name = t.name, calibration = t.calibration, steps = t.steps, blocks = t.blocks, guided = t.guided))
-                    }, Modifier.heightIn(min = 48.dp), enabled = !busy) { Text("Ouvrir dans l’atelier") }
+                    }, Modifier.heightIn(min = 48.dp).testTag("studio-open-${t.id}"), enabled = !busy) {
+                        Text(if (current) "Relire le modèle enregistré" else "Ouvrir dans l’atelier")
+                    }
                 }, end = {
                     TextButton({ removal = t to revision; error = null }, enabled = !busy,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("studio-delete-${t.id}")

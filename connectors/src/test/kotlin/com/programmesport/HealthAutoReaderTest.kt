@@ -422,6 +422,29 @@ class HealthAutoReaderTest {
     }
 
     @Test
+    fun providerOwnedTimeoutDuringPermissionRecheckUsesTheSameRetryAsInitialAccess() = runBlocking {
+        for (timeoutAt in listOf(1, 2)) {
+            val g = Gateway().also { it.access = HealthAccess(HealthAvailability.AVAILABLE) }
+            val a = AutoStore(config())
+            val p = Pending()
+            val gate = Mutex()
+            val r = reader(g, a, p, gate)
+            var calls = 0
+            g.onAccess = {
+                if (++calls == timeoutAt) withTimeout(1) { awaitCancellation() }
+            }
+            assertEquals(HealthAutoResult.RETRY, r.run("enabled-1", false, now, "UTC"))
+            assertFalse(gate.isLocked)
+            assertEquals(0, g.reads)
+            assertEquals(0, p.writes)
+            assertNull(a.value.lastSuccess)
+            // The next lifecycle attempt still reaches permission recovery immediately.
+            g.onAccess = {}
+            assertEquals(HealthAutoResult.BLOCKED, r.run("enabled-1", false, now + 1000, "UTC"))
+        }
+    }
+
+    @Test
     fun rapidLifecycleTriggersAreThrottledButExplicitRetryWorks() = runBlocking {
         val g = Gateway()
         val a =

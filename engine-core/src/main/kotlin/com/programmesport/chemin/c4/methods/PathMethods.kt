@@ -143,13 +143,14 @@ object PathMethods {
                 val sources = recentRuns.map { source("activity", it.id, it.at) } +
                     tenKilometres.map { source("test", it.id, it.at) }
                 if (sources.isNotEmpty()) {
+                    val zone = runCatching { java.time.ZoneId.of(f.journal.input.settings.timeZoneId ?: "UTC") }.getOrNull()
+                        ?: return absent("Fuseau déclaré invalide : aucune séance ni date de provenance supposée.", method = method, goal = goal)
                     val result = RunningPrograms.build(f.pack, f.journal.input.copy(goals = listOf(goal)),
                         emptyList(), f.at, goal.id)
                     // Explicit allowlist: never admit specific work through this reference-free branch.
                     val base = result.plans.filter { it.id.startsWith("custom-running-easy-") ||
                         it.id.startsWith("custom-running-support-") }
                     val latestTen = tenKilometres.maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id })
-                    val zone = java.time.ZoneId.of(f.journal.input.settings.timeZoneId ?: "UTC")
                     val date = latestTen?.let { java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.FRENCH)
                         .format(java.time.Instant.ofEpochMilli(it.at).atZone(zone)) }
                     val provenance = "D’après tes sorties des dernières semaines" +

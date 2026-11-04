@@ -92,6 +92,33 @@ class PlanningConcurrentEditJourneyTest {
         compose.onNodeWithTag("planning-form-time").performScrollTo().assertTextContains("20:30")
     }
 
+    @Test fun leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse() {
+        val vm=model();openEdit()
+        compose.repositoryFixture {vm.repo.saveSportEngagement(original.copy(startMinute=20*60))}
+        settled(vm,"stale source read");compose.expandPlanningSheet(compose)
+        val before=entries(vm)
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithText("Relis le cours actuel avant d’enregistrer une modification.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("planning-form-close").performScrollTo().assertIsDisplayed().performClick()
+        compose.awaitOrDump("underlying course sheet",10_000) {
+            compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()
+        }
+        // Dismiss the real underlying sheet; do not click the page through a modal.
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.Dismiss))
+            .onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.Dismiss) {it()}
+        compose.awaitOrDump("course sheet dismissed",10_000) {
+            compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("planning-add").performScrollTo().assertIsDisplayed().performClick()
+        compose.expandPlanningSheet(compose)
+        val newName=compose.onNodeWithTag("planning-form-name").performScrollTo().assertIsDisplayed()
+        assertEquals("",newName.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text)
+        compose.onAllNodesWithText("Relis le cours actuel avant d’enregistrer une modification.").assertCountEquals(0)
+        compose.onAllNodesWithTag("planning-form-stale").assertCountEquals(0)
+        compose.onAllNodesWithTag("planning-form-reread").assertCountEquals(0)
+        assertEquals(before,entries(vm))
+    }
+
     @Test fun unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo() {
         val vm=model();openEdit();val before=entries(vm)
         compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("19:00")

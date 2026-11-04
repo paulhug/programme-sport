@@ -179,7 +179,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
         CalculatedPlanningActions(busy || budgetSaving) { now=nowMillis();recalculation++ }
         Planning2027(scene,
             openDone = { row -> editedActivityId = row.key.removePrefix("done-"); activityEditor = true },
-            onAdd = { editing = null; draft = EngagementDraft(); attempted = false; form = true },
+            onAdd = { editing = null; editingExpected = null; temporalError = null; draft = EngagementDraft(); attempted = false; form = true },
             onRow = { rowKey = it.key },
             onRestore = { write(PlanningIntent.RestoreOn(it.engagementId, it.occurrenceDay)) },
             onResume = { write(PlanningIntent.Resume(it.engagementId)) },

@@ -39,7 +39,17 @@ internal class MapLibreRasterContentCache(
     internal fun ticket():Any=generation.get()
     private fun digest(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes)
     private fun key(url:String)=digest(url.toByteArray(Charsets.UTF_8))
-    private fun file(key:ByteArray)=File(directory,key.joinToString("") {"%02x".format(it)}+".tile")
+    private fun file(key:ByteArray):File {
+        // Stable on-disk SHA-256 identity, without allocating a Formatter for each byte under cacheLock.
+        val alphabet="0123456789abcdef"
+        val hex=CharArray(key.size*2)
+        key.forEachIndexed { index,byte ->
+            val value=byte.toInt() and 255
+            hex[index*2]=alphabet[value ushr 4]
+            hex[index*2+1]=alphabet[value and 15]
+        }
+        return File(directory,String(hex)+".tile")
+    }
     private fun safeRoot()=!Files.isSymbolicLink(directory.toPath()) && (!directory.exists() || directory.isDirectory)
 
     fun read(url:String):MapTileResponse? {

@@ -25,9 +25,11 @@ object PathComposer {
             "Les dates restent à placer et confirmer : SportPlanner ne reçoit pas les prescriptions externes.",
             "Les séances suivantes répètent seulement une prescription reçue ; toute progression exige une recomposition après le réalisé.")
         val input = facts.journal.input
+        val zone = runCatching { ZoneId.of(input.settings.timeZoneId ?: "UTC") }.getOrNull()
+        if (zone == null) reasons += "Fuseau déclaré invalide : aucune enveloppe civile ni séance supposée."
         val revisionValid = capacities.canonicalRevision == facts.canonicalRevision && capacities.at == facts.at
         val idsValid = requirements.map { it.id }.distinct().size == requirements.size && requirements.all { it.ambitionIndex in ambitions.indices }
-        val guardBlocked = ambitions.isEmpty() || ambitions.any { !it.qualification.proceeds } || !facts.understandingConfirmed || !revisionValid || !idsValid
+        val guardBlocked = zone == null || ambitions.isEmpty() || ambitions.any { !it.qualification.proceeds } || !facts.understandingConfirmed || !revisionValid || !idsValid
         if (!facts.understandingConfirmed) unknowns += "La compréhension doit être confirmée avant toute séance."
         if (!revisionValid) reasons += "Les capacités et les faits ne portent pas le même instant et la même révision canonique."
         if (!idsValid) reasons += "Les exigences doivent avoir des identifiants uniques et une ambition existante."
@@ -69,7 +71,7 @@ object PathComposer {
             val budgetIssues = WeeklyBudgets.issues(input.settings.weeklyMinutes)
             if (budgetIssues.isNotEmpty()) reasons += budgetIssues
             else {
-                val zone = ZoneId.of(input.settings.timeZoneId ?: "UTC")
+                val zone = requireNotNull(zone) // guarded before entering civil composition
                 val today = Instant.ofEpochMilli(facts.at).atZone(zone).toLocalDate()
                 val commitments = SportPlanner.plan(facts.pack, input, facts.journal.engagements, facts.at,
                     HORIZON, WeeklyBudgets.availability(input.settings), commitmentsOnly = true)
@@ -162,7 +164,7 @@ object PathComposer {
         val composed = PathProject(ambitions, facts.at, facts.canonicalRevision, requirements, capacities, coverage, seal,
             chapters, milestones, sessions, reasons.distinct(), unknowns.distinct(), limits.distinct(),
             measurementProtocolIds = qualified.flatMap { it.measurementProtocolIds }.filter { id -> facts.pack.tests.any { it.id == id } }.toSet())
-        return if (applyDeclaredPractices) com.programmesport.chemin.c5.D37PracticeProjection.project(
+        return if (applyDeclaredPractices && zone != null) com.programmesport.chemin.c5.D37PracticeProjection.project(
             com.programmesport.chemin.c5.D38LoadedProjection.project(composed, facts), facts) else composed
     }
 

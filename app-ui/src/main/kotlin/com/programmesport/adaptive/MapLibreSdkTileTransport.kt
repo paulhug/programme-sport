@@ -68,7 +68,10 @@ internal class MapLibreSdkTileTransport(private val createRequest: () -> HttpReq
             synchronized(lifetime) {
                 // Cancellation before execute must not be followed by a newly-created SDK call.
                 if (continuation.isActive) {
-                    try { request.executeRequest(responder, 0L, scope?.sdkUrl ?: url, "", etag, modified, false) }
+                    try {
+                        NativeMapNetworkRequests.started()
+                        request.executeRequest(responder, 0L, scope?.sdkUrl ?: url, "", etag, modified, false)
+                    }
                     catch (_: Exception) {
                         request.cancelRequest()
                         if (completed.compareAndSet(false, true))

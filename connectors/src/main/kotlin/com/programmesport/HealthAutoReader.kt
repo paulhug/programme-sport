@@ -180,7 +180,7 @@ class HealthAutoReader(
                     }
                     HealthSynchronizer(gateway, pending).pending(access.granted)
                 } catch (e: Exception) {
-                    if (e is CancellationException) throw e
+                    if (e is CancellationException && e !is TimeoutCancellationException) throw e
                     // A failed permission recheck or checkpoint cleanup is not a
                     // completed block. Preserve pending data and retry recovery.
                     return HealthAutoResult.RETRY
