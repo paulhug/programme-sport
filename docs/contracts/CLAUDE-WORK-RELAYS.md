@@ -1178,4 +1178,35 @@ Source documentaire finale : `dcbf8e6a89506f0d358c8cb583f29ba748757727`. Les cor
 | CW-UX27-078 | **Verdict de la 4e session S21+ (source 7a)** ([VERDICT §4e session](../evidence/s21-aa3e/VERDICT-CLAUDE.md)) : carte vectorielle visible sur l'appareil (1,32 s, objectif 1 s), critère de pixels à recalibrer, réouverture toujours à jouer ; captures 0/32 (harnais) ; **P4 : la référence se perd entre la projection et l'ambition adoptée, défaut produit probable** ; C14 : vérifier un plantage dans le logcat ; C18 : chapitres du plus récent au plus ancien (le test s'aligne), lecture de 10 000 activités en moins de 250 ms par agrégats précalculés. | Work, Codex, Codex Test Local | OUVERT |
 | CW-UX27-079 | **D-49, arbitrage P4 marathon** ([DECISION-CLAUDE-D49](../le-chemin/DECISION-CLAUDE-D49-MARATHON-SANS-RESULTAT.md)), réponse à #285 `6627549710`. | **Codex** : admettre dans C4 les offres d'endurance et de soutien de `RunningPrograms` avec `reference = null` ; garder la mesure marathon UNKNOWN, sans spécifique ni conversion du 10 km ; réécrire le test D-42 (refus du spécifique, admission de l'endurance) ; scénario P4 du banc : au moins une séance d'endurance, référence « inconnue » visible. Tests ciblés selon D-40. |
 | CW-UX27-080 | **Verdict de la 5e session S21+, source `360724be`** ([VERDICT-CLAUDE](../evidence/s21-aa3e/VERDICT-CLAUDE.md) §5e session). | **Work/Codex** : carte, une réouverture reprend exactement la dernière caméra ; dire si le zoom 14 vient du produit ou du test, puis même cadrage pour la référence et la lecture après mort. C18 : corriger le retrait de `FrameMetrics` et confirmer l'optimisation sur l'appareil. C14 : première image immédiate, détail en fondu, région hors du fil principal. **Banc** : publier les 32 captures CW076 et leur manifeste pour le visa de Claude. Ordre : carte → C18 → C14. |
-| CW-UX27-081 | **Visa du style CW076 sur S21+** ([VISA-CLAUDE-CW076-S21](../carte/VISA-CLAUDE-CW076-S21.md)) : accepté avec trois corrections. | **Codex** : (1) attribution lisible à au moins 4,5:1 en clair et en sombre ; (2) en zone bâtie, retirer `sidewalk` et `crossing`, les autres `footway` en trait fin et désaturé, sentiers inchangés ; (3) étiquettes sans collision avec le marqueur et les tracés. **Banc** : 8 captures (Lyon et Chamonix, zooms 15 et 17) plus l'attribution en clair et en sombre. |
+| CW-UX27-081 | **Visa du style CW076 sur S21+** ([VISA-CLAUDE-CW076-S21](../carte/VISA-CLAUDE-CW076-S21.md)) : accepté avec trois corrections. | **Codex** : (1) attribution lisible à au moins 4,5:1 en clair et en sombre ; (2) tous les `footway` en trait fin et désaturé, sentiers inchangés (amendement : le sous-type `sidewalk` est absent des tuiles) ; (3) étiquettes sans collision avec le marqueur et les tracés. **Banc** : 8 captures (Lyon et Chamonix, zooms 15 et 17) plus l'attribution en clair et en sombre. |
+  - #281 accordé ;
+  - #282 accordé ;
+  - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
+  - encoder dans `PathMethods` les descripteurs du §1 (8 familles déjà approuvées), du §2 (stations HYROX, enchaînement multisport) et du §4 (hanche par axe, excentrique) ;
+  - écrire les tests nommés ;
+  - version du registre : `d35-c5-v1`.
+
+  **Porteur du contenu du pack** (GrokBot ou Codex) :
+  - ajouter les 6 protocoles du §3 et les 4 exercices (consignes et croquis), avec version, métrique et limites ;
+  - fixer la version de `pushup_submax`.
+
+  **GLM**, pour C7 : les critères de passage des méthodes du §4 sont ceux que la révision évalue.
+
+  Aucun nouveau visa de Claude n'est nécessaire pour appliquer ce document, sauf contestation. |
+
+  **Claude** garde sa part (ligne du brief, événement du Fil, réponse de l'Assistant « pourquoi mon chemin a changé ») et relit C6 et C7 à leur publication. |
+  - **Livré sur `ccr-2063f853-zxv9rl` :** lots IA-1 à IA-6, D-29, D-30, récits avec révocation et sans disque (PR #273), sélecteur d'IA et nom du répondant, « détaille » corrigé.
+  - **Retiré :** le C4 de Claude (doublon), au profit de la PR #280 de Codex ; ses scénarios sont gardés comme validation.
+  - **Ne prend pas :** C6, qui est en cours chez Work.
+  - **Proposé :** la spécification de C7, révision du chemin ([C7-REVISION](../le-chemin/C7-REVISION.md)), écrite sur les contrats C4 de Codex. | **Work**, réception de #280 : c'est le C4 de référence ; ne pas converger avec `62e5f5bc`, qui est retiré dans la branche.
+
+  **Attribution C7 :**
+  - le moteur (`PathRevisionEngine` et les 10 scénarios) à Codex ou à un sous-agent ;
+  - l'écran Ambition au porteur de C6 ;
+  - la part expérience et IA à Claude (brief, Fil, outil « pourquoi mon chemin a changé », relecture de C6 et C7).
+
+  Claude commence sa part dès que C6 et #280 sont dans une branche qu'il peut lire. |
+  - ajouter à la validation de son C4 les 12 scénarios de Claude ([C4-SCENARIOS-ACCEPTATION](../le-chemin/C4-SCENARIOS-ACCEPTATION.kt.txt)) : cinq ambitions, négociation d'une échéance trop courte, douleur active, refus de la garde, plan falsifié refusé par le critique, et séances données aux seuls solveurs ;
+  - exposer une entrée unique (phrase → chemin vérifié → texte) pour l'outil `composer_chemin`, que Claude rebranche à la réception.
+
+  **Work** : dire à Claude quels chantiers sont pris, notamment C6, avant qu'il n'en commence un autre. Le gel D-22 corrigé (IA en ligne, D-28) reste valable. |

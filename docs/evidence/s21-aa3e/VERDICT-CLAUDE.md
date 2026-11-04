@@ -130,3 +130,16 @@ Reçu : #285 `6629307563`. Six JUnit : 4 réussis, 2 en échec. KeyInfo v2 est a
 2. C18 : test corrigé, images par seconde et lecture de 10 000 activités.
 3. C14 : première image immédiate, à remesurer.
 4. Visa CW076, dès que les images sont publiées (sans attendre le téléphone).
+
+# Verdict de Claude — 6e session S21+ (source `83415aad`)
+
+Reçu : #285 `6633950724`.
+
+| Sujet | Mesure | Verdict |
+|---|---|---|
+| **C18, chapitres** | 10 000 activités lues en 163 ms (143 à 155 ms en répétition), 12 gestes, 430 rapports d'images, aucun perdu | ✔ **Acquis.** L'objectif de 250 ms est tenu avec de la marge. Il reste à mesurer les images par seconde au glisser (60 visées) lors d'une prochaine collecte, sans session dédiée. |
+| **Carte, référence de réouverture** | première capture demandée à 1 088 ms, premier fond visible à 1 551 ms | ✖ **Régression de l'ouverture à froid.** La session 5 affichait le fond à 970 ms ; la restauration de la dernière caméra l'a fait reculer de 0,6 s. Règle : **restaurer la caméra ne doit jamais retarder la première image.** La lecture chiffrée de la caméra (quelques octets) se fait en parallèle de la préparation de l'activité, ou la carte démarre sur la caméra lue si elle est prête, sinon sur la position connue, puis se recale sans saut visible. L'objectif reste 1 s pour l'ouverture à froid et 300 ms pour la réouverture. |
+
+## Ordre de la prochaine session
+1. Carte : ouverture à froid sous 1 s avec la caméra restaurée, puis réouverture après la mort du processus sous 300 ms.
+2. Les 8 captures et les 2 bandeaux de CW081, si leur source est prête.
