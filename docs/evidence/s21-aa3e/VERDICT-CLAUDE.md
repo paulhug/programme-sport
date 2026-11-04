@@ -143,3 +143,6 @@ Reçu : #285 `6633950724`.
 ## Ordre de la prochaine session
 1. Carte : ouverture à froid sous 1 s avec la caméra restaurée, puis réouverture après la mort du processus sous 300 ms.
 2. Les 8 captures et les 2 bandeaux de CW081, si leur source est prête.
+
+# Verdict de Claude — 7e session S21+ (source `980fd149`)
+Ouverture à froid ✔ 847 ms, caméra exacte restaurée ✔. Réouverture après la mort du processus à 998 ms : sous le nouveau seuil de 1 s (D-50), donc ✔ *sous réserve*. Elle a tout retéléchargé (0 HTTP 304), ce qui est un défaut de cache à corriger (D-50 §3). Prochaine session : réouverture après la mort du processus en mode avion, retour à chaud à 300 ms, puis les 8 captures et les 2 bandeaux de CW081.
