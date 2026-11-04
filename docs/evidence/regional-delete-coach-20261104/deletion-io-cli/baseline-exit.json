@@ -1,0 +1,5 @@
+{
+  "exitCode": 0,
+  "gradle": false,
+  "fixture": "real POSIX temp directory; restored permissions in finally; recursively removed synthetic root only"
+}

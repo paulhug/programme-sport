@@ -1,0 +1,70 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/RegionalMapDeletionControllerTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/RegionalMapDeletionControllerTest.kt
+@@ -74,6 +74,31 @@
+         assertEquals(RegionalMapStore.Presence.READY,store.presence(slug))
+     }
+ 
++    @Test fun aFailedPartialRemovalRevalidatesFilesBeforeKeepingAReadySelection() = fixture { context,regions,store,_ ->
++        val slug=install(regions)
++        val opened=requireNotNull(regions.state.value.opened)
++        val obstruction=File(requireNotNull(opened.file.parentFile),"unexpected-nonempty-directory").apply {mkdir()}
++        val marker=File(obstruction,"synthetic-only.txt").apply {writeText("SYNTHETIC")}
++        // Reproduce an archive member already removed when a later filesystem
++        // operation refuses deletion. The displayed snapshot is still the old READY.
++        check(opened.file.delete())
++        assertNotNull(regions.state.value.opened)
++        regions.delete(slug)
++        withTimeout(10_000) {regions.state.first {!it.busy}}
++        val state=regions.state.value
++        assertEquals("La région n’a pas pu être retirée.",state.error)
++        assertFalse(state.busy)
++        assertFalse(state.publishing)
++        assertNull(state.opened)
++        assertNull(state.selected)
++        assertFalse(state.enabled)
++        assertTrue(marker.isFile)
++        assertNull(store.open(slug))
++        val prefs=context.getSharedPreferences("regional-map-selection",Context.MODE_PRIVATE)
++        assertNull(prefs.getString("selected",null))
++        assertFalse(prefs.getBoolean("enabled",true))
++    }
++
+     private fun assertRemoved(context:Context,regions:RegionalMapController,store:RegionalMapStore,slug:String) {
+         val state=regions.state.value
+         assertFalse(state.busy)
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/regional/RegionalMapDeletionIoTest.kt
+@@ -0,0 +1,33 @@
++package com.programmesport.regional
++
++import com.programmesport.GeoPoint
++import java.io.File
++import java.io.IOException
++import java.nio.file.Files
++import org.junit.Assert.*
++import org.junit.Test
++
++class RegionalMapDeletionIoTest {
++    @Test fun aNonemptyUnexpectedDirectoryCannotBeReportedAsACompletedDeletion() {
++        val root=Files.createTempDirectory("SYNTHETIC-delete-io-test-").toFile()
++        try {
++            val store=RegionalMapStore(root)
++            val card=RegionalAtlas.Card("synthetic-delete-io","SYNTHETIC",6.96,45.79,6.99,45.82,
++                "ODbL-1.0","SYNTHETIC OpenStreetMap attribution","2026-10-15T00:00:00Z","Synthetic deletion probe")
++            val bytes=RegionalAtlas.build(card,listOf(RegionalAtlas.Line("roads","residential","SYNTHETIC",
++                listOf(GeoPoint(45.800,6.970),GeoPoint(45.801,6.972)))),emptyList(),14..14)
++            store.publish(bytes,card)
++            assertEquals(RegionalMapStore.Presence.READY,store.presence(card.slug))
++            val obstruction=File(root,"${card.slug}/unexpected-nonempty-directory").apply {mkdir()}
++            val marker=File(obstruction,"synthetic-only.txt").apply {writeText("SYNTHETIC")}
++            try {
++                store.delete(card.slug)
++                fail("A failed filesystem removal must be reported")
++            } catch(failure:IOException) {
++                assertEquals("La région n’a pas pu être retirée.",failure.message)
++            }
++            assertTrue(marker.isFile)
++            assertEquals("SYNTHETIC",marker.readText())
++        } finally {root.deleteRecursively()}
++    }
++}

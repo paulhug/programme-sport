@@ -2,7 +2,15 @@
 
 Source applicative publiée pour la prochaine paire D20 de test : `7a434f8f5808093b8e28a5d55e3da5f7b967a6f4`, arbre `6d2b7ada414193098754fc309c03b5c54005debc`. PR privée #285, branche `codex/convergence-experience-20261102`. Claude CW076 reste `64fca74c01349f1e51b87e3361a739004bec9c77`. Les commits ultérieurs de tests, CI et preuves ne changent pas le code de production et ne retardent pas cette construction.
 
-## Qualification actuelle
+## Reprise active — D48 et corrections de production
+
+Claude a publié D48/CW077 sur `152aa39f254ea866ea594d259fef86a67036d983` ; ses trois documents sont fusionnés. Le conflit du registre conserve la nouvelle ligne077 et les anciens blocs déjà replacés dans leurs lignes canoniques, sans les dupliquer en fin de fichier.
+
+Trois défauts concrets sont reçus : suppression régionale sans propriétaire occupé ; erreurs de suppression ignorées ; signe d’alerte absent de l’empreinte de séance. La contre-épreuve Gradle741c022 est rouge (2 échecs,1 succès) et les témoins CLI IO/Coach sont rouges avant, verts après leurs corrections. Le code réuni et les nouveaux parcours UI attendent la qualification ciblée. Preuves : `docs/evidence/regional-delete-coach-20261104`.
+
+La source D20 de test7a reste distincte de cette convergence qui avance. Aucun nouvel APK reçu. Les tâches D48 contraste/glyphes continuent sur copies isolées pendant cette qualification. Leurs résultats ne sont pas anticipés.
+
+## Qualification antérieure conservée
 
 Les 42 cas UI ciblés, les 23 cas CLI, la compilation AndroidTest et Lint ont qualifié les corrections source7a. Le composite remplace exactement les identités concernées du full initial, sans addition de campagnes recouvrantes. Les 353 DEX intermédiaires Debug AndroidTest ont été inspectés ; ils ne sont ni une paire APK, ni une admission physique.
 

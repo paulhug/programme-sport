@@ -1,0 +1,14 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt
+index 4238484..d5a0b99 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt
+@@ -211,7 +211,8 @@ internal fun sessionContextFingerprint(facts: OnDemandLocalFacts, bodyweightOnly
+         append("|p")
+         facts.pain.filter { it.status != "resolved" }.sortedBy { it.id }.forEach {
+             append(it.id).append(':').append(it.zone).append(':').append(it.intensity)
+-                .append(':').append(it.rules.sorted().joinToString("+")).append(';')
++                .append(':').append(it.rules.sorted().joinToString("+"))
++                .append(':').append(it.redFlag).append(';')
+         }
+         append("|e")
+         facts.storedEquipment.sortedBy { it.id }.forEach {

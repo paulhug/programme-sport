@@ -246,21 +246,42 @@ internal class RegionalMapController(context:Context,private val scope:Coroutine
     fun delete(slug:String) {
         if(mutable.value.busy)return
         task?.cancel()
-        task=scope.launch {
+        // Deletion owns the same slot as import/download before its first dispatch.
+        // Once file removal begins, cancellation must not leave a selected READY
+        // archive pointing at deleted bytes.
+        mutable.value=mutable.value.copy(busy=true,publishing=true,error=null,message=null)
+        task=scope.launch(start=CoroutineStart.UNDISPATCHED) {
             try {
-                withContext(Dispatchers.IO) {
-                    synchronized(RegionalMapFiles.budgetGate) {
-                        store.delete(slug)
-                        File(context.cacheDir,"regional-render").listFiles().orEmpty()
-                            .filter {it.name.startsWith("$slug-")}.forEach {it.delete()}
+                ensureActive()
+                withContext(NonCancellable) {
+                    withContext(Dispatchers.IO) {
+                        synchronized(RegionalMapFiles.budgetGate) {
+                            store.delete(slug)
+                            File(context.cacheDir,"regional-render").listFiles().orEmpty()
+                                .filter {it.name.startsWith("$slug-")}.forEach {it.delete()}
+                        }
                     }
+                    if(mutable.value.selected==slug) {
+                        preference(false,null);mutable.value=mutable.value.copy(enabled=false,selected=null,opened=null)
+                    }
+                    load()
                 }
-                if(mutable.value.selected==slug) {
-                    preference(false,null);mutable.value=mutable.value.copy(enabled=false,selected=null,opened=null)
-                }
-                load()
             } catch(c:CancellationException) {throw c}
-              catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;mutable.value=mutable.value.copy(error="La région n’a pas pu être retirée.")}
+              catch(t:Throwable) {
+                if(ScreenFailures.fatal(t))throw t
+                // A failed filesystem deletion may already have removed one member
+                // of the archive pair. Reopen the actual files before claiming READY.
+                withContext(NonCancellable) {
+                    mutable.value=mutable.value.copy(regions=emptyList(),opened=null,error="La région n’a pas pu être retirée.",message=null)
+                    load()
+                    if(mutable.value.selected==slug && mutable.value.opened==null) {
+                        preference(false,null)
+                        mutable.value=mutable.value.copy(enabled=false,selected=null)
+                    }
+                    mutable.value=mutable.value.copy(error="La région n’a pas pu être retirée.",message=null)
+                }
+              }
+              finally {mutable.value=mutable.value.copy(busy=false,publishing=false)}
         }
     }
 }
