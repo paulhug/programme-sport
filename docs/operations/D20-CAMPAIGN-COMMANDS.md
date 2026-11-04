@@ -1,6 +1,14 @@
 # D20 : manifeste des commandes des nouvelles campagnes
 
-## Reprise ciblée après source12 — ordre actif
+## E07 — ordre actif après la paire source02a installée
+
+Le départ reçu est `02a9f791cd0153d42258afa4032842a6c8d0e43a` : [reçu6640275158](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6640275158), [demande6640301166](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6640301166). La nouvelle source et son arbre attendent leur qualification puis le GO root ; aucun pin de destination n'est déduit de cette recette.
+
+Effectuer uniquement l'admission complète de la nouvelle paire depuis cette paire installée exacte, puis [la séquence E07 de CW065](../carte/CW065-BANC-DYNAMIQUE.md#e07--prochaine-session-limitée-à-préparation-writer-puis-reader-offline) : writer de préparation indispensable → mort du seul paquet D20 → mode avion extérieur → reader hors ligne indépendant. Garder le même nouveau SHA/run, tous les terminaux et les diagnostics après fenêtre. Aucun effacement ou nouvelle clé. `--require-d50` exige toujours les quatre sélecteurs embarqués ; cette admission ne demande pas quatre rejeux.
+
+Les scénarios froid915ms/en ligne868ms/chaud89ms source02a restent acquis. Aucun Five, Large, suivi, C18, KeyInfo ou collecte32styles supplémentaire. Les ordres historiques ci-dessous ne constituent pas la sélection E07 ; seuls leurs prérequis d'identité et d'installation restent applicables.
+
+## Reprise ciblée après source12 — historique, ordre supplanté par E07
 
 Le [reçu physique 6607546825](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6607546825)
 acquiert **AppModel 1/1 et Five 8/8** sur `7450307f2a78dc783652025de4e8be057cbc01ad`.
@@ -58,13 +66,13 @@ $Device = @('-P', '5037', '-s', $Serial) # reprendre le port effectif du banc ex
 $Python = 'C:\Users\emman\AppData\Local\Python\bin\python.exe'
 $Sdk = "$env:LOCALAPPDATA\Android\Sdk"
 $Java = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot\bin\java.exe'
-$OldAppApk = '<chemin-explicite-APK-app-source12-pinne>'
-$OldTestApk = '<chemin-explicite-APK-test-source12-pinne>'
+$OldAppApk = '<chemin-explicite-APK-app-source02a-pinne>'
+$OldTestApk = '<chemin-explicite-APK-test-source02a-pinne>'
 $NewAppApk = '<chemin-explicite-nouvel-APK-app-D20>'
 $NewTestApk = '<chemin-explicite-nouvel-APK-test-D20>'
 $Evidence = '<repertoire-prive-de-recus-du-banc-existant>'
 if ($Source -cnotmatch '^[0-9a-f]{40}$' -or $Source -eq ('0' * 40) -or
-    $Source -eq '7450307f2a78dc783652025de4e8be057cbc01ad' -or
+    $Source -eq '02a9f791cd0153d42258afa4032842a6c8d0e43a' -or
     $AppHash -cnotmatch '^[0-9a-f]{64}$' -or $TestHash -cnotmatch '^[0-9a-f]{64}$') { throw 'PINS_PUBLIES_REQUIS' }
 if ((Get-FileHash -LiteralPath $NewAppApk -Algorithm SHA256).Hash.ToLowerInvariant() -cne $AppHash -or
     (Get-FileHash -LiteralPath $NewTestApk -Algorithm SHA256).Hash.ToLowerInvariant() -cne $TestHash) { throw 'OCTETS_NOUVELLE_PAIRE_DIFFERENTS' }

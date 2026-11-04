@@ -12,12 +12,15 @@ $MapSuite='com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest'
 $MapArgs=$D20+@('-e','nativeMapDynamicScenario','cw065-v1','-e','nativeMapPixelCapture','true','-e','nativeMapRealOsmNetwork','true','-e','nativeMapDynamicRun',$MapRun)
 & $Adb @Device shell am force-stop $App
 & $Adb @Device shell am instrument -w -r @MapArgs -e class "$MapSuite#coldProcessReopenBaselineWithPixels" "$Test/androidx.test.runner.AndroidJUnitRunner"
+# Conserver le terminal writer, y compris un FAIL ; ne pas conditionner le reader à son PASS.
+& $Adb @Device shell am force-stop $App
 & $Adb @Device shell cmd connectivity airplane-mode enable
 & $Adb @Device shell svc wifi disable
 & $Adb @Device shell svc data disable
-& $Adb @Device shell am force-stop $App
 & $Adb @Device shell am instrument -w -r @MapArgs -e nativeMapOfflineProcessReopen true -e class "$MapSuite#reopenAfterActualProcessDeathOfflineWithPixels" "$Test/androidx.test.runner.AndroidJUnitRunner"
 ```
+
+Le reader natif exige la baseline complète et géographique du même SHA/run, une caméra authentifiée et un PID/une naissance postérieurs au writer. Sans baseline valide, il reste refusé/non exécuté, jamais promu PASS ; aucun ancien marker ne le remplace. Un échec froid peut coexister avec une baseline valide et ne conditionne pas ce reader indépendant.
 
 Après le reader, le banc restaure son état radio initial selon sa procédure. Archiver les deux terminaux JUnit, marker, métriques, PNG et sidecars `opening-cache-observation.json` / `after-writer-cache-inventory.json` avant toute autre action. Le marker et les métriques ne contiennent que leurs petits noms/hash ; les JSON sont dans le même dossier de scène. Un statut diagnostic indisponible est une limite explicite, jamais un cache vide ou une preuve hors ligne. SDK inner execute0 reste exigé ; les outer bridge/cache-lookup callbacks, assets glyphes, mémoire et DISC sont distingués par compteurs sans URL. `sdk_local_backend_reachable` décrit le backend SDK local, pas une connexion OS : les témoins ConnectivityManager/mode avion restent séparés.
 
