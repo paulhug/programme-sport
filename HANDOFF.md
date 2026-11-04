@@ -1,3 +1,9 @@
+# État courant — 4 novembre 2026
+
+[Checkpoint opérationnel et preuves reçues](docs/operations/WORK-CHECKPOINT-20261104.md). Source applicative figée : `0d563e4055e755179016c2ff5bf0a2ca6112f095`. Les sections suivantes sont historiques pour les points remplacés.
+
+---
+
 # Réception active — 3 novembre 2026
 
 Convergence unique : `codex/convergence-experience-20261102`, [PR285](https://github.com/paulhug/programme-sport/pull/285). Le mandat de direction continue du propriétaire est en tête de PROJECT-LAWS ; les sections antérieures ci-dessous sont historiques dans les points remplacés.
