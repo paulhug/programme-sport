@@ -1,3 +1,13 @@
+# Réserves V1 actuelles — 4 novembre 2026
+
+Les177 cas carte/Santé de f220 et14 cas Chemin/formulaires de c26 passent frais avec AndroidTest/Lint exécutés0 erreur/98 avertissements, sources/SDK inchangés. Le défaut CLOCK initial est corrigé, les3contre-exemples Chemin passent après correction ; rouges et reçus conservés dans leurs preuves, sans total global fabriqué. Full6692 reçu sur E07 séparément.
+
+Restent : vrai reçu D50horsligne de f220 (ne pas déduire géographie/caméra des seuls compteurs), réception visuelle CW0818 + 2 puis visaClaude, réserve C14scène/région correctement décrite par son oracle, minimumD51 HC à qualifier et latence propriétaire mesurée une fois. SourceD51 reçue mais pas encore déclarée Android verte. Aucun nouveau Wear/SDKdirect V1 ; WIP V2 conservés hors intégration.
+
+Aucun CI publié f220 :0 run/check, pas queue à attendre. Vrai visa final privé toujours distinct et non reçu. Une APK D20 de test ne clôt pas la livraison V1. Les états suivants sont historiques et ne rouvrent pas des campagnes acquises.
+
+---
+
 # Réserves actuelles — full E07 reçu, cache hors ligne et CLOCK encore ouverts
 
 Le full **source `e07da8e4f65636fec6c68123c439e226a371013f`** est reçu vert :6692cas frais/6692PASS/0FAIL/0ERROR/0SKIP, compilation AndroidTest et Lint EXECUTED,0erreur/98avertissements. [Preuves et SUMMARY gatePassed](docs/evidence/final-e07-full-20261104/README.md). Archive SHA256 `c062bba5c8929ac1e6be7ed62fac066e211a6382db7c1638b48e79c363ab1de2`. Il ne qualifie pas les modifications cache de l’intégration `7a0ae6767d083db0eb3bd19fe81cd813fcc3bdc0` ni son WIP réseau à trois états. Les anciens échecs restent conservés sur leurs sources respectives.

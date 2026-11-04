@@ -415,6 +415,7 @@ object BenchmarkReducer {
                     run.copy(
                         stage = BenchmarkStage.REVIEW,
                         elapsedMs = duration,
+                        effortEndClock = run.effortClock?.let { now },
                         clockReliable =
                             run.clockReliable && (run.effortClock == null || duration != null),
                         interrupted =
@@ -636,7 +637,7 @@ object BenchmarkReducer {
             r.warmupFacts.size <= r.warmup.size &&
             r.warmupFacts.map { it.step }.distinct().size == r.warmupFacts.size &&
             r.warmup.zip(r.warmupFacts).all { (s, f) -> validFact(s, f) } &&
-            listOfNotNull(r.warmupClock, r.stageClock, r.effortClock, r.audioClock).all {
+            listOfNotNull(r.warmupClock, r.stageClock, r.effortClock, r.audioClock, r.effortEndClock).all {
                 it.wall >= 0 && it.mono >= 0 && it.boot.length <= 100
             } &&
             listOfNotNull(r.elapsedMs, r.warmupElapsedMs).all { it >= 0 } &&

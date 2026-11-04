@@ -159,6 +159,10 @@ data class BenchmarkRun(
     val scoreNote: String? = null,
     val corrections: List<String> = emptyList(),
     val audioClock: BenchmarkClock? = null,
+    /** Observed STOP/INTERRUPT UTC+monotone clock; absent on legacy records. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val effortEndClock: BenchmarkClock? = null,
 )
 
 @Serializable

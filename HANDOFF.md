@@ -1,3 +1,17 @@
+# V1 — réception courante du 4 novembre 2026
+
+**Carte/Santé qualifiées sur f220** `f220864f5f3cea81e64e2f42c48843a61ff28fa2`, arbre `269be7a83cb3309a49aa027e701030f321323c1b` :177 tests frais PASS, compilation AndroidTest/Lint exécutés0 erreur/98 avertissements. [Preuves complètes](docs/evidence/d50-f220-qualified-20261104/README.md), [GO physique fixé](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6642684888). Le banc a indiqué assemblage/signature et contrôles en cours ; ne présumer aucun résultat hors ligne absent du reçu. La paire02a reste le départ installé de référence. Préparation indispensable puis seul reader après mort/modeavion, aucun clear ni rejeu des acquis.
+
+**Chemin/accessibilité qualifiés sur c26** `c26f31c908c8a7436012c88b78a544ddae0d7d37` :14 tests frais PASS, AndroidTest/Lint exécutés0/98, source/SDK inchangés. Les3 contrôles rouges préalables montrent réellement2 adoptions commitées mal annoncées et1 brouillon suivant effacé ; correctifs reçus et qualifiés. [Preuves et limites](docs/evidence/chemin-form-c26-20261104/README.md). Ne pas additionner ces comptes aux177 ni au full 6692 E07.
+
+**Périmètre final V1 : dernier relais propriétaire6642629862 et D-51**, commit Claude `0c917f839aac543b2915251e64b9d2667a3c81a6` fusionné intact. Ils supplantent les premières demandes Cooper : Health Connect minimal dans les tests guidés, aperçu P4 et confirmation, distance mesurée sur intervalle exact/same source, aucune valeur inventée. SDK Samsung direct et Wear OS sous toutes leurs formes sont V2 ; aucun développement facultatif ne bloque la V1. Le minimum D51 est reçu de51b63cbb (8 tests CLI verts, gateway réel typechecked, contrôle indépendant favorable) et attend sa qualification Gradle sur source intégrée. Aucun score automatique ni écrasement de saisie.
+
+CI publiée : aucun run/check f220 ; combined pending avec0 check signifie absence, pas travail en file. Une validation explicite sur la source finale sera nécessaire via le workflow existant. Visa final privé réel encore absent ; D20 QA n'est pas la livraison finale. Les worktrees, anciens rouges et WIP V2 sont préservés. [Recette propriétaire D51](docs/operations/COOPER-WATCH-LATENCY-PROTOCOL.md) : une mesure physique, actuellement NON EXÉCUTÉE.
+
+Les sections suivantes sont historiques sur leurs sources ; elles ne remplacent pas cet état.
+
+---
+
 # État actuel — 4 novembre 2026, après le full E07
 
 **Qualification complète reçue sur `e07da8e4f65636fec6c68123c439e226a371013f` :6692 cas frais,6692PASS/0FAIL/0ERROR/0SKIP.** Neuf tâches JUnit exécutées, six méthodes opt-in et cinq groupes d’exports reçus réussis ; compilation AndroidTest et Lint EXECUTED,0erreur/98avertissements, source3871entrées et SDK inchangés. [SUMMARY avec `gatePassed=true`](docs/evidence/final-e07-full-20261104/SUMMARY.json), [réception](docs/evidence/final-e07-full-20261104/README.md). Archive brute1261fichiers/2170682octets SHA256 `c062bba5c8929ac1e6be7ed62fac066e211a6382db7c1638b48e79c363ab1de2`. Les anciens rouges restent archivés ; ils ne sont ni effacés ni additionnés à ces6692cas.

@@ -70,6 +70,8 @@ open class SportApplication : Application() {
     protected open fun createHealthGateway(): HealthGateway = AndroidHealthGateway(this)
 
     private val healthGateway by lazy { createHealthGateway() }
+    protected open fun createBenchmarkHealthGateway(): BenchmarkHealthGateway = AndroidBenchmarkHealthGateway(this)
+    internal val benchmarkHealthGateway by lazy { createBenchmarkHealthGateway() }
     private val healthStore by lazy { EncryptedHealthSyncStore(repo) }
 
     private val assistantHolder=lazy { LocalAssistantRuntime(this) }
@@ -1294,6 +1296,39 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 )
         repo.startBenchmark(attempt, state.entries.map { it.id }.toSet())
         onSaved()
+    }
+
+    internal val benchmarkHealth = kotlinx.coroutines.flow.MutableStateFlow<BenchmarkHealthReading?>(null)
+    private var benchmarkHealthJob: kotlinx.coroutines.Job? = null
+    private var benchmarkHealthGeneration = 0L
+    private var benchmarkHealthId: String? = null
+
+    /** A read-only lookup never owns the screen's saving/busy state. */
+    fun refreshBenchmarkHealth(id: String) {
+        val generation = ++benchmarkHealthGeneration
+        benchmarkHealthJob?.cancel()
+        if (benchmarkHealthId != id) benchmarkHealth.value = null
+        benchmarkHealthId = id
+        benchmarkHealthJob = viewModelScope.launch {
+            val attempt = Snapshot(repo.current(), true).benchmarks.find { it.id == id } ?: return@launch
+            val reading = getApplication<SportApplication>().benchmarkHealthGateway.read(attempt)
+            val current = Snapshot(repo.current(), true).benchmarks.find { it.id == id }
+            if (generation == benchmarkHealthGeneration && current == attempt) benchmarkHealth.value = reading
+        }
+    }
+
+    /** Re-read grants and measures immediately before an explicitly accepted proposal is saved. */
+    fun confirmBenchmarkHealth(id: String, expected: BenchmarkHealthProposal, accepted: () -> Unit) {
+        viewModelScope.launch {
+            val attempt = Snapshot(repo.current(), true).benchmarks.find { it.id == id } ?: return@launch
+            val fresh = getApplication<SportApplication>().benchmarkHealthGateway.read(attempt)
+            val current = Snapshot(repo.current(), true).benchmarks.find { it.id == id }
+            if (current == attempt && fresh.proposal == expected) accepted()
+            else {
+                if (benchmarkHealthId == id) benchmarkHealth.value = fresh
+                message.value = "Les mesures ou leur autorisation ont changé. Vérifie la proposition ou poursuis avec ta saisie manuelle."
+            }
+        }
     }
 
     fun benchmarkAction(

@@ -1,5 +1,10 @@
 package com.programmesport.adaptive
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.health.connect.client.PermissionController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -369,6 +374,21 @@ fun BenchmarkLiveScreen(
     pain: () -> Unit,
 ) {
     val busy by vm.busy.collectAsState()
+    val health by vm.benchmarkHealth.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val healthPermission = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+        vm.refreshBenchmarkHealth(run.id)
+    }
+    LaunchedEffect(run.id, run.stage) {
+        if (run.stage == BenchmarkStage.REVIEW) vm.refreshBenchmarkHealth(run.id)
+    }
+    DisposableEffect(lifecycleOwner, run.id, run.stage) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && run.stage == BenchmarkStage.REVIEW) vm.refreshBenchmarkHealth(run.id)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     var tick by remember(run.id) { mutableStateOf(vm.benchmarkClock()) }
     LaunchedEffect(run.id) {
         while (true) {
@@ -526,7 +546,12 @@ fun BenchmarkLiveScreen(
                     )
                 }
             BenchmarkStage.REVIEW ->
-                BenchmarkScoreForm(run, busy) {
+                BenchmarkScoreForm(run, busy,
+                    health = health,
+                    refreshHealth = { vm.refreshBenchmarkHealth(run.id) },
+                    requestHealth = { healthPermission.launch(AndroidBenchmarkHealthGateway.requiredPermissions) },
+                    validateHealth = { proposal, save -> vm.confirmBenchmarkHealth(run.id, proposal, save) },
+                ) {
                     value,
                     seconds,
                     reps60,
@@ -589,6 +614,10 @@ fun BenchmarkLiveScreen(
 fun BenchmarkScoreForm(
     run: BenchmarkRun,
     busy: Boolean,
+    health: BenchmarkHealthReading? = null,
+    refreshHealth: () -> Unit = {},
+    requestHealth: () -> Unit = {},
+    validateHealth: (BenchmarkHealthProposal, () -> Unit) -> Unit = { _, _ -> },
     save: (Double, Double?, Int?, Double?, Boolean, String?, String?, Double?, Int?) -> Unit,
 ) {
     val mode = run.protocol.guided!!.mode
@@ -609,6 +638,14 @@ fun BenchmarkScoreForm(
     var hr by rememberSaveable(run.id) { mutableStateOf(run.result?.heartRate?.toString() ?: "") }
     var correction by rememberSaveable(run.id) { mutableStateOf("") }
     var respected by rememberSaveable(run.id) { mutableStateOf(run.result?.respected ?: false) }
+    var formAlive by remember(run.id) { mutableStateOf(true) }
+    DisposableEffect(run.id) { onDispose { formAlive = false } }
+    var draftVersion by remember(run.id) { mutableLongStateOf(0L) }
+    var healthApplied by rememberSaveable(run.id) { mutableStateOf(false) }
+    var appliedProposal by remember(run.id) { mutableStateOf<BenchmarkHealthProposal?>(null) }
+    var healthRefused by rememberSaveable(run.id) { mutableStateOf(false) }
+    // Even a cleared field counts as manual input; late arrivals cannot replace it.
+    var measuresEdited by rememberSaveable(run.id) { mutableStateOf(false) }
     var error by rememberSaveable(run.id) { mutableStateOf<String?>(null) }
     var shuttleStage by
         rememberSaveable(run.id) { mutableStateOf(run.result?.shuttle?.stage?.toString() ?: "") }
@@ -619,6 +656,53 @@ fun BenchmarkScoreForm(
             Text("Ton relevé", style = MaterialTheme.typography.labelLarge)
             Text("Résultat à confirmer", style = MaterialTheme.typography.headlineSmall)
             Text("Chronomètre relevé : ${run.elapsedMs?.let { clockText(it) } ?: "inconnu"}")
+        }
+        if (!editing && mode in setOf(BenchmarkMode.RUN_DISTANCE, BenchmarkMode.RUN_TIME)) {
+            Panel("Mesures Health Connect") {
+                Text(health?.message ?: "Recherche des mesures autorisées… La saisie manuelle reste disponible.")
+                if (!healthRefused) health?.proposal?.takeIf { it.runId == run.id }?.let { proposal ->
+                    val localStart = proposal.window.from.atZone(java.time.ZoneId.systemDefault())
+                    val localEnd = proposal.window.until.atZone(java.time.ZoneId.systemDefault())
+                    val durationMs = java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis()
+                    val durationLabel = if (durationMs % 60_000L == 0L) "${durationMs / 60_000L} min" else "${number(durationMs / 1000.0)} s"
+                    val timeLabel = localStart.format(java.time.format.DateTimeFormatter.ofPattern("HH 'h' mm", java.util.Locale.FRENCH))
+                    val origin = if (proposal.watchDeclared) "Ta montre a enregistré" else "Health Connect a reçu"
+                    Text("$origin une course de $durationLabel à $timeLabel : ${number(proposal.distanceM)} m. Utiliser ce résultat ?")
+                    Text("Source : ${proposal.source}" + if (proposal.watchDeclared) " · montre déclarée par la source" else " · appareil non attesté")
+                    val intervalFormat = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm:ss XXX", java.util.Locale.FRENCH)
+                    Text("Intervalle du test : ${localStart.format(intervalFormat)} → ${localEnd.format(intervalFormat)}")
+                    Text(proposal.heartRate?.let { "FC moyenne sur cet intervalle : $it bpm" } ?: "Fréquence cardiaque inconnue")
+                    WideButton("Utiliser ces mesures", !busy && !measuresEdited && !editing) {
+                        if (!measuresEdited) {
+                            draftVersion++
+                            if (runTime) {
+                                value = number(java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis() / 1000.0)
+                                distance = number(proposal.distanceM)
+                            } else {
+                                value = number(proposal.distanceM)
+                                seconds = number(java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis() / 1000.0)
+                            }
+                            hr = proposal.heartRate?.toString() ?: ""
+                            appliedProposal = proposal
+                            healthApplied = true
+                        }
+                    }
+                    Text("Les critères d’exécution et l’effort ressenti restent à confirmer par toi.")
+                }
+                if (measuresEdited) Text("Ta saisie est conservée. Les nouvelles mesures ne la remplacent pas.")
+                if (healthApplied) WideButton("Corriger manuellement ces mesures", !busy) {
+                    draftVersion++; healthApplied = false; appliedProposal = null; measuresEdited = true
+                }
+                WideButton("Refuser la proposition", !busy) {
+                    draftVersion++
+                    healthRefused = true
+                    if (healthApplied) { value = ""; seconds = ""; distance = ""; hr = "" }
+                    healthApplied = false; appliedProposal = null
+                }
+                WideButton("Vérifier les mesures reçues", !busy, onClick = refreshHealth)
+                if (health?.state == BenchmarkHealthState.ACCESS_REQUIRED)
+                    WideButton("Autoriser les courses et distances", !busy, onClick = requestHealth)
+            }
         }
         run.interruptionReason?.let { Empty(it) }
         Empty(
@@ -660,6 +744,10 @@ fun BenchmarkScoreForm(
                     value,
                     {
                         value = it
+                        draftVersion++
+                        measuresEdited = true
+                        healthApplied = false
+                        appliedProposal = null
                         error = null
                     },
                     keyboardType =
@@ -677,6 +765,10 @@ fun BenchmarkScoreForm(
                     seconds,
                     {
                         seconds = it
+                        draftVersion++
+                        measuresEdited = true
+                        healthApplied = false
+                        appliedProposal = null
                         error = null
                     },
                     keyboardType = KeyboardType.Decimal,
@@ -687,6 +779,10 @@ fun BenchmarkScoreForm(
                     distance,
                     {
                         distance = it
+                        draftVersion++
+                        measuresEdited = true
+                        healthApplied = false
+                        appliedProposal = null
                         error = null
                     },
                     keyboardType = KeyboardType.Decimal,
@@ -700,6 +796,10 @@ fun BenchmarkScoreForm(
                     hr,
                     {
                         hr = it
+                        draftVersion++
+                        measuresEdited = true
+                        healthApplied = false
+                        appliedProposal = null
                         error = null
                     },
                     keyboardType = KeyboardType.Number,
@@ -710,6 +810,7 @@ fun BenchmarkScoreForm(
                     reps60,
                     {
                         reps60 = it
+                        draftVersion++
                         error = null
                     },
                     keyboardType = KeyboardType.Number,
@@ -719,6 +820,7 @@ fun BenchmarkScoreForm(
                 rpe,
                 {
                     rpe = it
+                        draftVersion++
                     error = null
                 },
                 help =
@@ -730,6 +832,7 @@ fun BenchmarkScoreForm(
                 note,
                 {
                     note = it
+                        draftVersion++
                     error = null
                 },
                 help =
@@ -741,6 +844,7 @@ fun BenchmarkScoreForm(
                     correction,
                     {
                         correction = it
+                        draftVersion++
                         error = null
                     },
                     help =
@@ -748,7 +852,7 @@ fun BenchmarkScoreForm(
                 )
             FilterChip(
                 respected,
-                { respected = !respected },
+                { respected = !respected; draftVersion++ },
                 label = { Text("Critères d’exécution et arrêt du protocole respectés") },
                 modifier = Modifier.testTag("benchmark-respected"),
             )
@@ -808,7 +912,7 @@ fun BenchmarkScoreForm(
                         ),
                     )
                     error = null
-                    save(
+                    val saveConfirmed = { save(
                         score,
                         sec,
                         split,
@@ -818,7 +922,18 @@ fun BenchmarkScoreForm(
                         correction.takeIf { it.isNotBlank() },
                         metres,
                         bpm,
-                    )
+                    ) }
+                    if (healthApplied) {
+                        val proposal = requireNotNull(appliedProposal) { "Vérifie à nouveau les mesures ou corrige-les manuellement." }
+                        require(health?.proposal == proposal) { "La proposition a changé. Vérifie-la à nouveau ou corrige manuellement." }
+                        val versionAtConfirmation = draftVersion
+                        val draftAtConfirmation = listOf(value, seconds, reps60, rpe, note, distance, hr, correction, respected)
+                        validateHealth(proposal) {
+                            if (formAlive && draftVersion == versionAtConfirmation && healthApplied && appliedProposal == proposal &&
+                                draftAtConfirmation == listOf(value, seconds, reps60, rpe, note, distance, hr, correction, respected))
+                                saveConfirmed()
+                        }
+                    } else saveConfirmed()
                 } catch (e: IllegalArgumentException) {
                     error = e.message ?: "Vérifie les valeurs."
                 }
