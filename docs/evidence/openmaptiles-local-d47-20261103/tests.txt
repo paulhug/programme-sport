@@ -1,0 +1,7 @@
+JUnit version 4.13.2
+...........regional-sha256-16MiB ms=39
+....regional-stamp-collisions=0/40
+....
+Time: 1.43
+
+OK (19 tests)

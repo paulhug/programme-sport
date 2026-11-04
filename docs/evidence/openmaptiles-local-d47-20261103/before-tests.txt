@@ -1,0 +1,13 @@
+JUnit version 4.13.2
+.E
+Time: 0.024
+There was 1 failure:
+1) standardNumericMvtValuesDoNotPreventReadingLocalNames(com.programmesport.regional.RegionalOpenMapTilesTest)
+java.lang.IllegalStateException: champ protobuf non utilisé
+	at com.programmesport.regional.VectorTile.message(VectorTile.kt:396)
+	at com.programmesport.regional.VectorTile.stringValue(VectorTile.kt:404)
+	at com.programmesport.regional.VectorTile.decode(VectorTile.kt:53)
+	at com.programmesport.regional.RegionalOpenMapTilesTest.standardNumericMvtValuesDoNotPreventReadingLocalNames(RegionalOpenMapTilesTest.kt:8)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1

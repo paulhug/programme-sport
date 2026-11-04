@@ -1,0 +1,8 @@
+{
+  "validator": "26.5.1",
+  "profile": "OPENMAPTILES_LOCAL",
+  "styles": {
+    "light": [],
+    "dark": []
+  }
+}
