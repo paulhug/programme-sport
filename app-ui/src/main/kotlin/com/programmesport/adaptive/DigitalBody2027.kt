@@ -169,12 +169,21 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     val figureAlpha by animateFloatAsState(if (figure == null) 0f else 1f,
         animationSpec = tween(if (motion) 150 else 0), label = "body-detail-fade")
     var sharing by rememberSaveable { mutableStateOf(false) }
+    val s = scene?.takeIf { it.layer == layer && it.window == window }
     Column(Modifier.fillMaxWidth().testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // La couche affichée est toujours nommée, même si sa puce sort de l'écran en grand texte.
                 Text("CORPS NUMÉRIQUE · ${layer.labelFr.uppercase(Locale.FRENCH)} · ${layer.natureFr.uppercase(Locale.FRENCH)}", style = SportType.overline,
                     color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-layer-title"))
+                // The exact known reading is useful before the large figure and its controls.
+                // Keep one canonical text/tag, including an honest empty journal.
+                if (s != null) {
+                    if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White, modifier = Modifier.testTag("body-summary"))
+                    s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = .86f), modifier = Modifier.testTag("body-empty")) }
+                }
                 // Les couches : chacune porte sa nature, pour que la couleur ne soit jamais la seule information.
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BodyLayer.entries.forEach { l ->
@@ -273,11 +282,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                 }
             }
         }
-        val s = scene?.takeIf { it.layer == layer && it.window == window }
         if (s != null) {
-            // Le résumé et la phrase d'absence peuvent être identiques : on ne dit pas deux fois la même chose.
-            if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body-summary"))
-            s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("body-empty")) }
             s.readings.take(12).forEach { r -> RegionRow(r, layer, r.id == region) { openRegion(r.id) } }
             if (!emptyJournal) TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") }
             val shareText = voyage?.let { BodyVoyage.shareFr(it, s) }

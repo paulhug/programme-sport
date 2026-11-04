@@ -11,3 +11,12 @@ Lotprécurseur2a :28JUnit frais/native/Lint0 qualifiés, source/SDK conformes. C
 Full2a interrompu pour les nouveaux retoursCW080 :8modulesfrais3791cas/3789PASS/2FAIL/0SKIP ; appnonexécutée, ancienXMLapp explicitementexclu. DeuxattentesD49obsolètes corrigées, UNKNOWN/valeursnulles/distances et refusspécifique conservés. Aucun gatefull acquis. TousXML/logs/événementscomplets restent dans /workspace/qualification-host-final-fresh/evidence ; aucune preuve détruite.
 
 CW081reste un lot indépendant : attribution4.5:1, footwaysdésaturés/collisions,8cartes+2attributions ; distinction sidewalk/crossing nonexportéeparschémasOMTofficiels, arbitrageprécis demandéen6630680443. L’ancien relaisCI2a est suspendu jusqu’àune nouvelleépingle prête.
+
+
+## Parent0e5 qualifié partiellement — rouge intact
+
+43JUnit frais :41PASS/2FAIL/0SKIP. Source3307 etSDK inchangés, compilations principale/AndroidTest exécutées, Lint0erreur/105warningsSARIF. Les deux nouveaux témoins FirstUseful échouent : phrase exacte nonaffichée sous290dpdefigure ; attente de l'instantané sans pompage des racines du dialogue. Collecteur de récupération séparé note explicitement la metadata disk-policy absente, sans changer les tests, le codeOS ou le collecteur original.
+
+Correctif31f51231 reçu et revu : même résumé/absence canonique avantlafigure, tags uniques ; awaitOrDump garde10s/calls==2/exposure et synchronise les racines. Aucun défaut de cache établi, aucun délai augmenté. Qualification enfant12testsCorps +native/Lint encoreàexécuter. Les31autres cas passent au parent, sans prétendre nouveaux résultats frais surl'enfant.
+
+Outillage :127doublonsd'exports clos supprimés après comparaisonSHA/bytes/Gitblob avec leur copie canonique trackée ; aucununiqueperdu. CacheGradletransforms déplacé intact sur/tmp sousverrou, chaqueoctet vérifié, cheminoriginal conservéparsymlink ; dépendancescanoniques/SDK/toolchainsinchangés. Reçus et procédure de reconstruction conservés, aucune donnée d'application effacée.

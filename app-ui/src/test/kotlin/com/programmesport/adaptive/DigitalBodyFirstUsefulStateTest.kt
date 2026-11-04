@@ -74,7 +74,15 @@ class DigitalBodyFirstUsefulStateTest {
             compose.waitUntil(10_000) {has("region-exposure")}
             assertEquals(1,calls.get())
             compose.runOnIdle {snapshot.value=world.copy(now=world.now+86_400_000L)}
-            compose.waitUntil(10_000) {calls.get()==2 && has("region-exposure")}
+            // Synchronize actual roots before the counter predicate; the counter alone
+            // must not starve the recomposition which starts the next snapshot reader.
+            try {
+                compose.awaitOrDump("histoire de région du nouvel instantané",10_000) {
+                    calls.get()==2 && has("region-exposure")
+                }
+            } catch (failure: AssertionError) {
+                throw AssertionError("Synthetic snapshot reader calls=${calls.get()}, selected=${selected.value}, now=${snapshot.value.now}", failure)
+            }
             assertFalse(main.get())
         } finally {release.countDown()}
     }
