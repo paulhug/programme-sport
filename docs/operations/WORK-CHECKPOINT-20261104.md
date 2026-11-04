@@ -8,7 +8,7 @@ Claude a publié D48/CW077 sur `152aa39f254ea866ea594d259fef86a67036d983` ; ses 
 
 Trois défauts concrets sont reçus : suppression régionale sans propriétaire occupé ; erreurs de suppression ignorées ; signe d’alerte absent de l’empreinte de séance. La contre-épreuve Gradle741c022 est rouge (2 échecs,1 succès) et les témoins CLI IO/Coach sont rouges avant, verts après leurs corrections. Le code réuni b677 est qualifié :29 tests frais réussis, compilation native réussie, Lint0 erreur/102 avertissements ; sortieOS0 réelle à07:22:34UTC. Les3173 entrées et le SDK sont conformes. Preuves : `docs/evidence/regional-delete-coach-20261104`.
 
-La source D20 de test7a reste distincte de cette convergence qui avance. Aucun nouvel APK reçu. Le lot D48 suivant reçoit les contrastes, les vrais glyphes PBF et trois TTF Noto pour les bitmaps/Canvas ; ses nouveaux tests restent à exécuter sur sa propre source figée. Preuves de réception : `docs/evidence/d48-received-20261104`.
+La source D20 de test7a reste distincte de cette convergence qui avance. Aucun nouvel APK reçu. D48 source3bce est qualifiée :35 tests frais réussis, compilation AndroidTest réussie et Lint0 erreur/102 avertissements,3218 entrées/SDK conformes. Le correctif Canvas suivant aligne les rôles et les contours sur D48 ; contrôle compile/Lint séparé requis, sans rejouer35. Preuves : `docs/evidence/d48-received-20261104`, `docs/evidence/d48-qualified-20261104` et `docs/evidence/d48-canvas-roles-20261104`.
 
 ## Qualification antérieure conservée
 

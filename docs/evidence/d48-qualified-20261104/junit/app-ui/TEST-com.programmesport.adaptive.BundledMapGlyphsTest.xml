@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BundledMapGlyphsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T07:40:15.857Z" hostname="9539f5c5dc39" time="9.688">
+  <properties/>
+  <testcase name="allThirtyRealBlocksOpenWithExactBytesAndNoTransfer[34]" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="3.407"/>
+  <testcase name="ownedOfflineRequestReturnsRealGlyphsWithoutInvokingFetch[34]" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="0.1"/>
+  <testcase name="damagedOrOversizedBundledBytesAreRefusedNotServedAsGlyphs[34]" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="0.036"/>
+  <testcase name="closingOwnerDuringLocalReadRetiresResponderAndCannotPublishAStaleBody[34]" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="0.056"/>
+  <testcase name="foreignHostsTraversalStylesAndUnbundledBlocksNeverOpenAnAsset[34]" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="0.026"/>
+  <testcase name="allThirtyRealBlocksOpenWithExactBytesAndNoTransfer" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="4.575"/>
+  <testcase name="ownedOfflineRequestReturnsRealGlyphsWithoutInvokingFetch" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="0.057"/>
+  <testcase name="damagedOrOversizedBundledBytesAreRefusedNotServedAsGlyphs" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="0.052"/>
+  <testcase name="closingOwnerDuringLocalReadRetiresResponderAndCannotPublishAStaleBody" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="0.05"/>
+  <testcase name="foreignHostsTraversalStylesAndUnbundledBlocksNeverOpenAnAsset" classname="com.programmesport.adaptive.BundledMapGlyphsTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
