@@ -2,11 +2,15 @@
 
 ## Reprise CW078/CW079 — état actif
 
-Relais Test Local6627341493 vérifié : paire7a signée et installée, upgrade sans effacement acquis ; ancien blocage de signature dépassé. Reçu physique6624898653 : KeyInfo v2 PASS, cinq échecs P4/carte/C14/C18/CW076 conservés. Aucun rejeu des acquis.
+Source de test `360724beba80846e8218faf033e9fc95668f2eac`, arbre `710b8cd994373dd5c3996354c7ce32c16bb13d74` ; [GO exécutable](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6628926651), preuves `docs/evidence/cw078-20261104`. La signature Windows est opérationnelle selon la paire7a réellement installée : ancien blocage dépassé. KeyInfo v2 et upgrade sans effacement acquis, cinq échecs physiques7a conservés et encore ouverts tant que la nouvelle mesure ne les lève pas.
 
-Claude D49/CW079 `aad3d0bc02bfb4dfba11c7e86c63216bd9cae39e` est reçue et fusionnée documentairement. Correctifs locaux réunis : offres marathon existantes endurance/soutien avec mesure UNKNOWN, baseline exacte7a, initialisation MapLibre CW076, attente racine C14 et diagnostic avant fermeture, galerie C18 décroissante et projection préparée, oracle vectoriel avec ROI géographique identique aux pixels. Qualification combinée du nouveau SHA en préparation ; la contre-revue D49 a identifié que le chemin legacy ne démontre pas encore les plafonds D43 (+10 % et sortie longue ≤40 %). Correction reçue après contre-revue favorable, contre-épreuve rouge15cas/5échecs puis30CLI réussis ; qualification Gradle combinée encore attendue. Aucun résultat physique corrigé revendiqué. Seuils1s/300ms/250ms inchangés.
+D49/CW079 `aad3d0bc02bfb4dfba11c7e86c63216bd9cae39e` est fusionnée documentairement. Endurance/soutien existants, référence marathon UNKNOWN, aucune conversion/spécifique ; admission C4+critique des plafonds D41/D43, cumul et fuseau protégés. Init MapLibre CW076, oracle vectoriel même ROI natif/pixel, caméra initiale sans animation ; attente C14 et diagnostic avant fermeture ; C18 galerie2026→2021/61mois/300signatures et projection préparée horsMain.
 
-L’ancien GO0e731 ci-dessous est historique pour la prochaine construction : attendre la nouvelle épingle qualifiée pour les cinq échecs. Les PNG7a originaux et le logcat C14 existants sont demandés en6627549710, sans nouvelle campagne.
+Parentbe430 :66cas/65PASS/1FAIL/0SKIP, sortieOS1 originale ; attente du chapitre corrigée dans le seul test rouge. Enfant360724 :18cas ciblés frais/18PASS/0SKIP, sortieOS0, compilations principale/AndroidTest exécutées, Lint0erreur/105warningsSARIF ;3297entrées/SDK inchangés. Ne pas convertir les observations retenues du parent en fullCI frais.
+
+Banc : construire la vraie paire avec clé historique et SDK officiel, publier tailles/SHA/certificat, admission complète depuis7a et supplémentv2, puis carte/P4/C14/32styles/C18. Reader carte indépendant du froidFAIL si baseline complète/visible ; seuils1s/300ms/250ms stricts. Aucun nouveau binaire ni démarrage Windows attesté ici. Les PNG7a et logs C14 originaux restent demandés. Pas de reset/clear/purge des données ou caches.
+
+Suite locale indépendante : patches perf C18 Lane et anatomie revus favorablement, encore hors source de test, qualification combinée à préparer après réception. Aucun Gradle actif après clôture des deux runs ; ne présumer aucun processus après interruption.
 
 ## Historique qualifié antérieur
 

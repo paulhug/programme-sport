@@ -45,3 +45,8 @@ Qualification root à venir sur une source combinée propre et gelée après cor
 Le parent `be4301df4da82c552d9736ac4679451c8a176f18` a exécuté66cas :65PASS,1FAIL,0SKIP, sortieOS1. Core30 et expérience23 réussis ; app13 :12réussis, seul `chapterObjectsExposeOpenAndAskTalkBackActions` échoue car il défile avant disponibilité des détails. Compilation principale/AndroidTest terminée et Lint sans erreur. Sources/SDK inchangés ; aucun GO sur ce parent. Reçus complets `parent-be430-red/`.
 
 Deux compléments reçus ensuite : `null-timezone/` corrige le repli UTC déjà utilisé par le composeur (rouge2cas/1échec puis2CLI réussis), `chapter-page-await/` ajoute uniquement l'attente de la page au test échoué. Qualification ciblée de l'enfant encore attendue :17tests core et ce seul test UI. Les neuf autres tests UI, les trois tests caméra, les23chapitres et les15autres core restent attribués au parent, sans prétendre une nouvelle campagne complète.
+
+
+## Enfant qualifié et relais publié
+
+`child-360724-qualified/` : sortieOS0 réelle,18cas ciblés frais réussis (17core+1UI), compilations principale/AndroidTest exécutées, Lint0erreur/105warningsSARIF,3297entrées et SDK conformes. Rouge parent inchangé. Source `360724beba80846e8218faf033e9fc95668f2eac`, arbre `710b8cd994373dd5c3996354c7ce32c16bb13d74`. [GO de test au banc](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6628926651) ; instructions et sept invocations dans `bank-relay-360724/`. Aucun APK nouveau ni résultat physique corrigé reçu à cette étape. Développement suivant C18 indépendant.

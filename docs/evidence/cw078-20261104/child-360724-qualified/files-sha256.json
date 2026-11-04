@@ -1,0 +1,21 @@
+{
+  "phase2-exit.json": "49131e1d3598c185d055031af70a3a011030efaa3dbe1fbe0358bc471abaf684",
+  "phase2-command.json": "93654138700e5370ed6d8b4aba2189d447f1b853ee067c7cc7dd910ab158b85a",
+  "sdk-before.json": "52d07ca8e6555e4cd4e078f4f4e6305d7d6dc3f033fc4664ea5b959713d89ea6",
+  "disk-policy.json": "21a9f7fa5567749b2b3bb34c87a274cc01baa2ee42f5cc17a28fe764238c5ed4",
+  "source-after.json": "1822d0188a2f636290b91107f64199ec51b51e4a8e2887faa1fefc2a25d9f5eb",
+  "runner-state.json": "ccad602b7589d088881071b06fb0bbd72707941726a28651da10000710796037",
+  "scope.json": "89cf2a6434a5729b1983cc9ea02f0f5ef011bc529fc0d951e94f60c6e6b78088",
+  "source-before.json": "6803a944e01cae4aa61bb24b267803a121bc2ddc552d30077ffcccbc05f3c6ca",
+  "phase2.log": "64a792bf935f961efd46345632c085c8820cb48507f4999c490f55e93b9a11e2",
+  "SUMMARY.json": "b92227df1dfd2616ff58b83f6bbe716e91ff1a8cb96e6401436b70c49fdd532d",
+  "disk-before.json": "229f6cda97dfa2aa8b35316595272b571dbb7d3874e5b5e81e0033980ff2437f",
+  "lint/lint-results-debug.xml": "ac425b2c0b69f93314c8f5d74bdff7d4789a35752170b655f1868d6de31633da",
+  "lint/lint-results-debug.html": "4e39569712d42128de7af7c479620b73b2ef08520ad22a23e0d53b3eb9f81269",
+  "lint/lint-results-debug.txt": "d652fd44d9d2bdb58216f9092a0e8ab1c623d63ae29f6d90678b3f7322a8b6df",
+  "lint/lint-results-debug.sarif": "d6b0f70a98ab2acd923c287100258001c4b370e46dd1cfbbb99499b59d055fe9",
+  "junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonBaseTest.xml": "d9d2feac1a032b825f2e0118a5dce7396ee6b55a2ee8fd702dbb80125be3ab4b",
+  "junit/engine-core/TEST-com.programmesport.chemin.c4.D49NullTimezoneTest.xml": "1b84b7b30c76ab54b287a876371ab9dcbd0a83a86a17db4466355bd64bf9d459",
+  "junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonAdmissionTest.xml": "7e8fc945a824c925a1c3d1548108c7f327b90a9aac95d5b246a14ff3f5bbad01",
+  "junit/app-ui/TEST-com.programmesport.adaptive.ChaptersJourneyTest.xml": "54dc006b6bb3e7d5181661492ec785fb7c45d951f590d5d924425309c671aa32"
+}

@@ -1,8 +1,8 @@
 # Réserves actives CW078/CW079 — 4 novembre 2026
 
-Le [reçu physique7a](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6624898653) remplace les anciens blocages de signature/installation pour cette paire : upgrade sans effacement et KeyInfo v2 acquis. Cinq échecs restent ouverts : P4 sans candidat, carte visible à1 315ms avec oracle raster inadapté, C14 sans racine Compose, C18 galerie divergente/lecture622ms, CW076 sans initialisation MapLibre. Les correctifs locaux sont en réception ; aucun succès physique corrigé revendiqué.
+Le [reçu physique7a](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6624898653) remplace les anciens blocages de signature/installation pour cette paire : upgrade sans effacement et KeyInfo v2 acquis. Cinq échecs restent ouverts : P4 sans candidat, carte visible à1 315ms avec oracle raster inadapté, C14 sans racine Compose, C18 galerie divergente/lecture622ms, CW076 sans initialisation MapLibre. Les correctifs sont qualifiés sur360724 pour le banc ; aucun succès physique corrigé revendiqué.
 
-Les plafonds D43 du nouveau parcours marathon sont désormais couverts par le complément reçu, la contre-revue favorable et30tests CLI ; qualification Gradle encore attendue. Les logs C14 et PNG carte originaux existants restent demandés au banc. Les seuils sportifs et de performance restent inchangés. Le prochain rejeu Test Local porte uniquement sur ces cinq échecs, sur un nouveau SHA qualifié, avec les acquis préservés.
+Les plafonds D43 du nouveau parcours marathon sont désormais couverts par le complément reçu, la contre-revue favorable et30tests CLI ; qualification Gradle ciblée18PASS/native/Lint0 reçue sur360724. Les logs C14 et PNG carte originaux existants restent demandés au banc. Les seuils sportifs et de performance restent inchangés. Le prochain rejeu Test Local porte uniquement sur ces cinq échecs, sur un nouveau SHA qualifié, avec les acquis préservés.
 
 Les sections suivantes sont historiques pour les points remplacés.
 

@@ -1,0 +1,160 @@
+{
+  "frozen": true,
+  "source": "360724beba80846e8218faf033e9fc95668f2eac",
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+      "com.programmesport.chemin.c4.D49NullTimezoneTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.ChaptersJourneyTest"
+    ]
+  },
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "reason": "Exact core17 and one selected UI method verified; root supplied clean child commit.",
+  "parentSource": "be4301df4da82c552d9736ac4679451c8a176f18",
+  "limits": [
+    "Child targeted core17 plus exactly one Chapter UI method, AndroidTest compilation and Lint.",
+    "Parent remains red; nine other Chapter cases, camera3, experience23 and D42/Path15 retain actual parent source provenance and are not fresh child observations.",
+    "No global full-run, physical P4 or APK admission."
+  ],
+  "expectedCountsInformational": {
+    "D49Core": 17,
+    "C18UiSingleMethod": 1,
+    "childTotal": 18
+  },
+  "filters": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+      "com.programmesport.chemin.c4.D49NullTimezoneTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.ChaptersJourneyTest.chapterObjectsExposeOpenAndAskTalkBackActions"
+    ]
+  },
+  "selectedMethods": {
+    "com.programmesport.adaptive.ChaptersJourneyTest": [
+      "chapterObjectsExposeOpenAndAskTalkBackActions"
+    ]
+  },
+  "contracts": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "sourceFile": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt",
+      "sourceSha256": "d2e959af31ccfd8347eee8e626c0cbd8425b38f3c9746f3c9311db57b066995a",
+      "allDeclaredTestMethods": [
+        "exactMarathonChoiceKeepsMeasurementUnknownButOffersOnlyExistingBaseWithRealProvenance",
+        "changesToTenKilometreValueNeverChangeAnyMarathonBaseDoseOrCreateASpecificPace",
+        "explicitUnknownProtocolIsNeverSilentlyReplacedByTheBaseMethod",
+        "baseStillObeysConfirmationRestLivePainAndUnavailableRunningGuards",
+        "missingPastRealizationsDoNotInventProvenanceAndFutureOrHistoricalTestsAreNotCited"
+      ],
+      "declaredTestMethods": [
+        "exactMarathonChoiceKeepsMeasurementUnknownButOffersOnlyExistingBaseWithRealProvenance",
+        "changesToTenKilometreValueNeverChangeAnyMarathonBaseDoseOrCreateASpecificPace",
+        "explicitUnknownProtocolIsNeverSilentlyReplacedByTheBaseMethod",
+        "baseStillObeysConfirmationRestLivePainAndUnavailableRunningGuards",
+        "missingPastRealizationsDoNotInventProvenanceAndFutureOrHistoricalTestsAreNotCited"
+      ],
+      "selectionLevel": "class",
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 5
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+      "sourceFile": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonAdmissionTest.kt",
+      "sourceSha256": "d44f25b8bd547685bfa751464af67e5854b7a32d40d20a47fc5cea77b2d07200",
+      "allDeclaredTestMethods": [
+        "actualCanonicalThreeRunsKeepEnduranceAndEveryProposedWeekWithinItsRealBudget",
+        "fortyFiveMinutesCannotBeAddedToAnAlreadyFullFortyFiveMinuteWeek",
+        "actualLegacyTwoHourPlanCannotExceedFortyPercentOfTheKnownWeek",
+        "longProgressionNeverExceedsFifteenMinutesEvenWhenTotalWeeklyBudgetIsAvailable",
+        "unknownCanonicalPlannedOrActualVolumeNeverSuppliesAMargin",
+        "canonicalPlacementConsumesMarginAgainAndOtherSuggestionsNeverBecomeKnownSupport",
+        "criticIndependentlyRejectsAnAuthenticDoseMovedIntoAFullWeek",
+        "earlierLongSuggestionsConsumeLongMarginButNeverSupplyHypotheticalSupport",
+        "duplicateIdenticalPlannedRowsNeverInflateKnownSupportingVolume",
+        "futureEnvelopeNeverPromotesTheCurrentIncompleteWeekToAReference"
+      ],
+      "declaredTestMethods": [
+        "actualCanonicalThreeRunsKeepEnduranceAndEveryProposedWeekWithinItsRealBudget",
+        "fortyFiveMinutesCannotBeAddedToAnAlreadyFullFortyFiveMinuteWeek",
+        "actualLegacyTwoHourPlanCannotExceedFortyPercentOfTheKnownWeek",
+        "longProgressionNeverExceedsFifteenMinutesEvenWhenTotalWeeklyBudgetIsAvailable",
+        "unknownCanonicalPlannedOrActualVolumeNeverSuppliesAMargin",
+        "canonicalPlacementConsumesMarginAgainAndOtherSuggestionsNeverBecomeKnownSupport",
+        "criticIndependentlyRejectsAnAuthenticDoseMovedIntoAFullWeek",
+        "earlierLongSuggestionsConsumeLongMarginButNeverSupplyHypotheticalSupport",
+        "duplicateIdenticalPlannedRowsNeverInflateKnownSupportingVolume",
+        "futureEnvelopeNeverPromotesTheCurrentIncompleteWeekToAReference"
+      ],
+      "selectionLevel": "class",
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 10
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.chemin.c4.D49NullTimezoneTest",
+      "sourceFile": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49NullTimezoneTest.kt",
+      "sourceSha256": "9d84d1c857fb4998eee426c35c4dfac228a25b69b567c14942f4fd23cc0c3d15",
+      "allDeclaredTestMethods": [
+        "absentTimezoneRetainsExactlyTheUtcPlansSourcesAndEnvelopes",
+        "invalidExplicitTimezoneStillRefusesAdmission"
+      ],
+      "declaredTestMethods": [
+        "absentTimezoneRetainsExactlyTheUtcPlansSourcesAndEnvelopes",
+        "invalidExplicitTimezoneStillRefusesAdmission"
+      ],
+      "selectionLevel": "class",
+      "sdkVariants": [],
+      "sdkMultiplicity": 1,
+      "expectedCases": 2
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.ChaptersJourneyTest",
+      "sourceFile": "app-ui/src/test/kotlin/com/programmesport/adaptive/ChaptersJourneyTest.kt",
+      "sourceSha256": "67f24ba38d2612d22225194398da77a9beeed5ae3b0c92f92310540837d85140",
+      "allDeclaredTestMethods": [
+        "twoYearsBecomeChaptersAndEveryOpeningReturns",
+        "dark",
+        "large",
+        "recordsWallAndBodyVoyageReadTheSameJournal",
+        "recordsAndVoyageDark",
+        "recordsAndVoyageLarge",
+        "anEmptyJournalWritesNothingAndSaysSo",
+        "chapterObjectsExposeOpenAndAskTalkBackActions",
+        "selfKnowledgeReadsTheEmptyCurrentJournal",
+        "reducedMotionKeepsTheBookReadable"
+      ],
+      "declaredTestMethods": [
+        "chapterObjectsExposeOpenAndAskTalkBackActions"
+      ],
+      "selectionLevel": "method",
+      "sdkVariants": [
+        34
+      ],
+      "sdkMultiplicity": 1,
+      "expectedCases": 1
+    }
+  ],
+  "sourceFiles": {
+    "com.programmesport.chemin.c4.D49MarathonBaseTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt",
+    "com.programmesport.chemin.c4.D49MarathonAdmissionTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonAdmissionTest.kt",
+    "com.programmesport.chemin.c4.D49NullTimezoneTest": "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49NullTimezoneTest.kt",
+    "com.programmesport.adaptive.ChaptersJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/ChaptersJourneyTest.kt"
+  },
+  "actualSourceDeclaredCounts": {
+    "engine-core": 17,
+    "app-ui": 1
+  }
+}
