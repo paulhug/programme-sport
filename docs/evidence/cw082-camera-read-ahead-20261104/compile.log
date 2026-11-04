@@ -1,0 +1,18 @@
+reception-guard/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt:12:43: warning: 'val id: Long' is deprecated. Deprecated in Java.
+        val caller=Thread.currentThread().id
+                                          ^^
+reception-guard/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt:16:78: warning: 'val id: Long' is deprecated. Deprecated in Java.
+            override fun ids():List<String> {threads+=Thread.currentThread().id;return documents.keys.toList()}
+                                                                             ^^
+reception-guard/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt:17:89: warning: 'val id: Long' is deprecated. Deprecated in Java.
+            override fun lines(id:String):List<String> {threads+=Thread.currentThread().id;return documents[id].orEmpty()}
+                                                                                        ^^
+reception-guard/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt:18:89: warning: 'val id: Long' is deprecated. Deprecated in Java.
+            override fun append(id:String,line:String) {threads+=Thread.currentThread().id;documents[id]=lines(id)+line}
+                                                                                        ^^
+reception-guard/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt:19:85: warning: 'val id: Long' is deprecated. Deprecated in Java.
+            override fun delete(id:String):Boolean {threads+=Thread.currentThread().id;return documents.remove(id)!=null}
+                                                                                    ^^
+reception-guard/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt:20:102: warning: 'val id: Long' is deprecated. Deprecated in Java.
+            override fun importAbsent(id:String,lines:List<String>) {threads+=Thread.currentThread().id;check(id !in documents);documents[id]=lines}
+                                                                                                     ^^

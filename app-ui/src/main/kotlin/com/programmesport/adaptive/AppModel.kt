@@ -46,7 +46,8 @@ open class SportApplication : Application() {
     /** Expéditions, relief et carnet. Même clé de journal Outdoor, dossier distinct des traces GPS. */
     val outdoorUniverse by lazy {
         com.programmesport.experience.outdoor.OutdoorUniverseStore(
-            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "outdoor-universe")))
+            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "outdoor-universe")),
+            cameraReader=EncryptedOutingPersistence.existingOnly(java.io.File(noBackupFilesDir, "outdoor-universe")))
     }
     /** Grille d'altitude du corridor. Même clé, dossier distinct du paquet de carte et du carnet. */
     val offlineAltitude by lazy {

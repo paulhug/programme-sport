@@ -1,0 +1,20 @@
+{
+  "atUtc": "2026-11-04T16:13:50.909815+00:00",
+  "baseCode": "980fd149f591acd345a5bdc1fe7d1f59c6942fea",
+  "baseDocs": "b52ea6f2b581d529b41a6c543553351a13c50fa8",
+  "sevenIntegratedSourceHashesMatchAuthor": true,
+  "patchSha256": "13555fd598b8319c166316f453892e09f93a2b087b62df7a9d83e19df8f34f58",
+  "authorCli": {
+    "storeOwnerTests": 20,
+    "cipherTests": 1,
+    "failures": 0
+  },
+  "reviews": {
+    "health": "favorable bounded read-only/key-existing/stage precedence/purge/owner",
+    "assistant": "favorable Activity VM ownership/unlock/IO lifecycle/D20 exclusion"
+  },
+  "remaining": "root26 host cases/native compile/Lint pending; no physical preload proof; gate still blocks unknown privacy if IO pending",
+  "bankPinUnchanged": "980fd149f591acd345a5bdc1fe7d1f59c6942fea",
+  "bankGo": 6635638543,
+  "bankBridge": 6635674821
+}

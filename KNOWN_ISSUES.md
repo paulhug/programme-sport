@@ -1,10 +1,10 @@
 # Réserves actives CW081/CW082 — 4 novembre 2026
 
-C18 est acquis sur83415aad : première lecture10k163,4ms,430rapports/0perte/cleanup ; FPS non mesurés. Carte834 : première demande PixelCopy1088ms, fond1551ms, baseline refusée, reader non exécuté. Le correctif de collecte sans barrière idle et les diagnostics sont intégrés, pas encore qualifiés sur leur nouveau commit ni mesurés sur appareil.
+C18 est acquis sur83415aad : première lecture10k163,4ms,430rapports/0perte/cleanup ; FPS non mesurés. Carte834 : première demande PixelCopy1088ms, fond1551ms, baseline refusée, reader non exécuté. Le correctif de collecte sans barrière idle et les diagnostics sont qualifiés sur980 (28cas/native/Lint), mais pas encore mesurés sur appareil.
 
-Full6ba :6623cas/6622PASS/1PhantomFAIL/0SKIP. Le rouge montre7px visibles puis un pager déplacé123px ; helper stabilisé intégré, assertions journal conservées, retest à faire. Aucun full global vert revendiqué.
+Full6ba :6623cas/6622PASS/1PhantomFAIL/0SKIP. Le rouge montre7px visibles puis un pager déplacé123px ; helper stabilisé intégré, assertions journal conservées, retest PASS sur980. Aucun full global vert revendiqué.
 
-CW081 :32cas/native/Lint0erreur106warnings sur6ba. Le traitement générique des footways est accepté par Claude d40 ; déplacement sous les rues intégré,8cartes+2attributions encore à recevoir. C14 scène/région après lecture-first restent à mesurer. CW082 anticipation de lecture caméra production en cours isolé ; aucun défaut de journal ni fermeture PHANTOM-02 déduits du helper.
+CW081 :32cas/native/Lint0erreur106warnings sur6ba. Le traitement générique des footways est accepté par Claude d40 ; déplacement sous les rues intégré,8cartes+2attributions encore à recevoir. C14 scène/région après lecture-first restent à mesurer. CW082 anticipation de lecture caméra production intégrée, qualification26/native/Lint à faire ; aucun défaut de journal ni fermeture PHANTOM-02 déduits du helper.
 
 CI publiée finale toujours ouverte ; api.github.com bloqué par la politique réseau Work. Worktrees et exports originaux conservés.
 

@@ -104,6 +104,13 @@ class EncryptedOutingPersistence(private val root: File, private val key: () -> 
         return removed }
     companion object {
         private val monitors=java.util.concurrent.ConcurrentHashMap<String,Any>()
+        /** Read-ahead must not create an alias, even when an orphaned camera document exists. */
+        fun existingOnly(root: File): EncryptedOutingPersistence = EncryptedOutingPersistence(root, ::existingOutdoorKey)
+        @Synchronized private fun existingOutdoorKey(): SecretKey {
+            val ks=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}
+            return ks.getKey("programme-sport-outdoor-journal-v1",null) as? SecretKey
+                ?: error("La clé du journal Outdoor est indisponible.")
+        }
         @Synchronized private fun outdoorKey(): SecretKey {
             val alias="programme-sport-outdoor-journal-v1"
             val ks=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}

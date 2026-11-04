@@ -2,7 +2,7 @@
 
 Source980fd149f591acd345a5bdc1fe7d1f59c6942fea, arbre5aded5e2ca933aa86712d4aad986157de521a51c :28cas fraisPASS, AndroidTest compile/Lint exécutés0erreur106warnings,3314entrées/SDK inchangés. [Preuves et relais prêt](docs/evidence/cw082-980-qualified-20261104/README.md). Départ834 installé ; carte writer/reader puis8cartes+2bandeauxCW081, C18 acquis exclu. Aucun nouvel APK ou résultat physique980 encore reçu.
 
-Le full6ba conserve son rouge Phantom ; sa correction passe dans les28cas980, sans transformer cette provenance en full frais global. L’anticipation caméra CW082read-only après déverrouillage est revue isolément et reste à intégrer/qualifier ; elle ne fait pas partie de980.
+Le full6ba conserve son rouge Phantom ; sa correction passe dans les28cas980, sans transformer cette provenance en full frais global. L’anticipation caméra CW082read-only après déverrouillage est maintenant intégrée séparément ;26cas, compilation AndroidTest et Lint restent à exécuter sur son nouveau commit. [Réception](docs/evidence/cw082-camera-read-ahead-20261104/README.txt). Elle ne fait pas partie de980.
 
 ---
 

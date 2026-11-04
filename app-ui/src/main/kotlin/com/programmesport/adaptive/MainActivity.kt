@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
             if (granted) "notifications_allowed" else "notifications_denied")
     }
     private val appLock: AppLockModel by viewModels()
+    private val cameraModel: AppModel by viewModels()
     private val authenticator by lazy { SystemAppAuthentication(this, appLock.controller) }
 
     override fun onDestroy() {
@@ -122,6 +123,9 @@ class MainActivity : ComponentActivity() {
         RecipeCapture.load(this)
         if (appLock.controller.state.value.enabled)
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // D20 owns and clocks its isolated camera read explicitly; never prewarm it here.
+        if (!BuildConfig.D20_ISOLATED_FIXTURE && !appLock.controller.state.value.locked)
+            cameraModel.outdoorCamera.prepare("route-planner")
         setContent {
             val lockState by appLock.controller.state.collectAsState()
             val lockControls =
@@ -132,6 +136,10 @@ class MainActivity : ComponentActivity() {
                 HealthWindowPrivacy.recipeCapture(window, recipeCapture, BuildConfig.PRIVATE_RECIPE)
             }
             val vm: AppModel = viewModel()
+            LaunchedEffect(lockState.locked, vm) {
+                if (!BuildConfig.D20_ISOLATED_FIXTURE && !lockState.locked)
+                    vm.outdoorCamera.prepare("route-planner")
+            }
             val dataEpoch by vm.dataEpoch.collectAsState()
             val state by vm.state.collectAsStateWithLifecycle()
             LaunchedEffect(state.live?.id) {

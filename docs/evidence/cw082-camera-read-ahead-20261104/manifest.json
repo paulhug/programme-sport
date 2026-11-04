@@ -1,0 +1,32 @@
+{
+  "base": "980fd149f591acd345a5bdc1fe7d1f59c6942fea",
+  "remote_observed": {
+    "work": "6ba1387b17f7b9b6ee4d760cf10dad8eef8f64c1",
+    "claude": "e6597c13f8ac57b511f0a7a357a2c9700730aa44"
+  },
+  "sha256": "13555fd598b8319c166316f453892e09f93a2b087b62df7a9d83e19df8f34f58",
+  "files": {
+    "before/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "8c409d0b2b69e4db84b18cc4d37e64890979410855b3c123b2c8e465bc347661",
+    "before/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "e96649b2b7850b68399db7dab796f96a5e111f4feab12fcd5a4c32e480e1ef0d",
+    "before/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraOwner.kt": "b9ade872130e3315efbdb5c6cef38d3f88cd553b518e66dae5ba58bf0ede499b",
+    "before/data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt": "828bd0bca7285bde4d352e8f04fe41a3b7bce8a3084603eecaae93a616bac2bd",
+    "before/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt": "9f596314e83929b0a2866fc076e644ee558928207c3138e9f03258f28a4b5855",
+    "after/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "17d6364d34f02a69da5b78fe97e5629e34e2753487060d4cc8bf02b12ddef4f1",
+    "after/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "4feebba0076ee6afd7bc4c573ca14d6f6909ef04a6b024872888d3ab4e299e92",
+    "after/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraOwner.kt": "5447593bacebb123f0080bbd4a20a2961a702a8b5cb46ef3ed74fea1a6df729c",
+    "after/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraReadAheadOwnerTest.kt": "8c3dfa6152784f7aeec90dfe8275386b3e7f7fc7f1ba8c620aa0e2204bd510b9",
+    "after/data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt": "c57f9db0ad92c38c7be9a2b1d98c00c44886b3f1637e934c42c9b3ca22e34b72",
+    "after/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt": "09b8d921b776617b584aba151aefa5982cd0ad94cab01074a4592973462e4d8c",
+    "after/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraReadAheadStoreTest.kt": "07aa2bd09b9439e176e106b5f7ac5753cf68a8240fca0ba6659df761018697d1"
+  },
+  "qualification": "CLI store+owner20PASS + encrypted store1PASS; actual compile0/test0 in both receipts. EncryptedOutingPersistence source compiled. AppModel/MainActivity Android typecheck/Lint pending. No RED/physical gain claimed.",
+  "receipts": {
+    "cli-receipt.json": "2956ae6b6fc246880d0a5f143f7d9ec1aaed54abfe8c497db66cbb97b1478e24",
+    "cipher-cli-receipt.json": "3603676770ce5da11b149860bcfaaa88d2b155d7c1f6e6cb8637268f82f27519",
+    "compile.log": "281d1d0dcccb3350e1aa90a4cc065a55c7310c23caa6e93410cdf6b4c59607b2",
+    "test.log": "a2082926cad1fb07204b7edf0b33e66594ba6822100d85e932d9718415a9fafc",
+    "cipher-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cipher-test.log": "6af5a38f8c5d95c961986dab267fb00e30c55517d4e4e5fde175ba0ee4b09794",
+    "README.txt": "f5fc1621923aa66429151b913c0d6bbeec74b82d286f86845f1db9bdf6728df7"
+  }
+}

@@ -12,7 +12,8 @@ import kotlinx.serialization.json.encodeToStream
  * dans un dossier distinct des traces GPS. Aucune nouvelle clé.
  * Une restauration ajoute les documents absents et n'écrase pas un contenu différent.
  */
-class OutdoorUniverseStore(private val persistence: OutingPersistence) {
+class OutdoorUniverseStore @JvmOverloads constructor(private val persistence: OutingPersistence,
+    private val cameraReader: OutingPersistence = persistence) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     @Serializable
@@ -34,11 +35,23 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
     }
     /** Call off Main. Coordinates stay in the existing authenticated Outdoor store, excluded from portable copies. */
     @Synchronized fun openCamera(context:String):OutdoorCameraAccess {
+        // Preserve explicit opening's existing recovery contract; host preparation uses prepareCamera.
+        val id=cameraId(context)
+        cameraOwners.remove(id)
+        AtomicOutdoorDocuments.recover(persistence)
+        return prepareCamera(context)
+    }
+    @Synchronized fun prepareCamera(context:String):OutdoorCameraAccess {
         val id=cameraId(context)
         cameraOwners.remove(id) // A failed new read must also retire callbacks from its previous owner.
-        AtomicOutdoorDocuments.recover(persistence)
-        val snapshot=if(id !in persistence.ids()) null else {
-            val document=read(id,"camera")?.let {runCatching {json.decodeFromString(CameraDocument.serializer(),it)}.getOrNull()}
+        // Read-only opening: preserve recovery precedence without publishing or deleting any stage.
+        // In particular host read-ahead must never recover unrelated journal documents.
+        val ids=cameraReader.ids()
+        val source=when {id in ids -> id; AtomicOutdoorDocuments.stageId(id) in ids -> AtomicOutdoorDocuments.stageId(id); else -> null}
+        val snapshot=if(source==null) null else {
+            val lines=cameraReader.boundedLines(source,65536,2)
+            check(lines.size==2 && lines.first()=="1|camera|1") { "La dernière vue Outdoor ne peut pas être relue." }
+            val document=runCatching {json.decodeFromString(CameraDocument.serializer(),lines[1])}.getOrNull()
                 ?: error("La dernière vue Outdoor ne peut pas être relue.")
             check(document.context==context) { "Le contexte caméra Outdoor ne correspond pas." }
             val pose=OutdoorCameraPose(com.programmesport.GeoPoint(document.latitude,document.longitude),document.zoom,document.bearing,document.tilt)
@@ -47,6 +60,10 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
         }
         return OutdoorCameraAccess(this,id,context,snapshot).also {cameraOwners[id]=it}
     }
+    /** A prepared access is unusable after another owner opens this context or local data is purged. */
+    @Synchronized fun isCurrentCamera(access:OutdoorCameraAccess):Boolean =
+        access.store===this && cameraOwners[access.documentId]===access
+
     /** Reserve on the callback's owner thread before dispatching IO so late writes cannot rewind the camera. */
     @Synchronized fun saveCamera(access:OutdoorCameraAccess,snapshot:OutdoorCameraSnapshot,
         sequence:Long=access.reserveWrite()):Boolean {
