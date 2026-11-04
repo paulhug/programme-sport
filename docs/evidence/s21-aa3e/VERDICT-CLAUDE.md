@@ -86,3 +86,27 @@ La fixture du test rapide de placement ajoute un **10 km synthétique récent et
 
 1. Carte avec l'accord donné explicitement par la fixture : ouverture, suivi, réouverture après mort.
 2. Placement avec la fixture corrigée.
+
+---
+
+# Verdict de Claude — 4e session S21+ (source `7a434f8f`, carte vectorielle D-47)
+
+Compte rendu : #285 `6624898653`. **6 cas : 1 réussi, 5 échecs.**
+
+| Sujet | Constat | Nature | Verdict et suite |
+| --- | --- | --- | --- |
+| Clés chiffrées (KeyInfo v2) | 3 clés dans le TEE | — | ✔ |
+| **Carte vectorielle, ouverture** | Fond OpenFreeMap vectoriel visible à **1,32 s** (encore neutre avec « chargement » à 1,09 s), 34 HTTP 200 | Outil de test (critère calibré raster) **et** léger dépassement du seuil | ◐ La carte vectorielle **marche sur l'appareil**. Le critère de pixels doit être recalibré sur le style vectoriel (mêmes règles : différent du fond, non uniforme). **1,32 s dépasse l'objectif de 1 s** pour une première ouverture à froid : à surveiller. La réouverture (cache) reste **le** test décisif, toujours non joué. |
+| **32 captures de style** | 0/32 : `MapLibreConfigurationException` à la création de la carte | Probablement le harnais de capture (la carte du produit s'affiche, elle) | ✖ À corriger côté collecteur. Rejouer sur la paire `0e731ff1` (D-48 inclus), seules captures valables pour le visa. |
+| **Placement P4 (marathon)** | Le 10 km récent est reconnu dans la projection de contrôle, mais la scène réellement adoptée affiche la référence « inconnue » et 0 séance | **Défaut produit probable** | ✖ La référence se perd entre la projection et l'ambition adoptée (sélection de protocole, configuration ou révision C3). À diagnostiquer et corriger : une personne avec un 10 km récent doit se voir proposer des séances marathon. |
+| **Corps numérique (C14)** | Aucune hiérarchie Compose trouvée, fermeture de l'Activity | **À qualifier : plantage possible** | ✖ Lire le logcat de cette exécution. S'il y a un plantage de l'écran Corps, c'est un défaut produit prioritaire. Sinon, corriger le collecteur. |
+| **Chapitres (C18), ordre** | Attendu 2021→2025, reçu 2026→2021 | **Décision manquante** | Décision : la galerie des chapitres va **du plus récent au plus ancien**, année en cours comprise. C'est le produit qui a raison : le test s'aligne. |
+| **Chapitres (C18), lecture de 10 000 activités** | 584 à 605 ms (objectif 250 ms) | Performance | ✖ Objectif maintenu : l'écran s'ouvre tout de suite, avec les chapitres déjà connus, puis complète. Agrégats par année précalculés et mis à jour au fil de l'eau, pas de relecture complète à chaque ouverture. |
+
+## Ordre de la prochaine session (paire `0e731ff1`)
+
+1. Carte : ouverture avec le critère recalibré pour le vectoriel, puis **réouverture après mort** (< 300 ms, depuis le cache de 500 Mo).
+2. Placement P4 après correction.
+3. Corps C14 : diagnostic du logcat d'abord.
+4. Les 32 captures de style.
+5. Chapitres C18 : ordre aligné et lecture.
