@@ -1,0 +1,19 @@
+{
+  "patch": "initial-camera-presentation.patch",
+  "patchSha256": "bd34719c6b3afc5711aaab03d5a631f598349a51925bf9d56928efb1e1acecea",
+  "baseObserved": "c648ca34dce2bebb94ea41c263c27842c03ce918",
+  "concretePath": "MapLibreRouteRenderer supplied no initial camera in options, then used easeCamera(update,280) for the first requested target and any startup fit while motion enabled. NativeRouteMap initially remembers origin at zoom14 and may fit it to15 after layout.",
+  "sdkEvidence": "Pinned actual SDK13.6.1 MapLibreMapOptions bytecode: constructor does not populate cameraPosition; camera(CameraPosition) setter is available. javap file and extracted classes preserved. No SDK runtime executed.",
+  "change": "Seed the actual requested center/zoom, north-up/zero tilt into options before MapView creation. Until first complete frame of the admitted style, programmatic initial camera changes move immediately. Once a view is presented, preserve motion/recenter policy; a new view has fresh ownership. Gestures, follow, padding, cache, HTTP and rendering styles untouched.",
+  "demonstratedBenefit": "Unit controller proves zero scheduled animated initial transitions before complete styled presentation, instead of the unconditional enabled-motion ease path. This removes avoidable initial animation work. It does not demonstrate how many physical milliseconds or HTTP requests are saved.",
+  "unitProof": {
+    "junitCases": 3,
+    "exitCode": 0,
+    "gradle": false,
+    "nativeSdkExecution": false,
+    "log": "tests.log"
+  },
+  "limits": "The315ms physical overshoot is not causally attributed to this code and no1s achievement claimed. Source0e731/D48 already changes glyph delivery; the next S21 opening/cache measurements must assess the combined real source.",
+  "preserved": "After first styled complete frame, programmatic movements keep existing280ms animation when motion enabled and immediate moves under reduced motion. Rotation/zoom targets are seeded from existing desired input and subsequent updates retain current bearing/tilt.",
+  "createdUtc": "2026-11-04T10:22:39.891812+00:00"
+}

@@ -113,6 +113,8 @@ object PathComposer {
                         (offer.method!!.id != UltraRunning.METHOD || day == today) &&
                             (offer.method.id != com.programmesport.chemin.c5.D38LoadedMethods.WALK_METHOD || day.toString() == loadedDay) &&
                             day !in unresolved && day !in ledger.map { it.first } &&
+                            (!D49MarathonAdmission.applies(offer, facts) || D49MarathonAdmission.blockers(plan, facts, day,
+                                sessions.map { LocalDate.parse(it.envelope!!.civilDay) to it.plan }).isEmpty()) &&
                             hasRoom(day, zone, input.settings.windows, minutes, facts.at, busy) &&
                             (input.settings.weeklyMinutes?.get(day.dayOfWeek.value)?.let { minutes + (used[day] ?: 0) <= it } ?: true) &&
                             (input.settings.coachMaxMinutes?.let { minutes <= it } ?: true) &&

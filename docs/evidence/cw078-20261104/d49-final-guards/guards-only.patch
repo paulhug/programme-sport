@@ -1,0 +1,221 @@
+--- /dev/null
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/D49MarathonAdmission.kt
+@@ -0,0 +1,69 @@
++package com.programmesport.chemin.c4
++
++import com.programmesport.*
++import java.time.LocalDate
++import java.time.ZoneId
++
++/** Admission only for D49's reference-free marathon base. Never resizes or creates a plan. */
++internal object D49MarathonAdmission {
++    private const val WINDOW=28L*86_400_000L
++    fun applies(offer:MethodOffer,facts:PathFacts):Boolean {
++        if (offer.method?.selection?.conditions?.get("protocol")!="run_marathon_42195") return false
++        val protocol=facts.pack.tests.singleOrNull {it.id=="run_marathon_42195"} ?: return false
++        return facts.journal.tests.none {it.at in (facts.at-WINDOW+1)..facts.at && RunningGoals.eligible(protocol,it,facts.at)} &&
++            offer.plans.all {it.id.startsWith("custom-running-easy-") || it.id.startsWith("custom-running-support-")}
++    }
++    private fun seconds(plan:Plan):Long? {
++        val run=plan.steps.filter {it.exercise=="run"}
++        if (run.isEmpty()) return 0
++        if (run.any {it.sets<=0 || it.seconds?.let {s->s>0}!=true}) return null
++        return run.sumOf {it.seconds!!.toLong()*it.sets}.takeIf {it in 1..86_400}
++    }
++    fun blockers(plan:Plan,facts:PathFacts,day:LocalDate,
++        otherProposals:List<Pair<LocalDate,Plan>> = emptyList()):List<String> {
++        val dose=seconds(plan) ?: return listOf("Volume de course proposé inconnu : aucune marge hebdomadaire supposée.")
++        if (dose==0L) return emptyList() // Existing support/mobility does not invent running volume.
++        val input=facts.journal.input
++        val zone=runCatching {ZoneId.of(requireNotNull(input.settings.timeZoneId))}.getOrNull()
++            ?: return listOf("Fuseau déclaré invalide : aucun volume hebdomadaire supposé.")
++        val at=CivilInstant.startOfDay(day,zone)
++        val week=UltraRunning.week(at,zone)
++        val actual=UltraRunning.actualRuns(input,facts.at)
++        val current=actual.filter {UltraRunning.week(it.first.at,zone)==week}
++        val ids=current.map {it.first.id}.toSet()
++        if (input.activities.any {it.sport=="run" && ActivityFacts.isObserved(it) && it.at<=facts.at &&
++                UltraRunning.week(it.at,zone)==week && it.id !in ids})
++            return listOf("Volume réellement couru cette semaine inconnu ou non vérifié : aucune marge supposée.")
++        val planned=input.activities.filter {it.sport=="run" && it.state==ActivityState.PLANNED && UltraRunning.week(it.at,zone)==week}
++            .map {it to if (it.reviewState==ReviewState.VERIFIED && it.conflicts.isEmpty()) UltraRunning.plannedRunningSeconds(it) else null}
++        if (planned.any {it.second==null} || planned.groupBy {it.first.id}.values.any {it.distinct().size>1})
++            return listOf("Volume d’une course prévue inconnu : aucune marge hebdomadaire supposée.")
++        val distinctPlanned=planned.distinctBy {it.first.id}
++        val known=current.sumOf {it.second}+distinctPlanned.sumOf {it.second!!}
++        val completed=actual.filter {UltraRunning.week(it.first.at,zone)<UltraRunning.week(facts.at,zone)}
++        val prior=completed.filter {UltraRunning.week(it.first.at,zone) in week.minusWeeks(3)..week.minusWeeks(1)}
++        // Only weeks already completed at facts.at can establish the baseline, including
++        // when evaluating a future envelope. An incomplete current week is never promoted.
++        val reference=UltraRunning.bestPreviousWeeklySeconds(input.copy(activities=completed.map {it.first}),at,zone)
++        val suggestions=otherProposals.filter {UltraRunning.week(CivilInstant.startOfDay(it.first,zone),zone)==week}
++            .map {seconds(it.second)}
++        if (suggestions.any {it==null}) return listOf("Volume proposé inconnu dans le ledger commun.")
++        if (reference!=null && known+suggestions.sumOf {it!!}+dose>reference*110/100)
++            return listOf("Le volume total de course dépasserait +10 % de la meilleure des trois semaines réellement faites.")
++        // D43 explicitly keeps the existing aerobic base when no previous week establishes a reference.
++        // No numeric ceiling is invented in that case. Long-run guards still apply.
++        if (dose>=UltraRunning.LONG_MIN_SECONDS) {
++            val longUsed=current.filter {UltraRunning.longRunVolume(it.first,it.second)}.sumOf {it.second}+
++                distinctPlanned.filter {UltraRunning.longRunVolume(it.first,it.second!!)}.sumOf {it.second!!}+
++                suggestions.filterNotNull().filter {it>=UltraRunning.LONG_MIN_SECONDS}.sum()
++            val previousLong=prior.filter {UltraRunning.week(it.first.at,zone)==week.minusWeeks(1) &&
++                UltraRunning.longRunVolume(it.first,it.second)}.sumOf {it.second}
++            if (dose>UltraRunning.MAX_SECONDS || longUsed+dose>previousLong+UltraRunning.WEEKLY_INCREMENT_SECONDS)
++                return listOf("La sortie longue dépasserait la progression de 15 min ou le plafond de 4 h.")
++            // Other suggestions cannot provide hypothetical support for this ratio.
++            if ((longUsed+dose)*100>(known+dose)*40)
++                return listOf("La sortie longue dépasserait 40 % du volume de course réellement connu et prévu.")
++        }
++        return emptyList()
++    }
++}
+--- a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathComposer.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathComposer.kt
+@@ -113,6 +113,8 @@
+                         (offer.method!!.id != UltraRunning.METHOD || day == today) &&
+                             (offer.method.id != com.programmesport.chemin.c5.D38LoadedMethods.WALK_METHOD || day.toString() == loadedDay) &&
+                             day !in unresolved && day !in ledger.map { it.first } &&
++                            (!D49MarathonAdmission.applies(offer, facts) || D49MarathonAdmission.blockers(plan, facts, day,
++                                sessions.map { LocalDate.parse(it.envelope!!.civilDay) to it.plan }).isEmpty()) &&
+                             hasRoom(day, zone, input.settings.windows, minutes, facts.at, busy) &&
+                             (input.settings.weeklyMinutes?.get(day.dayOfWeek.value)?.let { minutes + (used[day] ?: 0) <= it } ?: true) &&
+                             (input.settings.coachMaxMinutes?.let { minutes <= it } ?: true) &&
+--- a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathPrescriptionCritic.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/composition/PathPrescriptionCritic.kt
+@@ -58,6 +58,14 @@
+             if (envelope == null || date == null || envelope.zoneId != zone.id || date < today || date >= today.plusDays(14)) {
+                 violations += "${session.id} : enveloppe civile absente ou incohérente."
+             } else {
++                val offer = authorized.firstOrNull { it.method?.id == session.methodId && it.method.version == session.methodVersion &&
++                    it.requirementIds == session.requirementIds && session.plan in it.plans }
++                if (offer != null && D49MarathonAdmission.applies(offer, facts)) {
++                    val priorCandidates = project.sessions.takeWhile { it !== session }.mapNotNull { previous ->
++                        previous.envelope?.let { e -> runCatching { LocalDate.parse(e.civilDay) to previous.plan }.getOrNull() }
++                    }
++                    violations += D49MarathonAdmission.blockers(session.plan, facts, date, priorCandidates)
++                }
+                 val minutes = Coach.estimateMinutes(session.plan)
+                 val declared = facts.journal.input.settings.weeklyMinutes?.get(date.dayOfWeek.value)
+                 val start = CivilInstant.startOfDay(date, zone)
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonAdmissionTest.kt
+@@ -0,0 +1,118 @@
++package com.programmesport.chemin.c4
++
++import com.programmesport.*
++import com.programmesport.chemin.AmbitionUnderstanding
++import com.programmesport.chemin.c4.composition.PathPrescriptionCritic
++import java.time.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class D49MarathonAdmissionTest {
++    private val pack=ContentPack.load()
++    private val now=1_800_000_000_000L // Friday 2027-01-15 UTC
++    private val day=86_400_000L
++    private val zone=ZoneId.of("UTC")
++    private val today=Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
++    private val phrase="Marathon de Paris en 3 h 15 l'an prochain"
++    private fun run(id:String,ago:Long,seconds:Long)=Activity(id,"run",now-ago*day,"UTC",duration=seconds,
++        distanceM=6000.0,rpe=4.0,sources=listOf(Source(Origin.MANUAL,"SYNTHETIC",at=now-ago*day)))
++    private fun facts(runs:List<Activity>):PathFacts=PathFacts(pack,SelfJournal(Input(runs,emptyList(),emptyList(),
++        pack.equipment.map {it.copy(confirmed=true)},Settings(easyPace=390,timeZoneId="UTC",
++            weeklyMinutes=(1..7).associateWith {180},windows=listOf("00:00","23:59")))),now,"SYNTHETIC-d49-guards",true)
++    private fun project(f:PathFacts)=CheminProjector.project(AmbitionUnderstanding.understand(phrase),f)
++    private fun offer(f:PathFacts):MethodOffer {
++        val r=CheminProjector.requirements(listOf(AmbitionUnderstanding.understand(phrase)),pack)
++            .single {it.selection.capacityId=="energy.aerobic_base"}
++        return PathMethods.evaluate(listOf(r),f).single()
++    }
++    private fun easy(f:PathFacts)=offer(f).plans.single {it.id.startsWith("custom-running-easy-")}
++    @Test fun actualCanonicalThreeRunsKeepEnduranceAndEveryProposedWeekWithinItsRealBudget() {
++        val f=facts(listOf(run("r3",3,2700),run("r7",7,2700),run("r11",11,2700)))
++        val p=project(f)
++        assertTrue(p.sessions.any {it.plan.id.startsWith("custom-running-easy-")})
++        assertEquals(emptyList<String>(),PathPrescriptionCritic.violations(p,f))
++        val accepted=mutableListOf<Pair<LocalDate,Plan>>()
++        p.sessions.forEach {c->val date=LocalDate.parse(c.envelope!!.civilDay)
++            assertEquals(emptyList<String>(),D49MarathonAdmission.blockers(c.plan,f,date,accepted))
++            accepted+=date to c.plan }
++        assertEquals(CapacityNature.UNKNOWN,p.capacities.states.single {it.selection.capacityId=="energy.aerobic_base"}.nature)
++    }
++    @Test fun fortyFiveMinutesCannotBeAddedToAnAlreadyFullFortyFiveMinuteWeek() {
++        val f=facts(listOf(run("previous",7,2700),run("current",1,2700)))
++        assertTrue(D49MarathonAdmission.blockers(easy(f),f,today).any {it.contains("+10 %")})
++        val p=project(f)
++        assertTrue(p.sessions.filter {it.plan.id.startsWith("custom-running-easy-")}.none {
++            UltraRunning.week(CivilInstant.startOfDay(LocalDate.parse(it.envelope!!.civilDay),zone),zone)==UltraRunning.week(now,zone) })
++        val candidate=p.sessions.first {it.plan.id.startsWith("custom-running-easy-")}
++        val forged=p.copy(sessions=listOf(candidate.copy(envelope=candidate.envelope!!.copy(civilDay=today.toString()))))
++        assertTrue(PathPrescriptionCritic.violations(forged,f).any {it.contains("+10 %")})
++    }
++    @Test fun actualLegacyTwoHourPlanCannotExceedFortyPercentOfTheKnownWeek() {
++        val f=facts(listOf(run("previous-long",7,7200),run("previous-easy",6,2700),run("recent-easy",1,1200)))
++        val original=easy(f)
++        assertEquals(7200,original.steps.filter {it.exercise=="run"}.sumOf {it.seconds!!*it.sets})
++        assertTrue(D49MarathonAdmission.blockers(original,f,today).any {it.contains("40 %")})
++        assertTrue(project(f).sessions.none {it.plan.id.startsWith("custom-running-easy-")})
++        assertTrue(project(f).sessions.any {it.plan.id.startsWith("custom-running-support-")})
++    }
++    @Test fun longProgressionNeverExceedsFifteenMinutesEvenWhenTotalWeeklyBudgetIsAvailable() {
++        val f=facts(listOf(run("older-long",14,9000),run("previous-long",7,5400),
++            run("previous-support-a",6,3600),run("previous-support-b",5,3600),run("previous-support-c",7,3600),run("current-support",2,3600)))
++        // Existing legacy solver chooses the demonstrated 150 min; admission must not resize it.
++        assertEquals(9000,easy(f).steps.filter {it.exercise=="run"}.sumOf {it.seconds!!*it.sets})
++        assertTrue(D49MarathonAdmission.blockers(easy(f),f,today).any {it.contains("15 min")})
++    }
++    @Test fun unknownCanonicalPlannedOrActualVolumeNeverSuppliesAMargin() {
++        val original=facts(listOf(run("previous",7,2700)))
++        val plan=easy(original)
++        val unknown=run("unknown",1,2700).copy(duration=null)
++        val planned=run("planned",-1,2700).copy(state=ActivityState.PLANNED,duration=null)
++        val unverified=planned.copy(duration=2700,reviewState=ReviewState.TO_REVIEW)
++        val conflicted=planned.copy(duration=2700,conflicts=mapOf("duration" to listOf(1200.0,2700.0)))
++        for(a in listOf(unknown,planned,unverified,conflicted)) {
++            val f=original.copy(journal=original.journal.copy(input=original.journal.input.copy(activities=original.journal.input.activities+a)))
++            assertTrue(D49MarathonAdmission.blockers(plan,f,today).any {it.contains("inconnu")})
++        }
++    }
++    @Test fun canonicalPlacementConsumesMarginAgainAndOtherSuggestionsNeverBecomeKnownSupport() {
++        val f=facts(listOf(run("previous-a",7,2700),run("previous-b",11,2700),run("current",3,2700)))
++        val p=easy(f)
++        assertTrue(D49MarathonAdmission.blockers(p,f,today).isEmpty())
++        val planned=run("placed",-1,2700).copy(state=ActivityState.PLANNED,targets=p.steps)
++        val next=f.copy(journal=f.journal.copy(input=f.journal.input.copy(activities=f.journal.input.activities+planned)))
++        assertTrue(D49MarathonAdmission.blockers(p,next,today).any {it.contains("+10 %")})
++        assertTrue(D49MarathonAdmission.blockers(p,f,today,listOf(today.plusDays(1) to p)).any {it.contains("+10 %")})
++    }
++    @Test fun criticIndependentlyRejectsAnAuthenticDoseMovedIntoAFullWeek() {
++        val f=facts(listOf(run("previous",7,2700),run("current",1,2700)))
++        val p=project(f)
++        val candidate=p.sessions.first {it.plan.id.startsWith("custom-running-easy-")}
++        val forged=p.copy(sessions=listOf(candidate.copy(envelope=candidate.envelope!!.copy(civilDay=today.toString()))))
++        assertTrue(PathPrescriptionCritic.violations(forged,f).any {it.contains("+10 %")})
++    }
++    @Test fun earlierLongSuggestionsConsumeLongMarginButNeverSupplyHypotheticalSupport() {
++        val f=facts(listOf(run("previous-long",7,5400))+
++            (1..6).map {run("previous-easy-$it",7,3600)}+
++            (1L..3L).map {run("current-$it",it,2700)})
++        val p=easy(f)
++        assertEquals(5400,p.steps.filter {it.exercise=="run"}.sumOf {it.seconds!!*it.sets})
++        assertTrue(D49MarathonAdmission.blockers(p,f,today).isEmpty())
++        assertTrue(D49MarathonAdmission.blockers(p,f,today,listOf(today.plusDays(1) to p)).any {it.contains("15 min")})
++        val projected=project(f)
++        assertEquals(1,projected.sessions.count {it.plan.id.startsWith("custom-running-easy-")})
++        assertEquals(emptyList<String>(),PathPrescriptionCritic.violations(projected,f))
++    }
++    @Test fun duplicateIdenticalPlannedRowsNeverInflateKnownSupportingVolume() {
++        val f=facts(listOf(run("previous-long",7,7200),run("previous-easy",6,2700),run("recent-easy",1,1200)))
++        val planned=run("planned-support",-1,3600).copy(state=ActivityState.PLANNED)
++        val withOne=f.copy(journal=f.journal.copy(input=f.journal.input.copy(activities=f.journal.input.activities+planned)))
++        val withCopies=f.copy(journal=f.journal.copy(input=f.journal.input.copy(activities=f.journal.input.activities+List(4){planned})))
++        assertEquals(D49MarathonAdmission.blockers(easy(f),withOne,today),D49MarathonAdmission.blockers(easy(f),withCopies,today))
++    }
++    @Test fun futureEnvelopeNeverPromotesTheCurrentIncompleteWeekToAReference() {
++        val f=facts(listOf(run("completed",7,2700),run("current-a",1,3600),run("current-b",2,3600),run("current-c",3,3600)))
++        val nextMonday=UltraRunning.week(now,zone).plusWeeks(1)
++        assertTrue(D49MarathonAdmission.blockers(easy(f),f,nextMonday).any {it.contains("+10 %")})
++    }
++
++}

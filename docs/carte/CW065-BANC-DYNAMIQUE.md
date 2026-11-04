@@ -1,5 +1,18 @@
 # CW065 — campagne dynamique MapLibre D20
 
+## CW078 — collecte vectorielle et mesures indépendantes
+
+La session S21+ source7a montre un fond OpenFreeMap vectoriel à 1 315 ms, après l’objectif maintenu de **1 000 ms**. Son FAILED historique reste conservé. Le profil `omt-public-45-6-effective-background-nonuniform-geography-v1` remplace le critère raster CW069 pour les prochaines collectes vectorielles, sans modifier la caméra ni les délais. Les paragraphes de calibration raster plus bas décrivent les preuves historiques, pas le nouveau profil.
+
+Le profil vectoriel exige des pixels opaques, différents du fond effectif du style et non uniformes, selon les règles de CW076. Il exige **en plus**, avant et après PixelCopy, des features effectivement rendues des seules couches de source `experience-vector`, un style/fond identique et une caméra/dimension strictement inchangée dans la fixture. Les couches produit sont exclues de cette requête. Un loader, un marqueur ou du texte sans fond géographique ne suffit pas ; ni le callback SDK ni les HTTP ne remplacent les pixels. Le coût réel des requêtes géographiques natives est conservé dans le témoin. Aucun seuil numérique de couverture/variance issu du raster n’est transposé au vectoriel. Le profil raster et ses originaux restent séparés et inchangés.
+
+Les reçus ajoutent `calibrated_basemap_visible`, `first_visible_basemap_pixel_*`, `basemap_visible_before_1000ms` et les témoins géographiques avant/après. Les anciens noms contenant `raster` restent des alias de compatibilité explicitement signalés, jamais une nouvelle prétention de raster. Les cibles restent strictes : callback positif **avant 1 000 ms**, et retour de zone connue **avant 300 ms**.
+
+Une latence froide hors cible n’interrompt plus la collecte indépendante des gestes : son assertion reste à la fin et garde le test rouge. Le sélecteur baseline écrit d’abord son témoin si une géographie a réellement été observée dans la fenêtre complète, puis rend le FAILED de latence. Le banc conserve ce rouge et peut ensuite effectuer la vraie mort du seul processus D20 et lancer le reader séparément, sur le même SHA/run, sans effacement. Une fenêtre entièrement neutre ne crée aucune baseline « zone connue ». Le reader conserve le contrôle de vrai changement de processus, source/run, dimensions, 1 000 ms et 300 ms. Il ne faut pas arrêter la campagne indépendante au seul exit non nul de la baseline froide si son témoin valable est présent.
+
+La préparation hôte du profil ne qualifie aucun nouveau PNG ni téléphone. Les originaux source7a ont été demandés pour contre-revue ; seule une nouvelle collecte physique établit les nouveaux délais. Aucun ancien FAILED n’est renommé PASS.
+
+
 Cette campagne ajoute les scénarios du complément Claude du 03/11. Les deux C10 statiques déjà réussis sur le vrai S21+ à `f17f51a6` restent acquis et ne sont pas rejoués ici. Aucun transport, cache, plafond de concurrence, service ou permission de localisation n'est changé par le banc. CW-UX27-069 corrige le critère de pixels après le faux négatif source11 ; le rouge original est conservé.
 
 ## Admission

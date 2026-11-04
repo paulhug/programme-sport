@@ -27,7 +27,7 @@ internal fun plannedFuture(pack: com.programmesport.Pack, sport: com.programmesp
 }
 
 /** Le monde de soi de l'hôte, et les plans réels qu'une action « Voir la séance » peut ouvrir. */
-internal data class SelfHost(val world: SelfWorld?, val plans: Map<String, Plan>)
+internal data class SelfHost(val world: SelfWorld?, val plans: Map<String, Plan>, val book: com.programmesport.experience.chapters.ChapterBook? = null)
 
 /**
  * Calcule, hors du fil principal, ce que le brief, l'orbe et la lentille lisent : le journal, les catalogues et le
@@ -52,5 +52,9 @@ internal fun rememberSelfHost(vm: AppModel, state: Snapshot): SelfHost {
     // A previous world can contain a now invalid plan. Expose no recommendation while
     // its keyed replacement is being computed; live-session resume remains independent.
     val current = data.value ?: SelfHost(null, emptyMap())
-    return if(state.settings.assistantHealthAccess) current else current.copy(world=current.world?.copy(healthAllowed=false,observations=emptyList()))
+    val projection = remember { com.programmesport.experience.chapters.Chapters.Projection() }
+    val world = current.world
+    val prepared = computed(world) { world?.let(projection::update) }
+    val withBook = current.copy(book = prepared.value)
+    return if(state.settings.assistantHealthAccess) withBook else withBook.copy(world=withBook.world?.copy(healthAllowed=false,observations=emptyList()))
 }

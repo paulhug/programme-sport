@@ -106,15 +106,20 @@ private data class StoryData(val book: ChapterBook, val reports: Map<String, Ses
 
 /** Hôte : la vue (chapitres, galerie, coup d'œil) et le chapitre ouvert survivent au retour d'un bilan ou d'une activité. */
 @Composable
-internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
+internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit, preparedBook: ChapterBook? = null, bookPreparedByHost: Boolean = false) {
     var view by rememberSaveable { mutableStateOf("chapters") }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
-    val data by produceState<StoryData?>(null, world) {
-        val w = world ?: return@produceState
+    // Key the state slot with equality, without hashing the complete journal into a movable group.
+    // A changed world owns a fresh empty slot immediately; cancelled work retains only its old slot.
+    var data by remember(world, preparedBook, bookPreparedByHost) { mutableStateOf<StoryData?>(null) }
+    LaunchedEffect(world, preparedBook, bookPreparedByHost) {
+        val w = world ?: return@LaunchedEffect
+        // The host already owns this computation: do not launch a competing cold read.
+        if (bookPreparedByHost && preparedBook == null) return@LaunchedEffect
         withContext(Dispatchers.Main.immediate) {
-            value = withContext(Dispatchers.Default) {
+            data = withContext(Dispatchers.Default) {
                 runCatching {
-                    val book = Chapters.book(w)
+                    val book = preparedBook ?: Chapters.book(w)
                     val reports = w.sessions.filter { it.finished != null }.associate { s ->
                         s.id to TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), w.zone)
                     }
@@ -133,6 +138,8 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
         }
         val d = data
         when {
+            world != null && d == null && preparedBook != null && view == "chapters" && openId == null ->
+                Book2027(preparedBook, act) { openId = it }
             world == null || d == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                 Text("Lecture de ton histoire…", Modifier.testTag("story-loading"))
             }
@@ -146,7 +153,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
             else -> AnimatedContent(openId?.let(d.book::month), transitionSpec = {
                 (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
             }, label = "chapter") { opened ->
-                if (opened == null) Book2027(d, act) { openId = it }
+                if (opened == null) Book2027(d.book, act) { openId = it }
                 else ChapterPage2027(world, d, opened, act, openRecap, { openId = it }, { view = "gallery" }) { openId = null }
             }
         }
@@ -156,8 +163,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
 // ── Le livre : souvenirs, années, mois ─────────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun Book2027(d: StoryData, act: (AskAction) -> Unit, open: (String) -> Unit) {
-    val book = d.book
+private fun Book2027(book: ChapterBook, act: (AskAction) -> Unit, open: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().testTag("story-book"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {

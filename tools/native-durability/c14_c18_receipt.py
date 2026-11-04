@@ -94,7 +94,7 @@ def c18(m, source, run):
           book_generator_source_revision='d3defdcf29b347bed92b2243aee7c6474d0901da',
           book_generator_function_sha256='9c32b43eda0372af74e552a65e672175d1890e0d49bd225117f7b536a60c2d8b',
           jit_scope='single instrumentation process; earlier profiles and repetitions may warm later profiles',
-          oracle_measured=False, before_after_comparison=False, years=5, months=60, signatures=300,
+          oracle_measured=False, before_after_comparison=False, years=6, months=61, signatures=300,
           fixture_exercise_id='back_squat', gallery_fixture_reached=True, gesture_count=12,
           frame_metrics_dropped_reports=0)
     check('failure_class' not in m, 'failed collection')

@@ -1,0 +1,15 @@
+/tmp/d49-marathon/after/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt:46:122: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+        val direct=RunningPrograms.build(pack,f.journal.input.copy(goals=listOf(offer.goal!!)),emptyList(),now,offer.goal!!.id)
+                                                                                                                         ^^
+reception-guard/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminProjector.kt:98:25: warning: unnecessary safe call on a non-null receiver of type 'PathMethod'.
+            offer.method?.selection?.conditions?.get("protocol") in officialRoadProtocols &&
+                        ^^
+reception-guard/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:296:37: warning: condition is always 'false'.
+                if (head == null || current == null) base
+                                    ^^^^^^^^^^^^^^^
+reception-guard/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:305:37: warning: condition is always 'false'.
+                if (head == null || current == null) base
+                                    ^^^^^^^^^^^^^^^
+reception-guard/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:312:37: warning: condition is always 'false'.
+                if (head == null || current == null) base
+                                    ^^^^^^^^^^^^^^^

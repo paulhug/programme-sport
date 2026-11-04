@@ -57,11 +57,12 @@ class NativeMapDynamicPerformanceDeviceTest {
     /** CW065 1 + 2 + pixels: one bounded grouped observation, no provider tuning. */
     @Test fun sixtySecondFollowingThenFiveScreensAndThreeZoomLevelsWithPixels() {
         DynamicScene("following-and-traversal").use { scene ->
-            scene.open()
+            val opening = scene.open()
             scene.followForSixtySeconds()
             scene.enableLocation(false)
             repeat(5) { index -> scene.panOneScreen(index + 1) }
             repeat(3) { index -> scene.zoomOutOneLevel(index + 1) }
+            scene.assertOpeningTargets(opening)
         }
     }
 
@@ -82,9 +83,10 @@ class NativeMapDynamicPerformanceDeviceTest {
             "CW065_VALIDATED_CELLULAR_CONNECTION_REQUIRED_NO_NETWORK_SWITCHING_BY_TEST"
         }
         DynamicScene("limited-cellular-following").use { scene ->
-            scene.open()
+            val opening = scene.open()
             scene.followForSixtySeconds(JSONObject().put("transport", "validated_cellular")
                 .put("external_limit_declared_kbps", limit).put("limit_independently_verified_by_test", false))
+            scene.assertOpeningTargets(opening)
         }
     }
 
@@ -93,6 +95,9 @@ class NativeMapDynamicPerformanceDeviceTest {
         DynamicScene("reopen-baseline").use { scene ->
             val opening = scene.open()
             scene.evidence.saveBaseline(opening)
+            // Preserve the real baseline even when the cold target is missed. Its
+            // FAILED verdict remains; a separate post-death reader is still meaningful.
+            scene.assertOpeningTargets(opening)
         }
     }
 
@@ -108,6 +113,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                 .put("cache_conclusion", "review_actual_pixel_presence_not_zero_http"), alreadySeenZone = true)
             assertEquals("CW069: reopening changed the calibrated map width", before.getInt("map_width_px"), after.getInt("map_width_px"))
             assertEquals("CW069: reopening changed the calibrated map height", before.getInt("map_height_px"), after.getInt("map_height_px"))
+            scene.assertOpeningTargets(after, alreadySeenZone = true)
         }
     }
 
@@ -172,11 +178,17 @@ class NativeMapDynamicPerformanceDeviceTest {
             val observation = evidence.report(extra.put("following", false)
                 .put("network", "production_guarded_osm").put("already_seen_zone", alreadySeenZone))
             assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
-            assertTrue("CW069: no non-uniform raster in the calibrated opening viewport was observed before one second", observation.getBoolean("raster_visible_before_1000ms"))
-            if (alreadySeenZone) assertTrue("CW068: already-seen zone was not observed in window pixels before 300ms",
-                observation.getBoolean("seen_zone_visible_before_300ms"))
             assertEquals("Native loading failed during opening", 0L, evidence.snapshot().failures)
             return observation
+        }
+
+        fun assertOpeningTargets(observation: JSONObject, alreadySeenZone: Boolean = false) {
+            // Observation and independent gestures/cache baselines have already been
+            // persisted. A missed strict target remains a JUnit failure, never a PASS.
+            assertTrue("CW078: no non-uniform basemap in the calibrated opening viewport was observed before one second",
+                observation.getBoolean("basemap_visible_before_1000ms"))
+            if (alreadySeenZone) assertTrue("CW068: already-seen zone was not observed in window pixels before 300ms",
+                observation.getBoolean("seen_zone_visible_before_300ms"))
         }
 
         fun enableLocation(enabled: Boolean) {

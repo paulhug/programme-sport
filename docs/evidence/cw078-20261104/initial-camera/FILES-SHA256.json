@@ -1,0 +1,20 @@
+{
+  "RECEPTION.json": "b25b07d698c3c66120f6f8c64983d6231e59a595f9d825f44f66ce8bd04d910b",
+  "exit.json": "36ddfb9e2d26b190e16cb715565e32e351a438e1a9cba5c99dca583f0f5885d0",
+  "tests.log": "11364f63836f40bfe72ca1e8779b3dfbfa35dca4b758c0d58e72b27ec685aa1d",
+  "run-command.json": "698315724e14adc7fd749c7869421221397c863003195b41524c7241a35ffce2",
+  "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "compile-command.json": "62a507a4b79fb656c06ff684b8e9fe84c04ce0bdf3d892f8dc0696c16a878e7d",
+  "initial-camera-presentation.patch": "bd34719c6b3afc5711aaab03d5a631f598349a51925bf9d56928efb1e1acecea",
+  "MapLibreRouteRenderer.after.kt": "21195cc8fe108f2c0aa103acebd07d16331df7ddda5c1d9851cc65edb0368fbb",
+  "MapLibreRouteRenderer.before.kt": "e463bb87d582d23cca6a6c15e83477a84032d04600b3493ce77b32751a6acb30",
+  "NativeMapCameraPresentationTest.kt": "e2f4b10192aa6c96fa6b63773e336e702d0904dfab1f63cd5000aca6be2b5535",
+  "NativeMapCameraPresentation.kt": "c866e8c666328e6499078a6eac78a23e00c8b3bec46e783503398ee87126c201",
+  "MapLibreMapOptions.javap": "da576a2b0a0d6f73b786d0afe68bd5aa40a6c133701c3c750671ff642c86602a",
+  "sdk-jar-pin.json": "32a74c995bef17a9cb1aba1e5dd3c5a88b816180415f7f699f678b43136f28cc",
+  "classes/META-INF/main.kotlin_module": "06d262cf732152000d8cb1453e8dc1209b37fa4411e5c4d202265ff0d18ec16d",
+  "classes/com/programmesport/adaptive/NativeMapCameraPresentationTest.class": "4f42472cf76a7a1d26e0a7d59b9fd57e2ecc414058c88e45722389c49fbb19f6",
+  "classes/com/programmesport/adaptive/NativeMapCameraPresentation.class": "1b244ea983c1ed65e1e42e4ae6b4fe7cebe635f614007d24dda3a96c9d1bc1b6",
+  "sdk-classes/org/maplibre/android/camera/CameraPosition.class": "df433e66580ac163702287f3b20f00fae63bae4d6281b610f35d7fef26887023",
+  "sdk-classes/org/maplibre/android/maps/MapLibreMapOptions.class": "cf25470d93aa586910ab334d3d5dd0ef4073ebe448a61b2b171664be3f597e11"
+}

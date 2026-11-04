@@ -1,0 +1,2813 @@
+Compiled from "MapLibreMapOptions.java"
+public class org.maplibre.android.maps.MapLibreMapOptions implements android.os.Parcelable {
+  private static final int LIGHT_GRAY;
+
+  private static final float FOUR_DP;
+
+  private static final float NINETY_TWO_DP;
+
+  private static final int UNDEFINED_COLOR;
+
+  private org.maplibre.android.camera.CameraPosition cameraPosition;
+
+  private boolean debugActive;
+
+  private boolean compassEnabled;
+
+  private boolean fadeCompassFacingNorth;
+
+  private int compassGravity;
+
+  private int[] compassMargins;
+
+  private android.graphics.drawable.Drawable compassImage;
+
+  private boolean logoEnabled;
+
+  private int logoGravity;
+
+  private int[] logoMargins;
+
+  private int attributionTintColor;
+
+  private boolean attributionEnabled;
+
+  private int attributionGravity;
+
+  private int[] attributionMargins;
+
+  private double minZoom;
+
+  private double maxZoom;
+
+  private double minPitch;
+
+  private double maxPitch;
+
+  private boolean rotateGesturesEnabled;
+
+  private boolean scrollGesturesEnabled;
+
+  private boolean horizontalScrollGesturesEnabled;
+
+  private boolean tiltGesturesEnabled;
+
+  private boolean zoomGesturesEnabled;
+
+  private boolean doubleTapGesturesEnabled;
+
+  private boolean quickZoomGesturesEnabled;
+
+  private boolean prefetchesTiles;
+
+  private int prefetchZoomDelta;
+
+  private boolean zMediaOverlay;
+
+  private boolean localIdeographFontFamilyEnabled;
+
+  private java.lang.String localIdeographFontFamily;
+
+  private java.lang.String[] localIdeographFontFamilies;
+
+  private java.lang.String apiBaseUri;
+
+  private boolean textureMode;
+
+  private boolean translucentTextureSurface;
+
+  private int foregroundLoadColor;
+
+  private float pixelRatio;
+
+  private boolean crossSourceCollisions;
+
+  private boolean actionJournalEnabled;
+
+  private java.lang.String actionJournalPath;
+
+  private long actionJournalLogFileSize;
+
+  private long actionJournalLogFileCount;
+
+  private int actionJournalRenderingReportInterval;
+
+  private boolean asyncRendererCleanup;
+
+  private boolean fastPFOREnabled;
+
+  public static final android.os.Parcelable$Creator<org.maplibre.android.maps.MapLibreMapOptions> CREATOR;
+
+  public org.maplibre.android.maps.MapLibreMapOptions();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: iconst_1
+       6: putfield      #7                  // Field compassEnabled:Z
+       9: aload_0
+      10: iconst_1
+      11: putfield      #13                 // Field fadeCompassFacingNorth:Z
+      14: aload_0
+      15: ldc           #18                 // int 8388661
+      17: putfield      #19                 // Field compassGravity:I
+      20: aload_0
+      21: iconst_1
+      22: putfield      #23                 // Field logoEnabled:Z
+      25: aload_0
+      26: ldc           #26                 // int 8388691
+      28: putfield      #27                 // Field logoGravity:I
+      31: aload_0
+      32: iconst_m1
+      33: putfield      #30                 // Field attributionTintColor:I
+      36: aload_0
+      37: iconst_1
+      38: putfield      #33                 // Field attributionEnabled:Z
+      41: aload_0
+      42: ldc           #26                 // int 8388691
+      44: putfield      #36                 // Field attributionGravity:I
+      47: aload_0
+      48: dconst_0
+      49: putfield      #41                 // Field minZoom:D
+      52: aload_0
+      53: ldc2_w        #45                 // double 25.5d
+      56: putfield      #47                 // Field maxZoom:D
+      59: aload_0
+      60: dconst_0
+      61: putfield      #50                 // Field minPitch:D
+      64: aload_0
+      65: ldc2_w        #53                 // double 60.0d
+      68: putfield      #55                 // Field maxPitch:D
+      71: aload_0
+      72: iconst_1
+      73: putfield      #58                 // Field rotateGesturesEnabled:Z
+      76: aload_0
+      77: iconst_1
+      78: putfield      #61                 // Field scrollGesturesEnabled:Z
+      81: aload_0
+      82: iconst_1
+      83: putfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+      86: aload_0
+      87: iconst_1
+      88: putfield      #67                 // Field tiltGesturesEnabled:Z
+      91: aload_0
+      92: iconst_1
+      93: putfield      #70                 // Field zoomGesturesEnabled:Z
+      96: aload_0
+      97: iconst_1
+      98: putfield      #73                 // Field doubleTapGesturesEnabled:Z
+     101: aload_0
+     102: iconst_1
+     103: putfield      #76                 // Field quickZoomGesturesEnabled:Z
+     106: aload_0
+     107: iconst_1
+     108: putfield      #79                 // Field prefetchesTiles:Z
+     111: aload_0
+     112: iconst_4
+     113: putfield      #82                 // Field prefetchZoomDelta:I
+     116: aload_0
+     117: iconst_0
+     118: putfield      #85                 // Field zMediaOverlay:Z
+     121: aload_0
+     122: iconst_1
+     123: putfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+     126: aload_0
+     127: iconst_1
+     128: putfield      #91                 // Field crossSourceCollisions:Z
+     131: aload_0
+     132: iconst_0
+     133: putfield      #94                 // Field actionJournalEnabled:Z
+     136: aload_0
+     137: ldc           #97                 // String
+     139: putfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+     142: aload_0
+     143: ldc2_w        #103                // long 1048576l
+     146: putfield      #105                // Field actionJournalLogFileSize:J
+     149: aload_0
+     150: ldc2_w        #109                // long 5l
+     153: putfield      #111                // Field actionJournalLogFileCount:J
+     156: aload_0
+     157: bipush        60
+     159: putfield      #114                // Field actionJournalRenderingReportInterval:I
+     162: aload_0
+     163: iconst_0
+     164: putfield      #117                // Field asyncRendererCleanup:Z
+     167: aload_0
+     168: iconst_0
+     169: putfield      #120                // Field fastPFOREnabled:Z
+     172: return
+
+  private org.maplibre.android.maps.MapLibreMapOptions(android.os.Parcel);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: iconst_1
+       6: putfield      #7                  // Field compassEnabled:Z
+       9: aload_0
+      10: iconst_1
+      11: putfield      #13                 // Field fadeCompassFacingNorth:Z
+      14: aload_0
+      15: ldc           #18                 // int 8388661
+      17: putfield      #19                 // Field compassGravity:I
+      20: aload_0
+      21: iconst_1
+      22: putfield      #23                 // Field logoEnabled:Z
+      25: aload_0
+      26: ldc           #26                 // int 8388691
+      28: putfield      #27                 // Field logoGravity:I
+      31: aload_0
+      32: iconst_m1
+      33: putfield      #30                 // Field attributionTintColor:I
+      36: aload_0
+      37: iconst_1
+      38: putfield      #33                 // Field attributionEnabled:Z
+      41: aload_0
+      42: ldc           #26                 // int 8388691
+      44: putfield      #36                 // Field attributionGravity:I
+      47: aload_0
+      48: dconst_0
+      49: putfield      #41                 // Field minZoom:D
+      52: aload_0
+      53: ldc2_w        #45                 // double 25.5d
+      56: putfield      #47                 // Field maxZoom:D
+      59: aload_0
+      60: dconst_0
+      61: putfield      #50                 // Field minPitch:D
+      64: aload_0
+      65: ldc2_w        #53                 // double 60.0d
+      68: putfield      #55                 // Field maxPitch:D
+      71: aload_0
+      72: iconst_1
+      73: putfield      #58                 // Field rotateGesturesEnabled:Z
+      76: aload_0
+      77: iconst_1
+      78: putfield      #61                 // Field scrollGesturesEnabled:Z
+      81: aload_0
+      82: iconst_1
+      83: putfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+      86: aload_0
+      87: iconst_1
+      88: putfield      #67                 // Field tiltGesturesEnabled:Z
+      91: aload_0
+      92: iconst_1
+      93: putfield      #70                 // Field zoomGesturesEnabled:Z
+      96: aload_0
+      97: iconst_1
+      98: putfield      #73                 // Field doubleTapGesturesEnabled:Z
+     101: aload_0
+     102: iconst_1
+     103: putfield      #76                 // Field quickZoomGesturesEnabled:Z
+     106: aload_0
+     107: iconst_1
+     108: putfield      #79                 // Field prefetchesTiles:Z
+     111: aload_0
+     112: iconst_4
+     113: putfield      #82                 // Field prefetchZoomDelta:I
+     116: aload_0
+     117: iconst_0
+     118: putfield      #85                 // Field zMediaOverlay:Z
+     121: aload_0
+     122: iconst_1
+     123: putfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+     126: aload_0
+     127: iconst_1
+     128: putfield      #91                 // Field crossSourceCollisions:Z
+     131: aload_0
+     132: iconst_0
+     133: putfield      #94                 // Field actionJournalEnabled:Z
+     136: aload_0
+     137: ldc           #97                 // String
+     139: putfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+     142: aload_0
+     143: ldc2_w        #103                // long 1048576l
+     146: putfield      #105                // Field actionJournalLogFileSize:J
+     149: aload_0
+     150: ldc2_w        #109                // long 5l
+     153: putfield      #111                // Field actionJournalLogFileCount:J
+     156: aload_0
+     157: bipush        60
+     159: putfield      #114                // Field actionJournalRenderingReportInterval:I
+     162: aload_0
+     163: iconst_0
+     164: putfield      #117                // Field asyncRendererCleanup:Z
+     167: aload_0
+     168: iconst_0
+     169: putfield      #120                // Field fastPFOREnabled:Z
+     172: aload_0
+     173: aload_1
+     174: ldc           #123                // class org/maplibre/android/camera/CameraPosition
+     176: invokevirtual #125                // Method java/lang/Class.getClassLoader:()Ljava/lang/ClassLoader;
+     179: invokevirtual #131                // Method android/os/Parcel.readParcelable:(Ljava/lang/ClassLoader;)Landroid/os/Parcelable;
+     182: checkcast     #123                // class org/maplibre/android/camera/CameraPosition
+     185: putfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+     188: aload_0
+     189: aload_1
+     190: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     193: ifeq          200
+     196: iconst_1
+     197: goto          201
+     200: iconst_0
+     201: putfield      #145                // Field debugActive:Z
+     204: aload_0
+     205: aload_1
+     206: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     209: ifeq          216
+     212: iconst_1
+     213: goto          217
+     216: iconst_0
+     217: putfield      #7                  // Field compassEnabled:Z
+     220: aload_0
+     221: aload_1
+     222: invokevirtual #148                // Method android/os/Parcel.readInt:()I
+     225: putfield      #19                 // Field compassGravity:I
+     228: aload_0
+     229: aload_1
+     230: invokevirtual #152                // Method android/os/Parcel.createIntArray:()[I
+     233: putfield      #156                // Field compassMargins:[I
+     236: aload_0
+     237: aload_1
+     238: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     241: ifeq          248
+     244: iconst_1
+     245: goto          249
+     248: iconst_0
+     249: putfield      #13                 // Field fadeCompassFacingNorth:Z
+     252: aload_1
+     253: aload_0
+     254: invokevirtual #160                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+     257: invokevirtual #125                // Method java/lang/Class.getClassLoader:()Ljava/lang/ClassLoader;
+     260: invokevirtual #131                // Method android/os/Parcel.readParcelable:(Ljava/lang/ClassLoader;)Landroid/os/Parcelable;
+     263: checkcast     #164                // class android/graphics/Bitmap
+     266: astore_2
+     267: aload_2
+     268: ifnull        283
+     271: aload_0
+     272: new           #166                // class android/graphics/drawable/BitmapDrawable
+     275: dup
+     276: aload_2
+     277: invokespecial #168                // Method android/graphics/drawable/BitmapDrawable."<init>":(Landroid/graphics/Bitmap;)V
+     280: putfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+     283: aload_0
+     284: aload_1
+     285: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     288: ifeq          295
+     291: iconst_1
+     292: goto          296
+     295: iconst_0
+     296: putfield      #23                 // Field logoEnabled:Z
+     299: aload_0
+     300: aload_1
+     301: invokevirtual #148                // Method android/os/Parcel.readInt:()I
+     304: putfield      #27                 // Field logoGravity:I
+     307: aload_0
+     308: aload_1
+     309: invokevirtual #152                // Method android/os/Parcel.createIntArray:()[I
+     312: putfield      #175                // Field logoMargins:[I
+     315: aload_0
+     316: aload_1
+     317: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     320: ifeq          327
+     323: iconst_1
+     324: goto          328
+     327: iconst_0
+     328: putfield      #33                 // Field attributionEnabled:Z
+     331: aload_0
+     332: aload_1
+     333: invokevirtual #148                // Method android/os/Parcel.readInt:()I
+     336: putfield      #36                 // Field attributionGravity:I
+     339: aload_0
+     340: aload_1
+     341: invokevirtual #152                // Method android/os/Parcel.createIntArray:()[I
+     344: putfield      #178                // Field attributionMargins:[I
+     347: aload_0
+     348: aload_1
+     349: invokevirtual #148                // Method android/os/Parcel.readInt:()I
+     352: putfield      #30                 // Field attributionTintColor:I
+     355: aload_0
+     356: aload_1
+     357: invokevirtual #181                // Method android/os/Parcel.readDouble:()D
+     360: putfield      #41                 // Field minZoom:D
+     363: aload_0
+     364: aload_1
+     365: invokevirtual #181                // Method android/os/Parcel.readDouble:()D
+     368: putfield      #47                 // Field maxZoom:D
+     371: aload_0
+     372: aload_1
+     373: invokevirtual #181                // Method android/os/Parcel.readDouble:()D
+     376: putfield      #50                 // Field minPitch:D
+     379: aload_0
+     380: aload_1
+     381: invokevirtual #181                // Method android/os/Parcel.readDouble:()D
+     384: putfield      #55                 // Field maxPitch:D
+     387: aload_0
+     388: aload_1
+     389: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     392: ifeq          399
+     395: iconst_1
+     396: goto          400
+     399: iconst_0
+     400: putfield      #58                 // Field rotateGesturesEnabled:Z
+     403: aload_0
+     404: aload_1
+     405: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     408: ifeq          415
+     411: iconst_1
+     412: goto          416
+     415: iconst_0
+     416: putfield      #61                 // Field scrollGesturesEnabled:Z
+     419: aload_0
+     420: aload_1
+     421: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     424: ifeq          431
+     427: iconst_1
+     428: goto          432
+     431: iconst_0
+     432: putfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+     435: aload_0
+     436: aload_1
+     437: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     440: ifeq          447
+     443: iconst_1
+     444: goto          448
+     447: iconst_0
+     448: putfield      #67                 // Field tiltGesturesEnabled:Z
+     451: aload_0
+     452: aload_1
+     453: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     456: ifeq          463
+     459: iconst_1
+     460: goto          464
+     463: iconst_0
+     464: putfield      #70                 // Field zoomGesturesEnabled:Z
+     467: aload_0
+     468: aload_1
+     469: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     472: ifeq          479
+     475: iconst_1
+     476: goto          480
+     479: iconst_0
+     480: putfield      #73                 // Field doubleTapGesturesEnabled:Z
+     483: aload_0
+     484: aload_1
+     485: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     488: ifeq          495
+     491: iconst_1
+     492: goto          496
+     495: iconst_0
+     496: putfield      #76                 // Field quickZoomGesturesEnabled:Z
+     499: aload_0
+     500: aload_1
+     501: invokevirtual #185                // Method android/os/Parcel.readString:()Ljava/lang/String;
+     504: putfield      #189                // Field apiBaseUri:Ljava/lang/String;
+     507: aload_0
+     508: aload_1
+     509: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     512: ifeq          519
+     515: iconst_1
+     516: goto          520
+     519: iconst_0
+     520: putfield      #192                // Field textureMode:Z
+     523: aload_0
+     524: aload_1
+     525: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     528: ifeq          535
+     531: iconst_1
+     532: goto          536
+     535: iconst_0
+     536: putfield      #195                // Field translucentTextureSurface:Z
+     539: aload_0
+     540: aload_1
+     541: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     544: ifeq          551
+     547: iconst_1
+     548: goto          552
+     551: iconst_0
+     552: putfield      #79                 // Field prefetchesTiles:Z
+     555: aload_0
+     556: aload_1
+     557: invokevirtual #148                // Method android/os/Parcel.readInt:()I
+     560: putfield      #82                 // Field prefetchZoomDelta:I
+     563: aload_0
+     564: aload_1
+     565: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     568: ifeq          575
+     571: iconst_1
+     572: goto          576
+     575: iconst_0
+     576: putfield      #85                 // Field zMediaOverlay:Z
+     579: aload_0
+     580: aload_1
+     581: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     584: ifeq          591
+     587: iconst_1
+     588: goto          592
+     591: iconst_0
+     592: putfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+     595: aload_0
+     596: aload_1
+     597: invokevirtual #185                // Method android/os/Parcel.readString:()Ljava/lang/String;
+     600: putfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+     603: aload_0
+     604: aload_1
+     605: invokevirtual #201                // Method android/os/Parcel.createStringArray:()[Ljava/lang/String;
+     608: putfield      #205                // Field localIdeographFontFamilies:[Ljava/lang/String;
+     611: aload_0
+     612: aload_1
+     613: invokevirtual #209                // Method android/os/Parcel.readFloat:()F
+     616: putfield      #213                // Field pixelRatio:F
+     619: aload_0
+     620: aload_1
+     621: invokevirtual #148                // Method android/os/Parcel.readInt:()I
+     624: putfield      #217                // Field foregroundLoadColor:I
+     627: aload_0
+     628: aload_1
+     629: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     632: ifeq          639
+     635: iconst_1
+     636: goto          640
+     639: iconst_0
+     640: putfield      #91                 // Field crossSourceCollisions:Z
+     643: aload_0
+     644: aload_1
+     645: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     648: ifeq          655
+     651: iconst_1
+     652: goto          656
+     655: iconst_0
+     656: putfield      #94                 // Field actionJournalEnabled:Z
+     659: aload_0
+     660: aload_1
+     661: invokevirtual #185                // Method android/os/Parcel.readString:()Ljava/lang/String;
+     664: putfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+     667: aload_0
+     668: aload_1
+     669: invokevirtual #220                // Method android/os/Parcel.readLong:()J
+     672: putfield      #105                // Field actionJournalLogFileSize:J
+     675: aload_0
+     676: aload_1
+     677: invokevirtual #220                // Method android/os/Parcel.readLong:()J
+     680: putfield      #111                // Field actionJournalLogFileCount:J
+     683: aload_0
+     684: aload_1
+     685: invokevirtual #148                // Method android/os/Parcel.readInt:()I
+     688: putfield      #114                // Field actionJournalRenderingReportInterval:I
+     691: aload_0
+     692: aload_1
+     693: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     696: ifeq          703
+     699: iconst_1
+     700: goto          704
+     703: iconst_0
+     704: putfield      #117                // Field asyncRendererCleanup:Z
+     707: aload_0
+     708: aload_1
+     709: invokevirtual #141                // Method android/os/Parcel.readByte:()B
+     712: ifeq          719
+     715: iconst_1
+     716: goto          720
+     719: iconst_0
+     720: putfield      #120                // Field fastPFOREnabled:Z
+     723: return
+
+  public static org.maplibre.android.maps.MapLibreMapOptions createFromAttributes(android.content.Context);
+    Code:
+       0: aload_0
+       1: aconst_null
+       2: invokestatic  #224                // Method createFromAttributes:(Landroid/content/Context;Landroid/util/AttributeSet;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+       5: areturn
+
+  public static org.maplibre.android.maps.MapLibreMapOptions createFromAttributes(android.content.Context, android.util.AttributeSet);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: getstatic     #228                // Field org/maplibre/android/R$styleable.maplibre_MapView:[I
+       5: iconst_0
+       6: iconst_0
+       7: invokevirtual #233                // Method android/content/Context.obtainStyledAttributes:(Landroid/util/AttributeSet;[III)Landroid/content/res/TypedArray;
+      10: astore_2
+      11: new           #8                  // class org/maplibre/android/maps/MapLibreMapOptions
+      14: dup
+      15: invokespecial #239                // Method "<init>":()V
+      18: aload_0
+      19: aload_2
+      20: invokestatic  #240                // Method createFromAttributes:(Lorg/maplibre/android/maps/MapLibreMapOptions;Landroid/content/Context;Landroid/content/res/TypedArray;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+      23: areturn
+
+  static org.maplibre.android.maps.MapLibreMapOptions createFromAttributes(org.maplibre.android.maps.MapLibreMapOptions, android.content.Context, android.content.res.TypedArray);
+    Code:
+       0: aload_1
+       1: invokevirtual #243                // Method android/content/Context.getResources:()Landroid/content/res/Resources;
+       4: invokevirtual #247                // Method android/content/res/Resources.getDisplayMetrics:()Landroid/util/DisplayMetrics;
+       7: getfield      #253                // Field android/util/DisplayMetrics.density:F
+      10: fstore_3
+      11: aload_0
+      12: aload_1
+      13: invokevirtual #258                // Method android/content/Context.getFilesDir:()Ljava/io/File;
+      16: invokevirtual #262                // Method java/io/File.getAbsolutePath:()Ljava/lang/String;
+      19: invokevirtual #267                // Method actionJournalPath:(Ljava/lang/String;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+      22: pop
+      23: aload_0
+      24: new           #270                // class org/maplibre/android/camera/CameraPosition$Builder
+      27: dup
+      28: aload_2
+      29: invokespecial #272                // Method org/maplibre/android/camera/CameraPosition$Builder."<init>":(Landroid/content/res/TypedArray;)V
+      32: invokevirtual #275                // Method org/maplibre/android/camera/CameraPosition$Builder.build:()Lorg/maplibre/android/camera/CameraPosition;
+      35: invokevirtual #279                // Method camera:(Lorg/maplibre/android/camera/CameraPosition;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+      38: pop
+      39: aload_0
+      40: aload_2
+      41: getstatic     #283                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_apiBaseUrl:I
+      44: invokevirtual #286                // Method android/content/res/TypedArray.getString:(I)Ljava/lang/String;
+      47: invokevirtual #292                // Method apiBaseUrl:(Ljava/lang/String;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+      50: pop
+      51: aload_2
+      52: getstatic     #295                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_apiBaseUri:I
+      55: invokevirtual #286                // Method android/content/res/TypedArray.getString:(I)Ljava/lang/String;
+      58: astore        4
+      60: aload         4
+      62: invokestatic  #298                // Method android/text/TextUtils.isEmpty:(Ljava/lang/CharSequence;)Z
+      65: ifne          75
+      68: aload_0
+      69: aload         4
+      71: invokevirtual #304                // Method apiBaseUri:(Ljava/lang/String;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+      74: pop
+      75: aload_0
+      76: aload_2
+      77: getstatic     #306                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiZoomGestures:I
+      80: iconst_1
+      81: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+      84: invokevirtual #313                // Method zoomGesturesEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+      87: pop
+      88: aload_0
+      89: aload_2
+      90: getstatic     #316                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiScrollGestures:I
+      93: iconst_1
+      94: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+      97: invokevirtual #319                // Method scrollGesturesEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     100: pop
+     101: aload_0
+     102: aload_2
+     103: getstatic     #321                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiHorizontalScrollGestures:I
+     106: iconst_1
+     107: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     110: invokevirtual #324                // Method horizontalScrollGesturesEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     113: pop
+     114: aload_0
+     115: aload_2
+     116: getstatic     #326                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiRotateGestures:I
+     119: iconst_1
+     120: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     123: invokevirtual #329                // Method rotateGesturesEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     126: pop
+     127: aload_0
+     128: aload_2
+     129: getstatic     #331                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiTiltGestures:I
+     132: iconst_1
+     133: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     136: invokevirtual #334                // Method tiltGesturesEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     139: pop
+     140: aload_0
+     141: aload_2
+     142: getstatic     #336                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiDoubleTapGestures:I
+     145: iconst_1
+     146: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     149: invokevirtual #339                // Method doubleTapGesturesEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     152: pop
+     153: aload_0
+     154: aload_2
+     155: getstatic     #341                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiQuickZoomGestures:I
+     158: iconst_1
+     159: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     162: invokevirtual #344                // Method quickZoomGesturesEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     165: pop
+     166: aload_0
+     167: aload_2
+     168: getstatic     #346                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_cameraZoomMax:I
+     171: ldc_w         #349                // float 25.5f
+     174: invokevirtual #350                // Method android/content/res/TypedArray.getFloat:(IF)F
+     177: f2d
+     178: invokevirtual #354                // Method maxZoomPreference:(D)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     181: pop
+     182: aload_0
+     183: aload_2
+     184: getstatic     #358                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_cameraZoomMin:I
+     187: fconst_0
+     188: invokevirtual #350                // Method android/content/res/TypedArray.getFloat:(IF)F
+     191: f2d
+     192: invokevirtual #361                // Method minZoomPreference:(D)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     195: pop
+     196: aload_0
+     197: aload_2
+     198: getstatic     #364                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_cameraPitchMax:I
+     201: ldc_w         #367                // float 60.0f
+     204: invokevirtual #350                // Method android/content/res/TypedArray.getFloat:(IF)F
+     207: f2d
+     208: invokevirtual #368                // Method maxPitchPreference:(D)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     211: pop
+     212: aload_0
+     213: aload_2
+     214: getstatic     #371                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_cameraPitchMin:I
+     217: fconst_0
+     218: invokevirtual #350                // Method android/content/res/TypedArray.getFloat:(IF)F
+     221: f2d
+     222: invokevirtual #374                // Method minPitchPreference:(D)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     225: pop
+     226: aload_0
+     227: aload_2
+     228: getstatic     #377                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiCompass:I
+     231: iconst_1
+     232: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     235: invokevirtual #380                // Method compassEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     238: pop
+     239: aload_0
+     240: aload_2
+     241: getstatic     #382                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiCompassGravity:I
+     244: ldc           #18                 // int 8388661
+     246: invokevirtual #385                // Method android/content/res/TypedArray.getInt:(II)I
+     249: invokevirtual #389                // Method compassGravity:(I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     252: pop
+     253: aload_0
+     254: iconst_4
+     255: newarray       int
+     257: dup
+     258: iconst_0
+     259: aload_2
+     260: getstatic     #392                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiCompassMarginLeft:I
+     263: ldc_w         #395                // float 4.0f
+     266: fload_3
+     267: fmul
+     268: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     271: f2i
+     272: iastore
+     273: dup
+     274: iconst_1
+     275: aload_2
+     276: getstatic     #399                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiCompassMarginTop:I
+     279: ldc_w         #395                // float 4.0f
+     282: fload_3
+     283: fmul
+     284: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     287: f2i
+     288: iastore
+     289: dup
+     290: iconst_2
+     291: aload_2
+     292: getstatic     #402                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiCompassMarginRight:I
+     295: ldc_w         #395                // float 4.0f
+     298: fload_3
+     299: fmul
+     300: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     303: f2i
+     304: iastore
+     305: dup
+     306: iconst_3
+     307: aload_2
+     308: getstatic     #405                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiCompassMarginBottom:I
+     311: ldc_w         #395                // float 4.0f
+     314: fload_3
+     315: fmul
+     316: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     319: f2i
+     320: iastore
+     321: invokevirtual #408                // Method compassMargins:([I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     324: pop
+     325: aload_0
+     326: aload_2
+     327: getstatic     #411                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiCompassFadeFacingNorth:I
+     330: iconst_1
+     331: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     334: invokevirtual #414                // Method compassFadesWhenFacingNorth:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     337: pop
+     338: aload_2
+     339: getstatic     #417                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiCompassDrawable:I
+     342: invokevirtual #420                // Method android/content/res/TypedArray.getDrawable:(I)Landroid/graphics/drawable/Drawable;
+     345: astore        5
+     347: aload         5
+     349: ifnonnull     365
+     352: aload_1
+     353: invokevirtual #243                // Method android/content/Context.getResources:()Landroid/content/res/Resources;
+     356: getstatic     #424                // Field org/maplibre/android/R$drawable.maplibre_compass_icon:I
+     359: aconst_null
+     360: invokestatic  #429                // Method androidx/core/content/res/ResourcesCompat.getDrawable:(Landroid/content/res/Resources;ILandroid/content/res/Resources$Theme;)Landroid/graphics/drawable/Drawable;
+     363: astore        5
+     365: aload_0
+     366: aload         5
+     368: invokevirtual #434                // Method compassImage:(Landroid/graphics/drawable/Drawable;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     371: pop
+     372: aload_0
+     373: aload_2
+     374: getstatic     #437                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiLogo:I
+     377: iconst_1
+     378: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     381: invokevirtual #440                // Method logoEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     384: pop
+     385: aload_0
+     386: aload_2
+     387: getstatic     #442                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiLogoGravity:I
+     390: ldc           #26                 // int 8388691
+     392: invokevirtual #385                // Method android/content/res/TypedArray.getInt:(II)I
+     395: invokevirtual #445                // Method logoGravity:(I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     398: pop
+     399: aload_0
+     400: iconst_4
+     401: newarray       int
+     403: dup
+     404: iconst_0
+     405: aload_2
+     406: getstatic     #447                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiLogoMarginLeft:I
+     409: ldc_w         #395                // float 4.0f
+     412: fload_3
+     413: fmul
+     414: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     417: f2i
+     418: iastore
+     419: dup
+     420: iconst_1
+     421: aload_2
+     422: getstatic     #450                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiLogoMarginTop:I
+     425: ldc_w         #395                // float 4.0f
+     428: fload_3
+     429: fmul
+     430: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     433: f2i
+     434: iastore
+     435: dup
+     436: iconst_2
+     437: aload_2
+     438: getstatic     #453                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiLogoMarginRight:I
+     441: ldc_w         #395                // float 4.0f
+     444: fload_3
+     445: fmul
+     446: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     449: f2i
+     450: iastore
+     451: dup
+     452: iconst_3
+     453: aload_2
+     454: getstatic     #456                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiLogoMarginBottom:I
+     457: ldc_w         #395                // float 4.0f
+     460: fload_3
+     461: fmul
+     462: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     465: f2i
+     466: iastore
+     467: invokevirtual #459                // Method logoMargins:([I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     470: pop
+     471: aload_0
+     472: aload_2
+     473: getstatic     #461                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiAttributionTintColor:I
+     476: iconst_m1
+     477: invokevirtual #464                // Method android/content/res/TypedArray.getColor:(II)I
+     480: invokevirtual #467                // Method attributionTintColor:(I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     483: pop
+     484: aload_0
+     485: aload_2
+     486: getstatic     #469                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiAttribution:I
+     489: iconst_1
+     490: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     493: invokevirtual #472                // Method attributionEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     496: pop
+     497: aload_0
+     498: aload_2
+     499: getstatic     #474                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiAttributionGravity:I
+     502: ldc           #26                 // int 8388691
+     504: invokevirtual #385                // Method android/content/res/TypedArray.getInt:(II)I
+     507: invokevirtual #477                // Method attributionGravity:(I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     510: pop
+     511: aload_0
+     512: iconst_4
+     513: newarray       int
+     515: dup
+     516: iconst_0
+     517: aload_2
+     518: getstatic     #479                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiAttributionMarginLeft:I
+     521: ldc_w         #482                // float 92.0f
+     524: fload_3
+     525: fmul
+     526: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     529: f2i
+     530: iastore
+     531: dup
+     532: iconst_1
+     533: aload_2
+     534: getstatic     #483                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiAttributionMarginTop:I
+     537: ldc_w         #395                // float 4.0f
+     540: fload_3
+     541: fmul
+     542: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     545: f2i
+     546: iastore
+     547: dup
+     548: iconst_2
+     549: aload_2
+     550: getstatic     #486                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiAttributionMarginRight:I
+     553: ldc_w         #395                // float 4.0f
+     556: fload_3
+     557: fmul
+     558: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     561: f2i
+     562: iastore
+     563: dup
+     564: iconst_3
+     565: aload_2
+     566: getstatic     #489                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_uiAttributionMarginBottom:I
+     569: ldc_w         #395                // float 4.0f
+     572: fload_3
+     573: fmul
+     574: invokevirtual #396                // Method android/content/res/TypedArray.getDimension:(IF)F
+     577: f2i
+     578: iastore
+     579: invokevirtual #492                // Method attributionMargins:([I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     582: pop
+     583: aload_0
+     584: aload_2
+     585: getstatic     #494                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_renderTextureMode:I
+     588: iconst_0
+     589: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     592: invokevirtual #497                // Method textureMode:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     595: pop
+     596: aload_0
+     597: aload_2
+     598: getstatic     #499                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_renderTextureTranslucentSurface:I
+     601: iconst_0
+     602: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     605: invokevirtual #502                // Method translucentTextureSurface:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     608: pop
+     609: aload_0
+     610: aload_2
+     611: getstatic     #504                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_enableTilePrefetch:I
+     614: iconst_1
+     615: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     618: invokevirtual #507                // Method setPrefetchesTiles:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     621: pop
+     622: aload_0
+     623: aload_2
+     624: getstatic     #510                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_prefetchZoomDelta:I
+     627: iconst_4
+     628: invokevirtual #385                // Method android/content/res/TypedArray.getInt:(II)I
+     631: invokevirtual #513                // Method setPrefetchZoomDelta:(I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     634: pop
+     635: aload_0
+     636: aload_2
+     637: getstatic     #516                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_enableZMediaOverlay:I
+     640: iconst_0
+     641: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     644: invokevirtual #519                // Method renderSurfaceOnTop:(Z)V
+     647: aload_0
+     648: aload_2
+     649: getstatic     #523                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_localIdeographEnabled:I
+     652: iconst_1
+     653: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     656: putfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+     659: aload_2
+     660: getstatic     #526                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_localIdeographFontFamilies:I
+     663: iconst_0
+     664: invokevirtual #529                // Method android/content/res/TypedArray.getResourceId:(II)I
+     667: istore        6
+     669: iload         6
+     671: ifeq          695
+     674: aload_1
+     675: invokevirtual #243                // Method android/content/Context.getResources:()Landroid/content/res/Resources;
+     678: iload         6
+     680: invokevirtual #532                // Method android/content/res/Resources.getStringArray:(I)[Ljava/lang/String;
+     683: astore        7
+     685: aload_0
+     686: aload         7
+     688: invokevirtual #536                // Method localIdeographFontFamily:([Ljava/lang/String;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     691: pop
+     692: goto          721
+     695: aload_2
+     696: getstatic     #539                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_localIdeographFontFamily:I
+     699: invokevirtual #286                // Method android/content/res/TypedArray.getString:(I)Ljava/lang/String;
+     702: astore        7
+     704: aload         7
+     706: ifnonnull     714
+     709: ldc_w         #542                // String sans-serif
+     712: astore        7
+     714: aload_0
+     715: aload         7
+     717: invokevirtual #544                // Method localIdeographFontFamily:(Ljava/lang/String;)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     720: pop
+     721: aload_0
+     722: aload_2
+     723: getstatic     #546                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_pixelRatio:I
+     726: fconst_0
+     727: invokevirtual #350                // Method android/content/res/TypedArray.getFloat:(IF)F
+     730: invokevirtual #549                // Method pixelRatio:(F)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     733: pop
+     734: aload_0
+     735: aload_2
+     736: getstatic     #552                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_foregroundLoadColor:I
+     739: ldc_w         #555                // int -988703
+     742: invokevirtual #385                // Method android/content/res/TypedArray.getInt:(II)I
+     745: invokevirtual #556                // Method foregroundLoadColor:(I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     748: pop
+     749: aload_0
+     750: aload_2
+     751: getstatic     #558                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_cross_source_collisions:I
+     754: iconst_1
+     755: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     758: invokevirtual #561                // Method crossSourceCollisions:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     761: pop
+     762: aload_0
+     763: aload_2
+     764: getstatic     #563                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_actionJournalEnabled:I
+     767: iconst_0
+     768: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     771: invokevirtual #566                // Method actionJournalEnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     774: pop
+     775: aload_0
+     776: aload_2
+     777: getstatic     #568                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_actionJournalLogFileSize:I
+     780: ldc_w         #571                // int 1048576
+     783: invokevirtual #572                // Method android/content/res/TypedArray.getInteger:(II)I
+     786: i2l
+     787: invokevirtual #575                // Method actionJournalLogFileSize:(J)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     790: pop
+     791: aload_0
+     792: aload_2
+     793: getstatic     #578                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_actionJournalLogFileCount:I
+     796: iconst_5
+     797: invokevirtual #572                // Method android/content/res/TypedArray.getInteger:(II)I
+     800: i2l
+     801: invokevirtual #581                // Method actionJournalLogFileCount:(J)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     804: pop
+     805: aload_0
+     806: aload_2
+     807: getstatic     #583                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_actionJournalRenderingReportInterval:I
+     810: bipush        60
+     812: invokevirtual #572                // Method android/content/res/TypedArray.getInteger:(II)I
+     815: invokevirtual #586                // Method actionJournalRenderingReportInterval:(I)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     818: pop
+     819: aload_0
+     820: aload_2
+     821: getstatic     #588                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_asyncRendererCleanup:I
+     824: iconst_0
+     825: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     828: invokevirtual #591                // Method asyncRendererCleanup:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     831: pop
+     832: aload_0
+     833: aload_2
+     834: getstatic     #593                // Field org/maplibre/android/R$styleable.maplibre_MapView_maplibre_fastPFOREnabled:I
+     837: iconst_0
+     838: invokevirtual #309                // Method android/content/res/TypedArray.getBoolean:(IZ)Z
+     841: invokevirtual #596                // Method fastPFOREnabled:(Z)Lorg/maplibre/android/maps/MapLibreMapOptions;
+     844: pop
+     845: aload_2
+     846: invokevirtual #598                // Method android/content/res/TypedArray.recycle:()V
+     849: goto          861
+     852: astore        8
+     854: aload_2
+     855: invokevirtual #598                // Method android/content/res/TypedArray.recycle:()V
+     858: aload         8
+     860: athrow
+     861: aload_0
+     862: areturn
+    Exception table:
+       from    to  target type
+          23   845   852   any
+         852   854   852   any
+
+  public org.maplibre.android.maps.MapLibreMapOptions apiBaseUrl(java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #189                // Field apiBaseUri:Ljava/lang/String;
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions apiBaseUri(java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #189                // Field apiBaseUri:Ljava/lang/String;
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions camera(org.maplibre.android.camera.CameraPosition);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions debugActive(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #145                // Field debugActive:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions minZoomPreference(double);
+    Code:
+       0: aload_0
+       1: dload_1
+       2: putfield      #41                 // Field minZoom:D
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions maxZoomPreference(double);
+    Code:
+       0: aload_0
+       1: dload_1
+       2: putfield      #47                 // Field maxZoom:D
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions minPitchPreference(double);
+    Code:
+       0: aload_0
+       1: dload_1
+       2: putfield      #50                 // Field minPitch:D
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions maxPitchPreference(double);
+    Code:
+       0: aload_0
+       1: dload_1
+       2: putfield      #55                 // Field maxPitch:D
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions compassEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #7                  // Field compassEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions compassGravity(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #19                 // Field compassGravity:I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions compassMargins(int[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #156                // Field compassMargins:[I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions compassFadesWhenFacingNorth(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #13                 // Field fadeCompassFacingNorth:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions compassImage(android.graphics.drawable.Drawable);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions logoEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #23                 // Field logoEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions logoGravity(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #27                 // Field logoGravity:I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions logoMargins(int[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #175                // Field logoMargins:[I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions attributionEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #33                 // Field attributionEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions attributionGravity(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #36                 // Field attributionGravity:I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions attributionMargins(int[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #178                // Field attributionMargins:[I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions attributionTintColor(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #30                 // Field attributionTintColor:I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions rotateGesturesEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #58                 // Field rotateGesturesEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions scrollGesturesEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #61                 // Field scrollGesturesEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions horizontalScrollGesturesEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions tiltGesturesEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #67                 // Field tiltGesturesEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions zoomGesturesEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #70                 // Field zoomGesturesEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions doubleTapGesturesEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #73                 // Field doubleTapGesturesEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions quickZoomGesturesEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #76                 // Field quickZoomGesturesEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions textureMode(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #192                // Field textureMode:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions translucentTextureSurface(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #195                // Field translucentTextureSurface:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions foregroundLoadColor(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #217                // Field foregroundLoadColor:I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions setPrefetchesTiles(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #79                 // Field prefetchesTiles:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions setPrefetchZoomDelta(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #82                 // Field prefetchZoomDelta:I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions crossSourceCollisions(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #91                 // Field crossSourceCollisions:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions actionJournalEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #94                 // Field actionJournalEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions actionJournalPath(java.lang.String);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions actionJournalLogFileSize(long);
+    Code:
+       0: aload_0
+       1: lload_1
+       2: putfield      #105                // Field actionJournalLogFileSize:J
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions actionJournalLogFileCount(long);
+    Code:
+       0: aload_0
+       1: lload_1
+       2: putfield      #111                // Field actionJournalLogFileCount:J
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions actionJournalRenderingReportInterval(int);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #114                // Field actionJournalRenderingReportInterval:I
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions asyncRendererCleanup(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #117                // Field asyncRendererCleanup:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions fastPFOREnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #120                // Field fastPFOREnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions localIdeographFontFamilyEnabled(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+       5: aload_0
+       6: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions localIdeographFontFamily(java.lang.String);
+    Code:
+       0: aload_0
+       1: iconst_1
+       2: anewarray     #601                // class java/lang/String
+       5: dup
+       6: iconst_0
+       7: aload_1
+       8: aastore
+       9: invokestatic  #603                // Method org/maplibre/android/utils/FontUtils.extractValidFont:([Ljava/lang/String;)Ljava/lang/String;
+      12: putfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+      15: aload_0
+      16: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions localIdeographFontFamily(java.lang.String...);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #603                // Method org/maplibre/android/utils/FontUtils.extractValidFont:([Ljava/lang/String;)Ljava/lang/String;
+       5: putfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+       8: aload_0
+       9: areturn
+
+  public org.maplibre.android.maps.MapLibreMapOptions pixelRatio(float);
+    Code:
+       0: aload_0
+       1: fload_1
+       2: putfield      #213                // Field pixelRatio:F
+       5: aload_0
+       6: areturn
+
+  public boolean getPrefetchesTiles();
+    Code:
+       0: aload_0
+       1: getfield      #79                 // Field prefetchesTiles:Z
+       4: ireturn
+
+  public int getPrefetchZoomDelta();
+    Code:
+       0: aload_0
+       1: getfield      #82                 // Field prefetchZoomDelta:I
+       4: ireturn
+
+  public boolean getCrossSourceCollisions();
+    Code:
+       0: aload_0
+       1: getfield      #91                 // Field crossSourceCollisions:Z
+       4: ireturn
+
+  public boolean getActionJournalEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #94                 // Field actionJournalEnabled:Z
+       4: ireturn
+
+  public java.lang.String getActionJournalPath();
+    Code:
+       0: aload_0
+       1: getfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+       4: areturn
+
+  public long getActionJournalLogFileSize();
+    Code:
+       0: aload_0
+       1: getfield      #105                // Field actionJournalLogFileSize:J
+       4: lreturn
+
+  public long getActionJournalLogFileCount();
+    Code:
+       0: aload_0
+       1: getfield      #111                // Field actionJournalLogFileCount:J
+       4: lreturn
+
+  public int getActionJournalRenderingReportInterval();
+    Code:
+       0: aload_0
+       1: getfield      #114                // Field actionJournalRenderingReportInterval:I
+       4: ireturn
+
+  public boolean getAsyncRendererCleanup();
+    Code:
+       0: aload_0
+       1: getfield      #117                // Field asyncRendererCleanup:Z
+       4: ireturn
+
+  public boolean getFastPFOREnabled();
+    Code:
+       0: aload_0
+       1: getfield      #120                // Field fastPFOREnabled:Z
+       4: ireturn
+
+  public void renderSurfaceOnTop(boolean);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #85                 // Field zMediaOverlay:Z
+       5: return
+
+  public boolean getRenderSurfaceOnTop();
+    Code:
+       0: aload_0
+       1: getfield      #85                 // Field zMediaOverlay:Z
+       4: ireturn
+
+  public java.lang.String getApiBaseUrl();
+    Code:
+       0: aload_0
+       1: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+       4: areturn
+
+  public java.lang.String getApiBaseUri();
+    Code:
+       0: aload_0
+       1: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+       4: areturn
+
+  public org.maplibre.android.camera.CameraPosition getCamera();
+    Code:
+       0: aload_0
+       1: getfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+       4: areturn
+
+  public double getMinZoomPreference();
+    Code:
+       0: aload_0
+       1: getfield      #41                 // Field minZoom:D
+       4: dreturn
+
+  public double getMaxZoomPreference();
+    Code:
+       0: aload_0
+       1: getfield      #47                 // Field maxZoom:D
+       4: dreturn
+
+  public double getMinPitchPreference();
+    Code:
+       0: aload_0
+       1: getfield      #50                 // Field minPitch:D
+       4: dreturn
+
+  public double getMaxPitchPreference();
+    Code:
+       0: aload_0
+       1: getfield      #55                 // Field maxPitch:D
+       4: dreturn
+
+  public boolean getCompassEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field compassEnabled:Z
+       4: ireturn
+
+  public int getCompassGravity();
+    Code:
+       0: aload_0
+       1: getfield      #19                 // Field compassGravity:I
+       4: ireturn
+
+  public int[] getCompassMargins();
+    Code:
+       0: aload_0
+       1: getfield      #156                // Field compassMargins:[I
+       4: areturn
+
+  public boolean getCompassFadeFacingNorth();
+    Code:
+       0: aload_0
+       1: getfield      #13                 // Field fadeCompassFacingNorth:Z
+       4: ireturn
+
+  public android.graphics.drawable.Drawable getCompassImage();
+    Code:
+       0: aload_0
+       1: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+       4: areturn
+
+  public boolean getLogoEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #23                 // Field logoEnabled:Z
+       4: ireturn
+
+  public int getLogoGravity();
+    Code:
+       0: aload_0
+       1: getfield      #27                 // Field logoGravity:I
+       4: ireturn
+
+  public int[] getLogoMargins();
+    Code:
+       0: aload_0
+       1: getfield      #175                // Field logoMargins:[I
+       4: areturn
+
+  public boolean getRotateGesturesEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #58                 // Field rotateGesturesEnabled:Z
+       4: ireturn
+
+  public boolean getScrollGesturesEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #61                 // Field scrollGesturesEnabled:Z
+       4: ireturn
+
+  public boolean getHorizontalScrollGesturesEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+       4: ireturn
+
+  public boolean getTiltGesturesEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #67                 // Field tiltGesturesEnabled:Z
+       4: ireturn
+
+  public boolean getZoomGesturesEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #70                 // Field zoomGesturesEnabled:Z
+       4: ireturn
+
+  public boolean getDoubleTapGesturesEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #73                 // Field doubleTapGesturesEnabled:Z
+       4: ireturn
+
+  public boolean getQuickZoomGesturesEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #76                 // Field quickZoomGesturesEnabled:Z
+       4: ireturn
+
+  public boolean getAttributionEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #33                 // Field attributionEnabled:Z
+       4: ireturn
+
+  public int getAttributionGravity();
+    Code:
+       0: aload_0
+       1: getfield      #36                 // Field attributionGravity:I
+       4: ireturn
+
+  public int[] getAttributionMargins();
+    Code:
+       0: aload_0
+       1: getfield      #178                // Field attributionMargins:[I
+       4: areturn
+
+  public int getAttributionTintColor();
+    Code:
+       0: aload_0
+       1: getfield      #30                 // Field attributionTintColor:I
+       4: ireturn
+
+  public boolean getDebugActive();
+    Code:
+       0: aload_0
+       1: getfield      #145                // Field debugActive:Z
+       4: ireturn
+
+  public boolean getTextureMode();
+    Code:
+       0: aload_0
+       1: getfield      #192                // Field textureMode:Z
+       4: ireturn
+
+  public boolean getTranslucentTextureSurface();
+    Code:
+       0: aload_0
+       1: getfield      #195                // Field translucentTextureSurface:Z
+       4: ireturn
+
+  public int getForegroundLoadColor();
+    Code:
+       0: aload_0
+       1: getfield      #217                // Field foregroundLoadColor:I
+       4: ireturn
+
+  public java.lang.String getLocalIdeographFontFamily();
+    Code:
+       0: aload_0
+       1: getfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+       4: ifeq          14
+       7: aload_0
+       8: getfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+      11: goto          15
+      14: aconst_null
+      15: areturn
+
+  public boolean isLocalIdeographFontFamilyEnabled();
+    Code:
+       0: aload_0
+       1: getfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+       4: ireturn
+
+  public float getPixelRatio();
+    Code:
+       0: aload_0
+       1: getfield      #213                // Field pixelRatio:F
+       4: freturn
+
+  public int describeContents();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  public void writeToParcel(android.os.Parcel, int);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: getfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+       5: iload_2
+       6: invokevirtual #609                // Method android/os/Parcel.writeParcelable:(Landroid/os/Parcelable;I)V
+       9: aload_1
+      10: aload_0
+      11: getfield      #145                // Field debugActive:Z
+      14: ifeq          21
+      17: iconst_1
+      18: goto          22
+      21: iconst_0
+      22: i2b
+      23: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+      26: aload_1
+      27: aload_0
+      28: getfield      #7                  // Field compassEnabled:Z
+      31: ifeq          38
+      34: iconst_1
+      35: goto          39
+      38: iconst_0
+      39: i2b
+      40: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+      43: aload_1
+      44: aload_0
+      45: getfield      #19                 // Field compassGravity:I
+      48: invokevirtual #617                // Method android/os/Parcel.writeInt:(I)V
+      51: aload_1
+      52: aload_0
+      53: getfield      #156                // Field compassMargins:[I
+      56: invokevirtual #621                // Method android/os/Parcel.writeIntArray:([I)V
+      59: aload_1
+      60: aload_0
+      61: getfield      #13                 // Field fadeCompassFacingNorth:Z
+      64: ifeq          71
+      67: iconst_1
+      68: goto          72
+      71: iconst_0
+      72: i2b
+      73: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+      76: aload_1
+      77: aload_0
+      78: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+      81: ifnull        94
+      84: aload_0
+      85: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+      88: invokestatic  #625                // Method org/maplibre/android/utils/BitmapUtils.getBitmapFromDrawable:(Landroid/graphics/drawable/Drawable;)Landroid/graphics/Bitmap;
+      91: goto          95
+      94: aconst_null
+      95: iload_2
+      96: invokevirtual #609                // Method android/os/Parcel.writeParcelable:(Landroid/os/Parcelable;I)V
+      99: aload_1
+     100: aload_0
+     101: getfield      #23                 // Field logoEnabled:Z
+     104: ifeq          111
+     107: iconst_1
+     108: goto          112
+     111: iconst_0
+     112: i2b
+     113: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     116: aload_1
+     117: aload_0
+     118: getfield      #27                 // Field logoGravity:I
+     121: invokevirtual #617                // Method android/os/Parcel.writeInt:(I)V
+     124: aload_1
+     125: aload_0
+     126: getfield      #175                // Field logoMargins:[I
+     129: invokevirtual #621                // Method android/os/Parcel.writeIntArray:([I)V
+     132: aload_1
+     133: aload_0
+     134: getfield      #33                 // Field attributionEnabled:Z
+     137: ifeq          144
+     140: iconst_1
+     141: goto          145
+     144: iconst_0
+     145: i2b
+     146: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     149: aload_1
+     150: aload_0
+     151: getfield      #36                 // Field attributionGravity:I
+     154: invokevirtual #617                // Method android/os/Parcel.writeInt:(I)V
+     157: aload_1
+     158: aload_0
+     159: getfield      #178                // Field attributionMargins:[I
+     162: invokevirtual #621                // Method android/os/Parcel.writeIntArray:([I)V
+     165: aload_1
+     166: aload_0
+     167: getfield      #30                 // Field attributionTintColor:I
+     170: invokevirtual #617                // Method android/os/Parcel.writeInt:(I)V
+     173: aload_1
+     174: aload_0
+     175: getfield      #41                 // Field minZoom:D
+     178: invokevirtual #631                // Method android/os/Parcel.writeDouble:(D)V
+     181: aload_1
+     182: aload_0
+     183: getfield      #47                 // Field maxZoom:D
+     186: invokevirtual #631                // Method android/os/Parcel.writeDouble:(D)V
+     189: aload_1
+     190: aload_0
+     191: getfield      #50                 // Field minPitch:D
+     194: invokevirtual #631                // Method android/os/Parcel.writeDouble:(D)V
+     197: aload_1
+     198: aload_0
+     199: getfield      #55                 // Field maxPitch:D
+     202: invokevirtual #631                // Method android/os/Parcel.writeDouble:(D)V
+     205: aload_1
+     206: aload_0
+     207: getfield      #58                 // Field rotateGesturesEnabled:Z
+     210: ifeq          217
+     213: iconst_1
+     214: goto          218
+     217: iconst_0
+     218: i2b
+     219: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     222: aload_1
+     223: aload_0
+     224: getfield      #61                 // Field scrollGesturesEnabled:Z
+     227: ifeq          234
+     230: iconst_1
+     231: goto          235
+     234: iconst_0
+     235: i2b
+     236: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     239: aload_1
+     240: aload_0
+     241: getfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+     244: ifeq          251
+     247: iconst_1
+     248: goto          252
+     251: iconst_0
+     252: i2b
+     253: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     256: aload_1
+     257: aload_0
+     258: getfield      #67                 // Field tiltGesturesEnabled:Z
+     261: ifeq          268
+     264: iconst_1
+     265: goto          269
+     268: iconst_0
+     269: i2b
+     270: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     273: aload_1
+     274: aload_0
+     275: getfield      #70                 // Field zoomGesturesEnabled:Z
+     278: ifeq          285
+     281: iconst_1
+     282: goto          286
+     285: iconst_0
+     286: i2b
+     287: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     290: aload_1
+     291: aload_0
+     292: getfield      #73                 // Field doubleTapGesturesEnabled:Z
+     295: ifeq          302
+     298: iconst_1
+     299: goto          303
+     302: iconst_0
+     303: i2b
+     304: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     307: aload_1
+     308: aload_0
+     309: getfield      #76                 // Field quickZoomGesturesEnabled:Z
+     312: ifeq          319
+     315: iconst_1
+     316: goto          320
+     319: iconst_0
+     320: i2b
+     321: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     324: aload_1
+     325: aload_0
+     326: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+     329: invokevirtual #635                // Method android/os/Parcel.writeString:(Ljava/lang/String;)V
+     332: aload_1
+     333: aload_0
+     334: getfield      #192                // Field textureMode:Z
+     337: ifeq          344
+     340: iconst_1
+     341: goto          345
+     344: iconst_0
+     345: i2b
+     346: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     349: aload_1
+     350: aload_0
+     351: getfield      #195                // Field translucentTextureSurface:Z
+     354: ifeq          361
+     357: iconst_1
+     358: goto          362
+     361: iconst_0
+     362: i2b
+     363: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     366: aload_1
+     367: aload_0
+     368: getfield      #79                 // Field prefetchesTiles:Z
+     371: ifeq          378
+     374: iconst_1
+     375: goto          379
+     378: iconst_0
+     379: i2b
+     380: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     383: aload_1
+     384: aload_0
+     385: getfield      #82                 // Field prefetchZoomDelta:I
+     388: invokevirtual #617                // Method android/os/Parcel.writeInt:(I)V
+     391: aload_1
+     392: aload_0
+     393: getfield      #85                 // Field zMediaOverlay:Z
+     396: ifeq          403
+     399: iconst_1
+     400: goto          404
+     403: iconst_0
+     404: i2b
+     405: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     408: aload_1
+     409: aload_0
+     410: getfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+     413: ifeq          420
+     416: iconst_1
+     417: goto          421
+     420: iconst_0
+     421: i2b
+     422: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     425: aload_1
+     426: aload_0
+     427: getfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+     430: invokevirtual #635                // Method android/os/Parcel.writeString:(Ljava/lang/String;)V
+     433: aload_1
+     434: aload_0
+     435: getfield      #205                // Field localIdeographFontFamilies:[Ljava/lang/String;
+     438: invokevirtual #639                // Method android/os/Parcel.writeStringArray:([Ljava/lang/String;)V
+     441: aload_1
+     442: aload_0
+     443: getfield      #213                // Field pixelRatio:F
+     446: invokevirtual #643                // Method android/os/Parcel.writeFloat:(F)V
+     449: aload_1
+     450: aload_0
+     451: getfield      #217                // Field foregroundLoadColor:I
+     454: invokevirtual #617                // Method android/os/Parcel.writeInt:(I)V
+     457: aload_1
+     458: aload_0
+     459: getfield      #91                 // Field crossSourceCollisions:Z
+     462: ifeq          469
+     465: iconst_1
+     466: goto          470
+     469: iconst_0
+     470: i2b
+     471: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     474: aload_1
+     475: aload_0
+     476: getfield      #94                 // Field actionJournalEnabled:Z
+     479: ifeq          486
+     482: iconst_1
+     483: goto          487
+     486: iconst_0
+     487: i2b
+     488: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     491: aload_1
+     492: aload_0
+     493: getfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+     496: invokevirtual #635                // Method android/os/Parcel.writeString:(Ljava/lang/String;)V
+     499: aload_1
+     500: aload_0
+     501: getfield      #105                // Field actionJournalLogFileSize:J
+     504: invokevirtual #647                // Method android/os/Parcel.writeLong:(J)V
+     507: aload_1
+     508: aload_0
+     509: getfield      #111                // Field actionJournalLogFileCount:J
+     512: invokevirtual #647                // Method android/os/Parcel.writeLong:(J)V
+     515: aload_1
+     516: aload_0
+     517: getfield      #114                // Field actionJournalRenderingReportInterval:I
+     520: invokevirtual #617                // Method android/os/Parcel.writeInt:(I)V
+     523: aload_1
+     524: aload_0
+     525: getfield      #117                // Field asyncRendererCleanup:Z
+     528: ifeq          535
+     531: iconst_1
+     532: goto          536
+     535: iconst_0
+     536: i2b
+     537: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     540: aload_1
+     541: aload_0
+     542: getfield      #120                // Field fastPFOREnabled:Z
+     545: ifeq          552
+     548: iconst_1
+     549: goto          553
+     552: iconst_0
+     553: i2b
+     554: invokevirtual #613                // Method android/os/Parcel.writeByte:(B)V
+     557: return
+
+  public boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: if_acmpne     7
+       5: iconst_1
+       6: ireturn
+       7: aload_1
+       8: ifnull        22
+      11: aload_0
+      12: invokevirtual #160                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      15: aload_1
+      16: invokevirtual #160                // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      19: if_acmpeq     24
+      22: iconst_0
+      23: ireturn
+      24: aload_1
+      25: checkcast     #8                  // class org/maplibre/android/maps/MapLibreMapOptions
+      28: astore_2
+      29: aload_0
+      30: getfield      #145                // Field debugActive:Z
+      33: aload_2
+      34: getfield      #145                // Field debugActive:Z
+      37: if_icmpeq     42
+      40: iconst_0
+      41: ireturn
+      42: aload_0
+      43: getfield      #7                  // Field compassEnabled:Z
+      46: aload_2
+      47: getfield      #7                  // Field compassEnabled:Z
+      50: if_icmpeq     55
+      53: iconst_0
+      54: ireturn
+      55: aload_0
+      56: getfield      #13                 // Field fadeCompassFacingNorth:Z
+      59: aload_2
+      60: getfield      #13                 // Field fadeCompassFacingNorth:Z
+      63: if_icmpeq     68
+      66: iconst_0
+      67: ireturn
+      68: aload_0
+      69: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+      72: ifnull        92
+      75: aload_0
+      76: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+      79: aload_2
+      80: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+      83: invokevirtual #651                // Method java/lang/Object.equals:(Ljava/lang/Object;)Z
+      86: ifne          101
+      89: goto          99
+      92: aload_2
+      93: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+      96: ifnull        101
+      99: iconst_0
+     100: ireturn
+     101: aload_0
+     102: getfield      #19                 // Field compassGravity:I
+     105: aload_2
+     106: getfield      #19                 // Field compassGravity:I
+     109: if_icmpeq     114
+     112: iconst_0
+     113: ireturn
+     114: aload_0
+     115: getfield      #23                 // Field logoEnabled:Z
+     118: aload_2
+     119: getfield      #23                 // Field logoEnabled:Z
+     122: if_icmpeq     127
+     125: iconst_0
+     126: ireturn
+     127: aload_0
+     128: getfield      #27                 // Field logoGravity:I
+     131: aload_2
+     132: getfield      #27                 // Field logoGravity:I
+     135: if_icmpeq     140
+     138: iconst_0
+     139: ireturn
+     140: aload_0
+     141: getfield      #30                 // Field attributionTintColor:I
+     144: aload_2
+     145: getfield      #30                 // Field attributionTintColor:I
+     148: if_icmpeq     153
+     151: iconst_0
+     152: ireturn
+     153: aload_0
+     154: getfield      #33                 // Field attributionEnabled:Z
+     157: aload_2
+     158: getfield      #33                 // Field attributionEnabled:Z
+     161: if_icmpeq     166
+     164: iconst_0
+     165: ireturn
+     166: aload_0
+     167: getfield      #36                 // Field attributionGravity:I
+     170: aload_2
+     171: getfield      #36                 // Field attributionGravity:I
+     174: if_icmpeq     179
+     177: iconst_0
+     178: ireturn
+     179: aload_2
+     180: getfield      #41                 // Field minZoom:D
+     183: aload_0
+     184: getfield      #41                 // Field minZoom:D
+     187: invokestatic  #655                // Method java/lang/Double.compare:(DD)I
+     190: ifeq          195
+     193: iconst_0
+     194: ireturn
+     195: aload_2
+     196: getfield      #47                 // Field maxZoom:D
+     199: aload_0
+     200: getfield      #47                 // Field maxZoom:D
+     203: invokestatic  #655                // Method java/lang/Double.compare:(DD)I
+     206: ifeq          211
+     209: iconst_0
+     210: ireturn
+     211: aload_2
+     212: getfield      #50                 // Field minPitch:D
+     215: aload_0
+     216: getfield      #50                 // Field minPitch:D
+     219: invokestatic  #655                // Method java/lang/Double.compare:(DD)I
+     222: ifeq          227
+     225: iconst_0
+     226: ireturn
+     227: aload_2
+     228: getfield      #55                 // Field maxPitch:D
+     231: aload_0
+     232: getfield      #55                 // Field maxPitch:D
+     235: invokestatic  #655                // Method java/lang/Double.compare:(DD)I
+     238: ifeq          243
+     241: iconst_0
+     242: ireturn
+     243: aload_0
+     244: getfield      #58                 // Field rotateGesturesEnabled:Z
+     247: aload_2
+     248: getfield      #58                 // Field rotateGesturesEnabled:Z
+     251: if_icmpeq     256
+     254: iconst_0
+     255: ireturn
+     256: aload_0
+     257: getfield      #61                 // Field scrollGesturesEnabled:Z
+     260: aload_2
+     261: getfield      #61                 // Field scrollGesturesEnabled:Z
+     264: if_icmpeq     269
+     267: iconst_0
+     268: ireturn
+     269: aload_0
+     270: getfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+     273: aload_2
+     274: getfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+     277: if_icmpeq     282
+     280: iconst_0
+     281: ireturn
+     282: aload_0
+     283: getfield      #67                 // Field tiltGesturesEnabled:Z
+     286: aload_2
+     287: getfield      #67                 // Field tiltGesturesEnabled:Z
+     290: if_icmpeq     295
+     293: iconst_0
+     294: ireturn
+     295: aload_0
+     296: getfield      #70                 // Field zoomGesturesEnabled:Z
+     299: aload_2
+     300: getfield      #70                 // Field zoomGesturesEnabled:Z
+     303: if_icmpeq     308
+     306: iconst_0
+     307: ireturn
+     308: aload_0
+     309: getfield      #73                 // Field doubleTapGesturesEnabled:Z
+     312: aload_2
+     313: getfield      #73                 // Field doubleTapGesturesEnabled:Z
+     316: if_icmpeq     321
+     319: iconst_0
+     320: ireturn
+     321: aload_0
+     322: getfield      #76                 // Field quickZoomGesturesEnabled:Z
+     325: aload_2
+     326: getfield      #76                 // Field quickZoomGesturesEnabled:Z
+     329: if_icmpeq     334
+     332: iconst_0
+     333: ireturn
+     334: aload_0
+     335: getfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+     338: ifnull        358
+     341: aload_0
+     342: getfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+     345: aload_2
+     346: getfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+     349: invokevirtual #661                // Method org/maplibre/android/camera/CameraPosition.equals:(Ljava/lang/Object;)Z
+     352: ifne          367
+     355: goto          365
+     358: aload_2
+     359: getfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+     362: ifnull        367
+     365: iconst_0
+     366: ireturn
+     367: aload_0
+     368: getfield      #156                // Field compassMargins:[I
+     371: aload_2
+     372: getfield      #156                // Field compassMargins:[I
+     375: invokestatic  #662                // Method java/util/Arrays.equals:([I[I)Z
+     378: ifne          383
+     381: iconst_0
+     382: ireturn
+     383: aload_0
+     384: getfield      #175                // Field logoMargins:[I
+     387: aload_2
+     388: getfield      #175                // Field logoMargins:[I
+     391: invokestatic  #662                // Method java/util/Arrays.equals:([I[I)Z
+     394: ifne          399
+     397: iconst_0
+     398: ireturn
+     399: aload_0
+     400: getfield      #178                // Field attributionMargins:[I
+     403: aload_2
+     404: getfield      #178                // Field attributionMargins:[I
+     407: invokestatic  #662                // Method java/util/Arrays.equals:([I[I)Z
+     410: ifne          415
+     413: iconst_0
+     414: ireturn
+     415: aload_0
+     416: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+     419: ifnull        439
+     422: aload_0
+     423: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+     426: aload_2
+     427: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+     430: invokevirtual #667                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     433: ifne          448
+     436: goto          446
+     439: aload_2
+     440: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+     443: ifnull        448
+     446: iconst_0
+     447: ireturn
+     448: aload_0
+     449: getfield      #79                 // Field prefetchesTiles:Z
+     452: aload_2
+     453: getfield      #79                 // Field prefetchesTiles:Z
+     456: if_icmpeq     461
+     459: iconst_0
+     460: ireturn
+     461: aload_0
+     462: getfield      #82                 // Field prefetchZoomDelta:I
+     465: aload_2
+     466: getfield      #82                 // Field prefetchZoomDelta:I
+     469: if_icmpeq     474
+     472: iconst_0
+     473: ireturn
+     474: aload_0
+     475: getfield      #85                 // Field zMediaOverlay:Z
+     478: aload_2
+     479: getfield      #85                 // Field zMediaOverlay:Z
+     482: if_icmpeq     487
+     485: iconst_0
+     486: ireturn
+     487: aload_0
+     488: getfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+     491: aload_2
+     492: getfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+     495: if_icmpeq     500
+     498: iconst_0
+     499: ireturn
+     500: aload_0
+     501: getfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+     504: aload_2
+     505: getfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+     508: invokevirtual #667                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     511: ifne          516
+     514: iconst_0
+     515: ireturn
+     516: aload_0
+     517: getfield      #205                // Field localIdeographFontFamilies:[Ljava/lang/String;
+     520: aload_2
+     521: getfield      #205                // Field localIdeographFontFamilies:[Ljava/lang/String;
+     524: invokestatic  #668                // Method java/util/Arrays.equals:([Ljava/lang/Object;[Ljava/lang/Object;)Z
+     527: ifne          532
+     530: iconst_0
+     531: ireturn
+     532: aload_0
+     533: getfield      #213                // Field pixelRatio:F
+     536: aload_2
+     537: getfield      #213                // Field pixelRatio:F
+     540: fcmpl
+     541: ifeq          546
+     544: iconst_0
+     545: ireturn
+     546: aload_0
+     547: getfield      #91                 // Field crossSourceCollisions:Z
+     550: aload_2
+     551: getfield      #91                 // Field crossSourceCollisions:Z
+     554: if_icmpeq     559
+     557: iconst_0
+     558: ireturn
+     559: aload_0
+     560: getfield      #94                 // Field actionJournalEnabled:Z
+     563: aload_2
+     564: getfield      #94                 // Field actionJournalEnabled:Z
+     567: if_icmpeq     572
+     570: iconst_0
+     571: ireturn
+     572: aload_0
+     573: getfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+     576: aload_2
+     577: getfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+     580: invokevirtual #667                // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     583: ifeq          588
+     586: iconst_0
+     587: ireturn
+     588: aload_0
+     589: getfield      #105                // Field actionJournalLogFileSize:J
+     592: aload_2
+     593: getfield      #105                // Field actionJournalLogFileSize:J
+     596: lcmp
+     597: ifeq          602
+     600: iconst_0
+     601: ireturn
+     602: aload_0
+     603: getfield      #111                // Field actionJournalLogFileCount:J
+     606: aload_2
+     607: getfield      #111                // Field actionJournalLogFileCount:J
+     610: lcmp
+     611: ifeq          616
+     614: iconst_0
+     615: ireturn
+     616: aload_0
+     617: getfield      #114                // Field actionJournalRenderingReportInterval:I
+     620: aload_2
+     621: getfield      #114                // Field actionJournalRenderingReportInterval:I
+     624: if_icmpeq     629
+     627: iconst_0
+     628: ireturn
+     629: aload_0
+     630: getfield      #117                // Field asyncRendererCleanup:Z
+     633: aload_2
+     634: getfield      #117                // Field asyncRendererCleanup:Z
+     637: if_icmpeq     642
+     640: iconst_0
+     641: ireturn
+     642: aload_0
+     643: getfield      #120                // Field fastPFOREnabled:Z
+     646: aload_2
+     647: getfield      #120                // Field fastPFOREnabled:Z
+     650: if_icmpeq     655
+     653: iconst_0
+     654: ireturn
+     655: iconst_0
+     656: ireturn
+
+  public int hashCode();
+    Code:
+       0: aload_0
+       1: getfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+       4: ifnull        17
+       7: aload_0
+       8: getfield      #137                // Field cameraPosition:Lorg/maplibre/android/camera/CameraPosition;
+      11: invokevirtual #671                // Method org/maplibre/android/camera/CameraPosition.hashCode:()I
+      14: goto          18
+      17: iconst_0
+      18: istore_1
+      19: bipush        31
+      21: iload_1
+      22: imul
+      23: aload_0
+      24: getfield      #145                // Field debugActive:Z
+      27: ifeq          34
+      30: iconst_1
+      31: goto          35
+      34: iconst_0
+      35: iadd
+      36: istore_1
+      37: bipush        31
+      39: iload_1
+      40: imul
+      41: aload_0
+      42: getfield      #7                  // Field compassEnabled:Z
+      45: ifeq          52
+      48: iconst_1
+      49: goto          53
+      52: iconst_0
+      53: iadd
+      54: istore_1
+      55: bipush        31
+      57: iload_1
+      58: imul
+      59: aload_0
+      60: getfield      #13                 // Field fadeCompassFacingNorth:Z
+      63: ifeq          70
+      66: iconst_1
+      67: goto          71
+      70: iconst_0
+      71: iadd
+      72: istore_1
+      73: bipush        31
+      75: iload_1
+      76: imul
+      77: aload_0
+      78: getfield      #19                 // Field compassGravity:I
+      81: iadd
+      82: istore_1
+      83: bipush        31
+      85: iload_1
+      86: imul
+      87: aload_0
+      88: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+      91: ifnull        104
+      94: aload_0
+      95: getfield      #171                // Field compassImage:Landroid/graphics/drawable/Drawable;
+      98: invokevirtual #674                // Method java/lang/Object.hashCode:()I
+     101: goto          105
+     104: iconst_0
+     105: iadd
+     106: istore_1
+     107: bipush        31
+     109: iload_1
+     110: imul
+     111: aload_0
+     112: getfield      #156                // Field compassMargins:[I
+     115: invokestatic  #675                // Method java/util/Arrays.hashCode:([I)I
+     118: iadd
+     119: istore_1
+     120: bipush        31
+     122: iload_1
+     123: imul
+     124: aload_0
+     125: getfield      #23                 // Field logoEnabled:Z
+     128: ifeq          135
+     131: iconst_1
+     132: goto          136
+     135: iconst_0
+     136: iadd
+     137: istore_1
+     138: bipush        31
+     140: iload_1
+     141: imul
+     142: aload_0
+     143: getfield      #27                 // Field logoGravity:I
+     146: iadd
+     147: istore_1
+     148: bipush        31
+     150: iload_1
+     151: imul
+     152: aload_0
+     153: getfield      #175                // Field logoMargins:[I
+     156: invokestatic  #675                // Method java/util/Arrays.hashCode:([I)I
+     159: iadd
+     160: istore_1
+     161: bipush        31
+     163: iload_1
+     164: imul
+     165: aload_0
+     166: getfield      #30                 // Field attributionTintColor:I
+     169: iadd
+     170: istore_1
+     171: bipush        31
+     173: iload_1
+     174: imul
+     175: aload_0
+     176: getfield      #33                 // Field attributionEnabled:Z
+     179: ifeq          186
+     182: iconst_1
+     183: goto          187
+     186: iconst_0
+     187: iadd
+     188: istore_1
+     189: bipush        31
+     191: iload_1
+     192: imul
+     193: aload_0
+     194: getfield      #36                 // Field attributionGravity:I
+     197: iadd
+     198: istore_1
+     199: bipush        31
+     201: iload_1
+     202: imul
+     203: aload_0
+     204: getfield      #178                // Field attributionMargins:[I
+     207: invokestatic  #675                // Method java/util/Arrays.hashCode:([I)I
+     210: iadd
+     211: istore_1
+     212: aload_0
+     213: getfield      #41                 // Field minZoom:D
+     216: invokestatic  #678                // Method java/lang/Double.doubleToLongBits:(D)J
+     219: lstore_2
+     220: bipush        31
+     222: iload_1
+     223: imul
+     224: lload_2
+     225: lload_2
+     226: bipush        32
+     228: lushr
+     229: lxor
+     230: l2i
+     231: iadd
+     232: istore_1
+     233: aload_0
+     234: getfield      #47                 // Field maxZoom:D
+     237: invokestatic  #678                // Method java/lang/Double.doubleToLongBits:(D)J
+     240: lstore_2
+     241: bipush        31
+     243: iload_1
+     244: imul
+     245: lload_2
+     246: lload_2
+     247: bipush        32
+     249: lushr
+     250: lxor
+     251: l2i
+     252: iadd
+     253: istore_1
+     254: aload_0
+     255: getfield      #50                 // Field minPitch:D
+     258: invokestatic  #678                // Method java/lang/Double.doubleToLongBits:(D)J
+     261: lstore_2
+     262: bipush        31
+     264: iload_1
+     265: imul
+     266: lload_2
+     267: lload_2
+     268: bipush        32
+     270: lushr
+     271: lxor
+     272: l2i
+     273: iadd
+     274: istore_1
+     275: aload_0
+     276: getfield      #55                 // Field maxPitch:D
+     279: invokestatic  #678                // Method java/lang/Double.doubleToLongBits:(D)J
+     282: lstore_2
+     283: bipush        31
+     285: iload_1
+     286: imul
+     287: lload_2
+     288: lload_2
+     289: bipush        32
+     291: lushr
+     292: lxor
+     293: l2i
+     294: iadd
+     295: istore_1
+     296: bipush        31
+     298: iload_1
+     299: imul
+     300: aload_0
+     301: getfield      #58                 // Field rotateGesturesEnabled:Z
+     304: ifeq          311
+     307: iconst_1
+     308: goto          312
+     311: iconst_0
+     312: iadd
+     313: istore_1
+     314: bipush        31
+     316: iload_1
+     317: imul
+     318: aload_0
+     319: getfield      #61                 // Field scrollGesturesEnabled:Z
+     322: ifeq          329
+     325: iconst_1
+     326: goto          330
+     329: iconst_0
+     330: iadd
+     331: istore_1
+     332: bipush        31
+     334: iload_1
+     335: imul
+     336: aload_0
+     337: getfield      #64                 // Field horizontalScrollGesturesEnabled:Z
+     340: ifeq          347
+     343: iconst_1
+     344: goto          348
+     347: iconst_0
+     348: iadd
+     349: istore_1
+     350: bipush        31
+     352: iload_1
+     353: imul
+     354: aload_0
+     355: getfield      #67                 // Field tiltGesturesEnabled:Z
+     358: ifeq          365
+     361: iconst_1
+     362: goto          366
+     365: iconst_0
+     366: iadd
+     367: istore_1
+     368: bipush        31
+     370: iload_1
+     371: imul
+     372: aload_0
+     373: getfield      #70                 // Field zoomGesturesEnabled:Z
+     376: ifeq          383
+     379: iconst_1
+     380: goto          384
+     383: iconst_0
+     384: iadd
+     385: istore_1
+     386: bipush        31
+     388: iload_1
+     389: imul
+     390: aload_0
+     391: getfield      #73                 // Field doubleTapGesturesEnabled:Z
+     394: ifeq          401
+     397: iconst_1
+     398: goto          402
+     401: iconst_0
+     402: iadd
+     403: istore_1
+     404: bipush        31
+     406: iload_1
+     407: imul
+     408: aload_0
+     409: getfield      #76                 // Field quickZoomGesturesEnabled:Z
+     412: ifeq          419
+     415: iconst_1
+     416: goto          420
+     419: iconst_0
+     420: iadd
+     421: istore_1
+     422: bipush        31
+     424: iload_1
+     425: imul
+     426: aload_0
+     427: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+     430: ifnull        443
+     433: aload_0
+     434: getfield      #189                // Field apiBaseUri:Ljava/lang/String;
+     437: invokevirtual #682                // Method java/lang/String.hashCode:()I
+     440: goto          444
+     443: iconst_0
+     444: iadd
+     445: istore_1
+     446: bipush        31
+     448: iload_1
+     449: imul
+     450: aload_0
+     451: getfield      #192                // Field textureMode:Z
+     454: ifeq          461
+     457: iconst_1
+     458: goto          462
+     461: iconst_0
+     462: iadd
+     463: istore_1
+     464: bipush        31
+     466: iload_1
+     467: imul
+     468: aload_0
+     469: getfield      #195                // Field translucentTextureSurface:Z
+     472: ifeq          479
+     475: iconst_1
+     476: goto          480
+     479: iconst_0
+     480: iadd
+     481: istore_1
+     482: bipush        31
+     484: iload_1
+     485: imul
+     486: aload_0
+     487: getfield      #79                 // Field prefetchesTiles:Z
+     490: ifeq          497
+     493: iconst_1
+     494: goto          498
+     497: iconst_0
+     498: iadd
+     499: istore_1
+     500: bipush        31
+     502: iload_1
+     503: imul
+     504: aload_0
+     505: getfield      #82                 // Field prefetchZoomDelta:I
+     508: iadd
+     509: istore_1
+     510: bipush        31
+     512: iload_1
+     513: imul
+     514: aload_0
+     515: getfield      #85                 // Field zMediaOverlay:Z
+     518: ifeq          525
+     521: iconst_1
+     522: goto          526
+     525: iconst_0
+     526: iadd
+     527: istore_1
+     528: bipush        31
+     530: iload_1
+     531: imul
+     532: aload_0
+     533: getfield      #88                 // Field localIdeographFontFamilyEnabled:Z
+     536: ifeq          543
+     539: iconst_1
+     540: goto          544
+     543: iconst_0
+     544: iadd
+     545: istore_1
+     546: bipush        31
+     548: iload_1
+     549: imul
+     550: aload_0
+     551: getfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+     554: ifnull        567
+     557: aload_0
+     558: getfield      #198                // Field localIdeographFontFamily:Ljava/lang/String;
+     561: invokevirtual #682                // Method java/lang/String.hashCode:()I
+     564: goto          568
+     567: iconst_0
+     568: iadd
+     569: istore_1
+     570: bipush        31
+     572: iload_1
+     573: imul
+     574: aload_0
+     575: getfield      #205                // Field localIdeographFontFamilies:[Ljava/lang/String;
+     578: invokestatic  #683                // Method java/util/Arrays.hashCode:([Ljava/lang/Object;)I
+     581: iadd
+     582: istore_1
+     583: bipush        31
+     585: iload_1
+     586: imul
+     587: aload_0
+     588: getfield      #213                // Field pixelRatio:F
+     591: f2i
+     592: iadd
+     593: istore_1
+     594: bipush        31
+     596: iload_1
+     597: imul
+     598: aload_0
+     599: getfield      #91                 // Field crossSourceCollisions:Z
+     602: ifeq          609
+     605: iconst_1
+     606: goto          610
+     609: iconst_0
+     610: iadd
+     611: istore_1
+     612: bipush        31
+     614: iload_1
+     615: imul
+     616: aload_0
+     617: getfield      #94                 // Field actionJournalEnabled:Z
+     620: ifeq          627
+     623: iconst_1
+     624: goto          628
+     627: iconst_0
+     628: iadd
+     629: istore_1
+     630: bipush        31
+     632: iload_1
+     633: imul
+     634: aload_0
+     635: getfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+     638: ifnull        651
+     641: aload_0
+     642: getfield      #99                 // Field actionJournalPath:Ljava/lang/String;
+     645: invokevirtual #682                // Method java/lang/String.hashCode:()I
+     648: goto          652
+     651: iconst_0
+     652: iadd
+     653: istore_1
+     654: bipush        31
+     656: iload_1
+     657: imul
+     658: aload_0
+     659: getfield      #105                // Field actionJournalLogFileSize:J
+     662: l2i
+     663: iadd
+     664: istore_1
+     665: bipush        31
+     667: iload_1
+     668: imul
+     669: aload_0
+     670: getfield      #111                // Field actionJournalLogFileCount:J
+     673: l2i
+     674: iadd
+     675: istore_1
+     676: bipush        31
+     678: iload_1
+     679: imul
+     680: aload_0
+     681: getfield      #114                // Field actionJournalRenderingReportInterval:I
+     684: iadd
+     685: istore_1
+     686: bipush        31
+     688: iload_1
+     689: imul
+     690: aload_0
+     691: getfield      #117                // Field asyncRendererCleanup:Z
+     694: ifeq          701
+     697: iconst_1
+     698: goto          702
+     701: iconst_0
+     702: iadd
+     703: istore_1
+     704: bipush        31
+     706: iload_1
+     707: imul
+     708: aload_0
+     709: getfield      #120                // Field fastPFOREnabled:Z
+     712: ifeq          719
+     715: iconst_1
+     716: goto          720
+     719: iconst_0
+     720: iadd
+     721: istore_1
+     722: iload_1
+     723: ireturn
+
+  static {};
+    Code:
+       0: new           #686                // class org/maplibre/android/maps/MapLibreMapOptions$1
+       3: dup
+       4: invokespecial #688                // Method org/maplibre/android/maps/MapLibreMapOptions$1."<init>":()V
+       7: putstatic     #689                // Field CREATOR:Landroid/os/Parcelable$Creator;
+      10: return
+}

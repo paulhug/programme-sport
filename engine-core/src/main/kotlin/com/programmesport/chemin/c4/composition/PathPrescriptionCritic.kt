@@ -58,6 +58,14 @@ object PathPrescriptionCritic {
             if (envelope == null || date == null || envelope.zoneId != zone.id || date < today || date >= today.plusDays(14)) {
                 violations += "${session.id} : enveloppe civile absente ou incohérente."
             } else {
+                val offer = authorized.firstOrNull { it.method?.id == session.methodId && it.method.version == session.methodVersion &&
+                    it.requirementIds == session.requirementIds && session.plan in it.plans }
+                if (offer != null && D49MarathonAdmission.applies(offer, facts)) {
+                    val priorCandidates = project.sessions.takeWhile { it !== session }.mapNotNull { previous ->
+                        previous.envelope?.let { e -> runCatching { LocalDate.parse(e.civilDay) to previous.plan }.getOrNull() }
+                    }
+                    violations += D49MarathonAdmission.blockers(session.plan, facts, date, priorCandidates)
+                }
                 val minutes = Coach.estimateMinutes(session.plan)
                 val declared = facts.journal.input.settings.weeklyMinutes?.get(date.dayOfWeek.value)
                 val start = CivilInstant.startOfDay(date, zone)

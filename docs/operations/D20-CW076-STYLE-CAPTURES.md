@@ -1,5 +1,8 @@
 # CW076 — 32 captures natives pour le visa de style de Claude
 
+CW078 : la collecte source7a a produit 0/32 avec `MapLibreConfigurationException` à `map_creation`. La fixture monte directement le renderer sous `ComponentActivity` et doit donc appeler l’initialiseur **de production** `GuardedMapResources.initialize(activity)` sur Main avant `setContent`/`MapView`, après les gardes D20/réseau. Aucun transport, cache, police, permission ou cycle de vie alternatif. La capture physique à rejouer doit comprendre D48 ; cette correction de harnais et sa compilation ne donnent ni image ni visa. Le fond effectif accepte ses formes JSON hex ou CSS rgb/rgba opaque, sans inventer une couleur de remplacement.
+
+
 Préparation du banc, sans capture acquise ni visa. Spécification : [STYLE-CARTE-VECTORIELLE-D47](../carte/STYLE-CARTE-VECTORIELLE-D47.md), Claude `64fca74c01349f1e51b87e3361a739004bec9c77`. Le sélecteur ajouté est :
 
 `com.programmesport.adaptive.NativeCw076StyleCaptureDeviceTest#collectThirtyTwoPublicSiteZoomAndThemeFramesForClaudeReview`

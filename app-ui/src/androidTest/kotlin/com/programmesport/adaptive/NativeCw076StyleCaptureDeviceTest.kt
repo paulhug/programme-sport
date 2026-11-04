@@ -141,6 +141,9 @@ class NativeCw076StyleCaptureDeviceTest {
             NativeCw076Scene(compose).use { scene ->
                 row.put("stage", "map_creation")
                 scene.onActivity { activity ->
+                    // This fixture mounts the renderer directly, bypassing NativeRouteMap's
+                    // SDK admission. Reuse the production initializer on Main before MapView.
+                    check(GuardedMapResources.initialize(activity)) { "CW076_GUARDED_MAP_SDK_INITIALIZATION_FAILED" }
                     nativeWindow.set(activity.window)
                     activity.setContent { MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                         val show = overlay.value
@@ -290,7 +293,7 @@ class NativeCw076StyleCaptureDeviceTest {
             abs(c.zoom - zoom) < .01 && abs(c.bearing) < .01 && abs(c.tilt) < .01
     }
     private fun pixels(bitmap: Bitmap, background: String): JSONObject {
-        val neutral = Color.parseColor(background) and 0xFFFFFF
+        val neutral = requireNotNull(NativeOpeningVectorPixels.opaqueBackground(background)) and 0xFFFFFF
         val colors = mutableSetOf<Int>(); var sampled = 0; var nonNeutral = 0
         for (y in 0 until bitmap.height step 4) for (x in 0 until bitmap.width step 4) {
             val color = bitmap.getPixel(x, y); sampled++

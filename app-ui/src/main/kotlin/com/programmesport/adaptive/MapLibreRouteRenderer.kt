@@ -440,6 +440,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val gesture = rememberUpdatedState(onUserGesture)
     val styleEpoch=remember(context,owner) {NativeMapStyleEpoch()}
     val lifetime=remember(context,owner) {NativeMapLifecycle()}
+    val cameraPresentation=remember(lifetime) {NativeMapCameraPresentation()}
     val resources=remember(lifetime) {GuardedMapResources.openView()}
     val rasterOnline=online && !local && !regionalMode
     val currentRasterOnline=rememberUpdatedState(rasterOnline)
@@ -455,6 +456,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val gestureHost = remember(context,owner) { NativeMapGestureHost(context) }
     val renderWitness = remember(lifetime,positionProbe) {
         MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
+            if(lifetime.alive)cameraPresentation.frame(loaded,complete)
             if(lifetime.alive && loaded)navigationReadiness=navigationReadiness.frame(complete)
             if(lifetime.alive && complete)loadingCallback.value(false)
             if(lifetime.alive)positionProbe?.renderer?.frame(complete)
@@ -468,6 +470,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
+            .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(0.0).tilt(0.0).build())
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
@@ -723,7 +726,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             abs(target.longitude-center.lon)<1e-7 && abs(at.zoom-zoom)<1e-4) return@LaunchedEffect
         val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
             .target(LatLng(center.lat, center.lon)).zoom(zoom).bearing(at.bearing).tilt(at.tilt).build())
-        if (motion) current.easeCamera(update, 280) else current.moveCamera(update)
+        if (cameraPresentation.animate(motion)) current.easeCamera(update, 280) else current.moveCamera(update)
     }
     // Zero padding must not call the SDK: a padding array of zeros is not the same as an
     // omitted one. Non-zero padding only shifts the focal point of the same target and zoom.

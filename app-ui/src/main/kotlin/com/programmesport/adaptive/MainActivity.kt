@@ -1631,7 +1631,7 @@ fun SportApp(
                                 }
                             else Column(Modifier.fillMaxSize()) {
                                 SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil", "story" to "Chapitres"), jourView) { threadReturnTab = null; threadReturnView = null; jourView = it }
-                                if (jourView == "story") Story2027(selfHost.world, remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }, state.live, askAct) { trainingRecapId = it }
+                                if (jourView == "story") Story2027(selfHost.world, remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }, state.live, askAct, openRecap = { trainingRecapId = it }, preparedBook = selfHost.book, bookPreparedByHost = true)
                                 else if (jourView == "thread") LifeThread2027(vm, state, focusRequest = threadFocus, consumeFocus = { threadFocus = null },
                                     openActivity = { id ->
                                         if (state.sessions.any { it.id == id && it.finished != null }) trainingRecapId = id

@@ -126,6 +126,41 @@ object PathMethods {
                         t.seconds?.let { it.isFinite() && it > 0 && it == t.value } == true && t.conditions?.description == grip
         }.distinctBy { it.id }
         if (tests.isEmpty()) {
+            // D49 admits only the solver's existing general preparation. The marathon
+            // measurement remains unknown: no other distance becomes its reference or pace.
+            if (running && p.id == "run_marathon_42195") {
+                val recentRuns = f.journal.input.activities.filter { a ->
+                    ActivityFacts.isObserved(a) && a.sport == "run" && a.at in (f.at - WINDOW + 1)..f.at &&
+                        a.context == "normal" && a.rpe?.let { it in 1.0..6.0 } == true &&
+                        a.carriedKg == null && a.sets.isEmpty() && a.targets.isEmpty() &&
+                        a.duration?.let { it in 60..86400 } == true
+                }
+                val tenKilometres = f.pack.tests.singleOrNull { it.id == "run_10k" }?.let { ten ->
+                    f.journal.tests.filter { t -> t.at in (f.at - WINDOW + 1)..f.at && RunningGoals.eligible(ten, t, f.at) }
+                }.orEmpty()
+                fun source(kind: String, id: String, at: Long) = SourceRef(kind, id,
+                    f.journal.entries.singleOrNull { it.kind == kind && it.entity == id && !it.deleted }?.id, at)
+                val sources = recentRuns.map { source("activity", it.id, it.at) } +
+                    tenKilometres.map { source("test", it.id, it.at) }
+                if (sources.isNotEmpty()) {
+                    val result = RunningPrograms.build(f.pack, f.journal.input.copy(goals = listOf(goal)),
+                        emptyList(), f.at, goal.id)
+                    // Explicit allowlist: never admit specific work through this reference-free branch.
+                    val base = result.plans.filter { it.id.startsWith("custom-running-easy-") ||
+                        it.id.startsWith("custom-running-support-") }
+                    val latestTen = tenKilometres.maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id })
+                    val zone = java.time.ZoneId.of(f.journal.input.settings.timeZoneId ?: "UTC")
+                    val date = latestTen?.let { java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.FRENCH)
+                        .format(java.time.Instant.ofEpochMilli(it.at).atZone(zone)) }
+                    val provenance = "D’après tes sorties des dernières semaines" +
+                        (date?.let { ", dont ton 10 km du $it." } ?: ".")
+                    return MethodOffer(setOf(r.id), method, PathSeal.BUILT, base, goal, sources,
+                        if (base.isEmpty()) result.blockers else emptyList(), emptyList(),
+                        declarationCriteriaFr = listOf(provenance,
+                            "Les séances à allure marathon viendront avec une mesure : un semi ou une sortie test."),
+                        measurementProtocolIds = setOf("run_10k"))
+                }
+            }
             // D43: start by measuring ten kilometres, never require a marathon merely to begin preparing one.
             val firstProtocol = if (running && p.id in officialRoadProtocols) "run_10k" else p.id
             val first = f.pack.tests.firstOrNull { it.id == firstProtocol }

@@ -102,13 +102,19 @@ class NativeRasterOpeningWindow {
     var firstVisibleCallbackMs: Long? = null; private set
     var lastUnconfirmedRequestMs: Long? = null; private set
 
-    fun observe(requestMs: Long, callbackMs: Long, pixels: NativeOpeningRasterPixels.Sample, fixtureMatches: Boolean = true) {
+    fun observe(requestMs: Long, callbackMs: Long, pixels: NativeOpeningRasterPixels.Sample, fixtureMatches: Boolean = true) =
+        record(requestMs, callbackMs, pixels.visible, fixtureMatches)
+
+    fun observeVector(requestMs: Long, callbackMs: Long, pixels: NativeOpeningVectorPixels.Sample, fixtureMatches: Boolean) =
+        record(requestMs, callbackMs, pixels.visible, fixtureMatches)
+
+    private fun record(requestMs: Long, callbackMs: Long, pixelsVisible: Boolean, fixtureMatches: Boolean) {
         require(requestMs >= 0 && requestMs >= lastRequest && callbackMs >= requestMs && callbackMs >= lastCallback) {
             "CW068_PIXEL_TIMESTAMPS_NOT_MONOTONIC"
         }
         if (samples == 0) firstRequestMs = requestMs
         lastRequest = requestMs; lastCallback = callbackMs; samples++
-        if (pixels.visible && fixtureMatches) {
+        if (pixelsVisible && fixtureMatches) {
             visibleSamples++
             if (firstVisibleCallbackMs == null) {
                 firstVisibleRequestMs = requestMs

@@ -46,7 +46,7 @@ def synthetic_c18():
                 book_generator_source_revision='d3defdcf29b347bed92b2243aee7c6474d0901da',
                 book_generator_function_sha256='9c32b43eda0372af74e552a65e672175d1890e0d49bd225117f7b536a60c2d8b',
                 jit_scope='single instrumentation process; earlier profiles and repetitions may warm later profiles',
-                oracle_measured=False, before_after_comparison=False, years=5, months=60, signatures=300,
+                oracle_measured=False, before_after_comparison=False, years=6, months=61, signatures=300,
                 fixture_exercise_id='back_squat', fixture_exercise_fr='SYNTHETIC', gallery_fixture_reached=True,
                 gesture_count=12, frame_metrics_dropped_reports=0, repository_read_time_ns=None,
                 physical_display_fps=None, device_model='SYNTHETIC-NOT-A-DEVICE', android_sdk=36,
@@ -149,6 +149,12 @@ class SyntheticReceiptsTest(unittest.TestCase):
             with patch.object(sys,'argv',['validator','c14',str(self.path),'--source',SOURCE,'--run',RUN]), contextlib.redirect_stderr(output):
                 self.assertEqual(1,main())
             self.assertFalse(json.loads(output.getvalue())['collection_integrity_complete'])
+
+    def test_gallery_requires_current_year_even_when_current_month_has_no_sessions(self):
+        self.receipt('c18', synthetic_c18())
+        for changes in [dict(years=5), dict(months=60), dict(years=5, months=60)]:
+            data=synthetic_c18();data.update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):self.receipt('c18',data)
 
     def test_canonical_generator_facts_are_exact_not_merely_bounded(self):
         for changes in [dict(sessions=2,closed_sessions=2,sets=6),

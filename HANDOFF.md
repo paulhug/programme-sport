@@ -1,5 +1,9 @@
 # État courant — 4 novembre 2026
 
+Relais CW078/CW079 vérifié : la paire7a a été signée, installée et admise sans effacement ; KeyInfo v2 est acquis. Les cinq échecs physiques sont reçus en [6624898653](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6624898653). Les corrections et D49 sont intégrées localement, qualification du nouveau SHA en préparation. **Ne pas reconstruire0e731 pour ce rejeu** ; attendre la nouvelle épingle qualifiée. L’ancien blocage de signature est dépassé. [Demande exécutable du banc](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6627341493).
+
+Historique précédent :
+
 [Checkpoint opérationnel et preuves reçues](docs/operations/WORK-CHECKPOINT-20261104.md). Source applicative figée pour la prochaine paire D20 de test : `0e731ff18f685dfbb6be24d5127c6f443afddb1d` (D48, glyphes/fontes hors ligne, correctifs régionaux/Coach et Canvas qualifiés). [GO actualisé au signataire existant](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6625798024). Les sections suivantes sont historiques pour les points remplacés.
 
 ---

@@ -1,0 +1,32 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt
+@@ -109,13 +109,15 @@
+ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit, preparedBook: ChapterBook? = null, bookPreparedByHost: Boolean = false) {
+     var view by rememberSaveable { mutableStateOf("chapters") }
+     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+-    val data by key(world, preparedBook, bookPreparedByHost) {
+-        produceState<StoryData?>(null) {
+-            val w = world ?: return@produceState
+-            // The host already owns this computation: do not launch a competing cold read.
+-            if (bookPreparedByHost && preparedBook == null) return@produceState
++    // Key the state slot with equality, without hashing the complete journal into a movable group.
++    // A changed world owns a fresh empty slot immediately; cancelled work retains only its old slot.
++    var data by remember(world, preparedBook, bookPreparedByHost) { mutableStateOf<StoryData?>(null) }
++    LaunchedEffect(world, preparedBook, bookPreparedByHost) {
++        val w = world ?: return@LaunchedEffect
++        // The host already owns this computation: do not launch a competing cold read.
++        if (bookPreparedByHost && preparedBook == null) return@LaunchedEffect
+         withContext(Dispatchers.Main.immediate) {
+-            value = withContext(Dispatchers.Default) {
++            data = withContext(Dispatchers.Default) {
+                 runCatching {
+                     val book = preparedBook ?: Chapters.book(w)
+                     val reports = w.sessions.filter { it.finished != null }.associate { s ->
+@@ -126,7 +128,6 @@
+                 }.getOrNull()
+             }
+         }
+-    }
+     }
+     BackHandler(enabled = openId != null) { openId = null }
+     Column(Modifier.fillMaxSize().testTag("story")) {

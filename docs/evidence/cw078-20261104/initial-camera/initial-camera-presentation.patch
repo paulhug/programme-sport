@@ -1,0 +1,87 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+@@ -440,6 +440,7 @@
+     val gesture = rememberUpdatedState(onUserGesture)
+     val styleEpoch=remember(context,owner) {NativeMapStyleEpoch()}
+     val lifetime=remember(context,owner) {NativeMapLifecycle()}
++    val cameraPresentation=remember(lifetime) {NativeMapCameraPresentation()}
+     val resources=remember(lifetime) {GuardedMapResources.openView()}
+     val rasterOnline=online && !local && !regionalMode
+     val currentRasterOnline=rememberUpdatedState(rasterOnline)
+@@ -455,6 +456,7 @@
+     val gestureHost = remember(context,owner) { NativeMapGestureHost(context) }
+     val renderWitness = remember(lifetime,positionProbe) {
+         MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
++            if(lifetime.alive)cameraPresentation.frame(loaded,complete)
+             if(lifetime.alive && loaded)navigationReadiness=navigationReadiness.frame(complete)
+             if(lifetime.alive && complete)loadingCallback.value(false)
+             if(lifetime.alive)positionProbe?.renderer?.frame(complete)
+@@ -468,6 +470,7 @@
+     }
+     val view = remember(context,owner) {
+         MapView(context, MapLibreMapOptions()
++            .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(0.0).tilt(0.0).build())
+             .textureMode(true).logoEnabled(false).attributionEnabled(false)
+             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
+             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
+@@ -723,7 +726,7 @@
+             abs(target.longitude-center.lon)<1e-7 && abs(at.zoom-zoom)<1e-4) return@LaunchedEffect
+         val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
+             .target(LatLng(center.lat, center.lon)).zoom(zoom).bearing(at.bearing).tilt(at.tilt).build())
+-        if (motion) current.easeCamera(update, 280) else current.moveCamera(update)
++        if (cameraPresentation.animate(motion)) current.easeCamera(update, 280) else current.moveCamera(update)
+     }
+     // Zero padding must not call the SDK: a padding array of zeros is not the same as an
+     // omitted one. Non-zero padding only shifts the focal point of the same target and zoom.
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapCameraPresentation.kt
+@@ -0,0 +1,13 @@
++package com.programmesport.adaptive
++
++/** A first view has no earlier geography to animate from. Only a completed frame of
++ * its admitted style establishes that earlier view; user camera commands then retain
++ * the ordinary motion policy. One instance belongs to one native MapView lifetime.
++ */
++internal class NativeMapCameraPresentation {
++    private var presented=false
++    fun frame(styleReady:Boolean,complete:Boolean) {
++        if(styleReady && complete)presented=true
++    }
++    fun animate(motion:Boolean)=motion && presented
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCameraPresentationTest.kt
+@@ -0,0 +1,33 @@
++package com.programmesport.adaptive
++
++import org.junit.Assert.*
++import org.junit.Test
++
++class NativeMapCameraPresentationTest {
++    @Test fun initialTargetAndLayoutFitDoNotAnimateBeforeTheFirstRealCompleteStyledFrame() {
++        val camera=NativeMapCameraPresentation()
++        assertFalse(camera.animate(motion=true)) // Initial target, no earlier visible geography.
++        camera.frame(styleReady=false,complete=true) // A frame from before the admitted style is insufficient.
++        assertFalse(camera.animate(motion=true))
++        camera.frame(styleReady=true,complete=false) // Layout/tiles can still refine the initial camera.
++        assertFalse(camera.animate(motion=true))
++        camera.frame(styleReady=true,complete=true)
++        assertTrue(camera.animate(motion=true)) // Subsequent user recenter/resize commands keep motion.
++    }
++
++    @Test fun reducedMotionAndNewViewLifetimesNeverInheritAnInitialAnimation() {
++        val old=NativeMapCameraPresentation()
++        old.frame(styleReady=true,complete=true)
++        assertTrue(old.animate(motion=true))
++        assertFalse(old.animate(motion=false))
++        assertFalse(NativeMapCameraPresentation().animate(motion=true))
++    }
++
++    @Test fun styleRefreshDoesNotTurnALaterUserCameraCommandBackIntoAnInitialJump() {
++        val camera=NativeMapCameraPresentation()
++        camera.frame(styleReady=true,complete=true)
++        camera.frame(styleReady=false,complete=false)
++        assertTrue(camera.animate(motion=true))
++        assertFalse(camera.animate(motion=false))
++    }
++}

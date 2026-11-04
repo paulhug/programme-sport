@@ -167,6 +167,19 @@ class NativeChaptersPerformanceDeviceTest {
                     // Same-implementation repeat stability only, not the unmeasured historical oracle.
                     assertEquals(firstBook, repeatedBook)
                 }
+                val projection = Chapters.Projection()
+                val projectionStart = SystemClock.elapsedRealtimeNanos()
+                val projected = projection.update(facts)
+                measured.put("projection_initial_read_ns", SystemClock.elapsedRealtimeNanos() - projectionStart)
+                assertEquals(firstBook, projected)
+                val projectionRepeats = JSONArray()
+                repeat(3) {
+                    val beginProjection = SystemClock.elapsedRealtimeNanos()
+                    val next = projection.update(facts)
+                    projectionRepeats.put(SystemClock.elapsedRealtimeNanos() - beginProjection)
+                    assertEquals(firstBook, next)
+                }
+                measured.put("projection_repeat_reads_ns", projectionRepeats)
                 measured.put("collection_complete", true)
             }
             report.put("stage", "gallery_world_book_read")
@@ -175,12 +188,17 @@ class NativeChaptersPerformanceDeviceTest {
             val elapsed = SystemClock.elapsedRealtimeNanos() - started
             report.put("gallery_world_first_book_read_ns", elapsed)
                 .put("gallery_world_first_book_under_250ms", elapsed < 250_000_000L)
-            assertEquals((2021..2025).toSet(), book.years.map { it.year }.toSet())
+            assertEquals((2026 downTo 2021).toList(), book.years.map { it.year })
+            val current = book.years.first()
+            assertEquals(2026, current.year)
+            assertEquals(listOf("m-2026-01"), current.months.map { it.id })
+            assertEquals(0, current.chapter.figures.activities)
+            assertTrue(current.months.single().signatures.isEmpty())
             val signatures = book.years.flatMap { it.months }.flatMap { it.signatures }
-            assertEquals(60, book.years.sumOf { it.months.size })
+            assertEquals(61, book.years.sumOf { it.months.size })
             assertEquals(300, signatures.size)
             assertEquals(world.sessions.map { it.id }.toSet(), signatures.toSet())
-            report.put("years", 5).put("months", 60).put("signatures", 300)
+            report.put("years", 6).put("months", 61).put("signatures", 300)
             val repeatReads = JSONArray()
             repeat(3) {
                 val begin = SystemClock.elapsedRealtimeNanos()

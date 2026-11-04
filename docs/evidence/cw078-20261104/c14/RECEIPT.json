@@ -1,0 +1,22 @@
+{
+  "base": "0e731ff18f685dfbb6be24d5127c6f443afddb1d",
+  "patchSha256": "5b45009bde4a951ebb4a47d15b80f20f73845818c16570fea465798179a46cba",
+  "file": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeDigitalBodyC14DeviceTest.kt",
+  "checks": {
+    "clock": true,
+    "timeout": true,
+    "scene150": true,
+    "layer250": true,
+    "region100": true
+  },
+  "pollsChanged": 2,
+  "gradleExecuted": false,
+  "causePhysicalEstablished": false,
+  "logcatRequest": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6627549710",
+  "limits": [
+    "Only missing-root polling becomes false; action/selection assertions remain strict.",
+    "Activity lifecycle is observed before explicit cleanup; no crash inferred from successful close.",
+    "Failure class only, no exception message/user data.",
+    "30s root-readiness timeout and actual monotonic measurement boundary unchanged."
+  ]
+}

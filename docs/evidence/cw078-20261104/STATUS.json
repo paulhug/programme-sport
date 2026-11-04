@@ -1,0 +1,19 @@
+{
+  "status": "PREQUALIFICATION_D49_D43_CORRECTION_PENDING",
+  "gradleExecutedByCollection": false,
+  "physicalCw078CasesExecuted": 0,
+  "d49D43Weekly10PercentAndLongRun40PercentProven": false,
+  "originalSource7aPngsPresent": false,
+  "originalC14LogcatPresent": false,
+  "apkInspectedByWork": false,
+  "styleVisa": false,
+  "performanceVisa": false,
+  "finalDeliveryVisa": false,
+  "d49Final": {
+    "guardPatchSha256": "2825ac2eb016d7b100df3b3eb28afa76fca37fb025d1d7ca00ac29242cc4200c",
+    "independentReview": "favorable after cumulative long, planned duplicate, completed-week fixes",
+    "cli": "30 PASS; red15 cases/5 failures on previous Composer/Critic preserved",
+    "rootGradle": "pending",
+    "physical": "not executed"
+  }
+}

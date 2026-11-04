@@ -1,5 +1,15 @@
 # Expérience 2027 — checkpoint du 4 novembre 2026
 
+## Reprise CW078/CW079 — état actif
+
+Relais Test Local6627341493 vérifié : paire7a signée et installée, upgrade sans effacement acquis ; ancien blocage de signature dépassé. Reçu physique6624898653 : KeyInfo v2 PASS, cinq échecs P4/carte/C14/C18/CW076 conservés. Aucun rejeu des acquis.
+
+Claude D49/CW079 `aad3d0bc02bfb4dfba11c7e86c63216bd9cae39e` est reçue et fusionnée documentairement. Correctifs locaux réunis : offres marathon existantes endurance/soutien avec mesure UNKNOWN, baseline exacte7a, initialisation MapLibre CW076, attente racine C14 et diagnostic avant fermeture, galerie C18 décroissante et projection préparée, oracle vectoriel avec ROI géographique identique aux pixels. Qualification combinée du nouveau SHA en préparation ; la contre-revue D49 a identifié que le chemin legacy ne démontre pas encore les plafonds D43 (+10 % et sortie longue ≤40 %). Correction reçue après contre-revue favorable, contre-épreuve rouge15cas/5échecs puis30CLI réussis ; qualification Gradle combinée encore attendue. Aucun résultat physique corrigé revendiqué. Seuils1s/300ms/250ms inchangés.
+
+L’ancien GO0e731 ci-dessous est historique pour la prochaine construction : attendre la nouvelle épingle qualifiée pour les cinq échecs. Les PNG7a originaux et le logcat C14 existants sont demandés en6627549710, sans nouvelle campagne.
+
+## Historique qualifié antérieur
+
 Branche centrale `codex/convergence-experience-20261102`, PR privée #285. Dernière décision Claude : D48/CW077, `152aa39f254ea866ea594d259fef86a67036d983`, fusion documentaire `3fab2ce0a47ba430865ecb8f184d0f94fcc5a503`.
 
 ## Sources et qualification

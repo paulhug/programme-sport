@@ -34,7 +34,7 @@ import java.util.Locale
  *
  * C-18 : cinq ans de journal ne sont préparés qu'une fois par lecture ([Prepared] : jours locaux, séances closes,
  * regroupements par période) ; chaque chapitre découpe cette préparation au lieu de rescanner les mêmes activités,
- * moments et séances. Aucun cache persistant : tout vit le temps de la lecture.
+ * moments et séances. Aucun cache persistant : la projection optionnelle du propriétaire réutilise seulement les périodes dont les sources sont inchangées.
  */
 enum class MomentKind(val labelFr: String) {
     FIRST("Première fois"), RECORD_LOAD("Charge record"), RECORD_DISTANCE("Plus longue sortie"), RECORD_TEST("Test record"),
@@ -173,7 +173,33 @@ object Chapters {
         return lo
     }
 
-    fun book(w: SelfWorld): ChapterBook {
+    /** Owner-local derived projection. Each period is reused only while all of its source inputs
+     * are equal. A correction, deletion, catalogue or time-zone change is never served as fresh.
+     * No journal data is persisted here and no history window is truncated. */
+    class Projection {
+        private val chapters = HashMap<String, Pair<List<Any?>, Chapter>>()
+        private val visited = HashSet<String>()
+        private var catalogue: Any? = null
+        private var pack: Any? = null
+        private var zone: Any? = null
+        @Synchronized fun update(w: SelfWorld): ChapterBook {
+            if (catalogue !== w.anatomy || pack !== w.pack || zone != w.zone) chapters.clear()
+            catalogue = w.anatomy; pack = w.pack; zone = w.zone
+            visited.clear()
+            val book = bookPrepared(w, this)
+            chapters.keys.retainAll(visited)
+            return book
+        }
+        internal fun chapter(id: String, key: List<Any?>, create: () -> Chapter): Chapter {
+            visited += id
+            return chapters[id]?.takeIf { it.first == key }?.second
+                ?: create().also { chapters[id] = key to it }
+        }
+    }
+
+    fun book(w: SelfWorld): ChapterBook = bookPrepared(w, null)
+
+    private fun bookPrepared(w: SelfWorld, projection: Projection?): ChapterBook {
         val facts = facts(w)
         val p = Prepared(w, facts)
         val first = (p.days + w.tests.map { w.day(it.at) }).minOrNull()
@@ -183,11 +209,11 @@ object Chapters {
         val moments = momentsPrepared(w, p, periods)
         val today = w.today
         val months = generateSequence(YearMonth.from(first)) { it.plusMonths(1) }.takeWhile { !it.isAfter(YearMonth.from(today)) }.toList()
-        val monthChapters = months.map { m -> chapter(w, p, moments, periods, m.atDay(1), m.plusMonths(1).atDay(1), ChapterScale.MONTH, monthFr(m), "m-$m") }
+        val monthChapters = months.map { m -> chapter(w, p, moments, periods, m.atDay(1), m.plusMonths(1).atDay(1), ChapterScale.MONTH, monthFr(m), "m-$m", projection) }
         val withCompare = monthChapters.mapIndexed { i, c -> if (i == 0) c else c.copy(comparedFr = compareFr(c, monthChapters[i - 1], monthOnlyFr(YearMonth.from(monthChapters[i - 1].from)))) }
         val years = withCompare.groupBy { it.from.year }.toSortedMap(compareByDescending { it }).map { (y, ms) ->
             val from = maxOf(LocalDate.of(y, 1, 1), first.withDayOfMonth(1))
-            var year = chapter(w, p, moments, periods, from, LocalDate.of(y + 1, 1, 1), ChapterScale.YEAR, "$y", "y-$y")
+            var year = chapter(w, p, moments, periods, from, LocalDate.of(y + 1, 1, 1), ChapterScale.YEAR, "$y", "y-$y", projection)
             // L'année retient ses moments les plus rares d'abord : débuts, objectifs, records de test, reprises, puis le reste.
             year = year.copy(moments = year.moments.sortedWith(compareBy({ rank(it.kind) }, { it.day })).take(8),
                 kickerFr = peakFr(ms) ?: year.kickerFr)
@@ -216,7 +242,7 @@ object Chapters {
     }
 
     private fun chapter(w: SelfWorld, p: Prepared, moments: List<Moment>, periods: List<SignificantPeriod>,
-                        from: LocalDate, until: LocalDate, scale: ChapterScale, titleFr: String, id: String): Chapter {
+                        from: LocalDate, until: LocalDate, scale: ChapterScale, titleFr: String, id: String, projection: Projection?): Chapter {
         // Rare historical midnight rollbacks can move the local date backwards
         // across a month boundary despite sorted instants (Goose Bay, 2009-11-01).
         // Keep the original stable filter in that case; binary bounds require ordered days.
@@ -228,30 +254,36 @@ object Chapters {
             val indices = p.days.indices.filter { !p.days[it].isBefore(from) && p.days[it].isBefore(until) }
             indices.map { p.facts[it] } to indices.map { p.days[it] }
         }
-        val secs = inside.mapNotNull { (it.activeDuration ?: it.duration)?.takeIf { s -> s > 0 } }
-        val dist = inside.mapNotNull { it.distanceM?.takeIf { d -> d > 0 } }
-        // Séances closes du chapitre : déjà triées par début dans la préparation (tri stable, même ordre qu'avant).
         val closed = p.closedSessions.filterIndexed { i, _ -> !p.closedDays[i].isBefore(from) && p.closedDays[i].isBefore(until) }
-        val figures = ChapterFigures(inside.size, insideDays.distinct().size, secs.takeIf { it.isNotEmpty() }?.sum(),
-            inside.size - secs.size, dist.takeIf { it.isNotEmpty() }?.sum(),
-            inside.groupingBy { Lane.of(it.sport) }.eachCount().map { LaneCount(it.key, it.value) }.sortedByDescending { it.count }, closed.size)
-        // Les moments sont déjà triés par jour : le filtre conserve leur ordre.
         val ms = moments.filter { !it.day.isBefore(from) && it.day.isBefore(until) }
         val ps = periods.filter { it.from.isBefore(until) && it.until.isAfter(from) }
-        // Le corps reste calculé par DigitalBody sur la fenêtre exacte, depuis un monde réduit aux seules séances qui ont
-        // au moins une série dans la période : mêmes séries, itérées dans le même ordre, donc la même scène à l'identique
-        // (DigitalBody filtre lui-même par la fenêtre ; les séances hors période n'y contribuaient de toute façon pas).
         val bodySessions = if (scale == ChapterScale.MONTH) p.sessionsBySetMonth[YearMonth.from(from)].orEmpty()
         else p.sessionsBySetYear[from.year].orEmpty()
-        val scene = DigitalBody.scene(w.copy(sessions = bodySessions), BodyLayer.LOAD, BodyWindow(BodySpan.MONTH, until, from), false)
-        val body = scene.readings.take(3).map { it.nameFr to "${it.valueFr} ${it.detailFr}" }
-        val kicker = ps.firstOrNull { it.kind == PeriodKind.STREAK }?.let { "Régularité" }
-            ?: ms.firstOrNull { it.kind == MomentKind.RETURN }?.let { "Reprise" }
-            ?: ms.firstOrNull { it.kind == MomentKind.BEGINNING }?.let { "Le début" }
-            ?: ps.firstOrNull { it.kind == PeriodKind.PAUSE && !it.from.isAfter(from) && !it.until.isBefore(until) }?.let { "Pause" }
-        val empty = if (inside.isEmpty()) (if (until.isAfter(w.today)) "Rien d'enregistré pour l'instant ce mois-ci." else "Aucune activité enregistrée sur cette période.") else null
-        return Chapter(id, scale, from, until, titleFr, kicker, figures, ms, ps, closed.map { it.id }, body, scene.highlights, null,
-            storyFr(figures, ms, body), empty)
+        fun compose(): Chapter {
+            val secs = inside.mapNotNull { (it.activeDuration ?: it.duration)?.takeIf { s -> s > 0 } }
+            val dist = inside.mapNotNull { it.distanceM?.takeIf { d -> d > 0 } }
+            // Séances closes du chapitre : déjà triées par début dans la préparation (tri stable, même ordre qu'avant).
+            val figures = ChapterFigures(inside.size, insideDays.distinct().size, secs.takeIf { it.isNotEmpty() }?.sum(),
+                inside.size - secs.size, dist.takeIf { it.isNotEmpty() }?.sum(),
+                inside.groupingBy { Lane.of(it.sport) }.eachCount().map { LaneCount(it.key, it.value) }.sortedByDescending { it.count }, closed.size)
+            // Les moments sont déjà triés par jour : le filtre conserve leur ordre.
+            // Le corps reste calculé par DigitalBody sur la fenêtre exacte, depuis un monde réduit aux seules séances qui ont
+            // au moins une série dans la période : mêmes séries, itérées dans le même ordre, donc la même scène à l'identique
+            // (DigitalBody filtre lui-même par la fenêtre ; les séances hors période n'y contribuaient de toute façon pas).
+            val scene = DigitalBody.scene(w.copy(sessions = bodySessions), BodyLayer.LOAD, BodyWindow(BodySpan.MONTH, until, from), false)
+            val body = scene.readings.take(3).map { it.nameFr to "${it.valueFr} ${it.detailFr}" }
+            val kicker = ps.firstOrNull { it.kind == PeriodKind.STREAK }?.let { "Régularité" }
+                ?: ms.firstOrNull { it.kind == MomentKind.RETURN }?.let { "Reprise" }
+                ?: ms.firstOrNull { it.kind == MomentKind.BEGINNING }?.let { "Le début" }
+                ?: ps.firstOrNull { it.kind == PeriodKind.PAUSE && !it.from.isAfter(from) && !it.until.isBefore(until) }?.let { "Pause" }
+            val empty = if (inside.isEmpty()) (if (until.isAfter(w.today)) "Rien d'enregistré pour l'instant ce mois-ci." else "Aucune activité enregistrée sur cette période.") else null
+            return Chapter(id, scale, from, until, titleFr, kicker, figures, ms, ps, closed.map { it.id }, body, scene.highlights, null,
+                storyFr(figures, ms, body), empty)
+        }
+        // Empty wording depends on whether the calendar period has ended, not the current clock tick.
+        val key = listOf(from, until, scale, titleFr, inside, insideDays, closed, ms, ps, bodySessions,
+            until.isAfter(w.today))
+        return projection?.chapter(id, key, ::compose) ?: compose()
     }
 
     /** Le récit : des phrases courtes, chacune adossée à un nombre du chapitre ou à un moment réel. */

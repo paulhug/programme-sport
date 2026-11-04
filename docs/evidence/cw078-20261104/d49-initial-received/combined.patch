@@ -1,0 +1,188 @@
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest.kt
+@@ -504,6 +504,18 @@
+         reopen(adopted)
+         val page=requireNotNull(vm.ambitionPage.value)
+         assertEquals(phrase,page.goal.name)
++        if (requirePlacement) {
++            val marathon = page.state.rows.single { it.id.contains("energy.aerobic_base") }
++            assertEquals(CapacityNature.UNKNOWN, marathon.nature)
++            assertNull(marathon.valueFr)
++            assertTrue(page.path.sessions.any { it.candidate.plan.id.startsWith("custom-running-easy-") })
++            assertTrue(page.path.sessions.none { it.candidate.plan.id.startsWith("custom-running-specific-") })
++            click("space-tab-preuves")
++            compose.onNodeWithTag("ambition-detail-proof-${marathon.id}").performScrollTo()
++                .assertIsDisplayed().assert(hasText(marathon.natureFr))
++            click("space-tab-chemin")
++            note("D49_unknown_marathon_existing_endurance_no_specific",page.path.sessions.map { it.candidate.plan.id })
++        }
+         val source=page.state.rows.flatMap {it.sources}.firstOrNull {it.kind=="test" && it.revision!=null}
+         if(source!=null) {inspectSource(source);click("space-tab-chemin")}
+         else note("source_NOT_AVAILABLE","No measured source; the UI must keep unknowns honest")
+@@ -514,7 +526,7 @@
+         assertTrue("DEMO_SEAL_MISMATCH phrase=$phrase expected=$expected actual=$actualSeal; limits=${shown.path.notPreparedFr}",actualSeal in expected)
+     }
+     @Test fun marathonFreePhraseP4UndoReadoptionAndActualCandidate() {
+-        // This placement smoke needs a current reference matching the protocol selected below.
++        // D49: a recent 10 km is provenance, never a marathon measurement or pace.
+         // Keep the shared historical fixture and the other acquired scenarios unchanged.
+         val at=System.currentTimeMillis()-2*day
+         repository {
+@@ -531,7 +543,7 @@
+             assertTrue(BenchmarkReducer.journalIssues(vm.repo.backup().entries).isEmpty())
+             note("placement_current_comparable_reference",reference)
+         }
+-        rehearse(0,setOf(CoverageSeal.BUILT),runningProtocol="run_10k",requirePlacement=true)
++        rehearse(0,setOf(CoverageSeal.BUILT),runningProtocol="run_marathon_42195",requirePlacement=true)
+     }
+     @Test fun splitFreePhraseKeepsBothAxesAndUnmeasuredLimitsHonestThroughP4()=rehearse(1,setOf(CoverageSeal.BUILT))
+     @Test fun diagonaleFreePhraseNeverInventsUltraNightOrTechnicalDescentProgram()=rehearse(2,setOf(CoverageSeal.ACCOMPANIED))
+--- a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/methods/PathMethods.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/methods/PathMethods.kt
+@@ -126,6 +126,41 @@
+                         t.seconds?.let { it.isFinite() && it > 0 && it == t.value } == true && t.conditions?.description == grip
+         }.distinctBy { it.id }
+         if (tests.isEmpty()) {
++            // D49 admits only the solver's existing general preparation. The marathon
++            // measurement remains unknown: no other distance becomes its reference or pace.
++            if (running && p.id == "run_marathon_42195") {
++                val recentRuns = f.journal.input.activities.filter { a ->
++                    ActivityFacts.isObserved(a) && a.sport == "run" && a.at in (f.at - WINDOW + 1)..f.at &&
++                        a.context == "normal" && a.rpe?.let { it in 1.0..6.0 } == true &&
++                        a.carriedKg == null && a.sets.isEmpty() && a.targets.isEmpty() &&
++                        a.duration?.let { it in 60..86400 } == true
++                }
++                val tenKilometres = f.pack.tests.singleOrNull { it.id == "run_10k" }?.let { ten ->
++                    f.journal.tests.filter { t -> t.at in (f.at - WINDOW + 1)..f.at && RunningGoals.eligible(ten, t, f.at) }
++                }.orEmpty()
++                fun source(kind: String, id: String, at: Long) = SourceRef(kind, id,
++                    f.journal.entries.singleOrNull { it.kind == kind && it.entity == id && !it.deleted }?.id, at)
++                val sources = recentRuns.map { source("activity", it.id, it.at) } +
++                    tenKilometres.map { source("test", it.id, it.at) }
++                if (sources.isNotEmpty()) {
++                    val result = RunningPrograms.build(f.pack, f.journal.input.copy(goals = listOf(goal)),
++                        emptyList(), f.at, goal.id)
++                    // Explicit allowlist: never admit specific work through this reference-free branch.
++                    val base = result.plans.filter { it.id.startsWith("custom-running-easy-") ||
++                        it.id.startsWith("custom-running-support-") }
++                    val latestTen = tenKilometres.maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id })
++                    val zone = java.time.ZoneId.of(f.journal.input.settings.timeZoneId ?: "UTC")
++                    val date = latestTen?.let { java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.FRENCH)
++                        .format(java.time.Instant.ofEpochMilli(it.at).atZone(zone)) }
++                    val provenance = "D’après tes sorties des dernières semaines" +
++                        (date?.let { ", dont ton 10 km du $it." } ?: ".")
++                    return MethodOffer(setOf(r.id), method, PathSeal.BUILT, base, goal, sources,
++                        if (base.isEmpty()) result.blockers else emptyList(), emptyList(),
++                        declarationCriteriaFr = listOf(provenance,
++                            "Les séances à allure marathon viendront avec une mesure : un semi ou une sortie test."),
++                        measurementProtocolIds = setOf("run_10k"))
++                }
++            }
+             // D43: start by measuring ten kilometres, never require a marathon merely to begin preparing one.
+             val firstProtocol = if (running && p.id in officialRoadProtocols) "run_10k" else p.id
+             val first = f.pack.tests.firstOrNull { it.id == firstProtocol }
+--- a/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt
+@@ -102,7 +102,12 @@
+             assertEquals(if (id == "run_half_marathon_21097p5") 180 else 300, specific.seconds)
+             for (wrong in listOf(roadReference(historicalId), roadReference("run_10k"), ref.copy(distanceM = 42000.0),
+                 ref.copy(version = "old"), ref.copy(at = at + 1), ref.copy(context = "free")))
+-                assertTrue("${r.selection}: $wrong", PathMethods.evaluate(listOf(r), facts(listOf(wrong))).single().plans.isEmpty())
++                if (id == "run_marathon_42195" && wrong.protocol == "run_10k") {
++                    val base = PathMethods.evaluate(listOf(r), facts(listOf(wrong))).single()
++                    assertTrue(base.plans.isNotEmpty())
++                    assertTrue(base.plans.all { it.id.startsWith("custom-running-easy-") || it.id.startsWith("custom-running-support-") })
++                    assertTrue(base.plans.none { it.id.startsWith("custom-running-specific-") })
++                } else assertTrue("${r.selection}: $wrong", PathMethods.evaluate(listOf(r), facts(listOf(wrong))).single().plans.isEmpty())
+             val unconfirmed = f.copy(understandingConfirmed = false)
+             assertTrue(PathMethods.evaluate(listOf(r), unconfirmed).single().plans.isEmpty())
+             val pain = Pain("d42-red", "genou", "gauche", 5, at - 1, "effort", setOf("no_impact"), redFlag = true)
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt
+@@ -0,0 +1,86 @@
++package com.programmesport.chemin.c4
++
++import com.programmesport.*
++import com.programmesport.chemin.AmbitionUnderstanding
++import com.programmesport.chemin.c6.AmbitionProtocols
++import com.programmesport.chemin.c4.composition.PathPrescriptionCritic
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Test
++
++/** D49 uses actual existing solver plans; another distance never becomes a marathon measure. */
++class D49MarathonBaseTest {
++    private val pack=ContentPack.load()
++    private val now=1_800_000_000_000L
++    private val day=86_400_000L
++    private val phrase="Marathon de Paris en 3 h 15 l'an prochain"
++    private val prerequisite="Les séances à allure marathon viendront avec une mesure : un semi ou une sortie test."
++    private fun facts():PathFacts {
++        val runs=listOf(3L,7L,11L).map { ago->Activity("SYNTHETIC-run-$ago","run",now-ago*day,"UTC",
++            duration=2700,distanceM=6000.0,rpe=4.0,sources=listOf(Source(Origin.MANUAL,"SYNTHETIC · réalisé",at=now-ago*day))) }
++        val p=pack.tests.single {it.id=="run_10k"}
++        val reference=TestResult("SYNTHETIC-10k",p.id,3600.0,now-2*day,true,true,context="standardized",version=p.version,
++            attempt="SYNTHETIC-10k",conditions=BenchmarkConditions("route",warmupDose=1,
++                course=BenchmarkCourse("road",true,true,300,390)),seconds=3600.0,distanceM=10000.0,lowerIsBetter=true)
++        return PathFacts(pack,SelfJournal(Input(runs,emptyList(),emptyList(),pack.equipment.map {it.copy(confirmed=true)},
++            Settings(easyPace=390,timeZoneId="UTC",weeklyMinutes=(1..7).associateWith {180},windows=listOf("00:00","23:59"))),
++            tests=listOf(reference),entries=runs.map { a -> Entry("SYNTHETIC-rev-${a.id}",a.id,"activity",a.at,a.at,"UTC",Codec.json.encodeToString(a)) } +
++                Entry("SYNTHETIC-rev-${reference.id}",reference.id,"test",reference.at,reference.at,"UTC",Codec.json.encodeToString(reference))),now,"SYNTHETIC-d49-revision",true)
++    }
++    private fun project(f:PathFacts):PathProject {
++        val q=AmbitionProtocols.catalogue(f,phrase).single {it.requirement.selection.capacityId=="energy.aerobic_base"}
++        val p=q.options.single {it.protocol.id=="run_marathon_42195"}.protocol
++        val configuration=AmbitionProtocols.configure(phrase,pack,listOf(AmbitionProtocolChoice(q.requirement.id,p.id,p.version,mapOf("terrain" to "road"))))
++        return CheminProjector.project(AmbitionUnderstanding.understand(phrase),f,AmbitionProtocols.selections(phrase,f,configuration))
++    }
++    @Test fun exactMarathonChoiceKeepsMeasurementUnknownButOffersOnlyExistingBaseWithRealProvenance() {
++        val f=facts();val before=f.copy();val p=project(f)
++        val requirement=p.requirements.single {it.selection.capacityId=="energy.aerobic_base"}
++        val state=p.capacities.states.single {it.selection==requirement.selection}
++        assertEquals(CapacityNature.UNKNOWN,state.nature);assertNull(state.value)
++        assertEquals("run_marathon_42195_seconds",state.selection.metric)
++        assertEquals(PathSeal.BUILT,p.seal)
++        assertTrue(p.sessions.any {it.plan.id.startsWith("custom-running-easy-")})
++        assertTrue(p.sessions.none {it.plan.id.startsWith("custom-running-specific-")})
++        val offer=PathMethods.evaluate(listOf(requirement),f).single()
++        val direct=RunningPrograms.build(pack,f.journal.input.copy(goals=listOf(offer.goal!!)),emptyList(),now,offer.goal!!.id)
++        assertNull(direct.reference)
++        assertEquals(direct.plans,offer.plans)
++        assertEquals(setOf("SYNTHETIC-run-3","SYNTHETIC-run-7","SYNTHETIC-run-11","SYNTHETIC-10k"),offer.sources.map {it.id}.toSet())
++        assertTrue(offer.sources.all {it.revision == "SYNTHETIC-rev-${it.id}"})
++        assertTrue(offer.declarationCriteriaFr.any {it.contains("dont ton 10 km du")})
++        assertTrue(p.chapters.any {prerequisite in it.entryCriteriaFr || prerequisite in it.exitCriteriaFr})
++        assertEquals(emptyList<String>(),PathPrescriptionCritic.violations(p,f))
++        assertEquals(before,f)
++    }
++    @Test fun changesToTenKilometreValueNeverChangeAnyMarathonBaseDoseOrCreateASpecificPace() {
++        val f=facts();val before=project(f)
++        val changed=f.copy(journal=f.journal.copy(tests=f.journal.tests.map {it.copy(value=2400.0,seconds=2400.0)}))
++        assertEquals(before.sessions.map {it.plan},project(changed).sessions.map {it.plan})
++        assertTrue(project(changed).capacities.states.filter {it.selection.capacityId=="energy.aerobic_base"}.all {it.value==null})
++    }
++    @Test fun explicitUnknownProtocolIsNeverSilentlyReplacedByTheBaseMethod() {
++        val f=facts();val q=AmbitionProtocols.catalogue(f,phrase).first()
++        val unknown=AmbitionProtocols.configure(phrase,pack,listOf(AmbitionProtocolChoice(q.requirement.id)))
++        val p=CheminProjector.project(AmbitionUnderstanding.understand(phrase),f,AmbitionProtocols.selections(phrase,f,unknown))
++        assertTrue(p.sessions.isEmpty())
++        assertNull(p.requirements.single {it.selection.capacityId=="energy.aerobic_base"}.selection.scopeId)
++    }
++    @Test fun baseStillObeysConfirmationRestLivePainAndUnavailableRunningGuards() {
++        val f=facts();val input=f.journal.input
++        val blocked=listOf(f.copy(understandingConfirmed=false),
++            f.copy(journal=f.journal.copy(input=input.copy(declined=true))),
++            f.copy(journal=f.journal.copy(input=input.copy(live=true))),
++            f.copy(journal=f.journal.copy(input=input.copy(settings=input.settings.copy(easyPace=null)))),
++            f.copy(journal=f.journal.copy(input=input.copy(settings=input.settings.copy(availability=mapOf("run" to "paused"))))),
++            f.copy(journal=f.journal.copy(input=input.copy(pain=listOf(Pain("red","genou","gauche",5,now-1,"effort",setOf("no_impact"),redFlag=true))))))
++        blocked.forEach {assertTrue(project(it).sessions.isEmpty())}
++    }
++    @Test fun missingPastRealizationsDoNotInventProvenanceAndFutureOrHistoricalTestsAreNotCited() {
++        val f=facts()
++        for (tests in listOf(emptyList(),f.journal.tests.map {it.copy(at=now+1)},f.journal.tests.map {it.copy(at=now-150*day)})) {
++            val noFacts=f.copy(journal=f.journal.copy(input=f.journal.input.copy(activities=emptyList()),tests=tests))
++            assertTrue(project(noFacts).sessions.isEmpty())
++        }
++    }
++}

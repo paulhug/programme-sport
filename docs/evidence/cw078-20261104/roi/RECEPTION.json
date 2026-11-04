@@ -1,0 +1,22 @@
+{
+  "patch": "cw078-exact-pixel-roi.patch",
+  "patchSha256": "d8e67500c762a555b12c7b86637167ec4dba5c53ca90932bc2f4763fa14569c1",
+  "dependency": "Supplement only after41d3b11a complete map collector patch already received. No replacement of old proof.",
+  "scope": "3 files; source feature query is co-located exactly with inspected bitmap ROI.",
+  "geometry": "Canonical integer pixelRoi drives both inspect loop and reprojection to visible local MapView rectangle. Handles clipping offsets, separate X/Y scaling, integer witness height and min/max clamp. RectF rounding is inward only; no arbitrary margin.",
+  "evidence": "Before/after include inspected_pixel_roi, visible local capture bounds, window capture bounds, witness dimensions, mapped_pixel_roi_view_rect, actual query_view_rect. All capture bounds and window origins must remain identical.",
+  "nativeQuery": "Actual map.queryRenderedFeatures uses only experience-vector layer IDs and the mapped ROI, never whole MapView. No fake renderer or source features introduced.",
+  "parser": "opaqueBackground function byte-identical; accepts existing HEX6 and opaque CSSrgb/rgba forms as already tested. No parser rewrite.",
+  "hostVerification": {
+    "junitExit": 0,
+    "freshVectorClassCases": 11,
+    "newSpatialCases": 4,
+    "replayedRelevantVectorCases": 7,
+    "legacyRasterTestsNotRerun": 14,
+    "log": "tests.log",
+    "gradle": false,
+    "nativeSdkRun": false
+  },
+  "limits": "Pure spatial math/JVM tests only. No claim of original7a PNG calibration, Android JNI query execution, S21 timings, APK admission or style visa. Parent native compile/physical bank remain required.",
+  "createdUtc": "2026-11-04T09:55:13.055395+00:00"
+}

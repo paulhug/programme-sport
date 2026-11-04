@@ -37,6 +37,10 @@ SOURCE12_TEST_SHA256 = "387543ea1e3786f0b74c2fc44b42624a3cf21ed1c0474077a5506dd4
 SOURCE16_SOURCE = "9df4092461a2496aa23cfeb12f6dea148ebe00b6"
 SOURCE16_APP_SHA256 = "50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e"
 SOURCE16_TEST_SHA256 = "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090"
+# Physically received by Codex Test Local: PR285/6624898653 and replay request6627341493.
+SOURCE7A_SOURCE = "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4"
+SOURCE7A_APP_SHA256 = "6707ebd41bb172bdfd56f595e7753bb3c17483765f10f98fc0388058c8aa373b"
+SOURCE7A_TEST_SHA256 = "8b6c9d96f9b965b2f71c019b556a8ab108e5f4c1e39508f64933015e35f2f2e3"
 CERT_SHA256 = "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 APP_AUTHORITIES = frozenset(APP + x for x in (".partage", ".mlkitinitprovider", ".androidx-startup"))
@@ -98,6 +102,8 @@ KNOWN_BASELINES = (
     KnownBaseline(SOURCE12_SOURCE, SOURCE12_APP_SHA256, SOURCE12_TEST_SHA256, (DOCUMENT_PROVIDER,)),
     # Inspected local candidate only: admission does not assert installation or a physical PASS.
     KnownBaseline(SOURCE16_SOURCE, SOURCE16_APP_SHA256, SOURCE16_TEST_SHA256, (DOCUMENT_PROVIDER,)),
+    # Received physical admission is not a PASS for the five red device scenarios.
+    KnownBaseline(SOURCE7A_SOURCE, SOURCE7A_APP_SHA256, SOURCE7A_TEST_SHA256, (DOCUMENT_PROVIDER,)),
 )
 
 

@@ -102,7 +102,12 @@ class D42CoverageRoutingTest {
             assertEquals(if (id == "run_half_marathon_21097p5") 180 else 300, specific.seconds)
             for (wrong in listOf(roadReference(historicalId), roadReference("run_10k"), ref.copy(distanceM = 42000.0),
                 ref.copy(version = "old"), ref.copy(at = at + 1), ref.copy(context = "free")))
-                assertTrue("${r.selection}: $wrong", PathMethods.evaluate(listOf(r), facts(listOf(wrong))).single().plans.isEmpty())
+                if (id == "run_marathon_42195" && wrong.protocol == "run_10k") {
+                    val base = PathMethods.evaluate(listOf(r), facts(listOf(wrong))).single()
+                    assertTrue(base.plans.isNotEmpty())
+                    assertTrue(base.plans.all { it.id.startsWith("custom-running-easy-") || it.id.startsWith("custom-running-support-") })
+                    assertTrue(base.plans.none { it.id.startsWith("custom-running-specific-") })
+                } else assertTrue("${r.selection}: $wrong", PathMethods.evaluate(listOf(r), facts(listOf(wrong))).single().plans.isEmpty())
             val unconfirmed = f.copy(understandingConfirmed = false)
             assertTrue(PathMethods.evaluate(listOf(r), unconfirmed).single().plans.isEmpty())
             val pain = Pain("d42-red", "genou", "gauche", 5, at - 1, "effort", setOf("no_impact"), redFlag = true)

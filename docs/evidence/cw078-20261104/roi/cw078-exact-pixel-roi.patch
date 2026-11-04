@@ -1,0 +1,219 @@
+--- a/tools/native-durability/shared/NativeOpeningVectorPixels.kt
++++ b/tools/native-durability/shared/NativeOpeningVectorPixels.kt
+@@ -23,13 +23,45 @@
+         return 0xff000000.toInt() or (values[0].roundToInt() shl 16) or (values[1].roundToInt() shl 8) or values[2].roundToInt()
+     }
+ 
++    data class PixelRoi(val left:Int,val top:Int,val right:Int,val bottom:Int)
++    data class QueryRoi(val left:Float,val top:Float,val right:Float,val bottom:Float)
++    data class ViewRoi(val left:Double,val top:Double,val right:Double,val bottom:Double) {
++        fun contains(x:Double,y:Double)=x>=left && x<right && y>=top && y<bottom
++        /** RectF is float-based. Round inward only, never admit a feature outside the pixel ROI. */
++        fun queryRoi():QueryRoi {
++            fun lower(value:Double):Float=value.toFloat().let {if(it.toDouble()<value)Math.nextUp(it) else it}
++            fun upper(value:Double):Float=value.toFloat().let {if(it.toDouble()>value)Math.nextDown(it) else it}
++            return QueryRoi(lower(left),lower(top),upper(right),upper(bottom))
++        }
++    }
++    fun pixelRoi(width:Int,height:Int):PixelRoi {
++        require(width>=64 && height>=64) {"CW078_PIXEL_GEOMETRY_TOO_SMALL"}
++        return PixelRoi(width*NativeOpeningRasterPixels.ROI_LEFT_PERCENT/100,
++            height*NativeOpeningRasterPixels.ROI_TOP_PERCENT/100,
++            width*NativeOpeningRasterPixels.ROI_RIGHT_PERCENT/100,
++            height*NativeOpeningRasterPixels.ROI_BOTTOM_PERCENT/100)
++    }
++    /** Map exactly the inspected bitmap pixels back to the visible view rectangle.
++     * Integer ROI rounding happens in bitmap space, before either scale/offset.
++     */
++    fun viewRoi(visibleLeft:Int,visibleTop:Int,visibleWidth:Int,visibleHeight:Int,
++        witnessWidth:Int,witnessHeight:Int):ViewRoi {
++        require(visibleWidth>0 && visibleHeight>0) {"CW078_VISIBLE_VIEW_GEOMETRY_REQUIRED"}
++        val pixels=pixelRoi(witnessWidth,witnessHeight)
++        return ViewRoi(visibleLeft+pixels.left.toDouble()*visibleWidth/witnessWidth,
++            visibleTop+pixels.top.toDouble()*visibleHeight/witnessHeight,
++            visibleLeft+pixels.right.toDouble()*visibleWidth/witnessWidth,
++            visibleTop+pixels.bottom.toDouble()*visibleHeight/witnessHeight)
++    }
++
+     fun inspect(width:Int,height:Int,backgroundArgb:Int,argb:(Int,Int)->Int):Sample {
+         require(width>=64 && height>=64) {"CW078_PIXEL_GEOMETRY_TOO_SMALL"}
+         require(backgroundArgb ushr 24==255) {"CW078_OPAQUE_STYLE_BACKGROUND_REQUIRED"}
+         var count=0;var opaque=0;var different=0
+         var first:Int?=null;var varied=false
+-        for(y in height*NativeOpeningRasterPixels.ROI_TOP_PERCENT/100 until height*NativeOpeningRasterPixels.ROI_BOTTOM_PERCENT/100) {
+-            for(x in width*NativeOpeningRasterPixels.ROI_LEFT_PERCENT/100 until width*NativeOpeningRasterPixels.ROI_RIGHT_PERCENT/100) {
++        val roi=pixelRoi(width,height)
++        for(y in roi.top until roi.bottom) {
++            for(x in roi.left until roi.right) {
+                 val color=argb(x,y);count++
+                 if(color ushr 24==255) {
+                     opaque++
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicEvidence.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicEvidence.kt
+@@ -94,7 +94,7 @@
+     private val styleListener = MapView.OnDidFinishLoadingStyleListener { sdk.ready(epoch) }
+ 
+     /** Native geographic evidence is an additional gate, never a substitute for pixels. */
+-    private fun vectorGeography():JSONObject {
++    private fun vectorGeography(roi:NativeOpeningVectorPixels.ViewRoi):JSONObject {
+         val began=SystemClock.elapsedRealtimeNanos()
+         return try {
+             val raw=map.style?.json ?: return JSONObject().put("available",false)
+@@ -105,16 +105,21 @@
+             if(ids.isEmpty())return JSONObject().put("available",false)
+             val background=objects.last {it.optString("type")=="background"}.getJSONObject("paint").getString("background-color")
+             val backgroundArgb=requireNotNull(NativeOpeningVectorPixels.opaqueBackground(background))
+-            val features=map.queryRenderedFeatures(RectF(0f,0f,view.width.toFloat(),view.height.toFloat()),*ids.toTypedArray()).size
++            val query=roi.queryRoi()
++            val features=map.queryRenderedFeatures(RectF(query.left,query.top,query.right,query.bottom),*ids.toTypedArray()).size
+             JSONObject().put("available",true).put("source","experience-vector").put("rendered_features",features)
+                 .put("background",background).put("background_argb",backgroundArgb)
++                .put("mapped_pixel_roi_view_rect",JSONObject().put("left",roi.left).put("top",roi.top).put("right",roi.right).put("bottom",roi.bottom))
++                .put("query_view_rect",JSONObject().put("left",query.left).put("top",query.top).put("right",query.right).put("bottom",query.bottom))
+                 .put("native_geographic_query_ns",SystemClock.elapsedRealtimeNanos()-began)
+                 .put("style_sha256",MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") {"%02x".format(it)})
+         } catch(failure:Exception) {JSONObject().put("available",false).put("failure_class",failure.javaClass.simpleName)}
+     }
+ 
+     /** Read on Main beside PixelCopy's bounds checks; never moves or waits for the camera. */
+-    private fun openingViewport(): JSONObject {
++    private fun openingViewport(visibleBounds:Rect,witnessWidth:Int,witnessHeight:Int,windowX:Int,windowY:Int): JSONObject {
++        val roi=NativeOpeningVectorPixels.viewRoi(visibleBounds.left,visibleBounds.top,visibleBounds.width(),visibleBounds.height(),witnessWidth,witnessHeight)
++        val pixelRoi=NativeOpeningVectorPixels.pixelRoi(witnessWidth,witnessHeight)
+         val camera = map.cameraPosition
+         val target = camera.target
+         val layer = openingLayer()
+@@ -125,7 +130,13 @@
+             .put("bearing", camera.bearing).put("tilt", camera.tilt).put("layer", layer)
+             .put("width_px", view.width).put("height_px", view.height)
+             .put("expected_zoom", NativeOpeningRasterPixels.OPENING_ZOOM)
+-            .put("matches_opening_fixture", matches).put("vector_geography",vectorGeography())
++            .put("matches_opening_fixture", matches).put("vector_geography",vectorGeography(roi))
++            .put("capture_left",visibleBounds.left).put("capture_top",visibleBounds.top)
++            .put("capture_right",visibleBounds.right).put("capture_bottom",visibleBounds.bottom)
++            .put("capture_window_left",windowX+visibleBounds.left).put("capture_window_top",windowY+visibleBounds.top)
++            .put("capture_window_right",windowX+visibleBounds.right).put("capture_window_bottom",windowY+visibleBounds.bottom)
++            .put("witness_width",witnessWidth).put("witness_height",witnessHeight)
++            .put("inspected_pixel_roi",JSONObject().put("left",pixelRoi.left).put("top",pixelRoi.top).put("right",pixelRoi.right).put("bottom",pixelRoi.bottom))
+     }
+ 
+     init {
+@@ -191,22 +202,23 @@
+         val interval = if (phase == "opening") { if (now - phaseAt < 1_000) 50L else 250L } else 500L
+         nextCaptureAt = now + interval
+         val bounds = Rect()
++        val width = 160
++        var height = 0
+         var viewportBefore: JSONObject? = null
+         instrumentation.runOnMainSync {
+             check(view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
+                 (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0 && view.getLocalVisibleRect(bounds)) {
+                 "CW065_PUBLIC_MAP_LOST_FOREGROUND"
+             }
++            height = (bounds.height().toDouble() * width / bounds.width()).toInt().coerceIn(64,512)
+             val origin = IntArray(2).also(view::getLocationInWindow)
++            if (phase == "opening") viewportBefore = openingViewport(Rect(bounds),width,height,origin[0],origin[1])
+             bounds.offset(origin[0], origin[1])
+-            if (phase == "opening") viewportBefore = openingViewport()
+         }
+         check(pixels < 320 && pixelBytes < 192L * 1024 * 1024) { "CW065_PIXEL_BUDGET_EXHAUSTED" }
+         // Still the actual foreground window's MapView rectangle, scaled by PixelCopy to a
+         // small explicit witness. No full-resolution PNG encoding or disk I/O occurs in the
+         // timed phase: the old 1080x2265 capture/compression inflated gaps beyond one second.
+-        val width = 160
+-        val height = (bounds.height().toDouble() * width / bounds.width()).toInt().coerceIn(64, 512)
+         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+         val completed = CountDownLatch(1)
+         var retained = false
+@@ -224,7 +236,13 @@
+             instrumentation.runOnMainSync {
+                 check(view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
+                     (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0) { "CW065_PUBLIC_MAP_LOST_FOREGROUND" }
+-                if (phase == "opening") viewportAfter = openingViewport()
++                if (phase == "opening") {
++                    val afterBounds=Rect()
++                    check(view.getLocalVisibleRect(afterBounds)) {"CW078_MAP_ROI_NO_LONGER_VISIBLE"}
++                    val afterHeight=(afterBounds.height().toDouble()*width/afterBounds.width()).toInt().coerceIn(64,512)
++                    val afterOrigin=IntArray(2).also(view::getLocationInWindow)
++                    viewportAfter = openingViewport(afterBounds,width,afterHeight,afterOrigin[0],afterOrigin[1])
++                }
+             }
+             val beforeViewport=viewportBefore
+             val afterViewport=viewportAfter
+@@ -240,6 +258,9 @@
+                 beforeViewport.getBoolean("matches_opening_fixture") && afterViewport.getBoolean("matches_opening_fixture") &&
+                 beforeViewport.getInt("width_px")==afterViewport.getInt("width_px") &&
+                 beforeViewport.getInt("height_px")==afterViewport.getInt("height_px") &&
++                listOf("capture_left","capture_top","capture_right","capture_bottom","capture_window_left","capture_window_top",
++                    "capture_window_right","capture_window_bottom","witness_width","witness_height")
++                    .all {beforeViewport.getInt(it)==afterViewport.getInt(it)} &&
+                 listOf("latitude","longitude","zoom","bearing","tilt").all {beforeViewport.getDouble(it)==afterViewport.getDouble(it)} && geographicMatch
+                 else false
+             if(sample!=null)openingPixels.observeVector(requestedAt-phaseAt,callbackAt.get()-phaseAt,sample,fixtureMatches)
+@@ -358,7 +379,7 @@
+             .put("pixel_classifier", NativeOpeningVectorPixels.FIXTURE)
+             .put("renderer_background_source", "actual_native_style_before_and_after_pixelcopy")
+             .put("vector_pixel_rule", "opaque_roi_differs_from_effective_background_and_is_nonuniform")
+-            .put("vector_geography_rule", "rendered_experience_vector_features_before_and_after_unchanged_style")
++            .put("vector_geography_rule", "rendered_experience_vector_features_inside_exact_pixel_roi_before_and_after_unchanged_style")
+             .put("legacy_raster_field_names_preserved", true)
+             .put("opening_viewport_requirement", "OSM latitude45 longitude6 zoom${NativeOpeningRasterPixels.OPENING_ZOOM} bearing0 tilt0; unchanged dimensions across PixelCopy")
+             .put("opening_viewport_check", "actual_camera_and_layer_before_and_after_pixelcopy_no_wait_or_camera_mutation")
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeOpeningVectorPixelsTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeOpeningVectorPixelsTest.kt
+@@ -82,4 +82,55 @@
+         val dark=NativeOpeningVectorPixels.inspect(160,335,0xff1e211f.toInt()) {x,_ -> if(x<80)0xff1e211f.toInt() else 0xff25332a.toInt()}
+         assertTrue(dark.visible)
+     }
++    @Test fun geographyUsesTheSameIntegerBitmapRoiRatherThanWholeViewOrRoundedViewPercentages() {
++        assertEquals(NativeOpeningVectorPixels.PixelRoi(16,33,144,284),NativeOpeningVectorPixels.pixelRoi(160,335))
++        val roi=NativeOpeningVectorPixels.viewRoi(0,0,1080,2265,160,335)
++        assertEquals(108.0,roi.left,0.0)
++        assertEquals(223.11940298507463,roi.top,0.000000001)
++        assertEquals(972.0,roi.right,0.0)
++        assertEquals(1920.1791044776119,roi.bottom,0.000000001)
++        // 10%/85% of the unscaled view is NOT the ROI of the integer-sized bitmap.
++        assertNotEquals(226.5,roi.top,0.0001)
++        assertNotEquals(1925.25,roi.bottom,0.0001)
++    }
++
++    @Test fun clippedVisibleBoundsAndClampedWitnessHeightRemainCoLocated() {
++        val clipped=NativeOpeningVectorPixels.viewRoi(7,19,1071,2237,160,334)
++        assertEquals(114.1,clipped.left,0.000000001)
++        assertEquals(240.02095808383234,clipped.top,0.000000001)
++        assertEquals(970.9,clipped.right,0.000000001)
++        assertEquals(1914.4221556886228,clipped.bottom,0.000000001)
++        val clamped=NativeOpeningVectorPixels.viewRoi(0,0,1080,4000,160,512)
++        assertEquals(398.4375,clamped.top,0.0)
++        assertEquals(3398.4375,clamped.bottom,0.0)
++    }
++
++    @Test fun geographicContentOutsideTheInspectedRoiCannotQualifyAnInsideLoadingLabel() {
++        val roi=NativeOpeningVectorPixels.viewRoi(0,0,1080,2265,160,335)
++        // A geographic point in the left frame edge was inside the old whole-view
++        // query, but is outside every pixel inspected by the opening classifier.
++        val featureX=50.0;val featureY=300.0
++        assertTrue(featureX in 0.0..1080.0 && featureY in 0.0..2265.0)
++        assertFalse(roi.contains(featureX,featureY))
++        val query=roi.queryRoi()
++        assertFalse(featureX>=query.left && featureX<query.right && featureY>=query.top && featureY<query.bottom)
++        assertTrue(roi.contains(540.0,1132.5)) // A central loading label is in a different spatial witness.
++    }
++
++    @Test fun floatSdkQueryCoordinatesNeverRoundOutsideTheInspectedPixelFootprint() {
++        val roi=NativeOpeningVectorPixels.viewRoi(7,19,1071,2237,160,334)
++        val query=roi.queryRoi()
++        assertTrue(query.left.toDouble()>=roi.left)
++        assertTrue(query.top.toDouble()>=roi.top)
++        assertTrue(query.right.toDouble()<=roi.right)
++        assertTrue(query.bottom.toDouble()<=roi.bottom)
++        assertTrue(query.left<query.right && query.top<query.bottom)
++        // Each inward correction is only the necessary representable float bound,
++        // not an invented viewport margin or a new geographic coverage threshold.
++        assertTrue(Math.nextDown(query.left).toDouble()<roi.left)
++        assertTrue(Math.nextDown(query.top).toDouble()<roi.top)
++        assertTrue(Math.nextUp(query.right).toDouble()>roi.right)
++        assertTrue(Math.nextUp(query.bottom).toDouble()>roi.bottom)
++    }
++
+ }

@@ -19,7 +19,7 @@ applicables. Le pont automatique #349 n'est pas nécessaire et n'est pas activé
 | Certificat SHA-256 de tous les APK | `dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd` |
 | Marqueur privé | `no_backup/native-d20-isolated-fixture-v1` |
 
-Cinq départs seulement sont reconnus, par leurs **deux empreintes complètes** :
+Sept départs seulement sont reconnus, par leurs **deux empreintes complètes** :
 
 | Départ | Source app et test | SHA-256 app | SHA-256 test | Provider documentaire test |
 |---|---|---|---|---|
@@ -28,6 +28,8 @@ Cinq départs seulement sont reconnus, par leurs **deux empreintes complètes** 
 | source8 | `aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0` | `0873bbe2033446bf06cc9feeb77017032a5a561a10fd5a273c00986fa5ed958c` | `395e6422e22918f6b96de817bde5ec8a12f84326b1041ff3f2ca47925a5b6509` | Provider D20 exact décrit ci-dessous, déjà présent |
 | source11 | `3f45889b255f51c0a8bb9a5b5be43a23b8641f45` | `204c1ba6336f1a0bb482a3f184cac07aac5e369994d14c7b813877a7c2774122` | `df19411c56818ce1d557e8b4eccc9e0b3fc398373f3d814820c33c0179d78090` | Provider D20 exact, déjà présent |
 | source12 | `7450307f2a78dc783652025de4e8be057cbc01ad` | `ac475427cd39dfa1a2a63b3b1c8e6176b2731e0666747affe6f0231f6b29f0b8` | `387543ea1e3786f0b74c2fc44b42624a3cf21ed1c0474077a5506dd47bf88270` | Provider D20 exact, déjà présent |
+| source16 | `9df4092461a2496aa23cfeb12f6dea148ebe00b6` | `50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e` | `047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090` | Provider D20 exact, paire historique conservée |
+| source7a | `7a434f8f5808093b8e28a5d55e3da5f7b967a6f4` | `6707ebd41bb172bdfd56f595e7753bb3c17483765f10f98fc0388058c8aa373b` | `8b6c9d96f9b965b2f71c019b556a8ab108e5f4c1e39508f64933015e35f2f2e3` | Provider D20 exact, déjà présent selon reçu physique Test Local |
 
 Le marqueur doit contenir exactement `d20-fixture-v1:<source de la paire fixée>`,
 en UTF-8 sans BOM ni retour ligne. La paire de SHA fixe sa source attendue ; aucun
@@ -36,9 +38,17 @@ un marqueur d'une autre paire sont refusés, même si chaque APK est connu sépa
 Les C10 physiques f17 restent acquis. Les APK c55 et source8 conservés et leur relais ne prouvent
 pas que leur paire est installée : le départ réel reste à relire sur le banc local.
 
-Les cinq couples d'empreintes et le certificat sont fixés dans le précontrôle,
+Les sept couples d'empreintes et le certificat sont fixés dans le précontrôle,
 sans argument permettant de les remplacer. Une déclaration de SHA source ne
 remplace jamais la lecture des constantes DEX et du manifeste réels.
+
+### Paire source7a reçue — pas un visa des scénarios rouges
+
+[Reçu Test Local PR285/6624898653](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6624898653), puis [demande de rejeu6627341493](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6627341493) : assemblage Windows, préflight source/signatures/manifestes/Room18 et supplément KeyInfo v2/C14/C18/CW076 reçus PASS ; source16→7a installée sans effacement, UID/permissions/autorités et marqueur conservés. App195355686octets ; AndroidTest4482125octets ; arbre source `6d2b7ada414193098754fc309c03b5c54005debc`.
+
+Ces faits sont **rapportés par le banc**, pas une inspection d'APK ni une opération physique exécutée par Work ici. L'ajout fixe uniquement cette paire complète comme départ connu ; il ne dispense d'aucune lecture réelle des fichiers/installations/UID/marqueur lors de la prochaine mise à niveau. Aucun autre couple connu mélangé, certificat Preview ou override de hash/source n'est accepté.
+
+KeyInfo v2 est acquis sur7a et ne doit pas être rejoué inutilement. Les cinq échecs P4/carte/C14/C18/CW076 restent des échecs à corriger puis rejouer sur la nouvelle source exacte communiquée par Work ; la présence dans KNOWN_BASELINES ne les transforme jamais en PASS. Le banc Windows réassemble uniquement après réception de ces corrections. Aucun clear, reset du téléphone ou nouveau certificat n'est demandé. Les gardes de signature, marqueur, provider documentaire, permissions, manifestes et compatibilité Room restent intégralement inchangées.
 
 ## 1. Préparer et contrôler les fichiers, sans appareil
 
