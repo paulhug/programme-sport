@@ -1,6 +1,29 @@
 # CW065 — campagne dynamique MapLibre D20
 
-## D50 — admission et sélecteurs Windows (prime sur les anciens seuils ci-dessous)
+## E07 — prochaine session limitée à préparation writer puis reader OFFLINE
+
+Cette séquence remplace, pour la prochaine session, les quatre sélecteurs D50 ci-dessous. Les acquis source02a9 (`cold915ms`, `online868ms`, `hot89ms`) ne sont pas rejoués comme campagnes. Un writer neuf est nécessaire pour la source/run admise de la nouvelle paire : sa méthode garde son verdict froid réel, sans masquer un éventuel échec, et prépare le marker public exact pour le reader indépendant. Aucun C18, suivi, KeyInfo, hot ou reader en ligne supplémentaire.
+
+Conserver toute l'admission D20, la paire réellement signée/source exacte, `--require-d50` et `d50_packaged=true`. Les quatre méthodes restent admissibles dans le vérificateur ; cela n'ordonne pas de les exécuter toutes. Après les prérequis Windows de [D20-CAMPAIGN-COMMANDS](../operations/D20-CAMPAIGN-COMMANDS.md), préparer sur le réseau autorisé puis appliquer le mode avion extérieurement, sans clear/réinstallation/purge ni nouvelle clé :
+
+```powershell
+$MapRun='e07-'+[datetime]::UtcNow.ToString('yyyyMMdd-HHmmss')
+$MapSuite='com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest'
+$MapArgs=$D20+@('-e','nativeMapDynamicScenario','cw065-v1','-e','nativeMapPixelCapture','true','-e','nativeMapRealOsmNetwork','true','-e','nativeMapDynamicRun',$MapRun)
+& $Adb @Device shell am force-stop $App
+& $Adb @Device shell am instrument -w -r @MapArgs -e class "$MapSuite#coldProcessReopenBaselineWithPixels" "$Test/androidx.test.runner.AndroidJUnitRunner"
+& $Adb @Device shell cmd connectivity airplane-mode enable
+& $Adb @Device shell svc wifi disable
+& $Adb @Device shell svc data disable
+& $Adb @Device shell am force-stop $App
+& $Adb @Device shell am instrument -w -r @MapArgs -e nativeMapOfflineProcessReopen true -e class "$MapSuite#reopenAfterActualProcessDeathOfflineWithPixels" "$Test/androidx.test.runner.AndroidJUnitRunner"
+```
+
+Après le reader, le banc restaure son état radio initial selon sa procédure. Archiver les deux terminaux JUnit, marker, métriques, PNG et sidecars `opening-cache-observation.json` / `after-writer-cache-inventory.json` avant toute autre action. Le marker et les métriques ne contiennent que leurs petits noms/hash ; les JSON sont dans le même dossier de scène. Un statut diagnostic indisponible est une limite explicite, jamais un cache vide ou une preuve hors ligne. SDK inner execute0 reste exigé ; les outer bridge/cache-lookup callbacks, assets glyphes, mémoire et DISC sont distingués par compteurs sans URL. `sdk_local_backend_reachable` décrit le backend SDK local, pas une connexion OS : les témoins ConnectivityManager/mode avion restent séparés.
+
+Les diagnostics FS/JNI commencent après la fermeture de la fenêtre mesurée et ne remplacent aucun oracle pixel/géographie/caméra/temps. L'inventaire post-writer est bien une lecture de métadonnées **avant la mort puis avant le chronomètre du reader suivant** ; aucun corps/checksum n'est lu ni préchargement explicite demandé. Il peut être partiel (limites/IO), n'est pas une photographie atomique des writers et ne décide jamais de l'admissibilité d'un cache. Les catégories des headers originaux et de la politique réellement livrée sont séparées ; les dates/ETag/URL/keys/payload ne sont pas exportés. L'ambient n'est réutilisable que si ses headers le permettent : les paquets D46 restent la garantie explicite hors ligne. Aucune durée fraîche n'est prolongée pour obtenir un vert.
+
+## D50 — séquence de référence historique (supplantée par E07 pour la prochaine session)
 
 L'admission complète reste obligatoire ; ajouter `--require-d50` au supplément `verify-d20-keystore-v2-artifact.py` et exiger `d50_packaged=true` sur la paire réelle. Après les prérequis Windows de [D20-CAMPAIGN-COMMANDS](../operations/D20-CAMPAIGN-COMMANDS.md) (`$Adb`, `@Device`, `$App`, `$Test`, `$D20`, `$Source` déjà vérifiés), employer un même run neuf pour baseline/reader/offline, sans clear, réinstallation ni purge. D50 : décès du processus <1s ; retour à chaud <300ms ; chaque fenêtre conserve10s et les mêmes témoins caméra/géographie/pixels.
 ```powershell

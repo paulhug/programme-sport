@@ -35,6 +35,7 @@ internal data class NativeMapExposureOrigin(
     val load: NativeMapLoadWitness.Session,
     val preflight: NativeMapOpeningPreflight,
     val networkRequests:Long,
+    val cacheEvents:Map<String,Long>,
 )
 
 /** Fixed, map-only synthetic D20 evidence. Never screenshots another app/window, never clears a cache.
@@ -93,7 +94,7 @@ internal class NativeMapDynamicEvidence(
             val args=InstrumentationRegistry.getArguments()
             preflight.requireUnclaimed(args.getString("nativeSourceSha").orEmpty(),args.getString("nativeMapDynamicRun").orEmpty())
             return NativeMapExposureOrigin(SystemClock.elapsedRealtime(), NativeTileDiagnostics.snapshot(),
-                MapLibreRasterCaching.snapshot(), MapLoadCenter.state.value, NativeMapLoadWitness.begin(),preflight,NativeMapNetworkRequests.snapshot())
+                MapLibreRasterCaching.snapshot(), MapLoadCenter.state.value, NativeMapLoadWitness.begin(),preflight,NativeMapNetworkRequests.snapshot(),MapCacheDiagnostics.snapshot())
         }
     }
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -106,6 +107,7 @@ internal class NativeMapDynamicEvidence(
     private var phase = "setup"
     private val openingObservation get()=phase=="opening" || phase=="hot-return"
     private var networkRequestsAt=0L
+    private var cacheEventsAt:Map<String,Long> = emptyMap()
     private var phaseAt = 0L
     private var phasePixels = 0
     private var reported = true
@@ -218,6 +220,7 @@ internal class NativeMapDynamicEvidence(
         if (!fromExposure) load?.close()
         phase = name
         networkRequestsAt=if(fromExposure)exposure.networkRequests else NativeMapNetworkRequests.snapshot()
+        cacheEventsAt=if(fromExposure)exposure.cacheEvents else MapCacheDiagnostics.snapshot()
         phaseAt = if (fromExposure) exposure.elapsedMs else SystemClock.elapsedRealtime()
         check(phaseAt <= SystemClock.elapsedRealtime()) { "CW068_EXPOSURE_ORIGIN_IN_FUTURE" }
         phasePixels = 0
@@ -409,6 +412,7 @@ internal class NativeMapDynamicEvidence(
             .put("duration_ms", observedMs).put("deferred_png_flush_ms", flushMs)
             .put("duration_kind", if (openingObservation) "fixed_observation_window_not_load_time" else "gestures_and_settle_not_isolated_load_time")
             .put("sdk_complete_callbacks", s.fullFrames).put("sdk_callbacks", s.frames)
+            .put("sdk_style_ready_observed",s.styleReady).put("sdk_style_ready_ms",s.styleReadyMs ?: JSONObject.NULL)
             .put("pixel_timing_origin", if (phase=="hot-return") "before_resume_of_same_live_activity_and_map_view" else if (openingObservation) if(expectedCamera!=null) "before_existing_key_lookup_encrypted_camera_read_and_first_map_view_no_warmup" else "immediately_before_first_map_view_composition_no_warmup" else "phase_begin")
             .put("sdk_witness_begin_after_pixel_origin_ms", witnessBeginDelayMs)
             .put("sdk_listener_attached_after_pixel_origin_ms", (listenerAttachedAt - phaseAt).coerceAtLeast(0))
@@ -485,6 +489,13 @@ internal class NativeMapDynamicEvidence(
                 .put("network_vpn", capability?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true)
                 .put("network_metered", network.isActiveNetworkMetered)
         }.onFailure { result.put("network_context_unavailable", true) }
+        // Additional diagnostics start only after the fixed observation and its immutable
+        // pixel/timing sample have closed. They never replace any acceptance field above.
+        if(openingObservation && observedMs>=NativeOpeningRasterPixels.WINDOW_MS) {
+            val diagnostic=try {NativeMapCacheDiagnostics.afterWindow(app,view,map,cacheEventsAt,phase)}
+                catch(_:Exception) {JSONObject().put("schema","d50-post-window-cache-v1").put("status","DIAGNOSTIC_UNAVAILABLE")}
+            result.put("post_window_cache_diagnostic",NativeMapCacheDiagnostics.save(folder,"$phase-cache-observation.json",diagnostic))
+        }
         extra.keys().forEach { key -> result.put(key, extra.get(key)) }
         File(folder, "metrics.ndjson").appendText(result.toString() + "\n")
         instrumentation.sendStatus(0, Bundle().apply { putString("cw065", result.toString()) })

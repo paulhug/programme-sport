@@ -328,7 +328,9 @@ class NativeMapDynamicPerformanceDeviceTest {
             val observation = evidence.report(extra.put("following", false)
                 .put("network",if(offlineMode)"airplane_mode_cached_geography_only" else "production_guarded_osm").put("already_seen_zone", alreadySeenZone)
                 .put("camera_restore_read_in_opening_clock",reopenMode).put("camera_restore_read_ms",cameraReadMs)
-                .put("opening_setup_elapsed_realtime_ms",openingSetupTiming()))
+                .put("opening_setup_elapsed_realtime_ms",openingSetupTiming())
+                .put("fixture_online_permission_argument",online.value)
+                .put("fixture_network_available_argument",true))
             assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
             assertEquals("Native loading failed during opening", 0L, evidence.snapshot().failures)
             return observation
@@ -361,6 +363,10 @@ class NativeMapDynamicPerformanceDeviceTest {
             }
             val roundTrip=requireNotNull(store.openCamera(cameraContext).snapshot)
             check(!roundTrip.privateViewport && roundTrip.pose==actual) {"CW080_CAMERA_ROUNDTRIP_NOT_EXACT"}
+            val writerDiagnostic=try {NativeMapCacheDiagnostics.afterWriter(InstrumentationRegistry.getInstrumentation().targetContext)}
+                catch(_:Exception) {JSONObject().put("schema","d50-after-writer-cache-v1").put("status","DIAGNOSTIC_UNAVAILABLE")}
+            observation.put("after_writer_cache_inventory",NativeMapCacheDiagnostics.save(evidence.folder,
+                "after-writer-cache-inventory.json",writerDiagnostic))
             evidence.saveBaseline(observation.put("encrypted_camera_snapshot_saved",true),cameraContext,confirmed)
         }
 
