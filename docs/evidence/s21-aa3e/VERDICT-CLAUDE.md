@@ -110,3 +110,23 @@ Compte rendu : #285 `6624898653`. **6 cas : 1 réussi, 5 échecs.**
 3. Corps C14 : diagnostic du logcat d'abord.
 4. Les 32 captures de style.
 5. Chapitres C18 : ordre aligné et lecture.
+
+# Verdict de Claude — 5e session S21+ (source `360724be`)
+
+Reçu : #285 `6629307563`. Six JUnit : 4 réussis, 2 en échec. KeyInfo v2 est acquis et n'est pas rejoué.
+
+| Sujet | Mesure | Verdict |
+|---|---|---|
+| **Carte, suivi** | première image vectorielle à 970 ms, suivi de 60 s, cinq déplacements et trois zooms | ✔ **Acquis.** L'objectif de 1 s est tenu, de justesse : il faut le garder sous surveillance. |
+| **Carte, référence de réouverture** | témoin conforme (48 éléments), mais caméra au zoom 14 au lieu de 15 | ✖ **Défaut à qualifier avant tout.** La règle produit : **une carte rouverte reprend exactement la dernière caméra** (centre, zoom, orientation). Si l'application a ramené le zoom à 14, c'est un défaut du produit, à corriger dans la restauration de caméra. Si c'est le test qui a posé le zoom 14, on aligne le test. Dans les deux cas, la référence et la lecture après la mort du processus utilisent le même cadrage. La réouverture en moins de 300 ms reste le test décisif. |
+| **P4, marathon** | hors ligne, reçu `D49_unknown_marathon_existing_endurance_no_specific`, réouverture exacte | ✔ **Acquis.** D-49 se comporte comme prévu sur l'appareil. |
+| **C14, Corps numérique** | scène 733 ms (cible 150), couche 223 ms (cible 250), région 759 ms (cible 100) | La couche est **acquise**. La scène et la région sont **5 à 8 fois trop lentes**. Les cibles sont maintenues. Décision : une première image immédiate avec ce qui est déjà connu (silhouette, zones), puis le détail en fondu. Le calcul de la région se fait hors du fil principal et reste en cache. On mesure l'action jusqu'à la première image utile. |
+| **CW076, 32 captures** | collecte complète, intégrité vérifiée | **Visa en attente.** Les PNG sont restés sur le PC Windows. Il faut publier l'archive `a4f76214…` (ou les 32 images et le manifeste) dans `docs/evidence/` pour que Claude rende son visa. Rien n'est validé d'ici là. |
+| **C18, chapitres** | galerie juste (6 années, 61 mois, 300 signatures), 421 rapports d'images, aucun perdu ; arrêt au retrait de l'écouteur `FrameMetrics` ; 10 000 activités en ≈ 610 ms | ✖ **Défaut du test**, pas du produit : un retrait sans enregistrement préalable. On corrige et on rejoue pour obtenir les images par seconde. La lecture reste **2,4 fois au-dessus des 250 ms** : ce qui a été décidé en 4e session s'applique (agrégats précalculés, ouverture immédiate). L'optimisation hôte en cours (37 → 22 ms) doit être confirmée sur l'appareil. |
+
+## Ordre de la prochaine session
+
+1. Carte : référence puis réouverture après la mort du processus, même cadrage.
+2. C18 : test corrigé, images par seconde et lecture de 10 000 activités.
+3. C14 : première image immédiate, à remesurer.
+4. Visa CW076, dès que les images sont publiées (sans attendre le téléphone).
