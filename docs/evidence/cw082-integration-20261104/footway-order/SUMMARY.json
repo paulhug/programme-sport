@@ -1,0 +1,51 @@
+{
+  "base_head_read": "6ba1387b17f7b9b6ee4d760cf10dad8eef8f64c1",
+  "vision_amendment": "d40ba6fe900d749a79b561df290e54952be3f0d9",
+  "vision_parent": "c67d0cfe7e395f5c37ac7f37a94179406452ba7d",
+  "amendment_relay": "CW081, responsePR285#6630680443, 2026-11-04 13h30",
+  "patch_sha256": "78bb45c34f2ece1091ebeb9a6501fd00b9a8192e8eec1b3c937ea566be04c133",
+  "scope": [
+    "engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt",
+    "engine-core/src/test/kotlin/com/programmesport/map/FootwayLayerOrderTest.kt"
+  ],
+  "before_production_sha256": "ce7da45086a76bff7f33364a56af7ef8ee366b2ad0222a430f66f39837e333f1",
+  "after_production_sha256": "ff9fc03e73b55066846ab2dda14679e388303e58e730c6dc0cbf549d5fa4a17c",
+  "red_6ba": {
+    "compile": 0,
+    "JUnit": 1,
+    "tests": 1,
+    "failure": "Footways must remain below basemap-secondary-roads in dark=false"
+  },
+  "red_previous_f840": {
+    "compile": 0,
+    "JUnit": 1,
+    "tests": 1,
+    "failure": "Same actual order assertion; source exact matches6ba"
+  },
+  "green": {
+    "compile": 0,
+    "JUnit": 0,
+    "tests": 1,
+    "identity": "com.programmesport.map.FootwayLayerOrderTest#footwaysStayBelowAllStreetsAndCasingsWhileTrailsStayAboveThemInBothThemes"
+  },
+  "JSON": {
+    "styles": 2,
+    "style_spec": "26.5.1",
+    "errors": 0,
+    "real_expressions_evaluated": true,
+    "all_layer_payloads_unchanged": true,
+    "relative_order_except_footways_unchanged": true,
+    "source_documents_unchanged": true
+  },
+  "production_change": "Only relocate existing muted0.8px footway line before street casings/streets. Path/track order and orange dash remain above streets. No colours/fields/collision/camera/source/bitmap changes.",
+  "pending": [
+    "Root reception after frozen full",
+    "Unchanged8physicalcapturesLyonChamonix15/17, no32replay"
+  ],
+  "guards": {
+    "central_edited": false,
+    "Gradle": false,
+    "ADB": false,
+    "new_physical_visa": false
+  }
+}

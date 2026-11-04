@@ -1,10 +1,10 @@
 # État courant — 4 novembre 2026
 
-CandidateCW080 qualifiée `83415aad58f67e2031fcca7975827b9fa2c6917f`, arbre `858d53f3eeaa1a760fe49f8e209efafb61326e15`. [GO et troisJUnit ciblés](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6631753292), [relais exécutable](docs/evidence/cw080-20261104/bank-relay-83415/RELAY.md). Miseàniveau depuis la paire360 exacte ; seulement baselinecarte→readerpostdeath→C18. Suivi970ms/P4/coucheC14/32images/KeyInfo acquis, pasderejeu. Aucun nouveau binaire ou début de build83415 attesté ici.
+Le banc a installé83415aad sans effacement : C18 acquis (163,4ms pour10k,430FrameMetrics/0perte/cleanup), carte baseline refusée premièrePixelCopy1088ms, reader non exécuté. [Reçu](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6633950724). Aucun FPS mesuré.
 
-12BodyfraisPASS/nativecompile/Lint0 sur83415,31autrescasverts retenus du parent0e5 avecprovenance. Les deux rouges initiaux conservés. CW081progressera àpart : attribution, footwaysfins/collisions,8cartes+2bandeaux ; arbitragesur sous-tagsOMT en6630680443. VisaClaudeC67acceptéavec3corrections, pasvisa finalapp.
+Développement : CW0816ba qualifié32cas/native/Lint0erreur106warnings ; full6ba6623cas/6622PASS/1PhantomFAIL/0SKIP, original conservé. Correctifs intégrés : footways sous les rues, collecte sans attente idle avec diagnostics, baseline834 exacte et helper Phantom stabilisé. Qualification28/native/Lint à lancer sur le prochain commit propre. [Preuves](docs/evidence/cw082-integration-20261104/README.md). Aucun nouveau GO ni APK revendiqué.
 
-Full2apartiel3791cas/3789PASS/2FAIL/0SKIP(appnonexécutée), attentesD49corrigées. Lespreuves etWIP sontconservés. CacheGradlegénéréintactsur/tmp, anciencheminconservéparsymlink et reçureconstruction ; workspace≈900MiBlibres.
+Claude e6597 (CW082) reçu documentairement ; C18 acquis et ordre carte puis8captures+2attributions. L’anticipation de lecture caméra production avance isolément ; elle doit préserver verrouillage, contexte privé et absence de lecture hors chrono du banc. C14 scène/région et véritables visas finaux restent ouverts.
 
 ---
 

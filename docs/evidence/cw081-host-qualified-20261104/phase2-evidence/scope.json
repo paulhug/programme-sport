@@ -1,0 +1,126 @@
+{
+  "frozen": true,
+  "contracts": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.map.Cw081MapStyleTest",
+      "declaredTestMethods": [
+        "footwaysHaveTheirOwnThinMutedLineWhileTrailsKeepTheirAdoptedOrangeDash",
+        "clearanceUsesOnlyExistingGeometryAndReservesPlacementWithoutHidingTheMarker",
+        "regionalOpenMapTilesInheritsTheFootwaySplitWithoutRemoteTextOrRoadReclassification"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/map/Cw081MapStyleTest.kt"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.map.VectorBasemapTest",
+      "declaredTestMethods": [
+        "onlyKnownTilesAndTheThreeSourceVerifiedFontFamiliesCanReachTheNetwork",
+        "bothThemesKeepAttributionPathsAndLabelsWithoutRemoteStyleOrSprites",
+        "ownerRewritingCoversTilesAndGlyphsWithoutChangingPrivateOverlaySources"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/map/VectorBasemapTest.kt"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.regional.RegionalOfflineStyleTest",
+      "declaredTestMethods": [
+        "realLegacyArchiveReopensWithBothThemesAndLocalLabelsWithoutChangingItsBytes",
+        "incompleteOpenMapTilesOrMixedSchemaCannotReplaceAReadyPackage",
+        "metadataBoundariesAndRemoteResourceInstructionsAreRefusedBeforeStyling",
+        "localFileSourceCannotBeTurnedIntoAnotherProtocolOrUriAuthority"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/regional/RegionalOfflineStyleTest.kt"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.map.RouteOverlayContrastTest",
+      "declaredTestMethods": [
+        "eightModePairedLineColoursExceedThreeWithoutCountingTheContour",
+        "contourAddsOnePointFivePixelsOnEachSideWithoutChangingLineWidth",
+        "aSingleHexCannotMeetThreeAgainstBothLightAndDarkWater"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/map/RouteOverlayContrastTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLibreStyleTest",
+      "declaredTestMethods": [
+        "labelsYieldToTheActualPositionRouteAndMeasuredSourcesWithoutChangingTheirPaint",
+        "incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement",
+        "corridorStyleDrawsEverySectionRatherThanTheEnvelope",
+        "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+        "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+        "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl",
+        "regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap",
+        "onlyExactPublishedTilesCanCrossTheNativeTransport",
+        "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+        "cw076OverlaysKeepTheirPrescribedRolesAndMotionDoesNotTweenThemeColors",
+        "localLabelsRetainCategoryTypefaceAndPrescribedLightAndDarkInkWithoutGlyphs",
+        "stylePaletteInstallsImmediatelyBeforeDetailFadesAndReadiness",
+        "retiredStyleCannotConfigureTransitionsOrAnnounceReadiness"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLabelImagesTest",
+      "declaredTestMethods": [
+        "collisionReservationImageHasRealExtentButNeverPaintsOverGeography",
+        "temporaryImagesAreReleasedAfterCopyOrFailedStyleApplication",
+        "cancellingPreparationAlsoReleasesImagesAllocatedOffMain"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLabelImagesTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapAttributionContrastTest",
+      "declaredTestMethods": [
+        "existingProductionAndCaptureThemePairsExceedFourPointFiveToOneWithoutTransparency",
+        "realLightAttributionKeepsAllProvidersAndPaintsAnOpaqueSurface",
+        "realDarkAttributionKeepsAllProvidersAndPaintsAnOpaqueSurface"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapAttributionContrastTest.kt"
+    }
+  ],
+  "pending": [],
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "limits": [
+    "CW081 scoped map styling host contract only; no pixel/device/aesthetic approval",
+    "Legacy and targeted collectors compiled only; Python11 acquired separately"
+  ],
+  "scopeConfirmedAtSource": "6ba1387b17f7b9b6ee4d760cf10dad8eef8f64c1",
+  "source": "6ba1387b17f7b9b6ee4d760cf10dad8eef8f64c1",
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.map.Cw081MapStyleTest",
+      "com.programmesport.map.VectorBasemapTest",
+      "com.programmesport.regional.RegionalOfflineStyleTest",
+      "com.programmesport.map.RouteOverlayContrastTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.MapLibreStyleTest",
+      "com.programmesport.adaptive.MapLabelImagesTest",
+      "com.programmesport.adaptive.MapAttributionContrastTest"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.map.Cw081MapStyleTest": "engine-core/src/test/kotlin/com/programmesport/map/Cw081MapStyleTest.kt",
+    "com.programmesport.map.VectorBasemapTest": "engine-core/src/test/kotlin/com/programmesport/map/VectorBasemapTest.kt",
+    "com.programmesport.regional.RegionalOfflineStyleTest": "engine-core/src/test/kotlin/com/programmesport/regional/RegionalOfflineStyleTest.kt",
+    "com.programmesport.map.RouteOverlayContrastTest": "engine-core/src/test/kotlin/com/programmesport/map/RouteOverlayContrastTest.kt",
+    "com.programmesport.adaptive.MapLibreStyleTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt",
+    "com.programmesport.adaptive.MapLabelImagesTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLabelImagesTest.kt",
+    "com.programmesport.adaptive.MapAttributionContrastTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapAttributionContrastTest.kt"
+  }
+}

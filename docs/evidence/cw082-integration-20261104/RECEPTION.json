@@ -1,0 +1,32 @@
+{
+  "receivedAtUtc": "2026-11-04T15:45:04.340881+00:00",
+  "baseSource": "6ba1387b17f7b9b6ee4d760cf10dad8eef8f64c1",
+  "claudeDocsMerged": "e6597c13f8ac57b511f0a7a357a2c9700730aa44",
+  "mergedDocumentationCommit": "e241a6579990ecca09ff3d66f31548410230dd11",
+  "fullOriginal": {
+    "tests": 6623,
+    "passing": 6622,
+    "failures": 1,
+    "skipped": 0,
+    "exit": 1,
+    "allSixOptInsPassed": true,
+    "case": "PhantomSessionJourneyTest#todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity"
+  },
+  "rootPythonAdmission": {
+    "tests": 300,
+    "failures": 0,
+    "skipped": 0
+  },
+  "qualification": "Kotlin28, AndroidTest compilation and Lint pending on next clean source",
+  "nativeAndPhysicalTestsByWork": 0,
+  "physicalSource834Receipt": 6633950724,
+  "C18": "Acquired physically 163.449769ms10k,430frames,0dropped,cleanup complete; FPS unmeasured",
+  "map": "Physical834 baseline refused firstPixelRequest1088ms; reader not executed; no improvement claimed",
+  "CW082ProductionPreload": "separate work in progress; no preload change included here",
+  "patches": {
+    "firstCapture": "f9c53583b0bac447abdd82e104175f6da965faa274e1c260eba8effec813e166",
+    "footwayOrder": "78bb45c34f2ece1091ebeb9a6501fd00b9a8192e8eec1b3c937ea566be04c133",
+    "phantomReadiness": "032ad45c19db8a0f75418c880c3f5b59abcff15f077bee19e583d126876c7a56",
+    "baseline834": "9f99504a5d341eb69d79108ea9c74a776d743c73ef0d8e107eee23514070b217"
+  }
+}

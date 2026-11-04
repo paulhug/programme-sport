@@ -1,0 +1,13 @@
+JUnit version 4.13.2
+.E
+Time: 0.05
+There was 1 failure:
+1) footwaysStayBelowAllStreetsAndCasingsWhileTrailsStayAboveThemInBothThemes(com.programmesport.map.FootwayLayerOrderTest)
+java.lang.AssertionError: Footways must remain below basemap-secondary-roads in dark=false
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.map.FootwayLayerOrderTest.footwaysStayBelowAllStreetsAndCasingsWhileTrailsStayAboveThemInBothThemes(FootwayLayerOrderTest.kt:16)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+

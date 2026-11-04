@@ -31,6 +31,7 @@ Huit départs seulement sont reconnus, par leurs **deux empreintes complètes** 
 | source16 | `9df4092461a2496aa23cfeb12f6dea148ebe00b6` | `50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e` | `047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090` | Provider D20 exact, paire historique conservée |
 | source7a | `7a434f8f5808093b8e28a5d55e3da5f7b967a6f4` | `6707ebd41bb172bdfd56f595e7753bb3c17483765f10f98fc0388058c8aa373b` | `8b6c9d96f9b965b2f71c019b556a8ab108e5f4c1e39508f64933015e35f2f2e3` | Provider D20 exact, déjà présent selon reçu physique Test Local |
 | source360 | `360724beba80846e8218faf033e9fc95668f2eac` | `efb3b7670116e4fc1d2ed76afecbb92a138f03d8ad30ffbd58aa9178a1ca4274` | `9d2a6697ba8f890991640f7f8528d1a87d8aeee4ab25ef6a13170a8c3bc66983` | Provider D20 exact, déjà présent selon reçu physique session5 |
+| source834 | `83415aad58f67e2031fcca7975827b9fa2c6917f` | `8f4fda68fc184ec8ee94ab6982e085d75d941ad750e06a081e86a3e67037555c` | `7dbc68caa19eb92ad98d17e591580c45c3f71916d11efba8b30b9e515c5524ed` | Même provider D20 exact selon reçu physique CW080 |
 
 Le marqueur doit contenir exactement `d20-fixture-v1:<source de la paire fixée>`,
 en UTF-8 sans BOM ni retour ligne. La paire de SHA fixe sa source attendue ; aucun
@@ -39,7 +40,7 @@ un marqueur d'une autre paire sont refusés, même si chaque APK est connu sépa
 Les C10 physiques f17 restent acquis. Les APK c55 et source8 conservés et leur relais ne prouvent
 pas que leur paire est installée : le départ réel reste à relire sur le banc local.
 
-Les huit couples d'empreintes et le certificat sont fixés dans le précontrôle,
+Les neuf couples d'empreintes et le certificat sont fixés dans le précontrôle,
 sans argument permettant de les remplacer. Une déclaration de SHA source ne
 remplace jamais la lecture des constantes DEX et du manifeste réels.
 
@@ -221,3 +222,11 @@ cleanup. Une fixture admise conserve son cleanup même après échec du corps.
 Les contre-épreuves utilisent des fichiers réels pour les marqueurs manquants,
 invalides et le refus Debug physique user0 ; les gardes ne les créent/réparent pas.
 Ce sont des preuves host de sécurité d'admission, pas des résultats Android.
+
+### Paire source834 reçue — C18 acquis, carte non acquise
+
+[Reçu physique CW080 PR285/6633950724](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6633950724) : source `83415aad58f67e2031fcca7975827b9fa2c6917f`, arbre `858d53f3eeaa1a760fe49f8e209efafb61326e15`, app197303094octets et AndroidTest4530001octets. Le banc rapporte la vérification stricte, le certificat historique commun, Room18, le même provider documentaire et la mise à niveau360→834 sans effacement ; empreintes installées, UID, permissions, autorités et marqueur conformes. Les huit paires antérieures restent admises ; aucun mélange d’empreintes n’est admis. Work n’a pas inspecté les APK localement.
+
+Deux JUnit terminés : C18 PASS, carte baseline FAIL. C18 rapporte6années/61mois/300signatures,12gestes,430rapports FrameMetrics,0perte, nettoyage complet ; lecture brute10000activités163,4ms et trois répétitions143,6–155,0ms. Ce résultat acquis n’appelle pas de rejeu C18 et ne mesure pas de FPS physique.
+
+La baseline carte reste refusée : première demande PixelCopy1088ms contre1000ms maximum, malgré une fenêtre murale10008ms ; aucune baseline chiffrée admise et reader après mort réelle NON EXÉCUTÉ. Ni le seuil ni l’ancienne baseline ne sont substitués. Les contrôles réels d’admission et de compatibilité restent obligatoires pour la prochaine paire.

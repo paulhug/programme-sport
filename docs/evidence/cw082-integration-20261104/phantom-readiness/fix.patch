@@ -1,0 +1,68 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt
+@@ -1,6 +1,7 @@
+ package com.programmesport.adaptive
+ 
+ import androidx.compose.ui.test.*
++import androidx.compose.ui.geometry.Rect
+ import androidx.compose.ui.semantics.SemanticsActions
+ import androidx.compose.ui.semantics.SemanticsProperties
+ import androidx.compose.ui.test.junit4.createAndroidComposeRule
+@@ -43,21 +44,52 @@
+             page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -offset) }
+             compose.awaitOrDump("Retour au début de la page Aujourd’hui", remainingMillis()) { range().value() == 0f }
+         }
++        fun fullyVisibleBounds(): Rect? {
++            if (!button.isDisplayed()) return null
++            val node = button.fetchSemanticsNode()
++            val bounds = node.boundsInRoot
++            // isDisplayed accepts a clipped sliver. A real resume button must first
++            // fit in the current viewport, using its measured size rather than a fixed dp value.
++            return bounds.takeIf { node.size.width > 0 && node.size.height > 0 &&
++                it.width >= node.size.width - .5f && it.height >= node.size.height - .5f }
++        }
+         for (movement in 0 until 12) {
+-            if (button.isDisplayed()) break
++            remainingMillis()
++            compose.mainClock.advanceTimeByFrame()
++            compose.waitForIdle()
++            val visible = fullyVisibleBounds()
++            if (visible != null) {
++                geometry("candidate-$movement")
++                // The scroll range can be consumed before Today has finished its
++                // next measure/layout. Confirm the actual target on the next rendered frame.
++                compose.mainClock.advanceTimeByFrame()
++                compose.waitForIdle()
++                if (fullyVisibleBounds() == visible) {
++                    remainingMillis()
++                    button.assertIsDisplayed().assertIsEnabled().performClick()
++                    return
++                }
++                continue
++            }
+             geometry("before-$movement")
+             val before = range().value()
+-            if (before >= range().maxValue()) break
++            if (before >= range().maxValue()) {
++                compose.awaitOrDump("Cible visible ou hauteur Aujourd’hui réellement recalculée", remainingMillis()) {
++                    fullyVisibleBounds() != null || range().maxValue() > before
++                }
++                continue
++            }
+             val height = page.fetchSemanticsNode().boundsInRoot.height
+             assertTrue("La page verticale doit avoir une hauteur visible", height > 0f)
+             page.performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(0f, height / 2f)) }
+             compose.awaitOrDump("Déplacement vertical réellement consommé", remainingMillis()) {
+-                range().value() > before || button.isDisplayed()
++                range().value() > before || fullyVisibleBounds() != null
+             }
+             geometry("after-$movement")
+         }
+-        geometry("before-click")
+-        button.assertIsDisplayed().assertIsEnabled().performClick()
++        geometry("not-settled")
++        button.assertIsDisplayed().assertIsEnabled()
++        error("La cible Aujourd’hui n’est pas entièrement visible et stabilisée après 12 déplacements.")
+     }
+     @Test fun todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity() {
+         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]

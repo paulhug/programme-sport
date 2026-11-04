@@ -68,5 +68,5 @@
     "KeyInfo v2",
     "CW0818+2"
   ],
-  "qualificationState": "Parent0e43:41PASS/2BodyFAIL,nativeLintPASS; child83415:Body12/nativeLint still pending; no new overall verdict"
+  "qualificationState": "Root received: child83415 Body12 PASS, native compilation EXECUTED, Lint0 errors/105 warnings; OS exit0 at2026-11-04T13:15:10Z. 31 other parent cases retained, not43fresh."
 }

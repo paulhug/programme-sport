@@ -1,12 +1,12 @@
 GO technique publié : https://github.com/paulhug/programme-sport/pull/285#issuecomment-6631753292
 
-Source 83415aad58f67e2031fcca7975827b9fa2c6917f, arbre 858d53f3eeaa1a760fe49f8e209efafb61326e15. Enfant12BodyPASS/native/Lint0 ;31autrescas parent retenus, pas43frais. Les mentions de préparation ci-dessous décrivent la construction de ce plan. Aucun nouvel APK ni résultatphysique83415 reçu.
+Source 83415aad58f67e2031fcca7975827b9fa2c6917f, arbre 858d53f3eeaa1a760fe49f8e209efafb61326e15. Enfant12BodyPASS/native/Lint0 ;31autrescas parent retenus, pas43frais. Aucun nouvel APK ni résultatphysique83415 reçu.
 
-# CW080 — brouillon banc Windows, deux groupes seulement
+# CW080 — relais banc Windows qualifié, deux groupes seulement
 
-**PAS DE GO, pas de SHA candidat fixé.** Source et arbre restent `83415aad58f67e2031fcca7975827b9fa2c6917f` / `858d53f3eeaa1a760fe49f8e209efafb61326e15`. Parent0e43 a41PASS+2BodyFAIL avec compilation native/LintPASS ; enfant `83415aad58f67e2031fcca7975827b9fa2c6917f` (résumé Corps visible et synchronisation du test) a12Body+native/Lint encore en qualification au moment de préparation. Aucun verdict anticipé ; parent0e43 n'est pas le GO. Le helper refuse le brouillon avant toute commande.
+Le plan `invocations.json` est **READY_AFTER_ROOT_QUALIFICATION**, lié à cette source et à cet arbre exacts. Le parent0e43 reste archivé avec41PASS+2BodyFAIL ; les12cas Body corrigés de l'enfant83415, sa compilation native et son Lint sont reçus verts. Le bilan conserve31autrescas parent sans les déclarer frais. Ce GO autorise la préparation de la paire de test par le banc Windows existant ; **aucune réception du relais, compilation Windows, nouvelle APK ou installation83415 n'est encore confirmée**.
 
-Après réception de la source exacte qualifiée, le banc Windows prépare et admet la paire avec sa clé/certificat historiques et les recettes D20 existantes. Aucune clé créée/copée/exportée, substitution Preview, nouvelle permission, suppression du journal ou des caches. Aucun ADB, Gradle, assemblage/signature ou téléphone n'a été exécuté pour ce brouillon.
+Après ce GO, le banc Windows peut préparer et faire admettre la paire avec sa clé/certificat historiques et les recettes D20 existantes. Aucune clé créée/copée/exportée, substitution Preview, nouvelle permission, suppression du journal ou des caches. Aucun ADB, Gradle, assemblage/signature ou téléphone n'a été exécuté pour préparer ce relais.
 
 ## Départ installé exact
 
@@ -16,9 +16,9 @@ Source `360724beba80846e8218faf033e9fc95668f2eac`, arbre `710b8cd994373dd5c39963
 - AndroidTest `.d20.test` :4510161octets, SHA256 `9d2a6697ba8f890991640f7f8528d1a87d8aeee4ab25ef6a13170a8c3bc66983`.
 - Certificat commun `dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd` ; provider documentaire existant `com.programmesport.adaptive.d20.test.native-test-documents` / `NativeDocumentProvider`, metadata `isolated-documents-v1`.
 
-Les huit baselines et leurs gardes sont reçues (267tests Python déjà acquis, pas à relancer pour ce relais). Préflight **ancienne paire complète360 + vraie nouvelle paire** par `d20_upgrade.py`, puis supplément APK existant ; code/Room18, manifestes, UID/permissions/autorités et marqueur exact restent contrôlés selon `D20-CONTROLLED-UPGRADE.md`. Les SHA de nouveaux APK n'existent pas encore dans ce brouillon. Un reçu d'assemblage ne remplace pas les identités réellement installées.
+Les huit baselines et leurs gardes sont reçues (267tests Python déjà acquis, pas à relancer pour ce relais). Préflight **ancienne paire complète360 + vraie nouvelle paire** par `d20_upgrade.py`, puis supplément APK existant ; code/Room18, manifestes, UID/permissions/autorités et marqueur exact restent contrôlés selon `D20-CONTROLLED-UPGRADE.md`. Aucun SHA de nouveaux APK83415 n'a encore été reçu dans ce relais. Un reçu d'assemblage ne remplace pas les identités réellement installées.
 
-Références : [session5](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6629307563), [demande de deux groupes](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6629358846). KeyInfo v2 acquis n'est pas rejoué physiquement. Aucun rejeu de suivi carte acquis970/973ms, P4 acquis,32styles ou C14. Le correctif Corps est qualifié sur hôte en parallèle, pas ajouté au téléphone sans demande. La recette CW0818+2 est un lot futur distinct, pas un préalable au GO CW080.
+Références : [session5](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6629307563), [demande de deux groupes](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6629358846). KeyInfo v2 acquis n'est pas rejoué physiquement. Aucun rejeu de suivi carte acquis970/973ms, P4 acquis,32styles ou C14. Le correctif Corps est qualifié sur hôte, pas ajouté au téléphone sans demande. La recette CW0818+2 est un lot futur distinct, pas un préalable au GO CW080.
 
 ## Trois JUnit exacts et ordre
 
@@ -30,7 +30,7 @@ Références : [session5](https://github.com/paulhug/programme-sport/pull/285#is
 
 Les arguments D20 communs restent `nativePlatformFixture=true`, `nativeD20IsolatedFixture=true`, `nativeSourceSha=<source exacte>`. Pour la carte : `nativeMapRealOsmNetwork=true`, `nativeMapDynamicScenario=cw065-v1`, `nativeMapPixelCapture=true`, `nativeMapDynamicRun=<même nouvel identifiant>`. **Aucun nouveau flag caméra n'est inventé** : le profil est fermé dans le code CW080. Pour C18 : `nativeChaptersPerformanceFixture=c18-v1`, `nativeChaptersPerformanceRun=<identifiant neuf>`. Carte et C18 ont des identifiants séparés ; l'identifiant carte `[a-z0-9][a-z0-9-]{7,39}` reste identique writer/reader.
 
-Après qualification **et admission**, root peut mettre à jour le plan exact et son statut READY ; le banc peut dot-sourcer le helper avec ses chemins réels :
+Le plan source83415 est déjà READY. Après assemblage, préflight des vrais APK et admission installée selon la recette existante, le banc peut dot-sourcer le helper avec ses chemins réels :
 
 ```powershell
 . ./collect-two-groups.ps1 -Adb CHEMIN_ADB_EXISTANT -OutputDirectory DOSSIER_PREUVES_NEUF
@@ -72,4 +72,4 @@ Conserver les3profils36/2000/10000 et **toutes les lectures brutes**, la project
 
 ## Retour de preuves
 
-Nouveaux APK : deux tailles/SHA/certificat/packages/source, admission complète et état installé. Carte : tout `no_backup/cw065-v1/<SHA>/<RUN>/` (métriques/pixels/PNG/baseline et éventuel `camera-cleanup.json`) + terminaux distincts writer/reader ; pas besoin de lire/exporter la clé ou le journal utilisateur. C18 : terminal/statuts et JSON `native_chapters_c18`, y compris échecs/mesures brutes/cleanup. Les exports et reçus existants ne sont pas écrasés. Aucun résultat ni visa final/style/performance n'est revendiqué par ce brouillon.
+Nouveaux APK : deux tailles/SHA/certificat/packages/source, admission complète et état installé. Carte : tout `no_backup/cw065-v1/<SHA>/<RUN>/` (métriques/pixels/PNG/baseline et éventuel `camera-cleanup.json`) + terminaux distincts writer/reader ; pas besoin de lire/exporter la clé ou le journal utilisateur. C18 : terminal/statuts et JSON `native_chapters_c18`, y compris échecs/mesures brutes/cleanup. Les exports et reçus existants ne sont pas écrasés. Aucun résultat ni visa final/style/performance n'est revendiqué par ce relais.

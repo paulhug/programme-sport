@@ -1,0 +1,18 @@
+[
+  {
+    "theme": "light",
+    "styleSpecErrors": 0,
+    "realFilterEvaluation": "PASS",
+    "sidewalkCrossingDistinctionClaimed": false,
+    "collisionGeometry": "existing sources; invisible icon collision reservation",
+    "pixelsOrNativeAdmission": false
+  },
+  {
+    "theme": "dark",
+    "styleSpecErrors": 0,
+    "realFilterEvaluation": "PASS",
+    "sidewalkCrossingDistinctionClaimed": false,
+    "collisionGeometry": "existing sources; invisible icon collision reservation",
+    "pixelsOrNativeAdmission": false
+  }
+]

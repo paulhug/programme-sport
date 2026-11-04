@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapAttributionContrastTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T13:57:08.443Z" hostname="9539f5c5dc39" time="10.341">
+  <properties/>
+  <testcase name="existingProductionAndCaptureThemePairsExceedFourPointFiveToOneWithoutTransparency" classname="com.programmesport.adaptive.MapAttributionContrastTest" time="7.794"/>
+  <testcase name="realLightAttributionKeepsAllProvidersAndPaintsAnOpaqueSurface" classname="com.programmesport.adaptive.MapAttributionContrastTest" time="1.306"/>
+  <testcase name="realDarkAttributionKeepsAllProvidersAndPaintsAnOpaqueSurface" classname="com.programmesport.adaptive.MapAttributionContrastTest" time="0.144"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

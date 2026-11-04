@@ -52,6 +52,8 @@ object VectorBasemapStyle {
             add(line("streams", "waterway", p.stream, 1.0, expression("!", classes("river", "canal")), bounded = true))
             add(line("rivers", "waterway", p.stream, 3.0, classes("river", "canal"), bounded = true))
             add(layer("buildings", "fill", "building", obj("fill-color" to value(p.building), "fill-opacity" to value(.6)), minzoom = 14))
+            // CW081: pedestrian background detail stays below every street and its casing.
+            add(line("footways", "transportation", p.rail, .8, footways, 12))
             // All road casings disappear below z11 and in the dark theme.
             if (!dark) {
                 add(line("secondary-casing", "transportation", p.casing, 4.4, secondary, 11))
@@ -66,7 +68,6 @@ object VectorBasemapStyle {
             // Trails are drawn after every road: they cannot disappear under a secondary road.
             add(line("tracks", "transportation", p.path, 1.6, tracks, 12, expression(4, 2)))
             add(line("paths", "transportation", p.path, 1.6, paths, 12, expression(4, 2)))
-            add(line("footways", "transportation", p.rail, .8, footways, 12))
             add(line("cycleways", "transportation", p.cycle, 1.6, cycle, 12, expression(4, 2)))
             add(label("place-labels", "place", p.text, p, VectorBasemapSource.FONT_BOLD,
                 classes("city", "town", "village", "hamlet", "suburb", "neighbourhood"), 4))

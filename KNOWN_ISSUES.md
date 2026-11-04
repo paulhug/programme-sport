@@ -1,10 +1,12 @@
-# Réserves actives CW080/CW081 — 4 novembre 2026
+# Réserves actives CW081/CW082 — 4 novembre 2026
 
-Reçu physique360724 : suivi carte970ms/P4D49 et collecte32acquis ; baselinezoom14contre15 et double retraitFrameMetricsC18 corrigés localement, àcompiler/rejouer. C14couche223ms acquise, scène733ms/région759ms horscibles ; nouvellelectureutilenécessitequalification. LectureC18633ms physiqueencorehors250 ; améliorationsbrutes2a qualifiéeshôte, àmesurersurappareil.
+C18 est acquis sur83415aad : première lecture10k163,4ms,430rapports/0perte/cleanup ; FPS non mesurés. Carte834 : première demande PixelCopy1088ms, fond1551ms, baseline refusée, reader non exécuté. Le correctif de collecte sans barrière idle et les diagnostics sont intégrés, pas encore qualifiés sur leur nouveau commit ni mesurés sur appareil.
 
-Style acceptéparClaudeCW081avec3corrections : attribution≥4.5:1, cheminsurbains, collisionsdesnoms. Huitcapturesciblées+2attributions requises, pas32complet. Sous-types sidewalk/crossing absentsdesschémasofficiels, arbitrage6630680443 ouvert ; aucunfauxfiltre ni nouvelle source implicite.
+Full6ba :6623cas/6622PASS/1PhantomFAIL/0SKIP. Le rouge montre7px visibles puis un pager déplacé123px ; helper stabilisé intégré, assertions journal conservées, retest à faire. Aucun full global vert revendiqué.
 
-Full2apartiel :2ancienscontratsD49corrigés, appnonexécutée ; aucune campagne globale verte revendiquée. CIvalidationseule àdéclenchersur futureépingle, api.github.com actuellementbloquéparpolitique réseauWork. Worktrees/WIP/exports nonarchivés conservés.
+CW081 :32cas/native/Lint0erreur106warnings sur6ba. Le traitement générique des footways est accepté par Claude d40 ; déplacement sous les rues intégré,8cartes+2attributions encore à recevoir. C14 scène/région après lecture-first restent à mesurer. CW082 anticipation de lecture caméra production en cours isolé ; aucun défaut de journal ni fermeture PHANTOM-02 déduits du helper.
+
+CI publiée finale toujours ouverte ; api.github.com bloqué par la politique réseau Work. Worktrees et exports originaux conservés.
 
 ---
 
