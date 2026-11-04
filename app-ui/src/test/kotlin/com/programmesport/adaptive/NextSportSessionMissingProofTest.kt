@@ -29,12 +29,28 @@ class NextSportSessionMissingProofTest {
         try {
             compose.awaitOrDump("initial owner loaded") { first.state.value.loaded && !first.busy.value }
             val now = System.currentTimeMillis()
-            val source = Session("synthetic-missing-proof-source", Plan("synthetic-source", "Force", "strength", emptyList()),
-                now - 3_600_000, null, stage = Stage.COMPLETE, finished = now - 1_800_000)
+            // Same canonical closed-session shape as NextSportSessionJourneyTest:
+            // actual loaded/bodyweight sets reference real nonempty catalog steps.
+            val start = now - 2 * 86_400_000L
+            val plan = Plan("synthetic-source", "Force", "strength", listOf(
+                Step("st-1", "squat", Block.MAIN, 2, 8, rest = 120, instruction = "", purpose = ""),
+                Step("st-2", "wall_pushup", Block.MAIN, 2, 10, rest = 60, instruction = "", purpose = ""),
+            ))
+            val actual = listOf(
+                SetResult("r1", "st-1", "squat", Block.MAIN, 1, start,
+                    Load(LoadKind.BAR_TOTAL, 40.0, tare = 20.0), reps = 8),
+                SetResult("r2", "st-2", "wall_pushup", Block.MAIN, 1, start + 180_000L,
+                    Load(LoadKind.BODYWEIGHT), reps = 10),
+            )
+            val source = Session("synthetic-missing-proof-source", plan, start, null,
+                stage = Stage.COMPLETE, actual = actual, done = setOf("st-1", "st-2"), finished = start + 1_800_000L)
             compose.repositoryFixture {
                 first.repo.reset()
                 first.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(timeZoneId = "UTC")), now)
                 first.repo.put("session", source.id, Codec.json.encodeToString(source), source.started)
+                first.repo.put("activity", source.id, Codec.json.encodeToString(
+                    Activity(source.id, "strength", start, "UTC", 1_800L,
+                        sources = listOf(Source(Origin.MEASURED, "Programme Sport", at = start)), sets = actual)), start)
             }
             val snapshot = compose.repositoryFixture { Snapshot(first.repo.current(), true) }
             val proposal = NextSportSession.propose(first.pack, snapshot.input(first.pack), now, 45,

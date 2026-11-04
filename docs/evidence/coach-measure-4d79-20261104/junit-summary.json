@@ -1,0 +1,91 @@
+{
+  "source": "4d79f49df3722f1c8d9c21d91f05d6df84f7b73a",
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.MeasureLifecycleJourneyTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.MeasureLifecycleJourneyTest.xml",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NextSportSessionJourneyTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.NextSportSessionJourneyTest.xml",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NextSportSessionMissingProofTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.NextSportSessionMissingProofTest.xml",
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.NextSportSessionPreviewTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.NextSportSessionPreviewTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.ObservationFormValuesTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.ObservationFormValuesTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.PlanningConcurrentEditJourneyTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.adaptive.Training2027JourneyTest",
+      "file": "results/junit/app-ui/TEST-com.programmesport.adaptive.Training2027JourneyTest.xml",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.experience.training.NextSportSessionBindingTest",
+      "file": "results/junit/experience-2027/TEST-com.programmesport.experience.training.NextSportSessionBindingTest.xml",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.experience.training.NextSportSessionStartForgeryTest",
+      "file": "results/junit/experience-2027/TEST-com.programmesport.experience.training.NextSportSessionStartForgeryTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.programmesport.experience.training.NextSportSessionStartTest",
+      "file": "results/junit/experience-2027/TEST-com.programmesport.experience.training.NextSportSessionStartTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 61,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  }
+}

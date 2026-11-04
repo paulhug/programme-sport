@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.NextSportSessionStartTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T19:20:51.192Z" hostname="9539f5c5dc39" time="0.085">
+  <properties/>
+  <testcase name="anotherPrescriptionOrAnyChangedCanonicalRevisionIsRefused" classname="com.programmesport.experience.training.NextSportSessionStartTest" time="0.036"/>
+  <testcase name="currentRestLiveSessionAndPainGuardsCannotBeBypassedByAValidOldPreview" classname="com.programmesport.experience.training.NextSportSessionStartTest" time="0.012"/>
+  <testcase name="allThreeBudgetsReplayExactlyWithoutAPlanningSlotOrWeeklyAvailability" classname="com.programmesport.experience.training.NextSportSessionStartTest" time="0.024"/>
+  <testcase name="sourceMustRemainTheSameClosedCanonicalSession" classname="com.programmesport.experience.training.NextSportSessionStartTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
