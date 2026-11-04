@@ -173,7 +173,7 @@ class MapBackgroundPolicyTest {
         compose.onNodeWithTag("map-background-download").assertDoesNotExist()
         compose.runOnIdle { covered = false }
         compose.onNodeWithText("Fond de carte en ligne désactivé").assertExists()
-        compose.onNodeWithText("Pas de carte téléchargée ici.").assertExists()
+        compose.onNodeWithTag("map-background-not-downloaded").assertTextEquals("Zone non téléchargée").assertExists()
         compose.onNodeWithTag("map-background-download").performClick()
         assertEquals(1, downloads)
         compose.runOnIdle { network = false }

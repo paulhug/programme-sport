@@ -32,9 +32,13 @@ import androidx.compose.ui.unit.dp
         }
         else if (!online) {
             Text("Fond de carte en ligne désactivé")
-            Text("Pas de carte téléchargée ici.")
+            Text("Zone non téléchargée", Modifier.testTag("map-background-not-downloaded"))
             TextButton(onEnable, Modifier.heightIn(min = 48.dp).testTag("map-background-enable")) { Text("Réactiver le fond en ligne") }
             onDownload?.let { TextButton(it, enabled = network, modifier = Modifier.heightIn(min = 48.dp).testTag("map-background-download")) { Text("Télécharger cette zone") } }
-        } else if (!network) Text(if (fundUnavailable) "Pas de réseau : fond de carte indisponible ici" else "Sans réseau")
+        } else if (!network) {
+            // The absence of a downloaded archive says nothing about admissible ambient cache pixels.
+            Text("Zone non téléchargée", Modifier.testTag("map-background-not-downloaded"))
+            Text(if (fundUnavailable) "Pas de réseau : fond de carte indisponible ici" else "Sans réseau")
+        }
     }
 }
