@@ -1,6 +1,6 @@
 # État courant — 4 novembre 2026
 
-[Checkpoint opérationnel et preuves reçues](docs/operations/WORK-CHECKPOINT-20261104.md). Source applicative figée : `0d563e4055e755179016c2ff5bf0a2ca6112f095`. Les sections suivantes sont historiques pour les points remplacés.
+[Checkpoint opérationnel et preuves reçues](docs/operations/WORK-CHECKPOINT-20261104.md). Source applicative figée pour la prochaine paire D20 de test : `0e731ff18f685dfbb6be24d5127c6f443afddb1d` (D48, glyphes/fontes hors ligne, correctifs régionaux/Coach et Canvas qualifiés). [GO actualisé au signataire existant](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6625798024). Les sections suivantes sont historiques pour les points remplacés.
 
 ---
 

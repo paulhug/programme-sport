@@ -1,0 +1,10 @@
+[
+  "bash",
+  "/workspace/qualification-source19/gradle-source19.sh",
+  "--continue",
+  "--dependency-verification=strict",
+  "--no-build-cache",
+  ":app-ui:compileDebugKotlin",
+  ":app-ui:compileDebugAndroidTestKotlin",
+  ":app-ui:lintDebug"
+]
