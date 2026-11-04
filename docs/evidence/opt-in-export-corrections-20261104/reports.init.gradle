@@ -1,0 +1,12 @@
+// Reporting destinations only. No assertions, opt-ins, fixture, sources or signatures changed.
+allprojects {
+    tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+        def receiptRoot = System.getenv('OPT_IN_SIX_RECEIPT')
+        if (receiptRoot != null && project.path in [':exercise-visual-2027', ':app-ui']) {
+            def moduleName = project.name
+            reports.junitXml.outputLocation.set(new File(receiptRoot, "junit/${moduleName}"))
+            reports.html.outputLocation.set(new File(receiptRoot, "html/${moduleName}"))
+            binaryResultsDirectory.set(new File(receiptRoot, "binary/${moduleName}"))
+        }
+    }
+}

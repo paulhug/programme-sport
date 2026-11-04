@@ -1,0 +1,8 @@
+[
+  "bash",
+  "/workspace/qualification-source19/gradle-source19.sh",
+  "--dependency-verification=strict",
+  "--no-build-cache",
+  ":app-ui:dexBuilderDebugAndroidTest",
+  "--dry-run"
+]

@@ -56,6 +56,18 @@ def inspect(text):
     for task in MODULE_TASKS:
         require(task in j['tests'], 'missing-task:' + task)
     require('tools/health_gate_report.py' in j['tests'] and 'tools/preview_test_receipt.py export' in j['tests'], 'test-receipt')
+    # Existing opt-in exports must run in the same unfiltered full campaign.
+    # Their output is review material only, never production admission or a visa.
+    full = re.search(r'(?ms)^      - name: Gate complet V2, Run52 et non-régressions\n(.*?)(?=^      - |\Z)', j['tests'])
+    full_body = full[1] if full else ''
+    for key, value in (('CANDIDATE3D_DIR', '${{ runner.temp }}/preview-synthetic-review/candidate3d'),
+                       ('EMPTY_TOUR', "'1'"), ('GRID_TOUR', "'1'")):
+        require(('        env:\n' in full_body and '          ' + key + ': ' + value + '\n' in full_body
+                 and len(re.findall(r'^ *' + key + r':', text, re.M)) == 1), 'full-export-opt-in:' + key)
+    exports = re.search(r'(?ms)^      - name: Rapports tests \(diagnostic uniquement\)\n(.*?)(?=^      - |\Z)', j['tests'])
+    for path in ('app-ui/build/screenshots/empty-*', 'app-ui/build/screenshots/grid/**',
+                 '${{ runner.temp }}/preview-synthetic-review/candidate3d/**'):
+        require(exports is not None and '            ' + path + '\n' in exports[1], 'full-export-artifact:' + path)
     diagnostic = j['diagnostic']
     require("inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false" in diagnostic, 'diagnostic-safe-condition')
     require('tools/preview_test_receipt.py' not in diagnostic and 'tools/health_gate_report.py' not in diagnostic and 'outputs:' not in diagnostic, 'diagnostic-cannot-attest')

@@ -2,6 +2,12 @@
 
 Source applicative publiée et figée pour la prochaine paire D20 : `0d563e4055e755179016c2ff5bf0a2ca6112f095`, arbre `9682859450f8b10da4a52e5a64aa7287bca75b35`. Branche centrale `codex/convergence-experience-20261102`, PR privée #285. Claude CW076 `64fca74c01349f1e51b87e3361a739004bec9c77` intégré. Les commits ultérieurs d’outillage ou de documentation ne remplacent pas cette épingle applicative.
 
+## Qualification acquise et exports en réparation
+
+Source7a434f8f :42casUI ciblés, natif etLint exécutésréussis (0erreur/102avertissements),3170entrées inchangées ; avec les23casCLI et la campagne initiale, composite6534identités=6528réussies+6exportsignorés, sansdoublon. Le fullinitial8f6 reste rouge. Les353DEXAndroidTestDebug réels et leurs4sélecteurs sont revus sansadmissionAPK/signature/appareil.
+
+L’exécution des6exportsopt-in jusqu’ici ignorés a produit5PASS/1échecStudio,28SVG+56PNG/arbres, archivée rouge. Le commit accompagnantcettenote corrige uniquementlesfixturesEmpty/Grid et leuractivationdanslefullPreviewCI ; sourcesruntime inchangées. Replaysdes2Empty+3Grid encore requis, en conservantleCandidate3D déjàacquis. Les gatesCI restent stricts et aucunfull local composite ne devientreçu de signature.
+
 ## Réception après consolidation complète
 
 La consolidation source `8f6d13628da50a0b129f45f19571873b9b79cd1a` est terminée :6534cas,6523réussis/5échecs/6ignorés opt-in. 6367cas frais et167retenus parGradle, sortieOS1,48min27,3170entrées/SDK inchangés, compilation AndroidTest réussie. Archives originales immuables : `docs/evidence/consolidated-original-20261104`.

@@ -1,0 +1,489 @@
+Printing with useUnmergedTree = 'true'
+Node #1 at (l=0.0, t=0.0, r=411.0, b=891.0)px
+ |-Node #2 at (l=0.0, t=0.0, r=411.0, b=891.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #1133 at (l=20.0, t=58.0, r=391.0, b=98.0)px, Tag: 'space-tabs'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | [SelectableGroup]
+    |  |-Node #1134 at (l=20.0, t=58.0, r=141.0, b=98.0)px, Tag: 'space-tab-digital'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #1135 at (l=60.0, t=69.0, r=101.0, b=87.0)px
+    |  |    Text = '[Corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1136 at (l=145.0, t=58.0, r=266.0, b=98.0)px, Tag: 'space-tab-health'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #1137 at (l=185.0, t=69.0, r=227.0, b=87.0)px
+    |  |    Text = '[Santé]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1138 at (l=270.0, t=58.0, r=391.0, b=98.0)px, Tag: 'space-tab-progress'
+    |    Focused = 'false'
+    |    Role = 'Tab'
+    |    Selected = 'true'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |    Actions = [OnClick, RequestFocus]
+    |    MergeDescendants = 'true'
+    |     |-Node #1139 at (l=303.0, t=69.0, r=358.0, b=87.0)px
+    |       Text = '[Progrès]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #1152 at (l=0.0, t=108.0, r=411.0, b=793.0)px
+    |  |-Node #1153 at (l=0.0, t=108.0, r=411.0, b=793.0)px
+    |    IsTraversalGroup = 'true'
+    |    Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@5081ac12'
+    |    VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=796.0, reverseScrolling=false)'
+    |    Actions = [ScrollBy, ScrollByOffset]
+    |     |-Node #1253 at (l=16.0, t=122.0, r=107.0, b=153.0)px
+    |     | Text = '[Progrès]'
+    |     | [Heading]
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1156 at (l=16.0, t=157.0, r=266.0, b=173.0)px
+    |     | Text = '[Lire le chemin parcouru. Choisir la suite.]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1157 at (l=16.0, t=197.0, r=357.0, b=245.0)px, Tag: 'progress-periods'
+    |     |  |-Node #1159 at (l=16.0, t=205.0, r=127.0, b=237.0)px, Tag: 'progress-period-WEEKS4'
+    |     |  | Focused = 'false'
+    |     |  | Role = 'Checkbox'
+    |     |  | Selected = 'false'
+    |     |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |     |  | Actions = [OnClick, RequestFocus]
+    |     |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1162 at (l=32.0, t=212.0, r=111.0, b=230.0)px
+    |     |  |    Text = '[4 semaines]'
+    |     |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1163 at (l=135.0, t=205.0, r=215.0, b=237.0)px, Tag: 'progress-period-MONTHS3'
+    |     |  | Focused = 'false'
+    |     |  | Role = 'Checkbox'
+    |     |  | Selected = 'true'
+    |     |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |     |  | Actions = [OnClick, RequestFocus]
+    |     |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1166 at (l=151.0, t=212.0, r=199.0, b=230.0)px
+    |     |  |    Text = '[3 mois]'
+    |     |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1167 at (l=223.0, t=205.0, r=284.0, b=237.0)px, Tag: 'progress-period-YEAR'
+    |     |  | Focused = 'false'
+    |     |  | Role = 'Checkbox'
+    |     |  | Selected = 'false'
+    |     |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |     |  | Actions = [OnClick, RequestFocus]
+    |     |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1170 at (l=239.0, t=212.0, r=268.0, b=230.0)px
+    |     |  |    Text = '[1 an]'
+    |     |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1171 at (l=292.0, t=205.0, r=357.0, b=237.0)px, Tag: 'progress-period-ALL'
+    |     |    Focused = 'false'
+    |     |    Role = 'Checkbox'
+    |     |    Selected = 'false'
+    |     |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 10.0.dp), topEnd = CornerSize(size = 10.0.dp), bottomEnd = CornerSize(size = 10.0.dp), bottomStart = CornerSize(size = 10.0.dp))'
+    |     |    Actions = [OnClick, RequestFocus]
+    |     |    MergeDescendants = 'true'
+    |     |     |-Node #1174 at (l=308.0, t=212.0, r=341.0, b=230.0)px
+    |     |       Text = '[Tout]'
+    |     |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1176 at (l=16.0, t=269.0, r=192.0, b=284.0)px
+    |     | Text = '[6 AOÛT 2026 → 4 NOV. 2026]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1177 at (l=16.0, t=290.0, r=395.0, b=368.0)px
+    |     | Text = '[Ton histoire commence ici.]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1180 at (l=16.0, t=380.0, r=257.0, b=399.0)px, Tag: 'progress-no-active-day'
+    |     | Text = '[Aucun jour actif sur cette période.]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1181 at (l=16.0, t=409.0, r=239.0, b=449.0)px, Tag: 'progress-history'
+    |     | Focused = 'false'
+    |     | Role = 'Button'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #1183 at (l=28.0, t=420.0, r=227.0, b=439.0)px
+    |     |    Text = '[Explorer tout l’historique →]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1184 at (l=16.0, t=477.0, r=395.0, b=535.0)px
+    |     | Text = '[Aucune valeur comparable pour l'instant : une séance guidée, une course enregistrée ou un test suffisent à commencer.]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1185 at (l=16.0, t=559.0, r=395.0, b=627.0)px
+    |     | Focused = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #1187 at (l=28.0, t=570.0, r=50.0, b=616.0)px, Tag: 'list-row-lead'
+    |     |  |-Node #1190 at (l=64.0, t=570.0, r=220.0, b=589.0)px
+    |     |  | Text = '[Choisir ce qui compte]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1191 at (l=64.0, t=592.0, r=299.0, b=607.0)px
+    |     |  | Text = '[Un objectif donne une cible à tes repères]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1192 at (l=365.0, t=570.0, r=383.0, b=616.0)px, Tag: 'list-row-chevron'
+    |     |-Node #1254 at (l=16.0, t=651.0, r=395.0, b=1026.0)px, Tag: 'progress-rest-activity'
+    |     |  |-Node #1255 at (l=16.0, t=651.0, r=395.0, b=672.0)px
+    |     |  | Text = '[Repos et activité]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1256 at (l=16.0, t=680.0, r=157.0, b=697.0)px
+    |     |  | Text = '[6 août → 4 nov. · 3 mois]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1259 at (l=16.0, t=705.0, r=190.0, b=719.0)px
+    |     |  | Text = '[ACTIVITÉ · JOURNAL SPORTIF]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1260 at (l=16.0, t=723.0, r=195.0, b=773.0)px
+    |     |  | Text = '[0 séance accomplie]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1261 at (l=16.0, t=777.0, r=85.0, b=793.0)px
+    |     |  | Text = '[0 jour actif]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1262 at (l=16.0, t=797.0, r=195.0, b=834.0)px, Tag: 'progress-rest-activity-duration'
+    |     |  | Text = '[Durée enregistrée · aucune durée renseignée]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1264 at (l=215.0, t=705.0, r=351.0, b=719.0)px
+    |     |  | Text = '[REPOS · NUITS REÇUES]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1265 at (l=215.0, t=723.0, r=395.0, b=773.0)px, Tag: 'progress-rest-nights'
+    |     |  | Text = '[Lecture indisponible]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1266 at (l=215.0, t=777.0, r=395.0, b=830.0)px, Tag: 'progress-rest-unavailable'
+    |     |  | Text = '[Les nuits n'ont pas pu être lues ; tes données restent dans Santé.]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1267 at (l=215.0, t=838.0, r=346.0, b=878.0)px, Tag: 'progress-rest-open-health'
+    |     |  | Focused = 'false'
+    |     |  | Role = 'Button'
+    |     |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  | Actions = [OnClick, RequestFocus]
+    |     |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1269 at (l=227.0, t=849.0, r=334.0, b=868.0)px
+    |     |  |    Text = '[Ouvrir Santé →]'
+    |     |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1270 at (l=16.0, t=890.0, r=395.0, b=904.0)px, Tag: 'progress-rest-calendar'
+    |     |  | CollectionInfo = 'CollectionInfo(rowCount=1, columnCount=91)'
+    |     |  | HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=100.0, reverseScrolling=false)'
+    |     |  | IsTraversalGroup = 'true'
+    |     |  | Shape = 'androidx.compose.foundation.HorizontalScrollableClipShape@5c29c4c9'
+    |     |  | Actions = [GetScrollViewportLength, IndexForKey, ScrollBy, ScrollByOffset, ScrollToIndex]
+    |     |  |  |-Node #1274 at (l=16.0, t=890.0, r=30.0, b=904.0)px
+    |     |  |  | ContentDescription = '[6 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1276 at (l=34.0, t=890.0, r=48.0, b=904.0)px
+    |     |  |  | ContentDescription = '[7 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1278 at (l=52.0, t=890.0, r=66.0, b=904.0)px
+    |     |  |  | ContentDescription = '[8 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1280 at (l=70.0, t=890.0, r=84.0, b=904.0)px
+    |     |  |  | ContentDescription = '[9 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1282 at (l=88.0, t=890.0, r=102.0, b=904.0)px
+    |     |  |  | ContentDescription = '[10 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1284 at (l=106.0, t=890.0, r=120.0, b=904.0)px
+    |     |  |  | ContentDescription = '[11 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1286 at (l=124.0, t=890.0, r=138.0, b=904.0)px
+    |     |  |  | ContentDescription = '[12 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1288 at (l=142.0, t=890.0, r=156.0, b=904.0)px
+    |     |  |  | ContentDescription = '[13 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1290 at (l=160.0, t=890.0, r=174.0, b=904.0)px
+    |     |  |  | ContentDescription = '[14 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1292 at (l=178.0, t=890.0, r=192.0, b=904.0)px
+    |     |  |  | ContentDescription = '[15 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1294 at (l=196.0, t=890.0, r=210.0, b=904.0)px
+    |     |  |  | ContentDescription = '[16 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1296 at (l=214.0, t=890.0, r=228.0, b=904.0)px
+    |     |  |  | ContentDescription = '[17 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1298 at (l=232.0, t=890.0, r=246.0, b=904.0)px
+    |     |  |  | ContentDescription = '[18 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1300 at (l=250.0, t=890.0, r=264.0, b=904.0)px
+    |     |  |  | ContentDescription = '[19 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1302 at (l=268.0, t=890.0, r=282.0, b=904.0)px
+    |     |  |  | ContentDescription = '[20 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1304 at (l=286.0, t=890.0, r=300.0, b=904.0)px
+    |     |  |  | ContentDescription = '[21 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1306 at (l=304.0, t=890.0, r=318.0, b=904.0)px
+    |     |  |  | ContentDescription = '[22 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1308 at (l=322.0, t=890.0, r=336.0, b=904.0)px
+    |     |  |  | ContentDescription = '[23 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1310 at (l=340.0, t=890.0, r=354.0, b=904.0)px
+    |     |  |  | ContentDescription = '[24 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1312 at (l=358.0, t=890.0, r=372.0, b=904.0)px
+    |     |  |  | ContentDescription = '[25 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1314 at (l=376.0, t=890.0, r=390.0, b=904.0)px
+    |     |  |  | ContentDescription = '[26 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1316 at (l=394.0, t=890.0, r=408.0, b=904.0)px
+    |     |  |    ContentDescription = '[27 août 2026 · aucune activité enregistrée · nuits non lues]'
+    |     |  |    Focused = 'false'
+    |     |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |    Actions = [OnClick, RequestFocus]
+    |     |  |    MergeDescendants = 'true'
+    |     |  |-Node #1271 at (l=16.0, t=912.0, r=395.0, b=965.0)px
+    |     |  | Text = '[Le volume d'entraînement enregistré additionne des durées déclarées ou importées ; il ne dit rien d'une intensité, d'une récupération ou d'une forme.]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1272 at (l=16.0, t=973.0, r=395.0, b=1026.0)px, Tag: 'progress-rest-method'
+    |     |    Text = '[Volume d'entraînement enregistré = somme des durées connues des séances observées. Repos = nuits reçues de Santé, durées fournies par leurs sources.]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1196 at (l=16.0, t=1050.0, r=395.0, b=1071.0)px
+    |     | Text = '[Analyses détaillées]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1197 at (l=16.0, t=1079.0, r=395.0, b=1147.0)px
+    |     | Focused = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #1199 at (l=28.0, t=1090.0, r=50.0, b=1136.0)px, Tag: 'list-row-lead'
+    |     |  |-Node #1202 at (l=64.0, t=1090.0, r=296.0, b=1109.0)px
+    |     |  | Text = '[Mes ambitions et mes capacités]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1203 at (l=64.0, t=1112.0, r=339.0, b=1127.0)px
+    |     |  | Text = '[Ce qui a été mesuré, démontré ou reste inconnu]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1204 at (l=365.0, t=1090.0, r=383.0, b=1136.0)px, Tag: 'list-row-chevron'
+    |     |-Node #1206 at (l=16.0, t=1155.0, r=395.0, b=1223.0)px
+    |     | Focused = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #1208 at (l=28.0, t=1166.0, r=50.0, b=1212.0)px, Tag: 'list-row-lead'
+    |     |  |-Node #1211 at (l=64.0, t=1166.0, r=283.0, b=1185.0)px
+    |     |  | Text = '[Tous mes objectifs et mesures]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1212 at (l=64.0, t=1188.0, r=277.0, b=1203.0)px
+    |     |  | Text = '[Historique, projections et corrections]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1213 at (l=365.0, t=1166.0, r=383.0, b=1212.0)px, Tag: 'list-row-chevron'
+    |     |-Node #1215 at (l=16.0, t=1231.0, r=395.0, b=1299.0)px, Tag: 'capacities-progress'
+    |     | Focused = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #1217 at (l=28.0, t=1242.0, r=50.0, b=1288.0)px, Tag: 'list-row-lead'
+    |     |  |-Node #1220 at (l=64.0, t=1242.0, r=201.0, b=1261.0)px
+    |     |  | Text = '[Forme et capacités]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1221 at (l=64.0, t=1264.0, r=323.0, b=1279.0)px
+    |     |  | Text = '[Corps · cardio · force · endurance · souplesse]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1222 at (l=365.0, t=1242.0, r=383.0, b=1288.0)px, Tag: 'list-row-chevron'
+    |     |-Node #1224 at (l=16.0, t=1307.0, r=395.0, b=1375.0)px
+    |     | Focused = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #1226 at (l=28.0, t=1318.0, r=50.0, b=1364.0)px, Tag: 'list-row-lead'
+    |     |  |-Node #1229 at (l=64.0, t=1318.0, r=206.0, b=1337.0)px
+    |     |  | Text = '[Évolution corporelle]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1230 at (l=64.0, t=1340.0, r=258.0, b=1355.0)px
+    |     |  | Text = '[Mesures déclarées et corrections]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1231 at (l=365.0, t=1318.0, r=383.0, b=1364.0)px, Tag: 'list-row-chevron'
+    |     |-Node #1233 at (l=16.0, t=1383.0, r=395.0, b=1451.0)px
+    |     | Focused = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #1235 at (l=28.0, t=1394.0, r=50.0, b=1440.0)px, Tag: 'list-row-lead'
+    |     |  |-Node #1238 at (l=64.0, t=1394.0, r=178.0, b=1413.0)px
+    |     |  | Text = '[Tests et records]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1239 at (l=64.0, t=1416.0, r=249.0, b=1431.0)px
+    |     |  | Text = '[Protocoles et résultats mesurés]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1240 at (l=365.0, t=1394.0, r=383.0, b=1440.0)px, Tag: 'list-row-chevron'
+    |     |-Node #1242 at (l=16.0, t=1459.0, r=395.0, b=1527.0)px, Tag: 'quality-progress'
+    |       Focused = 'false'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 14.0.dp), topEnd = CornerSize(size = 14.0.dp), bottomEnd = CornerSize(size = 14.0.dp), bottomStart = CornerSize(size = 14.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #1244 at (l=28.0, t=1470.0, r=50.0, b=1516.0)px, Tag: 'list-row-lead'
+    |        |-Node #1247 at (l=64.0, t=1470.0, r=206.0, b=1489.0)px
+    |        | Text = '[Qualités et équilibre]'
+    |        | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |-Node #1248 at (l=64.0, t=1492.0, r=316.0, b=1507.0)px
+    |        | Text = '[Expositions, historique et modèle explicable]'
+    |        | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |        |-Node #1249 at (l=365.0, t=1470.0, r=383.0, b=1516.0)px, Tag: 'list-row-chevron'
+    |-Node #8 at (l=16.0, t=4.0, r=134.0, b=44.0)px, Tag: 'nav-assistant'
+    | ContentDescription = '[Assistant]'
+    | Focused = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #9 at (l=30.0, t=12.0, r=120.0, b=36.0)px
+    |    Shape = 'RectangleShape'
+    |     |-Node #11 at (l=54.0, t=15.0, r=120.0, b=33.0)px
+    |       Text = '[Assistant]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #13 at (l=263.0, t=4.0, r=303.0, b=44.0)px, Tag: 'top-sync'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #14 at (l=272.0, t=13.0, r=294.0, b=35.0)px
+    |    ContentDescription = '[Synchronisation]'
+    |    Role = 'Image'
+    |-Node #15 at (l=311.0, t=4.0, r=351.0, b=44.0)px, Tag: 'top-settings'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #16 at (l=320.0, t=13.0, r=342.0, b=35.0)px
+    |    ContentDescription = '[Paramètres]'
+    |    Role = 'Image'
+    |-Node #17 at (l=359.0, t=4.0, r=399.0, b=44.0)px, Tag: 'find-feature'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #18 at (l=368.0, t=13.0, r=390.0, b=35.0)px
+    |    ContentDescription = '[Rechercher]'
+    |    Role = 'Image'
+    |-Node #26 at (l=0.0, t=793.0, r=411.0, b=793.0)px, Tag: 'global-receipt-dock'
+    |-Node #29 at (l=12.0, t=817.0, r=399.0, b=885.0)px, Tag: 'primary-navigation'
+    | IsContainer = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 30.0.dp), topEnd = CornerSize(size = 30.0.dp), bottomEnd = CornerSize(size = 30.0.dp), bottomStart = CornerSize(size = 30.0.dp))'
+    |  |-Node #30 at (l=18.0, t=823.0, r=393.0, b=879.0)px
+    |    [SelectableGroup]
+    |     |-Node #32 at (l=18.0, t=823.0, r=93.0, b=879.0)px, Tag: 'nav-today'
+    |     | ContentDescription = '[Jour]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #33 at (l=44.0, t=832.0, r=68.0, b=856.0)px
+    |     |  |-Node #34 at (l=20.0, t=858.0, r=91.0, b=871.0)px, Tag: 'nav-label-today'
+    |     |    Text = '[Jour]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #35 at (l=93.0, t=823.0, r=169.0, b=879.0)px, Tag: 'nav-training'
+    |     | ContentDescription = '[Entraîner]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #36 at (l=119.0, t=832.0, r=143.0, b=856.0)px
+    |     |  |-Node #37 at (l=95.0, t=858.0, r=167.0, b=871.0)px, Tag: 'nav-label-training'
+    |     |    Text = '[Entraîner]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #39 at (l=241.0, t=823.0, r=317.0, b=879.0)px, Tag: 'nav-map'
+    |     | ContentDescription = '[Explorer]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #40 at (l=267.0, t=832.0, r=291.0, b=856.0)px
+    |     |  |-Node #41 at (l=243.0, t=858.0, r=315.0, b=871.0)px, Tag: 'nav-label-map'
+    |     |    Text = '[Explorer]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #42 at (l=317.0, t=823.0, r=393.0, b=879.0)px, Tag: 'nav-health'
+    |       ContentDescription = '[Corps]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'true'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #43 at (l=341.8, t=828.8, r=365.8, b=852.8)px
+    |        |-Node #44 at (l=319.0, t=858.0, r=391.0, b=871.0)px, Tag: 'nav-label-health'
+    |          Text = '[Corps]'
+    |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #45 at (l=172.0, t=799.0, r=240.0, b=867.0)px, Tag: 'dock-orb'
+      ContentDescription = '[Lancer la séance du jour]'
+      CustomActions = '[CustomAccessibilityAction(label=Séance du jour, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@386d39c7), CustomAccessibilityAction(label=Activité libre, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@3ebfb9c2), CustomAccessibilityAction(label=Douleur, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@59f4b1ec), CustomAccessibilityAction(label=Revue de semaine, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@6056e405), CustomAccessibilityAction(label=Nouvelle ambition, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@31245ac9), CustomAccessibilityAction(label=Assistant, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f6488cf2468@72968486)]'
+      Focused = 'false'
+      Role = 'Button'
+      Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+      StateDescription = 'Rien n'attend'
+      Actions = [OnClick, OnLongClick, RequestFocus]
+      MergeDescendants = 'true'

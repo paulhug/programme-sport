@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.GridFinishTourCaptureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T03:17:44.948Z" hostname="9539f5c5dc39" time="37.491">
+  <properties/>
+  <testcase name="dark" classname="com.programmesport.adaptive.GridFinishTourCaptureTest" time="13.175"/>
+  <testcase name="large" classname="com.programmesport.adaptive.GridFinishTourCaptureTest" time="12.362"/>
+  <testcase name="light" classname="com.programmesport.adaptive.GridFinishTourCaptureTest" time="11.951"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

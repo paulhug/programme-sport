@@ -1,0 +1,378 @@
+Processing '/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail.dex'...
+Opened '/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail.dex', DEX version '039'
+DEX file header:
+magic               : 'dex\n039\0'
+checksum            : b7a9fad1
+signature           : 7ea5...038a
+file_size           : 3972
+header_size         : 112
+link_size           : 0
+link_off            : 0 (0x000000)
+string_ids_size     : 78
+string_ids_off      : 112 (0x000070)
+type_ids_size       : 18
+type_ids_off        : 424 (0x0001a8)
+proto_ids_size      : 10
+proto_ids_off       : 496 (0x0001f0)
+field_ids_size      : 21
+field_ids_off       : 616 (0x000268)
+method_ids_size     : 11
+method_ids_off      : 784 (0x000310)
+class_defs_size     : 1
+class_defs_off      : 872 (0x000368)
+data_size           : 3068
+data_off            : 904 (0x000388)
+
+Class #0 annotations:
+Annotations on class
+  VISIBILITY_SYSTEM Ldalvik/annotation/EnclosingClass; value=Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy;
+  VISIBILITY_SYSTEM Ldalvik/annotation/InnerClass; accessFlags=16409 name="Detail"
+  VISIBILITY_SYSTEM Ldalvik/annotation/Signature; value={ "Ljava/lang/Enum<" "Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;" ">;" }
+  VISIBILITY_RUNTIME Lkotlin/Metadata; d1={ "¿Ä\485050\n\484850\485148\484850\n\484850\485048\485048\n¿Ä\n\484850\485148\484850\n\484850\b\485052\b¬Ü¬Å\484850\485148¿Ä2\b\485050\484852\485050\4848500¿Ä0\484849B\485049\b\484850\485050\484854\485048\484850\485150\4848500\484851¬¢\484854\484852\b\484852\485048\484853R\485049\485048\484850\485150\4848500\484851¬¢\484854\b\n¿Ä\485150\484852\b\484854\485048\484855j\484850\b\bj\484850\b\tj\484850\b\nj\484850\b\484951j\484850\b\fj\484850\b\rj\484850\b\484954j\484850\b\484955j\484850\b\485048j\484850\b\485049j\484850\b\485050j\484850\b\485051j\484850\b\485052j\484850\b\485053j\484850\b\485054¬®\484854\485055" } d2={ "Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;" "" "level" "Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;" "<init>" "(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V" "getLevel" "()Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;" "SECURITY_LEVEL_TRUSTED_ENVIRONMENT" "SECURITY_LEVEL_STRONGBOX" "SECURITY_LEVEL_UNKNOWN_SECURE" "SECURITY_LEVEL_SOFTWARE" "SECURITY_LEVEL_UNKNOWN" "SECURITY_LEVEL_UNRECOGNIZED" "KEYINFO_UNAVAILABLE" "LEGACY_INSIDE_SECURE_HARDWARE_TRUE" "LEGACY_INSIDE_SECURE_HARDWARE_FALSE" "ALIAS_ABSENT" "NOT_SECRET_KEY" "KEYINFO_ALIAS_MISMATCH" "GENERAL_SECURITY_EXCEPTION" "PROVIDER_EXCEPTION" "SECURITY_EXCEPTION" "app-ui" } k=1 mv={ 2 4 0 } xi=48
+Annotations on field #17 'level'
+  VISIBILITY_BUILD Lorg/jetbrains/annotations/NotNull;
+Annotations on method #2 '<init>'
+  VISIBILITY_SYSTEM Ldalvik/annotation/Signature; value={ "(" "Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;" ")V" }
+Annotations on method #3 'getEntries'
+  VISIBILITY_SYSTEM Ldalvik/annotation/Signature; value={ "()" "Lkotlin/enums/EnumEntries<" "Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;" ">;" }
+  VISIBILITY_BUILD Lorg/jetbrains/annotations/NotNull;
+Annotations on method #4 'getLevel'
+  VISIBILITY_BUILD Lorg/jetbrains/annotations/NotNull;
+
+Class #0            -
+  Class descriptor  : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+  Access flags      : 0x4011 (PUBLIC FINAL ENUM)
+  Superclass        : 'Ljava/lang/Enum;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : '$ENTRIES'
+      type          : 'Lkotlin/enums/EnumEntries;'
+      access        : 0x101a (PRIVATE STATIC FINAL SYNTHETIC)
+    #1              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : '$VALUES'
+      type          : '[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x101a (PRIVATE STATIC FINAL SYNTHETIC)
+    #2              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'ALIAS_ABSENT'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #3              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'GENERAL_SECURITY_EXCEPTION'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #4              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'KEYINFO_ALIAS_MISMATCH'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #5              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'KEYINFO_UNAVAILABLE'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #6              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'LEGACY_INSIDE_SECURE_HARDWARE_FALSE'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #7              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'LEGACY_INSIDE_SECURE_HARDWARE_TRUE'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #8              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'NOT_SECRET_KEY'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #9              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'PROVIDER_EXCEPTION'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #10              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'SECURITY_EXCEPTION'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #11              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'SECURITY_LEVEL_SOFTWARE'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #12              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'SECURITY_LEVEL_STRONGBOX'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #13              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'SECURITY_LEVEL_TRUSTED_ENVIRONMENT'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #14              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'SECURITY_LEVEL_UNKNOWN'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #15              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'SECURITY_LEVEL_UNKNOWN_SECURE'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+    #16              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'SECURITY_LEVEL_UNRECOGNIZED'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x4019 (PUBLIC STATIC FINAL ENUM)
+  Instance fields   -
+    #0              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'level'
+      type          : 'Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;'
+      access        : 0x0012 (PRIVATE FINAL)
+  Direct methods    -
+    #0              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : '$values'
+      type          : '()[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x101a (PRIVATE STATIC FINAL SYNTHETIC)
+      code          -
+      registers     : 15
+      ins           : 0
+      outs          : 15
+      insns size    : 35 16-bit code units
+0003ac:                                        |[0003ac] com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail.$values:()[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;
+0003bc: 6200 0d00                              |0000: sget-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_TRUSTED_ENVIRONMENT:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000d
+0003c0: 6201 0c00                              |0002: sget-object v1, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_STRONGBOX:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000c
+0003c4: 6202 0f00                              |0004: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_UNKNOWN_SECURE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000f
+0003c8: 6203 0b00                              |0006: sget-object v3, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_SOFTWARE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000b
+0003cc: 6204 0e00                              |0008: sget-object v4, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_UNKNOWN:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000e
+0003d0: 6205 1000                              |000a: sget-object v5, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_UNRECOGNIZED:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0010
+0003d4: 6206 0500                              |000c: sget-object v6, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.KEYINFO_UNAVAILABLE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0005
+0003d8: 6207 0700                              |000e: sget-object v7, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.LEGACY_INSIDE_SECURE_HARDWARE_TRUE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0007
+0003dc: 6208 0600                              |0010: sget-object v8, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.LEGACY_INSIDE_SECURE_HARDWARE_FALSE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0006
+0003e0: 6209 0200                              |0012: sget-object v9, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.ALIAS_ABSENT:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0002
+0003e4: 620a 0800                              |0014: sget-object v10, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.NOT_SECRET_KEY:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0008
+0003e8: 620b 0400                              |0016: sget-object v11, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.KEYINFO_ALIAS_MISMATCH:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0004
+0003ec: 620c 0300                              |0018: sget-object v12, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.GENERAL_SECURITY_EXCEPTION:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0003
+0003f0: 620d 0900                              |001a: sget-object v13, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.PROVIDER_EXCEPTION:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0009
+0003f4: 620e 0a00                              |001c: sget-object v14, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_EXCEPTION:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000a
+0003f8: 250f 1000 0000                         |001e: filled-new-array/range {v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14}, [Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0010
+0003fe: 0c00                                   |0021: move-result-object v0
+000400: 1100                                   |0022: return-object v0
+      catches       : (none)
+      positions     :
+      locals        :
+
+    #1              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : '<clinit>'
+      type          : '()V'
+      access        : 0x10008 (STATIC CONSTRUCTOR)
+      code          -
+      registers     : 4
+      ins           : 0
+      outs          : 4
+      insns size    : 204 16-bit code units
+000458:                                        |[000458] com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail.<clinit>:()V
+000468: 2200 0100                              |0000: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+00046c: 1201                                   |0002: const/4 v1, #int 0 // #0
+00046e: 6202 1400                              |0003: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.MATERIEL:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0014
+000472: 1a03 3300                              |0005: const-string v3, "SECURITY_LEVEL_TRUSTED_ENVIRONMENT" // string@0033
+000476: 7040 0200 3021                         |0007: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+00047c: 6900 0d00                              |000a: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_TRUSTED_ENVIRONMENT:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000d
+000480: 2200 0100                              |000c: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+000484: 1211                                   |000e: const/4 v1, #int 1 // #1
+000486: 6202 1400                              |000f: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.MATERIEL:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0014
+00048a: 1a03 3200                              |0011: const-string v3, "SECURITY_LEVEL_STRONGBOX" // string@0032
+00048e: 7040 0200 3021                         |0013: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+000494: 6900 0c00                              |0016: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_STRONGBOX:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000c
+000498: 2200 0100                              |0018: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+00049c: 1221                                   |001a: const/4 v1, #int 2 // #2
+00049e: 6202 1400                              |001b: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.MATERIEL:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0014
+0004a2: 1a03 3500                              |001d: const-string v3, "SECURITY_LEVEL_UNKNOWN_SECURE" // string@0035
+0004a6: 7040 0200 3021                         |001f: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+0004ac: 6900 0f00                              |0022: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_UNKNOWN_SECURE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000f
+0004b0: 2200 0100                              |0024: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+0004b4: 1231                                   |0026: const/4 v1, #int 3 // #3
+0004b6: 6202 1300                              |0027: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.LOGICIEL:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0013
+0004ba: 1a03 3100                              |0029: const-string v3, "SECURITY_LEVEL_SOFTWARE" // string@0031
+0004be: 7040 0200 3021                         |002b: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+0004c4: 6900 0b00                              |002e: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_SOFTWARE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000b
+0004c8: 2200 0100                              |0030: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+0004cc: 1241                                   |0032: const/4 v1, #int 4 // #4
+0004ce: 6202 1200                              |0033: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+0004d2: 1a03 3400                              |0035: const-string v3, "SECURITY_LEVEL_UNKNOWN" // string@0034
+0004d6: 7040 0200 3021                         |0037: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+0004dc: 6900 0e00                              |003a: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_UNKNOWN:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000e
+0004e0: 2200 0100                              |003c: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+0004e4: 1251                                   |003e: const/4 v1, #int 5 // #5
+0004e6: 6202 1200                              |003f: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+0004ea: 1a03 3600                              |0041: const-string v3, "SECURITY_LEVEL_UNRECOGNIZED" // string@0036
+0004ee: 7040 0200 3021                         |0043: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+0004f4: 6900 1000                              |0046: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_LEVEL_UNRECOGNIZED:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0010
+0004f8: 2200 0100                              |0048: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+0004fc: 1261                                   |004a: const/4 v1, #int 6 // #6
+0004fe: 6202 1200                              |004b: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+000502: 1a03 1500                              |004d: const-string v3, "KEYINFO_UNAVAILABLE" // string@0015
+000506: 7040 0200 3021                         |004f: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+00050c: 6900 0500                              |0052: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.KEYINFO_UNAVAILABLE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0005
+000510: 2200 0100                              |0054: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+000514: 1271                                   |0056: const/4 v1, #int 7 // #7
+000516: 6202 1400                              |0057: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.MATERIEL:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0014
+00051a: 1a03 1800                              |0059: const-string v3, "LEGACY_INSIDE_SECURE_HARDWARE_TRUE" // string@0018
+00051e: 7040 0200 3021                         |005b: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+000524: 6900 0700                              |005e: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.LEGACY_INSIDE_SECURE_HARDWARE_TRUE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0007
+000528: 2200 0100                              |0060: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+00052c: 1301 0800                              |0062: const/16 v1, #int 8 // #8
+000530: 6202 1300                              |0064: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.LOGICIEL:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0013
+000534: 1a03 1700                              |0066: const-string v3, "LEGACY_INSIDE_SECURE_HARDWARE_FALSE" // string@0017
+000538: 7040 0200 3021                         |0068: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+00053e: 6900 0600                              |006b: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.LEGACY_INSIDE_SECURE_HARDWARE_FALSE:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0006
+000542: 2200 0100                              |006d: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+000546: 1301 0900                              |006f: const/16 v1, #int 9 // #9
+00054a: 6202 1200                              |0071: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+00054e: 1a03 0f00                              |0073: const-string v3, "ALIAS_ABSENT" // string@000f
+000552: 7040 0200 3021                         |0075: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+000558: 6900 0200                              |0078: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.ALIAS_ABSENT:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0002
+00055c: 2200 0100                              |007a: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+000560: 1301 0a00                              |007c: const/16 v1, #int 10 // #a
+000564: 6202 1200                              |007e: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+000568: 1a03 2d00                              |0080: const-string v3, "NOT_SECRET_KEY" // string@002d
+00056c: 7040 0200 3021                         |0082: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+000572: 6900 0800                              |0085: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.NOT_SECRET_KEY:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0008
+000576: 2200 0100                              |0087: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+00057a: 1301 0b00                              |0089: const/16 v1, #int 11 // #b
+00057e: 6202 1200                              |008b: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+000582: 1a03 1400                              |008d: const-string v3, "KEYINFO_ALIAS_MISMATCH" // string@0014
+000586: 7040 0200 3021                         |008f: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+00058c: 6900 0400                              |0092: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.KEYINFO_ALIAS_MISMATCH:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0004
+000590: 2200 0100                              |0094: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+000594: 1301 0c00                              |0096: const/16 v1, #int 12 // #c
+000598: 6202 1200                              |0098: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+00059c: 1a03 1100                              |009a: const-string v3, "GENERAL_SECURITY_EXCEPTION" // string@0011
+0005a0: 7040 0200 3021                         |009c: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+0005a6: 6900 0300                              |009f: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.GENERAL_SECURITY_EXCEPTION:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0003
+0005aa: 2200 0100                              |00a1: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+0005ae: 1301 0d00                              |00a3: const/16 v1, #int 13 // #d
+0005b2: 6202 1200                              |00a5: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+0005b6: 1a03 2f00                              |00a7: const-string v3, "PROVIDER_EXCEPTION" // string@002f
+0005ba: 7040 0200 3021                         |00a9: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+0005c0: 6900 0900                              |00ac: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.PROVIDER_EXCEPTION:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0009
+0005c4: 2200 0100                              |00ae: new-instance v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+0005c8: 1301 0e00                              |00b0: const/16 v1, #int 14 // #e
+0005cc: 6202 1200                              |00b2: sget-object v2, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;.INCONNU:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0012
+0005d0: 1a03 3000                              |00b4: const-string v3, "SECURITY_EXCEPTION" // string@0030
+0005d4: 7040 0200 3021                         |00b6: invoke-direct {v0, v3, v1, v2}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V // method@0002
+0005da: 6900 0a00                              |00b9: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.SECURITY_EXCEPTION:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@000a
+0005de: 7100 0000 0000                         |00bb: invoke-static {}, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.$values:()[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // method@0000
+0005e4: 0c00                                   |00be: move-result-object v0
+0005e6: 6900 0100                              |00bf: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.$VALUES:[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0001
+0005ea: 6200 0100                              |00c1: sget-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.$VALUES:[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0001
+0005ee: 1f00 1100                              |00c3: check-cast v0, [Ljava/lang/Enum; // type@0011
+0005f2: 7110 0a00 0000                         |00c5: invoke-static {v0}, Lkotlin/enums/EnumEntriesKt;.enumEntries:([Ljava/lang/Enum;)Lkotlin/enums/EnumEntries; // method@000a
+0005f8: 0c00                                   |00c8: move-result-object v0
+0005fa: 6900 0000                              |00c9: sput-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.$ENTRIES:Lkotlin/enums/EnumEntries; // field@0000
+0005fe: 0e00                                   |00cb: return-void
+      catches       : (none)
+      positions     :
+        0x0000 line=15
+        0x000c line=16
+        0x0018 line=17
+        0x0024 line=18
+        0x0030 line=19
+        0x003c line=20
+        0x0048 line=21
+        0x0054 line=22
+        0x0060 line=23
+        0x006d line=24
+        0x007a line=25
+        0x0087 line=26
+        0x0094 line=27
+        0x00a1 line=28
+        0x00ae line=29
+      locals        :
+
+    #2              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : '<init>'
+      type          : '(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V'
+      access        : 0x10002 (PRIVATE CONSTRUCTOR)
+      code          -
+      registers     : 4
+      ins           : 4
+      outs          : 3
+      insns size    : 6 16-bit code units
+000600:                                        |[000600] com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail.<init>:(Ljava/lang/String;ILcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;)V
+000610: 7030 0700 1002                         |0000: invoke-direct {v0, v1, v2}, Ljava/lang/Enum;.<init>:(Ljava/lang/String;I)V // method@0007
+000616: 5b03 1100                              |0003: iput-object v3, v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.level:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0011
+00061a: 0e00                                   |0005: return-void
+      catches       : (none)
+      positions     :
+        0x0000 line=14
+      locals        :
+        0x0000 - 0x0006 reg=0 this Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;
+        0x0000 - 0x0006 reg=1 $enum$name Ljava/lang/String;
+        0x0000 - 0x0006 reg=2 $enum$ordinal I
+        0x0000 - 0x0006 reg=3 level Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;
+
+    #3              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'getEntries'
+      type          : '()Lkotlin/enums/EnumEntries;'
+      access        : 0x0009 (PUBLIC STATIC)
+      code          -
+      registers     : 1
+      ins           : 0
+      outs          : 0
+      insns size    : 3 16-bit code units
+000440:                                        |[000440] com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail.getEntries:()Lkotlin/enums/EnumEntries;
+000450: 6200 0000                              |0000: sget-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.$ENTRIES:Lkotlin/enums/EnumEntries; // field@0000
+000454: 1100                                   |0002: return-object v0
+      catches       : (none)
+      positions     :
+      locals        :
+
+    #4              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'valueOf'
+      type          : '(Ljava/lang/String;)Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x0009 (PUBLIC STATIC)
+      code          -
+      registers     : 2
+      ins           : 1
+      outs          : 2
+      insns size    : 9 16-bit code units
+000388:                                        |[000388] com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail.valueOf:(Ljava/lang/String;)Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;
+000398: 1c00 0100                              |0000: const-class v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+00039c: 7120 0800 1000                         |0002: invoke-static {v0, v1}, Ljava/lang/Enum;.valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum; // method@0008
+0003a2: 0c00                                   |0005: move-result-object v0
+0003a4: 1f00 0100                              |0006: check-cast v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0001
+0003a8: 1100                                   |0008: return-object v0
+      catches       : (none)
+      positions     :
+      locals        :
+
+    #5              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'values'
+      type          : '()[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;'
+      access        : 0x0009 (PUBLIC STATIC)
+      code          -
+      registers     : 1
+      ins           : 0
+      outs          : 1
+      insns size    : 9 16-bit code units
+000404:                                        |[000404] com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail.values:()[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;
+000414: 6200 0100                              |0000: sget-object v0, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.$VALUES:[Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // field@0001
+000418: 6e10 0900 0000                         |0002: invoke-virtual {v0}, Ljava/lang/Object;.clone:()Ljava/lang/Object; // method@0009
+00041e: 0c00                                   |0005: move-result-object v0
+000420: 1f00 1000                              |0006: check-cast v0, [Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail; // type@0010
+000424: 1100                                   |0008: return-object v0
+      catches       : (none)
+      positions     :
+      locals        :
+
+  Virtual methods   -
+    #0              : (in Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;)
+      name          : 'getLevel'
+      type          : '()Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;'
+      access        : 0x0011 (PUBLIC FINAL)
+      code          -
+      registers     : 2
+      ins           : 1
+      outs          : 0
+      insns size    : 3 16-bit code units
+000428:                                        |[000428] com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail.getLevel:()Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level;
+000438: 5410 1100                              |0000: iget-object v0, v1, Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;.level:Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level; // field@0011
+00043c: 1100                                   |0002: return-object v0
+      catches       : (none)
+      positions     :
+        0x0000 line=14
+      locals        :
+        0x0000 - 0x0003 reg=1 this Lcom/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail;
+
+  source_file_idx   : 46 (NativeKeystoreSecurityPolicy.kt)
+

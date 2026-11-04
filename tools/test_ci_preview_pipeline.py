@@ -45,6 +45,21 @@ class PreviewPipelineTests(unittest.TestCase):
                 self.reject(task, ':placeholder:test')
         self.reject('--continue ', '')
 
+    def test_full_export_opt_ins_cannot_be_missing_or_disabled(self):
+        for key, value in (('CANDIDATE3D_DIR', '${{ runner.temp }}/preview-synthetic-review/candidate3d'),
+                           ('EMPTY_TOUR', "'1'"), ('GRID_TOUR', "'1'")):
+            with self.subTest(key=key):
+                self.reject('          ' + key + ': ' + value + '\n', '')
+                self.reject('          ' + key + ': ' + value, '          ' + key + ': disabled')
+        # Moving the opt-ins to another step/job is insufficient.
+        self.reject('      - name: Gate complet V2, Run52 et non-régressions', '      - name: Unrelated step')
+
+    def test_full_review_exports_must_remain_in_existing_artifact(self):
+        for path in ('app-ui/build/screenshots/empty-*', 'app-ui/build/screenshots/grid/**',
+                     '${{ runner.temp }}/preview-synthetic-review/candidate3d/**'):
+            with self.subTest(path=path):
+                self.reject('            ' + path + '\n', '')
+
     def test_validation_cannot_receive_signing_secret(self):
         self.reject('  lint:\n', '  lint:\n    env:\n      KEY: ${{ secrets.SPORT_PREVIEW_STORE_PASSWORD }}\n')
         self.reject('permissions:\n', 'env:\n  KEY: ${{ secrets.SPORT_PREVIEW_KEYSTORE_BASE64 }}\npermissions:\n')

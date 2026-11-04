@@ -367,6 +367,11 @@ jobs:
 
       - name: Gate complet V2, Run52 et non-régressions
         shell: bash
+        env:
+          # Existing synthetic review exporters only; no illustration admission or device visa.
+          CANDIDATE3D_DIR: ${{ runner.temp }}/preview-synthetic-review/candidate3d
+          EMPTY_TOUR: '1'
+          GRID_TOUR: '1'
         run: |
           set -euo pipefail
           python3 tools/ci_gradle_watch.py --mode full --output build/reports/ci/full -- \
@@ -394,6 +399,9 @@ jobs:
             build/reports/ci/**
             */build/test-results/**/*.xml
             */build/reports/tests/**
+            app-ui/build/screenshots/empty-*
+            app-ui/build/screenshots/grid/**
+            ${{ runner.temp }}/preview-synthetic-review/candidate3d/**
 
       - name: Effacer le SDK éphémère
         if: always()

@@ -1,0 +1,1835 @@
+{
+  "classification": "RAW_INTERMEDIATE_DEX_REVIEW_MATERIAL_ONLY",
+  "expected_source": "7a434f8f5808093b8e28a5d55e3da5f7b967a6f4",
+  "source_authenticated": false,
+  "apk_admission": false,
+  "certificate_verified": false,
+  "physical_observation_acquired": false,
+  "performance_qualified": false,
+  "claude_style_visa": false,
+  "full_output_set_authenticated": false,
+  "selector_policies_verified": false,
+  "material_complete": true,
+  "explanation": "Explicit input DEX set only; not an APK, signature, device, or executed path. Review raw disassembly separately.",
+  "inputs": [
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/ComposableSingletons$NativeMapDynamicPerformanceDeviceTestKt.dex",
+      "bytes": 5912,
+      "sha256": "8cf355116ba3e88704c97adc27390dd61a7465f31122d8600fae47266a6f764a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/ComposableSingletons$OutdoorPlanning2027InstrumentedTestKt.dex",
+      "bytes": 23616,
+      "sha256": "4c40d83072363086baf5f76a3e88e28e7afa63ee9fcaa3d14e0ecd5021b6a3c1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/D20FixturePolicy$Identity.dex",
+      "bytes": 7356,
+      "sha256": "8a0b5281646c5a1a8def28d6f73187944a87b96cf258a0001b12520f40d12290"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/D20FixturePolicy$Refusal.dex",
+      "bytes": 2620,
+      "sha256": "eba31e226efea5011fc630c8c0fb666998d00015439c2b85fdb1fd8b553b92f9"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/D20FixturePolicy$Request.dex",
+      "bytes": 4344,
+      "sha256": "b664fda42f873c645f3c8eb319ff018b6e2e5a49fa97af482cb46a2c28ed3dd5"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/D20FixturePolicy.dex",
+      "bytes": 4224,
+      "sha256": "1fac679d66d7dccabf00da2b69c943ef144c85565ae247fb8fd399f3151e8d09"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/D20FixtureScenarios$Kind.dex",
+      "bytes": 2448,
+      "sha256": "ab04fc465076d7c24913224fd2a4dec032df826325ffdc7eb28ff99757661257"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/D20FixtureScenarios.dex",
+      "bytes": 2940,
+      "sha256": "c6e092cffa701a5566529298be252aef2bea4c824f47d0c057fcb0e4430d1d6f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/FunctionalConvergenceFixture$closed$1.dex",
+      "bytes": 2364,
+      "sha256": "a86aff50ebc9b2519b38cd7e32832a07d16f05e5807777bdbddf6ffe2adef8c8"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/FunctionalConvergenceFixture$seed$1.dex",
+      "bytes": 2816,
+      "sha256": "140e40ce9e16628acdbeba8e85fdb6b029df9bc1057382d10be793a60d514701"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/FunctionalConvergenceFixture.dex",
+      "bytes": 24324,
+      "sha256": "54099e4ed6c20b45369367fe6822231e9b426a1f4a410d260b69cde28efb5174"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/HealthReadPlans.dex",
+      "bytes": 8620,
+      "sha256": "1f6c3e9ad4beb01ace25f9876679c42bb2e709d4a33439ff4bfada559b27c23b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/LargeSportArchive416$Seed.dex",
+      "bytes": 3800,
+      "sha256": "56caa60820e07bbc7810c3e960234e15fcda302586ea2dd447536e2ddbd94811"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/LargeSportArchive416$seed$1.dex",
+      "bytes": 2408,
+      "sha256": "3f7ae4cdb439d5595c8c128e9b937a0d7743aac813f74672a1f760fbc2c75161"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/LargeSportArchive416$verifyJournal$$inlined$compareBy$1.dex",
+      "bytes": 2408,
+      "sha256": "0fdb6843dcfc30b5095423f614664f88af2192aee43d81beb66af5ef69dd051b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/LargeSportArchive416$verifyJournal$$inlined$thenBy$1.dex",
+      "bytes": 2408,
+      "sha256": "f2dd36199a435d115d5ef9c9eb23a378646e32e2f2d1b4e9552f7a7005f8e2b2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/LargeSportArchive416.dex",
+      "bytes": 30608,
+      "sha256": "1a7660ebeeb78be20d83672b7d2b71913316146b5ef22e4fa3292e47b0bf0db5"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NanoAvailabilityDeviceTest$reportActualAvailabilityWithoutDownloadingOrGenerating$1.dex",
+      "bytes": 4216,
+      "sha256": "c96f8832b8b4315efc9469361bbe517179eb14dcd2ac6b4d7eb72ae529da5b36"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NanoAvailabilityDeviceTest.dex",
+      "bytes": 2012,
+      "sha256": "7504bc475c4dd0497eb2f01977706cc5e1bb673ad2a51bb6a30050c7f3bdfcd4"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeAppModelJournalRecoveryTest$Companion.dex",
+      "bytes": 1476,
+      "sha256": "f6e30e1c0731ff41434876014a000ce2f276b752965719183c7423bf88b5599f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeAppModelJournalRecoveryTest$syntheticPrivateJournalVmPreviewRestoreReopenReturnAndPurge$1$action$1.dex",
+      "bytes": 2344,
+      "sha256": "a4caf061abb11721e7a863f194c7efc831d210aa3813c08aa8ba799dc8500c87"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeAppModelJournalRecoveryTest$syntheticPrivateJournalVmPreviewRestoreReopenReturnAndPurge$1$exact$1.dex",
+      "bytes": 2276,
+      "sha256": "f3a10b0e1571e3d570b24b63241a6380d07e752ff0cbd9146b29185ee4329337"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeAppModelJournalRecoveryTest$syntheticPrivateJournalVmPreviewRestoreReopenReturnAndPurge$1$ready$1.dex",
+      "bytes": 2236,
+      "sha256": "5688c77bb89906f679c5af4921018bfcd6ffcf42515bf8458d528e84e288a3e6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeAppModelJournalRecoveryTest$syntheticPrivateJournalVmPreviewRestoreReopenReturnAndPurge$1$ready$2.dex",
+      "bytes": 4088,
+      "sha256": "bdf41efcd01297adda313c10bc9b86a91412c921fb7c40d887bcb7839b94e290"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeAppModelJournalRecoveryTest$syntheticPrivateJournalVmPreviewRestoreReopenReturnAndPurge$1.dex",
+      "bytes": 114784,
+      "sha256": "88e30f279479553899ac1879291006bf1f3cf48df384263f072a199d4100d41f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeAppModelJournalRecoveryTest.dex",
+      "bytes": 4720,
+      "sha256": "dcf7db8ab146dda932b2c788f6cbd72032c0935345bd76e18286398b659ec223"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.dex",
+      "bytes": 60112,
+      "sha256": "ec4622f2b6cc0f63d152adbfe8cf1b1204e09f53b3286dd3b4617d6a0681c872"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeCloudBudgetDeviceTest$Companion.dex",
+      "bytes": 1524,
+      "sha256": "1e4d34a447415483bbb634ce7b15777b9566b171d5aa6719aa8ae433002e6a1f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeCloudBudgetDeviceTest$syntheticAtomicBudgetCasReservationsCapReopenAndTamperAreFailClosed$context$1.dex",
+      "bytes": 2008,
+      "sha256": "f33a1200c3a5a51ac1c3c46642271782bc85664a36bc73f99db61db5e864da6e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeCloudBudgetDeviceTest.dex",
+      "bytes": 20372,
+      "sha256": "a28f1c0c97bb679d72a3f57c03d10ead90b18361d4c4809185153470a1f60419"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeCw076Scene.dex",
+      "bytes": 8296,
+      "sha256": "589323890d600f241f698d9666b03cf220626cfca6f4430f30cdb28dc0e0a03b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest$Image.dex",
+      "bytes": 3528,
+      "sha256": "07af525a7dad62b114de1a26e4e200bf938c27c61498638b67ce36a3252bfe55"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest$Site.dex",
+      "bytes": 3448,
+      "sha256": "1eace710946953b89d0c6c8d1c57d6e3df925d116c208e13c4af29d80b6c1741"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.dex",
+      "bytes": 71852,
+      "sha256": "dbd9e95f03afdc94dcc88fe32eb606d7b76f2c73b2493008135e17de1da13b9e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeD20DocumentsFixtureKt.dex",
+      "bytes": 3552,
+      "sha256": "c3b7f592ba9a16fd1dac58102dc992c2b4d8c631864ddc162864a5f22e344aaf"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeD20FixtureKt.dex",
+      "bytes": 5916,
+      "sha256": "8a12f8ed140c24682c61896d133295b6c875e5a7e0ea3207fb6538a50d6b16a6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeDigitalBodyC14DeviceTest$Companion.dex",
+      "bytes": 1460,
+      "sha256": "ad82223a4216eb0c551b4b46529fec480f7d9f93599f6266dbe6307db9a4d1ce"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeDigitalBodyC14DeviceTest.dex",
+      "bytes": 50188,
+      "sha256": "84c91bf6cd57b8a2e8da619199a225eb77ad8ceda60a2ad5b54b0b7593056827"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeDocumentProvider.dex",
+      "bytes": 4680,
+      "sha256": "e69ba706d41e97d575cb06bc6d47fc4bcdb0641e74196edf320de7e4bb83ad9a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFineHistoryFixture$MemorySampler.dex",
+      "bytes": 5752,
+      "sha256": "9a1536cca3e9dc81f7541f35d128eae029efa2f032ff95faccd41bcc3f3f3c8f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFineHistoryFixture$reopenInNewProcess$1.dex",
+      "bytes": 10476,
+      "sha256": "3a072d487e38323ed4c71aa2bc615d7d821cc93874b65da7f49f718007d319a8"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFineHistoryFixture$run$1$adapter$1.dex",
+      "bytes": 3292,
+      "sha256": "87a9a753c9bc59c7c63a874cd2a931739550995acc395821779c04f1b0f771f3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFineHistoryFixture$run$1$adapter$2.dex",
+      "bytes": 2972,
+      "sha256": "5d2316ea6019b643ec81b4852e5097ed12ae5c381ad45aa0b1dc0ff93c8ec528"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFineHistoryFixture$run$1$read$1.dex",
+      "bytes": 2596,
+      "sha256": "892e6deaec453b48495a8fc03f6d64fc53b2ebcf6565a71e13028448ed41e14f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFineHistoryFixture$run$1.dex",
+      "bytes": 82424,
+      "sha256": "1f957e51ecbddcf454e3ad3c8e6b7b152c53f2d1fe8e0a0395d1e64c68a9bd23"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFineHistoryFixture.dex",
+      "bytes": 9300,
+      "sha256": "b065b54685be3f24784c8f69d1f153f0ba925916c96a90412fd02fa7a6c5f478"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$actualOfflineAnswer$1$1.dex",
+      "bytes": 3376,
+      "sha256": "5b484489b9eba14ed069b61a1a60e35a024bb63e2c769fbf11a5da028bfe05a3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$actualOfflineAnswer$answer$1.dex",
+      "bytes": 3488,
+      "sha256": "a9c4bbd8bef7520e91038a0552c69703e71ee9383cfbd79ad7f9bf5698de3ee2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$actualOfflineAnswer$count$1.dex",
+      "bytes": 3388,
+      "sha256": "1a76e480dea52eacbe0ccfc2bb1d54198ab35238feaaf712e14173ed3c4f239c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$adopt$2.dex",
+      "bytes": 3192,
+      "sha256": "03da7dc878519bd4b64f75f020115183d65805771eb9a836cc10f733581cbb89"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$adopt$before$1.dex",
+      "bytes": 3216,
+      "sha256": "907abc52a8baca0855d8c998619e024b66cbb31655096b7c056f650d656222a3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$assertBaselineC3$1.dex",
+      "bytes": 2032,
+      "sha256": "e05f6e908fb1e14e4258fd1dfd8f7836dc6ddd78a192c1d354c1944e28d24ed2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$assistantEntryAfterOneCanonicalReceiptReportsTheRealTapAndOfflineReply$4.dex",
+      "bytes": 3576,
+      "sha256": "2ca9a976ce310729b79be958ad4c38f0bc0eb0f9605f39e7436074dce332ca63"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$assistantEntryAfterOneCanonicalReceiptReportsTheRealTapAndOfflineReply$5$1.dex",
+      "bytes": 3580,
+      "sha256": "72447eb5f23d32ed225913d966c1dceb4a48b82b0637199f053205a8f0c69c48"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$assistantEntryAfterOneCanonicalReceiptReportsTheRealTapAndOfflineReply$6.dex",
+      "bytes": 3672,
+      "sha256": "9fe9dc4cb70c542e5df10c42dcd590a20f435b0beafc01b8df0d10537706c08d"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$canonicalBenchmark$1.dex",
+      "bytes": 3252,
+      "sha256": "f6bd62571470ca907d9f08b143389ddd30548b93d1a4f60f239e2257a1bbda94"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$canonicalBenchmark$apply$1.dex",
+      "bytes": 2280,
+      "sha256": "f94114594d15d6fbb7a06b6acc040d86a9d87a8331b8e6b71dcdf15771d4d880"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$commonFrame$1$invokeSuspend$$inlined$sortedBy$1.dex",
+      "bytes": 2332,
+      "sha256": "3f98e9fff945a70796351ddb39596ac29587211fddc610c4251ad4d0a0021f5f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$commonFrame$1.dex",
+      "bytes": 12180,
+      "sha256": "9f476e579a516c92fcaa0bc8c153c0080f3ffb7c87d4a98a989fe132883d10fd"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$commonWhyFrame$1$invokeSuspend$$inlined$sortedBy$1.dex",
+      "bytes": 2352,
+      "sha256": "a746f4bfe4a0e4a77d386bdcfa12b39cd58eacf130363ee48a8870444d8b807e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$commonWhyFrame$1.dex",
+      "bytes": 8492,
+      "sha256": "29883cd15c27664eacdd95b059a5da860494bb9bfb5185b4e1874d9bf42083c6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fiveAdoptedAmbitionsExposeCommonRevisionSafetyAndTheActualOfflineAssistantGap$3.dex",
+      "bytes": 3564,
+      "sha256": "aa1a0a2a241a0b4eed4ca1e818fdc6fc27dabdcd55708accdf6782fa27d946b7"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fiveAdoptedAmbitionsExposeCommonRevisionSafetyAndTheActualOfflineAssistantGap$painHead$1.dex",
+      "bytes": 6224,
+      "sha256": "7301ab3d3bf1499b203043704dd204e78a7f67185c0c5092b9e02dbb3737b776"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fiveAdoptedAmbitionsExposeCommonRevisionSafetyAndTheActualOfflineAssistantGap$resolvedHead$1.dex",
+      "bytes": 6528,
+      "sha256": "6a048b971c0612fa0dc3662c82e9be4a8d0d1463facf1868d288f95943118f7a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fiveAdoptedAmbitionsExposeCommonRevisionSafetyAndTheActualOfflineAssistantGap$testHead$1.dex",
+      "bytes": 7384,
+      "sha256": "c44903ca4fd4b4acdc416e3be6b9afa441205af8424e6cb05121671d4e74f200"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fiveAdoptedAmbitionsExposeCommonRevisionSafetyAndTheActualOfflineAssistantGap$untouched$1.dex",
+      "bytes": 3592,
+      "sha256": "acbcc7d3f6791d7acab71f6817aa2fe427acadcaace6c3caacc86daff845da67"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fixture$1$1$evaluate$3.dex",
+      "bytes": 3436,
+      "sha256": "5ec7a8ea348e60d0211513f8b6661a5871081a0353bb7501ebdd53639ada658b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fixture$1$1$evaluate$6.dex",
+      "bytes": 3200,
+      "sha256": "f723033faafffe03fafc106a26b37f5abb8103f39aaf08aa45f2c24b762dcc90"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fixture$1$1$evaluate$7.dex",
+      "bytes": 4564,
+      "sha256": "32a5757270b987d41631f2a713b64854a58bc946d6ad0fb5929d2262b6210a7a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fixture$1$1$evaluate$original$1.dex",
+      "bytes": 3256,
+      "sha256": "8f9dd7a7b33583b7c4879c669f3ab2e78b02890aefe5f0e07baf536bed9e20fa"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$fixture$1$1.dex",
+      "bytes": 9292,
+      "sha256": "16e5e8069fc1b411fae8ed07da5a9812ff85d3c6c5fc450a2b684758bb3d709c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$inspectSource$3.dex",
+      "bytes": 3260,
+      "sha256": "fb3f5140ddcb174bb8b84a639e1ce90bca3883faf3c39183adf01884594b9155"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$inspectSource$before$1.dex",
+      "bytes": 3280,
+      "sha256": "17d75d8bd7740f254761688c669288ce5c136e5418e84853c18e632532ef4e17"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$inspectSource$direct$1.dex",
+      "bytes": 3468,
+      "sha256": "7b58c03ea998ea11cb3b5e6b64d020a226cea4cca75fe935cb24e7d9551fa335"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$marathonFreePhraseP4UndoReadoptionAndActualCandidate$1.dex",
+      "bytes": 8376,
+      "sha256": "8e101ef1e61452d0cf467b38d222554527e4b9acd27326123a34339397b89525"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$open$4.dex",
+      "bytes": 3300,
+      "sha256": "950f088e49f8052dc1487478ba05ddfd1cec79cbaf93feac2439bd381428fd1c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$open$before$1.dex",
+      "bytes": 3320,
+      "sha256": "748d160bc42d575063d57194d384b51f14033c689c3693f5194c80b0da520ff3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$placeIfAvailable$4.dex",
+      "bytes": 3264,
+      "sha256": "ba38d0ad0615a78f0b0166f7a64067ac1c8953afd479d97f5fac41dc876a5130"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$placeIfAvailable$6.dex",
+      "bytes": 6276,
+      "sha256": "7230f1ccea11a245827cd01236ffcca34e99ef56bd0978b6940376ea8870c841"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$placeIfAvailable$before$1.dex",
+      "bytes": 3284,
+      "sha256": "8ae6d182fb24577554d4e9e22c0dae2354a63a59528c0fe858900eb51f6bbde6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$rehearse$2.dex",
+      "bytes": 3316,
+      "sha256": "bfc49900e396a4d5d9d2bfbd535060441ed8a52f6108f2132019e81ee39ab8e7"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$rehearse$before$1.dex",
+      "bytes": 3340,
+      "sha256": "ce92f193459680bb96bc6155d358d7301673663ccdfe20b8f2b6ec0720fbfb6a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$rehearse$tombstone$1.dex",
+      "bytes": 4708,
+      "sha256": "8ff730183d67bc427a06ebdaeb211b1d3ae6cf0bafff66ca171349de531496c1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$reopen$1.dex",
+      "bytes": 3624,
+      "sha256": "146b018d1435e57cd8631756d7eb4c833b53216eea2ae28042cacb610130781b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$repository$1.dex",
+      "bytes": 3016,
+      "sha256": "d77118b457add6be06f6dee2197d340e022c935137d45bdc082d6230afaedf9f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$stableAssistantAfterOwnAdoption$2.dex",
+      "bytes": 3420,
+      "sha256": "6497c8a78be8882cf5a6177186f20717fde8fc8ce7507df6425049a871939f11"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$stableAssistantAfterOwnAdoption$untouched$1.dex",
+      "bytes": 3448,
+      "sha256": "a3babb82d0f72c639c42693c577203d4f49dcf937fb0afa54ee1b176e3c6b46a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest$syntheticJournal$3.dex",
+      "bytes": 12132,
+      "sha256": "b24e1f7e3a967cb813e28e7c368ee3c4f55451bd526b550030f2f1ef735367b7"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest.dex",
+      "bytes": 101516,
+      "sha256": "0947a8e9b74d8e1e4180c0ad19c26669e2529ea7a9f4904c23b60ffc56fee88f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveCanonicalProfile$benchmark$1.dex",
+      "bytes": 3332,
+      "sha256": "f72968f8dc366624c4203cc22525a5260add4f8855c9609343e99b7022d3bea3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveCanonicalProfile$benchmark$apply$1.dex",
+      "bytes": 2164,
+      "sha256": "6e03b402321cd21dbcfbf81227a0aad20745e686d70141668128282f30930641"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveCanonicalProfile$seed$1.dex",
+      "bytes": 2500,
+      "sha256": "882b4a22ff15eaab4112ffff3b515f428590748bdc49f7e3cd7caf827a00193e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveCanonicalProfile.dex",
+      "bytes": 23956,
+      "sha256": "2a8010e493bdc5d8e14af7e2da6bb5256bcfb974b8d4542cc5d4370f032e4b14"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityNamespace.dex",
+      "bytes": 5828,
+      "sha256": "3c5afd5bfd55194b8bfd2a213853cd808a2070d4bf125b17b3d0f1a4839df3a2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityPolicy$Checkpoint.dex",
+      "bytes": 6524,
+      "sha256": "b62ab10b2ab6fa7d5bf0c87969c084ce39baeed5521c0b8b52a41d3531f761bb"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityPolicy$Phase.dex",
+      "bytes": 2420,
+      "sha256": "5a2097ef0db1336343966310320d77045ab97c88e509578ddd08936fb978a4a3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityPolicy$ProcessIdentity.dex",
+      "bytes": 3128,
+      "sha256": "5b31edce44b05be1ea3cab935e625828596b8e07004126feecb2c4c575023650"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityPolicy$WhenMappings.dex",
+      "bytes": 1492,
+      "sha256": "342e5960ee21c5f287f77830eb2135271daef6d8c619a3f43f3ce4683f3da26d"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityPolicy.dex",
+      "bytes": 4940,
+      "sha256": "815615a65f728c3803316bc00895e7bc7f74b5ae85aa603d72cb5c80ff8cadf7"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityVault$Companion.dex",
+      "bytes": 6404,
+      "sha256": "702c3e93c434620df0b8f4c692201f03432be836f39c6b9192be59f4f47bc9c5"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityVault$Purpose.dex",
+      "bytes": 2428,
+      "sha256": "b879ed39b85d1b9ef778bb857570fdcbd82d5cdaff70eafde8740b070501a540"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveContinuityVault.dex",
+      "bytes": 7664,
+      "sha256": "f05e3b2840a569369bfa09c10b84d628f6a4f6f20c95b0e286e5e12cc3b00d97"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveDraftOwnership.dex",
+      "bytes": 6880,
+      "sha256": "fd0596f910380551c50c641245498c7451a1d2ad53bf222142681a716415cab4"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$Original$$serializer.dex",
+      "bytes": 6132,
+      "sha256": "765fe42d5d8e7a096173e0a29e830f42bf2f5c16c7e18ecea85e1effc9b86ef4"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$Original$Companion.dex",
+      "bytes": 1836,
+      "sha256": "ff6c9bfc66f2994295b93727c3e4d22bf84a384df7db07c6e618f12fd5db990d"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$Original.dex",
+      "bytes": 8612,
+      "sha256": "0092948aba5b6c01b30df3399ade7d0766273162a7e08720bb986bf95543dbfd"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$State$$serializer.dex",
+      "bytes": 6672,
+      "sha256": "775be4031984d9820731df3f55d75c87a6cc5f9908c3e96884df6473a83c2219"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$State$Companion.dex",
+      "bytes": 1824,
+      "sha256": "b809e7a06d3f424805fbc774ce439828eb52fca88116c497aec1fc5c0a54dd1c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$State.dex",
+      "bytes": 13636,
+      "sha256": "afd96308425dc351c72750d7d2388462415edb3b7e2dea97da7b901d11c5cc37"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$awaitJobsStartedByAdoption$1$1.dex",
+      "bytes": 4540,
+      "sha256": "7e9fff7a4bad80386e879e6a0b520fe442496fee2e6a33e19e8b1bccedf85176"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$awaitJobsStartedByAdoption$1.dex",
+      "bytes": 3308,
+      "sha256": "184151c9250359cbc480c8b65a9cd660e609fff2ffe41bd5a654618e364290af"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$enterActualMain$3.dex",
+      "bytes": 3452,
+      "sha256": "af8fc481b9bf8c885f9d77a401dc5e5aef21fc1da3b832ccb37efc62674f3a5d"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$fixture$1$1.dex",
+      "bytes": 9416,
+      "sha256": "30bec3ea62e49fa7e4a360b9898e46bf0f51396b61cef4903618b98308a10871"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$openAndAdopt$8.dex",
+      "bytes": 3212,
+      "sha256": "791d7499923a425cc4cae34fb5de7f2ac71a622c011979c74569d8c70028d353"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$openAndAdopt$before$1.dex",
+      "bytes": 3232,
+      "sha256": "020eededd30d6e98ea8ecb9f09bb7e3d034ae78983da88967d3d7de7b4713fed"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$preserveOriginal$1.dex",
+      "bytes": 3272,
+      "sha256": "14071bc4b522af97519bdc5c9c60101f1cf0f6d3e91f568633384d7db5dc600c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$preserveOriginal$3.dex",
+      "bytes": 3032,
+      "sha256": "5610c62dac8c33eda01349b0dffb7c2fdf6afd329af28c4e4c31846f2396cf32"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$preserveOriginal$backup$1.dex",
+      "bytes": 3080,
+      "sha256": "aca8ae1249b692db759a5a9d40fd1baaa738c7e6a5ea226da40eaf1dfbaf7b9f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$readNativeFiveStateAfterActualProcessDeath$after$1.dex",
+      "bytes": 3300,
+      "sha256": "d2857981884738cdf0229fa7559e291acb370f6a5a9a21c86e4ac4325f183a4e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$readNativeFiveStateAfterActualProcessDeath$read$1.dex",
+      "bytes": 3564,
+      "sha256": "d79554f58cd0ecded5680ba336373a3c732c3a4106b2b86f6b304e345669e32e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$recoveryOwnership$1.dex",
+      "bytes": 2184,
+      "sha256": "66a1609b01661a4475fd1cb3ea30b6397ce22b46fdb1f2cf384bdb43a62d6081"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$repository$1.dex",
+      "bytes": 3056,
+      "sha256": "52188f8b6e11e7efcad9f1bef8bc54f98f84884bd17593fc2b39faddf1179dbd"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$restoreOriginalAfterActivityClosed$2$1.dex",
+      "bytes": 3332,
+      "sha256": "0884f9cccee775262bda50124d1e081d7e2602720324a552e18be9aa20d62109"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$restoreOriginalAfterActivityClosed$2.dex",
+      "bytes": 3188,
+      "sha256": "bf4c985b5fa6059bf18f9dc1e94043283c9410e593f950fb8f541963ff8eadc4"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$restoreOriginalAfterActivityClosed$5.dex",
+      "bytes": 3220,
+      "sha256": "4d7b612cc96bb54fe740e0cad0171e6f0b2109c6eb4d96e08cf21b05424d6d0b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$restoreOriginalAfterActivityClosed$7.dex",
+      "bytes": 4424,
+      "sha256": "f820f55ddb3d57c4a079e619fb3d8a0ec0d45e5c2d6c618af47aec19d5a0945e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$verifyRecoveredJournalBeforeActivity$$inlined$sortedBy$1.dex",
+      "bytes": 2428,
+      "sha256": "73b8467b2403299e7818cd67c6fe4cc00779fb62872eaff07247e29731b3ab1b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$verifyRecoveredJournalBeforeActivity$$inlined$sortedBy$2.dex",
+      "bytes": 2416,
+      "sha256": "4462ee93511b014ff0acc7045b7016201fda036eaabcd1677465bbd06ff0a7d2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$verifyRecoveredJournalBeforeActivity$$inlined$sortedBy$3.dex",
+      "bytes": 2424,
+      "sha256": "35fed6e69dfd3635502617f7a83bd9e179f624c1f65f2e9bc7a9c0a3855e9e80"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$verifyRecoveredJournalBeforeActivity$$inlined$sortedBy$4.dex",
+      "bytes": 2412,
+      "sha256": "a4577e2622322dbad3f2d44d5d03db21df641c3625d87b533f457c7c51da8c1b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$verifyRecoveredJournalBeforeActivity$1.dex",
+      "bytes": 3228,
+      "sha256": "45b6624c776115ff1a5edceee5b67f72dd98f7f77804885e8a1fac4984bf5585"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$verifyRecoveredJournalBeforeActivity$actual$1.dex",
+      "bytes": 3164,
+      "sha256": "b63aea2c113f0cc73e7f3b9fbf3a78057db74547f58c703db15b9d00e85f431e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$verifyRecoveredJournalBeforeActivity$heads$1.dex",
+      "bytes": 3224,
+      "sha256": "7b00fd5602881cc74c0a5e601ba1bc25b6279f29506219bc8e1ecfcb5e58534a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$writeNativeFiveStateBeforeActualProcessDeath$3.dex",
+      "bytes": 3124,
+      "sha256": "7bdc0c14e8f96da0e6439459a5ae49d03e754235b28b4312ee338dc6d51d51b2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$writeNativeFiveStateBeforeActualProcessDeath$state$1$invokeSuspend$$inlined$sortedBy$1.dex",
+      "bytes": 2612,
+      "sha256": "13b339cc8f152e46cfefba2441619fb5e273db73c1a1bce8a5c70467b38da3fc"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$writeNativeFiveStateBeforeActualProcessDeath$state$1$invokeSuspend$$inlined$sortedBy$2.dex",
+      "bytes": 2620,
+      "sha256": "1e759c85a2bd3f2740cf6ff5fd03f388a3f8e61927e3279aa93a30056d2b8099"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest$writeNativeFiveStateBeforeActualProcessDeath$state$1.dex",
+      "bytes": 10072,
+      "sha256": "827419dcd93078ff29db305cf475afbb1053c2d7653ae39b333da80789735441"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFiveProcessContinuityDeviceTest.dex",
+      "bytes": 69216,
+      "sha256": "244efeb38092027dc73a54b95bcb013685d468e3d84bedc911e2da0f0a0c1322"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFixtureAdmission.dex",
+      "bytes": 2556,
+      "sha256": "ef245821bae28325d8008d06e55640507aa6f264ed49cdf0788d2db2fede023e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFixtureAdmissionKt.dex",
+      "bytes": 3568,
+      "sha256": "2b8fe5e5bb1a26f7028ccaa0371667182574cc7d148176151617eaf02d7a9f6f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$bodyEvidence$1.dex",
+      "bytes": 7240,
+      "sha256": "76996c5933dd1897b135c8052d684c02c03172540778b93756be1dcec8f3ba63"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$captureExperience$11.dex",
+      "bytes": 9856,
+      "sha256": "41df13229d547396db45e7f46800feaf5104ad6926201df8d4372ab259ef54e0"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$captureExperience$3.dex",
+      "bytes": 4696,
+      "sha256": "5531831b7fcc8d1751085c300cb01295149fd0b4073130bc78ba54bc6eece0cd"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$contentResolverTcxPreviewSurvivesActivityRecreationAndFailedReplacementWithoutImplicitImport$activityFacts$1.dex",
+      "bytes": 5356,
+      "sha256": "8512e9fe52da292b39ccafc3c01f770a272397eaa7a7e14dd3544483255273d5"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$current$1.dex",
+      "bytes": 3232,
+      "sha256": "92b43374ad47afdc84b8347ab1d7c58a2b62b5b31cfff8e134589a11ff2cd378"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$fixture$1$before$3.dex",
+      "bytes": 3068,
+      "sha256": "2156a14d7538a994ddf0cab11473c3b20df3a9cd8d76be9c15a6da789ea5c058"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$fixture$1.dex",
+      "bytes": 5796,
+      "sha256": "c4f8acae760652f5a723708b7e9e5e95f81cad00407ea4cedc1162d18b4b8735"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$healthOnlyTimelineKeepsItsOriginFreshAndDropsItWhenConsentIsRevoked$2.dex",
+      "bytes": 3888,
+      "sha256": "b86fc17e3aa4daeafdcd2e003336405582e8a983e164d7988032befd5546f58d"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$healthOnlyTimelineKeepsItsOriginFreshAndDropsItWhenConsentIsRevoked$7.dex",
+      "bytes": 4376,
+      "sha256": "36d51742349c830ed865e39468cf31ca62ee60a21809257001a0c34155b4e50b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$healthOnlyTimelineKeepsItsOriginFreshAndDropsItWhenConsentIsRevoked$noSports$sport$1.dex",
+      "bytes": 3516,
+      "sha256": "26894586ef28b1ef6369844568690e6c1561e59e6b67cbd582c9420e08801ef1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog$1.dex",
+      "bytes": 6712,
+      "sha256": "4ba9cd91af37bc78011892d56572887259e9525066fde17d75ba06deebb394ea"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog$4.dex",
+      "bytes": 5760,
+      "sha256": "744b4199ab7dd09b7c0007d33436256ef17166bda83081698dc3c758645ce70f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog$6.dex",
+      "bytes": 3620,
+      "sha256": "32436c085364a0b61653fc944b87c4d3fbf30a87c7f7af10a58646f0d5f5d361"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity$3.dex",
+      "bytes": 11776,
+      "sha256": "6b4b35d8d81936dde398abb2c5f9d67b2d60fa5206e7393c5be3bf862a4bac59"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity$id$1.dex",
+      "bytes": 6252,
+      "sha256": "7b8246d56ac8ec9f037bd060929bca58f97d7ed46fac5e84ae34dac859fb14c6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme$10.dex",
+      "bytes": 3524,
+      "sha256": "03e547546ef107a0abf54b279e3502239bea2242a2085d82454806d62967195b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme$2$1.dex",
+      "bytes": 3588,
+      "sha256": "61c2abcd14c5e99983b7fa68ac28ab93201aef0141a0cab73f10b75aa207e942"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme$3.dex",
+      "bytes": 5788,
+      "sha256": "1d77e2c15066a56e14d30a4fb800eead4523498adbd1bd0be247c5fd445ebff1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme$after$1.dex",
+      "bytes": 3488,
+      "sha256": "ff021ad86a32018549f9c7ff9e570b35b1a93e6325eed9293e6d3b7177775923"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme$original$1.dex",
+      "bytes": 3492,
+      "sha256": "1e186ed56a96058569b0f66fb73b0165ea9939d8372d6d99caed71150809efcb"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme$retained$1.dex",
+      "bytes": 3492,
+      "sha256": "eeef183ff3ae8624e6f6315f2276da56f41b525b8d1407234012a3c1f0baa873"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$originReturnAfterLongConversationSurvivesShortLandscapeFontAndRealIme$sport$1.dex",
+      "bytes": 3420,
+      "sha256": "f5d50b4e40840f61c054aee8b981dcee2af7cb98cf7a3a837d8244603ad908d5"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol$journal$1.dex",
+      "bytes": 3500,
+      "sha256": "727a7cc2e7128054eda3b65c8dc1202922971d04790b4b598a823196e642ff80"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$1.dex",
+      "bytes": 4972,
+      "sha256": "72677c1040abbbc4b3db624b01e5d138d68b2f4f54566317bf5f73bfb8408452"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$11.dex",
+      "bytes": 3232,
+      "sha256": "cc53a5149f4bac8f47138d61bbcbdf647558fb0c504f245aea374a01e186ed0a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$12$1.dex",
+      "bytes": 3424,
+      "sha256": "cbbdd95514b0c6e11a5cd1c92a65ae637130c56a39321c3bef33f1e46eb7c7c6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$13.dex",
+      "bytes": 3232,
+      "sha256": "56fa2db707cb0d151bbd3076bb5526d7621ea1324d8a04652b8117e902c775b4"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$20.dex",
+      "bytes": 3484,
+      "sha256": "ae124fffbc4a2ff77c3beac1354d35fe9217af6a49b89eb67e65954f4562e401"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$28.dex",
+      "bytes": 3228,
+      "sha256": "bbf178b7ccca51304fcea0b8233e585f317eefd46eebf26f3d5f46eb05b7fd29"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$30.dex",
+      "bytes": 3232,
+      "sha256": "8a1fa84b7e103a937e2f813a4489a75f90a08b7ced4f4ffca5098fd96037f06e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$after$1.dex",
+      "bytes": 3244,
+      "sha256": "40bed9e1e55868f40d4b3e3e6bbd512131f43a08b4cd3c15ce3b139252f218a0"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$durableReply$1.dex",
+      "bytes": 3456,
+      "sha256": "6faeabcc1106f7ea6977960d1f57eebedffe72568b271e59fd63c69b772078e2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$receiveWeeklyCopilot$planned$1.dex",
+      "bytes": 3252,
+      "sha256": "4b9b2542d0c1d0a110bb70826328d421d3786026e081b3b1d0444282d1eb6056"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn$1.dex",
+      "bytes": 11844,
+      "sha256": "e84a8fb06940ce43d2267df1082095b785bd4d92667ca2c927a4c9c4fd85d72c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn$4.dex",
+      "bytes": 3380,
+      "sha256": "235382f6166cd04b3251de803e78de0694f12abe302aa1650f3fecfb70494b19"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn$before$1.dex",
+      "bytes": 3400,
+      "sha256": "b4866f7cbbf47d024967a28ca07402ab6e16a275c0ec4c795f8334d737e06e49"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$sessionNavigationNotificationActivityRecreationAndActualFinish$4.dex",
+      "bytes": 4028,
+      "sha256": "a059984ddddd0cc6298deb9a38a49ca8f2fb9e5985d4b708eef5baa1d5fc29de"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$sessionNavigationNotificationActivityRecreationAndActualFinish$facts$1.dex",
+      "bytes": 3452,
+      "sha256": "fedc6153fa549212edeebc8228639bc97997fc0d6dbc218dc30a91653c296198"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$studioModelCorrectionRecreationAndPerformedWorkRemainCanonical$journal$1.dex",
+      "bytes": 3460,
+      "sha256": "5862f39d368606e529dfcbe152473782471a1e57fb372eb3c7ce88fdf9e531ea"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$14.dex",
+      "bytes": 3424,
+      "sha256": "e0ea82194fd0af427e500e1fa67078dfa9595feff18ec421d0b12fbb5d0f5231"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$18.dex",
+      "bytes": 4384,
+      "sha256": "647a302faf74c783b759aa2838934827fc1c2da6f869ec4bf0268ebdd42a8511"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$3.dex",
+      "bytes": 11936,
+      "sha256": "a7e170e158d0dc43e1cc4e05d6720d18c17b3c24f361410c3eeefa7e103c4eeb"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal$journalBefore$1.dex",
+      "bytes": 3404,
+      "sha256": "28511c20f0fd501f12bbe1991e26ef7adaf1cd83f6ed294f3f16cf3a259c629a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting$1.dex",
+      "bytes": 8864,
+      "sha256": "71cc5ea11f10fadf5adcf56f39efabc13697faae088b0437e3ac92d3fba1e8c7"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting$13.dex",
+      "bytes": 3392,
+      "sha256": "7e9e9a911cc12089096defc6092df72899b45b3d69ad1453348781b05c5a8281"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting$14.dex",
+      "bytes": 5200,
+      "sha256": "edcec8265bd166cf34793fc7095ea51e4e6d761b098ebe796f9ce3faa08abb8e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting$7.dex",
+      "bytes": 3392,
+      "sha256": "c00bf46224e027004dbd305bed7fd319aeb58f840bb1da204c519222ee0c7892"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$timelineP6ComparesThreeHypothesesAndInvalidatesWithoutWriting$before$1.dex",
+      "bytes": 3356,
+      "sha256": "d7eedd3de782da4f1320121784136761381defc78ea203265e766fd90b78e172"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData$10.dex",
+      "bytes": 3504,
+      "sha256": "7b8e7273c8de4a6215d3e751f8ddd1531c8699b8778da92cf6b6932d5e5d4a62"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData$11.dex",
+      "bytes": 3504,
+      "sha256": "8c47263f87a96c397f549cd546b972b09d934a682e63fbb1f82c301ca8a3774a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData$2.dex",
+      "bytes": 4860,
+      "sha256": "590ae5ef22f80d931dd6eb7f0d26cf120c35e45121710421cc264acf6ff33270"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData$4.dex",
+      "bytes": 3496,
+      "sha256": "cf622ca9fc1670e1389cfb35002d5a2ed4d00c816ff0941a4588f468fb4db28f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData$before$1.dex",
+      "bytes": 3524,
+      "sha256": "4770a3f45ea4976edd2100e961822fd4e0d3f6b354afc1ab40382a7edb8e381e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest$widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData$expected$1.dex",
+      "bytes": 3700,
+      "sha256": "e92480ea5e7b35ce5596b83c5016c1bac8c6d39fc5796b6035256770b74bb745"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeFunctionalConvergenceTest.dex",
+      "bytes": 266944,
+      "sha256": "3a6024d6c7794e84a5ec0a99910c434262509bbe2d8bb93ae9e3ca62075aab41"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityDeviceTest.dex",
+      "bytes": 10196,
+      "sha256": "cd10100c78a7dd41ee74e663f0c7e84b464234ce77a913c9dad51fa367b4224b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail.dex",
+      "bytes": 3972,
+      "sha256": "c1cc30945e820ac4d16d54b4d75964076d58e3fc0c40136bb988c5ac841b539d"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy$FactoryKey.dex",
+      "bytes": 3204,
+      "sha256": "d3afe3e8be2c609026132500dc88dd84b27cd27f1131b96f73a9fd7719f08df6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level.dex",
+      "bytes": 2492,
+      "sha256": "d343d4a05f95ce3476911484affaef57f00b3eff5b11d7b6962b24fe97333aec"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy.dex",
+      "bytes": 5880,
+      "sha256": "d4ad654758e4c6c75e0a6178b6d321e1505b9d4ad48e72eae042915d795fef74"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeBackupPolicy$Phase.dex",
+      "bytes": 2464,
+      "sha256": "145560b6bca2e9dcbe70b22ec726923ef329a58acf405ee7f06af00b06058e24"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeBackupPolicy.dex",
+      "bytes": 2784,
+      "sha256": "2085ee8df0b1c4047b6bb294d6987a5eae908212cc687cd847f896fa5f624f9e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$CipherFixtureContext.dex",
+      "bytes": 3508,
+      "sha256": "6023581600747f4126f311b91ad457bcc77f12a79525d331c9a21eaa63844b35"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$Expected$$serializer.dex",
+      "bytes": 5336,
+      "sha256": "9b848d9a37373a501833e46305df65a50498b750de43b01feae1c862d3c35080"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$Expected$Companion.dex",
+      "bytes": 1780,
+      "sha256": "689dbf7c65ab667d187d86f7fce335869c003ff8492228b80aa55bcaff1ad8e2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$Expected.dex",
+      "bytes": 7400,
+      "sha256": "c4b3cccf70582563e8c53136db4f4ac88d116260db90e84d63674801ad05e3e6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$authenticate$1.dex",
+      "bytes": 2500,
+      "sha256": "5745b31ec5ca6dc6624106321f7a39159a27bb18f970111c78bfe7d0928b383f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$authenticated416EventsOver50MiBRestoreThroughNativeCipher$1.dex",
+      "bytes": 3072,
+      "sha256": "78db4887e08bfeb864bf6737813dafce122820c04a5ba88fd235c176e826630e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$authenticated416EventsSurviveActualHostProcessDeath$1.dex",
+      "bytes": 3048,
+      "sha256": "f7be24a27a7b8fead50523ea239c1a76eb10fde503807b37e72a3312ef792b60"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$execute$1.dex",
+      "bytes": 3912,
+      "sha256": "555a9f646f1876834a645924a9bf7411abe2e448691efd4e000a5f419456ae35"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$execute$4.dex",
+      "bytes": 3212,
+      "sha256": "126f4ada34757cfa757e41add4b2c3e85b5a8f88fa0bee62be1938824b7d4377"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$execute$7.dex",
+      "bytes": 3212,
+      "sha256": "b447396781367a556664ba3de3ab43e7a01ae2d535bb59f3cdd33dc729e17274"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$execute$8.dex",
+      "bytes": 3212,
+      "sha256": "37666d773509f894bcf757568ff74a6aabe14f860e32b8bde9dbc64d02a251cb"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest$verify$1.dex",
+      "bytes": 2500,
+      "sha256": "af8149302810e08b5245d864c871a4d94409b8d4d6cc31ef8e5ef27ebf0e8e9e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeLargeSportBackupTest.dex",
+      "bytes": 45408,
+      "sha256": "02486807dcd8a95e1d6ce24c56eda99d50ac7280ff69e94d8e5b6d350f5479b8"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapDynamicEvidence$Companion.dex",
+      "bytes": 2616,
+      "sha256": "21b7500c451b43b7511f65982b342fbef69a8036540adab27715a78408b71f1b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapDynamicEvidence$PendingPixel.dex",
+      "bytes": 3540,
+      "sha256": "38ad37e6bd09054c71c5540006f18cd06e9c7f8f78f7706460b1471a0f375c3c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapDynamicEvidence$pulse$sample$1.dex",
+      "bytes": 1944,
+      "sha256": "c8f4960c92dcb385c230070368de346779a746c0550ad2970fce20291f1607fd"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapDynamicEvidence.dex",
+      "bytes": 44160,
+      "sha256": "5eb7e7800aedba751577dabd26a2498ab29c0867b6b1c209e5dc49c02287dc21"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest$DynamicScene.dex",
+      "bytes": 50528,
+      "sha256": "c2a8879df51ef943d6c51043c7a4b1272d5acdf22409814fbeeaaa252619b774"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.dex",
+      "bytes": 11192,
+      "sha256": "7e9e043b950d46c676735c120078ff200927cf7028dedd297f8a366ac2a48f88"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapExposureOrigin.dex",
+      "bytes": 4940,
+      "sha256": "f3a83bf41db20d1b9c2b29871363a20d3d7a1e51819268dde26436bd1740e825"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapPerformanceDeviceTest$openingThenRealPanAndPinchWithOptInOsmNetwork$1$3$1.dex",
+      "bytes": 2520,
+      "sha256": "1543b49a3380c0515b42f4e5d9bbaf9f4f65ffea488fa256b5cdddcd6801f172"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapPerformanceDeviceTest$openingThenRealPanAndPinchWithOptInOsmNetwork$1.dex",
+      "bytes": 40340,
+      "sha256": "6640ddfd5cb38320e10b8a564a651e0ca6431c3e600caf243ce30a3c010edccd"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapPerformanceDeviceTest$openingThenRealPanAndPinchWithPendingSyntheticTiles$1$2$1$createHttpRequest$1.dex",
+      "bytes": 4168,
+      "sha256": "866d33242d32524011e1e55db911d4739925c6104467525d5909497615982829"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapPerformanceDeviceTest$openingThenRealPanAndPinchWithPendingSyntheticTiles$1$2$1.dex",
+      "bytes": 3296,
+      "sha256": "705085bcc6e9553da03f8612d30b9f3a05bd7e0bbb247e06ec4e23913fd87c0c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapPerformanceDeviceTest$openingThenRealPanAndPinchWithPendingSyntheticTiles$1.dex",
+      "bytes": 38916,
+      "sha256": "2323cd72ee9a39a91579b67b558f031acbce63556d1a05d89eb2c543825d68ee"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapPerformanceDeviceTest.dex",
+      "bytes": 5576,
+      "sha256": "a1a8916df45dec5a956f91c554981bbc1b8cd26cbaee2abb10c52438d33881d5"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapPointSelectionDeviceTest$fixture$1.dex",
+      "bytes": 3184,
+      "sha256": "366b2c53c98a83fcb3ee62b91cf6503f7c72b8cd3f823da649b05438eacdf3a2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapPointSelectionDeviceTest.dex",
+      "bytes": 30104,
+      "sha256": "d6ddc2044fc7f17a0f2d13cb5d1dc4ebb901e0d0b23b181e98082e27e0debe3c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapRecalculationDeviceTest$confirmedPointMoveRecalculatesOnlyTheChangedLeg$controller$1.dex",
+      "bytes": 7664,
+      "sha256": "3ed00e8dd185a909deb5d1aab7af50d1dece23f2e2c5cd782db1798517c6d55b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapRecalculationDeviceTest$confirmedPointMoveRecalculatesOnlyTheChangedLeg$snapshot$1.dex",
+      "bytes": 3424,
+      "sha256": "b70289b65f64a2336fda03e85bf90889d3a3679d5f6ee6c0f299ab4f9b935e1c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapRecalculationDeviceTest$fixture$1.dex",
+      "bytes": 2748,
+      "sha256": "dc3c0fdacc556cf9f9cc2641563b4659bf87cbc9b034005ce6980445ba39d823"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapRecalculationDeviceTest.dex",
+      "bytes": 31684,
+      "sha256": "bb4ec757a9cd98fe279e2c28ebd9c11c87bdee742523827a20e4ad2a8063cfb0"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapScene.dex",
+      "bytes": 8412,
+      "sha256": "87dda57cc2bc498e864dbf1201037456c18fcbf1cfdc59587f8f3820fd1107d6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeMapTestTouchInput.dex",
+      "bytes": 10360,
+      "sha256": "2dbf43e1959f746df76d30883889836d152f64a87d361b2cd38c9ac70b586f82"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOpeningRasterPixels$Sample.dex",
+      "bytes": 6488,
+      "sha256": "088ea6b9f49caf56150f70bf506bdc1fb0d20ccbc5f25bcb6ee8835c253ed983"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOpeningRasterPixels.dex",
+      "bytes": 6232,
+      "sha256": "a3336d4ac20642da371aa0546059d8da281a88b5e715330ef9b88e2f0cecc0d4"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutdoorReliabilityTest$cleanup$1.dex",
+      "bytes": 3400,
+      "sha256": "85b7a54afed4cfa7045adc55fc46799c21cfe33856daf67de62fab233076e430"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutdoorReliabilityTest$noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry$1$2$createHttpRequest$1.dex",
+      "bytes": 3952,
+      "sha256": "a691d8aef90e76eddfb530718cb37b55c9a9b8513caf3a3e4213a1538dbd2b21"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutdoorReliabilityTest$noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry$1$2.dex",
+      "bytes": 3328,
+      "sha256": "430a369037f4220d17c5f85737bece2a3a0855b0334b514e9615f4d6b0768fbe"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutdoorReliabilityTest$noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry$1.dex",
+      "bytes": 46188,
+      "sha256": "36d5577526ea49aeb7072e552dea644b640073daf4bb3a585c67193fc5677a0b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutdoorReliabilityTest$setup$1.dex",
+      "bytes": 6592,
+      "sha256": "1c20b794270cc7e042f1f240f2c563ad5792c73304c29485c02a8276ccb5d451"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutdoorReliabilityTest.dex",
+      "bytes": 41520,
+      "sha256": "dbb2bd1568e2f091f0e70c27d740e9c97b6e3f3ef2f3f77349b1192ac6cf18ab"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest$commit$1.dex",
+      "bytes": 5292,
+      "sha256": "79b5db88cf1c6df633eca9c395ae2ea39e27f73eda385fdd762533ec7c5c42f9"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest$fixture$2.dex",
+      "bytes": 3032,
+      "sha256": "c1c4e23bbe47f29ecde8f5a27c52d766176bd01edd65bbd63378740fa6701154"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest$sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd$1$3.dex",
+      "bytes": 2104,
+      "sha256": "d51e9d8abb401d898ded790735b75bb4904ffe797b1e9b8b014acf346ee319a8"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest$sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd$1$s$1.dex",
+      "bytes": 5544,
+      "sha256": "b5d374a444aefee4121a7fc558c496a70295c312244d18a0768556ee501b660f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest$widgetsFollowTheJournalNeverShowPainAndGoNeutralUnderTheAppLock$2.dex",
+      "bytes": 6904,
+      "sha256": "74645123a33d8c27f9effa56dfb6c59d677ab2b2ce5ea0c9e5a415f6d8bdb519"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest$widgetsFollowTheJournalNeverShowPainAndGoNeutralUnderTheAppLock$4.dex",
+      "bytes": 2116,
+      "sha256": "ca0a344282a57342d2fde560e319d9816c2b109ea38462dfa1a57a2bfa53bee1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest$widgetsFollowTheJournalNeverShowPainAndGoNeutralUnderTheAppLock$8.dex",
+      "bytes": 3336,
+      "sha256": "ea43e8142645630f3b0c5f93c91a863311e9bd8ec7bc997e65ee173b9e190ccb"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest$widgetsFollowTheJournalNeverShowPainAndGoNeutralUnderTheAppLock$id$1.dex",
+      "bytes": 3304,
+      "sha256": "6761b802eedf4644a75bbd8798570333e895bd1bd2c54f119e2b3ae625c9e466"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeOutsideAppTest.dex",
+      "bytes": 37508,
+      "sha256": "b8d0a3609ebd36cfe504404ad3f64d5351f5cb4949131c05b66ac8cb1e9ed4d1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts$1.dex",
+      "bytes": 18948,
+      "sha256": "cd8d62c0b7099c73f87a46a7f3ecca007865a4966f693786d2448c4a0a6f7f6e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$cleanup$1.dex",
+      "bytes": 4136,
+      "sha256": "197b0035c9ef6256813c753c74b865278d306efb58d5be3a18288ad5a94b0058"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath$1$2.dex",
+      "bytes": 3352,
+      "sha256": "418ea3619735efe06f70b9ef50838cafccdc8b7e86cbefc95ff349adae4fb95c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath$1$absent$1.dex",
+      "bytes": 2496,
+      "sha256": "9c7d71e9ea11d582cad21401fb8f2e8c5fc214cb5f3255c0f5e544482dd48ba3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath$1$absent$failure$1$1.dex",
+      "bytes": 4828,
+      "sha256": "3ac59ffd6c2063c10b42d939574f94b76b31646e6c11ef5364f3bae92287fba0"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath$1.dex",
+      "bytes": 16048,
+      "sha256": "3fb01863f96e56c09af6f380de4f861502de1b06035d672d4fdf71ed35aeb06a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$1.dex",
+      "bytes": 2920,
+      "sha256": "f81114121cb755c637e9c5b75d791e5f66895801d6731e56b37574a805266558"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$10.dex",
+      "bytes": 3784,
+      "sha256": "5a428ceabc5cfe0867cba3a1d60991ab6096accab3a4e92ddd6cacb7befee9ad"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$12.dex",
+      "bytes": 3484,
+      "sha256": "3796a59aa46458ff804b15f2b7876523e9010c549de9455034caa7f94d3e3a7e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$3.dex",
+      "bytes": 4532,
+      "sha256": "69bab47ef30c38341bb40a52ed4acf743e9998963ba37f5b875cbd4e275d6ee0"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$4.dex",
+      "bytes": 3368,
+      "sha256": "7819313af9acf9232e51cb7be2d62dffdecfe0589bce6208d15dd58eaca92127"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$5.dex",
+      "bytes": 3008,
+      "sha256": "20154f6a7e108d28c6571a395c4137433a7ab941a834245d6d12e9e05b6efd49"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$6.dex",
+      "bytes": 3352,
+      "sha256": "7d5d71fcb47a5743fbf19e4df64bf05a0725035dc79de33d38a878e52dacac3f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$correctedSummary$1.dex",
+      "bytes": 3668,
+      "sha256": "48e3a86a41a2b27d091ee57cb3cec8c74b2cb04c9007bcc878fac727ec32b1b8"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$data$1.dex",
+      "bytes": 3420,
+      "sha256": "066473371b7da0fd13bc0d85ff8ec7033530ef19898040d012ab9eed203e5c20"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$original$1.dex",
+      "bytes": 3308,
+      "sha256": "d401994ab716b0b93e61c810fa6508ac90b7ceaa8956834c31c00fa2e5585a25"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$phases$1.dex",
+      "bytes": 2060,
+      "sha256": "29ec505f92f539cf5ab29f0d72ad6803e0207135461375e8ec5c304a15a06245"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$raced$1.dex",
+      "bytes": 5800,
+      "sha256": "9ad4a1db9545539f1f66a20cad525f16051faee10dd5ee3e4fd13ac1e2259992"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$records$1.dex",
+      "bytes": 7852,
+      "sha256": "ae57e044f835fcacf2e9a038f928d14c1d491b838e508c89d77ef00c3d4f7c79"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$reopened$1.dex",
+      "bytes": 3436,
+      "sha256": "9717116af5610f00ebc9910b9e9d1d06c2ff61a4f6993300c2164d99ecf8ecd9"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$result$1.dex",
+      "bytes": 3636,
+      "sha256": "383701ce6f125a92b1e06ba4fdec40bbf9e0de5b2791eac4ad221f9743ace001"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$run$1.dex",
+      "bytes": 3620,
+      "sha256": "2815507e5e2a6b010792c0435b30a2c639d2c78757302c967fddf4ba386083ec"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1$uncached$1.dex",
+      "bytes": 3644,
+      "sha256": "5cde8cf0f13490db531c0860fae5d510e6ce5af281e607477fbcdf912ce7f837"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal$1.dex",
+      "bytes": 31976,
+      "sha256": "e8a597544a74bb3f2dd7f1c75b90257c92ba742a8300267cf3f3a578e7876c86"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss$1.dex",
+      "bytes": 43148,
+      "sha256": "f8b8cda6046ee2eea5cbeac4a9d9756e050933eec2d0d5b076238a0d686152db"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle$1.dex",
+      "bytes": 59364,
+      "sha256": "5d9845f2a512bdb644b74bfda5f2207c7c26b52559621b1ba2d8822a056edb42"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation$1$2$createHttpRequest$1.dex",
+      "bytes": 4256,
+      "sha256": "313035ed261c510f55bcbfa29617c83846d1828248c210f8d65b894f0c165a37"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation$1$2.dex",
+      "bytes": 3328,
+      "sha256": "d6b7a81647d1611c31f954bfcd62f530f3f386677b3ceb9bfe90220e184a9cdc"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation$1.dex",
+      "bytes": 55772,
+      "sha256": "f093fd1f8bde726d5b03ec6ac1ae20cddbbe5ffdb832df681b9cde23c0a812fa"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeRepositoryRebuildPreservesHealthConsentAndTheModelEnvelopeBoundary$1$backend$1.dex",
+      "bytes": 3392,
+      "sha256": "4a8d0a0f42ea8469425c2e7417bb0ac4359e15046942c1aa184e8e2d3d1dfc91"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$nativeRepositoryRebuildPreservesHealthConsentAndTheModelEnvelopeBoundary$1.dex",
+      "bytes": 11644,
+      "sha256": "d2fed7aa1425092f3760c678c6fd863c79e46f2c6d3b754e7fd3a5b2802a7eb5"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle$1.dex",
+      "bytes": 10020,
+      "sha256": "5fe658b2757071b897c00353a44d11be21481ced18459f1b4ede3fc0c25a79ef"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish$1$1.dex",
+      "bytes": 4116,
+      "sha256": "5f364dbf24ad08eb113fe64d3813d5e40710c78ecf5f89dd079ab8363e5d1b32"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish$1$3.dex",
+      "bytes": 4116,
+      "sha256": "b2a4941564c392ebab94fcb630ec453577b68045ffd6ff13e74ec597906dd423"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish$1$5.dex",
+      "bytes": 3436,
+      "sha256": "9e35fdb94ccfe065dce2f4cee15fc4cc53153f5e4b5b0a3fd3db02c34b2ff25e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish$1$6.dex",
+      "bytes": 3636,
+      "sha256": "02470145a34b5ad117408a6e2337841baf713ee97507a79507e0cff045f1ce28"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish$1$7.dex",
+      "bytes": 3436,
+      "sha256": "14ff5117593a801022af6b21c96adb8d5c90a2fd173508941e2bbf2c21512229"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish$1.dex",
+      "bytes": 24772,
+      "sha256": "fbc5f71ddcc7e3664217d332f8aa9d111e20a52363e40d3781c518120d24bcb6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$sensitiveClipboardMetadataIsSetByTheRealAndroidAdapter$1$1.dex",
+      "bytes": 4776,
+      "sha256": "cba232324481cf35b5cfe8aa6a820f59ae03067a61efdda82dece4baa9f0c49b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$sensitiveClipboardMetadataIsSetByTheRealAndroidAdapter$1.dex",
+      "bytes": 5792,
+      "sha256": "6642feb738b3bc3efa5bfb5ff801dfa0d620f12a22f84a835e5e392c47b70801"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest$setup$1.dex",
+      "bytes": 7916,
+      "sha256": "850038e69c8492c05dc93ed88660b3d081d8dd00c5e3a1d98a9d6ac6dc0ca888"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformDurabilityTest.dex",
+      "bytes": 24224,
+      "sha256": "b6a7401045f794ff4956f3ac69771c746f111296c85675bae9942a75fd4746f8"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformEvidence$Companion.dex",
+      "bytes": 1880,
+      "sha256": "9fb21f44310aa31421e7fed5e57b2b2d49f1602f81ec3b0a63d26a0f3503c1a1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformEvidence$Phase.dex",
+      "bytes": 4964,
+      "sha256": "c71f3982b0fa749e4fb538aaf49360b739eede64b9f71741ec7dc30729c0b1e8"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformEvidence.dex",
+      "bytes": 18996,
+      "sha256": "7acbd265d5ee951c7cee288b30fcac7c2d0c1e01126e1eea8022c6fce49f86da"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformProcessCheckpointTest$realApplicationAfterHostForceStop$1$3.dex",
+      "bytes": 3536,
+      "sha256": "636ebc25162c6c6bbfa2a1a7a85e64d20d9d0e57689bac92a812c79c896c6fe2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformProcessCheckpointTest$realApplicationAfterHostForceStop$1$4.dex",
+      "bytes": 3768,
+      "sha256": "14c46cca79b30070390608615b36170cb4701c6e947b16e23238409ab96e4df4"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformProcessCheckpointTest$realApplicationAfterHostForceStop$1$9.dex",
+      "bytes": 3968,
+      "sha256": "7434f614154f3202067cd2132bcebb1444d824ddffae0ce88c45eb41ce5fbff6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformProcessCheckpointTest$realApplicationAfterHostForceStop$1.dex",
+      "bytes": 27192,
+      "sha256": "5a515e69325cd81140fcc2030948df8a2d0050dc19cbf70d196f42ad4ae94f5c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativePlatformProcessCheckpointTest.dex",
+      "bytes": 1932,
+      "sha256": "7d21c8e641f6f8ab2a658298b7d7e66daa435f121f79f4fc4a00a4c189ff8fb0"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeRasterOpeningWindow.dex",
+      "bytes": 4784,
+      "sha256": "455d0eee445043fd1382a621256001f480cde95287628cab082ba5c7aa59721b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$Companion.dex",
+      "bytes": 1408,
+      "sha256": "9f3ef690cdc20f3f7646904b4596bc59d5c8c72d49f20452c0fe7d506f3dcbed"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$SyntheticTransport.dex",
+      "bytes": 9632,
+      "sha256": "414600177e474170f3ad0004db1700e5956443ee4a29e9e28378895030860744"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$interruptedPagination$1.dex",
+      "bytes": 2436,
+      "sha256": "e716b4f8f6c00e8c5484babe247742f19065f05782d88acf537e0aa6a491caea"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$interruptedPagination$2$1.dex",
+      "bytes": 3560,
+      "sha256": "6beb3ce607e6e4884202e4a54d77254f46f174ce94ae75820280e2132e7fdd65"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$orderedChanges$1.dex",
+      "bytes": 2320,
+      "sha256": "4820ac5d3724463c1e21184bd37c6eafe73f66819790a0da4279164b6b1b3c67"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$previewThenConfirm$1.dex",
+      "bytes": 2348,
+      "sha256": "161f4ac246e3d9013f32150dbe67cb38f64d276b770acd6f0b2687ffebd1c05b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$reopenReviewedSession$1.dex",
+      "bytes": 2632,
+      "sha256": "73720eaabfb3b59214b6da39f418ec983640994c8abcd03cc1f26ed3bc2c80a8"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$repeatedToken$2$1.dex",
+      "bytes": 3724,
+      "sha256": "c5e974de916613c1de1f9aec07557b77e747b4a5f68eb2fcaaaf1cc013bc7eed"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$reviewedSamsungPagesAndReaderCursorsDurablyReopenWithGenuineSdkModels$1$2.dex",
+      "bytes": 3212,
+      "sha256": "68aa502b6f87a9a28fa8813328f26492799d6fa57d8672acbf03cba9197d3e44"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$reviewedSamsungPagesAndReaderCursorsDurablyReopenWithGenuineSdkModels$1$3.dex",
+      "bytes": 3216,
+      "sha256": "1de5dc26742bb72a5e90d93767ce7a0eb4ec07808033ef28acebda84e6cbd17f"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$reviewedSamsungPagesAndReaderCursorsDurablyReopenWithGenuineSdkModels$1$4.dex",
+      "bytes": 3216,
+      "sha256": "aeb6538bdf24a24f6bad02de2d846126a99b51032723fd699cfc70c8082dae2c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$reviewedSamsungPagesAndReaderCursorsDurablyReopenWithGenuineSdkModels$1$5.dex",
+      "bytes": 3208,
+      "sha256": "87bbf2cba9928eac085dff46b0a54000200d059069f809e309961f78ab4f57a9"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$reviewedSamsungPagesAndReaderCursorsDurablyReopenWithGenuineSdkModels$1$6.dex",
+      "bytes": 3208,
+      "sha256": "e6cb67e541f1c1e40e1e43be9b33c2551282092d8a6db53357f88bbc799cd74d"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$reviewedSamsungPagesAndReaderCursorsDurablyReopenWithGenuineSdkModels$1$7.dex",
+      "bytes": 3192,
+      "sha256": "df36b7b4afa51c05e01c7d1a4b5da1b615510d29da120289d65440bb487d55e2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$reviewedSamsungPagesAndReaderCursorsDurablyReopenWithGenuineSdkModels$1.dex",
+      "bytes": 22528,
+      "sha256": "a224888ca4d2f5f9220c189a8ee33b54ae770ab735e03e0177435d2e10ea1865"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest$runPhase$1.dex",
+      "bytes": 2236,
+      "sha256": "41bbfa9747ec6e7a8336c88cbe68a513f3d16037254b753986dd123cd6544fda"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest.dex",
+      "bytes": 52964,
+      "sha256": "74f0dea2744e31e5936847c36cc1cb8be87eb63f90b9918196cf2896543ebe81"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungUpgradeUiPolicy$Owners.dex",
+      "bytes": 4556,
+      "sha256": "88e43f0581b78392e6398db6d3c4d47d5d62ddaf6167068eb8b8b1043f273478"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungUpgradeUiPolicy$Refusal.dex",
+      "bytes": 2640,
+      "sha256": "60309ed177c7b9dbc860edd5f85cc13fe215e2c5011b6945bdd6de892f2f917e"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungUpgradeUiPolicy.dex",
+      "bytes": 4000,
+      "sha256": "173fa8bf764a1ccef2f4b39615ec20d9fcbb9731bf4e33e92346c8c66e3395c7"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungUpgradeUiTest$fixture$1$1.dex",
+      "bytes": 14284,
+      "sha256": "8ce8b500daec247b270e8caea9e8415673a39e9b7e28dee208247f53374817f6"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungUpgradeUiTest$journalDigest$1.dex",
+      "bytes": 3292,
+      "sha256": "7688cf51ec92c6583be971123d5ecdedeb9d98cf12bc91efd36f1a8a7551220a"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeSamsungUpgradeUiTest.dex",
+      "bytes": 40452,
+      "sha256": "569477516c01e6713898a7186a2b494801e26eb92aa00ab1a2b2f18a90f6831c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorGuidanceDeviceTest$Companion.dex",
+      "bytes": 4072,
+      "sha256": "2f5ce90600c017513bdce06876fc9559d38b98562fe334990bec7689970edba1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorGuidanceDeviceTest.dex",
+      "bytes": 15316,
+      "sha256": "fa2519c02241bbf9852ca316da54f7e4cbcd40be6c97a9b79f78fbe06d2d76b3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorGuidanceServiceDeviceTest.dex",
+      "bytes": 21592,
+      "sha256": "da4623ee169328b63c8d18730255492143a04caea8feb932fbbaf2b4be02b447"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorJournalDeviceTest$recorded$1.dex",
+      "bytes": 6400,
+      "sha256": "e3fb10793bb21dddf5e86888f8877121d0a4c3703bb1d51817029f782ea82701"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorJournalDeviceTest.dex",
+      "bytes": 20608,
+      "sha256": "972237ae7c9d04b6345ccce67f12608391fbceadced18c2d98656611a73488e0"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorLocationDeniedDeviceTest.dex",
+      "bytes": 5760,
+      "sha256": "d4be9f72881f351231a99e67b11bd9faee4acae3567c4c8edc661789d751ebb3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorLocationDevice.dex",
+      "bytes": 13460,
+      "sha256": "6c30a42ddbcabb449b592704154178d377a5790f38ee46b5e9ed495c8108b5fc"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorLocationServiceDeviceTest$duplicateStartWhileRecordingCreatesNoSecondRecording$1$4.dex",
+      "bytes": 4436,
+      "sha256": "2ee2353568ef60f73698efee3073be4b12ceeaca2fa747b3eb0b3526d5fb8988"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorLocationServiceDeviceTest$recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation$16.dex",
+      "bytes": 3328,
+      "sha256": "ef21a47071a6feab78b8d11fa3bc593a168d4797920c57a9242137124b08ba78"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorLocationServiceDeviceTest.dex",
+      "bytes": 23124,
+      "sha256": "6fa17fdef2ba08e7c649bec28c1df30e4d368a8c656ad3b0629099dd1a3873cd"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorPlanning2027InstrumentedTest.dex",
+      "bytes": 27368,
+      "sha256": "17d61c96237245ba2747f1c445dcd12da884e3d2d94d52ed82be37a497f5029c"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorPositionDiagnosticInstrumentedTest.dex",
+      "bytes": 14904,
+      "sha256": "3faa053afcf3c8f3835dd8879967ec9925d049e8c9595714fca256717aafd2ee"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorProcessDeathDeviceTest$reader$1.dex",
+      "bytes": 3008,
+      "sha256": "73d9daa9761e938494c86d4984306a2ddd1fda1e01a9be09054f8cfb2c3bd7e1"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorProcessDeathDeviceTest$reader$2.dex",
+      "bytes": 3008,
+      "sha256": "e6fbd47fcea5790632b97f7d52b19bcc45d33d286602f4afb7a24cc2da6c3693"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorProcessDeathDeviceTest$reader$4.dex",
+      "bytes": 3052,
+      "sha256": "68d1d079e70801ee4b26c123d30292c2fb50c7318872d30c94b073ca157d7cc3"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/OutdoorProcessDeathDeviceTest.dex",
+      "bytes": 11124,
+      "sha256": "86b2abb56d7976d3811414b8e0a64618c03f4fd0f6b593bfdda3478d23d3d19b"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/FixturePhase.dex",
+      "bytes": 3084,
+      "sha256": "00c8f15013d1d7c1cff113cd7891a011d6cbc07c9f72185de9e8ed39aedd67d2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/FixturePhases$span$1.dex",
+      "bytes": 2144,
+      "sha256": "758104b2a0686a89acd76efa99d3d0c2df48235740def9869a07be1be18ea589"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/FixturePhases.dex",
+      "bytes": 7700,
+      "sha256": "beae834ee3eb45fdd0c436fa9b5d268c9381b285d6332c40eb364fc428be0e23"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/PhaseCost$$serializer.dex",
+      "bytes": 5796,
+      "sha256": "10ad369fba220fe0e212b7aa329991b4e1cee90d589cb6c20ed3fe6e630e9509"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/PhaseCost$Companion.dex",
+      "bytes": 1688,
+      "sha256": "fc4b846d2f888bee80919239589d59f09dff447244250acc0fc4b8bf7a1b99d2"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/PhaseCost.dex",
+      "bytes": 8684,
+      "sha256": "0fa617029f57c0cbb9620b428e0d615bcf831e60cba66bbf032328079fab8377"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/PhaseSnapshot$$serializer.dex",
+      "bytes": 5548,
+      "sha256": "db03c758162c1558294561339f3978b49f2243e7460825a57d1f6c9d160e0cd7"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/PhaseSnapshot$Companion.dex",
+      "bytes": 1704,
+      "sha256": "c717624bece616beca221a1a0cf5e706cf7394dbc2886b6fd29bcc5ec077a2df"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/bench/PhaseSnapshot.dex",
+      "bytes": 8392,
+      "sha256": "b8e686de9f3cdb6618536c1ea38fae639d4d990511e9681ee36b2aab87139aec"
+    },
+    {
+      "path": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/test/BuildConfig.dex",
+      "bytes": 1284,
+      "sha256": "2cdb5c9ab5d9ba8fc98eeaae829a2b3adc172a93f3bad5936af32d78cad0fafc"
+    }
+  ],
+  "required_class_definition_counts": {
+    "com.programmesport.adaptive.NativeKeystoreSecurityDeviceTest": 1,
+    "com.programmesport.adaptive.NativeKeystoreSecurityPolicy": 1,
+    "com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Detail": 1,
+    "com.programmesport.adaptive.NativeKeystoreSecurityPolicy$Level": 1,
+    "com.programmesport.adaptive.NativeDigitalBodyC14DeviceTest": 1,
+    "com.programmesport.adaptive.NativeChaptersPerformanceDeviceTest": 1,
+    "com.programmesport.adaptive.NativeCw076StyleCaptureDeviceTest": 1
+  },
+  "disassembly": [
+    {
+      "input": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.dex",
+      "text": "dex-000-annotations-and-code.txt",
+      "sha256": "505a44bdb40547f29a2eb782b7d582b39a7d13a59aa80da15f0c36503091db7c"
+    },
+    {
+      "input": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.dex",
+      "text": "dex-001-annotations-and-code.txt",
+      "sha256": "bb836ebf25bcb2825e16149ef01092daadc0cd4e5b70167901b0704442ce1bf9"
+    },
+    {
+      "input": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeDigitalBodyC14DeviceTest.dex",
+      "text": "dex-002-annotations-and-code.txt",
+      "sha256": "e981ae7b8ff5b8f0cf39367dd7632cbc8db6d0b3f90208617b0d940ce14c0941"
+    },
+    {
+      "input": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityDeviceTest.dex",
+      "text": "dex-003-annotations-and-code.txt",
+      "sha256": "101259925a3cd62942b66ea687507ebc6f01299af95ab45fa30a16334ccdbdc2"
+    },
+    {
+      "input": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy$Detail.dex",
+      "text": "dex-004-annotations-and-code.txt",
+      "sha256": "bd040cf785e5cfda6f38d2dd7e403a02b02929a34ac76a79578104f736926840"
+    },
+    {
+      "input": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy$Level.dex",
+      "text": "dex-005-annotations-and-code.txt",
+      "sha256": "8285f627dd04f69dfc13bd1991786c05603b7f0a5e93ac506356a6f5fadc9df3"
+    },
+    {
+      "input": "/workspace/reception-guard/app-ui/build/intermediates/project_dex_archive/debugAndroidTest/dexBuilderDebugAndroidTest/out/com/programmesport/adaptive/NativeKeystoreSecurityPolicy.dex",
+      "text": "dex-006-annotations-and-code.txt",
+      "sha256": "0efd6ea49e3aff7e89b28d156778b878388b64d149092f036d739e4094c7fc24"
+    }
+  ],
+  "selectors_for_manual_review": [
+    "com.programmesport.adaptive.NativeKeystoreSecurityDeviceTest#reportsExistingFactoryKeySecurityWithoutCreatingOrExportingKeys",
+    "com.programmesport.adaptive.NativeDigitalBodyC14DeviceTest#syntheticBodySceneLayerAndRegionMonotonicReceipt",
+    "com.programmesport.adaptive.NativeChaptersPerformanceDeviceTest#collectFiveYearBookAndThreeHundredSignatureGalleryWithoutClaimingQualification",
+    "com.programmesport.adaptive.NativeCw076StyleCaptureDeviceTest#collectThirtyTwoPublicSiteZoomAndThemeFramesForClaudeReview"
+  ],
+  "remaining": "Review owning-class public JUnit methods, annotations, guards, opt-ins and receipts. The existing APK supplement cannot be run on these raw DEX files.",
+  "input_bytes_unchanged": true
+}

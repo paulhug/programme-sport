@@ -1,0 +1,22 @@
+test_bash_syntax_every_run_block (test_ci_preview_pipeline.PreviewPipelineTests.test_bash_syntax_every_run_block) ... ok
+test_current_pipeline (test_ci_preview_pipeline.PreviewPipelineTests.test_current_pipeline) ... ok
+test_dispatch_guard_rejects_wrong_branch_and_release (test_ci_preview_pipeline.PreviewPipelineTests.test_dispatch_guard_rejects_wrong_branch_and_release) ... ok
+test_each_module_is_required (test_ci_preview_pipeline.PreviewPipelineTests.test_each_module_is_required) ... ok
+test_final_visa_is_required_before_signing (test_ci_preview_pipeline.PreviewPipelineTests.test_final_visa_is_required_before_signing) ... ok
+test_full_export_opt_ins_cannot_be_missing_or_disabled (test_ci_preview_pipeline.PreviewPipelineTests.test_full_export_opt_ins_cannot_be_missing_or_disabled) ... ok
+test_full_review_exports_must_remain_in_existing_artifact (test_ci_preview_pipeline.PreviewPipelineTests.test_full_review_exports_must_remain_in_existing_artifact) ... ok
+test_provenance_and_sdk_guards_cannot_be_removed (test_ci_preview_pipeline.PreviewPipelineTests.test_provenance_and_sdk_guards_cannot_be_removed) ... ok
+test_signature_cannot_ignore_any_gate_or_validation_only (test_ci_preview_pipeline.PreviewPipelineTests.test_signature_cannot_ignore_any_gate_or_validation_only) ... ok
+test_summary_never_claims_delivery_for_failed_or_skipped_build (test_ci_preview_pipeline.PreviewPipelineTests.test_summary_never_claims_delivery_for_failed_or_skipped_build) ... ok
+test_tests_and_lint_remain_independent (test_ci_preview_pipeline.PreviewPipelineTests.test_tests_and_lint_remain_independent) ... ok
+test_validation_cannot_receive_signing_secret (test_ci_preview_pipeline.PreviewPipelineTests.test_validation_cannot_receive_signing_secret) ... ok
+test_absent_failed_skipped_zero_and_invalid_counts (test_ci_preview_pipeline.ReceiptTests.test_absent_failed_skipped_zero_and_invalid_counts) ... ok
+test_dirty_or_inconsistent_report (test_ci_preview_pipeline.ReceiptTests.test_dirty_or_inconsistent_report) ... ok
+test_missing_receipt_fails_closed_before_signing (test_ci_preview_pipeline.ReceiptTests.test_missing_receipt_fails_closed_before_signing) ... ok
+test_roundtrip_and_compact_output (test_ci_preview_pipeline.ReceiptTests.test_roundtrip_and_compact_output) ... ok
+test_wrong_sha_run_or_attempt (test_ci_preview_pipeline.ReceiptTests.test_wrong_sha_run_or_attempt) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.161s
+
+OK

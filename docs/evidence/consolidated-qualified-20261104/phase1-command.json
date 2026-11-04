@@ -1,0 +1,12 @@
+[
+  "bash",
+  "/workspace/qualification-source19/gradle-source19.sh",
+  "-I",
+  "/workspace/qualification-source19/test-home.init.gradle",
+  "--continue",
+  "--dependency-verification=strict",
+  "--no-build-cache",
+  ":app-ui:testDebugUnitTest",
+  "--tests",
+  "com.programmesport.adaptive.GuideThumbnailAndroidTest"
+]
