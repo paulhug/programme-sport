@@ -1,7 +1,8 @@
-"""Read-only D20 KeyInfo v2 packaging supplement. Never calls ADB or reads keys.
+"""Read-only D20 KeyInfo v2 and C14/C18/CW076 packaging supplement. Never calls ADB or reads keys.
 
 Run after the existing complete artifact / upgrade admission. A PASS means the
-test is packaged in the exact APK pair, never that KeyInfo has run on a device.
+four selectors are packaged in the exact APK pair, never that any test has run
+on a device. This mandatory supplement does not replace complete D20 admission.
 """
 import argparse
 from collections import Counter
@@ -19,6 +20,21 @@ POLICY = PREFIX + 'NativeKeystoreSecurityPolicy'
 METHOD = 'reportsExistingFactoryKeySecurityWithoutCreatingOrExportingKeys'
 CONTRACT = 'existing-production-keyinfo-v2'
 REQUIRED = (SUITE, POLICY, POLICY + '$Detail', POLICY + '$Level')
+# Exact source contracts: 0d563e4055e755179016c2ff5bf0a2ca6112f095.
+# A setup guard belongs to an actual @Before method, never just another named method.
+COLLECTORS = (
+    (PREFIX + 'NativeDigitalBodyC14DeviceTest', 'syntheticBodySceneLayerAndRegionMonotonicReceipt',
+     None, 'nativeD20BodyC14Fixture', 'synthetic-memory-body-c14-v1', 'nativeBodyC14RunId', 'nativeBodyC14Receipt'),
+    (PREFIX + 'NativeChaptersPerformanceDeviceTest',
+     'collectFiveYearBookAndThreeHundredSignatureGalleryWithoutClaimingQualification',
+     'admitOnlyTheExplicitD20Collection', 'nativeChaptersPerformanceFixture', 'c18-v1',
+     'nativeChaptersPerformanceRun', 'native_chapters_c18'),
+    (PREFIX + 'NativeCw076StyleCaptureDeviceTest',
+     'collectThirtyTwoPublicSiteZoomAndThemeFramesForClaudeReview',
+     'requireExplicitReadOnlyCollection', 'nativeCw076Capture', 'cw076-v1',
+     'nativeCw076Run', 'native_cw076_collection'),
+)
+ALL_REQUIRED = REQUIRED + tuple(row[0] for row in COLLECTORS)
 
 
 def require(value, reason):
@@ -75,6 +91,43 @@ def verify_keyinfo_code(counts, codes, constants):
                           codes[POLICY + '$Detail'], re.M), 'KEYINFO_V2_DETAIL_ENUM_INCOMPLETE')
 
 
+def verify_native_collectors(counts, codes):
+    """Inspect definitions and callable annotated methods, not DEX string references."""
+    require(all(counts.get(descriptor(row[0]), 0) == 1 for row in COLLECTORS),
+            'NATIVE_COLLECTOR_CLASS_DEFINITIONS_ABSENT_OR_DUPLICATED')
+    selectors = []
+    for name, method, setup, opt_in, contract, run, receipt in COLLECTORS:
+        code = codes[name]
+        declarations = re.findall(r'^\.class\s+[^\n]*\s+(L[^\s]+;)\s*$', code, re.M)
+        require(declarations == [descriptor(name)], 'NATIVE_COLLECTOR_WRONG_CLASS_DEFINITION')
+        def annotated_body(method_name, annotation):
+            matches = re.findall(r'^\.method[^\n]*\s+' + re.escape(method_name + '()V') +
+                                 r'\s*\n(.*?)^\.end method\s*$', code, re.M | re.S)
+            require(len(matches) == 1, 'NATIVE_COLLECTOR_METHOD_MISSING_OR_AMBIGUOUS')
+            header = re.findall(r'^\.method([^\n]*)\s+' + re.escape(method_name + '()V') + r'\s*$', code, re.M)
+            require(len(header) == 1 and 'public' in header[0].split()
+                    and not set(header[0].split()) & {'static', 'abstract', 'native'},
+                    'NATIVE_COLLECTOR_METHOD_NOT_CALLABLE_BY_JUNIT')
+            body = matches[0]
+            require(re.search(r'^\s*\.annotation runtime Lorg/junit/' + annotation + r';\s*$', body, re.M),
+                    'NATIVE_COLLECTOR_JUNIT_ANNOTATION_MISSING')
+            return body
+        body = annotated_body(method, 'Test')
+        guarded = annotated_body(setup, 'Before') if setup else body
+        require(re.search(r'^\s*invoke-static(?:/range)?\s+\{[^}\n]*\},\s+'
+                          r'Lcom/programmesport/adaptive/NativeD20FixtureKt;->'
+                          r'(?:requireNativeD20Fixture\(Z\)V|'
+                          r'requireNativeD20Fixture\$default\(ZILjava/lang/Object;\)V)\s*$', guarded, re.M),
+                'NATIVE_COLLECTOR_D20_GUARD_MISSING')
+        for literal in (opt_in, contract, run):
+            require(re.search(r'const-string(?:/jumbo)?[^\n]*' + re.escape(json.dumps(literal)), guarded),
+                    'NATIVE_COLLECTOR_OPT_IN_OR_RUN_CONTRACT_MISSING')
+        require(re.search(r'const-string(?:/jumbo)?[^\n]*' + re.escape(json.dumps(receipt)), body),
+                'NATIVE_COLLECTOR_RECEIPT_MISSING')
+        selectors.append(name + '#' + method)
+    return selectors
+
+
 def inspect_identity(module, inspector, path, role, source):
     passed, _ = inspector.audit.zip_layout(path)
     require(passed, 'APK_ZIP_LAYOUT_REFUSED')
@@ -123,8 +176,9 @@ def main():
     manifest_path = args.manifest.resolve(strict=True)
     require(not output.is_relative_to(manifest_path.parent), 'OUTPUT_MUST_NOT_MUTATE_PRESERVED_PAIR')
     output.mkdir(parents=True, exist_ok=False)
-    result = {'classification': 'OFFLINE_KEYINFO_V2_PACKAGING_ONLY', 'source': args.source,
-              'keyinfo_v2_packaged': False, 'physical_observation_acquired': False,
+    result = {'classification': 'OFFLINE_KEYINFO_V2_AND_NATIVE_COLLECTORS_PACKAGING_ONLY', 'source': args.source,
+              'keyinfo_v2_packaged': False, 'native_collectors_packaged': False,
+              'physical_observation_acquired': False, 'performance_qualified': False, 'claude_style_visa': False,
               'installation_performed': False, 'device_tests_executed': 0,
               'replaces_full_artifact_or_upgrade_admission': False}
     before = {}
@@ -158,15 +212,19 @@ def main():
             for name in apk.namelist():
                 if re.fullmatch(r'classes(?:\d+)?\.dex', name):
                     counts.update(inspector.dex.class_definitions(apk.read(name)))
-        result['required_class_definition_counts'] = {name: counts.get(descriptor(name), 0) for name in REQUIRED}
+        result['required_class_definition_counts'] = {name: counts.get(descriptor(name), 0) for name in ALL_REQUIRED}
         require(all(counts.get(descriptor(name), 0) == 1 for name in REQUIRED),
                 'KEYINFO_V2_CLASS_DEFINITIONS_ABSENT_OR_DUPLICATED')
-        codes = {name: inspector._analyze(paths['test'], 'dex', 'code', '--class', name) for name in REQUIRED}
+        require(all(counts.get(descriptor(row[0]), 0) == 1 for row in COLLECTORS),
+                'NATIVE_COLLECTOR_CLASS_DEFINITIONS_ABSENT_OR_DUPLICATED')
+        codes = {name: inspector._analyze(paths['test'], 'dex', 'code', '--class', name) for name in ALL_REQUIRED}
         verify_keyinfo_code(counts, codes, module.constants)
+        selectors = verify_native_collectors(counts, codes)
         for name, code in codes.items():
             (output / (name.rsplit('.', 1)[-1] + '.smali')).write_text(code, encoding='utf-8')
-        result.update(keyinfo_v2_packaged=True, contract=CONTRACT, selector=SUITE + '#' + METHOD,
-                      next='KeyInfo observation on the admitted D20 device remains unexecuted.')
+        result.update(keyinfo_v2_packaged=True, native_collectors_packaged=True,
+                      native_collector_selectors=selectors, contract=CONTRACT, selector=SUITE + '#' + METHOD,
+                      next='All four device selectors remain unexecuted; full D20 admission is still required.')
     except Exception as failure:
         error = str(failure) if isinstance(failure, ValueError) else type(failure).__name__
     finally:
@@ -175,7 +233,7 @@ def main():
         if not unchanged:
             error = 'APK_CHANGED_DURING_INSPECTION'
         if error:
-            result.update(keyinfo_v2_packaged=False, refusal=error)
+            result.update(keyinfo_v2_packaged=False, native_collectors_packaged=False, refusal=error)
         (output / 'keyinfo-v2-artifact-receipt.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
         print(json.dumps(result, indent=2))
     return 2 if error else 0

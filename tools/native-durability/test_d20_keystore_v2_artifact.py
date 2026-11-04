@@ -110,6 +110,73 @@ class KeyInfoPackagingPolicyTest(unittest.TestCase):
             self.verify()
 
 
+class NativeCollectorsPackagingTest(unittest.TestCase):
+    """Synthetic smali shapes only. No generated or inspected real APK."""
+    def setUp(self):
+        self.counts = Counter({gate.descriptor(row[0]): 1 for row in gate.COLLECTORS})
+        self.codes = {}
+        for name, method, setup, opt_in, contract, run, receipt in gate.COLLECTORS:
+            def body(method_name, annotation, guarded):
+                text = '.method public final ' + method_name + '()V\n' + \
+                    '    .annotation runtime Lorg/junit/' + annotation + ';\n    .end annotation\n'
+                if guarded:
+                    text += '    invoke-static {v0}, Lcom/programmesport/adaptive/NativeD20FixtureKt;->requireNativeD20Fixture(Z)V\n'
+                    text += ''.join('    const-string v1, "' + x + '"\n' for x in (opt_in, contract, run))
+                if method_name == method:
+                    text += '    const-string v1, "' + receipt + '"\n'
+                return text + '    return-void\n.end method\n'
+            self.codes[name] = '.class public final ' + gate.descriptor(name) + '\n' + body(method, 'Test', not setup)
+            if setup:
+                self.codes[name] += body(setup, 'Before', True)
+
+    def verify(self):
+        return gate.verify_native_collectors(self.counts, self.codes)
+
+    def test_three_synthetic_definitions_do_not_claim_device_admission(self):
+        self.assertEqual([x[0] + '#' + x[1] for x in gate.COLLECTORS], self.verify())
+
+    def test_name_reference_and_duplicate_definition_rejected_for_each_collector(self):
+        for name, *_ in gate.COLLECTORS:
+            for count in (0, 2):
+                with self.subTest(name=name, count=count):
+                    self.counts[gate.descriptor(name)] = count
+                    with self.assertRaisesRegex(ValueError, 'CLASS_DEFINITIONS'):
+                        self.verify()
+                    self.counts[gate.descriptor(name)] = 1
+
+    def test_renamed_method_or_junit_annotation_cannot_pass(self):
+        for name, method, *_ in gate.COLLECTORS:
+            original = self.codes[name]
+            for old, new in [(method + '()V', 'renamed()V'), ('Lorg/junit/Test;', 'Lother/Test;'),
+                             ('.method public final', '.method private final')]:
+                with self.subTest(name=name, change=old):
+                    self.codes[name] = original.replace(old, new)
+                    with self.assertRaises(ValueError):
+                        self.verify()
+            self.codes[name] = original
+
+    def test_guard_in_unannotated_setup_or_wrong_class_is_refused(self):
+        for name, _, setup, *_ in gate.COLLECTORS:
+            original = self.codes[name]
+            substitutions = [('NativeD20FixtureKt;->requireNativeD20Fixture', 'OtherKt;->requireNativeD20Fixture')]
+            if setup:
+                substitutions.append(('Lorg/junit/Before;', 'Lother/Before;'))
+            for old, new in substitutions:
+                self.codes[name] = original.replace(old, new)
+                with self.subTest(name=name, change=old), self.assertRaises(ValueError):
+                    self.verify()
+            self.codes[name] = original
+
+    def test_opt_in_and_receipt_literal_must_belong_to_the_right_method(self):
+        for name, _, _, _, contract, _, receipt in gate.COLLECTORS:
+            original = self.codes[name]
+            for literal in (contract, receipt):
+                self.codes[name] = original.replace('"' + literal + '"', '"SYNTHETIC-unrelated"')
+                with self.subTest(name=name, literal=literal), self.assertRaises(ValueError):
+                    self.verify()
+            self.codes[name] = original
+
+
 class ExactD20IdentityTest(unittest.TestCase):
     def setUp(self):
         self.source = 'a' * 40

@@ -168,3 +168,38 @@ Le reçu supplémentaire exige les sept sélections terminales de méthodes (jou
 La sélection beta courante conserve les33méthodes bibliothèque, les lecteurs après force-stop, les dix méthodes plateforme (neuf initiales et contre-épreuve de quantification57), puis exécute les deux méthodes existantes de `NativeFunctionalConvergenceTest` dans une instrumentation séparée avant Outdoor. Aucun parcours réécrit. Le test ne transforme pas une recréation d’Activity en mort de processus. La présence dans la sélection n’est pas une preuve d’exécution : lire les cas terminaux du SHA concerné.
 
 Le watcher Kotlin existant peut conserver une erreur de corps avant fermeture de l’Activity. Le lanceur retire le précédent fichier avant instrumentation, puis ne publie que les deux identités de tests autorisées, une phase de tag technique validée et une catégorie simple. Aucun message libre ou donnée d’archive. Une erreur de nettoyage ne doit pas effacer la preuve déjà disponible du corps.
+
+### Supplément D20 : KeyInfo v2 et sélecteurs C14/C18/CW076
+
+Après l'admission complète des artefacts/de la mise à jour, exécuter le supplément existant
+`verify-d20-keystore-v2-artifact.py` sur **les vrais fichiers de la même paire admise** :
+
+```sh
+python3 tools/native-durability/verify-d20-keystore-v2-artifact.py \
+  --manifest MANIFESTE_PAIRE.json --source SHA40 --repository DEPOT \
+  --sdk SDK_ANDROID --java JAVA_EXECUTABLE --output DOSSIER_PREUVE_NEUF
+```
+
+Les paramètres de signature historique, package, profil privé/Samsung et source exacte sont
+revérifiés sans clé ni ADB. Le supplément doit désormais être positif pour **KeyInfo v2 et les
+trois nouveaux sélecteurs** avant de présenter la paire comme les embarquant :
+
+- `NativeDigitalBodyC14DeviceTest#syntheticBodySceneLayerAndRegionMonotonicReceipt`
+- `NativeChaptersPerformanceDeviceTest#collectFiveYearBookAndThreeHundredSignatureGalleryWithoutClaimingQualification`
+- `NativeCw076StyleCaptureDeviceTest#collectThirtyTwoPublicSiteZoomAndThemeFramesForClaudeReview`
+
+L'analyse exige une définition unique de chaque classe dans tous les DEX, une méthode publique
+d'instance `()V` annotée JUnit Test, sa garde D20 (directe pour C14 ; dans la vraie méthode
+JUnit Before pour C18/CW076), les opt-ins/run exacts et le champ de reçu du bon corps. Des
+références de noms, une méthode renommée ou une annotation homonyme ne suffisent pas.
+Le contrôle KeyInfo v2 existant, ses détails de sécurité et ses contre-épreuves sont conservés.
+Les sept désassemblages sont conservés dans le dossier neuf, les APK relus ne sont pas modifiés.
+
+C'est une vérification statique d'embarquement, pas une preuve de chemin de contrôle exécuté,
+de test physique, d'observation KeyInfo matérielle ni de performance/visa esthétique. Les
+champs `keyinfo_v2_packaged` et `native_collectors_packaged` du reçu ne deviennent vrais
+qu'après les deux contrôles ; `physical_observation_acquired`, `performance_qualified` et
+`claude_style_visa` restent false. Ce supplément ne remplace pas l'admission D20 complète,
+l'identité installée/UID, le marqueur et les contrôles du banc. En l'absence de vrais APK,
+aucun reçu positif de paire n'est revendiqué. Les tests Python du supplément sont uniquement
+des formes smali/identités synthétiques et ne qualifient pas un APK.
