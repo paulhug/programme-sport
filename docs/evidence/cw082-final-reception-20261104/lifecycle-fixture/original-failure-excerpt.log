@@ -1,0 +1,48 @@
+
+AmbitionPathFeedClockTest > missingOrObsoleteTimezoneUsesTheSameDeviceZoneAsTheFil PASSED
+CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest#aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite","task":":app-ui:testDebugUnitTest","time":1793810454262}
+
+AmbitionPathFeedLifecycleJourneyTest > aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite STARTED
+CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest#aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite","result":"FAILURE","exceptions":["java.lang.IllegalArgumentException"],"task":":app-ui:testDebugUnitTest","time":1793810454660}
+
+AmbitionPathFeedLifecycleJourneyTest > aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite FAILED
+    java.lang.IllegalArgumentException: Le journal a changé : recalculez le chemin.
+        at com.programmesport.Repository$prepareAmbition$2$1.invokeSuspend(LocalStore.kt:669)
+        at com.programmesport.Repository$prepareAmbition$2$1.invoke(LocalStore.kt)
+        at com.programmesport.Repository$prepareAmbition$2$1.invoke(LocalStore.kt)
+        at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invokeSuspend(RoomDatabase.android.kt:2045)
+        at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+        at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+        at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invokeSuspend(RoomDatabase.android.kt:2059)
+        at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+        at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+        at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatched(Undispatched.kt:66)
+        at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:43)
+        at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:497)
+        at kotlinx.coroutines.BuildersKt.withContext(Unknown Source)
+        at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+        at _COROUTINE._BOUNDARY._(CoroutineDebugging.kt:42)
+        at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+        at com.programmesport.Repository.prepareAmbition(LocalStore.kt:664)
+        at com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest$aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite$goal$1.invokeSuspend(AmbitionPathFeedLifecycleJourneyTest.kt:43)
+        at com.programmesport.adaptive.ProductNavigationKt$repositoryFixture$1.invokeSuspend(ProductNavigation.kt:126)
+
+        Caused by:
+        java.lang.IllegalArgumentException: Le journal a changé : recalculez le chemin.
+            at com.programmesport.Repository$prepareAmbition$2$1.invokeSuspend(LocalStore.kt:669)
+            at com.programmesport.Repository$prepareAmbition$2$1.invoke(LocalStore.kt)
+            at com.programmesport.Repository$prepareAmbition$2$1.invoke(LocalStore.kt)
+            at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invokeSuspend(RoomDatabase.android.kt:2045)
+            at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+            at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransaction$2.invoke(RoomDatabase.android.kt)
+            at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invokeSuspend(RoomDatabase.android.kt:2059)
+            at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+            at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$withTransactionContext$transactionBlock$1.invoke(RoomDatabase.android.kt)
+            at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatched(Undispatched.kt:66)
+            at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:43)
+            at kotlinx.coroutines.BuildersKt__Builders_commonKt.withContext(Builders.common.kt:497)
+            at kotlinx.coroutines.BuildersKt.withContext(Unknown Source)
+            at androidx.room.RoomDatabaseKt__RoomDatabase_androidKt$startTransactionCoroutine$2$1$1.invokeSuspend(RoomDatabase.android.kt:2088)
+            at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+            at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+            at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)

@@ -1,3 +1,13 @@
+# Reprise exécutable — 4 novembre 2026
+
+Code courant qualifié7ea36f63436ccc5e84d1dc1f86722dd4f4334ece, arbrecf628514737281610da3e7179146369a3b33dd23.8cas fraisPASS/0SKIP, compilations AndroidTest/Lint exécutées0erreur106warnings,3316entrées/SDK inchangés. [Preuves complètes et passation](docs/evidence/cw082-final-reception-20261104/README.md). Défaut de notification corrigé après contre-épreuve réellement rouge ; fixtureLifecycle synchronisée sans modifier garde/journal. Full29 conserve6631PASS/2FAIL/0SKIPsur6633, preuves intactes ;26cas parent séparés. Aucun full global frais7ea revendiqué.
+
+Pin bancaire inchangé980fd149, preuves/relaisB52 et GO6635638543 ;depuis834, carte puisCW0818+2. Dernier banc idle faute de paire APK sur PC, signature D20 historique disponible sur Windows et absente du cloud. [Clarification de préparation](https://github.com/paulhug/programme-sport/issues/347#issuecomment-6636547154). Aucun nouveau build/binaire980 présumé ; C18 acquis non rejoué.
+
+La qualification8 est fermée et collectée ; aucun Gradle nécessairement actif après cette clôture. Prochaines actions : actualiser la demande CIvalidation seule sur le HEAD documentaire publié (source/workflow identiques), réceptionner assemblage/mesures980 et nouveaux visasClaude, corriger toute défaillance réelle. APIActions du cloud Forbidden et pas de commande pour réveiller la sessionWindows ;pas de clé nouvelle/transférée ni détourADB. [Arbitrage privé/caméra](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6636074508) reste ouvert ;gate et horloge protégés.
+
+---
+
 # Qualification980 et prochaine paire de banc — 4 novembre2026
 
 Source980fd149f591acd345a5bdc1fe7d1f59c6942fea, arbre5aded5e2ca933aa86712d4aad986157de521a51c :28cas fraisPASS, AndroidTest compile/Lint exécutés0erreur106warnings,3314entrées/SDK inchangés. [Preuves et relais prêt](docs/evidence/cw082-980-qualified-20261104/README.md). Départ834 installé ; carte writer/reader puis8cartes+2bandeauxCW081, C18 acquis exclu. Aucun nouvel APK ou résultat physique980 encore reçu.

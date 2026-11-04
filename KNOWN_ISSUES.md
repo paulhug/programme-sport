@@ -1,3 +1,11 @@
+# Réserves courantes après corrections — 4 novembre2026
+
+Les deux rouges du full29 sont corrigés dans7ea et les8cas concernés passent, avec nativecompile/Lint0/106. Le défaut service est un effacement de la carte terminale par nettoyageforeground concurrent ;DETACH avantworker le corrige. La fixtureLifecycle attend les commits éditoriaux avantprojection ;garde canonique inchangée. Originauxfull29 conservés, pas de full frais global7ea. [Réception](docs/evidence/cw082-final-reception-20261104/README.md).
+
+Restent externes : APK/mesures carte980 et imagesCW081 surS21, C14nouvellelecture utile, vraiCIpublié/finalvisa. CléD20absente du cloud ;posteWindows détenteur nécessaire, pas de substitution de certificat. APIActions Forbidden avantdispatch. Anticipationcaméra read-only aprèsunlock qualifiée26sur29 ;IO encorependante bloque volontairement une privacy inconnue, arbitrageClaude6636074508 ouvert. C18budget250ms acquis163,4ms ;FPSphysiques nonmesurés. PHANTOM-02 n’est pas clos par une correction de helper.
+
+---
+
 # Réserves actives CW081/CW082 — 4 novembre 2026
 
 C18 est acquis sur83415aad : première lecture10k163,4ms,430rapports/0perte/cleanup ; FPS non mesurés. Carte834 : première demande PixelCopy1088ms, fond1551ms, baseline refusée, reader non exécuté. Le correctif de collecte sans barrière idle et les diagnostics sont qualifiés sur980 (28cas/native/Lint), mais pas encore mesurés sur appareil.

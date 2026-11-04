@@ -1,0 +1,200 @@
+{
+  "source": "29e0e0b8f6a46b4039211c08035188faff510938",
+  "gatePassed": false,
+  "checks": {
+    "runnerAndHelpersUnchanged": true,
+    "exitZero": false,
+    "sourceUnchanged": true,
+    "sdkUnchanged": true,
+    "allNineFreshExecuted": false,
+    "zeroFailureErrorSkip": false,
+    "uniqueIdentities": true,
+    "noUnmatchedXmlCases": true,
+    "allObservedCasesRepresented": true,
+    "allSixHistoricalOptInsSuccessful": true,
+    "allFiveEnabledExportGroupsPresent": true
+  },
+  "actualExit": {
+    "exitCode": 1,
+    "source": "29e0e0b8f6a46b4039211c08035188faff510938",
+    "finishedUtc": "2026-11-04T17:17:03.921041+00:00",
+    "sdkUnchanged": true,
+    "capturedBy": "parent subprocess.wait, persisted independently of tool session"
+  },
+  "counts": {
+    "tests": 6633,
+    "failures": 2
+  },
+  "modules": [
+    {
+      "module": "domain-model",
+      "task": ":domain-model:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/domain-model",
+      "xmlSuites": 15,
+      "counts": {
+        "tests": 121
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/engine-core",
+      "xmlSuites": 361,
+      "counts": {
+        "tests": 2595
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "content",
+      "task": ":content:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/content",
+      "xmlSuites": 4,
+      "counts": {
+        "tests": 6
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "experience-2027",
+      "task": ":experience-2027:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/experience-2027",
+      "xmlSuites": 109,
+      "counts": {
+        "tests": 617
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "exercise-visual-2027",
+      "task": ":exercise-visual-2027:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/exercise-visual-2027",
+      "xmlSuites": 45,
+      "counts": {
+        "tests": 178
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "editorial-2027",
+      "task": ":editorial-2027:test",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/editorial-2027",
+      "xmlSuites": 3,
+      "counts": {
+        "tests": 40
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "connectors",
+      "task": ":connectors:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/connectors",
+      "xmlSuites": 30,
+      "counts": {
+        "tests": 203
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "data-local",
+      "task": ":data-local:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/data-local",
+      "xmlSuites": 5,
+      "counts": {
+        "tests": 46
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "FAILED",
+      "isolatedReportRoot": "/tmp/qualification-host-cw082-fresh-temp/junit/app-ui",
+      "xmlSuites": 645,
+      "counts": {
+        "tests": 2827,
+        "failures": 2
+      },
+      "excludedXmlCases": 0,
+      "fresh": true
+    }
+  ],
+  "failures": [
+    [
+      "app-ui",
+      "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps"
+    ],
+    [
+      "app-ui",
+      "com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest",
+      "aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite"
+    ]
+  ],
+  "skips": [],
+  "duplicates": [],
+  "excludedXmlCases": [],
+  "observerCasesMissingXml": [],
+  "excludedDefaultXmlSuites": 111,
+  "sixHistoricalOptIns": [
+    {
+      "class": "com.programmesport.visual.rig3d.Candidate3DPreviewTest",
+      "method": "sheets",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "method": "tourOfEveryUniverseWithAnEmptyJournal",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "method": "tourOfTheSessionStudio",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "method": "light",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "method": "dark",
+      "observedCases": 1,
+      "success": true
+    },
+    {
+      "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+      "method": "large",
+      "observedCases": 1,
+      "success": true
+    }
+  ],
+  "JUnitOnly": true,
+  "nativeExecuted": false,
+  "deviceExecuted": false,
+  "apkAssembled": false,
+  "ciPublisherCalled": false,
+  "limits": "Fresh host receipt only; no physical or art visa; retained predecessor native/Lint remains separate."
+}

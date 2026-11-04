@@ -1,0 +1,20 @@
+{
+  "full29": {
+    "source": "29e0e0b8f6a46b4039211c08035188faff510938",
+    "verifiedCollectorPins": 1247,
+    "summarySha256": "660453edba4f0f056848c939144bac7f94e8a182eaa94f92ca627cb29a2183d5"
+  },
+  "qualification26": {
+    "source": "29e0e0b8f6a46b4039211c08035188faff510938",
+    "verifiedCollectorPins": 33,
+    "summarySha256": "6fc178b5102e158f7d0d42ba6be1ef5be5c1d2934aa9207e7789153d86d5fd4d"
+  },
+  "archive": {
+    "sha256": "ee82361e57b3643fa0ec33d3aec095c6344e9d93bf482e62e66326c5ea818c27",
+    "bytes": 2077808,
+    "regularMembers": 1248,
+    "allMembersComparedByteExactly": true,
+    "memberOrder": "sorted relative path",
+    "rawEvidenceSource": "/workspace/qualification-host-cw082-fresh/evidence"
+  }
+}

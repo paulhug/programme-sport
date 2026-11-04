@@ -1,0 +1,144 @@
+{
+  "frozen": true,
+  "contracts": [
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.outdoor.OutdoorCameraReadAheadStoreTest",
+      "declaredTestMethods": [
+        "readAheadUsesTheInjectedReaderAndDoesNotRecoverAnyDocument",
+        "visibleCameraWinsOverStageAndStageOnlyIsReadWithoutPublication",
+        "failedAuthenticationDoesNotFallBackToAnEmptyOrPublicCamera"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraReadAheadStoreTest.kt"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+      "declaredTestMethods": [
+        "exactCameraAndPrivateClassificationSurviveReopeningTheRealDocumentStore",
+        "separateContextNeverBorrowsAnotherCameraAndReplacingOwnerInvalidatesOldCallbacks",
+        "lateIoCannotOverwriteTheMostRecentlyReservedSnapshot",
+        "canonicalPurgeInvalidatesAlreadyQueuedWritesAndLeavesNoCoordinateDocumentOrUndo",
+        "cameraIsNotAddedToPortableBackupOrRestoredAsAnAdventure",
+        "interruptedAtomicPublicationReopensTheActualStagedCamera",
+        "invalidOrUnreadableCameraNeverBecomesAnInventedDefaultPose",
+        "scopedCleanupLeavesTheOtherContextIntactAndCannotBeUndoneByALateWrite"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraStoreTest.kt"
+    },
+    {
+      "module": "experience-2027",
+      "class": "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest",
+      "declaredTestMethods": [
+        "secondSaveCannotDestroyTheOnlyStageAfterVisiblePublicationFailed",
+        "firstSaveFailureDoesNotCreateAnEmptyVisibleDocument"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorRecoveryTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest",
+      "declaredTestMethods": [
+        "hostPreparationIsNonBlockingAndTheUiConsumesOneSharedRead",
+        "cancellingTheUiWaiterDoesNotDiscardOrRepeatTheOwnerRead",
+        "uiOpeningBeforeTheUnlockEffectPreventsADuplicatePreparation",
+        "anotherContextOwnerInvalidatesThePreparedPoseBeforeItCanBeUsed",
+        "canonicalPurgeInvalidatesAnAlreadyPreparedPrivateSnapshot",
+        "closingTheOwnerPreventsAnySubsequentRead"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraReadAheadOwnerTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+      "declaredTestMethods": [
+        "ownerReadsAndWritesOffCallerThreadAndKeepsTheNewestAcceptedPose"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+      "declaredTestMethods": [
+        "existingOutdoorCipherReopensExactPrivateCameraWithoutPlainCoordinates"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraEncryptedStoreTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+      "declaredTestMethods": [
+        "retainedCameraIsRenderedInsteadOfRefittingTheDepartureAfterLayout"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraRestorationJourneyTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.AppLockJourneyTest",
+      "declaredTestMethods": [
+        "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft"
+      ],
+      "sdkMultiplicity": 3,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/AppLockJourneyTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PhantomSessionJourneyTest",
+      "declaredTestMethods": [
+        "todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt"
+    }
+  ],
+  "pending": [],
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "expectedHostCounts": {
+    "experience-2027": 13,
+    "app-ui": 13,
+    "total": 26
+  },
+  "limits": [
+    "CW082 camera read-ahead targeted contracts only",
+    "No device, APK or new global full qualification",
+    "AppLock one method executes SDK34,35,36; other Robo classes SDK34"
+  ],
+  "confirmedSource": "29e0e0b8f6a46b4039211c08035188faff510938",
+  "source": "29e0e0b8f6a46b4039211c08035188faff510938",
+  "phase2": {
+    "experience-2027": [
+      "com.programmesport.experience.outdoor.OutdoorCameraReadAheadStoreTest",
+      "com.programmesport.experience.outdoor.OutdoorCameraStoreTest",
+      "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest",
+      "com.programmesport.adaptive.OutdoorCameraOwnerTest",
+      "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest",
+      "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest",
+      "com.programmesport.adaptive.AppLockJourneyTest",
+      "com.programmesport.adaptive.PhantomSessionJourneyTest"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.experience.outdoor.OutdoorCameraReadAheadStoreTest": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraReadAheadStoreTest.kt",
+    "com.programmesport.experience.outdoor.OutdoorCameraStoreTest": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraStoreTest.kt",
+    "com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorRecoveryTest.kt",
+    "com.programmesport.adaptive.OutdoorCameraReadAheadOwnerTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraReadAheadOwnerTest.kt",
+    "com.programmesport.adaptive.OutdoorCameraOwnerTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraOwnerTest.kt",
+    "com.programmesport.adaptive.OutdoorCameraEncryptedStoreTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraEncryptedStoreTest.kt",
+    "com.programmesport.adaptive.OutdoorCameraRestorationJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraRestorationJourneyTest.kt",
+    "com.programmesport.adaptive.AppLockJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/AppLockJourneyTest.kt",
+    "com.programmesport.adaptive.PhantomSessionJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt"
+  }
+}
