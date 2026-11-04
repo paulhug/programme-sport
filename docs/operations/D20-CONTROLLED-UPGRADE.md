@@ -230,3 +230,9 @@ Ce sont des preuves host de sécurité d'admission, pas des résultats Android.
 Deux JUnit terminés : C18 PASS, carte baseline FAIL. C18 rapporte6années/61mois/300signatures,12gestes,430rapports FrameMetrics,0perte, nettoyage complet ; lecture brute10000activités163,4ms et trois répétitions143,6–155,0ms. Ce résultat acquis n’appelle pas de rejeu C18 et ne mesure pas de FPS physique.
 
 La baseline carte reste refusée : première demande PixelCopy1088ms contre1000ms maximum, malgré une fenêtre murale10008ms ; aucune baseline chiffrée admise et reader après mort réelle NON EXÉCUTÉ. Ni le seuil ni l’ancienne baseline ne sont substitués. Les contrôles réels d’admission et de compatibilité restent obligatoires pour la prochaine paire.
+
+### Paire source980 reçue — froid et caméra exacte acquis, réouverture hors cible
+
+Reçu [6638580731](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6638580731) : app197319478octets SHA256 `1d77a12059440e2436f022ee9e1ee08b9d845ee83f6d0af13e622c84ce4873f7`, test4552289octets SHA256 `e917a11bf7e88cbc7c5cf9f7fbf539e617524c33b371154f63af634a8487e29a`. Signature historique, provider documentaire, Room18, UID, permissions, autorités et marqueur admis par le banc Windows ; mise à niveau834→980 sans effacement. Work n’a pas inspecté ces APK. Les neuf anciennes paires restent admises, mélanges interdits.
+
+Froid PASS847ms, référence10s complète et caméra authentifiée exacte. Reader réellement dans un nouveau processus : pose exacte, lecture31ms, MapView327ms, première PixelCopy490ms et fond998ms ; FAIL strict300ms.34HTTP200/0HTTP304 ne prouvent ni succès ni absence de cache à eux seuls. Les critères et seuils restent inchangés ; la prochaine paire doit subir tous les contrôles réels avant téléphone. C18 acquis n’est pas rejoué.
