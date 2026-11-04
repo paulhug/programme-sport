@@ -31,8 +31,11 @@ class RegionalOpenMapTilesTest {
             assertEquals(received.length(),reopened.card.bytes)
             assertFalse(reopened.card.dateDescriptionFr().contains("Date de l’extrait source"))
             val labels=RegionalLabels.visible(reopened.archive,reopened.card,14,center=GeoPoint(90.0,-66.5))
-            assertEquals(setOf("Ville locale","Route locale"),labels.map {it.text}.toSet())
-            assertEquals(setOf("town","primary"),labels.map {it.kind}.toSet())
+            assertEquals(setOf("Ville locale"),labels.map {it.text}.toSet())
+            assertEquals(setOf("town"),labels.map {it.kind}.toSet())
+            val atStreetZoom=RegionalLabels.visible(reopened.archive,reopened.card,15,center=GeoPoint(90.0,-66.5))
+            assertEquals(setOf("Ville locale","Route locale"),atStreetZoom.map {it.text}.toSet())
+            assertEquals(RegionalLabels.Role.ROAD,atStreetZoom.single {it.text=="Route locale"}.role)
             for(dark in listOf(false,true)) {
                 val local=RegionalMapStyle.fragments(reopened.file.absolutePath,reopened.archive.metadataJson(),card.attribution,dark)
                 val expected=VectorBasemapStyle.fragments(dark).layers.map {it.jsonObject}.filter {it["type"]!=JsonPrimitive("symbol")}

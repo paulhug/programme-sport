@@ -1,0 +1,32 @@
+{
+  "base": "ffb9302c714ae5708345c86f8cfc417c72671416",
+  "worktree": "/workspace/cw076-renderer",
+  "patch": "/tmp/cw076-renderer.patch",
+  "patchSha256": "d78786d774ca3a41238c6711ac40cfb1a6b5dbfd3113f5f72a03eee226fde842",
+  "files": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "afdd2a08cce13e14be847d4b82cb6eedf7238ad8555f2769dd7789a8493fc387",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": "079eeebb64d0df053f9d41fb60468ce478d5e45104a8504c715b96926ec52abc",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt": "83cce8d826e7930f12f287bdf3451335f2eae222cb99de26dd015d2c53d3361d"
+  },
+  "coreDependency": "Assistant CW076 public VectorBasemapStyle.palette and RegionalLabels.Label.role/Role API; actual source contract inspected in /workspace/cw076-core-style, no core source edited here.",
+  "changes": [
+    "Route #0E7C66 4px with opaque white halo; measured trace/anchors #7051CA; position and accuracy unchanged.",
+    "Install new palette with duration0/placementdisabled; configure150ms detail placement transition only after live style callback. Reducedmotion0/disabled. Raster fade150/0.",
+    "Keep canonical offline label roles through NativeMap to bitmap; bundled app fonts500/700, synthesized Typeface.ITALIC for water/peaks,1.5px halo, light/dark palette; no remote glyph endpoint. Bitmap shaping/font loading offMain.",
+    "Four targeted product contracts added to existing MapLibreStyleTest: overlay roles/motion/theme root, label role/ink, installation sequence, retired callback. Old route glow assertion replaced by prescribed white halo assertion."
+  ],
+  "validation": {
+    "diffCheck": "PASS",
+    "testsExecuted": false,
+    "GradleExecuted": false,
+    "deviceMeasured": false,
+    "nativeSdkApi": "javap actual13.6.1 classes confirms TransitionOptions3args and Style.setTransition/Builder.withTransition",
+    "nativeFadeReference": "/workspace/cw076-fade-sdk-reference-20261104.json"
+  },
+  "limits": [
+    "3:1 fixed color/background incompatibilities documented separately; no palette adjusted to conceal this.",
+    "App tests not compiled/executed in this slot; root qualification must include Assistant CORE patch.",
+    "No S21+ capture/contrast pixel/render performance visa.",
+    "Italic derives from bundled application font via Android Typeface.ITALIC, not a newly downloaded font."
+  ]
+}

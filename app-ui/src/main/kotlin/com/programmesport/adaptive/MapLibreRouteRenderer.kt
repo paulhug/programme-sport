@@ -7,6 +7,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.core.content.res.ResourcesCompat
+import com.programmesport.regional.RegionalLabels
+import org.maplibre.android.style.layers.TransitionOptions
 import android.os.Build
 import android.os.Bundle
 import androidx.compose.runtime.*
@@ -398,6 +401,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     pickTarget: String = "point",
     editableWaypoints: List<RouteWaypoint> = emptyList(),
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
+    regionalTypedLabels: List<RegionalLabels.Label> = emptyList(),
 ) {
     // SDK ambient clearing owns the renderer admission until its real callback.
     val cachePurging by GuardedMapResources.cachePurge.collectAsState()
@@ -625,12 +629,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val rasterTile = rasterStyleTileSize(density)
     val darkBasemap = MaterialTheme.colorScheme.background.luminance() < .2f
     val fundRetry by MapLoadCenter.retries.collectAsState()
-    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution, resources, darkBasemap) {
+    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution, resources, darkBasemap, motion) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
             measured, measuredAnchors, if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
-            emptyList(),regionalMode,resources::tileUrl,darkBasemap)
+            emptyList(),regionalMode,resources::tileUrl,darkBasemap, motion=motion)
     }
     val styleJson = styleCalc.value
     val latestStyle by rememberUpdatedState(styleJson)
@@ -650,25 +654,33 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         val epoch=styleEpoch.next()
         positionProbe?.renderer?.requested(epoch)
         val json = styleJson ?: return@LaunchedEffect
-        map?.setStyle(Style.Builder().fromJson(json)) {
-            if(!lifetime.alive || latestStyle != json || !styleEpoch.current(epoch))return@setStyle
-            loaded = true
-            positionProbe?.renderer?.ready(epoch)
-        }
+        // Install the new palette immediately. Only subsequent symbol placement fades;
+        // there is no interpolation from the previous theme's paint colors.
+        installMapStyleAppearance<Style>(motion,
+            install={ initial,ready -> map?.setStyle(Style.Builder().fromJson(json).withTransition(initial)) {ready(it)} },
+            isCurrent={lifetime.alive && latestStyle == json && styleEpoch.current(epoch)},
+            setTransition={ style,details -> style.setTransition(details) },
+            onReady={loaded = true;positionProbe?.renderer?.ready(epoch)})
     }
     // A new local viewport updates data in place. Reloading the entire style at every pan
     // would flash the map and rebuild route/label layers needlessly.
-    LaunchedEffect(map,loaded,local,offlineView,route,density,regionalLabels,regionalMode) {
+    LaunchedEffect(map,loaded,local,offlineView,route,density,regionalLabels,regionalTypedLabels,regionalMode,darkBasemap) {
         val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
         // Large offline GeoJSON and label bitmaps are CPU work. Keep only MapLibre mutations
         // on the UI thread; cancellation/style identity prevents a late viewport publication.
         withMapLabelImages { images ->
             val prepared = withContext(Dispatchers.Default) {
                 val features=if(local)offlineView?.features.orEmpty() else emptyList()
-                val labels=mapLabels(route,features) + if(regionalMode) regionalLabels else emptyList()
-                labels.forEach { label ->
+                val base=mapLabels(route,features) + if(regionalMode) regionalLabels else emptyList()
+                val typed=if(regionalMode)regionalTypedLabels else emptyList()
+                val labels=base + typed.map {it.point to it.text}
+                // Bundled application fonts, read off Main alongside bitmap shaping; no glyph request.
+                val regular=ResourcesCompat.getFont(context,R.font.space_grotesk_500) ?: Typeface.DEFAULT
+                val demiBold=ResourcesCompat.getFont(context,R.font.space_grotesk_700) ?: Typeface.DEFAULT_BOLD
+                labels.forEachIndexed { index,label ->
                     ensureActive()
-                    images.add(localLabelBitmap(label.second,density))
+                    val role=if(index<base.size)RegionalLabels.Role.SETTLEMENT else typed[index-base.size].role
+                    images.add(localLabelBitmap(label.second,density,darkBasemap,role,regular,demiBold))
                 }
                 (if(local)offlineFeatureJson(features).toString() else null) to mapLabelJson(labels).toString()
             }
@@ -801,15 +813,33 @@ private fun mapLabelJson(labels:List<Pair<GeoPoint,String>>)=JsonObject(mapOf("t
             JsonArray(listOf(JsonPrimitive(label.first.lon),JsonPrimitive(label.first.lat))))))) })))
 
 /** Font shaping stays on the device. Native symbols use these local bitmaps, no font endpoint. */
-private fun localLabelBitmap(label:String,density:Float):Bitmap {
-    val text=Paint(Paint.ANTI_ALIAS_FLAG).apply {textSize=12*density;color=android.graphics.Color.rgb(45,58,52);typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL)}
-    val width=(text.measureText(label)+18*density).toInt().coerceAtLeast(1)
-    val height=(28*density).toInt().coerceAtLeast(1)
+internal data class LocalMapLabelStyle(val color:String,val halo:String,val italic:Boolean,val demiBold:Boolean)
+internal fun localMapLabelStyle(role:RegionalLabels.Role,dark:Boolean):LocalMapLabelStyle {
+    val palette=com.programmesport.map.VectorBasemapStyle.palette(dark)
+    return LocalMapLabelStyle(when(role) {
+        RegionalLabels.Role.WATER -> palette.waterText
+        RegionalLabels.Role.PATH -> palette.pathText
+        else -> palette.text
+    },palette.halo,role==RegionalLabels.Role.PEAK || role==RegionalLabels.Role.WATER,role==RegionalLabels.Role.SETTLEMENT)
+}
+
+private fun localLabelBitmap(label:String,density:Float,dark:Boolean,role:RegionalLabels.Role,
+    regular:Typeface,demiBold:Typeface):Bitmap {
+    val style=localMapLabelStyle(role,dark)
+    val text=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize=12*density;color=android.graphics.Color.parseColor(style.color)
+        typeface=Typeface.create(if(style.demiBold)demiBold else regular,if(style.italic)Typeface.ITALIC else Typeface.NORMAL)
+    }
+    val padding=4*density
+    val metrics=text.fontMetrics
+    val width=kotlin.math.ceil(text.measureText(label)+2*padding).toInt().coerceAtLeast(1)
+    val height=kotlin.math.ceil(metrics.descent-metrics.ascent+2*padding).toInt().coerceAtLeast(1)
     val bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).apply {this.density=(density*160).toInt()}
     val canvas=Canvas(bitmap)
-    val background=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=android.graphics.Color.argb(236,255,253,247)}
-    canvas.drawRoundRect(0f,0f,width.toFloat(),height.toFloat(),8*density,8*density,background)
-    canvas.drawText(label,9*density,height/2f-(text.ascent()+text.descent())/2,text)
+    val halo=Paint(text).apply {color=android.graphics.Color.parseColor(style.halo);this.style=Paint.Style.STROKE;strokeWidth=3*density;strokeJoin=Paint.Join.ROUND}
+    val baseline=padding-metrics.ascent
+    canvas.drawText(label,padding,baseline,halo)
+    canvas.drawText(label,padding,baseline,text)
     return bitmap
 }
 
@@ -884,7 +914,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList(),
     regionalPath: String? = null, regionalAttribution: String? = null,
     regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList(),regionalMode:Boolean=false,
-    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null): String {
+    tileResource:(String)->String={it},dark:Boolean=false,regionalMetadataJson:String?=null,motion:Boolean=true): String {
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
     var glyphs:String?=null
@@ -901,7 +931,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     fun data(id:String,json:String) {sources[id]=JsonObject(mapOf("type" to literal("geojson"),"data" to Codec.json.parseToJsonElement(json)))}
     fun line(id:String,source:String,color:String,width:Float,opacity:Float=1f) { layer(id,"line",source,paint(
         "line-color" to literal(color),"line-width" to JsonPrimitive(width),"line-opacity" to JsonPrimitive(opacity))) }
-    layer("warm-ground","background",paint=paint("background-color" to literal("#F0EEE5")))
+    layer("warm-ground","background",paint=paint("background-color" to literal(com.programmesport.map.VectorBasemapStyle.palette(dark).ground)))
     if (!local && !regionalMode && regionalPath == null) {
         if(MapLayer.OSM in layers) {
             val vector=com.programmesport.map.VectorBasemapStyle.fragments(dark,tileResource)
@@ -914,7 +944,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             "tileSize" to JsonPrimitive(tileSize.coerceIn(64, 512)),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
         layer(id,"raster",id,paint("raster-opacity" to JsonPrimitive(if(choice==MapLayer.RELIEF).32f else 1f),
             "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN)-.12f else 0f),
-            "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN)-.06f else 0f),"raster-fade-duration" to JsonPrimitive(150)))
+            "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN)-.06f else 0f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
         }
     }
     if (local) {
@@ -943,12 +973,12 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         rendered.addAll(regional.layers)
     }
     data("alternatives",mapRouteJson(alternatives.filter {it.id!=route?.id}));line("alternative-halo","alternatives","#FFFDF7",5f,.85f);line("alternative-lines","alternatives","#8C8198",2.5f,.72f)
-    data("route",mapRouteJson(listOfNotNull(route)));line("route-glow","route","#B599E6",14f,.25f);line("route-halo","route","#FFFDF7",8f);line("route-line","route","#7051CA",4.5f)
+    data("route",mapRouteJson(listOfNotNull(route)));line("route-halo","route","#FFFFFF",8f);line("route-line","route","#0E7C66",4f)
     data(com.programmesport.outing.MeasuredTrace.MAP_SOURCE, com.programmesport.outing.MeasuredTrace.geoJson(measured))
     line("measured-halo", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "#FFFDF7", 7f)
-    line("measured-line", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "#0E7C66", 4.5f)
+    line("measured-line", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "#7051CA", 4.5f)
     data(com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE, com.programmesport.outing.MeasuredTrace.anchorJson(measuredAnchors))
-    layer("measured-anchor","circle",com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE,paint("circle-radius" to JsonPrimitive(6),"circle-color" to literal("#0E7C66"),
+    layer("measured-anchor","circle",com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE,paint("circle-radius" to JsonPrimitive(6),"circle-color" to literal("#7051CA"),
         "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
     data("waypoints",mapPointsJson(route?.waypoints?.map {it.point}.orEmpty()))
     data("origin",mapPointsJson(listOfNotNull(origin)));data("venue",mapPointsJson(listOfNotNull(venue)));data("inspection",mapPointsJson(emptyList()))
@@ -976,7 +1006,8 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         line("coverage-border","coverage","#9483A6",1.5f,.75f)
     }
     val document=linkedMapOf<String,JsonElement>("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
-        "sources" to JsonObject(sources),"layers" to JsonArray(rendered))
+        "sources" to JsonObject(sources),"layers" to JsonArray(rendered),
+        "transition" to JsonObject(mapOf("duration" to JsonPrimitive(0),"delay" to JsonPrimitive(0))))
     glyphs?.let {document["glyphs"]=literal(it)}
     regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
     return JsonObject(document).toString()
@@ -991,4 +1022,16 @@ internal fun NativeMapPointConfirmation(dismiss: () -> Unit, label: String? = nu
 internal data class MapPointOwner(val selection: String, val waypoint: RouteWaypoint? = null) {
     fun available(target: String, canPick: Boolean, waypoints: List<RouteWaypoint>, canMove: Boolean): Boolean =
         selection == target && if (waypoint == null) canPick else !canPick && canMove && waypoint in waypoints
+}
+
+/** Initial palette installation precedes detail fades; a retired style callback has no effect. */
+internal fun <T> installMapStyleAppearance(motion:Boolean,
+    install:(TransitionOptions,(T)->Unit)->Unit,isCurrent:()->Boolean,
+    setTransition:(T,TransitionOptions)->Unit,onReady:()->Unit) {
+    install(TransitionOptions(0,0,false)) { style ->
+        if(isCurrent()) {
+            setTransition(style,TransitionOptions(if(motion)150 else 0,0,motion))
+            onReady()
+        }
+    }
 }

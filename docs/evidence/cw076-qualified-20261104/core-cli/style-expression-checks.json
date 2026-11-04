@@ -1,0 +1,14 @@
+[
+  {
+    "theme": "light",
+    "filters": "passed",
+    "actualElevationOnly": "passed",
+    "emptyFrenchFallback": "passed"
+  },
+  {
+    "theme": "dark",
+    "filters": "passed",
+    "actualElevationOnly": "passed",
+    "emptyFrenchFallback": "passed"
+  }
+]

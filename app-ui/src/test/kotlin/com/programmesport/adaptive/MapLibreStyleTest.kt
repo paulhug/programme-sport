@@ -69,7 +69,8 @@ class MapLibreStyleTest {
             assertEquals("geojson",source.jsonObject.getValue("type").jsonPrimitive.content)
             assertTrue(source.jsonObject.getValue("data") is JsonObject)
         }
-        assertTrue(raw.getValue("layers").jsonArray.any {it.jsonObject["id"]?.jsonPrimitive?.content=="route-glow"})
+        assertEquals("#FFFFFF",raw.getValue("layers").jsonArray.map {it.jsonObject}
+            .single {it["id"]?.jsonPrimitive?.content=="route-halo"}.getValue("paint").jsonObject.getValue("line-color").jsonPrimitive.content)
     }
 
     @Test fun regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap() {
@@ -122,4 +123,68 @@ class MapLibreStyleTest {
         assertEquals(1,polygons.last().jsonArray.size)
         assertEquals(listOf(outer,hole,separate),feature.paths)
     }
+    @Test fun cw076OverlaysKeepTheirPrescribedRolesAndMotionDoesNotTweenThemeColors() {
+        for(dark in listOf(false,true)) for(motion in listOf(false,true)) {
+            val style=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.IGN),route,emptyList(),a,null,
+                emptyList(),null,false,dark=dark,motion=motion)).jsonObject
+            fun paint(id:String)=style.getValue("layers").jsonArray.map {it.jsonObject}
+                .single {it.getValue("id").jsonPrimitive.content==id}.getValue("paint").jsonObject
+            assertEquals("#0E7C66",paint("route-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals(4.0,paint("route-line").getValue("line-width").jsonPrimitive.double,0.0)
+            assertEquals("#FFFFFF",paint("route-halo").getValue("line-color").jsonPrimitive.content)
+            assertEquals("#7051CA",paint("measured-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals("#7051CA",paint("measured-anchor").getValue("circle-color").jsonPrimitive.content)
+            assertEquals("#267BC4",paint("live-position-dot").getValue("circle-color").jsonPrimitive.content)
+            assertEquals(if(motion)150 else 0,paint("tiles-IGN").getValue("raster-fade-duration").jsonPrimitive.int)
+            assertEquals(0,style.getValue("transition").jsonObject.getValue("duration").jsonPrimitive.int)
+        }
+    }
+
+    @Test fun localLabelsRetainCategoryTypefaceAndPrescribedLightAndDarkInkWithoutGlyphs() {
+        val roles=com.programmesport.regional.RegionalLabels.Role.entries
+        for(dark in listOf(false,true)) for(role in roles) {
+            val style=localMapLabelStyle(role,dark)
+            assertEquals(if(dark)"#1E211F" else "#F0EEE5",style.halo)
+            assertEquals(role==com.programmesport.regional.RegionalLabels.Role.SETTLEMENT,style.demiBold)
+            assertEquals(role in setOf(com.programmesport.regional.RegionalLabels.Role.PEAK,
+                com.programmesport.regional.RegionalLabels.Role.WATER),style.italic)
+            val expected=when(role) {
+                com.programmesport.regional.RegionalLabels.Role.WATER -> if(dark)"#7FC3B8" else "#237E73"
+                com.programmesport.regional.RegionalLabels.Role.PATH -> if(dark)"#E7A07A" else "#9A5434"
+                else -> if(dark)"#D8D2C6" else "#5C5346"
+            }
+            assertEquals(expected,style.color)
+        }
+    }
+
+    @Test fun stylePaletteInstallsImmediatelyBeforeDetailFadesAndReadiness() {
+        for(motion in listOf(false,true)) {
+            val events=mutableListOf<String>()
+            var complete:((String)->Unit)?=null
+            installMapStyleAppearance<String>(motion,
+                install={options,callback ->
+                    assertEquals(0L,options.duration);assertEquals(0L,options.delay)
+                    assertFalse(options.isEnablePlacementTransitions)
+                    events+="palette-immediate";complete=callback
+                },isCurrent={true},
+                setTransition={style,options ->
+                    assertEquals("new-style",style)
+                    assertEquals(if(motion)150L else 0L,options.duration)
+                    assertEquals(0L,options.delay);assertEquals(motion,options.isEnablePlacementTransitions)
+                    events+="details-configured"
+                },onReady={events+="ready"})
+            assertEquals(listOf("palette-immediate"),events)
+            requireNotNull(complete)("new-style")
+            assertEquals(listOf("palette-immediate","details-configured","ready"),events)
+        }
+    }
+
+    @Test fun retiredStyleCannotConfigureTransitionsOrAnnounceReadiness() {
+        var complete:((String)->Unit)?=null
+        installMapStyleAppearance<String>(true,install={_,callback->complete=callback},isCurrent={false},
+            setTransition={_,_->fail("Retired style must not receive transitions")},
+            onReady={fail("Retired style must not become ready")})
+        requireNotNull(complete)("retired-style")
+    }
+
 }

@@ -23,13 +23,15 @@ class RegionalOfflineStyleTest {
         try {
             val bytes = RegionalAtlas.build(card, listOf(RegionalAtlas.Line("paths", "path", "Sentier synthétique",
                 listOf(GeoPoint(45.800, 6.970), GeoPoint(45.801, 6.972)))),
-                listOf(RegionalAtlas.Place("alpine_hut", "Refuge synthétique", GeoPoint(45.802, 6.974), null)))
+                listOf(RegionalAtlas.Place("alpine_hut", "Refuge synthétique", GeoPoint(45.802, 6.974), null),
+                    RegionalAtlas.Place("restaurant", "Commerce caché", GeoPoint(45.802, 6.974), null)))
             val opened = RegionalMapStore(root).publish(bytes, card)
             val before = RegionalMapStore.sha256(opened.file)
             val reopened = RegionalMapStore(root).open(card.slug)!!
             assertEquals(RegionalStyleProfile.Schema.REGIONAL_LINES_V1,
                 RegionalStyleProfile.detect(reopened.archive.metadataJson()))
             assertTrue(RegionalLabels.visible(reopened.archive, reopened.card, 14).any { it.text == "Refuge synthétique" })
+            assertFalse(RegionalLabels.visible(reopened.archive, reopened.card, 14).any { it.text == "Commerce caché" })
             for (dark in listOf(false, true)) {
                 val f = RegionalMapStyle.fragments(reopened.file.absolutePath, reopened.archive.metadataJson(), card.attribution, dark)
                 val online = VectorBasemapStyle.fragments(dark)
@@ -39,6 +41,9 @@ class RegionalOfflineStyleTest {
                     it.jsonObject.getValue("id").jsonPrimitive.content == id
                 }.jsonObject.getValue("paint").jsonObject.getValue("line-color")
                 assertEquals(colour(online.layers, "basemap-paths"), colour(f.layers, "regional-paths"))
+                val localPoints=f.layers.first {it.jsonObject.getValue("id").jsonPrimitive.content=="regional-places"}.jsonObject
+                assertTrue(localPoints.getValue("filter").toString().contains("alpine_hut"))
+                assertFalse(localPoints.getValue("filter").toString().contains("restaurant"))
                 assertEquals(card.attribution, f.attribution)
                 assertEquals("pmtiles://file://" + reopened.file.absolutePath,
                     f.sources.getValue("regional").jsonObject.getValue("url").jsonPrimitive.content)

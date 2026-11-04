@@ -54,13 +54,14 @@ object RegionalMapStyle {
         val layers = buildJsonArray {
             add(layer("regional-ground", "background", null, paint("background-color" to p.ground)))
             add(line("regional-water", "water", p.stream, 1.4, 12))
-            add(line("regional-road-casing", "roads", p.casing, 4.0, 12))
-            add(line("regional-roads", "roads", p.road, 2.0, 12))
-            add(line("regional-paths", "paths", p.path, 1.6, 13, dash = true))
+            if (!dark) add(line("regional-road-casing", "roads", p.casing, 4.4, 12))
+            add(line("regional-roads", "roads", p.road, 3.0, 12))
+            add(line("regional-paths", "paths", p.path, 1.6, 12, dash = true))
             add(layer("regional-places", "circle", "regional", paint(
                 "circle-radius" to 3, "circle-color" to p.path,
                 "circle-stroke-color" to p.halo, "circle-stroke-width" to 1.5,
-            ), "places", 14))
+            ), "places", 14, filter = JsonArray(listOf(JsonPrimitive("in"), JsonPrimitive("kind")) +
+                RegionalLabels.LOCAL_POINT_KINDS.sorted().map(::JsonPrimitive))))
         }
         return Fragments(sources, layers, attribution)
     }
@@ -108,7 +109,7 @@ object RegionalMapStyle {
         val paint = buildJsonObject {
             put("line-color", color)
             put("line-width", width)
-            if (dash) put("line-dasharray", JsonArray(listOf(JsonPrimitive(1), JsonPrimitive(1.4))))
+            if (dash) put("line-dasharray", JsonArray(listOf(JsonPrimitive(4), JsonPrimitive(2))))
         }
         val source = if (sourceLayer == null) "route" else "regional"
         return layer(id, "line", source, paint, sourceLayer, minZoom, lineCap = true)
@@ -122,6 +123,7 @@ object RegionalMapStyle {
         sourceLayer: String? = null,
         minZoom: Int? = null,
         lineCap: Boolean = false,
+        filter: kotlinx.serialization.json.JsonElement? = null,
     ): JsonObject = buildJsonObject {
         put("id", id)
         put("type", type)
@@ -129,6 +131,7 @@ object RegionalMapStyle {
         sourceLayer?.let { put("source-layer", it) }
         minZoom?.let { put("minzoom", it) }
         put("paint", paint)
+        filter?.let { put("filter", it) }
         if (lineCap) put("layout", buildJsonObject {
             put("line-cap", "round")
             put("line-join", "round")

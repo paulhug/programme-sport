@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreTransportTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:08:00.162Z" hostname="9539f5c5dc39" time="0.013">
+  <properties/>
+  <testcase name="theSdkCanAdmitMoreThanTwoVisibleOsmRequestsWithoutAnApplicationSemaphore" classname="com.programmesport.adaptive.MapLibreTransportTest" time="0.005"/>
+  <testcase name="consentDoesNotAllowARemoteStyleOrAnotherHost" classname="com.programmesport.adaptive.MapLibreTransportTest" time="0.006"/>
+  <testcase name="missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls" classname="com.programmesport.adaptive.MapLibreTransportTest" time="0.002"/>
+  <testcase name="theInstalledTransportCountsBeforeConsentAndDoesNotKeepTheUrl" classname="com.programmesport.adaptive.MapLibreTransportTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

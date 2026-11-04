@@ -5,13 +5,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class VectorBasemapTest {
-    @Test fun onlyKnownTilesAndOneBoundedFontFamilyCanReachTheNetwork() {
+    @Test fun onlyKnownTilesAndTheThreeSourceVerifiedFontFamiliesCanReachTheNetwork() {
         val tile = VectorBasemapSource.resource("https://tiles.openfreemap.org/planet/latest/14/16383/0.pbf")!!
         assertEquals(VectorBasemapSource.Kind.TILE, tile.kind)
         assertEquals(2L * 1024 * 1024, tile.maxBytes)
         val glyph = VectorBasemapSource.resource("https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65280-65535.pbf")!!
         assertEquals(VectorBasemapSource.Kind.GLYPH, glyph.kind)
         assertEquals(1024L * 1024, glyph.maxBytes)
+        for (font in VectorBasemapSource.FONTS) {
+            assertEquals(VectorBasemapSource.Kind.GLYPH,
+                VectorBasemapSource.resource("https://tiles.openfreemap.org/fonts/${font.replace(" ", "%20")}/0-255.pbf")!!.kind)
+        }
         listOf(
             "http://tiles.openfreemap.org/planet/latest/0/0/0.pbf",
             "https://tiles.openfreemap.org.attacker.test/planet/latest/0/0/0.pbf",
@@ -31,6 +35,8 @@ class VectorBasemapTest {
             "https://tiles.openfreemap.org/planet",
             "https://tiles.openfreemap.org/sprites/ofm.json",
             "https://tiles.openfreemap.org/fonts/Unknown/0-255.pbf",
+            "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Semibold/0-255.pbf",
+            "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular,Noto%20Sans%20Bold/0-255.pbf",
             "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/1-256.pbf",
             "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-65535.pbf",
             "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/65536-65791.pbf",
@@ -55,7 +61,7 @@ class VectorBasemapTest {
             assertTrue(layers.any { it["id"]?.jsonPrimitive?.content == "basemap-paths" && "line-dasharray" in it.getValue("paint").jsonObject })
             val text = layers.filter { it["type"]?.jsonPrimitive?.content == "symbol" }
             assertTrue(text.isNotEmpty())
-            text.forEach { assertEquals(VectorBasemapSource.FONT, it.getValue("layout").jsonObject.getValue("text-font").jsonArray.single().jsonPrimitive.content) }
+            text.forEach { assertTrue(it.getValue("layout").jsonObject.getValue("text-font").jsonArray.single().jsonPrimitive.content in VectorBasemapSource.FONTS) }
         }
         val light = VectorBasemapStyle.fragments(false).layers.first().jsonObject.getValue("paint")
         val dark = VectorBasemapStyle.fragments(true).layers.first().jsonObject.getValue("paint")

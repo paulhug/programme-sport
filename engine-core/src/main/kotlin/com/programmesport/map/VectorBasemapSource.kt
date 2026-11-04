@@ -9,6 +9,9 @@ object VectorBasemapSource {
     const val GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf"
     const val SOURCE_ID = "experience-vector"
     const val FONT = "Noto Sans Regular"
+    const val FONT_BOLD = "Noto Sans Bold"
+    const val FONT_ITALIC = "Noto Sans Italic"
+    val FONTS = setOf(FONT, FONT_BOLD, FONT_ITALIC)
     const val ATTRIBUTION = "OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors"
     const val ATTRIBUTION_HTML = "<a href=\"https://openfreemap.org/\">OpenFreeMap</a> · <a href=\"https://www.openmaptiles.org/\">© OpenMapTiles</a> · <a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors</a>"
     const val MAX_ZOOM = 14
@@ -20,7 +23,7 @@ object VectorBasemapSource {
     enum class Kind { TILE, GLYPH }
     data class Resource(val kind: Kind, val maxBytes: Long)
     private val tile = Regex("/planet/latest/(0|[1-9][0-9]?)/(0|[1-9][0-9]*)/(0|[1-9][0-9]*)\\.pbf")
-    private val glyph = Regex("/fonts/Noto%20Sans%20Regular/(0|[1-9][0-9]*)-(0|[1-9][0-9]*)\\.pbf")
+    private val glyph = Regex("/fonts/Noto%20Sans%20(?:Regular|Bold|Italic)/(0|[1-9][0-9]*)-(0|[1-9][0-9]*)\\.pbf")
 
     /** Check each actual SDK request, including redirect targets (redirects remain forbidden). */
     fun resource(value: String): Resource? {

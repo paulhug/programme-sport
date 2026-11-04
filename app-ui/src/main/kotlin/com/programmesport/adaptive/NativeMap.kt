@@ -389,7 +389,7 @@ internal fun NativeRouteMap(
             if (covering != null && (atlas.selected != covering.slug || !atlas.enabled)) regionalMaps?.select(covering.slug)
         }
     }
-    var regionalLabels by remember {mutableStateOf<List<Pair<GeoPoint,String>>>(emptyList())}
+    var regionalLabels by remember {mutableStateOf<List<RegionalLabels.Label>>(emptyList())}
     val importRegional=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri->
         if(uri!=null)regionalMaps?.importDocument(uri)
     }
@@ -399,7 +399,7 @@ internal fun NativeRouteMap(
         delay(180)
         val owner=currentCoroutineContext()
         regionalLabels=try {withContext(Dispatchers.IO) {
-            RegionalLabels.visible(opened.archive,opened.card,zoom.toInt(),center=GeoPoint(lat,lon)) {owner.ensureActive()}.map {it.point to it.text}
+            RegionalLabels.visible(opened.archive,opened.card,zoom.toInt(),center=GeoPoint(lat,lon)) {owner.ensureActive()}
         }} catch(c:CancellationException) {throw c} catch(t:Throwable) {
             if(ScreenFailures.fatal(t))throw t;emptyList()
         }
@@ -830,7 +830,7 @@ internal fun NativeRouteMap(
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
-                regionalLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it})
+                regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it})
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()

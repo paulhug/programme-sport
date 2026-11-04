@@ -17,7 +17,8 @@ object VectorTile {
 
     data class Line(val layer: String, val kind: String, val name: String?, val points: List<Pair<Double, Double>>)
     data class Place(val kind: String, val name: String?, val lat: Double, val lon: Double, val drinking: String?)
-    data class Decoded(val layer: String, val kind: String, val name: String?, val drinking: String?, val lonLat: List<Pair<Double, Double>>)
+    data class Decoded(val layer: String, val kind: String, val name: String?, val drinking: String?, val lonLat: List<Pair<Double, Double>>,
+        val subclass: String? = null, val elevationM: Double? = null)
 
     fun encode(z: Int, x: Int, y: Int, lines: List<Line>, places: List<Place>): ByteArray {
         val layers = linkedMapOf<String, MutableList<Geom>>()
@@ -49,7 +50,7 @@ object VectorTile {
             if (labelLayers != null && name !in labelLayers) continue
             var version = 1
             val keys = mutableListOf<String>()
-            val values = mutableListOf<String?>()
+            val values = mutableListOf<MvtValue>()
             var extent = EXTENT
             val features = mutableListOf<ByteArray>()
             for (part in layerFields) {
@@ -57,7 +58,7 @@ object VectorTile {
                     1 -> name = part.bytes?.decodeToString() ?: name
                     2 -> part.bytes?.let { features += it }
                     3 -> keys += part.bytes?.decodeToString().orEmpty()
-                    4 -> values += stringValue(part.bytes)
+                    4 -> values += mvtValue(part.bytes)
                     5 -> extent = part.varint?.toInt() ?: extent
                     15 -> version = part.varint?.toInt() ?: version
                 }
@@ -80,18 +81,29 @@ object VectorTile {
                     }
                 }
                 val props = mutableMapOf<String, String>()
+                var elevation: Double? = null
                 var i = 0
                 while (i + 1 < tags.size) {
                     val key = keys.getOrNull(tags[i])
                     val value = values.getOrNull(tags[i + 1])
-                    if (key != null && value != null) props[key] = value
+                    if (key != null && value != null) {
+                        value.text?.let { props[key] = it }
+                        if (key == "ele") elevation = (value.number ?: value.text?.toDoubleOrNull())
+                            ?.takeIf { it.isFinite() && it in -12000.0..12000.0 }
+                    }
                     i += 2
                 }
                 val openMapTiles = profile == RegionalStyleProfile.Schema.OPENMAPTILES
                 val label = if (openMapTiles) props["name:fr"]?.takeIf { it.isNotBlank() } ?: props["name"] else props["name"]
-                if (!namedOnly || !label.isNullOrBlank()) result += Decoded(name,
+                val outdoor = openMapTiles && name == "poi" &&
+                    listOf(props["class"], props["subclass"]).any { it in RegionalLabels.OUTDOOR_KINDS }
+                // Commercial POIs must not consume the bounded local-label budget before settlements.
+                if (openMapTiles && namedOnly && name == "poi" && !outdoor) return@forEach
+                if (!namedOnly || !label.isNullOrBlank() || outdoor) result += Decoded(name,
                     (if (openMapTiles) props["class"] else props["kind"]).orEmpty(), label,
-                    if (openMapTiles) null else props["drinking"], lonLat(z, x, y, extent, geomType, geometry))
+                    if (openMapTiles) null else props["drinking"], lonLat(z, x, y, extent, geomType, geometry),
+                    if (openMapTiles) props["subclass"] else null,
+                    if (openMapTiles && name == "mountain_peak") elevation else null)
             }
         }
         return result
@@ -388,7 +400,7 @@ object VectorTile {
     private fun zigzag(value: Int) = (value shl 1) xor (value shr 31)
     private fun unzigzag(value: Int) = (value ushr 1) xor -(value and 1)
 
-    private class Field(val number: Int, val varint: Long?, val bytes: ByteArray?)
+    private class Field(val number: Int, val varint: Long?, val bytes: ByteArray?, val fixed: ByteArray? = null)
 
     private fun message(bytes: ByteArray): List<Field> {
         val fields = mutableListOf<Field>()
@@ -412,19 +424,33 @@ object VectorTile {
                     fields += Field(number, null, bytes.copyOfRange(i, i + size))
                     i += size
                 }
-                // Standard MVT float/double values do not carry text, but their
-                // slots remain in the value table so subsequent tag indexes stay exact.
-                1 -> { require(bytes.size - i >= 8); i += 8 }
-                5 -> { require(bytes.size - i >= 4); i += 4 }
+                // Keep numeric slots exact. Only a declared mountain_peak ele becomes a displayed elevation.
+                1 -> { require(bytes.size - i >= 8); fields += Field(number, null, null, bytes.copyOfRange(i, i + 8)); i += 8 }
+                5 -> { require(bytes.size - i >= 4); fields += Field(number, null, null, bytes.copyOfRange(i, i + 4)); i += 4 }
                 else -> error("champ protobuf non utilisé")
             }
         }
         return fields
     }
 
-    private fun stringValue(bytes: ByteArray?): String? {
-        if (bytes == null) return null
-        return message(bytes).firstOrNull { it.number == 1 }?.bytes?.decodeToString()
+    private data class MvtValue(val text: String?, val number: Double?)
+    private fun mvtValue(bytes: ByteArray?): MvtValue {
+        if (bytes == null) return MvtValue(null, null)
+        val fields = message(bytes)
+        val text = fields.firstOrNull { it.number == 1 }?.bytes?.decodeToString()
+        val number = fields.firstNotNullOfOrNull { field ->
+            when (field.number) {
+                2 -> field.fixed?.takeIf { it.size == 4 }?.let {
+                    java.nio.ByteBuffer.wrap(it).order(java.nio.ByteOrder.LITTLE_ENDIAN).float.toDouble() }
+                3 -> field.fixed?.takeIf { it.size == 8 }?.let {
+                    java.nio.ByteBuffer.wrap(it).order(java.nio.ByteOrder.LITTLE_ENDIAN).double }
+                4 -> field.varint?.toDouble()
+                5 -> field.varint?.takeIf { it >= 0L }?.toDouble()
+                6 -> field.varint?.let { ((it ushr 1) xor -(it and 1L)).toDouble() }
+                else -> null
+            }
+        }
+        return MvtValue(text, number)
     }
 
     private fun packed(bytes: ByteArray?): IntArray {
