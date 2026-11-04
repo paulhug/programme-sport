@@ -22,9 +22,11 @@ class AmbitionAtelierControllerTest {
 
     private class DraftMemory : AmbitionDraftPersistence {
         @Volatile var saved: AmbitionDraft? = null
+        @Volatile var clears = 0
+        var onSave: (AmbitionDraft) -> Unit = {}
         override fun load(): AmbitionDraft? = saved
-        override fun save(draft: AmbitionDraft) { saved = draft }
-        override fun clear() { saved = null }
+        override fun save(draft: AmbitionDraft) { saved = draft; onSave(draft) }
+        override fun clear() { saved = null; clears++ }
     }
 
     private class Fixture(val repo: Repository, val db: LocalDatabase) {
@@ -112,6 +114,7 @@ class AmbitionAtelierControllerTest {
         controller.prepareAdoption()
         await("explicit review prepared") { !controller.busy.value }
         assertEquals(ActionPhase.PREPARED, controller.action.value?.phase)
+        await("draft really persisted before confirmation") { drafts.saved != null }
         controller.confirmAdoption()
         await("post-commit presentation problem reported") { errors.isNotEmpty() }
         val goal = Snapshot(repo.current(), true).goals.single()
@@ -142,12 +145,47 @@ class AmbitionAtelierControllerTest {
         await("path composed") { !controller.busy.value }
         controller.prepareAdoption()
         await("explicit review prepared") { !controller.busy.value }
+        await("draft really persisted before confirmation") { drafts.saved != null }
         controller.confirmAdoption()
         await("post-commit presentation problem attempted") { errors.isNotEmpty() }
         assertEquals(ActionPhase.DONE, controller.action.value?.phase)
         assertEquals(receipts.single().entity, Snapshot(repo.current(), true).goals.single().id)
         await("cleanup is not skipped by the error presenter") { drafts.saved == null }
         assertEquals(listOf("Ambition enregistrée ; son reçu n’a pas pu être affiché."), errors)
+    }
+
+    @Test fun committedCleanupCannotEraseTheNextCreationStartedAfterDone() = fixture {
+        val nextPhrase = "Courir 10 km en 50 minutes"
+        val nextSaved = java.util.concurrent.CountDownLatch(1)
+        val callbackReturned = java.util.concurrent.atomic.AtomicBoolean()
+        drafts.onSave = { if (it.phrase == nextPhrase) nextSaved.countDown() }
+        lateinit var controller: AmbitionAtelierController
+        controller = controller(onReceipt = { receipt ->
+            receipts += receipt
+            // These are the real host's post-adoption navigation and New ambition commands.
+            // They are allowed only after DONE; never bypass the writing/busy UI guard.
+            assertEquals(ActionPhase.DONE, controller.action.value?.phase)
+            assertFalse(controller.busy.value)
+            controller.consumeAdoptionNavigation(receipt.entity)
+            controller.edit(nextPhrase)
+            check(nextSaved.await(10, java.util.concurrent.TimeUnit.SECONDS)) { "Next draft was not persisted" }
+            callbackReturned.set(true)
+        })
+        controller.edit(phrase)
+        controller.confirmUnderstanding()
+        await("first path composed") { !controller.busy.value }
+        controller.prepareAdoption()
+        await("first explicit review prepared") { !controller.busy.value }
+        await("first draft actually saved") { drafts.saved?.phrase == phrase }
+        controller.confirmAdoption()
+        await("post-commit cleanup and next draft both finished") { callbackReturned.get() && drafts.clears == 1 }
+        assertEquals(nextPhrase, drafts.saved?.phrase)
+        assertFalse(drafts.saved!!.understandingConfirmed)
+        assertEquals(nextPhrase, controller.presentation.value.phrase)
+        assertNull(controller.action.value)
+        assertEquals(phrase, Snapshot(repo.current(), true).goals.single().name)
+        assertEquals(1, receipts.size)
+        assertTrue(errors.toString(), errors.isEmpty())
     }
 
     @Test fun editingThePhraseInvalidatesAnAlreadyPreparedActionAndRequiresAnotherUnderstandingConfirmation() = fixture {

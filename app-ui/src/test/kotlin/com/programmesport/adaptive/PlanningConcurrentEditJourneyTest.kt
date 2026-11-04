@@ -102,6 +102,10 @@ class PlanningConcurrentEditJourneyTest {
         // in the active sheet rather than selecting either window's identical text.
         compose.onNode(hasText("Relis le cours actuel avant d’enregistrer une modification.") and
             hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("planning-form-error").assert(
+            SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.LiveRegion,
+                androidx.compose.ui.semantics.LiveRegionMode.Polite))
+        assertEquals(before, entries(vm))
         compose.onNodeWithTag("planning-form-close").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("underlying course sheet",10_000) {
             compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()

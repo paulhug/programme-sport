@@ -243,7 +243,8 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             TextButton({ latest?.let(::edit) }, enabled = !busy && latest != null,
                 modifier = Modifier.testTag("planning-form-reread")) { Text("Relire le cours actuel") }
         }
-        temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("planning-form-error").semantics { liveRegion = LiveRegionMode.Polite }) }
         EngagementForm2027(if (editing == null) PlanningForm.TITLE_ADD else PlanningForm.TITLE_EDIT,
             draft, { draft = it }, if (attempted) PlanningForm.check(draft, today, editing != null) else null,
             "Enregistrer", onSubmit = {
