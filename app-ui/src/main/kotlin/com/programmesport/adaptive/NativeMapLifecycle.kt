@@ -13,7 +13,9 @@ internal class NativeMapLifecycle {
         check(alive && calls==null);calls=Calls(start,resume,pause,stop,destroy,memory)
     }
     private fun pause() {if(resumed) {calls!!.pause();resumed=false}}
-    private fun stop() {pause();if(started){calls!!.stop();started=false}}
+    private fun stop() {
+        try {pause()} finally {if(started){calls!!.stop();started=false}}
+    }
     fun event(event:Lifecycle.Event) {
         if(!alive)return
         when(event) {
@@ -34,7 +36,9 @@ internal class NativeMapLifecycle {
     }
     fun destroy() {
         if(!alive)return
-        stop();alive=false
-        try {calls?.destroy?.invoke()} finally {calls=null}
+        try {stop()} finally {
+            alive=false
+            try {calls?.destroy?.invoke()} finally {calls=null}
+        }
     }
 }
