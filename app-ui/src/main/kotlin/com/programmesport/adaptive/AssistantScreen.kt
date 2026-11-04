@@ -26,6 +26,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -934,12 +937,15 @@ private fun StreamingBubble(text: String, onStop: (() -> Unit)? = null) {
 internal const val STREAMING_WAIT_BOUND_MS = 20_000L
 
 @Composable
-private fun ErrorBubble(onRetry: () -> Unit) {
+internal fun ErrorBubble(onRetry: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
             modifier = Modifier.widthIn(max = BubbleMax)) {
             Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Message non traité. Il est conservé.", Modifier.weight(1f, fill = false),
+                Text("Message non traité. Il est conservé.", Modifier.weight(1f, fill = false).semantics {
+                    // Announce the generic failure, without moving focus or reading the private draft.
+                    liveRegion = LiveRegionMode.Polite
+                },
                     color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                 TextButton(onRetry, modifier = Modifier.testTag("assistant-retry")) { Text("Réessayer") }
             }

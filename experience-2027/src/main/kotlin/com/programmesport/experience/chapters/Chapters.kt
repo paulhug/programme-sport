@@ -278,7 +278,12 @@ object Chapters {
                 ?: ms.firstOrNull { it.kind == MomentKind.RETURN }?.let { "Reprise" }
                 ?: ms.firstOrNull { it.kind == MomentKind.BEGINNING }?.let { "Le début" }
                 ?: ps.firstOrNull { it.kind == PeriodKind.PAUSE && !it.from.isAfter(from) && !it.until.isBefore(until) }?.let { "Pause" }
-            val empty = if (inside.isEmpty()) (if (until.isAfter(w.today)) "Rien d'enregistré pour l'instant ce mois-ci." else "Aucune activité enregistrée sur cette période.") else null
+            val empty = if (inside.isEmpty()) {
+                if (until.isAfter(w.today)) {
+                    if (scale == ChapterScale.YEAR) "Rien d'enregistré pour l'instant cette année."
+                    else "Rien d'enregistré pour l'instant ce mois-ci."
+                } else "Aucune activité enregistrée sur cette période."
+            } else null
             return Chapter(id, scale, from, until, titleFr, kicker, figures, ms, ps, closed.map { it.id }, body, scene.highlights, null,
                 storyFr(figures, ms, body), empty)
         }
