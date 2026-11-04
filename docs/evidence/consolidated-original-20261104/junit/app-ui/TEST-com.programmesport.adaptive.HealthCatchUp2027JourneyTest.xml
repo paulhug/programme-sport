@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthCatchUp2027JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:27:29.281Z" hostname="9539f5c5dc39" time="0.15">
+  <properties/>
+  <testcase name="healthConnectSaysItsHistoryLimitAndOffersTheAuthorizationWhenItExists" classname="com.programmesport.adaptive.HealthCatchUp2027JourneyTest" time="0.084"/>
+  <testcase name="waitingForAnExistingImportDisablesCatchUpCommandsInsteadOfSilentlyIgnoringThem" classname="com.programmesport.adaptive.HealthCatchUp2027JourneyTest" time="0.028"/>
+  <testcase name="aLongHistoryOffersOneReadWithOnePreviewAndTheStepByStepButton" classname="com.programmesport.adaptive.HealthCatchUp2027JourneyTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

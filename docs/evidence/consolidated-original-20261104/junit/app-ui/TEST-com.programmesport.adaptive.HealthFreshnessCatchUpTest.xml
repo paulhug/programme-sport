@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthFreshnessCatchUpTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:29:17.888Z" hostname="9539f5c5dc39" time="0.157">
+  <properties/>
+  <testcase name="requestedWindowIncludesTheGapAndNotOnlyTheLastThreeDays" classname="com.programmesport.adaptive.HealthFreshnessCatchUpTest" time="0.015"/>
+  <testcase name="sourceMeasurementOnOctober10IsKeptAndOctober15IsNotInvented" classname="com.programmesport.adaptive.HealthFreshnessCatchUpTest" time="0.059"/>
+  <testcase name="samsungThroughOctober15DoesNotFreezeOnAnOlderHealthConnectRecord" classname="com.programmesport.adaptive.HealthFreshnessCatchUpTest" time="0.02"/>
+  <testcase name="healthConnectReadsTheGapAndAPendingRunIsNotConfirmed" classname="com.programmesport.adaptive.HealthFreshnessCatchUpTest" time="0.036"/>
+  <testcase name="sourceWithNothingAfterOctober5StaysThereAndSaysTheReadWasEmpty" classname="com.programmesport.adaptive.HealthFreshnessCatchUpTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.copilot.CopilotSurfacesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:16.539Z" hostname="9539f5c5dc39" time="0.017">
+  <properties/>
+  <testcase name="aFinishedSessionComparesWithTheSameSessionAndExplainsWhatItWorked" classname="com.programmesport.experience.copilot.CopilotSurfacesTest" time="0.002"/>
+  <testcase name="aHealthMetricWithoutConsentReadsNothingAndSaysSo" classname="com.programmesport.experience.copilot.CopilotSurfacesTest" time="0.001"/>
+  <testcase name="anImportToReviewSaysWhatIsUnknownAndOffersToVerify" classname="com.programmesport.experience.copilot.CopilotSurfacesTest" time="0.001"/>
+  <testcase name="aRouteDifficultyComesFromItsDeclaredReliefOnly" classname="com.programmesport.experience.copilot.CopilotSurfacesTest" time="0.004"/>
+  <testcase name="aMuscleIsAskedAboutWhatLitItAndNeverClaimsFatigue" classname="com.programmesport.experience.copilot.CopilotSurfacesTest" time="0.002"/>
+  <testcase name="aGoalChangesItsQuestionsWithItsSituationAndPainRestrictionIsShownNotJudged" classname="com.programmesport.experience.copilot.CopilotSurfacesTest" time="0.002"/>
+  <testcase name="aLongGapIsAFactSaidWithoutReproachAndAPainRestrictionShowsInWhy" classname="com.programmesport.experience.copilot.CopilotSurfacesTest" time="0.002"/>
+  <testcase name="theBriefRanksDecisionsFirstSaysWhyAndStaysQuietWhenNothingIsNew" classname="com.programmesport.experience.copilot.CopilotSurfacesTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

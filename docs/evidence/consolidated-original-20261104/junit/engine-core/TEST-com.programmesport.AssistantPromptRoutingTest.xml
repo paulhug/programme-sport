@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantPromptRoutingTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:43.300Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="an explicit action verb asks for extraction even in question form" classname="com.programmesport.AssistantPromptRoutingTest" time="0.0"/>
+  <testcase name="a deterministic intent always wins over the question mark" classname="com.programmesport.AssistantPromptRoutingTest" time="0.0"/>
+  <testcase name="a follow-up question stays conversational" classname="com.programmesport.AssistantPromptRoutingTest" time="0.0"/>
+  <testcase name="an arithmetic question about pace stays conversational" classname="com.programmesport.AssistantPromptRoutingTest" time="0.0"/>
+  <testcase name="small talk goes to the conversation prompt" classname="com.programmesport.AssistantPromptRoutingTest" time="0.0"/>
+  <testcase name="the recette sentence with several constraints asks for extraction" classname="com.programmesport.AssistantPromptRoutingTest" time="0.0"/>
+  <testcase name="an empty-looking message never crashes the router" classname="com.programmesport.AssistantPromptRoutingTest" time="0.0"/>
+  <testcase name="general knowledge goes to the conversation prompt" classname="com.programmesport.AssistantPromptRoutingTest" time="0.001"/>
+  <testcase name="a plain declarative sentence stays on extraction by default" classname="com.programmesport.AssistantPromptRoutingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

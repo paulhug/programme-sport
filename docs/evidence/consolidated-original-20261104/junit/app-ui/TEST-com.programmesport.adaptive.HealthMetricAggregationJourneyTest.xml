@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthMetricAggregationJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:30:19.566Z" hostname="9539f5c5dc39" time="0.414">
+  <properties/>
+  <testcase name="unknownSkinSeriesUnitDoesNotBecomeZeroOrOverrideItsDeclaredSourceHeader" classname="com.programmesport.adaptive.HealthMetricAggregationJourneyTest" time="0.086"/>
+  <testcase name="streamingDaysKeepWeightedMeanMissingDaySourceIsolationAndCorrections" classname="com.programmesport.adaptive.HealthMetricAggregationJourneyTest" time="0.094"/>
+  <testcase name="excludedOriginalAliasesCannotReappearInLongSourceStatistics" classname="com.programmesport.adaptive.HealthMetricAggregationJourneyTest" time="0.099"/>
+  <testcase name="denseDayRechunksByActualHoursWithoutCountingHeadersOrDroppingPoints" classname="com.programmesport.adaptive.HealthMetricAggregationJourneyTest" time="0.128"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

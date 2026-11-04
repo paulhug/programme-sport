@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ConfirmBusyStateTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:19:59.064Z" hostname="9539f5c5dc39" time="0.527">
+  <properties/>
+  <testcase name="anIdleConfirmStaysDirectlyActionable[34]" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.088"/>
+  <testcase name="aRealDialogBackClosesIdleButCannotDismissWhileTheOperationIsBusy[34]" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.119"/>
+  <testcase name="aBusyConfirmIsInertAndShowsProgressInsteadOfLookingIdle[34]" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.058"/>
+  <testcase name="anIdleConfirmStaysDirectlyActionable" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.083"/>
+  <testcase name="aRealDialogBackClosesIdleButCannotDismissWhileTheOperationIsBusy" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.108"/>
+  <testcase name="aBusyConfirmIsInertAndShowsProgressInsteadOfLookingIdle" classname="com.programmesport.adaptive.ConfirmBusyStateTest" time="0.06"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

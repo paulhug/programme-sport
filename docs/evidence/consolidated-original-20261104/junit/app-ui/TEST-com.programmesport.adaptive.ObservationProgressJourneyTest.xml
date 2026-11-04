@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ObservationProgressJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:37:14.698Z" hostname="9539f5c5dc39" time="2.414">
+  <properties/>
+  <testcase name="aNewPercentageMeasurementStaysAnEstimateWithItsOwnUnit" classname="com.programmesport.adaptive.ObservationProgressJourneyTest" time="0.408"/>
+  <testcase name="percentSeriesShowsPercentagePointsSeparatelyFromRelativeChange" classname="com.programmesport.adaptive.ObservationProgressJourneyTest" time="0.259"/>
+  <testcase name="sourceGroupingAndChartChoiceSurviveRecreationAndAnEmptyFilterDoesNotInventZero" classname="com.programmesport.adaptive.ObservationProgressJourneyTest" time="0.45"/>
+  <testcase name="previousPeriodAndHabitualRangeKeepSourcesSeparateAt360DpAndLargeText" classname="com.programmesport.adaptive.ObservationProgressJourneyTest" time="0.256"/>
+  <testcase name="pieLegendCountsMeasurementsInsteadOfSummingMassesAndSelectionSurvivesRecreation" classname="com.programmesport.adaptive.ObservationProgressJourneyTest" time="0.341"/>
+  <testcase name="sixChartsKeepTheSameStatsAndLetTheUserInspectRawValues" classname="com.programmesport.adaptive.ObservationProgressJourneyTest" time="0.695"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

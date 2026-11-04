@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D35LegacyMethodsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:31.514Z" hostname="9539f5c5dc39" time="0.125">
+  <properties/>
+  <testcase name="missingLegacyReferenceUsesTheAdmittedProtocolOnlyAndNeverAProseSuggestion" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.014"/>
+  <testcase name="fieldProxyFeedsRunZonesExactly" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.008"/>
+  <testcase name="pullupRepetitionsGoalProducesCoachSessions" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.007"/>
+  <testcase name="dipsGoalProducesCoachSessions" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.008"/>
+  <testcase name="restrictionsAndMeasuredMaximumFilterWholeUnchangedPlans" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.012"/>
+  <testcase name="pushupGoalProducesCoachSessions" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.008"/>
+  <testcase name="c3ReadsExactGuidedSourcesAndVerticalPullupWithoutPromotingOtherScopes" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.017"/>
+  <testcase name="currentC2RepsDipsTargetBuildsARealProjectFromExplicitCanonicalMeasurement" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.014"/>
+  <testcase name="wrongStaleAmbiguousAndUnmeasuredReferencesNeverSupplyDoses" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.019"/>
+  <testcase name="repetitionUnitAliasDoesNotAdmitLoadsOrMultipleFirstPullups" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.007"/>
+  <testcase name="plankGoalProducesCoachSessions" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.006"/>
+  <testcase name="firstPullupAssessmentRunsOnPullupMax" classname="com.programmesport.chemin.c5.D35LegacyMethodsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

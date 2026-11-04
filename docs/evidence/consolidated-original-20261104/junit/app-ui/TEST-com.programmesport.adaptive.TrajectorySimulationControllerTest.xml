@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TrajectorySimulationControllerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:45:02.409Z" hostname="9539f5c5dc39" time="0.96">
+  <properties/>
+  <testcase name="directEngineEqualitySharedSelectionAndCacheHaveNoAdditionalKernelCalls" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.245"/>
+  <testcase name="repeatedRequestsCoalesceAndDifferentRequestsSerializeInsteadOfRunningTwoKernels" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.03"/>
+  <testcase name="aLateFirstSnapshotStillInvalidatesAnAlreadyPublishedReading" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.035"/>
+  <testcase name="aNewJournalOrZoneDropsTheReportCachedArmsAndPersonalHypotheses" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.022"/>
+  <testcase name="anExpiredReadingIsHiddenEvenBeforeTheUiClockRefreshAndCanBeExplicitlyRefreshed" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.039"/>
+  <testcase name="anOversizedInputIsRefusedInFullBeforeCallingAnEngine" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.449"/>
+  <testcase name="aFactChangedDuringANonCooperativeCalculationCannotPublishItsOldResult" classname="com.programmesport.adaptive.TrajectorySimulationControllerTest" time="0.14"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

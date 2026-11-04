@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:47:30.596Z" hostname="9539f5c5dc39" time="1.815">
+  <properties/>
+  <testcase name="sevenUnknownDaysThenConfirmedTuesday45AndUndoUseTheDurableJournal" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.827"/>
+  <testcase name="narrowWindowAtDoubleFontKeepsTheSevenDaysAndConfirmationReachable" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.397"/>
+  <testcase name="storageFailureHasAnErrorAndNoOptimisticReceiptOrJournalWrite" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.302"/>
+  <testcase name="cancellingConfirmationAndSheetWritesNothing" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.285"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

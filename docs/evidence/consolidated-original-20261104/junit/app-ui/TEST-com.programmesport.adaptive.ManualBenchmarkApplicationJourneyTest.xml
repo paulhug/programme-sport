@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ManualBenchmarkApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:35:51.271Z" hostname="9539f5c5dc39" time="4.496">
+  <properties/>
+  <testcase name="aRealManualMeasurementReturnsToItsAmbitionAndTheCanonicalPageRereadsItsProof" classname="com.programmesport.adaptive.ManualBenchmarkApplicationJourneyTest" time="4.492"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

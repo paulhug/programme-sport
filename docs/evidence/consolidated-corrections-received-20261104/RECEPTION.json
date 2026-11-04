@@ -1,0 +1,67 @@
+{
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "patches": [
+    {
+      "path": "/workspace/regional-map-overview-evidence/regional-overview-kind.patch",
+      "sha256": "8c96ee8096d86596f72f6b8d8afae55a1ed1ea5975199763fac1606958be332d"
+    },
+    {
+      "path": "/tmp/ambition-c6-readiness.patch",
+      "sha256": "4993a0713335e6e02488dfaad206f0f7e9f29f120427a08fa7d531fa56f933b9"
+    },
+    {
+      "path": "/workspace/cloud-paid-continuation-evidence/paid-continuation-timing.patch",
+      "sha256": "45cf5c51fc241a12b34e0b1f8ee2ca45d5b3062ef736da7b3b3c7d2f84ef283e"
+    },
+    {
+      "path": "/tmp/data-sources-past-observations.patch",
+      "sha256": "30aeedb890207ece43d0f65f3e952a1ae3856084a9527082d485b3791b0df751"
+    },
+    {
+      "path": "/tmp/guide-thumbnail-main-publication.patch",
+      "sha256": "fdaa1ebff5aa1e335d3ec1d87ff73656336ce46e99a434e8ace6a4ab34be0968"
+    },
+    {
+      "path": "/tmp/body-main-publication.patch",
+      "sha256": "67e687bc996fa2f63a01e6074fef82cbbf0588e980038de77148ab0663e4bbbc"
+    },
+    {
+      "path": "/workspace/sketch-main-publication-evidence/sketch-main-publication.patch",
+      "sha256": "b789184eb7bf400c34de27a7ddfef99f364fca17249a6e1c1f8cfb137c45acdf"
+    },
+    {
+      "path": "/tmp/chapters-produce-main.patch",
+      "sha256": "a868d87df7054add0d5404b14c1f10893ff93ea677774b556e515b48106a0b33"
+    },
+    {
+      "path": "/tmp/today-produce-main.patch",
+      "sha256": "791e661cc69f968fbdde858fac6b41328f3b4d378c811eadc79ccbbe2c53642a"
+    }
+  ],
+  "sourceFiles": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/GuideThumbnail2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/LivingBody2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionC6ApplicationJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudReceptionContractTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/DataSourcesJourney20261031Test.kt",
+    "engine-core/src/test/kotlin/com/programmesport/regional/RegionalMapTest.kt"
+  ],
+  "originalFullPreserved": true,
+  "originalFullOutcome": {
+    "tests": 6534,
+    "passed": 6523,
+    "failures": 5,
+    "skipped": 6,
+    "exit": 1
+  },
+  "newScopeQualified": false,
+  "cliReplaysReceived": {
+    "RegionalMapTest": 10,
+    "CloudReceptionContractTest": 13
+  },
+  "physicalQualification": false
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.rig3d.Rig3DTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:09.358Z" hostname="9539f5c5dc39" time="2.032">
+  <properties/>
+  <testcase name="profileViewIsExactlyThePlaneOfTheFigure" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.0"/>
+  <testcase name="readingsAreMeasuredInTheJointPlane" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.002"/>
+  <testcase name="deadliftBarRestsOnTheFloorAndTheArmsPassOutsideTheKnees" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.005"/>
+  <testcase name="touchPicksTheJointNearestTheEyeWhenTwoOverlap" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.001"/>
+  <testcase name="orbitTurnsWithOneFingerAndLeavesVerticalScrollToThePage" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.001"/>
+  <testcase name="whatThe3DMovedFromTheProfileIsMeasuredAndBounded" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.016"/>
+  <testcase name="rendererIsStableDeterministicAndDescribed" classname="com.programmesport.visual.rig3d.Rig3DTest" time="1.904"/>
+  <testcase name="pullUpTopStaysWithinElbowRangeAndWideGripIsMeasured" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.0"/>
+  <testcase name="standingMeansStraightKnees" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.003"/>
+  <testcase name="pushUpElbowsAt45AndNeverTowardTheFloor" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.001"/>
+  <testcase name="squatKneesFollowTheToesAndTheFaultDoesNot" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.0"/>
+  <testcase name="identitiesMatchTheProfileGuides" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.0"/>
+  <testcase name="benchGripFollowsTheGuideAndTheElbowsLandInItsRange" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.013"/>
+  <testcase name="everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges" classname="com.programmesport.visual.rig3d.Rig3DTest" time="0.086"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

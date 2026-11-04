@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:14:03.511Z" hostname="9539f5c5dc39" time="3.697">
+  <properties/>
+  <testcase name="frozenEditsDeletionAndUndoOnlyTouchTheChosenMetadataSource" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="0.124"/>
+  <testcase name="editingASelectedMetadataSourceDoesNotRewriteItsGoalAndPageAndBodyFailClosed" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="1.369"/>
+  <testcase name="rawJournalAndRestoreKeepTheSourceGrammarClosedAndAnOldBackupReadable" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="1.358"/>
+  <testcase name="cancellationExpiryChangedHeadsAndDuplicateConfirmationCannotWrite" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="0.135"/>
+  <testcase name="creatingMetadataViaP4AddsNoCoachGoalPriorityDoseOrSportingFactAndRestoresExactly" classname="com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest" time="0.706"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

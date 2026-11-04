@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.FinalisationScenariosTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:57.590Z" hostname="9539f5c5dc39" time="0.792">
+  <properties/>
+  <testcase name="b3NatationCombatEtMixte" classname="com.programmesport.FinalisationScenariosTest" time="0.033"/>
+  <testcase name="a3a4AccumulationSerieIsoleeEtDouleur" classname="com.programmesport.FinalisationScenariosTest" time="0.044"/>
+  <testcase name="a1ForceEnduranceClubEtSemaineImpossible" classname="com.programmesport.FinalisationScenariosTest" time="0.037"/>
+  <testcase name="a1VitesseMobiliteTest" classname="com.programmesport.FinalisationScenariosTest" time="0.035"/>
+  <testcase name="b2CoursesUnitesEtInsuffisance" classname="com.programmesport.FinalisationScenariosTest" time="0.011"/>
+  <testcase name="cNeufScenariosEtPredicat" classname="com.programmesport.FinalisationScenariosTest" time="0.054"/>
+  <testcase name="d2HuitRevisionsRecalculees" classname="com.programmesport.FinalisationScenariosTest" time="0.122"/>
+  <testcase name="d3ComparaisonP6ExposeEcartsEtIncertitudes" classname="com.programmesport.FinalisationScenariosTest" time="0.051"/>
+  <testcase name="d4CorrectionSuppressionAjoutHeureEtFuseau" classname="com.programmesport.FinalisationScenariosTest" time="0.072"/>
+  <testcase name="eRevocationSanteSuppressionEtChargeUnique" classname="com.programmesport.FinalisationScenariosTest" time="0.038"/>
+  <testcase name="fCinqAnsEtSecondMoteurDocumente" classname="com.programmesport.FinalisationScenariosTest" time="0.257"/>
+  <testcase name="b1ChaqueFormeDeCharge" classname="com.programmesport.FinalisationScenariosTest" time="0.005"/>
+  <testcase name="a1CompositionDeclareeOuPas" classname="com.programmesport.FinalisationScenariosTest" time="0.03"/>
+  <system-out><![CDATA[P8final coachMs=29 chapterMs=132 cachedMs=7 correctionMs=60 compareMs=0 activities=520 sets=260
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SessionCommandPublicationJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:43:00.051Z" hostname="9539f5c5dc39" time="8.832">
+  <properties/>
+  <testcase name="pauseThenActivityRecreationThenImmediateResumeIsApplied" classname="com.programmesport.adaptive.SessionCommandPublicationJourneyTest" time="6.126"/>
+  <testcase name="doubleTapOnValidateRecordsOneSetAndNoRefusal" classname="com.programmesport.adaptive.SessionCommandPublicationJourneyTest" time="0.534"/>
+  <testcase name="pauseThenImmediateResumeAndNextSetsCommitThroughTheScreenGateway" classname="com.programmesport.adaptive.SessionCommandPublicationJourneyTest" time="1.975"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

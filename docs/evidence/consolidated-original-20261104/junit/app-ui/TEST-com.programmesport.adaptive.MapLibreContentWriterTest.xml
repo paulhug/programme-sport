@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreContentWriterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:00.232Z" hostname="9539f5c5dc39" time="0.653">
+  <properties/>
+  <testcase name="compareWarmWritesAgainstThePreviousDirectoryScanningWriterOnALongFixture" classname="com.programmesport.adaptive.MapLibreContentWriterTest" time="0.537"/>
+  <testcase name="replacementAndEvictionRespectBothBudgetsAndRejectSymlinkTargets" classname="com.programmesport.adaptive.MapLibreContentWriterTest" time="0.002"/>
+  <testcase name="effectiveCapacityExceedsOldEntryCeilingWithoutRepeatedDirectoryScans" classname="com.programmesport.adaptive.MapLibreContentWriterTest" time="0.113"/>
+  <system-out><![CDATA[SYNTHETIC 3000-entry cache warm20: oldNs=371478281 indexedNs=2200103 startupInspections=3000
+SYNTHETIC content index: entries=2075, warm20ns=610397, scans=1, inspections=0, evictions=0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

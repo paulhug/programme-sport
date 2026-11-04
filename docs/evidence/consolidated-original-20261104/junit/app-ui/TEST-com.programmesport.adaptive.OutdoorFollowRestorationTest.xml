@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorFollowRestorationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:37:29.096Z" hostname="9539f5c5dc39" time="0.119">
+  <properties/>
+  <testcase name="explicitFreeCameraSurvivesSavedStateRestorationWithoutSavingTheFix" classname="com.programmesport.adaptive.OutdoorFollowRestorationTest" time="0.073"/>
+  <testcase name="reactivationDoesNotUndoAnExplicitDisabledFollowChoice" classname="com.programmesport.adaptive.OutdoorFollowRestorationTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

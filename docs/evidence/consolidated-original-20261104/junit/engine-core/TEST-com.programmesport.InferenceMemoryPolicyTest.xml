@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.InferenceMemoryPolicyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:58.992Z" hostname="9539f5c5dc39" time="0.001">
+  <properties/>
+  <testcase name="a healthy Galaxy with 2,5 GB available runs the local model" classname="com.programmesport.InferenceMemoryPolicyTest" time="0.0"/>
+  <testcase name="the refusal names the figures so a tester can check them on the device" classname="com.programmesport.InferenceMemoryPolicyTest" time="0.0"/>
+  <testcase name="the 0_33 threshold would have refused that same healthy device" classname="com.programmesport.InferenceMemoryPolicyTest" time="0.001"/>
+  <testcase name="a device below the working set plus threshold is still refused" classname="com.programmesport.InferenceMemoryPolicyTest" time="0.0"/>
+  <testcase name="the requirement never depends on the size of the weights file" classname="com.programmesport.InferenceMemoryPolicyTest" time="0.0"/>
+  <testcase name="an unusable platform threshold falls back to a share of total memory" classname="com.programmesport.InferenceMemoryPolicyTest" time="0.0"/>
+  <testcase name="an explicit system low-memory signal is always honoured" classname="com.programmesport.InferenceMemoryPolicyTest" time="0.0"/>
+  <testcase name="a small device with little free memory is refused rather than risked" classname="com.programmesport.InferenceMemoryPolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -141,9 +141,12 @@ internal fun LivingBody2027(
     // ne doit jamais relancer la lecture (sinon l'écran oscille entre lecture et résultat).
     val currentRead by rememberUpdatedState(read)
     val readingState by produceState<BodyReading>(BodyReading.Reading, sessions, now / 3_600_000) {
-        value = withContext(Dispatchers.Default) {
-            runCatching { currentRead(sessions, now) }.getOrElse {
-                BodyReading.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")
+        // Own UI publication explicitly; reading and rendering remain on Default.
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) {
+                runCatching { currentRead(sessions, now) }.getOrElse {
+                    BodyReading.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")
+                }
             }
         }
     }

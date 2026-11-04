@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RemoteModelListingTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:00:14.500Z" hostname="9539f5c5dc39" time="0.005">
+  <properties/>
+  <testcase name="sans taille annoncee, le choix reste stable plutot qu'arbitraire" classname="com.programmesport.RemoteModelListingTest" time="0.001"/>
+  <testcase name="un listing en arbre rend les fichiers avec leur taille" classname="com.programmesport.RemoteModelListingTest" time="0.001"/>
+  <testcase name="entre plusieurs variantes, la taille annoncee designe la bonne" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="le nom declare est choisi tel quel quand il existe" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="un nom inconnu retombe sur le seul fichier de la bonne extension" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="un listing en siblings est compris aussi, sans taille" classname="com.programmesport.RemoteModelListingTest" time="0.001"/>
+  <testcase name="un texte qui n'est pas un listing ne fait rien echouer" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="a listing without any digest still yields the file" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="un repertoire n'est pas un fichier" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="anything that is not a sha256 is ignored rather than trusted" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="an oid carrying its algorithm prefix is accepted" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="une difference de casse ne fait pas echouer une installation" classname="com.programmesport.RemoteModelListingTest" time="0.001"/>
+  <testcase name="aucun fichier de la bonne extension ne se devine pas" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="un nom declare sans extension ne choisit rien" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <testcase name="the digest published next to a file is read" classname="com.programmesport.RemoteModelListingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

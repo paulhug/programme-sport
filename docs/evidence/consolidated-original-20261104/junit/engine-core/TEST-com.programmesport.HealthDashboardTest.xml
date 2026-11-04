@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthDashboardTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:58.640Z" hostname="9539f5c5dc39" time="0.016">
+  <properties/>
+  <testcase name="excludedSourcePointStaysExcludedUntilAnExplicitRestore" classname="com.programmesport.HealthDashboardTest" time="0.005"/>
+  <testcase name="anOriginalOxygenExclusionAlsoSuppressesTheCanonicalDashboardScalar" classname="com.programmesport.HealthDashboardTest" time="0.001"/>
+  <testcase name="globalSearchCombinesAccentsSourceDateSportAndDevice" classname="com.programmesport.HealthDashboardTest" time="0.0"/>
+  <testcase name="sameModelOnTwoDevicesDoesNotCreateOneTrendAndReplaysDoNotDuplicate" classname="com.programmesport.HealthDashboardTest" time="0.001"/>
+  <testcase name="historicalSettingsStillDecodeAndHomeChoicesSurviveBackupEncoding" classname="com.programmesport.HealthDashboardTest" time="0.0"/>
+  <testcase name="anOriginalRespirationExclusionAlsoSuppressesTheCanonicalDashboardScalar" classname="com.programmesport.HealthDashboardTest" time="0.0"/>
+  <testcase name="sourceDateWinsOverImportDateAndGramsNormalizeExactly" classname="com.programmesport.HealthDashboardTest" time="0.001"/>
+  <testcase name="providedCardioAndNutritionScalarsKeepTheirActualDimensions" classname="com.programmesport.HealthDashboardTest" time="0.0"/>
+  <testcase name="incompatibleUnknownMissingAndNegativeValuesNeverBecomeZero" classname="com.programmesport.HealthDashboardTest" time="0.0"/>
+  <testcase name="anOriginalTemperatureExclusionAlsoSuppressesTheCanonicalDashboardScalar" classname="com.programmesport.HealthDashboardTest" time="0.001"/>
+  <testcase name="samsungEnergyAndSkinTemperatureUseOnlyTheirDeclaredQuantities" classname="com.programmesport.HealthDashboardTest" time="0.0"/>
+  <testcase name="sleepUsesProvidedDurationNotTheBedtimeEnvelope" classname="com.programmesport.HealthDashboardTest" time="0.001"/>
+  <testcase name="healthConnectDeclaredSleepWindowIsDistinctFromSuppliedSleepAndUsesExactInstants" classname="com.programmesport.HealthDashboardTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

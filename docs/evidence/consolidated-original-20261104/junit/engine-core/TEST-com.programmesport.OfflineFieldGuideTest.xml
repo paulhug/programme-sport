@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OfflineFieldGuideTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:00:01.630Z" hostname="9539f5c5dc39" time="0.019">
+  <properties/>
+  <testcase name="theCloudUsesItsToolButItsLocalFallbackCarriesTheGuide" classname="com.programmesport.OfflineFieldGuideTest" time="0.007"/>
+  <testcase name="thePhoneModelGetsTheVerifiedGuide" classname="com.programmesport.OfflineFieldGuideTest" time="0.007"/>
+  <testcase name="anOrdinaryQuestionGetsNoGuide" classname="com.programmesport.OfflineFieldGuideTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

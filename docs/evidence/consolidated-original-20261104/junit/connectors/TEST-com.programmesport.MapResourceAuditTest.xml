@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MapResourceAuditTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:36.815Z" hostname="9539f5c5dc39" time="0.257">
+  <properties/>
+  <testcase name="tileHostAndRedirectCannotBroadenNetworkAccess" classname="com.programmesport.MapResourceAuditTest" time="0.004"/>
+  <testcase name="aCacheWriteFailureDoesNotDiscardAValidComputedRoute" classname="com.programmesport.MapResourceAuditTest" time="0.001"/>
+  <testcase name="replacingAFullCacheEntryKeepsItsNeighboursWhenTheBytesStillFit" classname="com.programmesport.MapResourceAuditTest" time="0.001"/>
+  <testcase name="notModifiedRequiresAnExistingCacheAndIsNotATimeout" classname="com.programmesport.MapResourceAuditTest" time="0.004"/>
+  <testcase name="tileDeadlineCoversHeadersAndSlowBody" classname="com.programmesport.MapResourceAuditTest" time="0.204"/>
+  <testcase name="cacheEntryCountIsBoundedEvenForTinyResponses" classname="com.programmesport.MapResourceAuditTest" time="0.004"/>
+  <testcase name="unknownLengthOversizeTileIsRejectedAndClosed" classname="com.programmesport.MapResourceAuditTest" time="0.004"/>
+  <testcase name="cancellationReturnsBeforeAnUncooperativeTileSocket" classname="com.programmesport.MapResourceAuditTest" time="0.004"/>
+  <testcase name="nativeResponseKeepsConditionalValidatorsAndServerCachePolicy" classname="com.programmesport.MapResourceAuditTest" time="0.002"/>
+  <testcase name="replacingAnEntryThatExceedsTheByteBudgetEvictsTheOldestNeighbour" classname="com.programmesport.MapResourceAuditTest" time="0.001"/>
+  <testcase name="repeatedNavigationCannotGrowTheCachePastEitherLimit" classname="com.programmesport.MapResourceAuditTest" time="0.024"/>
+  <testcase name="rateLimitIsNotTurnedIntoAnImageOrATransportFailure" classname="com.programmesport.MapResourceAuditTest" time="0.001"/>
+  <testcase name="anAbandonedTemporaryFileDoesNotEvictANeighbour" classname="com.programmesport.MapResourceAuditTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

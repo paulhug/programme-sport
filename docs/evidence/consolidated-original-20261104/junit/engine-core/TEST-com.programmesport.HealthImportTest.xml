@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HealthImportTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:58.658Z" hostname="9539f5c5dc39" time="0.011">
+  <properties/>
+  <testcase name="repeatedReadsUpdatesLocalChangesAndTombstonesHaveDifferentOutcomes" classname="com.programmesport.HealthImportTest" time="0.005"/>
+  <testcase name="incompatibleObservationUnitsDoNotBecomeADuplicateAndAnUpdateCannotLinkOverAnExistingCopy" classname="com.programmesport.HealthImportTest" time="0.002"/>
+  <testcase name="dailyAggregationFlagsManualTotalsWithinTheSameLocalDay" classname="com.programmesport.HealthImportTest" time="0.0"/>
+  <testcase name="overlappingLongActivitiesWithShiftedStartAreFlaggedButSequentialOnesRemainDistinct" classname="com.programmesport.HealthImportTest" time="0.001"/>
+  <testcase name="ambiguousMeasurementsAndActivitiesAreNotSelectedByDefault" classname="com.programmesport.HealthImportTest" time="0.0"/>
+  <testcase name="periodUsesLocalCalendarDaysAcrossDaylightSavingWithoutRequestingExtendedHistory" classname="com.programmesport.HealthImportTest" time="0.001"/>
+  <testcase name="updatedSourceWithAnotherNearbyRecordRequiresExplicitReview" classname="com.programmesport.HealthImportTest" time="0.001"/>
+  <testcase name="linkedSourcesAndTheirDeletedProjectionNeverCreateAnotherActivity" classname="com.programmesport.HealthImportTest" time="0.0"/>
+  <testcase name="untrustedBatchCannotInventEffortOrUseAnInvalidZoneOrMismatchedCategory" classname="com.programmesport.HealthImportTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

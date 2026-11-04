@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OsmTopologyEvidenceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:37.186Z" hostname="9539f5c5dc39" time="0.269">
+  <properties/>
+  <testcase name="accessDoesNotCertifyActivityDifficultyOrExposureAndConditionalIsUnresolved" classname="com.programmesport.OsmTopologyEvidenceTest" time="0.005"/>
+  <testcase name="topologyNeedsSharedNodeIdentityAndCoordinatesAndRespectsExplicitDirection" classname="com.programmesport.OsmTopologyEvidenceTest" time="0.002"/>
+  <testcase name="publicWitnessUsesExactArchivedWaysAndKeepsSafetyUnknown" classname="com.programmesport.OsmTopologyEvidenceTest" time="0.262"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

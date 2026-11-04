@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:27:15.630Z" hostname="9539f5c5dc39" time="2.026">
+  <properties/>
+  <testcase name="coverageDoesNotGrantConsentAndChangedSelectionIsNotReused" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.027"/>
+  <testcase name="v1MigratesWithoutForgettingHistoryOrClaimingTodayBeyondNine" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.021"/>
+  <testcase name="manualYearsSurviveReopenAndDoNotEnableAutomaticConsent" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.019"/>
+  <testcase name="incompleteOrUnconfirmedOrDifferentSelectionNeverConfirmsTheWholePeriod" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.023"/>
+  <testcase name="nineThenSixteenRefreshesButFourteenMinutesIsQuiet" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.02"/>
+  <testcase name="restoringSourcesDoesNotEraseTheLocalCursorOrEnableCollection" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="1.742"/>
+  <testcase name="passStopsRepeatedWindowsAndExplicitOlderRemainsOneWindow" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.011"/>
+  <testcase name="oneAutomaticPassDrainsYearsAndQuietRecentDoesNotBlockHistory" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.106"/>
+  <testcase name="aFullyReadButUnconfirmedPreviewDoesNotBecomeCoverage" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.017"/>
+  <testcase name="channelsAndReturningSelectionsRetainIndependentHistory" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.016"/>
+  <testcase name="aConfirmedPartialImportStillDoesNotClaimItsWholePeriod" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+]]></system-err>
+</testsuite>

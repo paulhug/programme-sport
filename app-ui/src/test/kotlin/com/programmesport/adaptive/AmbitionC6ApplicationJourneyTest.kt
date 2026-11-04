@@ -27,7 +27,11 @@ class AmbitionC6ApplicationJourneyTest {
     @Test fun freelyExpressedAmbitionReachesCanonicalAdoptionAndItsFreshPageThroughTheRealApplication() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
-        compose.waitUntil(20_000) { vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() }
+        // repositoryFixture stops pumping Main as soon as IO completes. Always synchronize
+        // the UI first: a false loaded flag must not short-circuit the semantics/looper drain.
+        compose.awaitOrDump("journal loaded and Today navigation visible after reset", 20_000) {
+            vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.openProductDestination("programs")
         compose.onNodeWithTag("ambition-new").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-phrase").performScrollTo()

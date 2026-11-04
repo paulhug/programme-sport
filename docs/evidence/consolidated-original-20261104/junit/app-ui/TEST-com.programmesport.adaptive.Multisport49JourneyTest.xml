@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Multisport49JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:27.234Z" hostname="9539f5c5dc39" time="1.788">
+  <properties/>
+  <testcase name="newCrawlDetailsAreAccessibleWithoutAnInventedImage" classname="com.programmesport.adaptive.Multisport49JourneyTest" time="0.555"/>
+  <testcase name="chooseWalkingIntervalsThenStartTheActualCalculatedSession" classname="com.programmesport.adaptive.Multisport49JourneyTest" time="1.076"/>
+  <testcase name="swimmingWithoutPoolIsRefusedAndNewCrawlDetailHasWrittenInstructionsOnly" classname="com.programmesport.adaptive.Multisport49JourneyTest" time="0.15"/>
+  <system-out><![CDATA[MULTISPORT_START callback session=on-demand-session-1800000000000
+MULTISPORT_START state busy=false message=null issue=null stored=on-demand-session-1800000000000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecurityAudit027IntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:42:39.627Z" hostname="9539f5c5dc39" time="5.73">
+  <properties/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="1.776"/>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.165"/>
+  <testcase name="impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.065"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="1.043"/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="1.429"/>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.254"/>
+  <testcase name="impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.086"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.902"/>
+  <system-out><![CDATA[audit_saved_state_bytes=27300
+audit_saved_state_bytes=27320
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

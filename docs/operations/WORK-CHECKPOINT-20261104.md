@@ -2,6 +2,12 @@
 
 Source applicative publiée et figée pour la prochaine paire D20 : `0d563e4055e755179016c2ff5bf0a2ca6112f095`, arbre `9682859450f8b10da4a52e5a64aa7287bca75b35`. Branche centrale `codex/convergence-experience-20261102`, PR privée #285. Claude CW076 `64fca74c01349f1e51b87e3361a739004bec9c77` intégré. Les commits ultérieurs d’outillage ou de documentation ne remplacent pas cette épingle applicative.
 
+## Réception après consolidation complète
+
+La consolidation source `8f6d13628da50a0b129f45f19571873b9b79cd1a` est terminée :6534cas,6523réussis/5échecs/6ignorés opt-in. 6367cas frais et167retenus parGradle, sortieOS1,48min27,3170entrées/SDK inchangés, compilation AndroidTest réussie. Archives originales immuables : `docs/evidence/consolidated-original-20261104`.
+
+Les quatre fixtures et la publication Main des vignettes sont reçues ; la même affinité visuelle est explicitée défensivement pour Corps, SketchCard, Jour et Chapitres, calculs toujoursDefault. Aucun échec individuel supplémentaire n’est revendiqué. `docs/evidence/consolidated-corrections-received-20261104/RECEPTION.json` fixe neufpatches/sixfichiersproduction/quatretests. Les replays CLI10régionaux et13cloud sont acquis ; la qualification ciblée UI, native etLint de la nouvelle réception reste à exécuter. Ne pas renommer la campagne originale en verte ni additionner ses cas avec les replays qui les remplacent.
+
 ## Correctif reçu après la candidate de carte
 
 `b1fa0672c99be042fd5c91d5a2fa8053d60589cf` ajoute la revalidation locale de la réservation cloud après ouverture HTTP et avant écriture. Qualification :39/39 cas et Lint0erreur, preuves `docs/evidence/cloud-presend-qualified-20261104`. Aucun plafond facturé fournisseur garanti. La candidate de carte0d563 reste séparée. Consolidation complète9modules préparée après réception de ces preuves ; lire son état réel dans le checkpoint workspace, ne pas supposer qu’elle tourne après interruption.

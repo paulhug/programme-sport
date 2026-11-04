@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LocalModelProviderTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:35:48.235Z" hostname="9539f5c5dc39" time="0.299">
+  <properties/>
+  <testcase name="a forged pending record is refused rather than trusted" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.018"/>
+  <testcase name="deleting removes the weights, the partial download and the pending record" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.012"/>
+  <testcase name="the model identifier the pipeline sees follows the selection" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.012"/>
+  <testcase name="a model this build cannot install is not selectable" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.014"/>
+  <testcase name="the choice survives, because the inference process must read it too" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.013"/>
+  <testcase name="a pending record whose file is gone cannot be confirmed" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.015"/>
+  <testcase name="la selection est une source unique et observable" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.015"/>
+  <testcase name="a model document belongs to its original selection and a cancelled import cannot publish over the next one" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.025"/>
+  <testcase name="un depot sous autorisation ne peut pas etre choisi" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.013"/>
+  <testcase name="refusing the digest deletes the file and activates nothing" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.015"/>
+  <testcase name="un fichier deja valable n est pas retelecharge et un doublon ne le remplace pas" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.024"/>
+  <testcase name="an unpinned model has no place on disk before its digest is known" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.013"/>
+  <testcase name="le selecteur sait quels candidats sont sur l'appareil" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.014"/>
+  <testcase name="changer de modele oublie ce qui decrivait le precedent" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.011"/>
+  <testcase name="no choice means the recommended model, not a crash" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.016"/>
+  <testcase name="un telechargement partiel est retrouve au demarrage suivant" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.013"/>
+  <testcase name="le budget envoye au moteur est ramene a ce que le fichier accepte" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.01"/>
+  <testcase name="a stale identifier falls back instead of blocking the Assistant" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.011"/>
+  <testcase name="a confirmed digest becomes the one verified at every start" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.015"/>
+  <testcase name="an existing pinned installation stays valid after this refactor" classname="com.programmesport.adaptive.LocalModelProviderTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

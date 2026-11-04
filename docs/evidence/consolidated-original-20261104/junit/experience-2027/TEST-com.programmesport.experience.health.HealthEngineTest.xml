@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.HealthEngineTest" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:16.863Z" hostname="9539f5c5dc39" time="0.087">
+  <properties/>
+  <testcase name="silenceIsReportedOnlyWhenItExceedsTheSeriesOwnCadence" classname="com.programmesport.experience.health.HealthEngineTest" time="0.002"/>
+  <testcase name="relativeAgesAreHuman" classname="com.programmesport.experience.health.HealthEngineTest" time="0.001"/>
+  <testcase name="aDenseSeriesKeepsTrueExtremesInEachSlice" classname="com.programmesport.experience.health.HealthEngineTest" time="0.004"/>
+  <testcase name="futureDaysAreNeitherDataNorAbsence" classname="com.programmesport.experience.health.HealthEngineTest" time="0.004"/>
+  <testcase name="emptySeriesSaysSoAndSparseSeriesInventsNoGapCadence" classname="com.programmesport.experience.health.HealthEngineTest" time="0.002"/>
+  <testcase name="severalSourcesForOneMetricAreCountedNeverAveraged" classname="com.programmesport.experience.health.HealthEngineTest" time="0.001"/>
+  <testcase name="aHomeLineAndTheDetailItOpensTellTheSameFact" classname="com.programmesport.experience.health.HealthEngineTest" time="0.007"/>
+  <testcase name="catalogueLabelsSpeakToThePerson" classname="com.programmesport.experience.health.HealthEngineTest" time="0.0"/>
+  <testcase name="theWeightCurveStopsAtItsLastWeighInAndSaysSo" classname="com.programmesport.experience.health.HealthEngineTest" time="0.002"/>
+  <testcase name="absenceIsNeverDrawnAndEveryPlottedPointIsARealObservation" classname="com.programmesport.experience.health.HealthEngineTest" time="0.001"/>
+  <testcase name="unusualIsACountNeverADiagnosis" classname="com.programmesport.experience.health.HealthEngineTest" time="0.0"/>
+  <testcase name="noNightsIsAnHonestEmptyState" classname="com.programmesport.experience.health.HealthEngineTest" time="0.0"/>
+  <testcase name="daylightSavingDaysKeepTheirOwnValues" classname="com.programmesport.experience.health.HealthEngineTest" time="0.001"/>
+  <testcase name="nightsAreDatedByWakeCountedOnceAndNeverGivenInventedPhases" classname="com.programmesport.experience.health.HealthEngineTest" time="0.009"/>
+  <testcase name="anActivitySeenTwiceCountsOnceAndEmptyWeeksCountZero" classname="com.programmesport.experience.health.HealthEngineTest" time="0.0"/>
+  <testcase name="aDayWithoutStepsIsAbsentNotZeroAndTodayIsPartial" classname="com.programmesport.experience.health.HealthEngineTest" time="0.005"/>
+  <testcase name="valuesNeverGainPrecisionTheyDoNotHave" classname="com.programmesport.experience.health.HealthEngineTest" time="0.0"/>
+  <testcase name="emptyAndLimitedHomesAreHonest" classname="com.programmesport.experience.health.HealthEngineTest" time="0.003"/>
+  <testcase name="theLatestValueWinsTheReadCauseComesFirstAndSilencesAreInDays" classname="com.programmesport.experience.health.HealthEngineTest" time="0.002"/>
+  <testcase name="usualRangeNeedsEnoughPriorObservationsAndIsPersonal" classname="com.programmesport.experience.health.HealthEngineTest" time="0.001"/>
+  <testcase name="october5To15DistinguishesAReadSourceFromAnEmptyOneAndFromSamsung" classname="com.programmesport.experience.health.HealthEngineTest" time="0.001"/>
+  <testcase name="aggregatedDaysAreCalculationsAndSayItAndALimitedReadIsPartial" classname="com.programmesport.experience.health.HealthEngineTest" time="0.001"/>
+  <testcase name="inspectionAlwaysLandsOnARealObservationAndStepsAreAccessible" classname="com.programmesport.experience.health.HealthEngineTest" time="0.001"/>
+  <testcase name="heartDistributionCountsMeasuresNotTimeAndPressureIsPairedStrictly" classname="com.programmesport.experience.health.HealthEngineTest" time="0.008"/>
+  <testcase name="homeShowsOnlyWhatExistsAndSaysChangesAndSilencesFactually" classname="com.programmesport.experience.health.HealthEngineTest" time="0.017"/>
+  <testcase name="theHeadlineNamesOnlyTheReadCauseThatIsKnown" classname="com.programmesport.experience.health.HealthEngineTest" time="0.008"/>
+  <testcase name="aDailyValueReceivedTodayIsCompleteOnlyQuantitiesArePartial" classname="com.programmesport.experience.health.HealthEngineTest" time="0.002"/>
+  <testcase name="sourcesAreNeverMixedAndDuplicatesCountOnce" classname="com.programmesport.experience.health.HealthEngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

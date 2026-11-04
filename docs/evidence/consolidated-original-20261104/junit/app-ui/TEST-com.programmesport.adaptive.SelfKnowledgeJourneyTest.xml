@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SelfKnowledgeJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:42:47.519Z" hostname="9539f5c5dc39" time="0.22">
+  <properties/>
+  <testcase name="dark" classname="com.programmesport.adaptive.SelfKnowledgeJourneyTest" time="0.103"/>
+  <testcase name="light" classname="com.programmesport.adaptive.SelfKnowledgeJourneyTest" time="0.054"/>
+  <testcase name="largeText" classname="com.programmesport.adaptive.SelfKnowledgeJourneyTest" time="0.062"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

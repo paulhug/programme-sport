@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthSummaryRecipeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:31:39.576Z" hostname="9539f5c5dc39" time="14.234">
+  <properties/>
+  <testcase name="keysetPagesCoverEveryRevisionExactlyOnceAndMutationDiscardsTheWholeSummary" classname="com.programmesport.adaptive.HealthSummaryRecipeTest" time="0.14"/>
+  <testcase name="denseArchiveSearchCanReturnASmallCompleteResultWithoutRemovingOverviewLimits" classname="com.programmesport.adaptive.HealthSummaryRecipeTest" time="6.032"/>
+  <testcase name="cancellingAStreamDoesNotPublishAPartialSummaryOrChangeSources" classname="com.programmesport.adaptive.HealthSummaryRecipeTest" time="0.105"/>
+  <testcase name="differentSourcesAndUnitsNeverMergeInGlobalBuckets" classname="com.programmesport.adaptive.HealthSummaryRecipeTest" time="0.018"/>
+  <testcase name="globalAndFamiliesBeyond20000HeadersAreSummarisedBySourceAndYearWithoutZeros" classname="com.programmesport.adaptive.HealthSummaryRecipeTest" time="7.934"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

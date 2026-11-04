@@ -1,0 +1,19 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/GuideThumbnail2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GuideThumbnail2027.kt
+@@ -37,9 +37,13 @@
+     androidx.compose.runtime.key(exerciseId, MaterialTheme.colorScheme.surface) {
+     val dark = MaterialTheme.colorScheme.surface.luminance() < .2f
+     val thumb by produceState(GuideThumbnailCache.peek(exerciseId, dark)?.let { Result.success(it) }, exerciseId, dark) {
+-        if (value == null) value = withContext(Dispatchers.Default) {
+-            try { Result.success(GuideThumbnailCache.get(exerciseId, dark)) }
+-            catch (c: CancellationException) { throw c } catch (e: Exception) { Result.failure(e) }
++        // The host continuation interceptor may resume on the calculation worker.
++        // Own publication on Android Main; compilation and shaping stay off Main.
++        if (value == null) withContext(Dispatchers.Main.immediate) {
++            value = withContext(Dispatchers.Default) {
++                try { Result.success(GuideThumbnailCache.get(exerciseId, dark)) }
++                catch (c: CancellationException) { throw c } catch (e: Exception) { Result.failure(e) }
++            }
+         }
+     }
+     val shape = RoundedCornerShape(percent = 24)

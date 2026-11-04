@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.D37ManualProtocolCompatibilityTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:53:36.139Z" hostname="9539f5c5dc39" time="0.009">
+  <properties/>
+  <testcase name="legacyNineFieldManualJsonKeepsItsExactBytesAndUnknownNewFields" classname="com.programmesport.D37ManualProtocolCompatibilityTest" time="0.002"/>
+  <testcase name="personalDirectionAndBothExplicitPoleChoicesRoundTripWithoutChangingObservedTime" classname="com.programmesport.D37ManualProtocolCompatibilityTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

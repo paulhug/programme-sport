@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:16:03.494Z" hostname="9539f5c5dc39" time="1.155">
+  <properties/>
+  <testcase name="longFineWindowUsesTrueCountsExtremaAndWeightedMeanWithoutFillingEmptyDays" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.074"/>
+  <testcase name="livePermissionIsCheckedBeforeOpenAndRevocationBeforeDeliveryWithdrawsFacts" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.042"/>
+  <testcase name="selectionReReadsCorrectionsAndRevisionsAtSendAndKeepsSourceUnitAndRawArchiveSeparate" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.053"/>
+  <testcase name="disabledAbsentAndOversizedAccessNeverCallPortAndSelectionOnlyAppliesToChosenMessage" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.091"/>
+  <testcase name="limitedReaderNeverDeliversAReassuringSubset" classname="com.programmesport.adaptive.AssistantHealthMetricArchiveTest" time="0.889"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

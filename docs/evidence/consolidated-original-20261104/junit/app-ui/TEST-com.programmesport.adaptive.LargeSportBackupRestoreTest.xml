@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LargeSportBackupRestoreTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:34:21.007Z" hostname="9539f5c5dc39" time="30.633">
+  <properties/>
+  <testcase name="cancellationAfterFirstInsertRollsBackAndDisposesLocalStage" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="1.076"/>
+  <testcase name="authenticated416EventArchiveOver50MiBReopensWithExactHistoryAndHeldPath" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="16.452"/>
+  <testcase name="restoresOver50MiBAndPreservesHistoryTombstoneAndIdempotence" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="12.178"/>
+  <testcase name="failureDuringCanonicalInsertRollsBackEverything" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="0.919"/>
+  <system-out><![CDATA[SYNTHETIC_LARGE_RESTORE phase=canonical-small-fixture elapsedMs=0
+SYNTHETIC_LARGE_RESTORE phase=stream-real-v1-archive elapsedMs=489
+SYNTHETIC_LARGE_RESTORE plainBytes=54112032 encryptedBytes=54112093 events=416 expectedHeads=4 plainSha256=0abfea11b5dc7a6827f87a0cbe5f9b9ee7f8ec42aa3f9d20d92f79c08fadbc7f encryptedSha256=ecb056a1995e74f76e02c9bd579b39b2d637e187652265dfa2d6c6b826283219
+SYNTHETIC_LARGE_RESTORE phase=authenticate-and-stage elapsedMs=2403
+SYNTHETIC_LARGE_RESTORE phase=canonical-large-restore elapsedMs=4993
+SYNTHETIC_LARGE_RESTORE phase=close-and-second-room elapsedMs=7583
+SYNTHETIC_LARGE_RESTORE phase=idempotent-retry-after-reopen elapsedMs=7589
+SYNTHETIC_LARGE_RESTORE phase=exact-journal-and-projection elapsedMs=14592
+SYNTHETIC_LARGE_RESTORE journalSha256=b9570a1e6fa4d33b153b0152b0eeb775b233d7e4050c15887cfdcf0a78df15b0
+SYNTHETIC_LARGE_RESTORE phase=passed-and-staging-clean elapsedMs=16402
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

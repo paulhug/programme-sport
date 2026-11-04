@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OfflineAntimeridianTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:00:01.537Z" hostname="9539f5c5dc39" time="0.031">
+  <properties/>
+  <testcase name="manyPointsStayBounded" classname="com.programmesport.OfflineAntimeridianTest" time="0.027"/>
+  <testcase name="greenwichStaysOneBoxAcrossZero" classname="com.programmesport.OfflineAntimeridianTest" time="0.0"/>
+  <testcase name="highLatitudeWidensLongitudeNotTheFormula" classname="com.programmesport.OfflineAntimeridianTest" time="0.0"/>
+  <testcase name="crossingBothDirectionsSplitsWithoutAWorldBox" classname="com.programmesport.OfflineAntimeridianTest" time="0.0"/>
+  <testcase name="ordinaryBoxIsUnchangedAndSingle" classname="com.programmesport.OfflineAntimeridianTest" time="0.001"/>
+  <testcase name="marginPast180IsTwoSmallBoxesNotARefusalAsTooLarge" classname="com.programmesport.OfflineAntimeridianTest" time="0.001"/>
+  <testcase name="severalCrossingsStayLocal" classname="com.programmesport.OfflineAntimeridianTest" time="0.0"/>
+  <testcase name="longitudeAtTheCutAndInvalidGeometry" classname="com.programmesport.OfflineAntimeridianTest" time="0.0"/>
+  <testcase name="pointsPolygonsAndOrdinaryLines" classname="com.programmesport.OfflineAntimeridianTest" time="0.002"/>
+  <testcase name="clipDoesNotDrawTheLongWayThroughGreenwich" classname="com.programmesport.OfflineAntimeridianTest" time="0.0"/>
+  <system-out><![CDATA[ANTIMERIDIAN 20000 points : 16.5 ms, 1 emprise ; 400 franchissements : 7.7 ms, 2 emprises
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningSheetReachabilityTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:39:47.072Z" hostname="9539f5c5dc39" time="0.184">
+  <properties/>
+  <testcase name="everyFieldOfTheAddFormIsDisplayedOnceTheSheetIsExpanded" classname="com.programmesport.adaptive.PlanningSheetReachabilityTest" time="0.182"/>
+  <system-out><![CDATA[D82401 ouverture : planning-form-name=true, planning-form-sport-swim=true, planning-form-day-3=false, planning-form-time=false, planning-form-minutes-60=false, planning-form-until=false, planning-form-submit=false, planning-form-close=false
+D82401 après « Développer » : planning-form-name=true, planning-form-sport-swim=true, planning-form-day-3=true, planning-form-time=true, planning-form-minutes-60=true, planning-form-until=true, planning-form-submit=true, planning-form-close=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

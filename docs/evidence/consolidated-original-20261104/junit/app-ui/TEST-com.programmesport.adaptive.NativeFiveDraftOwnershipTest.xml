@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeFiveDraftOwnershipTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:35.062Z" hostname="9539f5c5dc39" time="0.003">
+  <properties/>
+  <testcase name="knownStoreFootprintIsAcceptedButNeverRemovedUntilRealStoreClears" classname="com.programmesport.adaptive.NativeFiveDraftOwnershipTest" time="0.001"/>
+  <testcase name="absentNamespaceReturnsExactlyToAbsenceWithoutTouchingSibling" classname="com.programmesport.adaptive.NativeFiveDraftOwnershipTest" time="0.001"/>
+  <testcase name="preexistingEmptyDirectoryIsRetained" classname="com.programmesport.adaptive.NativeFiveDraftOwnershipTest" time="0.0"/>
+  <testcase name="existingSnapshotAndEvenEmptyStageRefuseBeforeMutation" classname="com.programmesport.adaptive.NativeFiveDraftOwnershipTest" time="0.0"/>
+  <testcase name="unknownOrIncompleteOwnedFootprintIsNeverDeletedByPolicy" classname="com.programmesport.adaptive.NativeFiveDraftOwnershipTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:38:14.491Z" hostname="9539f5c5dc39" time="0.999">
+  <properties/>
+  <testcase name="cancellingTheDistinctConsentNeverStartsARecording" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="0.154"/>
+  <testcase name="recordingIsReachableInTheExistingOutdoorPlannerHost" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="0.27"/>
+  <testcase name="visibleCommandsStartPauseRestoreTheInterfaceResumeAndFinishTheActualService" classname="com.programmesport.adaptive.OutdoorRecordingJourneyTest" time="0.571"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

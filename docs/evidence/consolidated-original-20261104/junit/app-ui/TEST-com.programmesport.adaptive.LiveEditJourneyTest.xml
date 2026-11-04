@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LiveEditJourneyTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:35:12.185Z" hostname="9539f5c5dc39" time="28.384">
+  <properties/>
+  <testcase name="pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.624"/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.169"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.808"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.547"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.486"/>
+  <testcase name="pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="6.538"/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="2.217"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.441"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.852"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.872"/>
+  <testcase name="pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="7.258"/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="2.205"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.461"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.96"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.827"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

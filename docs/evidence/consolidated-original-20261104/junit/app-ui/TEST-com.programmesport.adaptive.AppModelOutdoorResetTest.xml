@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AppModelOutdoorResetTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:15:37.233Z" hostname="9539f5c5dc39" time="0.202">
+  <properties/>
+  <testcase name="resetThatReportsLocalErasureAlsoRemovesTheOutdoorSnapshotAndRetainedRoadbook" classname="com.programmesport.adaptive.AppModelOutdoorResetTest" time="0.201"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

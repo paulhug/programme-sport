@@ -1,0 +1,68 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt
+index 94fd4e6..57eb420 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt
+@@ -111,15 +111,17 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
+     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+     val data by produceState<StoryData?>(null, world) {
+         val w = world ?: return@produceState
+-        value = withContext(Dispatchers.Default) {
+-            runCatching {
+-                val book = Chapters.book(w)
+-                val reports = w.sessions.filter { it.finished != null }.associate { s ->
+-                    s.id to TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), w.zone)
+-                }
+-                val records = book.years.flatMap { it.months }.flatMap { it.moments }.mapNotNull { (it.node as? SelfNode.SetRecord)?.sessionId }.toSet()
+-                StoryData(book, reports, records, RecordsWall.scene(w))
+-            }.getOrNull()
++        withContext(Dispatchers.Main.immediate) {
++            value = withContext(Dispatchers.Default) {
++                runCatching {
++                    val book = Chapters.book(w)
++                    val reports = w.sessions.filter { it.finished != null }.associate { s ->
++                        s.id to TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), w.zone)
++                    }
++                    val records = book.years.flatMap { it.months }.flatMap { it.moments }.mapNotNull { (it.node as? SelfNode.SetRecord)?.sessionId }.toSet()
++                    StoryData(book, reports, records, RecordsWall.scene(w))
++                }.getOrNull()
++            }
+         }
+     }
+     BackHandler(enabled = openId != null) { openId = null }
+@@ -403,8 +405,10 @@ private fun WeekRelief(weeks: List<Pair<String, Int>>) {
+ @Composable
+ private fun ChapterBody(c: Chapter) {
+     val ops by produceState<NativeDrawOps?>(null, c.id) {
+-        value = withContext(Dispatchers.Default) {
+-            runCatching { compileHolo(c.bodyHighlights.map { (id, v) -> Highlight(StructureId(id), role = when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) }) }.getOrNull()
++        withContext(Dispatchers.Main.immediate) {
++            value = withContext(Dispatchers.Default) {
++                runCatching { compileHolo(c.bodyHighlights.map { (id, v) -> Highlight(StructureId(id), role = when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) }) }.getOrNull()
++            }
+         }
+     }
+     Surface(shape = RoundedCornerShape(28.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth().testTag("chapter-body")) {
+@@ -455,7 +459,9 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
+     val context = LocalContext.current
+     val scope = rememberCoroutineScope()
+     val image by produceState<Bitmap?>(null, c.id) {
+-        value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.render(context, c) }.getOrNull() }
++        withContext(Dispatchers.Main.immediate) {
++            value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.render(context, c) }.getOrNull() }
++        }
+     }
+     // Survit à la rotation : le retour du sélecteur retrouve son fichier.
+     var pending by rememberSaveable { mutableStateOf<String?>(null) }
+@@ -710,8 +716,10 @@ private fun Wallpaper(content: @Composable () -> Unit) {
+ @Composable
+ private fun rememberGlanceFigure(g: GlanceSnapshot): NativeDrawOps? {
+     val ops by produceState<NativeDrawOps?>(null, g.highlights) {
+-        value = withContext(Dispatchers.Default) {
+-            runCatching { compileHolo(g.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (v >= .6f) HighlightRole.PRIMARY else HighlightRole.SECONDARY, intensity = v.coerceIn(.2f, 1f)) }) }.getOrNull()
++        withContext(Dispatchers.Main.immediate) {
++            value = withContext(Dispatchers.Default) {
++                runCatching { compileHolo(g.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (v >= .6f) HighlightRole.PRIMARY else HighlightRole.SECONDARY, intensity = v.coerceIn(.2f, 1f)) }) }.getOrNull()
++            }
+         }
+     }
+     return ops

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthMappingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:30:04.572Z" hostname="9539f5c5dc39" time="0.262">
+  <properties/>
+  <testcase name="manifestDeclaresArchiveReadFamiliesAndSeparateHistoryBackgroundCapabilities" classname="com.programmesport.adaptive.HealthMappingTest" time="0.083"/>
+  <testcase name="knownRecordCanBeCorrectedOutsideInitialWindowButFutureDataIsStillExcluded" classname="com.programmesport.adaptive.HealthMappingTest" time="0.1"/>
+  <testcase name="sdkSessionsUseElapsedTimeKeepUnknownsAndExcludeUnfinishedOrSelfRecords" classname="com.programmesport.adaptive.HealthMappingTest" time="0.022"/>
+  <testcase name="sdkMeasurementsRetainValueUnitIdAndSourceTimezoneWithoutCurrentValueInvention" classname="com.programmesport.adaptive.HealthMappingTest" time="0.033"/>
+  <testcase name="changeCreatedDuringTheReadIsKeptWithoutAcceptingFutureSourceData" classname="com.programmesport.adaptive.HealthMappingTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

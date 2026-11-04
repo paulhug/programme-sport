@@ -1,0 +1,38 @@
+--- a/engine-core/src/test/kotlin/com/programmesport/regional/RegionalMapTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/regional/RegionalMapTest.kt
+@@ -73,10 +73,10 @@
+ 
+         // Names that exist only in detailed tiles must follow the archive's zoom range.
+         val focus = GeoPoint(45.800, 6.970)
+-        fun namedTile(zoom: Int, point: GeoPoint, names: List<String>): PmTiles.BuiltTile {
++        fun namedTile(zoom: Int, point: GeoPoint, names: List<String>, kind: String = "alpine_hut"): PmTiles.BuiltTile {
+             val (x, y) = VectorTile.tileIndex(zoom, point.lon, point.lat)
+             return PmTiles.BuiltTile(zoom, x, y, VectorTile.encode(zoom, x, y, emptyList(), names.map {
+-                VectorTile.Place("alpine_hut", it, point.lat, point.lon, null)
++                VectorTile.Place(kind, it, point.lat, point.lon, null)
+             }))
+         }
+         val detailedFile = File(root, "detailed-labels.pmtiles")
+@@ -87,7 +87,8 @@
+         val scattered = List(12_000) { x -> PmTiles.BuiltTile(17, x, random.nextInt(1 shl 17), tinyMvt) }
+         detailedFile.writeBytes(PmTiles.build(
+             listOf(
+-                namedTile(12, focus, listOf("Vue générale")),
++                // A coarse overview is a settlement, not a hut whose CW076 display starts at z13.
++                namedTile(12, focus, listOf("Vue générale"), kind = "town"),
+                 namedTile(17, focus, listOf("Refuge détaillé") + List(30) { "Lieu $it" }),
+                 namedTile(17, GeoPoint(45.818, 6.988), listOf("Nom éloigné")),
+             ) + scattered,
+@@ -108,7 +109,11 @@
+         assertFalse(detailedLabels.any { it.text == "Vue générale" || it.text == "Nom éloigné" })
+         assertEquals("Only the five-by-five window around the centre is visited", 25, visitedTiles)
+         assertEquals(detailedLabels, RegionalLabels.visible(detailedArchive, card, 20, center = focus))
+-        assertEquals(listOf("Vue générale"), RegionalLabels.visible(detailedArchive, card, 0, center = focus).map { it.text })
++        val overviewLabels = RegionalLabels.visible(detailedArchive, card, 0, center = focus)
++        assertEquals(listOf("Vue générale"), overviewLabels.map { it.text })
++        assertEquals("town", overviewLabels.single().kind)
++        assertEquals(RegionalLabels.Role.SETTLEMENT, overviewLabels.single().role)
++        assertTrue(detailedLabels.all { it.role == RegionalLabels.Role.OUTDOOR_POI })
+         val cancelled = java.util.concurrent.CancellationException("Labels cancelled")
+         assertTrue(runCatching {
+             RegionalLabels.visible(detailedArchive, card, 17, center = focus) { throw cancelled }

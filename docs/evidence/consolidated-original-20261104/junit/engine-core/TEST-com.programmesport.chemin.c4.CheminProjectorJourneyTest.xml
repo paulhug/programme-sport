@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.CheminProjectorJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:29.488Z" hostname="9539f5c5dc39" time="0.113">
+  <properties/>
+  <testcase name="aKnownInsufficientCommonBudgetNeverBecomesTwoConcurrentProgrammes" classname="com.programmesport.chemin.c4.CheminProjectorJourneyTest" time="0.032"/>
+  <testcase name="dangerousOrUnconfirmedOrInventedSpecCannotPrescribe" classname="com.programmesport.chemin.c4.CheminProjectorJourneyTest" time="0.021"/>
+  <testcase name="marathonAndFifteenPullupsDoNotBecomeFortyTwoKilometresAndDeadHang" classname="com.programmesport.chemin.c4.CheminProjectorJourneyTest" time="0.013"/>
+  <testcase name="missingFactsProposeMeasurementNotAnInventedProgramme" classname="com.programmesport.chemin.c4.CheminProjectorJourneyTest" time="0.013"/>
+  <testcase name="aDeletedReferenceNeverReachesALegacySolver" classname="com.programmesport.chemin.c4.CheminProjectorJourneyTest" time="0.014"/>
+  <testcase name="oneProjectCombinesRunningAndStrengthWithRealReferencesAndUnchangedPrescriptions" classname="com.programmesport.chemin.c4.CheminProjectorJourneyTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

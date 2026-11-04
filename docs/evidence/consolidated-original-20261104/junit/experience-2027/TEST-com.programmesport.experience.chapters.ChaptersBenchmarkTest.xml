@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.chapters.ChaptersBenchmarkTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:14.047Z" hostname="9539f5c5dc39" time="1.835">
+  <properties/>
+  <testcase name="comparativeBenchmarkOracleVersusOptimized" classname="com.programmesport.experience.chapters.ChaptersBenchmarkTest" time="1.835"/>
+  <system-out><![CDATA[Chapters C-18 — banc comparatif avant/après (même JVM=17.0.20.1, Linux/amd64) ; oracle = algorithme d'origine 21e629f ; mesures entrelacées, médiane retenue.
+Chapters C-18 — 36 activités / 5 ans : faits=36, séries=24, chapitres=67 ; AVANT (oracle) médiane 6 ms [10/6/5/6/6] ; APRÈS médiane 5 ms [7/5/5/5/5] ; ×1.2
+Chapters C-18 — 2 000 activités / 5 ans (≈400 séances closes) : faits=2000, séries=1206, chapitres=67 ; AVANT (oracle) médiane 45 ms [45/51/44/47/34] ; APRÈS médiane 17 ms [23/20/15/15/17] ; ×2.6
+Chapters C-18 — 10 000 activités / 5 ans (≈2 000 séances closes) : faits=10000, séries=5856, chapitres=67 ; AVANT (oracle) médiane 143 ms [190/143/128] ; APRÈS médiane 50 ms [71/50/50] ; ×2.9
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

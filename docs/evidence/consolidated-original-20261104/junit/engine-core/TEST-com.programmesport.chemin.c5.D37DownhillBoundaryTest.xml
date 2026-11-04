@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D37DownhillBoundaryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:31.735Z" hostname="9539f5c5dc39" time="0.016">
+  <properties/>
+  <testcase name="transformedExistingD35SegmentStillPassesItsExactLegacyPlacementGuard" classname="com.programmesport.chemin.c5.D37DownhillBoundaryTest" time="0.006"/>
+  <testcase name="canonicalPlannedTechnicalDescentStillReservesD35SpacingWithoutProvingAnyLevel" classname="com.programmesport.chemin.c5.D37DownhillBoundaryTest" time="0.005"/>
+  <testcase name="observedTechnicalWorkAndAdmissibleJ2NeverBecomeAStrictD35ProgressionReference" classname="com.programmesport.chemin.c5.D37DownhillBoundaryTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -132,16 +132,19 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         }
     }
     val readingState by produceState<BodySceneState>(BodySceneState.Reading, world, layer, window, compare, region) {
-        value = withContext(Dispatchers.Default) {
-            runCatching {
-                val s = DigitalBody.scene(world, layer, window, compare && layer != BodyLayer.PAIN)
-                val role = when (layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
-                val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
-                    region?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
-                        .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
-                BodySceneState.Read(s, runCatching { compileHolo(highs) }.getOrNull())
-            }.getOrElse {
-                BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")
+        // Own UI publication explicitly; reading and rendering remain on Default.
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) {
+                runCatching {
+                    val s = DigitalBody.scene(world, layer, window, compare && layer != BodyLayer.PAIN)
+                    val role = when (layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
+                    val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
+                        region?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
+                            .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
+                    BodySceneState.Read(s, runCatching { compileHolo(highs) }.getOrNull())
+                }.getOrElse {
+                    BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")
+                }
             }
         }
     }
@@ -352,7 +355,10 @@ private fun BodyShareSheet(text: String, figure: NativeDrawOps, titleFr: String,
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     val image by produceState<android.graphics.Bitmap?>(null, text) {
-        value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.renderBody(context, figure, text) }.getOrNull() }
+        // Own UI publication explicitly; reading and rendering remain on Default.
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.renderBody(context, figure, text) }.getOrNull() }
+        }
     }
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
     val chooser = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {

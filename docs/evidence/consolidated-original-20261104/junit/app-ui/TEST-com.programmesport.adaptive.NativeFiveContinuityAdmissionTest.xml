@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeFiveContinuityAdmissionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:35.034Z" hostname="9539f5c5dc39" time="0.01">
+  <properties/>
+  <testcase name="aReaderAssertionFailureStillRestoresOnlyItsAlreadyAdmittedInitialFixture" classname="com.programmesport.adaptive.NativeFiveContinuityAdmissionTest" time="0.004"/>
+  <testcase name="absentWrongAndUnboundedMarkersCannotAuthorizeCleanupFromAFailedBefore" classname="com.programmesport.adaptive.NativeFiveContinuityAdmissionTest" time="0.005"/>
+  <testcase name="anAdmittedWriterOnlyInitializesWhileAnAdmittedReaderNeverResets" classname="com.programmesport.adaptive.NativeFiveContinuityAdmissionTest" time="0.0"/>
+  <testcase name="bothExistingD20OptInsAndTheSpecificContinuityOptInRemainRequired" classname="com.programmesport.adaptive.NativeFiveContinuityAdmissionTest" time="0.0"/>
+  <testcase name="aReusedWriterAndUncommittedOrSameProcessReaderNeverReachResetOrRestore" classname="com.programmesport.adaptive.NativeFiveContinuityAdmissionTest" time="0.0"/>
+  <testcase name="allInstalledD20ActorsAndUidMustAgreeBeforeEitherPhaseCanMutate" classname="com.programmesport.adaptive.NativeFiveContinuityAdmissionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

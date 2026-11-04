@@ -1,0 +1,34 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/DataSourcesJourney20261031Test.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/DataSourcesJourney20261031Test.kt
+index b1ade81..f1f19c6 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/DataSourcesJourney20261031Test.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/DataSourcesJourney20261031Test.kt
+@@ -3,8 +3,7 @@ package com.programmesport.adaptive
+ import androidx.compose.ui.test.*
+ import androidx.lifecycle.ViewModelProvider
+ import com.programmesport.healtharchive.HealthDataFiles
+-import java.time.LocalDate
+-import java.time.ZoneId
++import java.time.Instant
+ import org.junit.Rule
+ import org.junit.Test
+ import org.junit.runner.RunWith
+@@ -67,11 +66,15 @@ class DataSourcesJourney20261031Test {
+             compose.onNodeWithText("Retour").performScrollTo().performClick()
+             awaitText("Aucune donnée Santé pour l'instant")
+             // 3. Des données arrivent : la consultation les montre, données réelles et sources.
+-            val today = LocalDate.now(ZoneId.systemDefault())
+-            fun at(hour: Int) = today.atTime(hour, 0).atZone(ZoneId.systemDefault()).toInstant()
++            // All observations precede both this import and the home's earlier captured now.
++            // Civil times such as today 08:00 would correctly stay hidden during a night run.
++            val importedAt = Instant.now()
++            val weightAt = importedAt.minusSeconds(2 * 3600L)
++            val stepsFrom = importedAt.minusSeconds(90 * 60L)
++            val stepsUntil = importedAt.minusSeconds(30 * 60L)
+             HealthFactFixture.put(database.data, listOf(
+-                HealthFactFixture.record("w", a = at(8), b = at(8), v = 81, type = "WeightRecord"),
+-                HealthFactFixture.record("s", a = at(9), b = at(10), v = 6_000, type = "StepsRecord"),
++                HealthFactFixture.record("w", a = weightAt, b = weightAt, v = 81, type = "WeightRecord"),
++                HealthFactFixture.record("s", a = stepsFrom, b = stepsUntil, v = 6_000, type = "StepsRecord"),
+             ))
+             cache.set(HealthDataFiles, database.data)
+             compose.onNodeWithTag("nav-today").performClick()
