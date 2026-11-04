@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreRasterContentCacheTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T19:04:18.829Z" hostname="9539f5c5dc39" time="0.165">
+  <properties/>
+  <testcase name="aFreshAuthorizedRepresentationSurvivesANewCacheInstanceWithoutKeepingTheUrlOrOwner" classname="com.programmesport.adaptive.MapLibreRasterContentCacheTest" time="0.03"/>
+  <testcase name="noStoreAmbiguousExpiredAndUnknownFreshnessRetireThePreviousCopy" classname="com.programmesport.adaptive.MapLibreRasterContentCacheTest" time="0.061"/>
+  <testcase name="corruptMisboundAndOverBudgetContentCannotBecomeAReadableTile" classname="com.programmesport.adaptive.MapLibreRasterContentCacheTest" time="0.032"/>
+  <testcase name="theOriginalServerDeadlineAndAgeAreNotResetByReopenOrRead" classname="com.programmesport.adaptive.MapLibreRasterContentCacheTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

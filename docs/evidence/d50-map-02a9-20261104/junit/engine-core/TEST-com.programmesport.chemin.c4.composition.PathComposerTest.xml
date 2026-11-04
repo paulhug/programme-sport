@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.composition.PathComposerTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-04T18:59:21.822Z" hostname="9539f5c5dc39" time="0.226">
+  <properties/>
+  <testcase name="least determining coverage and guard ceiling control seal" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.01"/>
+  <testcase name="an official marathon protocol never fabricates a personal reference or sessions" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.026"/>
+  <testcase name="plans retain identity provenance and conditional common ledger" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.006"/>
+  <testcase name="matching forged method cannot qualify an unknown condition" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.006"/>
+  <testcase name="known daily budgets cannot pool across days or ambitions" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.007"/>
+  <testcase name="refusal clarify confirmation and stale capacities block all prescriptions" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.006"/>
+  <testcase name="unknown remains unknown without blocking conservative candidates" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.03"/>
+  <testcase name="known windows must fit whole solver prescription" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.009"/>
+  <testcase name="maintenance softDays never adds a recovery interval to easy work" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.009"/>
+  <testcase name="qualified library remains covered when personal reference missing" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.007"/>
+  <testcase name="inadmissible scope missing protocol and named tests fail closed" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.035"/>
+  <testcase name="ambiguous civil starts are never fit witnesses" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.013"/>
+  <testcase name="shared recovery ledger spaces candidates without future journal evidence" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.029"/>
+  <testcase name="restriction and recovery prevent unsafe prescription without editing plan" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.014"/>
+  <testcase name="canonical commitments debit common budget without becoming completed evidence" classname="com.programmesport.chemin.c4.composition.PathComposerTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D49InvalidTimezoneEntryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T18:59:18.842Z" hostname="9539f5c5dc39" time="0.68">
+  <properties/>
+  <testcase name="invalidStoredTimezoneRefusesAtTheRealProjectorInsteadOfThrowingOrUsingUtc" classname="com.programmesport.chemin.c4.D49InvalidTimezoneEntryTest" time="0.677"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
