@@ -11,6 +11,7 @@ import subprocess
 
 REF = 'refs/heads/diagnostic/native-ready-v1-recovery-20261105'
 COMPOSE_REF = 'refs/heads/diagnostic/native-compose-ready-v1-20261105'
+COMPOSE35_REF = 'refs/heads/diagnostic/native-compose-ready-api35-v1-20261105'
 TARGETS = (Path('/usr/share/dotnet'), Path('/usr/share/swift'), Path('/usr/local/swift'))
 MINIMUM_FREE_BYTES = 8_500_000_000  # Decimal GB; no emulator partition reduction.
 PROTECTED_ENV = ('ANDROID_HOME', 'ANDROID_SDK_ROOT', 'JAVA_HOME', 'SPORT_TEST_JAVA_HOME',
@@ -18,7 +19,7 @@ PROTECTED_ENV = ('ANDROID_HOME', 'ANDROID_SDK_ROOT', 'JAVA_HOME', 'SPORT_TEST_JA
 
 
 def require_runner():
-    if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted' or os.environ.get('GITHUB_REF') not in (REF, COMPOSE_REF):
+    if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted' or os.environ.get('GITHUB_REF') not in (REF, COMPOSE_REF, COMPOSE35_REF):
         raise RuntimeError('EXACT_DISPOSABLE_RECOVERY_RUNNER_REQUIRED')
 
 

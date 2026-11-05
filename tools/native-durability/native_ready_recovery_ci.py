@@ -125,11 +125,24 @@ def run(command, cwd, log, timeout=120):
         raise RuntimeError('COMMAND_FAILED_' + str(result.returncode))
 
 
+def require_api_profile(api, oracle, required_ref):
+    if type(api) is not int or api not in (34, 35):
+        raise SystemExit('EXACT_SUPPORTED_EMULATOR_API_REQUIRED')
+    if api == 35 and (oracle != 'COMPOSE' or required_ref != recovery_disk.COMPOSE35_REF):
+        raise SystemExit('API35_COMPOSE_REF_ONLY')
+    if api == 34 and required_ref == recovery_disk.COMPOSE35_REF:
+        raise SystemExit('API35_REF_REQUIRES_API35')
+    return api
+
+
 def main(*, oracle='SDK', required_ref=recovery_disk.REF,
-         test_class=CLASS, overlay_specs=None, prerequisite=None, output_name='native-ready-recovery-ci', reuse_build=True):
+         test_class=CLASS, overlay_specs=None, prerequisite=None, output_name='native-ready-recovery-ci', reuse_build=True, api=34):
     root = Path(__file__).resolve().parents[2]
     if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('GITHUB_REF') != required_ref:
         raise SystemExit('EXACT_DISPOSABLE_CI_REF_REQUIRED')
+    require_api_profile(api, oracle, required_ref)
+    if api == 35 and not callable(prerequisite):
+        raise SystemExit('API35_API34_PREREQUISITES_REQUIRED')
     sdk = Path(os.environ['SAMSUNG_SDK_AAR'])
     if sdk.stat().st_size != 501608 or hashlib.sha256(sdk.read_bytes()).hexdigest() != 'f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654':
         raise SystemExit('OFFICIAL_SAMSUNG_REQUIRED')
@@ -165,7 +178,7 @@ def main(*, oracle='SDK', required_ref=recovery_disk.REF,
             directory.mkdir()
             work = source_work if reuse_build else Path(os.environ['RUNNER_TEMP']) / (output_name + '-source-' + name)
             log = directory / 'commands.log'
-            row = {'source': sha, 'repeat': repeat, 'verdict': 'INFRA', 'exceptionClass': None, 'api': 34, 'abi': 'x86_64', 'gpu': 'swiftshader_indirect', 'freshAvd': True, 'smokePatchSha256': overlay_specs[-1][1], 'oracle': oracle, 'overlays': overlay_specs}
+            row = {'source': sha, 'repeat': repeat, 'verdict': 'INFRA', 'exceptionClass': None, 'api': api, 'abi': 'x86_64', 'gpu': 'swiftshader_indirect', 'freshAvd': True, 'smokePatchSha256': overlay_specs[-1][1], 'oracle': oracle, 'overlays': overlay_specs}
             row['buildReused'] = reuse_build and prepared
             row['sourceTree'] = subprocess.check_output(['git', 'rev-parse', sha + '^{tree}'], cwd=root, text=True).strip()
             rows.append(row)
@@ -193,7 +206,7 @@ def main(*, oracle='SDK', required_ref=recovery_disk.REF,
                     raise RuntimeError('REUSED_APK_IDENTITY_CHANGED')
                 # Fresh userdata and process on a fixed, CI-local emulator serial only.
                 with log.open('ab') as handle:
-                    created = subprocess.run([str(android / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '--name', avd, '--package', 'system-images;android-34;google_apis;x86_64', '--force'], input=b'no\n', stdout=handle, stderr=subprocess.STDOUT, timeout=60)
+                    created = subprocess.run([str(android / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '--name', avd, '--package', f'system-images;android-{api};google_apis;x86_64', '--force'], input=b'no\n', stdout=handle, stderr=subprocess.STDOUT, timeout=60)
                 if created.returncode:
                     raise RuntimeError('AVD_CREATION_FAILED')
                 disk = recovery_disk.check_space(root, avd_home)
@@ -221,7 +234,7 @@ def main(*, oracle='SDK', required_ref=recovery_disk.REF,
                         time.sleep(1)
                     else:
                         raise RuntimeError('EMULATOR_BOOT_TIMEOUT')
-                    for key, expected in [('ro.kernel.qemu', '1'), ('ro.build.version.sdk', '34'), ('ro.product.cpu.abi', 'x86_64')]:
+                    for key, expected in [('ro.kernel.qemu', '1'), ('ro.build.version.sdk', str(api)), ('ro.product.cpu.abi', 'x86_64')]:
                         actual = subprocess.check_output([adb, '-s', serial, 'shell', 'getprop', key], timeout=10).decode().strip()
                         if actual != expected:
                             raise RuntimeError('DISPOSABLE_EMULATOR_PROPERTY_MISMATCH')
