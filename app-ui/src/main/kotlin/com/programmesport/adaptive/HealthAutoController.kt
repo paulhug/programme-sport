@@ -83,7 +83,9 @@ class HealthAutoController(
     }
 
     suspend fun refresh() = guarded {
+        val generation = preferences.load().generation
         val access = gateway.access()
+        if (preferences.load().generation != generation) return@guarded
         mutableAccess.value = access
         work.reconcile(access, System.currentTimeMillis(), ZoneId.systemDefault().id)
         // An in-flight read may change both the checkpoint and its status. Inspect them together.

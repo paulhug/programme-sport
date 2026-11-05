@@ -2347,6 +2347,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         health.discardPreview()
         closeShuttleAudio()
         globalSearchContext = GlobalSearchContext()
+        // The same VM survives the form epoch; an old SAF read must not restore its private review after erasure.
+        cancelActivityFileRead()
+        activityImportPreview.value = emptyList()
+        activityImportSelected.value = emptySet()
+        activityImportError.value = null
+        activityImportFailure.value = null
         dataEpoch.value++
         val erasedMessage = "Données locales effacées"
         val incompleteCleanup = "$erasedMessage. Le nettoyage du fond de carte reste incomplet ; ferme la carte puis réessaie la réinitialisation."
