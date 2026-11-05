@@ -1,0 +1,68 @@
+{
+  "source": "81748e34a125504c76096685b508718c1beae796",
+  "actualExit": 1,
+  "counts": {
+    "PASS": 9,
+    "FAIL": 1
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.StudioTemplateRereadJourneyTest",
+      "name": "theOpenModelCanBeRereadAfterAnExternalRevisionOnlyAfterReplacementConfirmation",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.StudioCloseDraftOwnershipJourneyTest",
+      "name": "typingDuringTheRequestedCloseWriteKeepsTheNewDraftOpenAndDurable",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.PlanningUndoReceiptJourneyTest",
+      "name": "addEditMoveCancelRestoreThenUndoKeepReceiptsAndWriteOnceEach",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.PlanningMoveDraftOwnershipJourneyTest",
+      "name": "aCompletedMoveCannotCloseTheNewerDateAndTimeDraft",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "name": "stalePreviewAndInvalidChoiceCannotPartiallyCommitABatch",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthConfirmationTransactionRevocationTest",
+      "name": "revocationWhileWaitingForTheRealJournalTransactionCannotCommitTheConfirmedPreview",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantSendAdmissionJourneyTest",
+      "name": "anAlreadyQueuedSendCannotConsumeTheNextDraftOrContextWhileAnOldReplyIsRetried",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantSendAdmissionJourneyTest",
+      "name": "anOldThreadsQueuedSendCannotEraseTheNewThreadsDraft",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+      "name": "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantContextRequestOwnershipJourneyTest",
+      "name": "anOldSendCannotPairTheNewPromptWithThePreviousContextInTheSameThread",
+      "status": "FAIL"
+    }
+  ],
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "headAfter": "81748e34a125504c76096685b508718c1beae796",
+  "cleanAfter": true,
+  "gatePassed": false,
+  "failedFixtureAnalysis": "Context request test after full idle invokes latest clickable-node callback; e197 and this failure do not establish stale-handler product fault. Actual effect-before-recomposition protocol pending."
+}
