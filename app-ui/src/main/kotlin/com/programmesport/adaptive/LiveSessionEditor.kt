@@ -309,9 +309,15 @@ fun LiveSessionEditor(
                 )
             draftChanged = true
             operation = "Vérification de la dose, du matériel et des contraintes…"
-            vm.reviewLiveEdit(original, edit, { error = it; operation = null }) {
-                review = it
-                error = null
+            val request = ++generation
+            vm.reviewLiveEdit(original, edit, {
+                if (request == generation) error = it
+                operation = null
+            }) {
+                if (request == generation) {
+                    review = it
+                    error = null
+                }
                 operation = null
             }
         } catch (e: Exception) {

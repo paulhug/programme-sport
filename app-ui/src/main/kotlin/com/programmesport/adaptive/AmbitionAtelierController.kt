@@ -160,8 +160,8 @@ internal class AmbitionAtelierController(
     fun closeEditor() {
         if (action.value?.phase == ActionPhase.WRITING) return
         dismissReview()
-        if (editingGoalId.value == null) return
         ++generation; work?.cancel(); busy.value = false
+        if (editingGoalId.value == null) return
         editingGoalId.value = null; openingGoal = false
         val saved = creationBeforeEdit
         creationBeforeEdit = null
