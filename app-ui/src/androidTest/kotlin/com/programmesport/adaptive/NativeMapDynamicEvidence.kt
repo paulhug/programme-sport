@@ -161,7 +161,11 @@ internal class NativeMapDynamicEvidence(
     private fun rendererActive() = !closed && !view.isDestroyed && view.isAttachedToWindow &&
         view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
         lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-    private fun queryAllowed() = querySafety.allows(view, rendererSurface(), rendererActive())
+    private fun queryAllowed(): Boolean {
+        val surface = rendererSurface()
+        querySafety.observeSurface(surface)
+        return querySafety.allows(view, surface, rendererActive())
+    }
     @Volatile private var epoch = 0L
     private var opening = MapLoadSnapshot()
     private var openingRasterCache: MapLibreRasterCacheSnapshot? = null
@@ -173,19 +177,23 @@ internal class NativeMapDynamicEvidence(
     private val idleListener = MapLibreMap.OnCameraIdleListener { cameraIdle.incrementAndGet() }
     private val frameListener = MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
         // SDK callbacks do not promise Android Main. Only the scalar witness is thread independent.
+        val onMain = Looper.myLooper() == Looper.getMainLooper()
+        if (onMain) querySafety.observeSurface(rendererSurface())
         val generation = querySafety.generation()
         sdk.frame(complete)
         val admitFrame = Runnable {
             // A queued pre-pause/style/detach frame must not admit a replacement renderer.
+            val surface = rendererSurface()
+            querySafety.observeSurface(surface)
             if (querySafety.generation() == generation) {
-                if (rendererActive()) querySafety.frame(view, rendererSurface(), generation) else querySafety.invalidate()
+                if (rendererActive()) querySafety.frame(view, surface, generation) else querySafety.invalidate()
                 if (inspectExistingStyleOnFrame && queryAllowed()) {
                     inspectExistingStyleOnFrame = false
                     if (map.style?.isFullyLoaded == true) sdk.ready(epoch)
                 }
             }
         }
-        if (Looper.myLooper() == Looper.getMainLooper()) admitFrame.run() else rendererMain.post(admitFrame)
+        if (onMain) admitFrame.run() else rendererMain.post(admitFrame)
     }
     private val tileListener = MapView.OnTileActionListener { operation, _, _, _, _, _, _ ->
         sdk.tile(NativeTileOperation.valueOf(operation.name))

@@ -7,6 +7,14 @@ internal class NativeMapQuerySafety {
     private var epoch = 0L
     private var frameView: Any? = null
     private var frameSurface: Any? = null
+    private var observedSurface: Any? = null
+    private var hasObservedSurface = false
+    @Synchronized fun observeSurface(surface: Any?) {
+        if (!hasObservedSurface) {
+            // The first real surface has no predecessor whose queued frames must be retired.
+            if (surface != null) { observedSurface = surface; hasObservedSurface = true }
+        } else if (surface !== observedSurface) { observedSurface = surface; invalidate() }
+    }
     @Synchronized fun generation(): Long = epoch
     @Synchronized fun frame(view: Any, surface: Any?, expectedGeneration: Long = generation()) {
         if (expectedGeneration != epoch) return

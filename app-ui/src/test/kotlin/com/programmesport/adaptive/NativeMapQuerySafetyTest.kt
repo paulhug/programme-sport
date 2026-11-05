@@ -48,4 +48,19 @@ class NativeMapQuerySafetyTest {
         assertFalse(safety.allows(view, surface, true))
     }
 
+    @Test fun replacingATextureWithoutDetachingTheViewInvalidatesAnAlreadyQueuedFrame() {
+        val safety = NativeMapQuerySafety(); val view = Any(); val firstSurface = Any(); val secondSurface = Any()
+        val queued = safety.generation()
+        safety.observeSurface(firstSurface)
+        assertEquals("The sole first frame remains admissible when its first surface is discovered", queued, safety.generation())
+        safety.frame(view, firstSurface, queued)
+        assertTrue(safety.allows(view, firstSurface, true))
+        safety.observeSurface(secondSurface)
+        safety.frame(view, secondSurface, queued)
+        assertFalse(safety.allows(view, secondSurface, true))
+        val fresh = safety.generation()
+        safety.frame(view, secondSurface, fresh)
+        assertTrue(safety.allows(view, secondSurface, true))
+    }
+
 }
