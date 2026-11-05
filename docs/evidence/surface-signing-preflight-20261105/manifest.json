@@ -1,0 +1,93 @@
+{
+  "authorFinal": "8ce0f65cf8d0552750f552e0f2bc31c9da942609",
+  "archive": "surface-signing-preflight-originals.tar.gz",
+  "archiveSha256": "fd56d5faf618064eebcf304571527c4656cb6a0396f3cf1d59e163a852323e68",
+  "regularMembers": 14,
+  "originals": [
+    {
+      "member": "author/red.log",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/red.log",
+      "bytes": 3177,
+      "sha256": "0804b10781bf730437a827ea060147adcd080febb5a9607acc0ef0dd92fbbf54"
+    },
+    {
+      "member": "author/green.log",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/green.log",
+      "bytes": 101,
+      "sha256": "4e1664efe6531364fd73a1dfaf2dc6e7e99bb853fef1efafdebed1bb9c4f9e92"
+    },
+    {
+      "member": "author/green16.log",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/green16.log",
+      "bytes": 101,
+      "sha256": "f0039ce5bff71f73c81b60e29cfb264d582cb9e244bc91e7c6bb69c86a1d6a9d"
+    },
+    {
+      "member": "author/exits.json",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/exits.json",
+      "bytes": 63,
+      "sha256": "5b119d0d95154d04faad9788531fc8bec77c5a07ee9026b184d5d046244cd479"
+    },
+    {
+      "member": "author/RECEPTION.json",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/RECEPTION.json",
+      "bytes": 1447,
+      "sha256": "b015facef2092add3f3772e46a40c443a765314098db0d0d6a637aca1986bc3c"
+    },
+    {
+      "member": "author/FINAL-RECEPTION.json",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/FINAL-RECEPTION.json",
+      "bytes": 1792,
+      "sha256": "be076188720e9d6f80f5ac4ce01ad52bcd2f812fa750e22e9cd040a210411c0f"
+    },
+    {
+      "member": "author/RETRAIT-RECEPTION.json",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/RETRAIT-RECEPTION.json",
+      "bytes": 832,
+      "sha256": "d5bb0157e86649622f0d1226711884f6ca1f4714dbd30a59b0f7112a3fe327e7"
+    },
+    {
+      "member": "author/INDEPENDENT-PREFLIGHT-REVIEW.json",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/INDEPENDENT-PREFLIGHT-REVIEW.json",
+      "bytes": 2558,
+      "sha256": "0f69abb710541c152a9ae698c123a01818e70877fc6ef47c10c1c5bf9c50ac24"
+    },
+    {
+      "member": "author/INDEPENDENT-TEST-REDUCTION-REVIEW.json",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/INDEPENDENT-TEST-REDUCTION-REVIEW.json",
+      "bytes": 575,
+      "sha256": "6886229bd55c680f3129fb6fac2966ee0d94419b886361ea3722a66fcd211947"
+    },
+    {
+      "member": "author/final16-combined.patch",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/final16-combined.patch",
+      "bytes": 3900,
+      "sha256": "698ef8e7e1ae4c41e814ffe153020decb1437631bfc8d45696ea9d52a51770e0"
+    },
+    {
+      "member": "author/combined.patch",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/combined.patch",
+      "bytes": 4371,
+      "sha256": "9f22b15ae1ca594a594a541b350346dd39d0f343e48c3524ed0dae022c9ccb13"
+    },
+    {
+      "member": "author/remove-unused-flag-test.patch",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/remove-unused-flag-test.patch",
+      "bytes": 1177,
+      "sha256": "bfbbae30717ebaff938649fedfba0bd1bdbd651122b34913c008a3d9c83549ea"
+    },
+    {
+      "member": "author/run_baseline.py",
+      "origin": "/workspace/surface-signing-no-go-preflight-evidence/run_baseline.py",
+      "bytes": 602,
+      "sha256": "4b496aa55c51469d85b30cdd64b310fdb6f68fe5c52c83e0119b325c7fbb546e"
+    },
+    {
+      "member": "root/ROOT-PYTHON-RECEPTION.json",
+      "origin": "/workspace/surface-signing-no-go-preflight-root-reception-20261105/ROOT-PYTHON-RECEPTION.json",
+      "bytes": 985,
+      "sha256": "04bda5ba100fa1272d8d410232edf50474bc337a255f430febff41eef0924c6d"
+    }
+  ],
+  "excluded": "Regenerable __pycache__ and already-pinned baseline_recipe.py; no original deleted."
+}
