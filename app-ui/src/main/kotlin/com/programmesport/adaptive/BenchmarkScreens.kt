@@ -20,6 +20,9 @@ import com.programmesport.*
 import com.programmesport.chemin.c5.ManualBenchmarkProtocols
 import kotlinx.coroutines.delay
 
+// D-51 bis: the watch/test link is reserved for 2028; manual results remain available.
+private const val BENCHMARK_HEALTH_CONNECT_ENABLED = false
+
 @Composable
 fun BenchmarkHub(
     vm: AppModel,
@@ -377,14 +380,14 @@ fun BenchmarkLiveScreen(
     val health by vm.benchmarkHealth.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
     val healthPermission = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
-        vm.refreshBenchmarkHealth(run.id)
+        if (BENCHMARK_HEALTH_CONNECT_ENABLED) vm.refreshBenchmarkHealth(run.id)
     }
     LaunchedEffect(run.id, run.stage) {
-        if (run.stage == BenchmarkStage.REVIEW) vm.refreshBenchmarkHealth(run.id)
+        if (BENCHMARK_HEALTH_CONNECT_ENABLED && run.stage == BenchmarkStage.REVIEW) vm.refreshBenchmarkHealth(run.id)
     }
     DisposableEffect(lifecycleOwner, run.id, run.stage) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME && run.stage == BenchmarkStage.REVIEW) vm.refreshBenchmarkHealth(run.id)
+            if (BENCHMARK_HEALTH_CONNECT_ENABLED && event == Lifecycle.Event.ON_RESUME && run.stage == BenchmarkStage.REVIEW) vm.refreshBenchmarkHealth(run.id)
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -657,7 +660,7 @@ fun BenchmarkScoreForm(
             Text("Résultat à confirmer", style = MaterialTheme.typography.headlineSmall)
             Text("Chronomètre relevé : ${run.elapsedMs?.let { clockText(it) } ?: "inconnu"}")
         }
-        if (!editing && mode in setOf(BenchmarkMode.RUN_DISTANCE, BenchmarkMode.RUN_TIME)) {
+        if (BENCHMARK_HEALTH_CONNECT_ENABLED && !editing && mode in setOf(BenchmarkMode.RUN_DISTANCE, BenchmarkMode.RUN_TIME)) {
             Panel("Mesures de ta course") {
                 Text(health?.message ?: "Recherche des mesures autorisées… La saisie manuelle reste disponible.")
                 if (!healthRefused) health?.proposal?.takeIf { it.runId == run.id }?.let { proposal ->
@@ -921,7 +924,7 @@ fun BenchmarkScoreForm(
                         metres,
                         bpm,
                     ) }
-                    if (healthApplied) {
+                    if (BENCHMARK_HEALTH_CONNECT_ENABLED && healthApplied) {
                         val proposal = requireNotNull(appliedProposal) { "Vérifie à nouveau les mesures ou corrige-les manuellement." }
                         require(health?.proposal == proposal) { "La proposition a changé. Vérifie-la à nouveau ou corrige manuellement." }
                         val versionAtConfirmation = draftVersion
