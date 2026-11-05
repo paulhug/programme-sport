@@ -1,0 +1,26 @@
+{
+  "receivedBy": "Root direct GitHub API calls",
+  "run": {
+    "id": 41964683975,
+    "head_sha": "188e54a134feae600f8f62a5d4db307dad67e633",
+    "head_branch": "diagnostic/native-compose-ready-api35-v1-20261105",
+    "event": "push",
+    "path": ".github/workflows/native-compose-ready-api35-v1-diagnostic.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1
+  },
+  "artifact": {
+    "id": 13388647859,
+    "size_in_bytes": 247164,
+    "digest": "sha256:44776d6f7e5ca2499d478699e47028d984c5f3c4e8223e1bae340dece25d07ac",
+    "expired": false,
+    "workflow_run": {
+      "id": 41964683975,
+      "repository_id": 1375828910,
+      "head_repository_id": 1375828910,
+      "head_branch": "diagnostic/native-compose-ready-api35-v1-20261105",
+      "head_sha": "188e54a134feae600f8f62a5d4db307dad67e633"
+    }
+  }
+}
