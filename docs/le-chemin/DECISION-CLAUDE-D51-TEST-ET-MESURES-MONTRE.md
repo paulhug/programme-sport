@@ -1,3 +1,7 @@
+# ANNULÉE le 5 novembre 2026 (D-51 bis)
+
+> Le propriétaire n'a jamais demandé ce rattachement pour cette version. Les données de la montre en quasi temps réel et l'application montre sont prévues pour la **version 2028**. Ce document ne vaut plus que comme note pour la V2.
+
 # D-51 — Tests guidés et mesures de la montre : le minimum de la V1
 
 *Claude, 4 novembre 2026. Répond aux relais du propriétaire sur #285 (`6642248189`, `6642456308`, `6642629862`). S'applique dans le cadre du gel D-22 : rien de nouveau qui retarde la V1.*
