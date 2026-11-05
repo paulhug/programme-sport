@@ -662,11 +662,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         proposalStamp = ProposalFreshness.stamp(trajectory, pack, input, tests, now)
     }
     val repo = (app as SportApplication).repo
-    internal val ambitionAtelier by lazy {
+    private val ambitionAtelierOwner = lazy {
         AmbitionAtelierController(viewModelScope, repo, pack, (app as SportApplication).createAmbitionDraftPersistence(),
             onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message },
             onError = { reason -> message.value = reason })
     }
+    internal val ambitionAtelier by ambitionAtelierOwner
     private val ambitionDeclarationOwner = lazy {
         AmbitionDeclarationController(viewModelScope, repo, pack,
             onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message; ambitionAtelier.refresh() },
@@ -2342,7 +2343,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         longExport = null
         healthAuto.disable()
         routeController.invalidate()
-        eraseAssistant(null) { repo.reset() }
+        val atelier = if (ambitionAtelierOwner.isInitialized()) ambitionAtelierOwner.value else null
+        atelier?.pauseForReset()
+        try {
+            eraseAssistant(null) { repo.reset() }
+            if (atelier != null) atelier.eraseAfterReset()
+            else withContext(Dispatchers.IO) {
+                getApplication<SportApplication>().createAmbitionDraftPersistence().clear()
+            }
+        } finally { atelier?.resumeAfterReset() }
         discardBackupPreview()
         health.discardPreviewAfterErasure()
         closeShuttleAudio()

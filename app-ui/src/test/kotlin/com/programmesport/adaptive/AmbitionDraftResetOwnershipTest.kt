@@ -25,7 +25,16 @@ import org.robolectric.util.ReflectionHelpers
 class AmbitionResetApplication : TestSportApplication() {
     private val draftKey by lazy { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
     internal val draftStore by lazy { EncryptedAmbitionDraftStore(this) { draftKey } }
-    internal override fun createAmbitionDraftPersistence(): AmbitionDraftPersistence = draftStore
+    internal var draftFactoryCalls = 0
+    internal val draftLoadsFinished = java.util.concurrent.atomic.AtomicInteger()
+    internal override fun createAmbitionDraftPersistence(): AmbitionDraftPersistence {
+        draftFactoryCalls++
+        return object : AmbitionDraftPersistence {
+            override fun load(): AmbitionDraft? = draftStore.load().also { draftLoadsFinished.incrementAndGet() }
+            override fun save(draft: AmbitionDraft) = draftStore.save(draft)
+            override fun clear() = draftStore.clear()
+        }
+    }
     internal fun reopenedDraftStore() = EncryptedAmbitionDraftStore(this) { draftKey }
     override fun createOutingStore() = OutingStore(object : OutingPersistence {
         private val data = linkedMapOf<String, List<String>>()
@@ -109,4 +118,40 @@ class AmbitionDraftResetOwnershipTest {
             }
         }
     }
+
+    @Test fun anAdmittedResetAlsoErasesTheEncryptedDraftBeforeTheAtelierWasEverOpened() {
+        val activity = compose.activity
+        val app = activity.application as AmbitionResetApplication
+        val vm = ViewModelProvider(activity)[AppModel::class.java]
+        val phrase = "SYNTHETIC private ambition before first opening"
+        val auth = ProtectedActionAuthentication(activity) { fail("Authentication is outside this admitted reset boundary") }
+        try {
+            owner.attach(app.fixtureJournalDatabase)
+            compose.repositoryFixture { app.draftStore.save(AmbitionDraft(phrase, "UNDERSTOOD", false)) }
+            assertEquals(phrase, compose.repositoryFixture { app.reopenedDraftStore().load()?.phrase })
+            assertEquals(0, app.draftFactoryCalls)
+            assertEquals(0, app.draftLoadsFinished.get())
+            compose.setContent { MaterialTheme {
+                val state by vm.state.collectAsState()
+                DataManagementScreen(vm, state, auth, back = {}, openBackup = {}, openCsvExport = {},
+                    openRestore = {}, openReset = { vm.reset() }, openHealthBackup = {})
+            } }
+            compose.awaitOrDump("actual VM ready without opening the atelier") { vm.state.value.loaded && !vm.busy.value }
+            val epoch = vm.dataEpoch.value
+            compose.onNodeWithText("Réinitialiser toutes les données locales").performScrollTo().performClick()
+            compose.awaitOrDump("admitted reset changes the form epoch") { !vm.busy.value && vm.dataEpoch.value == epoch + 1 }
+            assertTrue(compose.repositoryFixture { vm.repo.current() }.isEmpty())
+            assertEquals("Reset must not load a private draft merely to erase it", 0, app.draftLoadsFinished.get())
+            assertNull("Even an unopened atelier's durable draft must be erased", compose.repositoryFixture { app.reopenedDraftStore().load() })
+            lateinit var atelier: AmbitionAtelierController
+            compose.runOnIdle { atelier = vm.ambitionAtelier }
+            compose.awaitOrDump("the first real atelier load completes against the erased store") { app.draftLoadsFinished.get() == 1 }
+            compose.waitForIdle()
+            assertEquals("", atelier.presentation.value.phrase)
+            assertNull(atelier.action.value)
+            assertNull(atelier.configuration.value)
+            assertSame(vm, ViewModelProvider(activity)[AppModel::class.java])
+        } finally { compose.runOnIdle { activity.viewModelStore.clear() } }
+    }
+
 }

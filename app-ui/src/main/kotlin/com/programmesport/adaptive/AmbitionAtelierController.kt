@@ -23,6 +23,9 @@ internal class AmbitionAtelierController(
     private val onReceipt: (ActionReceipt) -> Unit,
     private val onError: (String) -> Unit,
 ) {
+    // Own all asynchronous draft work so reset can drain it before erasing the journal/store.
+    private fun newOwnerScope() = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
+    private var ownerScope = newOwnerScope()
     private var phrase = ""
     private var confirmed = false
     private var step = AtelierStep.UNDERSTOOD
@@ -53,7 +56,7 @@ internal class AmbitionAtelierController(
 
     init {
         val initial = generation
-        scope.launch {
+        ownerScope.launch {
             try {
                 val saved = withContext(Dispatchers.IO) { drafts.load() }
                 if (generation != initial || saved == null) return@launch
@@ -121,8 +124,8 @@ internal class AmbitionAtelierController(
         val previous = review
         val previousConfiguration = configurationReview
         review = null; configurationReview = null; action.value = null
-        if (previous != null) scope.launch(Dispatchers.IO) { repo.cancelAmbitionReview(previous) }
-        if (previousConfiguration != null) scope.launch(Dispatchers.IO) { repo.cancelAmbitionConfigurationReview(previousConfiguration) }
+        if (previous != null) ownerScope.launch(Dispatchers.IO) { repo.cancelAmbitionReview(previous) }
+        if (previousConfiguration != null) ownerScope.launch(Dispatchers.IO) { repo.cancelAmbitionConfigurationReview(previousConfiguration) }
     }
 
     /** Existing goals keep their exact phrase/status/target. Only declared protocol context can change. */
@@ -136,7 +139,7 @@ internal class AmbitionAtelierController(
         editingGoalId.value = goalId; openingGoal = true
         phrase = ""; confirmed = false; configuration.value = null
         project = null; questions = emptyList(); publish()
-        work = scope.launch {
+        work = ownerScope.launch {
             try {
                 val loaded = withContext(Dispatchers.Default) {
                     val facts = repo.ambitionFacts(pack)
@@ -172,6 +175,31 @@ internal class AmbitionAtelierController(
         if (confirmed) compose()
     }
 
+    /** Called only after reset admission, before the canonical erasure. No old writer may outlive it. */
+    suspend fun pauseForReset() {
+        ++generation
+        ownerScope.coroutineContext.job.cancelAndJoin()
+        work = null; persistence = null
+        busy.value = false; openingGoal = false
+        review = null; configurationReview = null; action.value = null
+    }
+
+    /** The journal has been erased; clear presentation and the drained private draft without loading it. */
+    suspend fun eraseAfterReset() {
+        phrase = ""; confirmed = false; step = AtelierStep.UNDERSTOOD
+        project = null; questions = emptyList(); configuration.value = null
+        editingGoalId.value = null; creationBeforeEdit = null
+        review = null; configurationReview = null; action.value = null
+        adoptedGoalId.value = null; notice.value = null
+        publish()
+        withContext(Dispatchers.IO) { drafts.clear() }
+    }
+
+    /** Also resumes editing if the canonical erasure failed; no previous asynchronous work is restored. */
+    fun resumeAfterReset() {
+        ownerScope = newOwnerScope()
+    }
+
     /** Consume navigation once. A committed creation is no longer a resumable draft. */
     fun consumeAdoptionNavigation(goalId: String) {
         if (adoptedGoalId.value != goalId) return
@@ -196,7 +224,7 @@ internal class AmbitionAtelierController(
         val selected = configuration.value
         val existingGoal = editingGoalId.value
         work?.cancel(); busy.value = true; dismissReview()
-        work = scope.launch {
+        work = ownerScope.launch {
             try {
                 val prepared = withContext(Dispatchers.Default) {
                     val facts = repo.ambitionFacts(pack)
@@ -231,7 +259,7 @@ internal class AmbitionAtelierController(
         if (checked == null && checkedConfiguration == null || action.value?.phase != ActionPhase.PREPARED) return
         review = null; configurationReview = null
         action.value = action.value?.let(ActionPresentation::writing)
-        scope.launch {
+        ownerScope.launch {
             try {
                 val permit = gateway.approveReviewed(checked?.request ?: requireNotNull(checkedConfiguration).request, false)
                 val receipt = withContext(Dispatchers.IO) {
@@ -242,7 +270,7 @@ internal class AmbitionAtelierController(
                 // publishing DONE/navigation, so a newly editable draft is saved AFTER it.
                 val cleanup = if (checked != null) {
                     val previous = persistence
-                    scope.launch(start = CoroutineStart.LAZY) {
+                    ownerScope.launch(start = CoroutineStart.LAZY) {
                         try {
                             previous?.join()
                             withContext(Dispatchers.IO) { drafts.clear() }
@@ -276,7 +304,7 @@ internal class AmbitionAtelierController(
         val selected = configuration.value
         val existingGoal = editingGoalId.value
         work?.cancel(); busy.value = true
-        work = scope.launch {
+        work = ownerScope.launch {
             try {
                 val composed = withContext(Dispatchers.Default) {
                     val facts = repo.ambitionFacts(pack)
@@ -334,7 +362,7 @@ internal class AmbitionAtelierController(
         val saved = AmbitionDraft(phrase, step.name, confirmed, configuration.value)
         val previous = persistence
         // Sequential atomic writes; a cancelled filesystem operation must not overwrite a newer draft.
-        persistence = scope.launch {
+        persistence = ownerScope.launch {
             previous?.join()
             try { withContext(Dispatchers.IO) { drafts.save(saved) } }
             catch (e: Exception) { failure(e, "Le brouillon n'a pas pu être conservé.") }
