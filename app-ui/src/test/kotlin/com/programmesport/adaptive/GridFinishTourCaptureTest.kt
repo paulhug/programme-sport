@@ -33,11 +33,12 @@ import org.robolectric.annotation.GraphicsMode
 class GridFinishTourCaptureTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    private var lastDiagnosticScroll: JSONObject? = null
     private val zone = ZoneId.systemDefault()
     private val today = java.time.LocalDate.now(zone)
     private fun at(daysAgo: Long, h: Int) = today.minusDays(daysAgo).atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
 
-    private fun capture(config: String, name: String) {
+    private fun capture(config: String, name: String, diagnostic: JSONObject? = null) {
         compose.waitForIdle(); Thread.sleep(300); compose.waitForIdle()
         val studio = name == "07-studio"
         if (studio) compose.awaitOrDump("Studio dialog laid out before exporting its actual window", 10_000) {
@@ -57,9 +58,12 @@ class GridFinishTourCaptureTest {
                 else isRoot() and SemanticsMatcher("pinned export root $id") { it.id == id }
             val root = compose.onNode(rootMatcher, useUnmergedTree = true)
             check(root.fetchSemanticsNode().id == id) { "Export window root changed before capture" }
+            val beforeReadStart = if (diagnostic != null) System.nanoTime() else 0L
             val before = root.printToString(maxDepth = 40)
+            val beforeReadEnd = if (diagnostic != null) System.nanoTime() else 0L
             val rootBounds = root.fetchSemanticsNode().boundsInRoot
             val studioDialog = if (studio) requireNotNull(ShadowDialog.getLatestDialog()).also { check(it.isShowing) } else null
+            val pixelReadStart = if (diagnostic != null) System.nanoTime() else 0L
             val bitmap = if (studio) {
                 // captureToImage can expose the Activity behind a Dialog under Robolectric.
                 // Draw the real, already-laid-out Dialog decor on Main; never substitute a mock image.
@@ -78,11 +82,40 @@ class GridFinishTourCaptureTest {
                 }
                 drawn
             } else root.captureToImage().asAndroidBitmap()
+            val pixelReadEnd = if (diagnostic != null) System.nanoTime() else 0L
             try {
+                val afterReadStart = if (diagnostic != null) System.nanoTime() else 0L
                 val after = root.printToString(maxDepth = 40)
+                val afterReadEnd = if (diagnostic != null) System.nanoTime() else 0L
                 if (studio) check(ShadowDialog.getLatestDialog() === studioDialog && studioDialog?.isShowing == true)
                 val afterNode = root.fetchSemanticsNode()
                 val stable = before == after && afterNode.id == id && afterNode.boundsInRoot == rootBounds
+                diagnostic?.let { context ->
+                    val traceDir = File(System.getProperty("java.io.tmpdir"), "grid-exercise-diagnostic")
+                    check(traceDir.isDirectory)
+                    fun hash(text: String) = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 255) }
+                    fun observed(tree: String) = JSONObject()
+                        .put("preparingPositionsTextPresent", tree.contains("Préparation des positions"))
+                        .put("stopAnimationActionTextPresent", tree.contains("Arrêter l’animation"))
+                        .put("startAnimationActionTextPresent", tree.contains("Animer les positions"))
+                    val stem = "attempt-${attempt + 1}"
+                    File(traceDir, "$stem.before.txt").writeText(before)
+                    File(traceDir, "$stem.after.txt").writeText(after)
+                    File(traceDir, "$stem.json").writeText(JSONObject()
+                        .put("context", context).put("attempt", attempt + 1)
+                        .put("beforeReadStartNs", beforeReadStart).put("beforeReadEndNs", beforeReadEnd)
+                        .put("pixelReadStartNs", pixelReadStart).put("pixelReadEndNs", pixelReadEnd)
+                        .put("afterReadStartNs", afterReadStart).put("afterReadEndNs", afterReadEnd)
+                        .put("rootIdBefore", id).put("rootIdAfter", afterNode.id)
+                        .put("rootBoundsBefore", rootBounds.toString()).put("rootBoundsAfter", afterNode.boundsInRoot.toString())
+                        .put("beforeSha256", hash(before)).put("afterSha256", hash(after))
+                        .put("beforeObserved", observed(before)).put("afterObserved", observed(after))
+                        .put("strictPairStable", stable)
+                        .put("pixelArtifactCandidate", if (stable) "$config-$name.png" else "$config-$name-rejected-${attempt + 1}.png")
+                        .put("limits", "Active diagnostic adds clock/serialization and file IO; semantic markers are observations, not internal loading/animation state.")
+                        .toString())
+                }
                 if (!stable) {
                     // Preserve rejected evidence separately; it is never the admitted PNG/tree pair.
                     val rejected = "$config-$name-rejected-${attempt + 1}"
@@ -128,6 +161,13 @@ class GridFinishTourCaptureTest {
         target.performTouchInput { swipeUp(startY = bottom * .85f, endY = top + bottom * .15f) }
         compose.awaitOrDump("content scroller advanced before lower-viewport export", 10_000) {
             target.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value() > before
+        }
+        if (System.getenv("GRID_EXERCISE_DIAGNOSTIC") == "1") {
+            val current = target.fetchSemanticsNode()
+            val afterRange = current.config[SemanticsProperties.VerticalScrollAxisRange]
+            lastDiagnosticScroll = JSONObject().put("observedReturnedNs", System.nanoTime())
+                .put("action", "fixture swipeUp").put("nodeId", current.id)
+                .put("valueBefore", before).put("valueAfter", afterRange.value()).put("maxAfter", afterRange.maxValue())
         }
     }
 
@@ -225,14 +265,65 @@ class GridFinishTourCaptureTest {
         tap("nav-training"); tap("space-tab-exercises"); capture(config, "05-exercices")
         val row = SemanticsMatcher("fiche") { it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("exercise-catalogue-") == true }
         compose.waitUntil(10_000) { compose.onAllNodes(row, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        compose.onAllNodes(row, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
-        compose.waitForIdle(); capture(config, "06-fiche-exercice"); back()
+        val traceExercise = config == "grand" && System.getenv("GRID_EXERCISE_DIAGNOSTIC") == "1"
+        val selectedRow = compose.onAllNodes(row, useUnmergedTree = true).onFirst()
+        val selectedTag = if (traceExercise) selectedRow.fetchSemanticsNode().config[SemanticsProperties.TestTag] else null
+        val clickStart = if (traceExercise) System.nanoTime() else 0L
+        selectedRow.performSemanticsAction(SemanticsActions.OnClick)
+        val clickReturned = if (traceExercise) System.nanoTime() else 0L
+        compose.waitForIdle()
+        val exerciseDiagnostic = if (traceExercise) {
+            val traceDir = File(System.getProperty("java.io.tmpdir"), "grid-exercise-diagnostic")
+            check(!traceDir.exists() && traceDir.mkdirs()) { "Never overwrite an earlier diagnostic" }
+            val actual = compose.activity.resources.configuration
+            check(actual.fontScale == 2f && actual.screenWidthDp == 360)
+            JSONObject().put("scenario", "original-large-tour-instrumented-phase06")
+                .put("fontScale", actual.fontScale).put("widthDp", actual.screenWidthDp).put("uiMode", actual.uiMode)
+                .put("selectedCatalogueTag", selectedTag).put("lastAction", "exercise catalogue OnClick")
+                .put("lastActionStartNs", clickStart).put("lastActionReturnedNs", clickReturned)
+                .put("fixtureScrollActionsAfterOpen", 0).put("fixtureAnimationActionsAfterOpen", 0)
+                .put("priorScope", "Original large tour phases01..05 retained; diagnostic only06")
+                .put("lastPriorFixtureScroll", lastDiagnosticScroll ?: JSONObject.NULL)
+                .put("sheetIdentityScope", "Semantic root id/bounds per attempt, not retained composition identity")
+                .also { File(traceDir, "scenario.json").writeText(it.toString()) }
+        } else null
+        capture(config, "06-fiche-exercice", exerciseDiagnostic); back()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Composer une séance").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Composer une séance").onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle()
         if (config == "grand-sombre") checkLargeStudioAddReachable(config)
         capture(config, "07-studio"); back()
         tap("top-settings"); capture(config, "08-parametres"); scrollDown(); capture(config, "08b-parametres-bas"); scrollSettingsToActualEnd(config); capture(config, "08c-parametres-fin"); back()
         tap("nav-map"); capture(config, "09-explorer")
+    }
+
+    /** One-scene discriminator; this is not the 15-screen tour or a physical rendering verdict. */
+    @Test @Config(fontScale = 2f)
+    fun largeExerciseCaptureDiscriminator() {
+        assumeTrue(System.getenv("GRID_TOUR") == "1")
+        val traceDir = File(System.getProperty("java.io.tmpdir"), "grid-exercise-diagnostic")
+        check(!traceDir.exists() && traceDir.mkdirs()) { "Never overwrite an earlier diagnostic" }
+        val actual = compose.activity.resources.configuration
+        check(actual.fontScale == 2f && actual.screenWidthDp == 360)
+        seed(); tap("nav-training"); tap("space-tab-exercises")
+        val row = SemanticsMatcher("exercise catalogue row") {
+            it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("exercise-catalogue-") == true
+        }
+        compose.awaitOrDump("actual catalogue row before single-scene capture", 10_000) {
+            compose.onAllNodes(row, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        val target = compose.onAllNodes(row, useUnmergedTree = true).onFirst()
+        val selectedTag = target.fetchSemanticsNode().config[SemanticsProperties.TestTag]
+        val clickStart = System.nanoTime()
+        target.performSemanticsAction(SemanticsActions.OnClick)
+        val clickReturned = System.nanoTime()
+        val context = JSONObject().put("scenario", "06-fiche-exercice-only-large")
+            .put("fontScale", actual.fontScale).put("widthDp", actual.screenWidthDp).put("uiMode", actual.uiMode)
+            .put("selectedCatalogueTag", selectedTag).put("lastAction", "exercise catalogue OnClick")
+            .put("lastActionStartNs", clickStart).put("lastActionReturnedNs", clickReturned)
+            .put("fixtureScrollActionsAfterOpen", 0).put("fixtureAnimationActionsAfterOpen", 0)
+            .put("sheetIdentityScope", "Semantic root id/bounds per attempt; no assertion of Android Dialog or retained composition identity")
+        File(traceDir, "scenario.json").writeText(context.toString())
+        capture("grand-cible", "06-fiche-exercice", context)
     }
 
     @Test fun light() = tour("clair")
