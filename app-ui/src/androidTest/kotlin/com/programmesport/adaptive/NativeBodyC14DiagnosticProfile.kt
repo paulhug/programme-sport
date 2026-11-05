@@ -31,6 +31,7 @@ internal class NativeBodyC14DiagnosticProfile(private val folder: File) : AutoCl
     }
     private class Stage(val name: String, val trace: File) {
         val ownsTrace = AtomicBoolean(false)
+        var startRequested = false
         var started = false
         var ownershipProven = false
         val stopped = CountDownLatch(1)
@@ -102,6 +103,7 @@ internal class NativeBodyC14DiagnosticProfile(private val folder: File) : AutoCl
             "C14_PROFILE_FD_LINKS_UNREADABLE"
         }
         val expected = stage.trace.canonicalPath
+        stage.startRequested = true
         Debug.startMethodTracingSampling(expected, TRACE_BUFFER_BYTES, SAMPLE_INTERVAL_US)
         stage.ownershipProven = traceDescriptorOpen(stage.trace)
         check(stage.ownershipProven) { "C14_PROFILE_ART_OWNERSHIP_UNPROVEN_NO_STOP_AUTHORITY" }
@@ -151,7 +153,7 @@ internal class NativeBodyC14DiagnosticProfile(private val folder: File) : AutoCl
                 threadStopped = !frameThread.isAlive
                 synchronized(gate) { frozen = true }
                 check(threadStopped && detached) { "C14_PROFILE_FRAME_CLEANUP_INCOMPLETE" }
-                check(stages.values.all { !it.started || (it.stopped.count == 0L && it.stopFailure == null) }) {
+                check(stages.values.all { !it.startRequested || (it.ownershipProven && it.stopped.count == 0L && it.stopFailure == null) }) {
                     "C14_PROFILE_SAMPLING_CLEANUP_INCOMPLETE"
                 }
             }
@@ -165,6 +167,7 @@ internal class NativeBodyC14DiagnosticProfile(private val folder: File) : AutoCl
             .put("frameWindowStartSystemNanoTime", stage.nanoStart).put("frameWindowEndSystemNanoTime", stage.nanoEnd)
             .put("traceFile", stage.trace.name).put("traceBytes", stage.trace.takeIf { it.isFile }?.length() ?: JSONObject.NULL)
             .put("traceCompleteness", "inspect_ART_header_for_overflow_not_automatically_certified")
+            .put("samplingCleanupKnown", !stage.startRequested || (stage.ownershipProven && stage.stopped.count == 0L && stage.stopFailure == null))
             .put("ownershipProof", if (stage.ownershipProven) "ART_open_fd_to_our_fresh_trace_file" else "unproven_no_stop_authority")
             .put("watchdogStopped", stage.deadlineStopped).put("samplingStopFailure", stage.stopFailure ?: JSONObject.NULL))
         val rows = JSONArray()
