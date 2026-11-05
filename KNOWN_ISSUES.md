@@ -1,5 +1,7 @@
 # Réserves V1 actuelles — source reçue 756308, verdicts séparés
 
+Réception Studio supplémentaire : `fa92dfed` rouge causal (reprise autosave après correction bloquée), `1e2b6938` trois PASS/OS0 ; texte corrigé durable, dose appliquée inchangée. Full neuf des neuf modules réellement lancé sur `1e2b6938` à16:44:48UTC, sans filtre et avec compilation AndroidTest/Lint frais ; verdict en attente. Les sources ciblées antérieures restent distinctes, pas un Full composite.
+
 ## État courant — correctifs locaux et qualifications distinctes
 
 Candidate locale issue de `615ac5b1` et de la garde de requête Assistant reçue ensuite, non publiée : correctifs de propriété des brouillons Studio/Planning, admission/contexte Assistant et confirmation Santé reçus ; leur présence ne constitue pas une qualification verte.

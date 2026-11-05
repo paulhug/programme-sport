@@ -21,3 +21,7 @@ Production suivie byte-identique entre81748e34 et36df76c2 ; seuls test et docume
 Les sorties process et XML sont des copies brutes dans les trois sous-dossiers. Les premiers refus de montage/compilation/crypto restent conservés dans leurs dossiers locaux initiaux ; aucune réécriture de campagne.
 
 f220 reste bloqué, lecteur avion non exécuté ; Grid historique UNKNOWN ; retry81ec isolé/false. Cette réception n’est ni un visa final, ni une livraison privée finale. Qualification neuve des neuf modules à préparer après ces modifications de production.
+
+Studio récupération : fa92dfed,1FAIL causal après rejet201caractères puis correction3 bloquée15s ; nom vide non fautif.
+1e2b6938 :3PASS/OS0 (nouveau cas, fermeture et remplacement de modèle). La dose appliquée reste2, le texte3 est durable ; native/Lint non sélectionnés dans ce ciblé.
+Une qualification neuve des neuf modules sans filtre est réellement lancée sur1e2b6938 à16:44:48 UTC, avec AndroidTest/Lint frais. Aucun résultat global anticipé.
