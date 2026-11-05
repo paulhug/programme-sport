@@ -480,11 +480,15 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         guidedRunKind = guidedRunKind, guidedEditing = guidedEditing, swimFocus = swimFocus, poolLength = poolLength)
     val draft = currentDraft()
     var persisted by remember { mutableStateOf(initial) }
-    var saveFailed by remember { mutableStateOf(false) }
+    // A failed write blocks repeated retries of that input, not a later corrected draft.
+    var failedDraft by remember { mutableStateOf<WorkoutDraft?>(null) }
+    val saveFailed=failedDraft==draft
     fun persist(next: WorkoutDraft = draft, after: () -> Unit = {}) {
         val source=currentDraft()
-        vm.persistWorkoutDraft(next, { error = it; saveFailed = true }) {
-            persisted = next; saveFailed = false
+        vm.persistWorkoutDraft(next, {
+            if(currentDraft()==source) {error=it;failedDraft=source}
+        }) {
+            persisted = next; failedDraft = null
             // A navigation/replacement acknowledgement owns the input reviewed when it started.
             // `next` may deliberately be a different model waiting to replace that input.
             if(currentDraft()==source)after()
@@ -517,7 +521,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         guided = d.guided; guidedSport = d.guidedSport.name; guidedMinutes = d.guidedMinutes
         guidedRunKind = d.guidedRunKind; guidedEditing = d.guidedEditing
         swimFocus = d.swimFocus; poolLength = d.poolLength
-        error = null; saveFailed = false
+        error = null; failedDraft = null
     }
     // Studio 2027 : trois lieux (la séance, l'ajout, les modèles), actions principales fixées en bas. Tout l'état
     // ci-dessus reste celui du brouillon canonique : changer de lieu ne remet aucun champ à zéro.
@@ -835,7 +839,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                 }
                                 editing = null
                                 error = null
-                                saveFailed = false
+                                failedDraft = null
                                 if (wasEditing) { addedFr = null; tab = StudioTab.SESSION }
                                 else addedFr = "« ${e.fr} » ajouté en position ${steps.size}."
                             } catch (_: Exception) {
