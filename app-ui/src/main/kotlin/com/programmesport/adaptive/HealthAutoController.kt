@@ -29,6 +29,8 @@ class HealthAutoController(
     private val edits = Mutex()
     @Volatile private var foregroundRead: Job? = null
     @Volatile private var visible = false
+    private val accessRefreshGate = Any()
+    private var accessRefresh = 0L
     private val mutableAccess = MutableStateFlow<HealthAccess?>(null)
     val access = mutableAccess.asStateFlow()
     val error = MutableStateFlow<String?>(null)
@@ -83,10 +85,14 @@ class HealthAutoController(
     }
 
     suspend fun refresh() = guarded {
+        val request = synchronized(accessRefreshGate) { ++accessRefresh }
         val generation = preferences.load().generation
         val access = gateway.access()
         if (preferences.load().generation != generation) return@guarded
-        mutableAccess.value = access
+        synchronized(accessRefreshGate) {
+            if (request != accessRefresh) return@guarded
+            mutableAccess.value = access
+        }
         work.reconcile(access, System.currentTimeMillis(), ZoneId.systemDefault().id)
         // An in-flight read may change both the checkpoint and its status. Inspect them together.
         if (!gate.tryLock()) return@guarded
