@@ -178,6 +178,7 @@ internal class NativeBodyC14DiagnosticProfile(private val folder: File) : AutoCl
         JSONObject().put("managedSampling", "ART_process_Java_threads_including_Main_not_Cpp_RenderThread")
             .put("profilingPrecondition", "exclusive_process_profiler_no_concurrent_external_start_or_stop_global_ART_API_is_not_atomic")
             .put("renderingMeasurements", "Window_FrameMetrics_durations_not_thread_CPU_time_or_native_stacks")
+            .put("frameWindowScope", "activity_only_excludes_region_ModalBottomSheet_dialog")
             .put("sampleIntervalUs", SAMPLE_INTERVAL_US).put("traceBufferBytes", TRACE_BUFFER_BYTES).put("maxTraceBytes", MAX_TRACE_BYTES)
             .put("samplingStageCapMs", STAGE_CAP_MS).put("frameCap", FRAME_CAP).put("windows", windows).put("frames", rows)
             .put("frameClock", "INTENDED_VSYNC_TIMESTAMP_System.nanoTime_domain_distinct_from_elapsedRealtimeNanos_oracle")
