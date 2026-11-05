@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import android.Manifest
 import android.app.PendingIntent
+import android.app.NotificationManager
 import android.content.Intent
 import android.location.LocationListener
 import android.location.LocationManager
@@ -46,7 +47,8 @@ class OutdoorSessionCommandOwnershipTest {
         assertTrue(commands.trySend(barrier).isSuccess)
         await("The real command actor must finish earlier deliveries") { done.isCompleted }
     }
-    private fun pauseAction(service: OutdoorRecordingService): PendingIntent = requireNotNull(shadowOf(service).lastForegroundNotification)
+    private fun pauseAction(): PendingIntent = app.getSystemService(NotificationManager::class.java).activeNotifications
+        .single { it.id == OutdoorRecordingService.NOTICE }.notification
         .actions.single { it.title.toString() == OutingNotification.ACTION_PAUSE }.actionIntent
     private fun destroy(controller: ServiceController<OutdoorRecordingService>) {
         controller.destroy()
@@ -73,7 +75,12 @@ class OutdoorSessionCommandOwnershipTest {
             }
             actorBarrier(serviceA)
             val identityA = requireNotNull(runtime.state.value.metadata).id
-            val oldPause = pauseAction(serviceA)
+            // publish() updates NotificationManager; ShadowService retains only the initial bootstrap card.
+            val oldPause = pauseAction()
+            val pauseIntentA = shadowOf(oldPause).savedIntent
+            assertEquals(OutdoorRecordingService.PAUSE, pauseIntentA.action)
+            assertEquals(identityA, pauseIntentA.getStringExtra(OutdoorRecordingService.COMMAND_RECORDING_ID))
+            assertEquals(runtime.commandTicket(), pauseIntentA.getStringExtra(OutdoorRecordingService.COMMAND_TICKET))
             oldPause.send() // Use the same real notification action once while A is current.
             deliver(serviceA, requireNotNull(shadowOf(app).nextStartedService))
             await("A is paused before its explicit resume is requested") { runtime.state.value.phase == OutdoorRecordingPhase.PAUSED }
