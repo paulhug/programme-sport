@@ -482,8 +482,12 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var persisted by remember { mutableStateOf(initial) }
     var saveFailed by remember { mutableStateOf(false) }
     fun persist(next: WorkoutDraft = draft, after: () -> Unit = {}) {
+        val source=currentDraft()
         vm.persistWorkoutDraft(next, { error = it; saveFailed = true }) {
-            persisted = next; saveFailed = false; after()
+            persisted = next; saveFailed = false
+            // A navigation/replacement acknowledgement owns the input reviewed when it started.
+            // `next` may deliberately be a different model waiting to replace that input.
+            if(currentDraft()==source)after()
         }
     }
     LaunchedEffect(draft, busy, saveFailed) {
