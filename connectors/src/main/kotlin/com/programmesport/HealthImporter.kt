@@ -47,6 +47,12 @@ class HealthImporter(
             mutable.value = mutable.value.copy(review = null, message = null, error = false)
     }
 
+    /** After admitted journal erasure, remove retained presentation even while cancelled UI cleanup finishes.
+     * This neither releases the read gate nor authorizes a new read/confirmation. */
+    fun discardPreviewAfterErasure() {
+        mutable.value = mutable.value.copy(review = null, message = null, error = false)
+    }
+
     suspend fun refresh() = operation {
         val access = gateway.access()
         val old = mutable.value

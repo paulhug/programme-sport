@@ -2344,7 +2344,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         routeController.invalidate()
         eraseAssistant(null) { repo.reset() }
         discardBackupPreview()
-        health.discardPreview()
+        health.discardPreviewAfterErasure()
         closeShuttleAudio()
         globalSearchContext = GlobalSearchContext()
         // The same VM survives the form epoch; an old SAF read must not restore its private review after erasure.
