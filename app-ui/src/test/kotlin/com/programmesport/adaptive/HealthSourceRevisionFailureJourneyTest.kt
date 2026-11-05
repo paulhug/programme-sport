@@ -43,11 +43,12 @@ class HealthSourceRevisionFailureJourneyTest {
                 }
             }
             val data=HealthDataStore(storage)
-            val old=HealthFactFixture.record(type="ExerciseSessionRecord",producer="SYNTHETIC-old",
+            val seeded=HealthFactFixture.record(type="ExerciseSessionRecord",producer="SYNTHETIC-app",
                 fields=buildJsonObject {put("exerciseType",57)})
+            val old=seeded.copy(provenance=seeded.provenance.copy(model="SYNTHETIC-old"))
             HealthFactFixture.put(data,listOf(old))
             HealthFactFixture.put(data,listOf(old.copy(provenance=old.provenance.copy(
-                application="SYNTHETIC-current",clientRecordVersion=2,
+                model="SYNTHETIC-current",clientRecordVersion=2,
                 modifiedAt=HealthFactFixture.t.plusSeconds(2).toString()))))
             val versions=data.historyRevisions(old.key)
             assertEquals(2,versions.size)
@@ -60,23 +61,23 @@ class HealthSourceRevisionFailureJourneyTest {
             compose.onNodeWithTag("hc-episode-RUN").performScrollTo().performClick()
             click("Sources et audit · 1 records")
             click("Ouvrir le record source 1")
-            compose.awaitOrDump("current source opened") {shown("Source : SYNTHETIC-current")}
+            compose.awaitOrDump("current source opened") {shown("Modèle : SYNTHETIC-current")}
             click("Historique des révisions source")
             val previous="Révision 2 · ${versions[1].take(12)}"
             compose.awaitOrDump("revision choices shown") {shown(previous)}
             unavailable.set(true)
             click(previous)
             compose.awaitOrDump("chosen source failure surfaced") {failedReads.get()>0 && shown("Source locale indisponible, sans remplacement supposé.")}
-            compose.onNodeWithText("Source : SYNTHETIC-current").assertDoesNotExist()
+            compose.onNodeWithText("Modèle : SYNTHETIC-current").assertDoesNotExist()
             // The prior valid source remains stored, and a fresh explicit choice can recover.
             unavailable.set(false)
             assertEquals(versions,data.historyRevisions(old.key))
             assertEquals(before,data.runs())
             click("Ouvrir le record source 1")
-            compose.awaitOrDump("current source can reopen") {shown("Source : SYNTHETIC-current")}
+            compose.awaitOrDump("current source can reopen") {shown("Modèle : SYNTHETIC-current")}
             click("Historique des révisions source")
             click(previous)
-            compose.awaitOrDump("historical source opens on explicit retry") {shown("Source : SYNTHETIC-old")}
+            compose.awaitOrDump("historical source opens on explicit retry") {shown("Modèle : SYNTHETIC-old")}
             assertEquals(before,data.runs())
         }
     }
