@@ -1,10 +1,12 @@
-# Réserves V1 — source bebf, qualifications ciblées closes, full neuf actif
+# Réserves V1 — ciblés reçus, P0 carte physique encore ouvert
 
-Le full21ea est clos6793/4FAIL. Les causes Santé/index dérivé et Planning/ancien SAVE ont été reproduites puis corrigées ; le ciblé dcda reste23PASS/1FAIL de recette de feuille. Planning4 sur bebf est clos4PASS avec AndroidTest/Lint0erreur. [Passation et preuves](HANDOFF.md). Le nouveau full neuf modules a démarré02:33:11 sur bebf ; aucun vert global ni somme composite.
+FullBE clos6798/1FAILexport, gateFALSE conservé ; Grid3ec5 clos3PASS/45paires, Trust4d897 clos4PASS nouveaux sans changement produit. Aucun total composite/globalvert inventé. [Preuves et limites](HANDOFF.md).
 
-P0 natif f220 toujours ouvert : getMapAsync absent, reader offline NON EXÉCUTÉ. SDK419511/a174 reçu quatre PASS authentifiés, NON_REPRODUCTION_NO_CULPRIT ; calibration réelle Compose suivante, aucune mesure de carte physique ni gate API35 ouverte. La réparation du transport JSON ne corrige pas le runtime S21. Aucune demande physique aujourd’hui. Visa final, CW0818+2, C14, latence HC et plafond cloud restent distincts et ouverts ; Wear/Samsung direct V2.
+SDKetComposeAPI34 chacun4PASS authentiques NON_REPRODUCTION_NO_CULPRIT. API35run41964683975/188 réellement en cours, sans verdict reçu. DernierS21f220 writerFAILavantcallback, reader offline NON EXÉCUTÉ ; aucune réparationS21 déduite.
 
-Les sections suivantes conservent les anciens constats.
+Compléments ciblés :200%sombre visuel manquant, captureparamètres08c ne prouve pas le bas ; aucun défautUI inaccessible établi. Reproupstream3359 restehypothèse/ferméavantAPI35, gardeAPPD20 intacte. CW0818+2/C14/latenceHC/plafondcloud/visa privé réservés ; aucun banc5novembre, main/Release/signature/clé nouvelle. Wear/directV2.
+
+États historiques ci-dessous, non réouverts automatiquement.
 
 ---
 

@@ -13,6 +13,7 @@ import com.programmesport.anatomy.MuscleRole
 import java.io.File
 import java.time.ZoneId
 import kotlinx.serialization.encodeToString
+import org.json.JSONObject
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -130,6 +131,55 @@ class GridFinishTourCaptureTest {
         }
     }
 
+    private fun writeScrollProbe(config: String, phase: String, node: androidx.compose.ui.semantics.SemanticsNode) {
+        val range = node.config[SemanticsProperties.VerticalScrollAxisRange]
+        val probe = JSONObject().put("config", config).put("phase", phase).put("nodeId", node.id)
+            .put("bounds", node.boundsInRoot.toString()).put("value", range.value()).put("max", range.maxValue())
+        File.createTempFile("grid-$config-$phase-", ".json", File(System.getProperty("java.io.tmpdir")))
+            .writeText(probe.toString())
+    }
+
+    private fun scrollSettingsToActualEnd(config: String) {
+        val vertical = SemanticsMatcher("settings content scroll owner") {
+            it.config.contains(SemanticsProperties.VerticalScrollAxisRange) && it.config.contains(SemanticsActions.ScrollBy)
+        }
+        val node = compose.onAllNodes(vertical, useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { it.boundsInRoot.width > 1 && it.boundsInRoot.height > 1 }
+            .maxByOrNull { it.boundsInRoot.width * it.boundsInRoot.height }
+            ?: error("Settings content scroller absent")
+        val target = compose.onNode(SemanticsMatcher("settings scroll owner ${node.id}") { it.id == node.id }, useUnmergedTree = true)
+        writeScrollProbe(config, "settings-before-end", node)
+        val range = node.config[SemanticsProperties.VerticalScrollAxisRange]
+        val remaining = range.maxValue() - range.value()
+        if (remaining > 0) target.performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
+            check(scroll(0f, remaining)) { "Settings refused its real ScrollBy action" }
+        }
+        compose.awaitOrDump("actual settings end before final export", 10_000) {
+            val current = target.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+            kotlin.math.abs(current.maxValue() - current.value()) <= 1f
+        }
+        writeScrollProbe(config, "settings-after-end", target.fetchSemanticsNode())
+    }
+
+    private fun checkLargeStudioAddReachable(config: String) {
+        val target = compose.onNodeWithTag("studio-tab-COMPOSE", useUnmergedTree = true)
+        target.performScrollTo().assertIsDisplayed().performClick().assertIsSelected()
+        val owner = compose.onAllNodes(SemanticsMatcher("Studio content scroll owner") {
+            it.config.contains(SemanticsProperties.VerticalScrollAxisRange) &&
+                it.config.contains(SemanticsActions.ScrollBy)
+        } and hasAnyDescendant(hasTestTag("studio-tab-COMPOSE")), useUnmergedTree = true)
+            .fetchSemanticsNodes().single()
+        val bounds = target.fetchSemanticsNode().boundsInRoot
+        check(bounds.top >= owner.boundsInRoot.top && bounds.bottom <= owner.boundsInRoot.bottom) {
+            "Studio add action is not fully inside its actual scroll viewport"
+        }
+        writeScrollProbe(config, "studio-add-reached", owner)
+        val value = owner.config[SemanticsProperties.VerticalScrollAxisRange].value()
+        if (value > 0) compose.onNode(SemanticsMatcher("Studio scroll owner ${owner.id}") { it.id == owner.id }, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> check(scroll(0f, -value)) }
+        compose.waitForIdle()
+    }
+
     private fun back() { compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }; compose.waitForIdle() }
 
     private fun seed() {
@@ -155,6 +205,17 @@ class GridFinishTourCaptureTest {
 
     private fun tour(config: String) {
         assumeTrue(System.getenv("GRID_TOUR") == "1")
+        if (config == "grand-sombre") {
+            val actual = compose.activity.resources.configuration
+            check(actual.fontScale == 2f && actual.screenWidthDp == 360 &&
+                (actual.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+                "Expected real 360dp / fontScale2 / night resource configuration"
+            }
+            File.createTempFile("grid-$config-configuration-", ".json", File(System.getProperty("java.io.tmpdir")))
+                .writeText(JSONObject().put("config", config).put("fontScale", actual.fontScale)
+                    .put("screenWidthDp", actual.screenWidthDp).put("uiMode", actual.uiMode)
+                    .put("limits", "Activity resources; individual components can retain explicit local font caps").toString())
+        }
         seed()
         tap("nav-health"); compose.waitUntil(30_000) { has("body-summary") || has("body-empty") }
         capture(config, "01-corps"); scrollDown(); capture(config, "01b-corps-bas")
@@ -168,12 +229,15 @@ class GridFinishTourCaptureTest {
         compose.waitForIdle(); capture(config, "06-fiche-exercice"); back()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Composer une séance").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Composer une séance").onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle()
+        if (config == "grand-sombre") checkLargeStudioAddReachable(config)
         capture(config, "07-studio"); back()
-        tap("top-settings"); capture(config, "08-parametres"); scrollDown(); capture(config, "08b-parametres-bas"); scrollDown(); capture(config, "08c-parametres-fin"); back()
+        tap("top-settings"); capture(config, "08-parametres"); scrollDown(); capture(config, "08b-parametres-bas"); scrollSettingsToActualEnd(config); capture(config, "08c-parametres-fin"); back()
         tap("nav-map"); capture(config, "09-explorer")
     }
 
     @Test fun light() = tour("clair")
     @Test @Config(qualifiers = "fr-rFR-w360dp-h800dp-night") fun dark() = tour("sombre")
     @Test @Config(fontScale = 2f) fun large() = tour("grand")
+    @Test @Config(qualifiers = "fr-rFR-w360dp-h800dp-night", fontScale = 2f)
+    fun largeDark() = tour("grand-sombre")
 }

@@ -1,0 +1,49 @@
+{
+  "phase": "trust",
+  "pendingContracts": false,
+  "patterns": {
+    "app-ui": [
+      "com.programmesport.adaptive.HealthBrowseIndexRollbackTest.sqlFailureAfterActualDerivedRowsRollsBackWithoutInvalidatingTheSourceStamp",
+      "com.programmesport.adaptive.HealthBrowseIndexRollbackTest.cancellationOnSecondPageRollsBackActualFirstPageOnAnotherThread",
+      "com.programmesport.adaptive.PlanningPendingWriteJourneyTest.aLateCanonicalRefusalCannotContaminateTheNewCourseDraft",
+      "com.programmesport.adaptive.PlanningPendingWriteJourneyTest.theCompletedOlderSaveKeepsItsRealUndoAfterANewDraftWasOpened"
+    ]
+  },
+  "expectedClasses": [
+    "com.programmesport.adaptive.HealthBrowseIndexRollbackTest",
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest"
+  ],
+  "expectedCaseCounts": {
+    "com.programmesport.adaptive.HealthBrowseIndexRollbackTest": 2,
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": 2
+  },
+  "declaredMethods": {
+    "com.programmesport.adaptive.HealthBrowseIndexRollbackTest": [
+      "sqlFailureAfterActualDerivedRowsRollsBackWithoutInvalidatingTheSourceStamp",
+      "cancellationOnSecondPageRollsBackActualFirstPageOnAnotherThread"
+    ],
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": [
+      "aLateCanonicalRefusalCannotContaminateTheNewCourseDraft",
+      "theCompletedOlderSaveKeepsItsRealUndoAfterANewDraftWasOpened"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.adaptive.HealthBrowseIndexRollbackTest": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBrowseIndexRollbackTest.kt",
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningPendingWriteJourneyTest.kt"
+  },
+  "sdkMultiplicities": {
+    "com.programmesport.adaptive.HealthBrowseIndexRollbackTest": 1,
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": 1
+  },
+  "allowedRawNames": {
+    "com.programmesport.adaptive.HealthBrowseIndexRollbackTest": [
+      "sqlFailureAfterActualDerivedRowsRollsBackWithoutInvalidatingTheSourceStamp",
+      "cancellationOnSecondPageRollsBackActualFirstPageOnAnotherThread"
+    ],
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": [
+      "aLateCanonicalRefusalCannotContaminateTheNewCourseDraft",
+      "theCompletedOlderSaveKeepsItsRealUndoAfterANewDraftWasOpened"
+    ]
+  },
+  "compileAndLint": false
+}

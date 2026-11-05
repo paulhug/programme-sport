@@ -1,0 +1,29 @@
+{
+  "checkedUtc": "2026-11-05T03:56:13.501838+00:00",
+  "verdict": "FAVORABLE_BOUNDED",
+  "source": "4d89759e228c54f5e4affbbdba03a0795ecc5f8a",
+  "archiveSha256": "c1e3b0089fca38b58776a2a7a1d2315832244264e2b450df1bb316f9d1b1cbbf",
+  "verifiedOriginalMembers": 25,
+  "topHashes": "ALL_MATCH",
+  "xmlSuites": 2,
+  "actualCases": {
+    "PASS": 4,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "actualOsExit": {
+    "exitCode": 0,
+    "source": "4d89759e228c54f5e4affbbdba03a0795ecc5f8a",
+    "finishedUtc": "2026-11-05T03:50:02.187071+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "nativeCompile": "NOT_SELECTED",
+  "lint": "NOT_SELECTED, inheritedReportIgnored=true, no archived lint XML",
+  "scope": "Health2 FrameworkSQLite SQLabort/multipagecancel and Planning2 realRoom lateerror/undo, tests-only",
+  "limits": [
+    "No new production bug or phone creation cause established",
+    "No physical/GL/final visa, no sums with originalFullBE orGrid3",
+    "No Gradle/ADB/root edits by reviewer"
+  ]
+}
