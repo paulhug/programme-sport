@@ -1,0 +1,28 @@
+{
+  "status": "PARTIAL_REAL_NATIVE_SDK_PASS_THEN_INFRA_STOP",
+  "artifactSha256": "6b48eb3269f5d728dc6bdaacd29e93f5d98cdc6733347eb01f5bb301db2fc564",
+  "workflowSource": "ea871246115174229b292e7d2d20b708a9c17e62",
+  "onlyAppSourceTested": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+  "smokePatchSha256": "11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881",
+  "firstSdkCallbackNs": 874053550,
+  "firstInstrumentation": "OK1test / processExit0",
+  "sameMainAndTestPid": true,
+  "firstTextureAvailable": true,
+  "secondAttempt": "INFRA before guest boot: ProbeKVM permission denial",
+  "diskSpaceFixActuallyObserved": true,
+  "postBuildFreeBytes": [
+    14433107968,
+    14432780288
+  ],
+  "sameApkPairBothAttempts": true,
+  "secondBuildReused": true,
+  "whyKvmAccessChanged": "UNKNOWN; metadata before each boot was not captured",
+  "baselineTwoRepeatCalibrationComplete": false,
+  "sdkFourPassGate": false,
+  "f220Attempted": false,
+  "composeAttempted": false,
+  "offlineReaderAttempted": false,
+  "nativeProductRedObserved": false,
+  "physicalOrPixelOrFpsClaim": false,
+  "newTestsOrGradleAdbPushByReviewer": false
+}

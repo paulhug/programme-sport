@@ -1,0 +1,30 @@
+# Compose conditionnel sur le vrai SDK avec préflight KVM21ea
+
+Base21ea99cfdf97c11ba44af0f06c3619d0308dd854 ; futur gate exactement source21ea et run41944911632, réellement créé le05/11 à00:55:34UTC. Sa première observation montre setup/checkout réussis et scan historique en cours. Aucun quatrePASS ni callback de ce run n'est reçu au présent lot. Les préparations15186/e371 et1b1a/EA restent historiques ; elles ne sont pas des preuves d'exécution.
+
+Le workflow n'écoute que `diagnostic/native-compose-ready-v1-20261105`, sans déclenchement dans la préparation. Permissions contents:read et mêmes actions épinglées. Le gate est exécuté AVANT SDK/nettoyage/build : pas de replay SDK, pas de permission Actions ajoutée, pas de Release/D20/signature S21.
+
+## Reçus réels à recevoir, absents maintenant
+
+Root doit attendre le vrai résultat du run41944911632, recevoir/authentifier son ZIP et vérifier quatrePASS SDK02a/f220 +NON_REPRODUCTION_NO_CULPRIT. Seulement ensuite, il conserve dans un commit scanné :
+
+- `tools/native-durability/fixtures/sdk-recovery-21ea-summary.json` : octets exacts du summary.json extrait, sans reconstitution.
+- `tools/native-durability/fixtures/sdk-recovery-21ea-provenance.json` : métadonnées réellement vérifiées par root : repository, headSha, headBranch, event, path, status, conclusion, runId, runAttempt, htmlUrl, artifactId, artifactSha256 et summarySha256.
+
+Aucun de ces fichiers n'est fourni ou fabriqué par ce lot. Le gate refuse absence, fichier non suivi/symlink/trop grand, ancien375a/E371/EA ou autre run, résumé partiel, source/oracle/PID/deadline incohérents, moins de quatrePASS, statut autre quecompleted/success. Les vrais identifiants et hashes sont obligatoires. Le hash summary lie exactement les octets reçus ; le parseur ne prétend pas authentifier indépendamment l'origine Actions déjà vérifiée par root.
+
+Provenance fixe : repository=paulhug/programme-sport ; headSha=21ea99cfdf97c11ba44af0f06c3619d0308dd854 ; runId=41944911632 ; headBranch=diagnostic/native-ready-v1-recovery-20261105 ; event=push ; path=.github/workflows/native-ready-v1-recovery.yml ; status=completed ; conclusion=success. htmlUrl correspond au runId exact.
+
+Le premier PASS réel02a du runEA41939036847 (874053550ns) reste acquis séparément. Son second essai a échoué avant guest sur KVM ; f220 et Compose n'ont pas été exécutés. Ce reçu1PASS+INFRA ne peut pas ouvrir le gate21ea.
+
+## Préflights actuels réellement partagés
+
+Le wrapper importe directement native_ready_recovery_ci deBASE21ea : aucun remplacement par l'ancienne copieEA. Le moteur, ensure_kvm et toutes les fonctions cleanup/disque sont conservés. Seul le guard du helper admet la deuxième référence EXACTE Compose, en plus de la référence SDK.
+
+Le runner neuf réemploie donc : suppression limitée aux trois chemins.NET/Swift préinstallés et validés ; préflight8.5Go sur workspace+AVD après build avantchaqueboot ; lstat/ACL/O_RDWR|O_NOFOLLOW|O_CLOEXEC/fstatidentity/fermeture KVM avantchaquePopen ; unique ACL UID courant seulement si nécessaire, relecture sinonINFRA. Pas d'ioctl/créationVM, groupe/kernel ou modification SDK/JDK/repo/cache/résultats. Pourquoi l'ACL a été perdue dans EA resteUNKNOWN ; open/close ne prouve pas l'accélération effective.
+
+Une compilation par source et deux AVD/processus frais avec hashes/tailles APK identiques. SDKde88 SHA11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881 et Compose83d91 SHA22f9880d35087224e09de51d71637b8b3c085696a086fa029c5ba0877dd1b66f sont compilés ; seule NativeRouteMapReadySmokeTest est exécutée. Marqueur COMPOSE_MAP_READY_SMOKE distinct, PID/JUnit stream/deadline5s stricts ; terminal250ms de métadonnées seulement ; productionCallbackSeparatelyObserved=false. Aucun premier pixel/visaGL/S21/cache n'est prétendu.
+
+Calibration Compose deux fois02a puis deux foisf220 : baseline nonverte/INFRA/instable arrête ; tousPASS =non-reproduction sans coupable ; deuxPASS02a/deuxREDf220 seulement permettent un intervalle parmi les huit commits, sous limite de monotonie. Aucun seuil relâché.
+
+Tests Python : dictionnaires de provenance explicitement synthétiques EN MÉMOIRE, dossiers temporaires et mocks syscall annoncés ; jamais de faux fichier au chemin de gate exécuté. Aucun Gradle, ADB, émulateur, KVM réel ou déclenchement CI dans cette préparation. Le runSDK21ea en cours est intact.

@@ -1,0 +1,13 @@
+{
+  "run": 41939036847,
+  "source": "ea871246115174229b292e7d2d20b708a9c17e62",
+  "artifactId": 13376753870,
+  "originalSha256": "6b48eb3269f5d728dc6bdaacd29e93f5d98cdc6733347eb01f5bb301db2fc564",
+  "originalRetainedOutsideGit": true,
+  "publishedArchiveSha256": "fd3c320883f1f8bc2d61aeb0c25402d99828fdc504f3a064efa4094314e5c01d",
+  "change": "Only ZIP member prefix normalized; payload byte identity mapped",
+  "nativeSdk02aPassNs": 874053550,
+  "secondAttempt": "INFRA_KVM_PERMISSION_BEFORE_BOOT",
+  "f220Attempted": false,
+  "fourPassPrerequisite": false
+}
