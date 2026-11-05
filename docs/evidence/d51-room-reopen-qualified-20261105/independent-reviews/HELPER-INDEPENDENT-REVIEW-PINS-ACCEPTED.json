@@ -1,0 +1,12 @@
+{
+  "priorReviewSha256": "d250cc169d93e03d0c8b8c5ec767cee30172f92b690e85d3b2342ae4e7f5db14",
+  "conditionLifted": true,
+  "testContractSha256": "21202604004dae09bab71a4b53fe06633cfd6bc3a21595c0a2cd7aa1aa222cdd",
+  "verifiedFinalSourceSha256": "81eaad9e8470ae237783d388cceb83a9fe6a7c5a620588de6cd36fee5001889c",
+  "verifiedFullGitBlob": "e1347bb45af8cf9c3901ec19c47f0bdce47bc290",
+  "verdict": "favorable bounded preparation; no run performed",
+  "expectedCases": 1,
+  "nativeLint": "NOT_SELECTED; separate root sourcee634 campaign",
+  "testFinalCommit": "894f7af0528e5ee7d087e85dd080c6e8b768fdb9",
+  "runtimeResult": "NOT YET RECEIVED"
+}

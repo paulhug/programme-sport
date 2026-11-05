@@ -1,0 +1,26 @@
+{
+  "verdict": "favorable preparation conditional on final test-contract pin update before freeze",
+  "selection": "one SDK34 BenchmarkHealthPersistenceJourneyTest.explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen",
+  "reviewed": [
+    "run requires root-go and absent prior invocation/report directory",
+    "source clean exactHEAD/full non-evidence tree parity to e634, only new test allowed",
+    "actual OS exit persisted before XML/source parsing",
+    "exact classes/cases/methods, observer and fresh XML no skips, sourceSDKhelpers unchanged",
+    "two closed prior campaigns plus two external shell helpers pinned before and after",
+    "compileAndLint false, inherited native/Lint reports ignored; no replay13"
+  ],
+  "requiredBeforeFreeze": {
+    "testSourceSha256": "81eaad9e8470ae237783d388cceb83a9fe6a7c5a620588de6cd36fee5001889c",
+    "fullGitBlob": "e1347bb45af8cf9c3901ec19c47f0bdce47bc290",
+    "reason": "post-review cleanup hardening changes test bytes, current fe63/5b9 contract must update"
+  },
+  "helperPins": {
+    "run.py": "f40f360a9c062808898226c19c44e75d7591e70ebe9f90eca698a755145beb3c",
+    "collect.py": "18e6f2b8a6b4435b268a74944ac429f1ed8ae1a878a2233fe9f17637fd304063",
+    "prepare-source.py": "e972cb726cc6da9931731eb1c08fab559646cafa8fe55a4d838fc7f91ef521e0",
+    "expected-selection.json": "b6d097ef9b7f30e906b94a6c9df1cb26c275fc5663e55f9ea6e6930dc6a8bf1a",
+    "fresh.init.gradle": "6de810bacfe56248f82ac1b55d25de03b3f5d090b918d1dbd667582b649b7a1e",
+    "test-contract.json": "a9bb050316620f07a4cae4941943a50ba8102c5090f9ecde306ac3f823c6ec2b"
+  },
+  "noRunOrCentralEditByReviewer": true
+}

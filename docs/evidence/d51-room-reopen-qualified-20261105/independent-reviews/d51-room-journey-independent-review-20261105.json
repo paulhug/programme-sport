@@ -1,0 +1,26 @@
+{
+  "checkedUtc": "2026-11-05T11:22:19.920808+00:00",
+  "verdict": "FAVORABLE_STATIC_REAL_ROOM_JOURNEY_PENDING_QUALIFICATION",
+  "base": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+  "finalPatchSha256": "99792236bffe7301241f580c9f155a04d660f03cb75bdac03432e4df0aa5d6d9",
+  "finalSourceSha256": "81eaad9e8470ae237783d388cceb83a9fe6a7c5a620588de6cd36fee5001889c",
+  "fullGitBlob": "e1347bb45af8cf9c3901ec19c47f0bdce47bc290",
+  "selection": "BenchmarkHealthPersistenceJourneyTest.explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen SDK34NATIVE",
+  "checks": [
+    "RealBenchmarkScoreForm→AppModelfreshconfirmation→benchmarkActionSAVE→Repository/filebackedRoom; onlygatewayproviderboundary scripted",
+    "ExplicitUseprefill exact2640.123456, beforehistoryequal; accessrevokedatconfirm produces0append; sameoriginrefreshthenUse/confirmactualSAVE",
+    "Canonicalresult720seconds/exactdistance/sameattempt+BenchmarkRun.result/activity1/historyexact3newentries",
+    "VMdisposed andoriginalDBclosed; newRoombuilderinstance/newRepository rereads savedhistory/TestResult/BenchmarkRun/activityexact",
+    "Restorationbackupownerreal but softwarefixturekeyexplicit; no bypass/productionchanges",
+    "WallseedSTOP120secondsbeforetestnow, notfuturedates; softwaremonoboot nothardwareproof",
+    "Reviewcleanupfindingcorrected: outertrycoversownerattach/seed/backup/VMinit; nestedfinallyattemptsVMclear→originalDBclose→fixtureDBdelete; reopenedDBownfinally",
+    "Oraclesunchangedthroughcleanupfix"
+  ],
+  "limits": [
+    "No Gradle/compile/UIruntime byreviewer/author; futureRoot1casequalificationrequired",
+    "Gatewaymock meansnorealHCpermission/provider/Watch/latencyproof",
+    "Close/newRoom/reopenisnotprocessdeath, softwarebackupkeynotAndroidKeystorephysicalvisa",
+    "Cleanupguaranteesattemptorder, notsuccessfuldeletionifplatformthrows",
+    "No canonicalbugclaimedbeforeactualrun; no extra13replay"
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "refs": {
+    "02a": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+    "f220": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+    "98fac": "98facb3312b9dcf064575ca0599805118886f705",
+    "756308": "756308124e8da658c8f954c9f6e4ee395481a5d0"
+  },
+  "productPins": {
+    "app-ui/build.gradle.kts": {
+      "02a": {
+        "blob": "d58b7d7b3c398ab1c8cb0a3db9d4f2e880756c80",
+        "sha256": "e94cf7f08048890fc6686474f3f5abd76241f8167c75c2f5db3831447201e23c"
+      },
+      "f220": {
+        "blob": "d58b7d7b3c398ab1c8cb0a3db9d4f2e880756c80",
+        "sha256": "e94cf7f08048890fc6686474f3f5abd76241f8167c75c2f5db3831447201e23c"
+      },
+      "98fac": {
+        "blob": "d58b7d7b3c398ab1c8cb0a3db9d4f2e880756c80",
+        "sha256": "e94cf7f08048890fc6686474f3f5abd76241f8167c75c2f5db3831447201e23c"
+      },
+      "756308": {
+        "blob": "d58b7d7b3c398ab1c8cb0a3db9d4f2e880756c80",
+        "sha256": "e94cf7f08048890fc6686474f3f5abd76241f8167c75c2f5db3831447201e23c"
+      }
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": {
+      "02a": {
+        "blob": "4e9facdcda386b5484e2efc384b3b98a7dea212e",
+        "sha256": "a779aa4d92181c08be9625c9f2d0f3fcdd1954e9bcfe87646380cf49094ce0fe"
+      },
+      "f220": {
+        "blob": "4e9facdcda386b5484e2efc384b3b98a7dea212e",
+        "sha256": "a779aa4d92181c08be9625c9f2d0f3fcdd1954e9bcfe87646380cf49094ce0fe"
+      },
+      "98fac": {
+        "blob": "397005d8795baa93eaefa50ae3e6f4437b9fd1b1",
+        "sha256": "cff8cf00d1c99020a208d4c9afd9668e0f1149c0866e6913341f71329d2aa338"
+      },
+      "756308": {
+        "blob": "397005d8795baa93eaefa50ae3e6f4437b9fd1b1",
+        "sha256": "cff8cf00d1c99020a208d4c9afd9668e0f1149c0866e6913341f71329d2aa338"
+      }
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": {
+      "02a": {
+        "blob": "5a091f31d536c2c901a53fd2a4538d19be714d50",
+        "sha256": "2a06d735fa417c4d77ab8165c99155c427b72edf9bd86c79522d609c941b1b11"
+      },
+      "f220": {
+        "blob": "328b4c8ed9c6727061b7fb771fd5a6996ff42314",
+        "sha256": "034ffb8979a201fa05578da12dfcb5f0e8d2eb2e1b79de72b51929f17f9fe507"
+      },
+      "98fac": {
+        "blob": "8cb134ba6c0eb40c1553a312b012bc1e838ea343",
+        "sha256": "f6a48cd6fc7048a0eb749d03d37ab7747fa21e4e0ae5f14b441a6969f1b14f2e"
+      },
+      "756308": {
+        "blob": "8cb134ba6c0eb40c1553a312b012bc1e838ea343",
+        "sha256": "f6a48cd6fc7048a0eb749d03d37ab7747fa21e4e0ae5f14b441a6969f1b14f2e"
+      }
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapLifecycle.kt": {
+      "02a": {
+        "blob": "2e7aeecd1266e89b1be5da803cc7dfef48de4b1d",
+        "sha256": "81a4d78903acba9f6b07087e934aa01bcbc95439f6970806641c728bf69c718a"
+      },
+      "f220": {
+        "blob": "ac2d9730cd1d9b06ee24a83e8da7828e57d49a22",
+        "sha256": "1099eb2ce27eefdbfd1bf76625dc4ed938b53dbd3c9e4b6839632a9d8e6ed09b"
+      },
+      "98fac": {
+        "blob": "348946dfcd028a5d224ec08a3b9497dc6ea0e41f",
+        "sha256": "6d68a8a3e0b3f5fc2e89b7c4380ec4a6d9d2bc1f6979645b43cb7b5404adff56"
+      },
+      "756308": {
+        "blob": "348946dfcd028a5d224ec08a3b9497dc6ea0e41f",
+        "sha256": "6d68a8a3e0b3f5fc2e89b7c4380ec4a6d9d2bc1f6979645b43cb7b5404adff56"
+      }
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapLocalResourceAccess.kt": {
+      "02a": null,
+      "f220": {
+        "blob": "230c54e39502b4a4edffda0d9df4262c06ce88a9",
+        "sha256": "38dd3aa27d26476e8155b7a9caa49eda999bebd76626c407226892dd859d4230"
+      },
+      "98fac": {
+        "blob": "230c54e39502b4a4edffda0d9df4262c06ce88a9",
+        "sha256": "38dd3aa27d26476e8155b7a9caa49eda999bebd76626c407226892dd859d4230"
+      },
+      "756308": {
+        "blob": "230c54e39502b4a4edffda0d9df4262c06ce88a9",
+        "sha256": "38dd3aa27d26476e8155b7a9caa49eda999bebd76626c407226892dd859d4230"
+      }
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRasterCache.kt": {
+      "02a": {
+        "blob": "6d26ed4796bfaa4f08607cfc61ec2c5095171730",
+        "sha256": "cd420b8cc8bb6856fb26c28f366751c84a32b04a736dd7d33c0ae7fc625a4ff0"
+      },
+      "f220": {
+        "blob": "291e0f79fac9c45613d6ecf6f16bd586b8aa9521",
+        "sha256": "685ac0e439978539fe2362e835997ecc5ac578f200f603bc7eb156908b2eb389"
+      },
+      "98fac": {
+        "blob": "291e0f79fac9c45613d6ecf6f16bd586b8aa9521",
+        "sha256": "685ac0e439978539fe2362e835997ecc5ac578f200f603bc7eb156908b2eb389"
+      },
+      "756308": {
+        "blob": "291e0f79fac9c45613d6ecf6f16bd586b8aa9521",
+        "sha256": "685ac0e439978539fe2362e835997ecc5ac578f200f603bc7eb156908b2eb389"
+      }
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreSdkTileTransport.kt": {
+      "02a": {
+        "blob": "c8c20577c14c9fe029925e387c89187905c444a1",
+        "sha256": "a1e54d4a6a5e99f2e0eaba383207c6bb29ff146f45a329688b01531f05d85ffd"
+      },
+      "f220": {
+        "blob": "1eabc131893ed24f6262846fc6ed283fd9038e80",
+        "sha256": "2017edf5bc72a029c5218f86bf22831d05de519bc6ff13bd08bdd3cda44ccfe9"
+      },
+      "98fac": {
+        "blob": "1eabc131893ed24f6262846fc6ed283fd9038e80",
+        "sha256": "2017edf5bc72a029c5218f86bf22831d05de519bc6ff13bd08bdd3cda44ccfe9"
+      },
+      "756308": {
+        "blob": "1eabc131893ed24f6262846fc6ed283fd9038e80",
+        "sha256": "2017edf5bc72a029c5218f86bf22831d05de519bc6ff13bd08bdd3cda44ccfe9"
+      }
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMapHost.kt": {
+      "02a": {
+        "blob": "9e8e0a49e3b5b1a3fb5a088dbf474e4c7bb6732b",
+        "sha256": "73b53599dc24ae95946995a378bc46c53cf0cb9e383391022bc3cc578cb00fc2"
+      },
+      "f220": {
+        "blob": "9e8e0a49e3b5b1a3fb5a088dbf474e4c7bb6732b",
+        "sha256": "73b53599dc24ae95946995a378bc46c53cf0cb9e383391022bc3cc578cb00fc2"
+      },
+      "98fac": {
+        "blob": "9e8e0a49e3b5b1a3fb5a088dbf474e4c7bb6732b",
+        "sha256": "73b53599dc24ae95946995a378bc46c53cf0cb9e383391022bc3cc578cb00fc2"
+      },
+      "756308": {
+        "blob": "9e8e0a49e3b5b1a3fb5a088dbf474e4c7bb6732b",
+        "sha256": "73b53599dc24ae95946995a378bc46c53cf0cb9e383391022bc3cc578cb00fc2"
+      }
+    },
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapCreationProbe.kt": {
+      "02a": null,
+      "f220": null,
+      "98fac": {
+        "blob": "4f3d84fcad29a83538231854dbca53dd1694d3c0",
+        "sha256": "b78515fe4f2637b0ecc8ae35bbe50ea985d7cd5a62b3ec84f11773e06ed2dd13"
+      },
+      "756308": {
+        "blob": "4f3d84fcad29a83538231854dbca53dd1694d3c0",
+        "sha256": "b78515fe4f2637b0ecc8ae35bbe50ea985d7cd5a62b3ec84f11773e06ed2dd13"
+      }
+    }
+  },
+  "sdkSourceCommit": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+  "reusedEvidence": [
+    {
+      "path": "/workspace/f220-map-preready-source-review/RECEIPT.json",
+      "sha256": "e1921072f7326e5a4f5d6697cd3c769884846d73e58754b95711c3dd380fc8df"
+    },
+    {
+      "path": "/workspace/f220-map-preready-source-review/BYTECODE-AND-PRODUCT-PINS.json",
+      "sha256": "a51cdcfd726dd60dfc3cceaf786632ba52a6411ee373a70d88237f66c7489830"
+    },
+    {
+      "path": "/workspace/f220-map-preready-source-review/SDK-SOURCE-PINS.json",
+      "sha256": "d609f7276f6fa5160d4c163db8efc8b7449bbbd7e0647b199743ba445c71339d"
+    },
+    {
+      "path": "/workspace/map-3359-applicability-evidence/REVIEW.md",
+      "sha256": "fc10d6c561137554579d9524f8bc5bac82ab0a7988b8595aa28e2a993e868533"
+    },
+    {
+      "path": "/workspace/map-3359-applicability-evidence/INDEPENDENT-REVIEW.json",
+      "sha256": "4ec3d3a6fbc3b4c89e64f5afbe857e9755f201f87fba46f1a7b458efabf33ef4"
+    },
+    {
+      "path": "/workspace/native-upgrade-02a-f220-feasibility-20261105/FEASIBILITY.json",
+      "sha256": "90f14f78ce9336cc4732e33ff6eb92b2b4b9fd9591c1df87765c74924e3fa029"
+    },
+    {
+      "path": "/workspace/native-upgrade-02a-f220-feasibility-20261105/APK-INVENTORY-VERDICT.json",
+      "sha256": "28c2eb923fa3aa651a99e928710782f78d761a15d7825bb52928fe3c4978e668"
+    },
+    {
+      "path": "/workspace/native-upgrade-02a-f220-independent-review-20261105/REVIEW.json",
+      "sha256": "0b6495caf15e34f9f9d93ebabd610597f32d26ac89a766c0703031214cbcf788"
+    },
+    {
+      "path": "/workspace/native-ci-compose-api35-run41964683975/FINAL-RECEPTION.json",
+      "sha256": "00d2acd4a86a9b8f050bfb45e3be4e4ef8b174dde1dc983bfd1719506b16b470"
+    },
+    {
+      "path": "/workspace/map-surface-cycle-hypothesis-evidence/hardening/FINAL-RECEPTION.json",
+      "sha256": "be94c8e38db08b3b3d3cca6681a67febd7a19f9e2b20d6148b0733073b0b9739"
+    },
+    {
+      "path": "/workspace/native-d20-app-surface-diagnostic-evidence/manifest.json",
+      "sha256": "64cb677c7aa8c53286cd76f61853e7146a4718e9024fc7a32aef1e837723dc26"
+    }
+  ],
+  "sourceFilesChanged": 0,
+  "newTests": 0,
+  "executedTests": 0,
+  "newNativeResults": 0
+}
