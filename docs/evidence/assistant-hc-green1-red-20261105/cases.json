@@ -1,0 +1,17 @@
+[
+  {
+    "class": "com.programmesport.adaptive.HealthConnectDataImportTest",
+    "name": "changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.AssistantStopActionTest",
+    "name": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft[34]",
+    "status": "FAIL"
+  },
+  {
+    "class": "com.programmesport.adaptive.AssistantStopActionTest",
+    "name": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft",
+    "status": "FAIL"
+  }
+]

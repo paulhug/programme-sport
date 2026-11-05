@@ -2,7 +2,7 @@
 
 FullBE clos6798/1FAILexport, gateFALSE conservé ; Grid3ec5 clos3PASS/45paires, Trust4d897 clos4PASS nouveaux sans changement produit. Aucun total composite/globalvert inventé. [Preuves et limites](HANDOFF.md).
 
-SDKetComposeAPI34 chacun4PASS authentiques NON_REPRODUCTION_NO_CULPRIT. API35run41964683975/188 réellement en cours, sans verdict reçu. DernierS21f220 writerFAILavantcallback, reader offline NON EXÉCUTÉ ; aucune réparationS21 déduite.
+SDKAPI34,ComposeAPI34 etComposeAPI35 chacun4PASS authentiques NON_REPRODUCTION_NO_CULPRIT, campagnes distinctes. API35run41964683975/188 clos SUCCESS, callbacks1476–2126ms sousseuil diagnostique5s ; aucunbudgetphysique1s validé. DernierS21f220 writerFAILavantcallback, reader offline NON EXÉCUTÉ ; aucune réparationS21 déduite. Nouvelle perturbation surface0/25ms préparée, compilationhôte attendue avantGO, aucune exécution acquise.
 
 Sombre200% reçu sur61fa :1PASS/15paires/4probes, vraie fin Paramètres6976/6976 et StudioAjouter atteint ; aucun nouveau défaut inaccessible démontré ni visa esthétique. Deux rouges causaux6b1 authentifiés : nom accessible absent de l’arrêt immédiat Assistant et intervalle HC nouveau finissant exactement àfrom admis au preview. Correctifs appliqués, qualification verte encore attendue ; sélection rouge initiale2/3 reste partielle, varianteAssistant[34] omise à compléter seule. Reproupstream3359 restehypothèse/ferméavantAPI35, gardeAPPD20 intacte. CW0818+2/C14/latenceHC/plafondcloud/visa privé réservés ; aucun banc5novembre, main/Release/signature/clé nouvelle. Wear/directV2.
 
