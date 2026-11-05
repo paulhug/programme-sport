@@ -12,6 +12,7 @@ import com.programmesport.regional.RegionalLabels
 import org.maplibre.android.style.layers.TransitionOptions
 import android.os.Build
 import android.os.Bundle
+import android.view.ViewGroup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.material3.MaterialTheme
@@ -567,6 +568,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     regionalTypedLabels: List<RegionalLabels.Label> = emptyList(),
     initialCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
     creationProbe: NativeMapCreationProbe? = null,
+    manualRetryProbe: NativeMapManualRetryProbe? = null,
     onOpeningUnavailable: (Boolean) -> Unit = {},
     onCameraSnapshot: ((com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit)? = null,
 ) {
@@ -581,6 +583,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
+    val reopen=remember(context,owner) {NativeMapReopenCoordinator()}
+    DisposableEffect(reopen) {onDispose {reopen.close();onOpeningUnavailable(false)}}
+    NativeMapGenerationHost(reopen,modifier,waiting={MapOpeningUnavailable()}) {generation->
     val density = LocalDensity.current.density
     val motion = rememberSportMotion()
     val pick = rememberUpdatedState(onPick)
@@ -596,7 +601,17 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val isLocal = rememberUpdatedState(local)
     val gesture = rememberUpdatedState(onUserGesture)
     val styleEpoch=remember(context,owner) {NativeMapStyleEpoch()}
-    val lifetime=remember(context,owner) {NativeMapLifecycle()}
+    val lifetime=remember(context,owner) {
+        val created=NativeMapLifecycle()
+        check(reopen.claimConstruction(generation,created)) {"Map generation construction already claimed"}
+        created
+    }
+    val requestManualRetry = {
+        val accepted = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && reopen.requestRetry(generation)
+        manualRetryProbe?.requested(generation.ordinal, accepted)
+        accepted
+    }
+    SideEffect { manualRetryProbe?.bindRetry(generation.ordinal, requestManualRetry) }
     val cameraPresentation=remember(lifetime) {NativeMapCameraPresentation()}
     val resources=remember(lifetime) {GuardedMapResources.openView()}
     val rasterOnline=online && !local && !regionalMode
@@ -633,6 +648,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
             creationProbe?.record(NativeMapCreationEvent.VIEW_CONSTRUCTOR_RETURN,System.identityHashCode(this),lifetime.alive)
+            manualRetryProbe?.constructed(generation.ordinal, this)
             creationProbe?.record(NativeMapCreationEvent.APP_ON_CREATE_ENTER,System.identityHashCode(this),lifetime.alive)
             onCreate(Bundle())
             creationProbe?.record(NativeMapCreationEvent.APP_ON_CREATE_RETURN,System.identityHashCode(this),lifetime.alive)
@@ -658,12 +674,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 {creationProbe.record(NativeMapCreationEvent.APP_DESTROY_ENTER,System.identityHashCode(this),lifetime.alive)
                     onDestroy();NativeMapDiagnostics.destroyed.incrementAndGet()
                     creationProbe.record(NativeMapCreationEvent.APP_DESTROY_RETURN,System.identityHashCode(this),lifetime.alive)},::onLowMemory)
-            creationProbe?.record(NativeMapCreationEvent.APP_GET_MAP_ASYNC_ENTER,System.identityHashCode(this),lifetime.alive)
-            getMapAsync { ready ->
+            fun initializeReady(ready: MapLibreMap) {
                 creationProbe?.record(NativeMapCreationEvent.APP_MAP_READY_CALLBACK_ENTER,System.identityHashCode(this),lifetime.alive)
-                if(!lifetime.alive) {
+                if(!lifetime.alive || !reopen.acceptInitialization(generation)) {
                     creationProbe?.record(NativeMapCreationEvent.APP_MAP_READY_REJECTED_RETIRED,System.identityHashCode(this),lifetime.alive)
-                    return@getMapAsync
+                    return
                 }
                 map = ready
                 ready.setMinZoomPreference(3.0)
@@ -708,6 +723,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     true
                 }
                 ready.addOnMapLongClickListener { at ->
+                    if(!lifetime.alive)return@addOnMapLongClickListener false
                     val pixel = ready.projection.toScreenLocation(at)
                     val hits = if (pick.value == null && moveWaypoint.value != null) editable.value.map {
                         val marker = ready.projection.toScreenLocation(LatLng(it.point.lat, it.point.lon))
@@ -727,6 +743,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     }
                 }
                 creationProbe?.record(NativeMapCreationEvent.APP_MAP_READY_CALLBACK_RETURN,System.identityHashCode(this),lifetime.alive)
+            }
+            creationProbe?.record(NativeMapCreationEvent.APP_GET_MAP_ASYNC_ENTER,System.identityHashCode(this),lifetime.alive)
+            getMapAsync { ready ->
+                if (manualRetryProbe == null) initializeReady(ready)
+                else manualRetryProbe.dispatchInitialization(generation.ordinal, this, ready) { initializeReady(ready) }
             }
             creationProbe?.record(NativeMapCreationEvent.APP_GET_MAP_ASYNC_RETURN,System.identityHashCode(this),lifetime.alive)
         }
@@ -785,7 +806,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // LifecycleRegistry replays the current lifecycle to a newly added observer.
         owner.lifecycle.addObserver(observer)
         onDispose {
-          try {
+          reopen.disposeGeneration(generation,cleanup={
             creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_ENTER,System.identityHashCode(view),lifetime.alive)
             gestureHost.cancelSelection()
             gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
@@ -800,10 +821,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 )
             }
             creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_RETURN,System.identityHashCode(view),lifetime.alive)
-          } finally {
-            // Synchronous retirement on Main; no old coroutine can clear a later owner's status.
-            onOpeningUnavailable(false)
-          }
+          },detachAndCheck={retryRetirement->
+            if(retryRetirement)(view.parent as? ViewGroup)?.removeView(view)
+            view.parent==null && !view.isAttachedToWindow
+          })
         }
     }
     // SDK already prefetches its parent zoom. This bounded working set anticipates only
@@ -982,7 +1003,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         }
     }
     key(lifetime) {MapOpeningPresentation(initialized=map!=null,modifier=modifier,
-        onUnavailableChanged={unavailable->if(lifetime.alive)onOpeningUnavailable(unavailable)}) {
+        onUnavailableChanged={unavailable->if(lifetime.alive)onOpeningUnavailable(unavailable)},
+        onRetry=if(D52_MANUAL_RETRY_QUALIFIED || manualRetryProbe != null)({
+            requestManualRetry()
+            Unit
+        }) else null) {
         AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = Modifier.fillMaxSize().testTag("map-gestures").semantics {
         contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
             (if (measured.any { it.size >= 2 }) " Trace mesurée." else "") +
@@ -1017,6 +1042,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             if (held?.waypoint != null) moveWaypoint.value?.invoke(held.waypoint.id, point)
             else pick.value?.invoke(point)
         }
+    }
     }
 }
 

@@ -105,6 +105,9 @@ internal class NativeMapDynamicEvidence(
     }
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val args = InstrumentationRegistry.getArguments()
+    private fun onMain(action: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) action() else instrumentation.runOnMainSync { action() }
+    }
     private val app = instrumentation.targetContext
     private val source = args.getString("nativeSourceSha").orEmpty()
     private val run = args.getString("nativeMapDynamicRun").orEmpty()
@@ -258,7 +261,7 @@ internal class NativeMapDynamicEvidence(
         check(args.getString("nativeMapPixelCapture") == "true") { "CW065_EXPLICIT_PIXEL_CAPTURE_REQUIRED" }
         check(run.matches(Regex("[a-z0-9][a-z0-9-]{7,39}"))) { "CW065_RUN_ID_REQUIRED" }
         check(scenario.matches(Regex("[a-z0-9-]+")))
-        instrumentation.runOnMainSync {
+        onMain {
             check(view.isShown && view.hasWindowFocus()) { "CW065_PUBLIC_FIXTURE_NOT_FOREGROUND" }
             sdk.attach()
             lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
@@ -301,7 +304,7 @@ internal class NativeMapDynamicEvidence(
         witnessBeginDelayMs = SystemClock.elapsedRealtime() - phaseAt
         if (fromExposure) exposureConsumed = true
         sdk.requested(++epoch)
-        instrumentation.runOnMainSync {
+        onMain {
             inspectExistingStyleOnFrame = existingStyle
             if (existingStyle && queryAllowed()) {
                 inspectExistingStyleOnFrame = false

@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ internal fun MapOpeningPresentation(
     visible:Boolean=true,
     onUnavailableChanged:(Boolean)->Unit={},
     onTimingSample:((MapOpeningTimingSample)->Unit)?=null,
+    onRetry:(()->Unit)?=null,
     content:@Composable ()->Unit,
 ) {
     val owner=LocalLifecycleOwner.current
@@ -95,6 +97,15 @@ internal fun MapOpeningPresentation(
         } else Modifier.testTag("map-opening-content"))) {content()}
         AnimatedVisibility(unavailable,enter=EnterTransition.None,
             exit=if(motion)fadeOut(tween(200)) else ExitTransition.None) {
+            MapOpeningUnavailable(onRetry)
+        }
+    }
+}
+
+
+/** The optional manual action stays absent until its caller's retirement qualification is admitted. */
+@Composable
+internal fun MapOpeningUnavailable(onRetry:(()->Unit)?=null) {
             Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)
                 .pointerInput(Unit) {awaitPointerEventScope {while(true)awaitPointerEvent().changes.forEach {it.consume()}}}
                 .padding(24.dp).testTag("map-opening-unavailable").semantics {liveRegion=LiveRegionMode.Polite},
@@ -104,7 +115,6 @@ internal fun MapOpeningPresentation(
                     color=MaterialTheme.colorScheme.onSurface,textAlign=TextAlign.Center)
                 Text("Ta sortie et ton parcours ne sont pas touchés.",style=MaterialTheme.typography.bodyMedium,
                     color=MaterialTheme.colorScheme.onSurfaceVariant,textAlign=TextAlign.Center)
+                onRetry?.let {retry->TextButton(retry) {Text("Réessayer")}}
             }
-        }
-    }
 }
