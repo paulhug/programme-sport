@@ -185,9 +185,11 @@ class MapOpeningPresentationJourneyTest {
                 val file = java.io.File.createTempFile("d52-opening-timer-", ".txt")
                 file.writeText(frozenTrace)
                 println("D52_TIMER_TRACE_FILE=${file.absolutePath}")
-            } catch (writeFailure: Exception) {
+            } catch (cleanupFailure: Throwable) {
                 val original = reportedFailure
-                if (original != null) original.addSuppressed(writeFailure) else throw writeFailure
+                if (original != null) {
+                    if (original !== cleanupFailure) original.addSuppressed(cleanupFailure)
+                } else throw cleanupFailure
             }
         }
     }
