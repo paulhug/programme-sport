@@ -405,7 +405,7 @@ private fun AssistantScreenWithSwitch(
             onResumePlan = { plan -> activeResumePlan = plan; vm.assistantResumeNote = plan.contextNoteFr },
             onViewport = { vm.assistantViewports.save(conversation, it) },
             onVisibleTurns = { visibleTurns = it },
-            onStop = vm::stopAssistant,
+            onStop = vm.assistantStopAction,
         ) }
     }, composer = { maxInputHeight, compact ->
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -428,7 +428,7 @@ private fun AssistantScreenWithSwitch(
                     onTextChange = { text = it.take(4000) },
                     generating = generating,
                     onSend = { val toSend = text.trim(); if (toSend.isNotBlank() && send(toSend)) text = "" },
-                    onStop = vm::stopAssistant,
+                    onStop = vm.assistantStopAction,
                 )
             }
         }
