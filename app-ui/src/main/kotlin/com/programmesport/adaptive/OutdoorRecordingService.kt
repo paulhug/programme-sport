@@ -27,6 +27,7 @@ class OutdoorRecordingService : Service() {
         const val RESUME="com.programmesport.outdoor.RESUME"
         const val STOP="com.programmesport.outdoor.STOP"
         internal const val COMMAND_TICKET="outdoor-command-ticket"
+        internal const val COMMAND_RECORDING_ID="outdoor-command-recording-id"
         const val NOTICE=7091
         fun permitted(context: Context)=context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED ||
             context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED
@@ -34,9 +35,11 @@ class OutdoorRecordingService : Service() {
             require(action in setOf(START,PAUSE,RESUME,STOP))
             val runtime=(context.applicationContext as SportApplication).outdoorRecordingForReset
             val ticket=runtime.commandTicket() ?: run {runtime.failure("Réinitialisation en cours : aucune commande de sortie.");return}
+            val recordingId=runtime.state.value.metadata?.id
+            if(action!=START && recordingId==null) return
             val i=Intent(context,OutdoorRecordingService::class.java).setAction(action)
                 .putExtra("kind",kind.name).putExtra("title",title).putExtra("consent",action==START || action==RESUME)
-                .putExtra(COMMAND_TICKET,ticket)
+                .putExtra(COMMAND_TICKET,ticket).putExtra(COMMAND_RECORDING_ID,recordingId)
             plannedM?.let {i.putExtra("plannedM",it)};routeId?.let {i.putExtra("routeId",it)}
             // START/RESUME are called only by the visible UI after its own consent dialog.
             if(action==START || action==RESUME) {
@@ -116,6 +119,11 @@ class OutdoorRecordingService : Service() {
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         val action=intent?.action
         if(action !in setOf(START,RESUME,PAUSE,STOP)) {stopSelf();return START_NOT_STICKY}
+        val requestedRecording=intent?.getStringExtra(COMMAND_RECORDING_ID)
+        fun ownsRecording()=action==START || requestedRecording!=null && runtime.state.value.metadata?.id==requestedRecording
+        // A late session command must not replace another live owner's foreground notice or GPS.
+        // Cold RESUME retains the existing foreground-service receipt before actor-side refusal.
+        if(!ownsRecording() && runtime.serviceAttached) return START_NOT_STICKY
         if(action==START || action==RESUME) {
             // Defensive only: command() already refuses without permission. Reaching this branch after
             // startForegroundService() still lets Android end the process (no location type allowed).
@@ -125,6 +133,11 @@ class OutdoorRecordingService : Service() {
             catch(_:RuntimeException) {fail("Android a refusé le service de localisation. Reprends depuis l’application visible.");return START_NOT_STICKY}
         }
         commands.trySend {
+            // The recording may have changed after the main-thread admission but before this actor turn.
+            if(!ownsRecording()) {
+                if(!runtime.serviceAttached) {stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)}
+                return@trySend
+            }
             val ticket=intent?.getStringExtra(COMMAND_TICKET)
             if(ticket==null || !runtime.attachService(serviceOwner,ticket)) {
                 // A command sent before a reset cannot attach a producer or recreate erased data.
@@ -296,7 +309,9 @@ class OutdoorRecordingService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(publicVersion)
         for(action in card.actions) when(action) {
             OutingNotification.Action.PAUSE -> builder.addAction(0,OutingNotification.ACTION_PAUSE,PendingIntent.getService(this,2,
-                Intent(this,OutdoorRecordingService::class.java).setAction(PAUSE).putExtra(COMMAND_TICKET,admittedTicket),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                Intent(this,OutdoorRecordingService::class.java).setAction(PAUSE)
+                    .addCategory("com.programmesport.outdoor.recording.${card.outingId}")
+                    .putExtra(COMMAND_TICKET,admittedTicket).putExtra(COMMAND_RECORDING_ID,card.outingId),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             OutingNotification.Action.OPEN -> builder.addAction(0,OutingNotification.ACTION_OPEN,open)
         }
         return builder.build()

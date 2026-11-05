@@ -48,6 +48,7 @@ class OutdoorRecordingAcquisitionEpochTest {
     }
     private fun command(action: String) = Intent(app, OutdoorRecordingService::class.java).setAction(action)
         .putExtra(OutdoorRecordingService.COMMAND_TICKET, app.outdoorRecording.commandTicket())
+        .putExtra(OutdoorRecordingService.COMMAND_RECORDING_ID, app.outdoorRecording.state.value.metadata?.id)
         .putExtra("consent", action in setOf(OutdoorRecordingService.START, OutdoorRecordingService.RESUME))
         .putExtra("kind", "WALK").putExtra("title", "Synthetic acquisition epoch")
     private fun fix(lat: Double) = Location(LocationManager.GPS_PROVIDER).apply {

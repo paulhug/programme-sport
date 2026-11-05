@@ -135,7 +135,7 @@ class OutdoorNotificationServiceTest {
             assertEquals(app.outdoorRecording.state.value.metadata!!.id, shadowOf(live.contentIntent).savedIntent.getStringExtra(OutingNotification.EXTRA_ID))
             assertEquals(live.extras.getCharSequence(Notification.EXTRA_TITLE), live.publicVersion.extras.getCharSequence(Notification.EXTRA_TITLE))
             assertFalse(live.publicVersion.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty().contains("Guillestre"))
-            service.onStartCommand(Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket()), 0, 2)
+            service.onStartCommand(Intent(app, OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket()).putExtra(OutdoorRecordingService.COMMAND_RECORDING_ID,app.outdoorRecording.state.value.metadata?.id), 0, 2)
             pump { app.outdoorRecording.state.value.phase == OutdoorRecordingPhase.PAUSED }
             val paused = notice()
             assertEquals(OutingNotification.TITLE_PAUSED, paused.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
