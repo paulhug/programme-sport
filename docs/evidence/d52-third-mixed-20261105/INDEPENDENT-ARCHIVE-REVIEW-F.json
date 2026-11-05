@@ -1,0 +1,13 @@
+{
+  "reviewedUtc": "2026-11-05T12:58:27.074006+00:00",
+  "verdict": "FAVORABLE_ARCHIVE_OF_MIXED_FAILED_RUN",
+  "source": "fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa",
+  "archiveSha256": "8728f7448fa23c4fa594551ec143b776b3a445783f213c9a9d9c19f4f8f6df71",
+  "originalMembersByteExact": 77,
+  "limits": [
+    "C1PASS/B1FAIL/parentOS1gateFALSE unchanged",
+    "Fresh native compilation/Lint0/98/8 separate",
+    "Observer timing impact retained; no default-null proof"
+  ],
+  "nextHelperSkeleton": "PENDING selection empty blocks freeze; basefe020 exact approved B test only, unit1 no nativeLint, authentic mixed-parent prerequisites checked; final contract still required"
+}

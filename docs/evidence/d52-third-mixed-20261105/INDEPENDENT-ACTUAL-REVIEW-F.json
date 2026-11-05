@@ -1,0 +1,33 @@
+{
+  "reviewedUtc": "2026-11-05T12:57:12.772819+00:00",
+  "source": "fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa",
+  "tree": "a34675a2764afdc384fa91922710c56e18f2b0d7",
+  "actualExit": {
+    "exitCode": 1,
+    "source": "fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa",
+    "finishedUtc": "2026-11-05T12:51:23.513382+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 1,
+    "FAIL": 1,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": false,
+  "traceSha256": "8a65ed5950989473bb2ace8ad28b2f0b333f95191f139b62e0ee98918e5478d4",
+  "traceBytes": 7194,
+  "rawXmlFreshAndRehashed": true,
+  "observedTimerSeconds": 3.728,
+  "traceInterpretation": "VISIBLE_2 input boundary exists but no corresponding STATE/effect admission in stored timer trace during claimed1.5s. Actual callbacks retain2.016s then accrue1.712s. Test input virtual time is not proof of composed active-time admission.",
+  "separateResults": [
+    "C actual case PASS including canonical P4; parent OS1 remains OS1",
+    "Native compilation/Lint executed fresh0Error98Warning8Hint"
+  ],
+  "limits": [
+    "Observer may change scheduling",
+    "No global green or default-null qualification",
+    "No native APP/GL/device inference",
+    "Future one-method default-null replay not yet prepared or run"
+  ]
+}
