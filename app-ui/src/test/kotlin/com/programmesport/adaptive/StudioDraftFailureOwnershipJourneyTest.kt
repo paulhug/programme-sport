@@ -53,6 +53,8 @@ class StudioDraftFailureOwnershipJourneyTest {
                         .any { text -> text.text == "Brouillon non enregistré" }
                 }
             }
+            val failedSaveMessage=requireNotNull(model.message.value)
+            compose.onNodeWithText(failedSaveMessage).assertExists()
             assertEquals(original, compose.repositoryFixture {
                 model.repo.currentKinds(setOf(WorkoutStudio.DRAFT)).single { it.entity == WorkoutStudio.CURRENT }
                     .let { Codec.json.decodeFromString(WorkoutDraft.serializer(), it.payload) }
@@ -72,6 +74,7 @@ class StudioDraftFailureOwnershipJourneyTest {
             assertEquals(step.id, stored.editing)
             compose.onNodeWithTag("studio").assertExists()
             compose.onNodeWithTag("studio-draft-status").assertTextContains("Brouillon conservé sur cet appareil")
+            compose.onNodeWithText(failedSaveMessage).assertDoesNotExist()
             assertTrue(compose.repositoryFixture { model.repo.current().none { it.kind in setOf("session", "activity") } })
         } finally { compose.runOnIdle { models.clear() } }
     }

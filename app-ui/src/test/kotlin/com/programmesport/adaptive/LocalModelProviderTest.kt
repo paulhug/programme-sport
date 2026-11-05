@@ -348,8 +348,14 @@ class LocalModelProviderTest {
         })
         org.robolectric.Shadows.shadowOf(context.contentResolver).registerInputStream(nextUri,java.io.ByteArrayInputStream(nextBytes))
         try {
+            val availableBefore=runtime.availableBytes()
+            val requiredBytes=runtime.card.approximateBytes+256L*1024*1024
+            val modelDirectory=assistantModelDirectory(context).canonicalPath
+            assertTrue("SAF fixture needs space before reading: model=${runtime.modelId}, availableBytes=$availableBefore, requiredBytes=$requiredBytes, installError=${runtime.installError.value}, directory=$modelDirectory",
+                availableBefore>requiredBytes)
             runtime.startImport(oldUri)
-            assertTrue(entered.await(10,java.util.concurrent.TimeUnit.SECONDS))
+            val readEntered=entered.await(10,java.util.concurrent.TimeUnit.SECONDS)
+            assertTrue("SAF read was not entered: model=${runtime.modelId}, availableBytes=${runtime.availableBytes()}, installError=${runtime.installError.value}, directory=$modelDirectory",readEntered)
             runtime.select(LocalModels.MINISTRAL_3B)
             runtime.startImport(nextUri)
             release.countDown()
