@@ -1,5 +1,15 @@
 # Réserves V1 actuelles — source reçue 756308, verdicts séparés
 
+## Réception D52 focus/retrait — sources distinctes
+
+`5c2de9f1` / `removingTheActualComponentCancelsItsTimerAndReinsertionStartsAFreshCounter` : retrait/réinsertion PASS dans parent OS1 (précondition du cas focus FAIL). `c898ce1f` / `actualWindowFocusLossExcludesHiddenTimeAndResumeUsesOnlyVisibleTime` : PASS/OS0 à14:01 UTC, vraie propagation ViewRoot Android/WindowInfo. Native/Lint non sélectionnés ; aucun SDK/GL/S21 acquis.
+
+Présentation sans observateur `2ace2d73` : PASS/OS0 distinct. P4 `fe020d65` : PASS dans parent OS1 ; contrelecture produit STOP → revue → confirmation → activité MEASURED unique, sans écriture avant confirmation ni dépendance à mapReady. JNI/S21 inconnu ; aucun quatre-PASS composite.
+
+Précision Claude #6659357438 et contrôle propriétaire #6659995584 reçus : aucun nouveau manifeste, revue d'archive ou rejeu de présentation. Originaux déjà produits conservés hors publication supplémentaire. f220 reste UNKNOWN : MapView trouvée à313ms, étapes APP onCreate/getMapAsync/callback indiscernables dans les traces existantes.
+
+Candidat `81ec7ac3` isolé/non fusionné, retry FALSE : cinq cas contrôleur/lifecycle et compilation AndroidTest/Lint en cours, verdict non anticipé. Aucun banc/signature/clé le5novembre.
+
 | État | Réserve / réception | Preuve et limite |
 |---|---|---|
 | OUVERT | Carte S21 et reprise offline | Paire f220 installée : writer FAIL avant callback, reader NON EXÉCUTÉ. Trois séries SDK/Compose API34/API35 à 4 PASS chacune ne réparent pas ce cas et ne prouvent ni pixels ni seuil physique 1s. Attente UI examinée sans cause SDK attribuée. |
@@ -8,7 +18,7 @@
 | ACQUIS CIBLÉ | Coach pause et D51 | Coach13 `d842c7c4…` PASS et D51 GREEN13 `4c141a41…` PASS, nativecompile/Lint 0/98/8. Les lignes «qualification attendue» historiques ne sont plus actives. La preuve de réouverture Room est reçue séparément sur31d4, dans la ligne dédiée. |
 | ACQUIS CIBLÉ | D51 accessibilité | Source `756308124e8da658c8f954c9f6e4ee395481a5d0`, 1 PASS, archive SHA256 `43fc00910358c10514fd3c74b93cc0bac07384943b4f97536b31498d808cbb8d`, contre-réception D favorable. 360dp/LocalDensity2/palette sombre, scroll/texte/boutons et callback 2401/720/respect/FCnull ; pas Room, IME, TalkBack ou HC physique. Native/Lint NON SÉLECTIONNÉS. |
 | ACQUIS CIBLÉ | D51 vraie réouverture Room | `31d4e0dbdd484707dca0e868577a26883b66077b` : 1 PASS/OS0/gate TRUE ; refus frais sans écriture, sauvegarde explicite puis nouvelle instance Room/Repository relisant exactement2640.123456 et l’historique. Gateway provider/clé synthétiques, aucune permission OS/provider physique ou mort de processus prouvés. |
-| ACQUIS CIBLÉS / ACCEPTANCE À FINIR | D-52 attente carte et continuité hôte | fe020 : C GPS→trace→P4 canonique PASS dans une campagne1PASS/1FAIL/OS1/gateFALSE, nativecompile/Lint0/98/8 séparés.2ace : présentation sans observateur1PASS/OS0/gateTRUE après application des arguments avant budgets, Main identique. Les trois campagnes antérieures restent archivées. Focus Android perdu et retrait/réinsertion réels sont les deux clauses encore à qualifier ; retry isolé désactivé, aucune admission SDK/GL/S21 ou réparation D-50. |
+| ACQUIS CIBLÉS / ACCEPTANCE À FINIR | D-52 attente carte et continuité hôte | fe020 : C GPS→trace→P4 canonique PASS dans une campagne1PASS/1FAIL/OS1/gateFALSE, nativecompile/Lint0/98/8 séparés.2ace : présentation sans observateur1PASS/OS0/gateTRUE après application des arguments avant budgets, Main identique. Les trois campagnes antérieures restent archivées. Focus et retrait/réinsertion reçus séparément ci-dessus ; retry isolé désactivé, aucune admission SDK/GL/S21 ou réparation D-50. |
 | RÉTABLI | Transport Git | Vrais push normaux et lecture rétablis, cause du 401 UNKNOWN. Les passages historiques «401 actif» ne bloquent plus la publication actuelle. |
 | RÉSERVÉ | Réceptions privées distinctes | CW0818+2/visa, C14 selon oracle, mesure HC et dossier final restent à recevoir selon leurs contrats ; les protections de dépenses cloud restent inchangées, sans garantie fournisseur inventée. |
 
