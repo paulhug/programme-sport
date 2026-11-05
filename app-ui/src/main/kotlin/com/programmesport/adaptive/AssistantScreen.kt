@@ -270,8 +270,13 @@ private fun AssistantScreenWithSwitch(
 
     // Bind queued actions to the conversation rendered by this composition.
     val requestConversation = conversation
+    val requestContextOwner = handledContextRequest
+    val requestContextJson = contextJson
     fun send(prompt: String): Boolean {
         if (prompt.isBlank() || generating) return false
+        // The effect or picker can replace the live input before this queued action is delivered.
+        if (handledContextRequest != requestContextOwner || contextJson != requestContextJson ||
+            initialContext != null && handledContextRequest != contextRequestId) return false
         if (!vm.sendToAssistant(prompt, state, requestConversation, selectedContext)) return false
         if(selectedContext?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
         contextJson=null

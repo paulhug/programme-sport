@@ -1,5 +1,15 @@
 # Réserves V1 actuelles — source reçue 756308, verdicts séparés
 
+## État courant — correctifs locaux et qualifications distinctes
+
+Candidate locale issue de `615ac5b1` et de la garde de requête Assistant reçue ensuite, non publiée : correctifs de propriété des brouillons Studio/Planning, admission/contexte Assistant et confirmation Santé reçus ; leur présence ne constitue pas une qualification verte.
+Source `264f` close : 15 PASS / 1 FAIL, compilation AndroidTest/Lint exécutées, 0 erreur / 98 Warning / 8 Hint ; verdicts conservés séparément.
+Confirmation Santé baseline C8 : 1 FAIL causal ; Studio `420` : 1 FAIL causal ; Planning `23e` : 1 FAIL causal après cours canonique20h, deux révisions et zéro activité.
+Contexte Assistant même fil `e197` : 1 FAIL causal/OS1, ancien Send consomme le nouveau prompt ; traitement retenu au mutex, aucun envoi fournisseur. Correctif de requête vivante reçu, test inchangé. GREEN10 préparé, non lancé.
+Les sources et sorties OS de ces preuves ne sont pas additionnées en un succès composite ; les correctifs restent à qualifier sur leur source reçue.
+Limites D52/natif/f220 et FullBE inchangées : aucun nouveau verdict physique, SDK/GL, livraison finale ou Full global vert déduit.
+Tout le contenu ci-dessous est conservé ; les résultats récents précisent l’état courant sans réécrire les originaux historiques.
+
 ## Réception D52 focus/retrait — sources distinctes
 
 `5c2de9f1` / `removingTheActualComponentCancelsItsTimerAndReinsertionStartsAFreshCounter` : retrait/réinsertion PASS dans parent OS1 (précondition du cas focus FAIL). `c898ce1f` / `actualWindowFocusLossExcludesHiddenTimeAndResumeUsesOnlyVisibleTime` : PASS/OS0 à14:01 UTC, vraie propagation ViewRoot Android/WindowInfo. Native/Lint non sélectionnés ; aucun SDK/GL/S21 acquis.
