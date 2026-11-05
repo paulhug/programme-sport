@@ -152,7 +152,7 @@ class C55UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.C55_SOURCE, old=True) + pair(SOURCE)
 
     def test_second_baseline_is_fixed_to_the_inspected_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 13)
+        self.assertEqual(len(d.KNOWN_BASELINES), 14)
         b = d.baseline_for_hashes(d.C55_APP_SHA256, d.C55_TEST_SHA256)
         self.assertEqual(b.source, "c55d8c08fa3c24552ec1cc6873c8f28cea64dc5d")
         self.assertEqual(b.test_providers, (d.DOCUMENT_PROVIDER,))
@@ -215,7 +215,7 @@ class Source8UpgradePolicyTest(UpgradePolicyTest):
         self.artifacts = pair(d.SOURCE8_SOURCE, old=True) + pair(SOURCE)
 
     def test_third_baseline_is_the_exact_inspected_source8_pair(self):
-        self.assertEqual(len(d.KNOWN_BASELINES), 13)
+        self.assertEqual(len(d.KNOWN_BASELINES), 14)
         b = d.baseline_for_hashes(d.SOURCE8_APP_SHA256, d.SOURCE8_TEST_SHA256)
         self.assertEqual(b.source, "aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0")
         self.assertEqual(b.app_sha256, "0873bbe2033446bf06cc9feeb77017032a5a561a10fd5a273c00986fa5ed958c")
@@ -683,6 +683,31 @@ class SourceFB68UpgradePolicyTest(UpgradePolicyTest):
     def test_same_source_is_not_an_upgrade(self):
         with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
             d.validate(*(pair(d.SOURCEFB68_SOURCE, old=True) + pair(d.SOURCEFB68_SOURCE)), d.SOURCEFB68_SOURCE)
+
+
+class Source6099UpgradePolicyTest(UpgradePolicyTest):
+    """The installed map-qualified pair remains indivisible for the next controlled upgrade."""
+    def setUp(self):
+        self.artifacts = pair(d.SOURCE6099_SOURCE, old=True) + pair(SOURCE)
+
+    def test_received_pair_cannot_mix_with_another_source(self):
+        baseline = d.baseline_for_hashes(
+            "56af2dbd995e8a276fcffa17e4cba2ddab8c82f72a38c7046abde923d3ac7382",
+            "0d3bb7f1bd5e00fb7ea917183f67a2a03de8969e94f2d93f8ea2079a6644588b")
+        self.assertEqual(baseline.source, "609913023bdb20728d3e415541106bc3cd08e7ca")
+        self.assertEqual(baseline.test_providers, (d.DOCUMENT_PROVIDER,))
+        for other in d.KNOWN_BASELINES:
+            if other == baseline:
+                continue
+            for mixed in ((baseline.app_sha256, other.test_sha256),
+                          (other.app_sha256, baseline.test_sha256)):
+                with self.subTest(other=other.source, mixed=mixed):
+                    with self.assertRaisesRegex(ValueError, "PINNED_OLD_APK_BYTES_DIFFER"):
+                        d.baseline_for_hashes(*mixed)
+
+    def test_same_source_is_not_an_upgrade(self):
+        with self.assertRaisesRegex(ValueError, "REVIEWED_NEW_SOURCE_REQUIRED"):
+            d.validate(*(pair(d.SOURCE6099_SOURCE, old=True) + pair(d.SOURCE6099_SOURCE)), d.SOURCE6099_SOURCE)
 
 
 if __name__ == "__main__":
