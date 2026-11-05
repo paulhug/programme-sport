@@ -39,6 +39,14 @@ class AssistantSendAdmissionJourneyTest {
         compose.repositoryFixture { vm.repo.reset() }
         compose.runOnIdle { vm.cloudPreferences.enabled = false }
         val queue = queue(vm)
+        val showAssistant = androidx.compose.runtime.mutableStateOf(false)
+        compose.setContent { MaterialTheme {
+            if (showAssistant.value) {
+                AssistantScreen(vm, state, {}, initialPrompt = nextDraft, initialContext = selected(), contextRequestId = 1L)
+            } else {
+                androidx.compose.material3.Text("SYNTHETIC request preparation")
+            }
+        } }
         try {
             // Create a genuine retryable failure by stopping the real request while storage is unavailable.
             runBlocking { queue.lock() }
@@ -52,9 +60,7 @@ class AssistantSendAdmissionJourneyTest {
             compose.awaitOrDump("real stopped request retained for retry") {
                 vm.assistantPending.value == null && vm.assistantFailed.value == oldQuestion
             }
-            compose.setContent { MaterialTheme {
-                AssistantScreen(vm, state, {}, initialPrompt = nextDraft, initialContext = selected(), contextRequestId = 1L)
-            } }
+            compose.runOnIdle { showAssistant.value = true }
             compose.awaitOrDump("new draft and selected context are rendered") {
                 compose.onAllNodesWithTag("assistant-selected-context").fetchSemanticsNodes().isNotEmpty()
             }
