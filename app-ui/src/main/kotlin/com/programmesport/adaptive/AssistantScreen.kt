@@ -268,9 +268,11 @@ private fun AssistantScreenWithSwitch(
         }
     }
 
+    // Bind queued actions to the conversation rendered by this composition.
+    val requestConversation = conversation
     fun send(prompt: String): Boolean {
         if (prompt.isBlank() || generating) return false
-        if (!vm.sendToAssistant(prompt, state, conversation, selectedContext)) return false
+        if (!vm.sendToAssistant(prompt, state, requestConversation, selectedContext)) return false
         if(selectedContext?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
         contextJson=null
         return true
@@ -364,7 +366,7 @@ private fun AssistantScreenWithSwitch(
             diagnostics = settings.developerDiagnosticsEnabled,
             onLoadOlder = { loadedCount += 20 },
             onRetry = { failedText?.let {
-                if (vm.sendToAssistant(it,state,conversation,failedContext) &&
+                if (vm.sendToAssistant(it,state,requestConversation,failedContext) &&
                     (failedContext?.kind=="health_metric" || privateQuestion(it))) privateMessageSent=true
             } },
             onAction = ::perform,

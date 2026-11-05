@@ -90,14 +90,24 @@ open class SportApplication : Application() {
             assistantHolder.value.onTrimMemory(level)
     }
 
-    fun healthImporter() =
-        HealthImporter(
+    fun healthImporter(): HealthImporter {
+        lateinit var importer: HealthImporter
+        importer = HealthImporter(
             healthGateway,
             repo::healthSnapshot,
-            repo::importHealth,
+            { review, choices ->
+                val categories = importer.state.value.categories
+                repo.importHealth(review, choices, beforeMutation = {
+                    val access = healthGateway.access()
+                    if (access.availability != HealthAvailability.AVAILABLE ||
+                        !access.granted.containsAll(categories)) throw SecurityException()
+                })
+            },
             HealthSynchronizer(healthGateway, healthStore),
             healthGate,
         )
+        return importer
+    }
 
     val healthAuto by lazy {
         HealthAutoController(this, healthGateway, repo, healthStore, healthGate)

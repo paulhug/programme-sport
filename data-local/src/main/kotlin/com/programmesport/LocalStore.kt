@@ -2466,6 +2466,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     suspend fun importHealth(
         review: HealthImportReview,
         choices: Map<String, HealthImportChoice>,
+        beforeMutation: suspend () -> Unit = {},
     ): Int = mutex.withLock {
         db.withTransaction {
             if (review.checkpointRevision != null)
@@ -2541,6 +2542,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     "La donnée Samsung à conserver est aussi sélectionnée pour suppression."
                 }
             }
+            // Provider confirmation may have waited for the repository/Room transaction and
+            // the validation reads above. Local archive callers retain the no-provider default.
+            beforeMutation()
             var count = 0
             checked.items.forEach { item ->
                 val r = item.record
