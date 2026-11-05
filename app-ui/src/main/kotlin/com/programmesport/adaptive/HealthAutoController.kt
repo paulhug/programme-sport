@@ -72,30 +72,36 @@ class HealthAutoController(
      * [com.programmesport.ScreenFailures.fatal] garde l'exception : après une
      * `OutOfMemoryError`, prétendre que la synchronisation continue fausserait le diagnostic.
      */
-    private suspend fun guarded(block: suspend () -> Unit) {
+    private suspend fun guarded(publishFailure: (String) -> Unit = { error.value = it }, block: suspend () -> Unit) {
         try {
             block()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             if (com.programmesport.ScreenFailures.fatal(e)) throw e
-            error.value =
-                "Synchronisation indisponible pour le moment. Les séances et la saisie manuelle restent accessibles."
+            publishFailure("Synchronisation indisponible pour le moment. Les séances et la saisie manuelle restent accessibles.")
         }
     }
 
-    suspend fun refresh() = guarded {
+    private suspend fun guardedRefresh(block: suspend (Long) -> Unit) {
         val request = synchronized(accessRefreshGate) { ++accessRefresh }
+        guarded(publishFailure = { message ->
+            // A late failure has no more presentation authority than a late successful observation.
+            synchronized(accessRefreshGate) { if (request == accessRefresh) error.value = message }
+        }) { block(request) }
+    }
+
+    suspend fun refresh() = guardedRefresh { request ->
         val generation = preferences.load().generation
         val access = gateway.access()
-        if (preferences.load().generation != generation) return@guarded
+        if (preferences.load().generation != generation) return@guardedRefresh
         synchronized(accessRefreshGate) {
-            if (request != accessRefresh) return@guarded
+            if (request != accessRefresh) return@guardedRefresh
             mutableAccess.value = access
         }
         work.reconcile(access, System.currentTimeMillis(), ZoneId.systemDefault().id)
         // An in-flight read may change both the checkpoint and its status. Inspect them together.
-        if (!gate.tryLock()) return@guarded
+        if (!gate.tryLock()) return@guardedRefresh
         try {
             val current = preferences.load()
             if (current.config.enabled && current.status != HealthAutoStatus.READING) {
