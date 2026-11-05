@@ -787,12 +787,14 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             gestureHost.cancelSelection()
             gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
             lifetime.disposeOwnedResources(resources::close) {
-                owner.lifecycle.removeObserver(observer)
-                context.applicationContext.unregisterComponentCallbacks(memory)
-                positionProbe?.capture=null
-                positionProbe?.renderer?.detach()
-                view.removeOnDidFinishRenderingFrameListener(renderWitness)
-                view.removeOnTileActionListener(tileWitness)
+                detachNativeMapOwner(
+                    { owner.lifecycle.removeObserver(observer) },
+                    { context.applicationContext.unregisterComponentCallbacks(memory) },
+                    { positionProbe?.capture=null },
+                    { positionProbe?.renderer?.detach() },
+                    { view.removeOnDidFinishRenderingFrameListener(renderWitness) },
+                    { view.removeOnTileActionListener(tileWitness) },
+                )
             }
             creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_RETURN,System.identityHashCode(view),lifetime.alive)
         }

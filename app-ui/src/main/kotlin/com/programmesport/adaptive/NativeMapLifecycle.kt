@@ -42,3 +42,15 @@ internal class NativeMapLifecycle {
         }
     }
 }
+
+/** Each owned Java listener must be offered retirement even if another removal fails. */
+internal fun detachNativeMapOwner(vararg actions: () -> Unit) {
+    var first: Exception? = null
+    for (action in actions) {
+        try { action() } catch (error: Exception) {
+            val previous = first
+            if (previous == null) first = error else if (previous !== error) previous.addSuppressed(error)
+        }
+    }
+    first?.let { throw it }
+}
