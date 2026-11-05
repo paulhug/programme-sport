@@ -100,33 +100,38 @@ class AssistantSendAdmissionJourneyTest {
         compose.runOnIdle { vm.cloudPreferences.enabled = false }
         compose.setContent { MaterialTheme { AssistantScreen(vm, state, {}) } }
         val queue = queue(vm)
-        val job = AppModel::class.java.getDeclaredField("assistantJob").apply { isAccessible = true }
         runBlocking { queue.lock() }
         try {
             compose.runOnIdle { assertTrue(vm.sendToAssistant(question, state, vm.assistantConversation.value)) }
             compose.awaitOrDump("first request exposes its real stop action") {
                 compose.onAllNodesWithTag("assistant-stop").fetchSemanticsNodes().isNotEmpty()
             }
-            val firstJob = job.get(vm) as kotlinx.coroutines.Job
             val queuedStop = click("assistant-stop")
-            // Complete the first cancellation before the queued accessibility action arrives.
+            // Keep the actual Modifier attached until its queued action is delivered. In
+            // particular, do not render the temporary pending=null state between requests.
+            compose.mainClock.autoAdvance = false
             compose.runOnIdle { vm.stopAssistant() }
-            compose.awaitOrDump("first request stopped while its repository read was blocked") {
-                vm.assistantPending.value == null
-            }
-            compose.runOnIdle { assertTrue(vm.sendToAssistant(question, state, vm.assistantConversation.value)) }
-            val secondJob = job.get(vm) as kotlinx.coroutines.Job
-            assertNotSame(firstJob, secondJob)
+            compose.waitUntil(10_000) { vm.assistantPending.value == null }
             compose.runOnIdle {
+                assertTrue(vm.sendToAssistant(question, state, vm.assistantConversation.value))
                 queuedStop()
-                assertFalse("An action owned by the first reply must leave the second request running", secondJob.isCancelled)
-                assertEquals(question, vm.assistantPending.value)
             }
-            // Positive control: the current button still stops the actual current request.
+            // Drain Main cancellation/finally work without rendering another frame. This
+            // observes public request state rather than cancelling or inspecting its Job.
+            compose.waitForIdle()
+            compose.runOnIdle {
+                assertEquals("An action owned by the first reply must leave the second request running",
+                    question, vm.assistantPending.value)
+                assertNull(vm.assistantFailed.value)
+            }
+            // Positive control: render B, then its own current button must still stop B.
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
             compose.onNodeWithTag("assistant-stop").performClick()
             compose.awaitOrDump("current request accepts its own stop") { vm.assistantPending.value == null }
-            assertTrue(secondJob.isCancelled)
+            assertEquals(question, vm.assistantFailed.value)
         } finally {
+            compose.mainClock.autoAdvance = true
             compose.runOnIdle { vm.stopAssistant() }
             queue.unlock()
             compose.runOnIdle { models.clear() }
