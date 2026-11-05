@@ -1,0 +1,163 @@
+{
+  "createdUtc": "2026-11-05T02:01:17.175608+00:00",
+  "source": "8d3d5b98bff9e708934f78e60b6f0fe96bce0834",
+  "tree": "1fa27cbeee460cebd758a43a7688a480901f11a2",
+  "gatePassed": false,
+  "members": [
+    {
+      "member": "run/README.md",
+      "origin": "/workspace/qualification-health-planning-red-20261105/README.md",
+      "bytes": 1506,
+      "sha256": "25c0de743303669427248a6677aa238d1fb029ee9237374e03ff663f93ab4323"
+    },
+    {
+      "member": "run/SUMMARY.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/SUMMARY.json",
+      "bytes": 1409,
+      "sha256": "51759302081ae80fc28686021ffd6b242c59bef3f41f538e35cc78fadf03de93"
+    },
+    {
+      "member": "run/cases.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/cases.json",
+      "bytes": 918,
+      "sha256": "c3c11c2d1d1e0077103543df869f33aac8143b58b8e1dc3db8abe09ba562a63e"
+    },
+    {
+      "member": "run/collect.py",
+      "origin": "/workspace/qualification-health-planning-red-20261105/collect.py",
+      "bytes": 5975,
+      "sha256": "13f8a1a784ccc8f609f87d396b077f0dd6ecc4fdde64c079a91eaba48c0035f7"
+    },
+    {
+      "member": "run/disk-policy.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/disk-policy.json",
+      "bytes": 194,
+      "sha256": "cae57dfc17d9a67fa42756afe13974c77980d77cb0e0d819bed26dc18466c5af"
+    },
+    {
+      "member": "run/exit.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/exit.json",
+      "bytes": 990,
+      "sha256": "c716cec06df03ed95f8fdb58e23f28470219a12ebede2da3ec7f2ba0b6c3655f"
+    },
+    {
+      "member": "run/expected-selection.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/expected-selection.json",
+      "bytes": 3325,
+      "sha256": "f7d06e8a4319b87e3d635f3b69f45afb47157edffca6aa6deb1a152a685d88d3"
+    },
+    {
+      "member": "run/fresh.init.gradle",
+      "origin": "/workspace/qualification-health-planning-red-20261105/fresh.init.gradle",
+      "bytes": 920,
+      "sha256": "21225fd783c809a7bf27e458c9358bef37baee1b04bcecd0afdac7d851e28c38"
+    },
+    {
+      "member": "run/gradle.log",
+      "origin": "/workspace/qualification-health-planning-red-20261105/gradle.log",
+      "bytes": 362716,
+      "sha256": "ec63fd9e0e2eff24ddd705f40bcc8f40adffa5807a6ce239238a5736a05c5f33"
+    },
+    {
+      "member": "run/helpers-sha256.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/helpers-sha256.json",
+      "bytes": 618,
+      "sha256": "26bfcc0c2b4415ba250b378ecdc447d89fa22704867257746177ab03a9e4ddaf"
+    },
+    {
+      "member": "run/invocation.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/invocation.json",
+      "bytes": 1390,
+      "sha256": "d84f8132abfe6adee416aa544e65f4dffa98479669a64c76c557866cad44ef61"
+    },
+    {
+      "member": "run/prepare-source.py",
+      "origin": "/workspace/qualification-health-planning-red-20261105/prepare-source.py",
+      "bytes": 3099,
+      "sha256": "c0466641f2ab391cffef85d52bb25b062dc8c52fbef962813b64e4eefcd3f68d"
+    },
+    {
+      "member": "run/prepared-inputs.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/prepared-inputs.json",
+      "bytes": 1333,
+      "sha256": "902ff39dad2474d8c05cca77330e3a3dc7a86cc647781295f7f61f6c50f924d4"
+    },
+    {
+      "member": "run/process-exit.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/process-exit.json",
+      "bytes": 211,
+      "sha256": "96a24fca75c6f0881be620832a1de2cd5b4b56c4950f91ad40caf44a23535c51"
+    },
+    {
+      "member": "run/process.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/process.json",
+      "bytes": 49,
+      "sha256": "a0775f3aec2827e72475041332f22cd381f7f1f564d02f2f2b820e20e6d93e29"
+    },
+    {
+      "member": "run/run.py",
+      "origin": "/workspace/qualification-health-planning-red-20261105/run.py",
+      "bytes": 5045,
+      "sha256": "373f8bfdf5bd0b40287228255e731bd3b804e09df87a2a86783e1a841d502497"
+    },
+    {
+      "member": "run/runner-pins.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/runner-pins.json",
+      "bytes": 717,
+      "sha256": "c18842baa033879dc3ca303457891cfec210face921f0321db3a66547512399e"
+    },
+    {
+      "member": "run/selection.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/selection.json",
+      "bytes": 785,
+      "sha256": "00c9c3d8a205e20e2034777ee3feeb64e1b3f9f23dab5b9623f7d5742ee13493"
+    },
+    {
+      "member": "run/source-after.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/source-after.json",
+      "bytes": 206,
+      "sha256": "20894105130dd2ff8b944a8a3da2fadf73c85bcc54e8561344f3e61410fccdc3"
+    },
+    {
+      "member": "run/source-before.json",
+      "origin": "/workspace/qualification-health-planning-red-20261105/source-before.json",
+      "bytes": 593663,
+      "sha256": "d25f44336869452e67f764c68fad7cb83646e16554ad0b88cf1f594ce72f98d7"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.HealthProjectionCacheStampTest.xml",
+      "origin": "/tmp/qualification-health-planning-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.HealthProjectionCacheStampTest.xml",
+      "bytes": 6805,
+      "sha256": "02576f51aeb08c6fdb13d57aab1fb28995afe82ada512b3af81ce3debc14eebf"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.PlanningPendingWriteJourneyTest.xml",
+      "origin": "/tmp/qualification-health-planning-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.PlanningPendingWriteJourneyTest.xml",
+      "bytes": 7158,
+      "sha256": "b7bb1f1261bd800016e73a56dd309e074b3d4a5815fab40311f4f1f2060ead0f"
+    },
+    {
+      "member": "temporary/observer/events.jsonl",
+      "origin": "/tmp/qualification-health-planning-red-20261105/observer/events.jsonl",
+      "bytes": 2458,
+      "sha256": "6250f8e28c9a1438aa90d7afe0ee1119570ed885edbe944f50b46f4331575509"
+    },
+    {
+      "member": "temporary/observer/gradle.log",
+      "origin": "/tmp/qualification-health-planning-red-20261105/observer/gradle.log",
+      "bytes": 362615,
+      "sha256": "56f0254e40750e53d8b4b5a9f84656c23e16dcc543666f2d45dabbb3045e8a18"
+    },
+    {
+      "member": "temporary/observer/result.json",
+      "origin": "/tmp/qualification-health-planning-red-20261105/observer/result.json",
+      "bytes": 1032,
+      "sha256": "2fed3ff8397d186ee0ef3d874e2f8f0f92230f378258add4748e773bf2a742a4"
+    }
+  ],
+  "archive": {
+    "path": "health-planning-red-originals.tar.gz",
+    "bytes": 245018,
+    "sha256": "0c35e4e44f102fa479df4a609da01b6c9c91cb9806a1ffd4df7fa4c92b8a9235"
+  }
+}

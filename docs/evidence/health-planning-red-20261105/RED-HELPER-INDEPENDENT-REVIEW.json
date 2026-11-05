@@ -1,0 +1,35 @@
+{
+  "verdict": "favorable-borne-RED5-helper-review",
+  "pins": {
+    "prepare-source.py": "c0466641f2ab391cffef85d52bb25b062dc8c52fbef962813b64e4eefcd3f68d",
+    "run.py": "373f8bfdf5bd0b40287228255e731bd3b804e09df87a2a86783e1a841d502497",
+    "collect.py": "13f8a1a784ccc8f609f87d396b077f0dd6ecc4fdde64c079a91eaba48c0035f7",
+    "fresh.init.gradle": "21225fd783c809a7bf27e458c9358bef37baee1b04bcecd0afdac7d851e28c38",
+    "expected-selection.json": "f7d06e8a4319b87e3d635f3b69f45afb47157edffca6aa6deb1a152a685d88d3",
+    "disk-policy.json": "cae57dfc17d9a67fa42756afe13974c77980d77cb0e0d819bed26dc18466c5af"
+  },
+  "selection": "Health4+Planning1, allapp-uiSDK34",
+  "expectedStatuses": "HealthderivedwarmFAIL,coldFAIL;2canonicalcontrolsPASS;PlanningpendingwriteFAIL",
+  "actualFullClosureVerified": {
+    "source": "21ea99cfdf97c11ba44af0f06c3619d0308dd854",
+    "actualExitMatches": true,
+    "counts": {
+      "tests": 6793,
+      "failures": 4
+    },
+    "gatePassed": false
+  },
+  "checked": [
+    "Fullclosed+collectedwithactualExitconcordance; failedFullallowedwithoutfalsegreen",
+    "Exact5newcases, rawJUnit identities, sourceSDKhelperfreeze before rootrun",
+    "FreshXML/tmp/observer startsends/OSexitbeforeparsing/sourcecleanunchanged/officialSDKpin",
+    "REDexpectedpattern separate diagnostic; gatecannotbecomeGREENwith3failures",
+    "Lintnotselected=>oldFullLintnotcopiedorparsed",
+    "Greenbarrierseparate, Green24stillbeingreviewed"
+  ],
+  "executedByController": "AST/sourcevalidation only; no prepare/freeze/run/Gradle invoked",
+  "limits": [
+    "PredictedREDpattern not acquired until actualrootexecution+collection",
+    "NoGREEN24approvalorhost/deviceclaimfromthisREDreview"
+  ]
+}
