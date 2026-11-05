@@ -568,6 +568,6 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     raw?.takeIf { history==null && (selectedRevision!=null || inspectedRecord>=0) }?.let { record->SamsungRecordDetail(record,revisions=if(selectedRevision==null)null else {{action { history=withContext(Dispatchers.IO) { requireNotNull(data).historyRevisions(record.key) } }}},dismiss={raw=null;selectedRevision=null;inspectedRecord=-1}) }
     history?.let { versions->FormDialog("Révisions source conservées",{history=null}) {
         Text("Les 100 révisions les plus récentes. Les valeurs divergentes restent conservées.")
-        versions.forEachIndexed { i,v->OutlinedButton(onClick={raw=null;selectedRevision=v;history=null}) { Text("Révision ${i+1} · ${v.take(12)}") } }
+        versions.forEachIndexed { i,v->OutlinedButton(onClick={if(selectedRevision!=v)raw=null;selectedRevision=v;history=null}) { Text("Révision ${i+1} · ${v.take(12)}") } }
     } }
 }

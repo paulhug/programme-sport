@@ -76,6 +76,9 @@ class HealthSourceRevisionFailureJourneyTest {
             click("Ouvrir le record source 1")
             compose.awaitOrDump("current source can reopen") {shown("Modèle : SYNTHETIC-current")}
             click("Historique des révisions source")
+            click("Révision 1 · ${versions[0].take(12)}")
+            compose.awaitOrDump("choosing the already open revision keeps its valid record") {shown("Modèle : SYNTHETIC-current")}
+            click("Historique des révisions source")
             click(previous)
             compose.awaitOrDump("historical source opens on explicit retry") {shown("Modèle : SYNTHETIC-old")}
             assertEquals(before,data.runs())
