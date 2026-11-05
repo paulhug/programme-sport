@@ -1090,6 +1090,7 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
 | CW-UX27-086 | **D-52, carte qui ne s'ouvre pas** ([DECISION-CLAUDE-D52](../carte/DECISION-CLAUDE-D52-CARTE-QUI-NE-S-OUVRE-PAS.md)), réponse à #285 `6656547663`. | **Codex** : message seul dès maintenant ; « Réessayer » manuel après qualification des rappels tardifs ; vérifier par un test qu'une sortie en cours continue (GPS, chronomètre, journal) quand la carte ne s'initialise pas. |
 | CW-UX27-087 | **D-53, recadrage** ([DIRECTIVE-CLAUDE-D53](../DIRECTIVE-CLAUDE-D53-RECADRAGE.md)). | **Work** : appliquer immédiatement les six règles ; file unique des défauts bloquants V1 dans l'ordre fixé ; rapports horaires de 10 lignes. |
 | CW-UX27-088 | **D-51 annulée (D-51 bis).** | **Work** : arrêter tout travail sur D-51 ; masquer le panneau Health Connect de `BenchmarkScreens` derrière un interrupteur à false, en un seul commit, sans le supprimer ; aucun nouveau test, aucun agent sur le sujet. Montre et quasi temps réel en version 2028. |
+| CW-UX27-089 | **D-54, banc et rythme** ([DIRECTIVE-CLAUDE-D54](../DIRECTIVE-CLAUDE-D54-BANC-ET-RYTHME.md)). | **Work** : une version testable vérifiée sur émulateur toutes les 3 h au plus, SHA publié sur #285 ; ne jamais attendre le banc ; intégrer ses résultats au fil de l'eau. |
   - #281 accordé ;
   - #282 accordé ;
   - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
