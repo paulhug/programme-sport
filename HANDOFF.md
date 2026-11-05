@@ -1,3 +1,44 @@
+# V1 — consolidation opérationnelle du 5 novembre 2026
+
+Source du parcours reçu : `756308124e8da658c8f954c9f6e4ee395481a5d0` (arbre `7c6010a4b426632844da92239beed9edb5ec17b2`). Réception documentaire Root intégrée ensuite dans `e6343a768fe5929f7a01b36ebab5352fb3c80241`. Les verdicts ci-dessous appartiennent à leurs SHA ; ils ne forment pas un Full composite. Aucune campagne physique aujourd’hui, aucun nouveau verdict S21.
+
+| Sujet | Source et preuve reçue | Verdict actuel / limite |
+|---|---|---|
+| Full global hôte | `bebf2b700fa544c26ff2e3dd288fbe87246a60f0`, [originaux FullBE](docs/evidence/full-bebf-red-20261105/README.md) | 6798 cas frais : 6797 PASS, 1 FAIL Grid.large, zéro skip ; gate FALSE conservé. Aucun Full global vert sur la source actuelle déduit des ciblés. |
+| Coach pause | RED `5067cd95…` puis GREEN `d842c7c424648ecd5a27eeb7544ce07910ae1042`, [Coach13](docs/evidence/coach-pause-green13-qualified-20261105/README.md) | 13 PASS : saisie 9 conservée après pause/minimisation/reprise et bilan, TrainingEngine12 ; nativecompile/Lint exécutés, 0 erreur / 98 avertissements / 8 Hint. Ce résultat n’est plus « attendu ». |
+| D51 précision et cinq textes Claude | RED `2699f44c…`, GREEN `4c141a410df8c176c0b6b70511b799c6d15ac7a6`, [D51 GREEN13](docs/evidence/d51-combined-green13-qualified-20261105/README.md) | UI1 + formats5 + moteur7 PASS, test UI inchangé ; callback SAVE exact, pas preuve Room reopen. Nativecompile/Lint exécutés, 0/98/8. |
+| D51 formulaire accessible | `75630812…`, archive `43fc00910358c10514fd3c74b93cc0bac07384943b4f97536b31498d808cbb8d`, contre-reçu D `d51-accessibility-archive-independent-review-20261105.json` | 1 PASS : largeur Compose 360dp, LocalDensity2, palette sombre + qualifier night ; texte sans overflow, actions défilées/48dp, callback unique 2401/720/respect true/FC null. Native/Lint NON SÉLECTIONNÉS ; pas Room reopen, IME, TalkBack, HC physique ni PNG inventé. |
+| Export Grid | [Grid3](docs/evidence/grid3-qualified-20261105/README.md), [sombre200](docs/evidence/grid-dark200-qualified-20261105/README.md), [original.large](docs/evidence/grid-original-large-nonreproduction-20261105/README.md) sur `e3e82cf7…` | Original.large : 1 PASS, 15 paires, une tentative06 stable, zéro mutation/rejet ; NON-REPRODUCTION instrumentée. Cause historique FullBE UNKNOWN, aucune branche de retry déclarée exécutée. |
+| Carte native / S21 | SDK API34, Compose API34 et API35 : trois campagnes distinctes, chacune 4 PASS ; dernier appareil installé `f220864f…` | Smokes HARNESS : NON_REPRODUCTION_NO_CULPRIT, pas budget physique 1s ni pixels/offline. S21 f220 : writer FAIL avant callback, reader NON EXÉCUTÉ. Blocage produit non résolu par ces smokes ; A/B reprennent l’attente UI et les preuves disponibles sans cause SDK inventée. |
+| Publication Git | [rétablissement et originaux](docs/evidence/git-401-recovery-20261105/README.md), push normal central/intégration vérifié jusqu’à `98facb3312b9dcf064575ca0599805118886f705` | Transport rétabli ; cause du 401 UNKNOWN. Les mentions «401 actif/publication bloquée» ci-dessous sont historiques, pas l’état courant. L’admission fonctionnelle d’une source n’implique pas sa publication. |
+
+[Archive a11y et deux contre-reçus D](docs/evidence/d51-accessibility-qualified-20261105/README.md) intégrés dans le commit documentaire `e6343a76…`, paquet SHA256 ci-dessus. Les originaux hors dépôt restent conservés sans écrasement.
+
+Bloquants et risques encore séparés : réception carte physique/offline sur une source corrigée ; cause de l’ancien export Grid inconnue ; qualification globale actuelle non acquise par addition des ciblés. Les réceptions CW0818+2/visa, C14 scène/région selon oracle et mesure de latence HC restent des réceptions distinctes tant que leurs originaux ne sont pas reçus. Les protections cloud restent actives ; le plafond local n’est pas présenté comme une garantie de facturation fournisseur. Aucun arbitrage Claude n’est modifié ici. Wear/direct restent V2.
+
+Revues complémentaires en lecture seule : F maintient Grid UNKNOWN sans nouveau rejeu causal utile ni nouveau blocage V1 inventé ; D ne trouve pas de défaut causal supplémentaire à la jonction Coach ; B relie les protections de confidentialité aux preuves existantes. Le test Room C reste WIP, sans vert revendiqué. À 11:20 UTC, reprise de compilation AndroidTest/Lint sur `e6343a76…` en cours, sans verdict avant sortie OS et collecte ; première tentative arrêtée avant toute tâche par l’isolation réseau du processus (FileLockContentionHandler), sortie OS1 et preuves conservées séparément. Le relais UX Claude [#6656547663](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6656547663) est non bloquant, sans réponse anticipée.
+
+Livraison privée : consolider code et preuves sur la branche privée/PR285 ; traiter les blocages réellement reproduits et figer un SHA avec sa matrice de réception ; préparer ensuite le dossier de livraison au propriétaire avec verdicts et limites explicites. Les exigences de qualification de la voie choisie restent applicables : aucun composite ne remplace ses rapports originaux. Ce document ne lance ni campagne, ni publication Release, ni opération main, ni signature ou clé nouvelle.
+
+Instant des sept places observé par `list_agents` le 5 novembre à 11:13:12 UTC, juste après réaffectation des six agents par Root :
+
+| Place | Agent | État observé |
+|---|---|---|
+| Intégrateur | Root | RUNNING |
+| A | outdoor_repair | RUNNING |
+| B | assistant | RUNNING |
+| C | health | RUNNING |
+| D | journeys | RUNNING |
+| E | delivery_intake | RUNNING — ce patch documentaire |
+| F | qualification | RUNNING |
+
+Ce tableau décrit cet instant seulement, sans garantir des processus futurs ni une activité en arrière-plan. Les périmètres détaillés relèvent des réaffectations Root du relais propriétaire #6656364116.
+
+---
+
+<details>
+<summary>Historique conservé — états antérieurs, dont transport 401 et Coach encore attendu ; ne pas les lire comme état courant</summary>
+
 # V1 — réception du 5 novembre 2026, publication restaurée et ciblés Coach/D51 reçus
 
 **Code D51 corrigé et visa documentaire Claude publiés surb8ad ; Coach13 et D51 GREEN13 reçus sur leurs sources propres. Aucun nouveau correctif MapLibre S21 démontré.** Les corrections Santé89ff (index browse) et Planningdcda (propriétaire du formulaire) restent inchangées. Les preuves suivantes gardent leurs SHA/scopes propres ; elles ne constituent pas une somme globale.
@@ -34,7 +75,11 @@
 
 Les sections ci-dessous conservent les états historiques sur leurs sources.
 
+
+</details>
+
 ---
+
 
 # V1 — réception du 5 novembre 2026 (Paris)
 

@@ -1,3 +1,22 @@
+# Réserves V1 actuelles — source reçue 756308, verdicts séparés
+
+| État | Réserve / réception | Preuve et limite |
+|---|---|---|
+| OUVERT | Carte S21 et reprise offline | Paire f220 installée : writer FAIL avant callback, reader NON EXÉCUTÉ. Trois séries SDK/Compose API34/API35 à 4 PASS chacune ne réparent pas ce cas et ne prouvent ni pixels ni seuil physique 1s. Attente UI examinée sans cause SDK attribuée. |
+| NON ACQUIS GLOBAL | Full actuel | FullBE source `bebf2b70…` : 6797 PASS + 1 FAIL export / 6798, zéro skip, gate FALSE. Les succès ciblés ultérieurs n’en font pas une campagne globale verte sur 756308. |
+| RISQUE BORNÉ | Mutation export historique | Original.large `e3e82cf7…` : une tentative stable, zéro rejet, NON-REPRODUCTION instrumentée. Cause FullBE UNKNOWN ; la réacquisition n’a pas été exercée, aucune cause de chargement/animation déduite. |
+| ACQUIS CIBLÉ | Coach pause et D51 | Coach13 `d842c7c4…` PASS et D51 GREEN13 `4c141a41…` PASS, nativecompile/Lint 0/98/8. Les lignes «qualification attendue» historiques ne sont plus actives. Callback D51 exact ne prouve pas Room reopen. |
+| ACQUIS CIBLÉ | D51 accessibilité | Source `756308124e8da658c8f954c9f6e4ee395481a5d0`, 1 PASS, archive SHA256 `43fc00910358c10514fd3c74b93cc0bac07384943b4f97536b31498d808cbb8d`, contre-réception D favorable. 360dp/LocalDensity2/palette sombre, scroll/texte/boutons et callback 2401/720/respect/FCnull ; pas Room, IME, TalkBack ou HC physique. Native/Lint NON SÉLECTIONNÉS. |
+| RÉTABLI | Transport Git | Vrais push normaux et lecture rétablis, cause du 401 UNKNOWN. Les passages historiques «401 actif» ne bloquent plus la publication actuelle. |
+| RÉSERVÉ | Réceptions privées distinctes | CW0818+2/visa, C14 selon oracle, mesure HC et dossier final restent à recevoir selon leurs contrats ; les protections de dépenses cloud restent inchangées, sans garantie fournisseur inventée. |
+
+Voir [l’état opérationnel et la matrice des sept places](HANDOFF.md). La réserve Grid UNKNOWN n’est pas un nouveau blocage V1 ni une demande de répétition. Le test Room C reste WIP ; à 11:20 UTC la reprise de compilation native/Lint e634 est en cours, sans verdict anticipé. La première tentative infrastructure a quitté OS1 avant toute tâche et reste conservée séparément. Aucune campagne physique le 5 novembre ; aucun nouveau main/Release/signature/clé ou visa final déduit. Les preuves originales et tous les anciens rouges restent inchangés.
+
+---
+
+<details>
+<summary>Historique conservé — états antérieurs, dont transport 401 et Coach encore attendu ; ne pas les lire comme état courant</summary>
+
 # Réserves V1 — publication rétablie, P0 carte physique encore ouvert
 
 Transport Git résolu par push normaux des originaux : secoursd842 puis central/intégration/PR285b8ad contrôlés indépendamment. Coach13PASS surd842, bilan/relecture à9 et activité unique acquis ; pas de claim rotation/processdeath. D51UI2699 rouge causal puis GREEN4c14113PASS/nativeLint0, précision exacte du champ et callback SAVE, cinq seuls textes Claude reçus ; pas de preuve Roomreopen/HCphysique. Grid original.large e3e82 clos1PASS/15paires/0mutation/0rejet, NON_REPRODUCTION instrumentée ; le FullBE reste son rouge historique à cause UNKNOWN. Upgrade carte conditionnel non exécutable faute de provisions APK/certificats/APP/cache attestées ; aucun nouveau run surface/upgrade ou banc5novembre.
@@ -10,7 +29,11 @@ Sombre200% reçu sur61fa :1PASS/15paires/4probes, vraie fin Paramètres6976/6976
 
 États historiques ci-dessous, non réouverts automatiquement.
 
+
+</details>
+
 ---
+
 
 # Réserves V1 — réception aa713, blocage natif non clos
 
