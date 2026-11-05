@@ -73,11 +73,12 @@ class BenchmarkHealthJourneyTest {
         assertNull(saved)
         compose.runOnIdle {
             activeRun.value=run.copy(id="hc-confirmed")
-            reading.value=BenchmarkHealthReading(BenchmarkHealthState.PROPOSED,"À confirmer",proposal.copy(runId="hc-confirmed"))
+            reading.value=BenchmarkHealthReading(BenchmarkHealthState.PROPOSED,"À confirmer",proposal.copy(runId="hc-confirmed",distanceM=2640.123456))
         }
         compose.onNodeWithText("Utiliser ces mesures").performScrollTo().performClick()
+        compose.onNodeWithText(distance).performScrollTo().assertTextContains("2640,123456")
         compose.onNodeWithText("Confirmer le résultat").performScrollTo().performClick()
         compose.runOnIdle {pendingConfirmation!!.invoke()}
-        assertEquals(2500.0,saved!!,0.0)
+        assertEquals(2640.123456,saved!!,0.0)
     }
 }
