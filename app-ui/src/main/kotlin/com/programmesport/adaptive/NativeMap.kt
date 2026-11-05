@@ -269,6 +269,7 @@ internal fun NativeRouteMap(
     val fundFailed = native && fundLoad.block !in setOf(MapTileBlock.AUCUN, MapTileBlock.CONSENTEMENT_ABSENT)
     var retryRequest by remember { mutableIntStateOf(0) }
     var tilesLoading by remember { mutableStateOf(true) }
+    var openingUnavailable by remember { mutableStateOf(false) }
     val inspectCallback = rememberUpdatedState(onInspectPoint)
     // Camera coordinates can contain a live fix; never put them in saved instance state.
     require(restoredCamera==null || restoredCamera.valid()) { "Caméra Outdoor restaurée invalide." }
@@ -864,7 +865,7 @@ internal fun NativeRouteMap(
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
                 regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it},
-                initialCamera=restoredCamera, creationProbe=creationProbe,
+                initialCamera=restoredCamera, creationProbe=creationProbe, onOpeningUnavailable={openingUnavailable=it},
                 onCameraSnapshot=snapshot@{pose ->
                     val initial=restoredCamera
                     if(cameraTarget.request>0L)restoreAwaitingAck=false // a newer explicit recenter owns the view
@@ -1057,7 +1058,7 @@ internal fun NativeRouteMap(
                     }
                 }
             }
-            if (online && networkAvailable && !local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0)) {
+            if (!openingUnavailable && online && networkAvailable && !local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0)) {
                 Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),
                     shape=RoundedCornerShape(16.dp), color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
                     MapLoadStatus(online, tilesLoading, failed || native && nativeFailures>0,
@@ -1071,7 +1072,7 @@ internal fun NativeRouteMap(
                 }
             }
             val localCoverage = currentCoverage
-            if ((!online || !networkAvailable) && (localCoverage || onAllowLiveTiles != null)) {
+            if (!openingUnavailable && (!online || !networkAvailable) && (localCoverage || onAllowLiveTiles != null)) {
                 Surface(Modifier.align(Alignment.TopCenter).padding(top = 80.dp, start = 56.dp, end = 56.dp),
                     shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .96f)) {
                     MapBackgroundNotice(online, localCoverage, networkAvailable, onAllowLiveTiles ?: {},

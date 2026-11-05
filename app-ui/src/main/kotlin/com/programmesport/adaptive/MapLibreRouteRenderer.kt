@@ -12,6 +12,7 @@ import com.programmesport.regional.RegionalLabels
 import org.maplibre.android.style.layers.TransitionOptions
 import android.os.Build
 import android.os.Bundle
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.luminance
@@ -566,6 +567,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     regionalTypedLabels: List<RegionalLabels.Label> = emptyList(),
     initialCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
     creationProbe: NativeMapCreationProbe? = null,
+    onOpeningUnavailable: (Boolean) -> Unit = {},
     onCameraSnapshot: ((com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit)? = null,
 ) {
     // SDK ambient clearing owns the renderer admission until its real callback.
@@ -783,6 +785,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // LifecycleRegistry replays the current lifecycle to a newly added observer.
         owner.lifecycle.addObserver(observer)
         onDispose {
+          try {
             creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_ENTER,System.identityHashCode(view),lifetime.alive)
             gestureHost.cancelSelection()
             gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
@@ -797,6 +800,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 )
             }
             creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_RETURN,System.identityHashCode(view),lifetime.alive)
+          } finally {
+            // Synchronous retirement on Main; no old coroutine can clear a later owner's status.
+            onOpeningUnavailable(false)
+          }
         }
     }
     // SDK already prefetches its parent zoom. This bounded working set anticipates only
@@ -974,7 +981,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             style.getSourceAs<GeoJsonSource>("live-accuracy")?.setGeoJson(mapLocationAccuracyJson(liveFix))
         }
     }
-    key(lifetime) {AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = modifier.testTag("map-gestures").semantics {
+    key(lifetime) {MapOpeningPresentation(initialized=map!=null,modifier=modifier,
+        onUnavailableChanged={unavailable->if(lifetime.alive)onOpeningUnavailable(unavailable)}) {
+        AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = Modifier.fillMaxSize().testTag("map-gestures").semantics {
         contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
             (if (measured.any { it.size >= 2 }) " Trace mesurée." else "") +
             (if (onPick != null || onMoveWaypoint != null) " Maintiens un point puis déplace-le ; confirme ou annule avant de l’utiliser." else "")
@@ -995,7 +1004,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             } else emptyList()
         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
             if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else if(loaded && renderedPosition==liveFix.point) "Position transmise à la carte" else "Position reçue · repère en attente"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
-    })}
+    })}}
     if (confirmPoint && pointDraft != null) NativeMapPointConfirmation(
         { pointDraft = null; draftOwner = null; confirmPoint = false },
         label = draftOwner?.waypoint?.let { "${editableWaypoints.indexOf(it) + 1}. ${it.label}" }) {
