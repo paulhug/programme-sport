@@ -166,8 +166,10 @@ class NativeMapReadySmokeTest {
             finally { terminal.countDown() }
         }
         terminal.await(250,TimeUnit.MILLISECONDS)
-        println("MAP_READY_SMOKE "+JSONObject().put("completedWithinWait",completed).put("stageAtDeadline",stageAtDeadline).put("stageAtDiagnostic",receipt.stage).put("callbackElapsedNs",if(callbackAtDeadline>0) elapsed else JSONObject.NULL)
-            .put("stages",org.json.JSONArray(receipt.stages.toList())).put("testPid",android.os.Process.myPid()).put("mainPid",receipt.mainPid).put("targetHostPackageMatches",host.get().packageName==instrumentation.targetContext.packageName).put("diagnosticThread",Thread.currentThread().name).put("created",receipt.created).put("destroyed",receipt.destroyed).put("lifecycle",receipt.lifecycle).put("javaTerminal",receipt.terminalJava))
+        val deliveredReceipt = JSONObject().put("completedWithinWait",completed).put("stageAtDeadline",stageAtDeadline).put("stageAtDiagnostic",receipt.stage).put("callbackElapsedNs",if(callbackAtDeadline>0) elapsed else JSONObject.NULL)
+            .put("stages",org.json.JSONArray(receipt.stages.toList())).put("testPid",android.os.Process.myPid()).put("mainPid",receipt.mainPid).put("targetHostPackageMatches",host.get().packageName==instrumentation.targetContext.packageName).put("diagnosticThread",Thread.currentThread().name).put("created",receipt.created).put("destroyed",receipt.destroyed).put("lifecycle",receipt.lifecycle).put("javaTerminal",receipt.terminalJava).toString()
+        println("MAP_READY_SMOKE "+deliveredReceipt)
+        instrumentation.sendStatus(0, Bundle().apply { putString("nativeMapReadySmokeReceipt",deliveredReceipt) })
         // Never scenario.close(): it can wait forever for a deadlocked target Main.
         // Verdict/diagnostics above are published before this best-effort asynchronous cleanup.
         Handler(Looper.getMainLooper()).post {

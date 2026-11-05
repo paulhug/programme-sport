@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -133,13 +134,15 @@ class NativeRouteMapReadySmokeTest {
         }
         // Metadata only: an unresponsive terminal probe is UNKNOWN, not a second timing oracle.
         terminalDone.await(250,TimeUnit.MILLISECONDS)
-        println("COMPOSE_MAP_READY_SMOKE "+JSONObject()
+        val deliveredReceipt = JSONObject()
             .put("completedWithinWait",completed).put("stageAtDeadline",stageAtDeadline)
             .put("firstViewElapsedNs",firstViewNanos.get().takeIf {it>0}?.minus(start) ?: JSONObject.NULL)
             .put("callbackElapsedNs",callbackAtDeadline.takeIf {it>0}?.minus(start) ?: JSONObject.NULL)
             .put("failureClass",failureAtDeadline?.javaClass?.simpleName ?: JSONObject.NULL)
             .put("testPid",android.os.Process.myPid()).put("mainPid",mainPid.get())
-            .put("javaTerminal",terminal.get()).put("productionCallbackSeparatelyObserved",false))
+            .put("javaTerminal",terminal.get()).put("productionCallbackSeparatelyObserved",false).toString()
+        println("COMPOSE_MAP_READY_SMOKE "+deliveredReceipt)
+        instrumentation.sendStatus(0, Bundle().apply { putString("nativeComposeMapReadySmokeReceipt",deliveredReceipt) })
         // Do not block a failed Main with ActivityScenario.close/idle barriers.
         // Removing the real composition invokes the production DisposableEffect cleanup.
         handler.post {try {activity.setContent {}} finally {activity.finish()}}

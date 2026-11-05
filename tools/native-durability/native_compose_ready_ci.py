@@ -8,9 +8,10 @@ import sys
 import native_ready_recovery_ci as sdk
 import prepare_native_ready_recovery as disk
 
+# Known INFRA pin: root must replace source/run only after a future genuine four-PASS receipt.
 SDK_SOURCE = '21ea99cfdf97c11ba44af0f06c3619d0308dd854'
 SDK_RUN_ID = 41944911632
-COMPOSE_HASH = '22f9880d35087224e09de51d71637b8b3c085696a086fa029c5ba0877dd1b66f'
+COMPOSE_HASH = 'e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb'
 PREREQUISITE = 'tools/native-durability/fixtures/sdk-recovery-21ea-summary.json'
 PROVENANCE = 'tools/native-durability/fixtures/sdk-recovery-21ea-provenance.json'
 
@@ -94,6 +95,6 @@ if __name__ == '__main__':
         raise SystemExit(sdk.main(oracle='COMPOSE',
             required_ref=disk.COMPOSE_REF,
             test_class='com.programmesport.adaptive.NativeRouteMapReadySmokeTest',
-            overlay_specs=[('tools/native-durability/fixtures/native-ready-smoke-de88.patch', sdk.PATCH_HASH),
-                           ('tools/native-durability/fixtures/native-compose-ready-smoke-83d91.patch', COMPOSE_HASH)],
+            overlay_specs=[('tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch', sdk.PATCH_HASH),
+                           ('tools/native-durability/fixtures/native-compose-ready-smoke-status-0b592.patch', COMPOSE_HASH)],
             prerequisite=prerequisite, output_name='native-compose-ready-ci', reuse_build=True))

@@ -1,0 +1,32 @@
+{
+  "base": "d896054ee462abd93edc760822d6a47dab4ef14d",
+  "receivedUtc": "2026-11-05T01:43:14.720398+00:00",
+  "producer": "0b59280cc2e2c357c7e5acc5f67d1c402173dae3",
+  "sdkAuthorCommit": "da75edbaeb528604b04d640d5e853e9e24b59684",
+  "sdkCoordinatedPatchSha256": "f6414777ce3dbc1b38a6251bfbb92751d6b019c0ba7c4ffe47ea6861a685494c",
+  "rootRuns": [
+    {
+      "command": "python -m unittest discover -s tools/native-durability -p test_native_status_receipt.py -v",
+      "exitCode": 0,
+      "tests": 9,
+      "pass": 9
+    },
+    {
+      "command": "python -m unittest discover -s tools/native-durability -p test_native_ready_ci.py -v",
+      "exitCode": 0,
+      "tests": 5,
+      "pass": 5
+    },
+    {
+      "command": "python -m unittest discover -s tools/native-durability -p test_native_compose_ready_ci.py -v",
+      "exitCode": 0,
+      "tests": 7,
+      "pass": 7
+    }
+  ],
+  "scope": "Synthetic host Python classifier and gate tests only; not native results",
+  "fullFixtureCompile": "Pending actual CI; API-only author typecheck distinct",
+  "historicalRun": "41944911632 remains INFRA",
+  "composePrerequisite": "Closed, authentic four PASS absent",
+  "productTimingChanged": false
+}

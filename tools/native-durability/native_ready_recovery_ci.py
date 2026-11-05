@@ -12,7 +12,7 @@ import prepare_native_ready_recovery as recovery_disk
 BASELINE = '02a9f791cd0153d42258afa4032842a6c8d0e43a'
 FINAL = 'f220864f5f3cea81e64e2f42c48843a61ff28fa2'
 CANDIDATES = ['01827c640a6593768b3af4e1ee97a810010754ac', 'f244ab4060951d3f9c21db652d2d4cecbc8a0d8a', '421fc44c4321c71b3dc09d6c37b5bf65230967ab', 'e6012a63f80c32cc7f1879b4495c20468bd61179', 'c8a47b97d4cbf77b28731489ee6d9fa3214e69df', '7a0ae6767d083db0eb3bd19fe81cd813fcc3bdc0', 'bd9f6832ab3d2e6fd734df17abfef8e87e238bac', FINAL]
-PATCH_HASH = '11d2a035781226e44aa168fa29ed76114a12f85764f45625668004cdf5ee7881'
+PATCH_HASH = '4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c'
 APP = 'com.programmesport.adaptive.debug'
 TEST = APP + '.test/androidx.test.runner.AndroidJUnitRunner'
 CLASS = 'com.programmesport.adaptive.NativeMapReadySmokeTest'
@@ -23,20 +23,55 @@ def classify(text, logcat="", *, oracle="SDK"):
     if oracle not in ('SDK', 'COMPOSE'):
         raise ValueError('UNKNOWN_ORACLE')
     marker = 'MAP_READY_SMOKE' if oracle == 'SDK' else 'COMPOSE_MAP_READY_SMOKE'
-    lines = re.findall(r'(?<![A-Z_])' + marker + r' (\{[^\r\n]*\})', text)
+    key = 'nativeMapReadySmokeReceipt' if oracle == 'SDK' else 'nativeComposeMapReadySmokeReceipt'
+    other_key = 'nativeComposeMapReadySmokeReceipt' if oracle == 'SDK' else 'nativeMapReadySmokeReceipt'
+    prefix = 'INSTRUMENTATION_STATUS: ' + key + '='
+    other_prefix = 'INSTRUMENTATION_STATUS: ' + other_key + '='
+    if any(line.startswith(other_prefix) for line in text.splitlines()):
+        return 'INFRA', None
+    custom = [line[len(prefix):] for line in text.splitlines() if line.startswith(prefix)]
+    legacy = re.findall(r'(?<![A-Z_])' + marker + r' (\{[^\r\n]*\})', text)
+    logged = re.findall(r'^\S+\s+\S+\s+(\d+)\s+\d+\s+[VDIWEF]\s+System\.out\s*:\s*' + marker + r' (\{[^\r\n]*\})$', logcat, re.MULTILINE)
     receipt_pid = None
-    if not lines:
-        matches = re.findall(r'^\S+\s+\S+\s+(\d+)\s+\d+\s+[VDIWEF]\s+System\.out\s*:\s*' + marker + r' (\{[^\r\n]*\})$', logcat, re.MULTILINE)
-        if len(matches) != 1:
+    if custom:
+        # A frozen JSON emitted on two channels is one measurement. Never combine payloads.
+        if len(custom) != 1 or len(custom[0]) > 65536 or len(legacy) > 1 or len(logged) > 1:
             return 'INFRA', None
-        receipt_pid, payload = matches[0]
-        receipt_pid = int(receipt_pid)
-        lines = [payload]
+        if any(value != custom[0] for value in legacy) or any(value != custom[0] for _, value in logged):
+            return 'INFRA', None
+        lines = custom
+        if logged:
+            receipt_pid = int(logged[0][0])
+    else:
+        lines = legacy
+        if not lines:
+            if len(logged) != 1:
+                return 'INFRA', None
+            receipt_pid = int(logged[0][0])
+            lines = [logged[0][1]]
     if len(lines) != 1:
         return 'INFRA', None
+    def unique_object(pairs):
+        value = {}
+        for name, item in pairs:
+            if name in value:
+                raise ValueError('AMBIGUOUS_RECEIPT_FIELD')
+            value[name] = item
+        return value
     try:
-        data = json.loads(lines[0])
-        elapsed = data.get('callbackElapsedNs')
+        data = json.loads(lines[0], object_pairs_hook=unique_object)
+        if not isinstance(data, dict):
+            return 'INFRA', None
+        required = {'testPid', 'mainPid', 'completedWithinWait', 'callbackElapsedNs', 'stageAtDeadline'}
+        required |= {'targetHostPackageMatches'} if oracle == 'SDK' else {'failureClass', 'productionCallbackSeparatelyObserved'}
+        if not required.issubset(data) or type(data['completedWithinWait']) is not bool:
+            return 'INFRA', None
+        elapsed = data['callbackElapsedNs']
+        if (elapsed is not None and (type(elapsed) is not int or elapsed < 0)) or not isinstance(data['stageAtDeadline'], str) or not data['stageAtDeadline']:
+            return 'INFRA', None
+        if oracle == 'COMPOSE' and (data['productionCallbackSeparatelyObserved'] is not False or
+                (data['failureClass'] is not None and not isinstance(data['failureClass'], str))):
+            return 'INFRA', None
         valid = ((oracle != 'SDK' or data['targetHostPackageMatches'] is True) and
                  type(data['testPid']) is int and data['testPid'] > 0 and
                  type(data['mainPid']) is int and data['mainPid'] == data['testPid'] and
@@ -47,9 +82,15 @@ def classify(text, logcat="", *, oracle="SDK"):
                   0 <= elapsed < 5_000_000_000 and data['stageAtDeadline'] == ('CALLBACK' if oracle == 'SDK' else 'MAP_READY_CALLBACK') and
                   (oracle != 'COMPOSE' or (data['failureClass'] is None and
                    data['productionCallbackSeparatelyObserved'] is False)))
-        if passed and re.search(r'OK \(1 test\)', text):
+        ok_count = len(re.findall(r'^OK \(1 test\)\s*$', text, re.MULTILINE))
+        failed = bool(re.search(r'^FAILURES!!!\s*$', text, re.MULTILINE) or
+                      re.search(r'^INSTRUMENTATION_STATUS_CODE: -2\s*$', text, re.MULTILINE))
+        crashed = bool(re.search(r'^(?:INSTRUMENTATION_FAILED:|INSTRUMENTATION_ABORTED:|INSTRUMENTATION_RESULT: shortMsg=|INSTRUMENTATION_STATUS_CODE: -1\s*$)', text, re.MULTILINE))
+        if crashed or ok_count > 1 or (ok_count and failed):
+            return 'INFRA', None
+        if passed and ok_count == 1:
             return 'PASS', data
-        if not passed and ('FAILURES!!!' in text or 'INSTRUMENTATION_STATUS_CODE: -2' in text):
+        if not passed and failed:
             return 'RED', data
     except (ValueError, TypeError, KeyError):
         pass
@@ -93,7 +134,7 @@ def main(*, oracle='SDK', required_ref=recovery_disk.REF,
     if sdk.stat().st_size != 501608 or hashlib.sha256(sdk.read_bytes()).hexdigest() != 'f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654':
         raise SystemExit('OFFICIAL_SAMSUNG_REQUIRED')
     prerequisite_receipt = prerequisite(root) if prerequisite is not None else None
-    overlay_specs = overlay_specs or [('tools/native-durability/fixtures/native-ready-smoke-de88.patch', PATCH_HASH)]
+    overlay_specs = overlay_specs or [('tools/native-durability/fixtures/native-ready-smoke-status-0b592.patch', PATCH_HASH)]
     for relative, expected in overlay_specs:
         if hashlib.sha256((root / relative).read_bytes()).hexdigest() != expected:
             raise SystemExit('SMOKE_PIN_MISMATCH')
