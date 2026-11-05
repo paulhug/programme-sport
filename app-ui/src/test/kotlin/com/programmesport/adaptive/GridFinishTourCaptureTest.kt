@@ -43,44 +43,67 @@ class GridFinishTourCaptureTest {
             val decor = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView
             has("studio") && decor != null && decor.isAttachedToWindow && decor.isLaidOut && decor.width > 0 && decor.height > 0
         }
-        // Pin one semantic root for both artifacts; merged/unmerged root ordering may differ.
-        val roots = compose.onAllNodes(if (studio) isRoot() and hasAnyDescendant(hasTestTag("studio")) else isRoot(), useUnmergedTree = true)
-        val id = if (studio) roots.fetchSemanticsNodes().single().id else roots.fetchSemanticsNodes().last().id
-        val rootMatcher = if (studio) isRoot() and hasAnyDescendant(hasTestTag("studio"))
-            else isRoot() and SemanticsMatcher("pinned export root $id") { it.id == id }
-        val root = compose.onNode(rootMatcher, useUnmergedTree = true)
-        check(root.fetchSemanticsNode().id == id) { "Export window root changed before capture" }
-        val before = root.printToString(maxDepth = 40)
-        val rootBounds = root.fetchSemanticsNode().boundsInRoot
-        val studioDialog = if (studio) requireNotNull(ShadowDialog.getLatestDialog()).also { check(it.isShowing) } else null
-        val bitmap = if (studio) {
-            // captureToImage can expose the Activity behind a Dialog under Robolectric.
-            // Draw the real, already-laid-out Dialog decor on Main; never substitute a mock image.
-            lateinit var drawn: Bitmap
-            compose.runOnIdle {
-                val dialog = requireNotNull(studioDialog)
-                check(ShadowDialog.getLatestDialog() === dialog && dialog.isShowing)
-                val decor = requireNotNull(dialog.window).decorView
-                check(decor.isAttachedToWindow && decor.isLaidOut && decor.width > 0 && decor.height > 0)
-                check(kotlin.math.abs(rootBounds.width - decor.width) <= 1 && kotlin.math.abs(rootBounds.height - decor.height) <= 1) {
-                    "Studio semantic root does not match the actual Dialog window bounds"
+        val dir = File("build/screenshots/grid").apply { check(isDirectory || mkdirs()) }
+        // A background-produced figure can publish between captureToImage's frames.
+        // Discard a mismatched sample; never pair its pixels with another tree.
+        val captureDeadline = System.nanoTime() + 10_000_000_000L
+        repeat(3) { attempt ->
+            check(System.nanoTime() < captureDeadline) { "Export root did not settle within the capture window" }
+            // Pin one semantic root for both artifacts; merged/unmerged root ordering may differ.
+            val roots = compose.onAllNodes(if (studio) isRoot() and hasAnyDescendant(hasTestTag("studio")) else isRoot(), useUnmergedTree = true)
+            val id = if (studio) roots.fetchSemanticsNodes().single().id else roots.fetchSemanticsNodes().last().id
+            val rootMatcher = if (studio) isRoot() and hasAnyDescendant(hasTestTag("studio"))
+                else isRoot() and SemanticsMatcher("pinned export root $id") { it.id == id }
+            val root = compose.onNode(rootMatcher, useUnmergedTree = true)
+            check(root.fetchSemanticsNode().id == id) { "Export window root changed before capture" }
+            val before = root.printToString(maxDepth = 40)
+            val rootBounds = root.fetchSemanticsNode().boundsInRoot
+            val studioDialog = if (studio) requireNotNull(ShadowDialog.getLatestDialog()).also { check(it.isShowing) } else null
+            val bitmap = if (studio) {
+                // captureToImage can expose the Activity behind a Dialog under Robolectric.
+                // Draw the real, already-laid-out Dialog decor on Main; never substitute a mock image.
+                lateinit var drawn: Bitmap
+                compose.runOnIdle {
+                    val dialog = requireNotNull(studioDialog)
+                    check(ShadowDialog.getLatestDialog() === dialog && dialog.isShowing)
+                    val decor = requireNotNull(dialog.window).decorView
+                    check(decor.isAttachedToWindow && decor.isLaidOut && decor.width > 0 && decor.height > 0)
+                    check(kotlin.math.abs(rootBounds.width - decor.width) <= 1 && kotlin.math.abs(rootBounds.height - decor.height) <= 1) {
+                        "Studio semantic root does not match the actual Dialog window bounds"
+                    }
+                    val frame = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
+                    try { decor.draw(android.graphics.Canvas(frame)); drawn = frame }
+                    catch (failure: Throwable) { frame.recycle(); throw failure }
                 }
-                val frame = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
-                try { decor.draw(android.graphics.Canvas(frame)); drawn = frame }
-                catch (failure: Throwable) { frame.recycle(); throw failure }
-            }
-            drawn
-        } else root.captureToImage().asAndroidBitmap()
-        try {
-            val after = root.printToString(maxDepth = 40)
-            if (studio) check(ShadowDialog.getLatestDialog() === studioDialog && studioDialog?.isShowing == true)
-            check(before == after) { "Export root changed during capture; refusing a mismatched PNG/tree pair" }
-            val dir = File("build/screenshots/grid").apply { check(isDirectory || mkdirs()) }
-            File(dir, "$config-$name.png").outputStream().use { output ->
-                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
-            }
-            File(dir, "$config-$name.txt").writeText(after)
-        } finally { bitmap.recycle() }
+                drawn
+            } else root.captureToImage().asAndroidBitmap()
+            try {
+                val after = root.printToString(maxDepth = 40)
+                if (studio) check(ShadowDialog.getLatestDialog() === studioDialog && studioDialog?.isShowing == true)
+                val afterNode = root.fetchSemanticsNode()
+                val stable = before == after && afterNode.id == id && afterNode.boundsInRoot == rootBounds
+                if (!stable) {
+                    // Preserve rejected evidence separately; it is never the admitted PNG/tree pair.
+                    val rejected = "$config-$name-rejected-${attempt + 1}"
+                    File(dir, "$rejected.before.txt").writeText(before)
+                    File(dir, "$rejected.after.txt").writeText(after)
+                    File(dir, "$rejected.bounds.txt").writeText("id=$id afterId=${afterNode.id} before=$rootBounds after=${afterNode.boundsInRoot}")
+                    File(dir, "$rejected.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                    check(attempt < 2 && System.nanoTime() < captureDeadline) {
+                        "Export root changed during capture; refusing a mismatched PNG/tree pair"
+                    }
+                    compose.waitForIdle()
+                    return@repeat
+                }
+                check(System.nanoTime() < captureDeadline) { "Stable export arrived after the capture window" }
+                File(dir, "$config-$name.png").outputStream().use { output ->
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
+                }
+                File(dir, "$config-$name.txt").writeText(after)
+                return
+            } finally { bitmap.recycle() }
+        }
+        error("Export root did not produce a stable PNG/tree pair")
     }
 
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
