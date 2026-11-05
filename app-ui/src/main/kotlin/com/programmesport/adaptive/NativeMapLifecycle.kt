@@ -8,7 +8,12 @@ internal class NativeMapLifecycle {
     private var calls:Calls?=null
     private var started=false
     private var resumed=false
-    var alive=true;private set
+    @Volatile var alive=true;private set
+    private var destroyed=false
+    /** App teardown completed (success is acknowledged separately); not GPU release evidence. */
+    internal val destructionFinished:Boolean get()=destroyed && calls==null
+    /** Refuse old callbacks immediately; destroy still owns the required native teardown. */
+    fun retire() {alive=false}
     fun bind(start:()->Unit,resume:()->Unit,pause:()->Unit,stop:()->Unit,destroy:()->Unit,memory:()->Unit) {
         check(alive && calls==null);calls=Calls(start,resume,pause,stop,destroy,memory)
     }
@@ -35,7 +40,8 @@ internal class NativeMapLifecycle {
         }
     }
     fun destroy() {
-        if(!alive)return
+        if(destroyed)return
+        destroyed=true
         try {stop()} finally {
             alive=false
             try {calls?.destroy?.invoke()} finally {calls=null}
