@@ -24,8 +24,9 @@ import org.robolectric.util.ReflectionHelpers
 /** Real encrypted draft store with software key; only the recording port is a memory fixture. */
 class AmbitionResetApplication : TestSportApplication() {
     private val draftKey by lazy { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
-    val draftStore by lazy { EncryptedAmbitionDraftStore(this) { draftKey } }
+    internal val draftStore by lazy { EncryptedAmbitionDraftStore(this) { draftKey } }
     internal override fun createAmbitionDraftPersistence(): AmbitionDraftPersistence = draftStore
+    internal fun reopenedDraftStore() = EncryptedAmbitionDraftStore(this) { draftKey }
     override fun createOutingStore() = OutingStore(object : OutingPersistence {
         private val data = linkedMapOf<String, List<String>>()
         override fun append(id: String, line: String) { data[id] = data[id].orEmpty() + line }
@@ -87,13 +88,9 @@ class AmbitionDraftResetOwnershipTest {
             assertNull(atelier.action.value)
             assertNull(atelier.adoptedGoalId.value)
             assertNull(atelier.configuration.value)
-            // A fresh controller sees the erased store, not the previous user's phrase.
-            val reloadScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-            try {
-                val reloaded = AmbitionAtelierController(reloadScope, vm.repo, vm.pack, app.draftStore, {}, { fail(it) })
-                runBlocking { withTimeout(10_000) { reloadScope.coroutineContext.job.children.toList().joinAll() } }
-                assertEquals("", reloaded.presentation.value.phrase)
-            } finally { reloadScope.cancel() }
+            val reopenedStore = app.reopenedDraftStore()
+            assertNotSame(app.draftStore, reopenedStore)
+            assertNull("A new encrypted store instance must not recover the erased phrase", compose.repositoryFixture { reopenedStore.load() })
             val next = "Courir 10 km après la réinitialisation"
             compose.runOnIdle { atelier.edit(next) }
             compose.awaitOrDump("the same controller can durably save a new explicit draft after reset") {
