@@ -161,6 +161,12 @@ def main(*, oracle='SDK', required_ref=recovery_disk.REF,
                 print(f"CI_DISK_PREFLIGHT trial={name} ready={disk['ready']} workspace_free={disk['observed']['workspace']['freeBytes']} avd_free={disk['observed']['avdFilesystem']['freeBytes']}", flush=True)
                 if not disk['ready']:
                     raise RuntimeError('RECOVERY_POSTBUILD_DISK_INSUFFICIENT_NO_BOOT')
+                kvm = recovery_disk.ensure_kvm()
+                (directory / 'pre-boot-kvm.json').write_text(json.dumps(kvm, indent=2) + '\n')
+                row['preBootKvmReady'] = kvm['ready']
+                print(f"CI_KVM_PREFLIGHT trial={name} ready={kvm['ready']} acl_repair={kvm['repairAttempted']}", flush=True)
+                if not kvm['ready']:
+                    raise RuntimeError('RECOVERY_KVM_UNAVAILABLE_NO_BOOT')
                 emulator_log = (directory / 'emulator.log').open('wb')
                 process = subprocess.Popen([emulator, '-avd', avd, '-port', '5580', '-no-window', '-no-audio', '-no-snapshot', '-wipe-data', '-gpu', 'swiftshader_indirect', '-feature', 'Vulkan', '-accel', 'on'], stdout=emulator_log, stderr=subprocess.STDOUT)
                 try:
