@@ -1,0 +1,23 @@
+{
+  "reviewer": "/root/assistant",
+  "status": "PRODUCTION_CANDIDATE_FAVORABLE_BOUNDED_RUNTIME_PENDING",
+  "productionPatchSha256": "234160c291a1b86cdb3b6fb650ea11fe3dc9a9bbef29842f8d71ad48792977b4",
+  "testPatchSha256": "03e1dd577865072d7f063bb09e4e1e2fe9f3bb2d8c19d3824ecf82e076a98a9d",
+  "checks": {
+    "pausedFocusStillPaused": true,
+    "pausedCommandsStillResumeOnly": true,
+    "noCanonicalOrSchemaChange": true,
+    "workHelperNormalFieldsEquivalent": true,
+    "pausedSeedReconstructibleForExistingSaver": true,
+    "restTransitionKeepNull": true,
+    "pausedUndoPreviousTransitionDropsObsoleteDraft": true,
+    "existingDraftIdentityAndSaverUnchanged": true,
+    "lastSetStableAcrossPauseResume": true
+  },
+  "limits": [
+    "Static review only; no Gradle or runtime execution by reviewer.",
+    "Test requires true Root RED then GREEN; no physical coach or TalkBack evidence inferred.",
+    "No new cache, session persistence or speculative reset behavior introduced."
+  ],
+  "blockingFindings": []
+}

@@ -90,7 +90,8 @@ sealed interface Focus {
     data class Rest(val timer: Timer?, val after: RailStep, val afterOrdinal: Int, val next: NextUp?) : Focus
     /** Entre deux étapes : on s'installe, rien n'est validé. */
     data class Transition(val next: NextUp?) : Focus
-    data class Paused(val wasFr: String) : Focus
+    /** Same unvalidated set while paused from work; null after rest/transition. Derived, never persisted. */
+    data class Paused(val wasFr: String, val workBeforePause: Work? = null) : Focus
     /** Plus rien à faire : seules les étapes remises à plus tard peuvent être reprises. */
     data class AllDone(val pending: List<RailStep>) : Focus
     data class Closed(val complete: Boolean) : Focus
@@ -164,13 +165,23 @@ object LiveSessions {
         val closed = s.finished != null || s.stage == Stage.COMPLETE || s.stage == Stage.ABORTED
         fun can(kind: ActionKind, target: String? = null) = !closed && probe(s, kind, input.probe, target) != null
 
+        fun work() = current?.let {
+            val view = byId.getValue(it.id)
+            val ordinal = s.actual.count { result -> result.step == it.id } + 1
+            val previous = s.actual.lastOrNull { result -> result.step == it.id }
+            val stage = if (s.stage == Stage.PAUSED) s.previous else s.stage
+            Focus.Work(view, ordinal, SetDraft.seed(it, ordinal, previous), s.workTimer,
+                input.restrictions[it.id], when (stage) {
+                    Stage.WARMUP -> "Échauffement"; Stage.COOLDOWN -> "Retour au calme"; else -> view.blockFr
+                })
+        }
         val focus: Focus = when {
             closed -> Focus.Closed(s.stage == Stage.COMPLETE)
             s.stage == Stage.PAUSED -> Focus.Paused(when (s.previous) {
                 Stage.REST -> "pendant le repos"; Stage.TRANSITION -> "entre deux étapes"
                 Stage.WARMUP -> "pendant l'échauffement"; Stage.COOLDOWN -> "pendant le retour au calme"
                 else -> "pendant le travail"
-            })
+            }, if (s.previous in setOf(Stage.WORK, Stage.WARMUP, Stage.COOLDOWN)) work() else null)
             s.stage == Stage.REST -> {
                 val last = s.actual.lastOrNull()
                 val after = last?.let { byId[it.step] } ?: current?.let { byId[it.id] }
@@ -182,15 +193,7 @@ object LiveSessions {
                 if (next == null && current == null) Focus.AllDone(rail.filter { it.status == StepStatus.PENDING })
                 else Focus.Transition(next)
             }
-            current != null -> {
-                val view = byId.getValue(current.id)
-                val ordinal = s.actual.count { it.step == current.id } + 1
-                val previous = s.actual.lastOrNull { it.step == current.id }
-                Focus.Work(view, ordinal, SetDraft.seed(current, ordinal, previous), s.workTimer,
-                    input.restrictions[current.id], when (s.stage) {
-                        Stage.WARMUP -> "Échauffement"; Stage.COOLDOWN -> "Retour au calme"; else -> view.blockFr
-                    })
-            }
+            current != null -> requireNotNull(work())
             else -> Focus.AllDone(rail.filter { it.status == StepStatus.PENDING })
         }
 

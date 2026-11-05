@@ -207,7 +207,8 @@ private fun TrainingLiveBody(
     }
     val focus = scene.focus
     // La série en cours de réglage : survit à la rotation, repart de la cible à chaque nouvelle série.
-    val work = focus as? Focus.Work
+    // Pausing the same set must keep its saved draft and reconstruction seed across recreation.
+    val work = (focus as? Focus.Work) ?: (focus as? Focus.Paused)?.workBeforePause
     val draftKey = work?.let { "${it.step.id}:${it.ordinal}:${scene.lastSet?.result?.id}" } ?: "none"
     val seed = work?.draft?.resolveEquipment(inventory)
     var draft by rememberSaveable(draftKey, saver = draftSaver(seed)) { mutableStateOf(seed) }
