@@ -482,13 +482,14 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var persisted by remember { mutableStateOf(initial) }
     // A failed write blocks repeated retries of that input, not a later corrected draft.
     var failedDraft by remember { mutableStateOf<WorkoutDraft?>(null) }
+    var saveError by remember { mutableStateOf<String?>(null) }
     val saveFailed=failedDraft==draft
     fun persist(next: WorkoutDraft = draft, after: () -> Unit = {}) {
         val source=currentDraft()
         vm.persistWorkoutDraft(next, {
-            if(currentDraft()==source) {error=it;failedDraft=source}
+            if(currentDraft()==source) {saveError=it;failedDraft=source}
         }) {
-            persisted = next; failedDraft = null
+            persisted = next; failedDraft = null; saveError = null
             // A navigation/replacement acknowledgement owns the input reviewed when it started.
             // `next` may deliberately be a different model waiting to replace that input.
             if(currentDraft()==source)after()
@@ -521,7 +522,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         guided = d.guided; guidedSport = d.guidedSport.name; guidedMinutes = d.guidedMinutes
         guidedRunKind = d.guidedRunKind; guidedEditing = d.guidedEditing
         swimFocus = d.swimFocus; poolLength = d.poolLength
-        error = null; failedDraft = null
+        error = null; failedDraft = null; saveError = null
     }
     // Studio 2027 : trois lieux (la séance, l'ajout, les modèles), actions principales fixées en bas. Tout l'état
     // ci-dessus reste celui du brouillon canonique : changer de lieu ne remet aucun champ à zéro.
@@ -549,7 +550,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         saveFailed = saveFailed, busy = busy, onRetry = { persist() }, onClose = { if (!busy) persist(after = dismiss) },
         bottom = {
             // L'erreur d'une saisie de mouvement est déjà dite sous son bouton ; ailleurs, elle l'est ici.
-            if (!(tab == StudioTab.COMPOSE && addKind == StudioAddKind.MOVEMENT)) error?.let {
+            if (!(tab == StudioTab.COMPOSE && addKind == StudioAddKind.MOVEMENT)) (error ?: saveError)?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("studio-error"))
             }
             if (waiting != null) StudioWaiting(waiting)
@@ -790,7 +791,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                 )
                             if (equipment != null) EquipmentLoadField("Charge disponible", kg, equipment) { kg = it }
                         }
-                        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        (error ?: saveError)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         WideButton(if (editing == null) "Ajouter cet exercice" else "Enregistrer cet exercice", !busy) {
                             try {
                                 require(steps.size < 100 || editing != null) { "Limite de 100 exercices par modèle." }
@@ -840,6 +841,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                                 editing = null
                                 error = null
                                 failedDraft = null
+                                saveError = null
                                 if (wasEditing) { addedFr = null; tab = StudioTab.SESSION }
                                 else addedFr = "« ${e.fr} » ajouté en position ${steps.size}."
                             } catch (_: Exception) {

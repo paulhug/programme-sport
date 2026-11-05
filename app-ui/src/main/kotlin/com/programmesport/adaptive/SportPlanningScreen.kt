@@ -285,7 +285,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     if (selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = { rowKey = null }) {
         CourseSheet2027(PlanningAgenda.courseSheet(selected, input), onAction = { action ->
             when (action) {
-                CourseAction.MOVE_DAY -> { formOwner++; move = selected; moveDraft = PlanningForm.moveDraftOf(selected, zone); attempted = false }
+                CourseAction.MOVE_DAY -> { formOwner++; move = selected; moveDraft = PlanningForm.moveDraftOf(selected, zone); attempted = false; temporalError = null }
                 CourseAction.EDIT -> {
                     edit(input.engagements.first { it.id == selected.engagementId })
                 }
@@ -302,13 +302,15 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             onView = { proposed?.proposal?.plan?.plan?.let(preview) },
             onStart = { proposed?.let { p -> vm.startPlannedSession(p.slot, p.proposal) { rowKey = null; back() } } })
     }
-    move?.let { row -> ModalBottomSheet(onDismissRequest = { formOwner++; move = null }) {
+    move?.let { row -> ModalBottomSheet(onDismissRequest = { formOwner++; move = null }) { Column(Modifier.verticalScroll(rememberScrollState())) {
+        temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("planning-move-error").semantics { liveRegion = LiveRegionMode.Polite }) }
         MoveForm2027(PlanningForm.TITLE_MOVE, row.titleFr, moveDraft, { moveDraft = it },
             if (attempted) PlanningForm.checkMove(moveDraft, today) else null,
             onSubmit = { attempted = true; PlanningForm.toMove(moveDraft, row,
                 input.engagements.firstOrNull { it.id == row.engagementId }, today) { UUID.randomUUID().toString() }?.let(::write) },
             onClose = { formOwner++; move = null })
-    } }
+    } } }
     unresolvedMove?.let { issue -> ModalBottomSheet(onDismissRequest = { formOwner++; unresolvedMove = null }) {
         val courseZone = ZoneId.of(issue.zoneId)
         val courseToday = Instant.ofEpochMilli(now).atZone(courseZone).toLocalDate()

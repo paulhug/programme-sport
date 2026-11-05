@@ -148,6 +148,9 @@ fun HealthConnectScreen(
                 // dans son propre état, et un compte rendu « terminée » posé malgré elle
                 // reproduirait exactement le défaut corrigé au Centre de synchronisation.
                 val after = importer.state.value
+                // Another reader may own the shared gate without this screen being busy.
+                // A skipped confirmation made no attempt and must not create an import receipt.
+                if (after.skipped) return@launchGuarded
                 recordRun(
                     SyncRun(
                         connectorId = "health_connect",
