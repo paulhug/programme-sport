@@ -14,6 +14,12 @@ import android.os.Looper
 import android.view.PixelCopy
 import android.view.Window
 import android.view.WindowManager
+import android.view.View
+import android.view.ViewGroup
+import android.view.TextureView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -134,6 +140,32 @@ internal class NativeMapDynamicEvidence(
     private var confirmedOpeningCamera: NativeMapOpeningCamera? = null
     private var load: NativeMapLoadWitness.Session? = null
     private val sdk = NativeRenderWitness()
+    private val querySafety = NativeMapQuerySafety()
+    private val rendererMain = Handler(Looper.getMainLooper())
+    private val lifecycleOwner = requireNotNull(view.findViewTreeLifecycleOwner())
+    private var closed = false
+    private var inspectExistingStyleOnFrame = false
+    private val lifecycleObserver = LifecycleEventObserver { _, event ->
+        if (event != Lifecycle.Event.ON_CREATE && event != Lifecycle.Event.ON_START) querySafety.invalidate()
+    }
+    private val attachListener = object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(view: View) { querySafety.invalidate() }
+        override fun onViewDetachedFromWindow(view: View) { querySafety.invalidate() }
+    }
+    private fun rendererSurface(node: View = view): Any? {
+        if (node is TextureView) return if (node.isAvailable) node.surfaceTexture else null
+        // NativeRouteMap explicitly uses textureMode(true). Other backends are not admitted here.
+        if (node is ViewGroup) for (index in 0 until node.childCount) rendererSurface(node.getChildAt(index))?.let { return it }
+        return null
+    }
+    private fun rendererActive() = !closed && !view.isDestroyed && view.isAttachedToWindow &&
+        view.isShown && view.hasWindowFocus() && view.windowToken == window.decorView.windowToken &&
+        lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+    private fun queryAllowed(): Boolean {
+        val surface = rendererSurface()
+        querySafety.observeSurface(surface)
+        return querySafety.allows(view, surface, rendererActive())
+    }
     @Volatile private var epoch = 0L
     private var opening = MapLoadSnapshot()
     private var openingRasterCache: MapLibreRasterCacheSnapshot? = null
@@ -143,14 +175,35 @@ internal class NativeMapDynamicEvidence(
     private val cameraIdle = AtomicLong()
     private var openingIdle = 0L
     private val idleListener = MapLibreMap.OnCameraIdleListener { cameraIdle.incrementAndGet() }
-    private val frameListener = MapView.OnDidFinishRenderingFrameListener { complete, _, _ -> sdk.frame(complete) }
+    private val frameListener = MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
+        // SDK callbacks do not promise Android Main. Only the scalar witness is thread independent.
+        val onMain = Looper.myLooper() == Looper.getMainLooper()
+        if (onMain) querySafety.observeSurface(rendererSurface())
+        val generation = querySafety.generation()
+        sdk.frame(complete)
+        val admitFrame = Runnable {
+            // A queued pre-pause/style/detach frame must not admit a replacement renderer.
+            val surface = rendererSurface()
+            querySafety.observeSurface(surface)
+            if (querySafety.generation() == generation) {
+                if (rendererActive()) querySafety.frame(view, surface, generation) else querySafety.invalidate()
+                if (inspectExistingStyleOnFrame && queryAllowed()) {
+                    inspectExistingStyleOnFrame = false
+                    if (map.style?.isFullyLoaded == true) sdk.ready(epoch)
+                }
+            }
+        }
+        if (onMain) admitFrame.run() else rendererMain.post(admitFrame)
+    }
     private val tileListener = MapView.OnTileActionListener { operation, _, _, _, _, _, _ ->
         sdk.tile(NativeTileOperation.valueOf(operation.name))
     }
     private val styleListener = MapView.OnDidFinishLoadingStyleListener { sdk.ready(epoch) }
+    private val styleStartingListener = MapView.OnWillStartLoadingMapListener { querySafety.invalidate() }
 
     /** Native geographic evidence is an additional gate, never a substitute for pixels. */
     private fun vectorGeography(roi:NativeOpeningVectorPixels.ViewRoi):JSONObject {
+        if (!queryAllowed()) return JSONObject().put("available",false).put("reason","RENDERER_FRAME_NOT_ADMITTED")
         val began=SystemClock.elapsedRealtimeNanos()
         return try {
             val raw=map.style?.json ?: return JSONObject().put("available",false)
@@ -174,6 +227,9 @@ internal class NativeMapDynamicEvidence(
 
     /** Read on Main beside PixelCopy's bounds checks; never moves or waits for the camera. */
     private fun openingViewport(visibleBounds:Rect,witnessWidth:Int,witnessHeight:Int,windowX:Int,windowY:Int): JSONObject {
+        // Do not enter camera/style/query JNI until this exact live surface has rendered a real frame.
+        if (!queryAllowed()) return JSONObject().put("matches_opening_fixture",false)
+            .put("vector_geography",JSONObject().put("available",false).put("reason","RENDERER_FRAME_NOT_ADMITTED"))
         val roi=NativeOpeningVectorPixels.viewRoi(visibleBounds.left,visibleBounds.top,visibleBounds.width(),visibleBounds.height(),witnessWidth,witnessHeight)
         val pixelRoi=NativeOpeningVectorPixels.pixelRoi(witnessWidth,witnessHeight)
         val camera = map.cameraPosition
@@ -205,6 +261,9 @@ internal class NativeMapDynamicEvidence(
         instrumentation.runOnMainSync {
             check(view.isShown && view.hasWindowFocus()) { "CW065_PUBLIC_FIXTURE_NOT_FOREGROUND" }
             sdk.attach()
+            lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
+            view.addOnAttachStateChangeListener(attachListener)
+            view.addOnWillStartLoadingMapListener(styleStartingListener)
             view.addOnDidFinishRenderingFrameListener(frameListener)
             view.addOnTileActionListener(tileListener)
             view.addOnDidFinishLoadingStyleListener(styleListener)
@@ -242,8 +301,12 @@ internal class NativeMapDynamicEvidence(
         witnessBeginDelayMs = SystemClock.elapsedRealtime() - phaseAt
         if (fromExposure) exposureConsumed = true
         sdk.requested(++epoch)
-        if (existingStyle) instrumentation.runOnMainSync {
-            if (map.style?.isFullyLoaded == true) sdk.ready(epoch)
+        instrumentation.runOnMainSync {
+            inspectExistingStyleOnFrame = existingStyle
+            if (existingStyle && queryAllowed()) {
+                inspectExistingStyleOnFrame = false
+                if (map.style?.isFullyLoaded == true) sdk.ready(epoch)
+            }
         }
         nextCaptureAt = phaseAt
     }
@@ -537,6 +600,10 @@ internal class NativeMapDynamicEvidence(
             load?.close(); load = null
             exposure.load.close()
             instrumentation.runOnMainSync {
+                closed = true; querySafety.invalidate()
+                lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
+                view.removeOnAttachStateChangeListener(attachListener)
+                view.removeOnWillStartLoadingMapListener(styleStartingListener)
                 view.removeOnDidFinishRenderingFrameListener(frameListener)
                 view.removeOnTileActionListener(tileListener)
                 view.removeOnDidFinishLoadingStyleListener(styleListener)

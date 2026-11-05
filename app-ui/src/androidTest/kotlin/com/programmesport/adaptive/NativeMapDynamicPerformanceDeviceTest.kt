@@ -11,7 +11,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
-import androidx.activity.compose.setContent
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +53,8 @@ import org.maplibre.android.geometry.LatLng
  * Only synthetic public locations enter a real NativeRouteMap. No Android location provider,
  * permission, cache setting, concurrency parameter, network transport or journal is modified.
  */
+private data class NativeMapDynamicBinding(val view: MapView, val map: MapLibreMap)
+
 @RunWith(AndroidJUnit4::class)
 class NativeMapDynamicPerformanceDeviceTest {
     @get:Rule val compose = createEmptyComposeRule()
@@ -196,8 +198,9 @@ class NativeMapDynamicPerformanceDeviceTest {
         private val locationEnabled = mutableStateOf(false)
         private val location = mutableStateOf(OutdoorLocationState())
         private val controls = OutdoorMapControls()
+        private val fixtureRoot = AtomicReference<ComposeView>()
         private val nativeView = AtomicReference<MapView>()
-        private val nativeMap = AtomicReference<MapLibreMap>()
+        private val nativeBinding = AtomicReference<NativeMapDynamicBinding>()
         private val nativeWindow = AtomicReference<Window>()
         private val exposure = AtomicReference<NativeMapExposureOrigin>()
         val evidence: NativeMapDynamicEvidence
@@ -256,7 +259,11 @@ class NativeMapDynamicPerformanceDeviceTest {
                     val activity = requireNotNull(host.get())
                     check(!activity.isDestroyed && !activity.isFinishing) { "CW080_OPENING_HOST_RETIRED_BEFORE_COMPOSITION" }
                     if(!reopenMode)exposure.set(NativeMapDynamicEvidence.beforeFirstView(preparedOpening))
-                    activity.setContent { MaterialTheme {
+                    // A fresh owner avoids discovering the outgoing Main composition's MapView.
+                    val root = ComposeView(activity)
+                    fixtureRoot.set(root)
+                    activity.setContentView(root)
+                    root.setContent { MaterialTheme {
                     Column(Modifier.fillMaxSize()) {
                         Row {
                             TextButton(onClick = { controls.zoomOut() }, modifier = Modifier.testTag("cw065-zoom-out")) { Text("−") }
@@ -280,21 +287,31 @@ class NativeMapDynamicPerformanceDeviceTest {
                     InstrumentationRegistry.getInstrumentation().runOnMainSync {
                         val activity = requireNotNull(host.get())
                         check(!activity.isDestroyed && !activity.isFinishing) { "CW080_OPENING_HOST_RETIRED_DURING_DISCOVERY" }
-                        findMap(activity.window.decorView)?.let { view ->
-                        if(firstMapViewFoundAt.compareAndSet(0,SystemClock.elapsedRealtime()))
-                            firstViewIdentity.set(System.identityHashCode(view))
-                        nativeWindow.set(activity.window); nativeView.set(view)
-                        creationProbe?.record(NativeMapCreationEvent.HARNESS_GET_MAP_ASYNC_ENTER,System.identityHashCode(view))
-                        view.getMapAsync {
-                            creationProbe?.record(NativeMapCreationEvent.HARNESS_MAP_READY_CALLBACK,System.identityHashCode(view))
-                            mapAsyncReadyAt.compareAndSet(0,SystemClock.elapsedRealtime())
-                            nativeMap.set(it)
+                        val root = requireNotNull(fixtureRoot.get())
+                        findMap(root)?.takeIf { it.isAttachedToWindow && !it.isDestroyed }?.let { view ->
+                            if (nativeView.get() !== view) {
+                                nativeView.set(view)
+                                nativeBinding.set(null)
+                                if(firstMapViewFoundAt.compareAndSet(0,SystemClock.elapsedRealtime()))
+                                    firstViewIdentity.set(System.identityHashCode(view))
+                                nativeWindow.set(activity.window)
+                                creationProbe?.record(NativeMapCreationEvent.HARNESS_GET_MAP_ASYNC_ENTER,System.identityHashCode(view))
+                                view.getMapAsync { ready ->
+                                    creationProbe?.record(NativeMapCreationEvent.HARNESS_MAP_READY_CALLBACK,System.identityHashCode(view))
+                                    if (nativeView.get() === view && findMap(root) === view &&
+                                        view.isAttachedToWindow && !view.isDestroyed && !activity.isDestroyed && !activity.isFinishing) {
+                                        mapAsyncReadyAt.compareAndSet(0,SystemClock.elapsedRealtime())
+                                        nativeBinding.set(NativeMapDynamicBinding(view, ready))
+                                    }
+                                }
+                                creationProbe?.record(NativeMapCreationEvent.HARNESS_GET_MAP_ASYNC_RETURN,System.identityHashCode(view))
+                            }
                         }
-                        creationProbe?.record(NativeMapCreationEvent.HARNESS_GET_MAP_ASYNC_RETURN,System.identityHashCode(view))
-                    } }
-                    nativeMap.get() != null && nativeView.get()?.isShown == true
+                    }
+                    nativeBinding.get()?.let { it.view === nativeView.get() && it.view.isShown } == true
                 }
-                evidence = NativeMapDynamicEvidence(compose, nativeView.get(), nativeMap.get(), nativeWindow.get(), scenario, exposure.get(),openingCamera) { controls.layer }
+                val binding = requireNotNull(nativeBinding.get())
+                evidence = NativeMapDynamicEvidence(compose, binding.view, binding.map, nativeWindow.get(), scenario, exposure.get(),openingCamera) { controls.layer }
                 evidenceReadyAt=SystemClock.elapsedRealtime()
                 waitFor("OSM preselected without an IGN request or a second view") { controls.layer == MapLayer.OSM.title }
             } catch (failure: Throwable) {
@@ -403,7 +420,7 @@ class NativeMapDynamicPerformanceDeviceTest {
             check(expected.matches(confirmed.latitude,confirmed.longitude,confirmed.zoom,confirmed.bearing,confirmed.tilt,true))
             var terminalMatches=false
             scene.onActivity {
-                val current=nativeMap.get().cameraPosition
+                val current=nativeBinding.get().map.cameraPosition
                 terminalMatches=confirmed.matches(current.target?.latitude,current.target?.longitude,
                     current.zoom,current.bearing,current.tilt,true)
             }
@@ -447,7 +464,7 @@ class NativeMapDynamicPerformanceDeviceTest {
 
         fun hotReturn():JSONObject {
             val view=nativeView.get()
-            val map=nativeMap.get()
+            val map=nativeBinding.get().map
             val pid=Process.myPid()
             val created=NativeMapDiagnostics.created.get()
             scene.moveToState(Lifecycle.State.CREATED)
@@ -486,7 +503,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                 assertEquals(pid,Process.myPid())
                 assertEquals("D50: hot return recreated a native view",created,NativeMapDiagnostics.created.get())
                 InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                    check(nativeView.get()===view && nativeMap.get()===map && findMap(nativeWindow.get().decorView)===view) {
+                    check(nativeView.get()===view && nativeBinding.get().map===map && findMap(fixtureRoot.get())===view) {
                         "D50_HOT_RETURN_MUST_KEEP_THE_SAME_MAP_VIEW"
                     }
                 }
@@ -539,7 +556,7 @@ class NativeMapDynamicPerformanceDeviceTest {
             compose.runOnIdle { location.value = fix(84.0) }; updates++
             pump(600)
             var target: GeoPoint? = null
-            scene.onActivity { nativeMap.get().cameraPosition.target?.let { target = GeoPoint(it.latitude, it.longitude) } }
+            scene.onActivity { nativeBinding.get().map.cameraPosition.target?.let { target = GeoPoint(it.latitude, it.longitude) } }
             val moved = requireNotNull(target).let { RouteMath.distance(publicStart, it) }
             assertTrue("Synthetic movement did not reach the real native camera", moved in 40.0..200.0)
             val expected = GeoPoint(publicStart.lat,
@@ -553,7 +570,7 @@ class NativeMapDynamicPerformanceDeviceTest {
         fun panOneScreen(screen: Int) {
             evidence.begin("pan-screen-$screen")
             var before: GeoPoint? = null
-            scene.onActivity { nativeMap.get().cameraPosition.target?.let { before = GeoPoint(it.latitude, it.longitude) } }
+            scene.onActivity { nativeBinding.get().map.cameraPosition.target?.let { before = GeoPoint(it.latitude, it.longitude) } }
             val input = AtomicReference<NativeMapTestTouchInput>()
             scene.onActivity { input.set(NativeMapTestTouchInput(nativeView.get(), compose)) }
             // Two half-screen tactile swipes = one viewport width, repeated for five screens.
@@ -572,11 +589,11 @@ class NativeMapDynamicPerformanceDeviceTest {
             settle("pan-screen-$screen", requireIdle = true)
             var changed = false
             var observedWidth = 0.0
-            scene.onActivity { nativeMap.get().cameraPosition.target?.let {
+            scene.onActivity { nativeBinding.get().map.cameraPosition.target?.let {
                 changed = before != GeoPoint(it.latitude, it.longitude)
                 val old = requireNotNull(before)
-                val oldPixel = nativeMap.get().projection.toScreenLocation(LatLng(old.lat, old.lon))
-                val newPixel = nativeMap.get().projection.toScreenLocation(it)
+                val oldPixel = nativeBinding.get().map.projection.toScreenLocation(LatLng(old.lat, old.lon))
+                val newPixel = nativeBinding.get().map.projection.toScreenLocation(it)
                 observedWidth = abs(oldPixel.x - newPixel.x).toDouble() / nativeView.get().width
             } }
             assertTrue("Long pan did not move the actual native camera", changed)
@@ -588,11 +605,11 @@ class NativeMapDynamicPerformanceDeviceTest {
         fun zoomOutOneLevel(level: Int) {
             evidence.begin("zoom-out-$level")
             var before = 0.0
-            scene.onActivity { before = nativeMap.get().cameraPosition.zoom }
+            scene.onActivity { before = nativeBinding.get().map.cameraPosition.zoom }
             compose.onNodeWithTag("cw065-zoom-out").performClick()
             settle("zoom-out-$level", requireIdle = true)
             var after = 0.0
-            scene.onActivity { after = nativeMap.get().cameraPosition.zoom }
+            scene.onActivity { after = nativeBinding.get().map.cameraPosition.zoom }
             assertTrue("Real native camera did not zoom out", before - after > .8)
             evidence.report(JSONObject().put("following", false).put("zoom_out_index", level)
                 .put("actual_zoom_delta", before - after))
