@@ -52,6 +52,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var journalReview by remember {mutableStateOf<OutdoorJournalReview?>(null)}
     var journalBusy by remember {mutableStateOf(false)}
     val view by runtime.state.collectAsStateWithLifecycle()
+    // A return to the same trace is a new presentation owner, not permission to revive an old read.
+    val journalSource=remember(runtime,view.metadata?.id,view.phase) {Any()}
+    val currentJournalSource by rememberUpdatedState(journalSource)
     val recordingFacts = recordingInput(runtime)
     val recordingLine = com.programmesport.experience.outdoor.OutingRecording.line(recordingFacts,
         System.currentTimeMillis(), java.time.ZoneId.systemDefault())
@@ -218,18 +221,27 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         }
     }
     LaunchedEffect(runtime) {runCatching {runtime.refresh()}.onFailure {hint="Journal illisible : aucune donnée remplacée ou effacée."}}
-    LaunchedEffect(view.metadata?.id,view.phase) {journalReview=null;prepareNext=false;traceExpanded=false}
+    LaunchedEffect(journalSource) {journalReview=null;journalBusy=false;prepareNext=false;traceExpanded=false}
     LaunchedEffect(view.phase,view.message) {pending=false}
     LaunchedEffect(pending) {if(pending) {delay(10000);pending=false;hint="Commande non confirmée ; vérifie l’état du service avant de réessayer."}}
     fun beginJournalReview() {
         if (!receiptReady || journalBusy) return
         val id = view.metadata?.id ?: return
+        val source=journalSource
+        fun stillOwnsReview()=currentJournalSource===source && runtime.state.value.let {
+            it.metadata?.id==id && it.phase==OutdoorRecordingPhase.FINISHED
+        }
         journalBusy = true
         scope.launch {
-            runCatching { repository.reviewOutdoor(runtime.publication(id)) }
-                .onSuccess { journalReview = it }
-                .onFailure { hint = "Lecture du journal impossible ; rien n’a été ajouté." }
-            journalBusy = false
+            try {
+                val review=repository.reviewOutdoor(runtime.publication(id))
+                if(stillOwnsReview())journalReview=review
+            } catch(cancelled:CancellationException) {throw cancelled}
+            catch(_:Exception) {
+                if(stillOwnsReview())hint="Lecture du journal impossible ; rien n’a été ajouté."
+            } finally {
+                if(currentJournalSource===source)journalBusy=false
+            }
         }
     }
     Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
@@ -378,19 +390,28 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         })
     journalReview?.let {review ->
         fun confirm(target:String?=null,separate:Boolean=false) {
+            val source=journalSource
+            fun stillOwnsConfirmation()=currentJournalSource===source && runtime.state.value.let {
+                it.metadata?.id==review.publication.recordingId && it.phase==OutdoorRecordingPhase.FINISHED
+            }
             journalBusy=true
-            scope.launch {runCatching {
-                // Re-read the terminal source under the runtime lock before the central transaction.
-                val fresh=runtime.publication(review.publication.recordingId)
-                com.programmesport.outing.requireSameOutdoorPublication(review.publication.fingerprint,fresh.fingerprint)
-                repository.confirmOutdoor(fresh,target,separate)
-            }.onSuccess {journalReview=null;hint=if(it.removed) "Activité déjà retirée ; aucune réapparition." else "Activité enregistrée dans le journal sportif."}
-                .onFailure {
-                    journalBusy=false
-                    if(it is CancellationException) throw it
-                    hint=if(it is com.programmesport.outing.OutdoorPublicationChanged) TraceBackupWords.CHANGED else TraceBackupWords.ADD_FAILED
+            scope.launch {
+                try {
+                    // Re-read the terminal source under the runtime lock before the central transaction.
+                    val fresh=runtime.publication(review.publication.recordingId)
+                    com.programmesport.outing.requireSameOutdoorPublication(review.publication.fingerprint,fresh.fingerprint)
+                    val receipt=repository.confirmOutdoor(fresh,target,separate)
+                    if(stillOwnsConfirmation()) {
+                        journalReview=null
+                        hint=if(receipt.removed) "Activité déjà retirée ; aucune réapparition." else "Activité enregistrée dans le journal sportif."
+                    }
+                } catch(cancelled:CancellationException) {throw cancelled}
+                catch(error:Exception) {
+                    if(stillOwnsConfirmation())hint=if(error is com.programmesport.outing.OutdoorPublicationChanged) TraceBackupWords.CHANGED else TraceBackupWords.ADD_FAILED
+                } finally {
+                    if(currentJournalSource===source)journalBusy=false
                 }
-                journalBusy=false}
+            }
         }
         FormDialog("Ajouter au journal",{if(!journalBusy)journalReview=null},actions={
             ActionPair(start={TextButton({journalReview=null},enabled=!journalBusy) {Text("Annuler")}},

@@ -268,11 +268,12 @@ private fun AssistantScreenWithSwitch(
         }
     }
 
-    fun send(prompt: String) {
-        if (prompt.isBlank() || generating) return
+    fun send(prompt: String): Boolean {
+        if (prompt.isBlank() || generating) return false
+        if (!vm.sendToAssistant(prompt, state, conversation, selectedContext)) return false
         if(selectedContext?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
-        vm.sendToAssistant(prompt, state, conversation, selectedContext)
         contextJson=null
+        return true
     }
 
     fun openCatalog(kind:String,id:String?=null) {
@@ -363,8 +364,8 @@ private fun AssistantScreenWithSwitch(
             diagnostics = settings.developerDiagnosticsEnabled,
             onLoadOlder = { loadedCount += 20 },
             onRetry = { failedText?.let {
-                if(failedContext?.kind=="health_metric" || privateQuestion(it))privateMessageSent=true
-                vm.sendToAssistant(it,state,conversation,failedContext)
+                if (vm.sendToAssistant(it,state,conversation,failedContext) &&
+                    (failedContext?.kind=="health_metric" || privateQuestion(it))) privateMessageSent=true
             } },
             onAction = ::perform,
             onWhy = { whyTurn = it },
@@ -419,7 +420,7 @@ private fun AssistantScreenWithSwitch(
                     text = text,
                     onTextChange = { text = it.take(4000) },
                     generating = generating,
-                    onSend = { val toSend = text.trim(); if (toSend.isNotBlank()) { text = ""; send(toSend) } },
+                    onSend = { val toSend = text.trim(); if (toSend.isNotBlank() && send(toSend)) text = "" },
                     onStop = vm::stopAssistant,
                 )
             }

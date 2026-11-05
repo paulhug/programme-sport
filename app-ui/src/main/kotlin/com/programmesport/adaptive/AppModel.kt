@@ -475,8 +475,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var assistantLease: AssistantCommitLease? = null
     private var assistantGeneration = 0L
 
-    internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null) {
-        if (prompt.isBlank() || conversation != assistantConversation.value || assistantPending.value != null) return
+    internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null): Boolean {
+        if (prompt.isBlank() || conversation != assistantConversation.value || assistantPending.value != null) return false
         assistantFailed.value = null
         assistantFailedContext.value = null
         assistantStreamed.value = ""
@@ -580,6 +580,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+        return true
     }
 
     /** Purge commits first; then invalidate presentation callbacks and release inference resources.
