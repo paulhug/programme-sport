@@ -1,3 +1,21 @@
+# V1 — reprise qualifiée du 5 novembre 2026, 02:34 UTC
+
+**Code reçu : `bebf2b700fa544c26ff2e3dd288fbe87246a60f0`**, arbre `314fc241c627fa085eec3fe780ec2a86af5906e4`. [Planning4 clos](docs/evidence/planning4-qualified-20261105/README.md) : quatre cas frais PASS, OS0, AndroidTest/Lint EXECUTED, zéro erreur/98 warnings/8 hints, source/SDK/helpers inchangés. Une sauvegarde Room réelle différée conserve son reçu/undo et ne ferme plus le nouveau brouillon. La recette mesure une feuille partielle puis utilise sa vraie action Expand ; les assertions de données et de visibilité restent présentes. La cause interne de cette posture n’est pas démontrée.
+
+**Santé et Raster, scopes distincts :** le [full21ea](docs/evidence/full21ea-red-20261105/README.md) est clos rouge, 6793 cas frais/6789 PASS/4 FAIL/0 SKIP. Les [contre-épreuves8d3d](docs/evidence/health-planning-red-20261105/README.md) établissent deux refus indus de stamp après index dérivé et la perte du nouveau formulaire Planning, avec deux contrôles canoniques PASS. Le correctif Santé exclut uniquement les écritures internes browse ; consentement et autres connexions invalident toujours la lecture. Le [ciblé dcda](docs/evidence/health-planning-green1-red-20261105/README.md) conserve 23 PASS/1 FAIL : Santé12 et Raster8 passent, Planning3 existants passent, mais la recette du nouveau cas omettait l’expansion de la feuille après attente. Ce reçu reste rouge ; aucun total composite ni vert global n’est attribué à bebf.
+
+**Full neuf modules réellement lancé à02:33:11 UTC sur bebf**, 3933 entrées gelées, rapports isolés et root seul Gradle. Aucun résultat futur ni nombre attendu fixé. Checkout `reception-guard` immobile jusqu’à sortie OS et collecte. Les six opt-ins historiques et cinq groupes d’exports sont conservés.
+
+**CI native observée à02:34 UTC :** [41951104823/a174](https://github.com/paulhug/programme-sport/actions/runs/41951104823) toujours en cours, aucun artefact final reçu. L’ancien [419449/21ea](docs/evidence/native-status-transport-20261105/README.md) reste INFRA faute de JSON malgré JUnitOK1 ; EA conserve séparément un callback SDK02a874ms puis INFRA KVM. Le gate Compose demeure fermé : quatre vrais PASS SDK et provenance GitHub authentifiée requis, aucun fichier de preuve fabriqué. La préparation de repin a174 est reçue hors branche, non activée.
+
+**PR329 rafraîchie, aucun delta utile :** [matrice et revue](docs/evidence/minimax329-current-reception-20261105/README.md), HEAD27532 inchangé, dix blobs reçus conservés ; PR307 fermée sans fusion. Aucun ancien HEAD importé.
+
+**Bloqueurs de livraison inchangés :** f220 reste le pin physique ; writer sans callback, reader avion NON EXÉCUTÉ. Aucun verdict cache, nouveau GO ou appel au banc le5novembre. CW0818+2, C14 première lecture utile, latence fournisseur HC, arbitrage plafond cloud avant envoi et véritable visa final Claude restent ouverts. D51 minimum HC uniquement ; Wear/Samsung direct V2. Aucune signature, clé, main ou Release nouvelle.
+
+Les états datés ci-dessous sont historiques sur leurs propres sources.
+
+---
+
 # V1 — réception du 5 novembre 2026 (Paris)
 
 **Dernière source qualifiée : `aa713cc04c8182a8a2d0eb7a98b7b7f936ce0c48`**, arbre `8f6d10243bdc14e92d0f1caf188f795fa151b1d4` : **15 tests frais PASS**, cinq classes exactes, compilation AndroidTest et Lint exécutés, zéro erreur / 98 warnings / 8 hints, sources et SDK inchangés. [Preuves brutes et limites](docs/evidence/map-lifecycle-gateway-aa713-20261104/README.md). Les tests couvrent le nettoyage après exception, le vrai LifecycleRegistry sous SDK34/36, la sonde RAM et le gateway Android Health Connect avec un client SDK contrôlé. Les smokes SDK de88 et Compose83d ainsi que le harnais APP/HARNESS sont compilés ; aucune exécution GL ou fournisseur physique n’est acquise ici.

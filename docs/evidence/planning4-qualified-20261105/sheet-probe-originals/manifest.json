@@ -1,0 +1,22 @@
+{
+  "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+  "cases": "PlanningPendingWriteJourneyTest SDK34",
+  "scope": "host Robolectric semantics and real action only; no physical screen measurement",
+  "originalsByteExact": true,
+  "files": [
+    {
+      "origin": "/tmp/qualification-planning-viewport-20261105/test-tmp/planning-pending-after_expand_recreated_sheet-1786265616398732003.json",
+      "name": "planning-pending-after_expand_recreated_sheet-1786265616398732003.json",
+      "bytes": 336,
+      "sha256": "83b29be4d76464d4d55b45567a4cecd7949ee31d253909ce2399974105589bdc",
+      "phase": "after_expand_recreated_sheet"
+    },
+    {
+      "origin": "/tmp/qualification-planning-viewport-20261105/test-tmp/planning-pending-before_expand_recreated_sheet-7667637189547584757.json",
+      "name": "planning-pending-before_expand_recreated_sheet-7667637189547584757.json",
+      "bytes": 341,
+      "sha256": "f30b08a7a28528836d6a8613ba19c33e9d69f945e4b2ecab435099831e523479",
+      "phase": "before_expand_recreated_sheet"
+    }
+  ]
+}

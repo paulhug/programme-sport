@@ -1,3 +1,13 @@
+# Réserves V1 — source bebf, qualifications ciblées closes, full neuf actif
+
+Le full21ea est clos6793/4FAIL. Les causes Santé/index dérivé et Planning/ancien SAVE ont été reproduites puis corrigées ; le ciblé dcda reste23PASS/1FAIL de recette de feuille. Planning4 sur bebf est clos4PASS avec AndroidTest/Lint0erreur. [Passation et preuves](HANDOFF.md). Le nouveau full neuf modules a démarré02:33:11 sur bebf ; aucun vert global ni somme composite.
+
+P0 natif f220 toujours ouvert : getMapAsync absent, reader offline NON EXÉCUTÉ. CI SDK419511/a174 encore en cours au contrôle02:34, gate Compose fermé sans quatre PASS authentifiés. La réparation du transport JSON ne corrige pas le runtime S21. Aucune demande physique aujourd’hui. Visa final, CW0818+2, C14, latence HC et plafond cloud restent distincts et ouverts ; Wear/Samsung direct V2.
+
+Les sections suivantes conservent les anciens constats.
+
+---
+
 # Réserves V1 — réception aa713, blocage natif non clos
 
 **Carte physique f220** : MapView trouvée à+313ms, map_async_ready=0, writer FAIL après66,774s, reader avion NON EXÉCUTÉ. [Reçu](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6643049378). Aucun verdict cache ni nouveau GO ; les acquis02a restent distincts. Aucun appel au banc le5novembre, aucune nouvelle clé/signature ou donnée effacée.
