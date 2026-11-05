@@ -141,6 +141,7 @@ internal class NativeMapDynamicEvidence(
     private var load: NativeMapLoadWitness.Session? = null
     private val sdk = NativeRenderWitness()
     private val querySafety = NativeMapQuerySafety()
+    private val rendererMain = Handler(Looper.getMainLooper())
     private val lifecycleOwner = requireNotNull(view.findViewTreeLifecycleOwner())
     private var closed = false
     private var inspectExistingStyleOnFrame = false
@@ -171,12 +172,20 @@ internal class NativeMapDynamicEvidence(
     private var openingIdle = 0L
     private val idleListener = MapLibreMap.OnCameraIdleListener { cameraIdle.incrementAndGet() }
     private val frameListener = MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
-        if (rendererActive()) querySafety.frame(view, rendererSurface()) else querySafety.invalidate()
-        if (inspectExistingStyleOnFrame && queryAllowed()) {
-            inspectExistingStyleOnFrame = false
-            if (map.style?.isFullyLoaded == true) sdk.ready(epoch)
-        }
+        // SDK callbacks do not promise Android Main. Only the scalar witness is thread independent.
+        val generation = querySafety.generation()
         sdk.frame(complete)
+        val admitFrame = Runnable {
+            // A queued pre-pause/style/detach frame must not admit a replacement renderer.
+            if (querySafety.generation() == generation) {
+                if (rendererActive()) querySafety.frame(view, rendererSurface(), generation) else querySafety.invalidate()
+                if (inspectExistingStyleOnFrame && queryAllowed()) {
+                    inspectExistingStyleOnFrame = false
+                    if (map.style?.isFullyLoaded == true) sdk.ready(epoch)
+                }
+            }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) admitFrame.run() else rendererMain.post(admitFrame)
     }
     private val tileListener = MapView.OnTileActionListener { operation, _, _, _, _, _, _ ->
         sdk.tile(NativeTileOperation.valueOf(operation.name))

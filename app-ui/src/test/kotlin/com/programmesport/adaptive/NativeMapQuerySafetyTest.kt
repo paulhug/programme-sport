@@ -32,4 +32,20 @@ class NativeMapQuerySafetyTest {
         safety.invalidate()
         assertFalse(safety.allows(view, surface, true))
     }
+    @Test fun aQueuedFrameCannotReauthorizeTheSameSurfaceAfterItsLifecycleOrStyleWasInvalidated() {
+        val safety = NativeMapQuerySafety(); val view = Any(); val surface = Any()
+        val beforePause = safety.generation()
+        safety.frame(view, surface, beforePause)
+        assertTrue(safety.allows(view, surface, true))
+        safety.invalidate()
+        safety.frame(view, surface, beforePause)
+        assertFalse(safety.allows(view, surface, true))
+        val afterResume = safety.generation()
+        safety.frame(view, surface, afterResume)
+        assertTrue(safety.allows(view, surface, true))
+        safety.invalidate()
+        safety.frame(view, surface, afterResume)
+        assertFalse(safety.allows(view, surface, true))
+    }
+
 }
