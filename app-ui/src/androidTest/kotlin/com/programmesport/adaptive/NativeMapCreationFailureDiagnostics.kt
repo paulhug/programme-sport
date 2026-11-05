@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
-/** After-failure fixture observations only. No SDK/native-map query, camera, listener or resource replacement. */
+/** Post-observation fixture diagnostics only. No SDK/native-map query, camera, listener or resource replacement. */
 internal object NativeMapCreationFailureDiagnostics {
     data class Environment(val interactive: Boolean?, val keyguardLocked: Boolean?, val deviceLocked: Boolean?)
     /** Observe admission context before the host; no SDK/key/cache preparation and no new admission rule. */
@@ -59,9 +59,16 @@ internal object NativeMapCreationFailureDiagnostics {
                         } }))
                 } })
         } catch (_: Exception) { JSONObject().put("status", "UNAVAILABLE") })
-        result.put("creation_probe", creationProbe?.let { trace ->
-            val snapshot=trace.snapshot()
-            JSONObject().put("status","CAPTURED").put("opt_in_d20_debug_only",true)
+        result.put("creation_probe", creationTrace(creationProbe?.snapshot()))
+        result.put("main_view_snapshot", mainSnapshot(activity, window, observed, lifecycle))
+        return result.put("diagnostic_elapsed_ms", (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000)
+            .put("main_wait_limit_ms", 500).put("diagnostic_cost_outside_opening_window", true)
+    }
+
+    /** Serialize an already frozen RAM snapshot only after the observation window/terminal failure. */
+    fun creationTrace(snapshot:NativeMapCreationSnapshot?):JSONObject {
+        if(snapshot==null)return JSONObject().put("status","DISABLED")
+        return JSONObject().put("status","CAPTURED").put("opt_in_d20_debug_only",true)
                 .put("surface_callbacks_not_interposed",true).put("dropped",snapshot.dropped)
                 .put("timestamps_out_of_publication_order",snapshot.timestampsOutOfPublicationOrder)
                 .put("buckets",JSONArray().also { rows -> snapshot.buckets.forEach { bucket ->
@@ -71,10 +78,6 @@ internal object NativeMapCreationFailureDiagnostics {
                         .put("first_on_main",bucket.firstMain).put("last_on_main",bucket.lastMain)
                         .put("first_lifetime_alive",bucket.firstAlive ?: JSONObject.NULL).put("last_lifetime_alive",bucket.lastAlive ?: JSONObject.NULL))
                 } })
-        } ?: JSONObject().put("status","DISABLED"))
-        result.put("main_view_snapshot", mainSnapshot(activity, window, observed, lifecycle))
-        return result.put("diagnostic_elapsed_ms", (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000)
-            .put("main_wait_limit_ms", 500).put("diagnostic_cost_outside_opening_window", true)
     }
 
     private fun mainSnapshot(activity: Activity?, window: Window?, observed: MapView?, lifecycle: () -> String?): JSONObject {
