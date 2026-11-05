@@ -325,9 +325,15 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     LaunchedEffect(selectedRevision,data) {
         val d=data ?: return@LaunchedEffect
         val id=selectedRevision ?: return@LaunchedEffect
-        try { raw=withContext(Dispatchers.IO) { d.source(id)?.raw } }
+        raw=null
+        try { raw=withContext(Dispatchers.IO) { requireNotNull(d.source(id)).raw } }
         catch(c: CancellationException) { throw c }
-        catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;status="Source locale indisponible, sans remplacement supposé." }
+        catch(t: Throwable) {
+            if(com.programmesport.ScreenFailures.fatal(t))throw t
+            currentCoroutineContext().ensureActive()
+            raw=null;selectedRevision=null
+            status="Source locale indisponible, sans remplacement supposé."
+        }
     }
 
     LaunchedEffect(data,tick) {
@@ -548,7 +554,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         legacy?.let { TextButton(onClick=it) { Text("Ancien import simplifié vers le journal") } }
     }
     episodes.firstOrNull { it.id==selectedEpisode || selectedSeed!=null && it.seeds.any { seed->HealthEpisodes.stableId(seed.raw.key)==selectedSeed } }?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedId==null && raw==null && history==null }?.let { episode->episodeState.SaveableStateProvider(selectedSeed ?: episode.id) {
-        HealthEpisodeBrowser(requireNotNull(data),episode,{selectedRevision=it},correct={ command->
+        HealthEpisodeBrowser(requireNotNull(data),episode,{raw=null;selectedRevision=it},correct={ command->
             withContext(Dispatchers.IO) { requireNotNull(data).correct(command) };refresh()
         }) { selectedEpisode=null;selectedSeed=null }
     } }
@@ -562,6 +568,6 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     raw?.takeIf { history==null && (selectedRevision!=null || inspectedRecord>=0) }?.let { record->SamsungRecordDetail(record,revisions=if(selectedRevision==null)null else {{action { history=withContext(Dispatchers.IO) { requireNotNull(data).historyRevisions(record.key) } }}},dismiss={raw=null;selectedRevision=null;inspectedRecord=-1}) }
     history?.let { versions->FormDialog("Révisions source conservées",{history=null}) {
         Text("Les 100 révisions les plus récentes. Les valeurs divergentes restent conservées.")
-        versions.forEachIndexed { i,v->OutlinedButton(onClick={selectedRevision=v;history=null}) { Text("Révision ${i+1} · ${v.take(12)}") } }
+        versions.forEachIndexed { i,v->OutlinedButton(onClick={if(selectedRevision!=v)raw=null;selectedRevision=v;history=null}) { Text("Révision ${i+1} · ${v.take(12)}") } }
     } }
 }
