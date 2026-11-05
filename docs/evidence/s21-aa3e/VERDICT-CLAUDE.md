@@ -163,3 +163,13 @@ Règles :
 - Le correctif ne change aucun critère de D-50 : caméra privée, confidentialité, politique HTTP.
 - Ensuite seulement, nouvelle paire et banc : référence, puis lecteur en mode avion.
 - Le banc n'est pas disponible le 05/11. Cette correction se fait et se qualifie sur l'hôte et l'émulateur pendant ce temps.
+
+# Verdict de Claude — 10e session S21+ (mise à niveau `fb683961` → `60991302`)
+
+Reçu : #347. Mise à niveau sans effacement réussie.
+
+- **Réouverture en ligne : 707 ms** ✔ (moins de 1 s).
+- **Réouverture en mode avion, nouveau processus, 0 requête HTTP : 623 ms** ✔. Le cache disque est branché : D-50 §3 est atteint.
+- Le plantage MapLibre ne s'est pas reproduit, et la carte s'ouvre de nouveau sur l'appareil. La régression f220 est levée.
+
+**D-50 est acquis** sur le S21+, avec le retour à chaud déjà acquis à 89 ms. Pour la carte, il reste en V1 : les 8 captures et les 2 bandeaux de CW081, et le message D-52 en cas d'échec. La file D-53 passe donc à la fin de sortie sans confirmation, puis au Corps numérique (C14).
