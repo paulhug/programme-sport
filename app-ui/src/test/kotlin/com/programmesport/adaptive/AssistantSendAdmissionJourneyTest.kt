@@ -91,6 +91,49 @@ class AssistantSendAdmissionJourneyTest {
         } finally { compose.runOnIdle { models.clear() } }
     }
 
+    @Test fun anOldRepliesQueuedStopCannotCancelANewRequestWithTheSameQuestion() {
+        val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
+        val models = ViewModelStore().apply { put("SYNTHETIC-stop-owner", vm) }
+        val state = state()
+        val question = "SYNTHETIC same question sent twice"
+        compose.repositoryFixture { vm.repo.reset() }
+        compose.runOnIdle { vm.cloudPreferences.enabled = false }
+        compose.setContent { MaterialTheme { AssistantScreen(vm, state, {}) } }
+        val queue = queue(vm)
+        val job = AppModel::class.java.getDeclaredField("assistantJob").apply { isAccessible = true }
+        runBlocking { queue.lock() }
+        try {
+            compose.runOnIdle { assertTrue(vm.sendToAssistant(question, state, vm.assistantConversation.value)) }
+            compose.awaitOrDump("first request exposes its real stop action") {
+                compose.onAllNodesWithTag("assistant-stop").fetchSemanticsNodes().isNotEmpty()
+            }
+            val firstJob = job.get(vm) as kotlinx.coroutines.Job
+            val queuedStop = click("assistant-stop")
+            // Complete the first cancellation before the queued accessibility action arrives.
+            compose.runOnIdle { vm.stopAssistant() }
+            compose.awaitOrDump("first request stopped while its repository read was blocked") {
+                vm.assistantPending.value == null
+            }
+            compose.runOnIdle { assertTrue(vm.sendToAssistant(question, state, vm.assistantConversation.value)) }
+            val secondJob = job.get(vm) as kotlinx.coroutines.Job
+            assertNotSame(firstJob, secondJob)
+            compose.runOnIdle {
+                queuedStop()
+                assertFalse("An action owned by the first reply must leave the second request running", secondJob.isCancelled)
+                assertEquals(question, vm.assistantPending.value)
+            }
+            // Positive control: the current button still stops the actual current request.
+            compose.onNodeWithTag("assistant-stop").performClick()
+            compose.awaitOrDump("current request accepts its own stop") { vm.assistantPending.value == null }
+            assertTrue(secondJob.isCancelled)
+        } finally {
+            compose.runOnIdle { vm.stopAssistant() }
+            queue.unlock()
+            compose.runOnIdle { models.clear() }
+        }
+        compose.repositoryFixture { assertTrue(vm.repo.conversation(vm.assistantConversation.value).isEmpty()) }
+    }
+
     @Test fun anOldThreadsQueuedSendCannotEraseTheNewThreadsDraft() {
         val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
         val models = ViewModelStore().apply { put("SYNTHETIC-thread-admission", vm) }
